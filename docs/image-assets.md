@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1802,6 +1802,46 @@ Its eight colors are the F-700's, the same keys, names and base colors, `white` 
 default. The model is K's `ford-cargo-cf-6000-1986.glb` (SHA-256 `dbd51a68…`), kept on K's branch
 `codex/ford-cargo-cf-6000-1986-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.5095,
 1.9431).
+
+**The SJ 410 Pick-up of 1983.** Its set, `suzuki-sj-410-pick-up-1983`, is baked from K's model of Suzuki's
+long-wheelbase SJ 410 Pick-up (SJ410K) as sold in West Germany in 1983, left-hand drive, by the Econoline E-150's recipe
+(the stage auditor's): the same one key color, the body's red (200, 20, 26) within 8, the same light, reflections,
+glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004 m), 64 directions and
+brake lamp colors, none moved for this truck. K (2026-11-30) asked for the height's proportion to be corrected, the
+windows made glass, each one smooth surface, with the two upright bars behind the cab kept; the bump at the roof's front
+centre levelled; the red parts of each rear lamp made the brake lamp and its garbled middle one grey; and the inside of
+the bed all body colour, the bulkhead and its holes with it. The garbled letters on the bonnet's front and SUZUKI on the
+tailgate are kept (K). The bump's trace stays at the windscreen's top edge, about 10 cm wide and 1.5 cm high, and a
+sliver of red, about 7 mm, stays inside each rear lamp's frame without being brake lamp. The bumpers, grille, mirrors,
+mud flaps and underside are matte black, the wheels, headlamps, indicators and reflectors as the model came; they fall
+in the greys. The magenta (255, 0, 255) is the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.1875 and −1.1875, the catalogue's 2,375 mm wheelbase). K's model stood 83 mm (4.9 %) too tall for its
+length, its plan right: its height alone is scaled by 0.953, to the cab's roof at 1,690 mm. It is 3,890 mm long, the
+overhangs, 661 mm front and 854 mm rear, keeping the model's own share (the catalogue gives none), and 1,460 mm across
+the painted body's widest point, the front wings, and 1,722 mm across the mirrors. Its tyres are 195 SR 15, drawn at
+their nominal size (0.701 m across, as an 82 series, an estimate; 0.195 m wide), and its four wheels are spun at that
+size: centres (±0.605, 0.3505, 1.1875) m front and (±0.61, 0.3505, −1.1875) m rear, the catalogue's 1,210 and 1,220 mm
+tracks, radius 0.3505 and width 0.195; the rims are 0.209, the model's edge between wheel and tyre measured (0.206–0.210
+m). Measured on the model, the tyres are 0.701–0.702 m across and their lowest points stand 0.1 to 0.9 mm above the road
+(the stage auditor's).
+
+Its three liveries, for the original's truck's three, take the names of a table of Suzuki colors of 1979 to 1986 on a
+forum (13G, 01T and 04T; suzukiclubuk.co.uk, a secondary source); whether the 1983 West German pick-up was offered in
+them was not checked, and no primary source for the names was found. The base colors are the stage auditor's,
+provisional, not measured from paint samples:
+
+| Palette          | Name           | Base color    |
+| ---------------- | -------------- | ------------- |
+| `apple-red`      | APPLE RED      | 200, 20, 26   |
+| `francois-white` | FRANCOIS WHITE | 236, 232, 220 |
+| `pastel-blue`    | PASTEL BLUE    | 150, 186, 214 |
+
+The listing's default is `apple-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE opens
+on APPLE RED as 1/3. The model is K's `suzuki-sj-410-pick-up-1983.glb` (SHA-256 `4c5fc577…`), kept on K's branch
+`codex/suzuki-sj-410-pick-up-1983-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3505,
+1.1875).
 
 ## HUD picture generator
 

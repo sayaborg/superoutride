@@ -279,6 +279,12 @@
       "vehicleSha256": "d0f16bc9cf3d7ca9911ef567b7b80a66a1b0c4868e56e956bbf9a453af1f18c9",
       "soundSha256": "846738e12b5aa0fc4dbfcb07a8ff4a63be62ea74e1d3c366eb8ff5b3a2c49b12",
       "lufs": -45.613924951933456
+    },
+    {
+      "vehicleId": "SUZUKI_SJ410_PICKUP_1983",
+      "vehicleSha256": "f68ffd06852bf7d388afae53899e48c73b9ed76f884eec5a87972902770d9e9a",
+      "soundSha256": "fb3ffd8da7bd18dcf85ff37571934576117bc620198af72179c09fd52d551302",
+      "lufs": -46.17797890724063
     }
   ]
 }

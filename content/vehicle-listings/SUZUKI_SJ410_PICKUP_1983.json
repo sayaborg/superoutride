@@ -1,0 +1,28 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 57,
+  "visuals": {
+    "spriteSet": "suzuki-sj-410-pick-up-1983",
+    "palette": "apple-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "apple-red": "APPLE RED",
+      "francois-white": "FRANCOIS WHITE",
+      "pastel-blue": "PASTEL BLUE"
+    }
+  },
+  "sound": "SUZUKI_SJ410_PICKUP_1983",
+  "metadata": {
+    "manufacturer": "Suzuki",
+    "model": "SJ 410 Pick-up",
+    "period": "1983",
+    "mobileLabel": "SJ 410",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "SJ410K", "shortLabel": "SJ410K" },
+    "selectedSpecification": ["West Germany", "LWB pick-up", "4MT"],
+    "physicsAnchor": { "modelYear": "1983", "market": "West Germany" }
+  }
+}

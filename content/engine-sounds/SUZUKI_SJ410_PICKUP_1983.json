@@ -1,0 +1,20 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.25, 0.5, 0.75],
+  "exhaust": {
+    "valve": { "diameter": 0.025, "open": 0.3194 },
+    "diameter": 0.035,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": 0, "to": null, "length": 3.0 }
+    ]
+  },
+  "metadata": {
+    "note": "1983 Suzuki SJ 410 Pick-up (SJ410K, West German market; F10A, 963 cc as homologated, 33 kW DIN): an inline four with a single overhead camshaft and one exhaust valve a cylinder, firing at even intervals. All exhaust values are estimates, no drawing or workshop data read: valve head 25 mm and opening 0.3194 (MORRIS_850_1960's), four branches of 0.2 m into one pipe of 3.0 m to the mouth under the bed (the single rear silencer counted once in it), diameter 0.035 m (MORRIS_850_1960's)."
+  }
+}

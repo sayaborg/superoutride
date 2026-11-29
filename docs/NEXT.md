@@ -32,7 +32,8 @@ Each line is one area as it stands, with the document that owns it.
   1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960,
   47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
   again without the Mini 850 of 1964, which the Morris 850 replaces
-  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), in the same ledger; the Nova 250 of 1977 is now
+  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)) and 47 with the SJ 410 Pick-up of 1983
+  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -45,7 +46,8 @@ Each line is one area as it stands, with the document that owns it.
   [the 300ZX 2+2's](chase-turbo-vehicles.md#nissan-300zx-22-of-1984-sources-versus-authored),
   [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
   [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
-  [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored)). Among the fourteen, the
+  [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
+  [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -83,7 +85,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -704,6 +706,37 @@ BORG logo and its grille one matte black; it then runs in no series (K plans it 
   ft body). Its brake lamps are the two lamps low on the box's rear (the stage auditor's choice; K may paint them).
 - To look at in DEV: the logo in each of the eight colors (it takes the keys' colors); the sound; the truck among the
   traffic.
+
+## Stage SJ — The SJ 410 Pick-up of 1983 in OUT RUN's traffic
+
+K's decisions of 2026-11-30: OUT RUN's pick-up "like a Jimny", one of the original's six traffic vehicles (five of the
+ROM's 64 slots, three colors), is the Suzuki SJ 410 Pick-up of 1983 (West Germany, the long wheelbase, left-hand drive,
+the 963 cc four, 4MT), a vehicle of its own, `SUZUKI_SJ410_PICKUP_1983`, which OUT RUN's traffic takes after its
+vehicles. OUT RUN's traffic is European, so the European pick-up, not Japan's SJ40T; 1983 is the earliest year a primary
+source confirms. K's model had its height's proportion corrected, the garbled letters at the front kept, the rear
+lamps' red parts made the brake lamp and their garbled middle one grey, the roof's front bump levelled, every window
+made flat with the two upright bars behind the cab kept, and the inside of the bed all body colour
+([Arcade car selections](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
+[Model solids](image-assets.md#model-solids)). Arranging OUT RUN's traffic as the original's six vehicles at the ROM's
+weights awaits K.
+
+- SJ-1: the pick-up added (definition, sound, listing, the set baked from K's model, SHA-256 `4c5fc577…`, on
+  `codex/suzuki-sj-410-pick-up-1983-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- SJ-2: OUT RUN's traffic takes the pick-up after its vehicles, of weight 1, in each of the six classes.
+- The loudness measurement runs its sound to −46.2 LUFS, not heard; the other 46 vehicles' entries are unchanged. The
+  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on APPLE RED, the default, as 1/3, the key's, first. The selection order is 57, after the
+  Cargo's 56.
+- To look at in DEV: revving and driving's sound; the three colors; the roof bump's trace at the windscreen's top edge
+  (about 10 cm by 1.5 cm); the red sliver (about 7 mm) inside each rear lamp's frame that is not brake lamp; the mirrors,
+  1.722 m across (the body 1.460 m); the overhangs (0.661 and 0.854 m), the model's own share, the catalogue giving
+  none; the bed's inside all body colour, the bulkhead's holes with it (K).
+- Estimates and secondary sources: the axles (a rear share of 0.40), the CG height (0.65 m), the tyres' rolling radius
+  (0.35 m, the nominal size taken as an 82 series), the Cd and frontal area (0.50, 2.10 m²), the compression (8.8), idle
+  (800 rpm) and redline (6,000 rpm); the gear ratios, axle and transfer ratio (a forum post; the final 6.5365 is the
+  axle's 4.111 times the early transfer high 1.590, 1.580 after 7/1983), the front drive left out; every exhaust value;
+  the colors' names (a forum's table) and base colors. The catalogue (A) was read as transcribed, not from its pages.
+- Not checked: whether the pick-up was sold in Europe in 1982; the 1983 West German color offer.
 
 ## Stage F120 — The F40 of 1988
 
