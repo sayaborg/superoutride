@@ -73,6 +73,10 @@
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -142,6 +146,10 @@
           },
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
           }
         ],
@@ -213,6 +221,10 @@
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -282,6 +294,10 @@
           },
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
           }
         ],
@@ -353,6 +369,10 @@
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -422,6 +442,10 @@
           },
           {
             "vehicle": "FORD_ECONOLINE_E_150_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
           }
         ],

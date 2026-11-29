@@ -722,7 +722,8 @@ weights awaits K.
 
 - SJ-1: the pick-up added (definition, sound, listing, the set baked from K's model, SHA-256 `4c5fc577…`, on
   `codex/suzuki-sj-410-pick-up-1983-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- SJ-2: OUT RUN's traffic takes the pick-up after its vehicles, of weight 1, in each of the six classes.
+- SJ-2: OUT RUN's traffic takes the pick-up after its vehicles, of weight 1, in each of the six classes; no measured
+  product changes.
 - The loudness measurement runs its sound to −46.2 LUFS, not heard; the other 46 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on APPLE RED, the default, as 1/3, the key's, first. The selection order is 57, after the

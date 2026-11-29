@@ -1075,15 +1075,16 @@ up to 150 km/h (provisional). The original's turbo is not made.
 
 ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its original roads A, B, C LEFT, C RIGHT, D
 and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
-rivals; the traffic drives its lanes, ten vehicles of equal weight standing for the original's (the Beetle 1500 of 1968,
-in the Mini 850's place since K's decision of 2026-11-24, a GOLF GTI 16V for the BMW cabriolet, the Corvette Stingray of
-1970, in the 1984 Corvette's place since K's decision of 2026-11-25, the 911 Turbo 3.3, the F-150 of 1975 for the truck,
-in the Toyota pickup's place since K's decision of 2026-11-25, a 928 S, the Cargo CF6000 of 1986, a van truck in the
-F-700 of 1980's place since K's decision of 2026-11-30, the Nova of 1975, added on K's decision of 2026-11-26, the 325i
-Convertible of 1987, added on K's decision of 2026-11-27, and the Econoline E-150 of 1983, a van added on K's decision
-of 2026-11-27), at 4 a kilometre and up to 90 km/h (provisional). B to E have a margin of 1.35; A has no clock for now,
-since its reference run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the
-clocks are generous until the driving is mended.
+rivals; the traffic drives its lanes, eleven vehicles of equal weight standing for the original's (the Beetle 1500 of
+1968, in the Mini 850's place since K's decision of 2026-11-24, a GOLF GTI 16V for the BMW cabriolet, the Corvette
+Stingray of 1970, in the 1984 Corvette's place since K's decision of 2026-11-25, the 911 Turbo 3.3, the F-150 of 1975
+for the truck, in the Toyota pickup's place since K's decision of 2026-11-25, a 928 S, the Cargo CF6000 of 1986, a van
+truck in the F-700 of 1980's place since K's decision of 2026-11-30, the Nova of 1975, added on K's decision of
+2026-11-26, the 325i Convertible of 1987, added on K's decision of 2026-11-27, the Econoline E-150 of 1983, a van added
+on K's decision of 2026-11-27, and the SJ 410 Pick-up of 1983 for the pick-up, added on K's decision of 2026-11-30), at
+4 a kilometre and up to 90 km/h (provisional). B to E have a margin of 1.35; A has no clock for now, since its reference
+run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the clocks are generous
+until the driving is mended.
 
 ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to G, each one run
 without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE RED (`fixedColors`), from the grid's
