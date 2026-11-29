@@ -960,7 +960,7 @@ Since K's decision of 2026-11-30 the [Cargo CF6000 of 1986](#ford-cargo-cf6000-o
 its place in OUT RUN's traffic, and it runs in no series (K plans it for CISCO HEAT).
 
 K's decisions (2026-11-25) are the year and the specification, that it is added to OUT RUN's traffic, the four key
-colors with the box's right side as the original and its left mirrored, the wheels' grey discs, the eight colors and
+colors (since 2026-11-30 the box's sides white with the SAYA BORG logo and the grille matte black, K), the wheels' grey discs, the eight colors and
 the two-speed axle written as its high range alone (five forward gears). The source column is the stage auditor's
 reading (2026-11-25), not read for the PRs that wrote this section: Ford's 1980 Revised Broadcast Booklet (**F**), a
 1980 F-700 sold at auction, Purple Wave EA2806 (**P**, its listing and photographs), Commercial Car Journal of October

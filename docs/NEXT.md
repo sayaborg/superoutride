@@ -464,7 +464,7 @@ K's decisions of 2026-11-25: the Ford F-700 of 1980 (F70, 4×2 Regular Cab, 171 
 two-speed axle written as its high range, a 14 ft × 96 in dry van, US) is a vehicle of its own, `FORD_F_700_1980`, and
 OUT RUN's traffic takes it as a seventh vehicle, none replaced. Its pictures are baked from K's model by the car baking
 at a spacing of 0.004 m, in four key colors (red, blue, yellow, white; the box's right side the original, the left
-mirrored), the wheels' discs grey, one yellow step, in eight colors
+mirrored, until Stage CF repainted the sides), the wheels' discs grey, one yellow step, in eight colors
 ([Arcade car selections](chase-turbo-vehicles.md#ford-f-700-of-1980-sources-versus-authored),
 [Model solids](image-assets.md#model-solids)).
 
@@ -491,7 +491,7 @@ mirrored), the wheels' discs grey, one yellow step, in eight colors
 - The front fenders' 2,457 mm has no source (it follows the 1986 truck's front track); the auctioned truck's bumper
   looks narrower than its fenders, the model's about as wide; not changed.
 - The rear track is the model's 1.823 m (measured 1.840 m); the rear inner tyres are about 3 mm smaller in radius.
-- The rear doors open as two leaves (K's source shows a roll-up door); the left side's lettering is mirrored.
+- The rear doors open as two leaves (K's source shows a roll-up door); the left side's lettering was mirrored until Stage CF.
 - The brake lamps are the lower lamps alone; the box's round red corner lamps and reflectors are drawn grey.
 - The white looks grey on the rear face and the sides (lit from the front, three steps); the yellow band is one step
   (K).
@@ -679,6 +679,11 @@ BORG logo and its grille one matte black; it then runs in no series (K plans it 
 - CF-2: OUT RUN's traffic takes the Cargo in the F-700's place, of the same weight and place in each of the six classes,
   and TURBO OUTRUN's takes it after its five, of weight 1, in each of its four classes; no measured product changes. The
   F-700 runs in no series.
+- CF-3: the F-700's pictures baked again from K's repainted model (SHA-256 `dc9f91c7…`, the branch's head `35103944`,
+  its vertices unmoved): its box's sides white with the SAYA BORG logo, its grille matte black; the recipe's model, its
+  blue key and the blue of `white` and `ivory` changed to the logo's (1, 140, 229). The other six colors keep their
+  values. The stage auditor's choices, which K may change: the logo's width (2.80 m), the rear face's lower band white,
+  the logo's blue in `white` and `ivory` alone.
 - Driven by the run driver, the Cargo recovers often where the F-700 does not. In FREE PLAY's RACE on OUT RUN's road B
   for 90 s, with the Cargo as the player's car and so its 11 rivals', the field runs recover the player 4 times and the
   rivals 30 to 31 (seeds 0 and 1; traffic off as on); the Cargo alone, 1; the F-700 the same way, 0 and 1. As OUT RUN's

@@ -1487,18 +1487,21 @@ are three steps of red, two of blue, one of yellow (K: one is enough) and three 
 greys, fourteen in all. It is the first vehicle taller than the camera, 3.377 m against 2 m, so its frame is sized from
 its nearest point ([Drawing](#vehicle-picture-generator)).
 
-Its key colors, which K did not paint: the cab, the front bumper and the box's top band (the model's red and orange)
-are the red (231, 10, 14); the box's lettering and its lower band, and the rear face's lower band, are the blue (24,
-40, 130); the box's middle band and the amber markers and lamp sections are the yellow (245, 180, 20); the box's ground,
-its sides, roof, front wall and rear doors with their fittings, is the white (236, 236, 232); each within 8. The glass
+Its key colors: the cab and the front bumper (the model's red and orange) are the red (231, 10, 14); the SAYA BORG
+logo on the box's sides, its letters, is the blue (1, 140, 229), the logo's own blue; the amber markers and lamp
+sections are the yellow (245, 180, 20); the box, its sides, the logo's white middle line, its roof, front wall, rear
+face with its lower band and rear doors with their fittings, is the white (236, 236, 232); each within 8. Since K's
+decision of 2026-11-30 the box's sides are white with the logo, 2.80 m wide and 1.426 m high at the middle of each side,
+reading the right way on both; before, they had red, yellow and blue bands and script lettering, the right side the
+original and the left its mirror. The rear face's lower band is white so that the blue key is the logo alone, and the
+small red lamps low on the box's sides are painted out with the white (the stage auditor's choices). The glass
 is (10, 10, 12), within 4 and of roughness below 0.5, three panes (the windscreen and the doors'), made flat, the
 windscreen's wipers left in it (71 % of it within 3 mm of the flat face); the magenta (255, 0, 255) is the brake lamp,
 the red of the lower left and right lamps alone. Every black part is matt, (22, 22, 24) of roughness 0.90: the tyres,
-the chassis, the grille and the mudflaps. The rims' discs and hubs are grey, the model's shading kept without its hue
+the chassis, the grille (one matte black, its bars, badge and bright points gone; K, 2026-11-30) and the mudflaps. The rims' discs and hubs are grey, the model's shading kept without its hue
 (K); the headlamps, mirrors, steps, the box's reflectors and its round red lamps keep the model's colors, greys like
 every color neither paint, glass nor lamp. No other color lies within 8 of a paint nor within 4 of the glass (the
-stage auditor counted). The box's right side, where "Super Outride" reads, is the original; its left side is its mirror
-image, lettering included (K). The rear doors open as two leaves, as the model has them.
+stage auditor counted). The rear doors open as two leaves, as the model has them.
 
 The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
 the axles (z +2.1714 and −2.1714). It is 7,181.9 mm long from the front bumper to the rear doors' fittings, 3,377 mm
@@ -1523,21 +1526,23 @@ colors (red, navy, white and yellow: Ford's Candyapple Red, Midnight Blue, Wimbl
 two checked as 1980 medium truck colors). The keys, names and base colors are the stage auditor's, which K accepted
 (2026-11-25), provisional:
 
-| Palette      | Name       | Cab and top band | Lettering and lower band | Middle band and markers | Box           |
-| ------------ | ---------- | ---------------- | ------------------------ | ----------------------- | ------------- |
-| `white`      | WHITE      | 231, 10, 14      | 24, 40, 130              | 245, 180, 20            | 236, 236, 232 |
-| `ivory`      | IVORY      | 231, 10, 14      | 24, 40, 130              | 245, 180, 20            | 232, 224, 200 |
-| `aluminum`   | ALUMINUM   | 24, 40, 130      | 196, 22, 30              | 245, 180, 20            | 186, 190, 192 |
-| `yellow`     | YELLOW     | 240, 190, 40     | 24, 40, 130              | 236, 236, 232           | 240, 190, 40  |
-| `orange`     | ORANGE     | 236, 236, 232    | 24, 40, 130              | 245, 180, 20            | 226, 110, 30  |
-| `light-blue` | LIGHT BLUE | 236, 236, 232    | 24, 40, 130              | 245, 180, 20            | 140, 180, 214 |
-| `dark-green` | DARK GREEN | 231, 10, 14      | 236, 236, 232            | 245, 180, 20            | 30, 84, 60    |
-| `navy`       | NAVY       | 26, 40, 100      | 236, 236, 232            | 245, 180, 20            | 26, 40, 100   |
+| Palette      | Name       | Cab           | Logo          | Markers       | Box           |
+| ------------ | ---------- | ------------- | ------------- | ------------- | ------------- |
+| `white`      | WHITE      | 231, 10, 14   | 1, 140, 229   | 245, 180, 20  | 236, 236, 232 |
+| `ivory`      | IVORY      | 231, 10, 14   | 1, 140, 229   | 245, 180, 20  | 232, 224, 200 |
+| `aluminum`   | ALUMINUM   | 24, 40, 130   | 196, 22, 30   | 245, 180, 20  | 186, 190, 192 |
+| `yellow`     | YELLOW     | 240, 190, 40  | 24, 40, 130   | 236, 236, 232 | 240, 190, 40  |
+| `orange`     | ORANGE     | 236, 236, 232 | 24, 40, 130   | 245, 180, 20  | 226, 110, 30  |
+| `light-blue` | LIGHT BLUE | 236, 236, 232 | 24, 40, 130   | 245, 180, 20  | 140, 180, 214 |
+| `dark-green` | DARK GREEN | 231, 10, 14   | 236, 236, 232 | 245, 180, 20  | 30, 84, 60    |
+| `navy`       | NAVY       | 26, 40, 100   | 236, 236, 232 | 245, 180, 20  | 26, 40, 100   |
 
-In `yellow` and `navy` the cab and box are one color and the top band melts into the box; in `yellow` alone the
-markers are white. The listing's default is `white`, the model's own. The model is K's `ford-f-700-1980.glb` (SHA-256
-`89b21b24…`), kept on K's branch `codex/ford-f-700-1980-glb-source`, never on main; it has no wheel nodes, and its front
-hub is (0, 0.5095, 2.1714).
+In `yellow` and `navy` the cab and box are one color; in `yellow` alone the markers are white. The table's blue column
+is now the logo's: in `white` and `ivory` it is the logo's blue; the other six keep their earlier values (red, navy,
+white), which read better than the logo's blue on their boxes (the stage auditor's choice). The listing's default is
+`white`, the model's own. The model is K's `ford-f-700-1980.glb` (SHA-256 `dc9f91c7…`, the branch's head `35103944`, the
+earlier model's vertices unmoved and its texture repainted), kept on K's branch `codex/ford-f-700-1980-glb-source`,
+never on main; it has no wheel nodes, and its front hub is (0, 0.5095, 2.1714).
 
 **The Nova of 1975.** Its set, `chevrolet-nova-1975`, is baked from K's model of the 1975 Nova 4-Door Sedan by the
 F-700's recipe (K, 2026-11-26): the same light, reflections, glare, glass key, 64 directions and brake lamp colors, none
