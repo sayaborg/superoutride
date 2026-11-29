@@ -33,9 +33,10 @@ Each line is one area as it stands, with the document that owns it.
   47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
   again without the Mini 850 of 1964, which the Morris 850 replaces
   ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), 47 with the SJ 410 Pick-up of 1983
-  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)) and 48 with the 240D of 1977
-  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), in the same
-  ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), 48 with the 240D of 1977
+  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)) and 49 with the Wrangler of 1987
+  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), in the same ledger; the Nova 250 of 1977 is
+  now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -49,7 +50,8 @@ Each line is one area as it stands, with the document that owns it.
   [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
   [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
   [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
-  [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored)). Among the fourteen, the
+  [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored),
+  [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -87,7 +89,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -770,6 +772,38 @@ solids](image-assets.md#model-solids)).
   area (0.44, 2.05 m²), the idle and redline (a forum's quotation of the workshop manual); the mass (Europe's, without
   the US bumpers); every exhaust value; the colors' names (a paint seller's list) and their base colors but the red.
 - Not checked: the 1977 US catalogue (dimensions, weight, power, the manual's ratios, colors).
+
+## Stage YJ — The Wrangler of 1987 in three series' traffic
+
+K's decisions of 2026-11-30: the Jeep Wrangler YJ of 1987, its first year (US, the 2.5 L four, 5MT, a bikini top over
+the front seats alone), is a vehicle of its own, `JEEP_WRANGLER_1987`, shared by three series' traffic: TOP SPEED's
+four-wheel drive, added after its vehicles, and TURBO OUTRUN's and ENDURO RACER's Jeep, in place of `WRANGLER_YJ_1995`,
+which this car replaces and which then goes. The model's driver stays and the rear has no spare tyre (K). K's model had
+its wheelbase lengthened, 4.6 % short for its width, and its front shortened by about 4 cm ([Arcade car
+selections](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- YJ-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `84aff113…`, on
+  `codex/jeep-wrangler-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- YJ-2: TURBO OUTRUN's traffic, in each of its four classes, and ENDURO RACER's, in its one, take the Wrangler of 1987
+  in `WRANGLER_YJ_1995`'s place, of the same weight and place; TOP SPEED's, in each of its seven classes, takes it after
+  its vehicles, of weight 1.
+- YJ-3: `WRANGLER_YJ_1995` removed, as the Mini 850 of 1964 in M850-3.
+- The loudness measurement runs its sound to −43.5 LUFS (`WRANGLER_YJ_1995`'s −43.4), not heard; the other 48
+  vehicles' entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one
+  process.
+- SELECT VEHICLE opens on COLORADO RED, the default, as 1/8, the key's, first. The selection order is 59, after the 240D's
+  58; `WRANGLER_YJ_1995`'s 43 is left free once YJ-3 removes it.
+- To look at in DEV: revving and driving's sound; the eight colors (K has not seen them); the driver and seats, greyish
+  on every color, the first person in the traffic; the glass, the windscreen's front face alone, its faces seen from the
+  rear matte black; the front bumper about 4 cm thinner than the model's; the matte black top, roll bar, flares, bumpers
+  and mirrors; the mirrors, 2.107 m across (the body 1.676 m); the tyres' outer faces about 6 mm outside the flares.
+- Estimates and secondary sources: the length (without the spare) and height (the bikini top at the open body's
+  height), the axles (a rear share of 0.47), the CG height (0.67 m), drag (0.735 kg/m) and redline (5,500 rpm), all
+  `WRANGLER_YJ_1995`'s; the idle (750 rpm); the tyres' rolling radius (0.352 m, the nominal size); the exhaust, the 1995
+  car's value for value, nothing read for the 1987 car; the colors' names (paint charts) and their base colors but the
+  red.
+- Not checked: whether the 1987 Wrangler was offered in these eight colors.
 
 ## Stage F120 — The F40 of 1988
 

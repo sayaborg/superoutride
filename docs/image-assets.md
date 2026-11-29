@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1883,6 +1883,47 @@ The listing's default is `signal-red`, the model's red, the key's and the recipe
 on SIGNAL RED as 1/8. The model is K's `mercedes-benz-240d-1977.glb` (SHA-256 `832aa76f…`), kept on K's branch
 `codex/mercedes-benz-240d-1977-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3213,
 1.3975).
+
+**The Wrangler of 1987.** Its set, `jeep-wrangler-1987`, is baked from K's model of the Jeep Wrangler YJ of 1987 with a
+bikini top, by the Econoline E-150's recipe (the stage auditor's): the same one key color, the body's red (200, 20, 26)
+within 8, the same light, reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys),
+spacing (0.004 m), 64 directions and brake lamp colors, none moved for this car. K (2026-11-30) kept the model's driver
+and left it without a spare tyre on the rear. The bikini top, the roll bar, the flares, the bumpers and the mirrors are
+matte black; the driver and the seats are not the key's color and show greyish on every livery. The only glass is the
+windscreen's front face; the faces behind it, seen from the rear, are matte black. The magenta (255, 0, 255) is the
+brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.1865 and −1.1865, the 2,373 mm wheelbase). K's model had a wheelbase 4.6 % short for its width: the
+axles are moved apart and the part ahead of the front tyres shortened by about 4 cm, so that the front bumper is about 4
+cm thinner than the model's, to AMC's 607 mm front overhang. It is 3,808 mm long without a spare (AMC's 3,862 mm is to
+the spare), its rear the model's shape at the width's scale (828 mm behind the rear axle), 1,676 mm across the flares
+and 2,107 mm across the mirrors, and its bikini top is laid at the open body's 1,744 mm. Its tyres are P215/75R15, drawn
+at their nominal size (0.7035 m across, 0.215 m wide), and its four wheels are spun at that size: centres (±0.7365,
+0.35175, ±1.1865) m, AMC's 1,473 mm tracks, radius 0.35175 and width 0.215; the rims are 0.202, the model's edge between
+wheel and tyre measured (0.200–0.205 m). At these nominal values each tyre's outer face stands about 6 mm outside its
+flare. Measured on the model, the tyres are 0.704 m across and their lowest points stand 0.1 to 0.6 mm above the road
+(the stage auditor's).
+
+Its eight liveries take the names and codes of paint charts of 1987 AMC and Jeep colors (uniquecarsandparts.com.au,
+paintscratch.com, secondary sources; BE, 9B, AB, 2B, AJ, 3D, 4M and P1); whether the 1987 Wrangler was offered in them
+was not checked (AMC's kit says only that metallic paints were offered), and K has not seen them. The base colors but
+the key's red are the stage auditor's, provisional, not measured from paint samples:
+
+| Palette                | Name                 | Base color    |
+| ---------------------- | -------------------- | ------------- |
+| `colorado-red`         | COLORADO RED         | 200, 20, 26   |
+| `olympic-white`        | OLYMPIC WHITE        | 238, 236, 228 |
+| `beige`                | BEIGE                | 206, 184, 146 |
+| `sun-yellow`           | SUN YELLOW           | 236, 196, 40  |
+| `medium-blue-metallic` | MEDIUM BLUE METALLIC | 58, 92, 150   |
+| `sterling-metallic`    | STERLING METALLIC    | 170, 174, 178 |
+| `charcoal-metallic`    | CHARCOAL METALLIC    | 72, 74, 78    |
+| `classic-black`        | CLASSIC BLACK        | 26, 26, 28    |
+
+The listing's default is `colorado-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE
+opens on COLORADO RED as 1/8. The model is K's `jeep-wrangler-1987.glb` (SHA-256 `84aff113…`), kept on K's branch
+`codex/jeep-wrangler-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.35175, 1.1865).
 
 ## HUD picture generator
 

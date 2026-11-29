@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 59,
+  "visuals": {
+    "spriteSet": "jeep-wrangler-1987",
+    "palette": "colorado-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "colorado-red": "COLORADO RED",
+      "olympic-white": "OLYMPIC WHITE",
+      "beige": "BEIGE",
+      "sun-yellow": "SUN YELLOW",
+      "medium-blue-metallic": "MEDIUM BLUE METALLIC",
+      "sterling-metallic": "STERLING METALLIC",
+      "charcoal-metallic": "CHARCOAL METALLIC",
+      "classic-black": "CLASSIC BLACK"
+    }
+  },
+  "sound": "JEEP_WRANGLER_1987",
+  "metadata": {
+    "manufacturer": "Jeep",
+    "model": "Wrangler",
+    "period": "1987",
+    "mobileLabel": "YJ",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "YJ", "shortLabel": "YJ" },
+    "selectedSpecification": ["USA", "2.5L / 5MT", "bikini top"],
+    "physicsAnchor": { "modelYear": "1987", "market": "USA" }
+  }
+}

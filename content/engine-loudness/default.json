@@ -291,6 +291,12 @@
       "vehicleSha256": "2e8803c3907cb7ea979e255b45850318c0bc9bd3708d5c738a813c0fb7c40b56",
       "soundSha256": "11952329299516a79531b7df08d16d9f1762d12c9c65513c69a54030b13fa1a7",
       "lufs": -44.584516640012055
+    },
+    {
+      "vehicleId": "JEEP_WRANGLER_1987",
+      "vehicleSha256": "10863851da3879c3f36f137914cf4cd43c7609e226b58b1c24f99f7b91a9ee2b",
+      "soundSha256": "e268be57e5a510856754c81569aa23ed0dff0a870ea254220a33fcc14a144f85",
+      "lufs": -43.45674538637691
     }
   ]
 }

@@ -10,7 +10,9 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 [Ford Econoline E-150 of 1983](#ford-econoline-e-150-of-1983-sources-versus-authored), the
 [Ford Cargo CF6000 of 1986](#ford-cargo-cf6000-of-1986-sources-versus-authored), the
 [Suzuki SJ 410 Pick-up of 1983](#suzuki-sj-410-pick-up-of-1983-sources-versus-authored) and the
-[Mercedes-Benz 240D of 1977](#mercedes-benz-240d-of-1977-sources-versus-authored), and the
+[Mercedes-Benz 240D of 1977](#mercedes-benz-240d-of-1977-sources-versus-authored), the
+[Jeep Wrangler of 1987](#jeep-wrangler-of-1987-sources-versus-authored), for TURBO OUTRUN's, ENDURO RACER's and TOP
+SPEED's traffic, and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
 [its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
@@ -1574,3 +1576,88 @@ The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for th
 loads, Cd, frontal area, drawing of the exhaust or workshop data was read. Not decided, for K
 ([NEXT](NEXT.md#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)): the estimates and the secondary
 values above, and the colors.
+
+## Jeep Wrangler of 1987: sources versus authored
+
+K takes the Jeep Wrangler YJ of 1987, its first year, for the Jeep of three series' traffic (K, 2026-11-30): TOP SPEED's
+four-wheel drive, added there; TURBO OUTRUN's Jeep and ENDURO RACER's, in place of `WRANGLER_YJ_1995`, the hand-drawn
+provisional car this one replaces; nothing here claims the originals say so. `JEEP_WRANGLER_1987` is the standard car:
+the AMC 2.5 L four, the Aisin M-5 five-speed manual and P215/75R15 tyres, with a bikini top over the front seats alone,
+the rear open, its driver kept and no spare tyre on the rear (K). It is driven by its rear wheels: the part-time
+four-wheel drive's front axle is not represented, the paved road's two-wheel drive alone. Its listing selects the US
+car, the 2.5L / 5MT and the bikini top; its engine is shown as `I4`, its identifier and name as `YJ`. FREE PLAY's
+classes offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car.
+
+The source column is the stage auditor's reading (2026-11-30), not read for the PR that wrote this section, of:
+
+- **A**, AMC's 1987 Jeep Wrangler press kit (13 May 1986), "TECHNICAL SPECIFICATIONS 1987 WRANGLER", a primary source
+  read from its page's picture ([page](https://images-stag.jazelc.com/uploads/theautopian-m2en/scan0006-Large-790x1024.jpeg),
+  [kit](https://images-stag.jazelc.com/uploads/theautopian-m2en/1987JeepPressKit.pdf));
+- **B**, the same kit's "1987 JEEP WRANGLER HORSEPOWER, TORQUE AND ESTIMATED FUEL ECONOMY RATINGS", a primary source
+  ([page](https://images-stag.jazelc.com/uploads/theautopian-m2en/scan0007-Large-790x1024.jpeg));
+- **C**, paint charts of 1987 AMC and Jeep colors, **secondary**
+  ([uniquecarsandparts.com.au](https://uniquecarsandparts.com.au/colour_swatch_amc_1987A),
+  [paintscratch.com](https://www.paintscratch.com/touch_up_paint/Jeep/1987.html)).
+
+| Item                 | Source (auditor's reading)                                                                      | Authored `JEEP_WRANGLER_1987`                                                                               | Class              |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length               | 3,862 mm with the spare tyre, overhangs 607 mm front and 882 mm rear to the spare (A)           | **3.808 m**: 607 mm + the wheelbase + 828 mm, the model's rear without a spare (K) at the width's scale     | source, estimate   |
+| Width, height        | 1,676 mm (A); 1,744 mm open body, 1,828 mm with the soft top (A)                                | 1.676 m; **1.744 m**, the bikini top laid at the open body's height, on the screen's frame and the roll bar | source, estimate   |
+| Tracks, wheelbase    | 1,473 / 1,473 mm; 2,373 mm (A)                                                                  | 1.473 / 1.473 m; 2.373 m                                                                                    | source             |
+| Mass                 | 1,301 kg (2,868 lb) empty, the four (A)                                                         | **1,376 kg**: 1,301 + the 75 kg driver                                                                      | source, calculated |
+| Axles                | —                                                                                               | **1.1153 / 1.2577 m** from the CG: a rear share of 0.47, `WRANGLER_YJ_1995`'s (no axle loads were read)     | estimate           |
+| Engine               | AMC 2.5 L four, OHV, 98.4 × 81.0 mm, 2,466 cc, 9.2:1 (A)                                        | 2,466 cc, `cycle` 4, 9.2; idle **750** (no source)                                                          | source, estimate   |
+| Power, torque        | 117 hp at 5,000 rpm, 135 lb-ft at 3,500 rpm (B)                                                 | Point 3: 183.035423 N m at 3,500; point 4: 166.629276 N m at 5,000 (117 hp)                                 | source             |
+| Curve's other points | —                                                                                               | 106.16 at 750 and 155.58 at 2,125 (0.58 and 0.85 of point 3's), 136.636006 at 5,500 (0.82 of 4's)           | estimate           |
+| Redline              | —                                                                                               | **5,500 rpm**, `WRANGLER_YJ_1995`'s; the check holds ((1 − 0.82) × 5,000 / (5,500 − 5,000) = 1.8 ≥ 1)       | estimate           |
+| Transmission         | Aisin M-5: 3.93 / 2.33 / 1.45 / 1.00 / 0.84; axle 4.11, the four's only; transfer high 1.00 (A) | As A, shifted by the existing automatic shifts                                                              | source             |
+| Drive                | Part-time four-wheel drive, the front axle disconnected (A)                                     | `frontDriveTorqueFraction` 0, two-wheel drive alone                                                         | source, estimate   |
+| Tires                | P215/75R15 on 15 × 7.0JJ (A)                                                                    | Radii **0.352 m**, half the nominal 703.5 mm; inertias 3.098 / 3.345                                        | source, estimate   |
+| Drag                 | —                                                                                               | **0.735 kg/m**, `WRANGLER_YJ_1995`'s; no Cd or frontal area was read                                        | estimate           |
+| CG height            | —                                                                                               | **0.67 m**, `WRANGLER_YJ_1995`'s                                                                            | estimate           |
+| Inertias             | —                                                                                               | Box estimates 1,985 / 2,012 kg m² (on 3.808 m)                                                              | calculated         |
+| Brakes               | —                                                                                               | 1,376 × 11.5 m/s², 65:35, × 0.352 m, to 25 N m: 3,625 / 1,950 N m                                           | game design        |
+| Suspension           | Spring rates and travel (A, not used)                                                           | 1.5 Hz, 0.4, 0.3 m                                                                                          | game design        |
+| Exhaust              | —                                                                                               | `WRANGLER_YJ_1995`'s, value for value (the same AMC 2.5 L family); nothing read for the 1987 car            | estimate           |
+
+Its reach, half the diagonal of its length and width, is 2.08 m, under the 4 m limit.
+
+### The Wrangler of 1987 in the current model
+
+- Its five forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
+  The transfer box's high range (1.00) changes nothing; its low range and the front drive are not represented.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.352 m, is the tyre's nominal half
+  diameter, and its pictures draw 0.35175 m.
+- Its engine sound is `WRANGLER_YJ_1995`'s exhaust, value for value, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)); that note points to the first-written exhaust kept in
+  `sayaborg/callcutter`. The loudness measurement runs it to −43.5 LUFS (`WRANGLER_YJ_1995`'s is −43.4), not
+  heard.
+- Its pictures are baked from K's model in eight colors, COLORADO RED the default, at a spacing of 0.004 m
+  ([Model solids](image-assets.md#model-solids)). Its driver is the first person seen in the traffic.
+
+### The Wrangler of 1987 on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                        | Measured                                                       |
+| ------------------------------ | -------------------------------------------------------------- |
+| 0–100 km/h                     | 11.2 s (60 mph in 10.5 s); 200 km/h not reached                |
+| 0–400 m, 0–1,000 m             | 17.8 s, 33.6 s (between 1 s samples)                           |
+| Speed after 240 s              | 163.1 km/h in fourth at 5,084 rpm, below the redline; no fifth |
+| Redline speeds, first to fifth | 45, 76, 122, 178, 211 km/h                                     |
+| Shifts                         | 45, 76 and 122 km/h, at 3.0, 6.5 and 17.3 s                    |
+| Braking from 100 km/h          | 2.62 s, 37.3 m                                                 |
+
+It launches, shifts through four of its five gears and restarts from rest (84 km/h 8 s after stopping); as
+`WRANGLER_YJ_1995`, it settles in fourth under the existing automatic-shift rule. `WRANGLER_YJ_1995`, measured the same
+way, reaches 100 km/h in 11.0 s and 163.4 km/h after 240 s.
+
+### The Wrangler of 1987's sources
+
+The stage auditor's reading (2026-11-30) of A, B and C above, not read for these PRs. No axle loads, Cd, frontal area,
+idle, redline or exhaust of the 1987 car was read. Not decided, for K
+([NEXT](NEXT.md#stage-yj--the-wrangler-of-1987-in-three-series-traffic)): the estimates above, the exhaust taken from the
+1995 car, and the colors.
