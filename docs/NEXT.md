@@ -644,7 +644,7 @@ filler cap and tail pipe stay
 - M850-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `b59d336c…`, on
   `codex/morris-850-1960-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - M850-2: TURBO OUTRUN's traffic takes the Morris 850 in the four places of `AUSTIN_MINI_850_1964`, of the same weights
-  and speeds.
+  and speeds; no measured product changes, and no series runs the Mini 850 any more.
 - M850-3: `AUSTIN_MINI_850_1964` removed (its definition, sound, listing, set and loudness entry, its place in the
   ledger's validation and its hand-drawn shape), the ledger's generated documents made again by their tools.
 - The loudness measurement runs its sound to −45.3 LUFS (the Mini 850's −46.1), not heard; the other 45 vehicles'

@@ -1109,8 +1109,9 @@ ARCADE TRIBUTE - TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on
 run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in
 GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`); the
 traffic drives its lanes, six vehicles of equal weight standing for the original's (the C4 Corvette, the Nova of 1975,
-in the Nova 250's place since K's decision of 2026-11-26, the Mini 850, the Wrangler, a 911 Turbo 3.3 and the Cargo
-CF6000 of 1986, a van truck added on K's decision of 2026-11-30), at 4 a kilometre and up to 90 km/h (provisional). The
+in the Nova 250's place since K's decision of 2026-11-26, the Morris 850 of 1960, in the Mini 850's place since K's
+decision of 2026-11-30, the Wrangler, a 911 Turbo 3.3 and the Cargo CF6000 of 1986, a van truck added on K's decision
+of 2026-11-30), at 4 a kilometre and up to 90 km/h (provisional). The
 F40's reference runs recover 4 to 10 times a section.
 
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
