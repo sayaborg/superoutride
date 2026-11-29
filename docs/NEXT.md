@@ -755,7 +755,7 @@ solids](image-assets.md#model-solids)).
 - W123-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `832aa76f…`, on
   `codex/mercedes-benz-240d-1977-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - W123-2: OUT RUN's traffic, in each of its six classes, and TOP SPEED's, in each of its seven, take the 240D after
-  their vehicles, of weight 1.
+  their vehicles, of weight 1; no measured product changes.
 - The loudness measurement runs its sound to −44.6 LUFS, not heard; the other 47 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process. Nothing of a diesel's own
   sound is made (as the Cargo CF6000's).

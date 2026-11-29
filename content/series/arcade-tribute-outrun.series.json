@@ -77,6 +77,10 @@
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -150,6 +154,10 @@
           },
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],
@@ -225,6 +233,10 @@
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -298,6 +310,10 @@
           },
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],
@@ -373,6 +389,10 @@
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -446,6 +466,10 @@
           },
           {
             "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],

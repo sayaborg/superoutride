@@ -49,6 +49,10 @@
           {
             "vehicle": "FORD_F_150_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -94,6 +98,10 @@
           },
           {
             "vehicle": "FORD_F_150_1975",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],
@@ -141,6 +149,10 @@
           {
             "vehicle": "FORD_F_150_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -186,6 +198,10 @@
           },
           {
             "vehicle": "FORD_F_150_1975",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],
@@ -233,6 +249,10 @@
           {
             "vehicle": "FORD_F_150_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -279,6 +299,10 @@
           {
             "vehicle": "FORD_F_150_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -324,6 +348,10 @@
           },
           {
             "vehicle": "FORD_F_150_1975",
+            "weight": 1
+          },
+          {
+            "vehicle": "MERCEDES_BENZ_240D_1977",
             "weight": 1
           }
         ],
