@@ -787,7 +787,7 @@ solids](image-assets.md#model-solids)).
   `codex/jeep-wrangler-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - YJ-2: TURBO OUTRUN's traffic, in each of its four classes, and ENDURO RACER's, in its one, take the Wrangler of 1987
   in `WRANGLER_YJ_1995`'s place, of the same weight and place; TOP SPEED's, in each of its seven classes, takes it after
-  its vehicles, of weight 1.
+  its vehicles, of weight 1; no measured product changes.
 - YJ-3: `WRANGLER_YJ_1995` removed, as the Mini 850 of 1964 in M850-3.
 - The loudness measurement runs its sound to −43.5 LUFS (`WRANGLER_YJ_1995`'s −43.4), not heard; the other 48
   vehicles' entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one
