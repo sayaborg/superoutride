@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 56,
+  "visuals": {
+    "spriteSet": "ford-cargo-cf-6000-1986",
+    "palette": "white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "white": "WHITE",
+      "ivory": "IVORY",
+      "aluminum": "ALUMINUM",
+      "yellow": "YELLOW",
+      "orange": "ORANGE",
+      "light-blue": "LIGHT BLUE",
+      "dark-green": "DARK GREEN",
+      "navy": "NAVY"
+    }
+  },
+  "sound": "FORD_CARGO_CF_6000_1986",
+  "metadata": {
+    "manufacturer": "Ford",
+    "model": "Cargo CF6000",
+    "period": "1986",
+    "mobileLabel": "CF6000",
+    "engine": "I6",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "Cargo CF6000", "shortLabel": "CF6000" },
+    "selectedSpecification": ["6.6L turbo diesel", "153 in / 5MT", "16 ft van body"],
+    "physicsAnchor": { "modelYear": "1986", "market": "USA" }
+  }
+}

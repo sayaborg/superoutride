@@ -6,8 +6,9 @@ the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-ver
 [Ford F-150 of 1975](#ford-f-150-of-1975-sources-versus-authored), the
 [Chevrolet Corvette Stingray of 1970](#chevrolet-corvette-stingray-of-1970-sources-versus-authored), the
 [Ford F-700 of 1980](#ford-f-700-of-1980-sources-versus-authored), the
-[BMW 325i Convertible of 1987](#bmw-325i-convertible-of-1987-sources-versus-authored) and the
-[Ford Econoline E-150 of 1983](#ford-econoline-e-150-of-1983-sources-versus-authored), and the
+[BMW 325i Convertible of 1987](#bmw-325i-convertible-of-1987-sources-versus-authored), the
+[Ford Econoline E-150 of 1983](#ford-econoline-e-150-of-1983-sources-versus-authored) and the
+[Ford Cargo CF6000 of 1986](#ford-cargo-cf6000-of-1986-sources-versus-authored), and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
 [its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
@@ -1325,3 +1326,75 @@ The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for th
 pictures, could not be opened. No axle loads, Cd, frontal area or drawing of the exhaust was read. Not decided, for K
 ([NEXT](NEXT.md#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)): the estimates and the secondary values
 above, the idle's reading, the colors and their names.
+
+## Ford Cargo CF6000 of 1986: sources versus authored
+
+K takes a cab-over van truck for OUT RUN's and TURBO OUTRUN's traffic, the Ford Cargo CF6000 of 1986 (K, 2026-11-30);
+nothing here claims either original says so. `FORD_CARGO_CF_6000_1986` is the 1986 US Cargo CF6000 on the 153 in
+wheelbase, the shortest of the three, with Ford's 6.6 L turbocharged direct-injection diesel inline six, a five-speed
+manual with a direct top and a single-speed 4.88 axle, and a 16 ft × 96 in Morgan dry van body, the F-700's of 1980
+lengthened by 2 ft. Its listing selects the 6.6L turbo diesel, the 153 in / 5MT and the 16 ft van body; its engine is
+shown as `I6`, its name as `Cargo CF6000`. FREE PLAY's classes offer it through catalog membership, as every vehicle.
+Its numbers follow this ledger's [conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among
+them add no formula or rule and no exception for this truck.
+
+The source column is the stage auditor's reading (2026-11-30) of Ford's 1986 Cargo catalogue (**C**,
+[PDF](https://xr793.com/wp-content/uploads/2022/09/1986-Ford-Cargo-Trucks.pdf)), not read for the PR that wrote this
+section. No CF6000 with a 16 ft body was found on record (a 20 ft one of 1986 and of 1988 were, in secondary sources),
+nor whether Morgan sold a 16 ft × 96 in body in 1986; K took a real CF6000 with a real 16 ft body. A 20 ft or 18 ft body
+would put the truck's reach, half the diagonal of its length and painted width, over the 4 m limit; this one's is
+3.874 m.
+
+| Item                  | Source (auditor's reading)                                                                            | Authored `FORD_CARGO_CF_6000_1986`                                                                                              | Class              |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length, width, height | Wheelbase 153 in (3,886 mm); bumper to front axle 52.7 in (BBC 82.7 less 30) (C); the box an estimate | **7.306 / 2.581 / 3.414 m**, the model measured; the width its widest painted part, the cab (2.718 m with the mirrors)          | source, calculated |
+| Tracks                | Front 80.4 in (2,042 mm) (C)                                                                          | 2.042 / 1.872 m: the front as C, the rear the model's paired wheels' centre                                                     | source, calculated |
+| Mass                  | GVW 26,500 lb (C); no empty weight found                                                              | **5,425 kg**: the chassis, the box and the driver                                                                               | estimate           |
+| Axles                 | —                                                                                                     | 2.0208 / 1.8654 m from the CG, the model measured                                                                               | estimate           |
+| Engine                | 6.6 L (401 cu in) turbo diesel six, 4.4 × 4.4 in, 17.0:1, governed at 2,600 rpm (C)                   | 6,578 cc, `cycle` 4, 17.0; idle **700** and redline **2,850 rpm**, above the governor                                           | source, estimate   |
+| Power, torque         | 165 bhp gross at 2,600, 388 lb-ft at 1,600, 49 states (C)                                             | Point 3: 526.057364 N m at 1,600; point 4: 451.903855 N m at 2,600 (165 bhp)                                                    | source             |
+| Curve's other points  | —                                                                                                     | 305.113271 at 700 and 447.148759 at 1,150 (0.58 and 0.85 of point 3's), 370.561161 at 2,850 (0.82 of 4's)                       | estimate           |
+| Transmission          | Five-speed manual, direct top; axle 4.88, the CF6000's standard (C); ratios not given                 | **6.99 / 4.09 / 2.24 / 1.47 / 1.00**, the F-700's (the Clark five-speed's not read); final 4.88                                 | estimate, source   |
+| Tires                 | 10R22.5 (C)                                                                                           | Radii 0.488 m (1.019 m across, an estimate, less the F-150's share of squash); inertias `25r²` / `27r²` = 5.954 / 6.43          | source, estimate   |
+| Drag                  | —                                                                                                     | `q = 0.5 × 1.225 × 0.8 × 6.25 m²` = **3.0625 kg/m**, the F-700's                                                                | estimate           |
+| CG height             | —                                                                                                     | 1.25 m, the F-700's                                                                                                             | estimate           |
+| Inertias              | —                                                                                                     | Box estimates 27,143 / 29,400 kg m²                                                                                             | calculated         |
+| Brakes                | —                                                                                                     | 5,425 × 11.5 m/s², 65:35, × 0.488 m, to 25 N m: 19,800 / 10,650 N m                                                             | game design        |
+| Suspension            | —                                                                                                     | 1.5 Hz, 0.4, 0.3 m                                                                                                              | game design        |
+| Firing                | An inline six, 1-5-3-6-2-4                                                                            | `firingPhases` by sixths                                                                                                        | estimate           |
+| `exhaust.valve`       | —                                                                                                     | **0.041 m**, `open` 0.3611 (260 / 720)                                                                                          | estimate           |
+| `exhaust.diameter`    | —                                                                                                     | **0.047 m**: the valve × 1.14                                                                                                   | estimate           |
+| `exhaust.tubes`       | No drawing read                                                                                       | A log manifold to the turbocharger at its middle, 0.34 / 0.21 / 0.07 m from a 137 mm bore spacing; one of **3.5 m** to the open | estimate           |
+
+### The Cargo CF6000 in the current model
+
+- Its five forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
+  OUT RUN's traffic at 90 km/h runs it in fifth at about 2,390 rpm.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): it sounds as a petrol inline six; the kernel has no form for a
+  diesel's combustion or a turbine, and none is added. The loudness measurement runs it to −45.6 LUFS, not heard.
+- Its pictures are baked from K's model in the F-700's eight colors, WHITE the default, the SUPER OUTRIDE logo in the
+  keys' colors, at a spacing of 0.004 m ([Model solids](image-assets.md#model-solids)).
+
+### The Cargo CF6000 on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+truck's figures and not tuned:
+
+| Measure                        | Measured                                            |
+| ------------------------------ | --------------------------------------------------- |
+| 0–100 km/h                     | 41.0 s (60 mph in 35.6 s)                           |
+| 0–400 m, 0–1,000 m             | 24.0 s, 46.6 s (between 1 s samples)                |
+| Speed after 240 s              | 106.2 km/h in fifth at 2,825 rpm, below the redline |
+| Redline speeds, first to fifth | 15, 26, 48, 73, 107 km/h                            |
+| Shifts                         | 16, 26, 48 and 73 km/h, at 1.1, 2.2, 6.2 and 15.1 s |
+| Braking from 100 km/h          | 2.55 s, 36.4 m                                      |
+
+It launches, shifts through all five gears and restarts from rest (54 km/h 8 s after stopping).
+
+### The Cargo CF6000's sources
+
+The stage auditor's reading (2026-11-30), not read for these PRs: Ford's 1986 Cargo catalogue, secondary records of a
+1986 and a 1988 CF6000 with 20 ft bodies, and Morgan's present dry van bodies. No Ford source for the gear ratios, the
+empty weight or the exhaust, and no valve data, was read. Not decided, for K
+([NEXT](NEXT.md#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)): the estimates above.

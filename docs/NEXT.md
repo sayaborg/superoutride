@@ -29,8 +29,9 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage F700](#stage-f700--the-f-700-of-1980-in-out-runs-traffic)), 42 with the 325i Convertible of 1987
   ([Stage E30](#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)), 43 with the 300ZX 2+2 of 1984, 44 with
   its police car ([Stage Z31](#stage-z31--the-300zx-22-of-1984-and-its-police-car)), 45 with the Econoline E-150 of
-  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)) and 46 with the Morris 850 of 1960
-  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), in the same ledger; the Nova 250 of 1977 is now
+  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960
+  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)) and 47 with the Cargo CF6000 of 1986
+  ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -42,7 +43,8 @@ Each line is one area as it stands, with the document that owns it.
   [the 325i Convertible's](chase-turbo-vehicles.md#bmw-325i-convertible-of-1987-sources-versus-authored),
   [the 300ZX 2+2's](chase-turbo-vehicles.md#nissan-300zx-22-of-1984-sources-versus-authored),
   [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
-  [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored)). Among the fourteen, the
+  [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
+  [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -80,7 +82,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -661,6 +663,31 @@ filler cap and tail pipe stay
   the British launch colors; that the US car's "White, Red or Blue" were these is the stage auditor's estimate) and
   their base colors; the tyre's drawn size (a present-day 5.20-10's).
 - Not checked: BMC's US color chart of 1960, the original pages of the workshop manual.
+
+## Stage CF — The Cargo CF6000 of 1986 and the F-700 repainted
+
+K's decisions of 2026-11-30: the van trucks are two Fords with the same Morgan dry van body, 96 in wide, of two lengths.
+The Ford Cargo CF6000 of 1986 (US, a cab-over on the 153 in wheelbase, the 6.6 L turbo diesel inline six, 5MT, a 16 ft
+box with the SUPER OUTRIDE logo) is a vehicle of its own, `FORD_CARGO_CF_6000_1986`; it takes the F-700's place in OUT
+RUN's traffic and is added to TURBO OUTRUN's. The F-700 of 1980 stays a vehicle, its box's sides white with the SAYA
+BORG logo and its grille one matte black; it then runs in no series (K plans it for CISCO HEAT)
+([Arcade car selections](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
+[Model solids](image-assets.md#model-solids)).
+
+- CF-1: the Cargo added (definition, sound, listing, the set baked from K's model, SHA-256 `dbd51a68…`, on
+  `codex/ford-cargo-cf-6000-1986-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- The Cargo's sound is a petrol six's, as the kernel writes every engine: no diesel combustion and no turbine (the
+  kernel has no form for them). The loudness measurement runs it to −45.6 LUFS, not heard. Its last firing phase is 5/6
+  as every six's (the stage brief wrote 0.8333333333333333, one bit under).
+- Its reach, half the diagonal of its length and painted width, is 3.874 m, under the 4 m limit; a 20 ft or 18 ft box
+  would exceed it.
+- Estimates: the Cargo's mass (5,425 kg, no empty weight found), CG height, gear ratios (the F-700's; the Clark
+  five-speed's not read), redline (2,850 rpm, above the 2,600 governor), idle, drag, the tyres' diameter, the whole
+  exhaust, the box's outer length (the F-700's 14 ft box plus 2 ft) and three of the curve's five points. No CF6000 with
+  a 16 ft box was found on record, nor whether Morgan sold a 16 ft body in 1986 (K accepted a real CF6000 with a real 16
+  ft body). Its brake lamps are the two lamps low on the box's rear (the stage auditor's choice; K may paint them).
+- To look at in DEV: the logo in each of the eight colors (it takes the keys' colors); the sound; the truck among the
+  traffic.
 
 ## Stage F120 — The F40 of 1988
 

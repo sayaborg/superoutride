@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1773,6 +1773,30 @@ measured from paint samples:
 The listing's default is `cherry-red`, the key's, the recipe's first livery, so SELECT VEHICLE opens on CHERRY RED as
 1/3. The model is K's `morris-850-1960.glb` (SHA-256 `b59d336c…`), kept on K's branch
 `codex/morris-850-1960-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.25, 1.018).
+
+**The Cargo CF6000 of 1986.** Its set, `ford-cargo-cf-6000-1986`, is baked from K's model of the 1986 US Ford Cargo
+CF6000, a cab-over on the 153 in wheelbase with a 16 ft × 96 in dry van body, by the F-700's recipe (K, 2026-11-30): the
+same light, reflections, glare, glass key, four key colors with their ramps (three steps of red, two of blue, one of
+yellow and three of white, two glass steps and three greys), spacing (0.004 m), 64 directions, brake lamp colors and
+eight liveries, none moved for this truck. The red (231, 10, 14) is the cab and the rear bumper; the blue (24, 40, 130)
+and the yellow (245, 180, 20) are the SUPER OUTRIDE logo on the box's sides and the markers; the white (236, 236, 232)
+is the box. The logo is painted in the keys, so a livery recolors it with the rest (K). The magenta (255, 0, 255) is the
+brake lamp: the two lamps low on the box's rear (the stage auditor's choice; K may paint them).
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.9431 and −1.9431, Ford's 153 in wheelbase). It is 7,305.9 mm long, 3,413.6 mm high to the roof's corner
+fittings (3,370 mm to the roof), 2,581 mm across its widest painted part, the cab, and 2,717.8 mm across the mirrors;
+the front overhang is 1,338.6 mm. The box is 5,020 × 2,438 × 2,169 mm and stands 1,201 mm up, the F-700's box
+lengthened by 2 ft (an estimate of its outer length). Its tyres are 10R22.5, round, the centres 0.5095 m up (1.019 m
+across, an estimate), the lowest points −0.2 to +0.6 mm from the road. Its six wheels are spun: (1.0233, 0.5095,
+1.9431) and (−1.0189, 0.5095, 1.9431) front, 0.3083 and 0.2972 wide; (0.7839, …) and (−0.7903, …) inner and (1.084, …)
+and (−1.0851, …) outer at z −1.9431, 0.2843 and 0.2738 wide; radius 0.5095, the rims 0.3 (an estimate). Its front track
+measures 2.0422 m and its rear duals' centres 1.8679 m.
+
+Its eight colors are the F-700's, the same keys, names and base colors, `white` the model's own and the listing's
+default. The model is K's `ford-cargo-cf-6000-1986.glb` (SHA-256 `dbd51a68…`), kept on K's branch
+`codex/ford-cargo-cf-6000-1986-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.5095,
+1.9431).
 
 ## HUD picture generator
 

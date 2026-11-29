@@ -1,0 +1,22 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.16666666666666666, 0.3333333333333333, 0.5, 0.6666666666666666, 0.8333333333333334],
+  "exhaust": {
+    "valve": { "diameter": 0.041, "open": 0.3611 },
+    "diameter": 0.047,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.34 },
+      { "from": null, "to": 0, "length": 0.21 },
+      { "from": null, "to": 0, "length": 0.07 },
+      { "from": null, "to": 0, "length": 0.34 },
+      { "from": null, "to": 0, "length": 0.21 },
+      { "from": null, "to": 0, "length": 0.07 },
+      { "from": 0, "to": null, "length": 3.5 }
+    ]
+  },
+  "metadata": {
+    "note": "1986 US Ford Cargo CF6000, Ford 6.6L (401 cu in) turbocharged direct-injection diesel, an inline six (Ford's 1986 Cargo catalogue: bore and stroke 4.4 x 4.4 in, 165 bhp gross at 2,600 rpm, 388 lb-ft at 1,600 rpm, compression 17.0); firing 1-5-3-6-2-4 at even intervals, the tubes from the valves in that order. Every number of the exhaust is an estimate; no drawing or valve data was read: valve 41 mm, open 260 / 720 = 0.3611; a log manifold with its outlet at the middle, to the turbocharger, each cylinder's tube its run along the log (1 and 6 0.34 m, 2 and 5 0.21 m, 3 and 4 0.07 m, from a bore spacing taken as 137 mm); from there one tube of 3.5 m to the open (through the turbine, down and back under the frame, through a silencer counted as its own length straight through); diameter 0.047 m (the valve times 1.14). The turbine and the diesel's combustion are not written: the kernel has no form for them."
+  }
+}
