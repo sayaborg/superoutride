@@ -34,7 +34,8 @@ Each line is one area as it stands, with the document that owns it.
   again without the Mini 850 of 1964, which the Morris 850 replaces
   ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), 47 with the SJ 410 Pick-up of 1983
   ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), 48 with the 240D of 1977
-  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)) and 49 with the Wrangler of 1987
+  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), 49 with the Wrangler of 1987 and 48
+  again without the 1995 Wrangler, which it replaces
   ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), in the same ledger; the Nova 250 of 1977 is
   now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
@@ -777,7 +778,7 @@ solids](image-assets.md#model-solids)).
 
 K's decisions of 2026-11-30: the Jeep Wrangler YJ of 1987, its first year (US, the 2.5 L four, 5MT, a bikini top over
 the front seats alone), is a vehicle of its own, `JEEP_WRANGLER_1987`, shared by three series' traffic: TOP SPEED's
-four-wheel drive, added after its vehicles, and TURBO OUTRUN's and ENDURO RACER's Jeep, in place of `WRANGLER_YJ_1995`,
+four-wheel drive, added after its vehicles, and TURBO OUTRUN's and ENDURO RACER's Jeep, in place of the 1995 Wrangler S YJ,
 which this car replaces and which then goes. The model's driver stays and the rear has no spare tyre (K). K's model had
 its wheelbase lengthened, 4.6 % short for its width, and its front shortened by about 4 cm ([Arcade car
 selections](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored), [Model
@@ -786,21 +787,24 @@ solids](image-assets.md#model-solids)).
 - YJ-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `84aff113…`, on
   `codex/jeep-wrangler-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - YJ-2: TURBO OUTRUN's traffic, in each of its four classes, and ENDURO RACER's, in its one, take the Wrangler of 1987
-  in `WRANGLER_YJ_1995`'s place, of the same weight and place; TOP SPEED's, in each of its seven classes, takes it after
+  in the 1995 Wrangler's place, of the same weight and place; TOP SPEED's, in each of its seven classes, takes it after
   its vehicles, of weight 1; no measured product changes.
-- YJ-3: `WRANGLER_YJ_1995` removed, as the Mini 850 of 1964 in M850-3.
-- The loudness measurement runs its sound to −43.5 LUFS (`WRANGLER_YJ_1995`'s −43.4), not heard; the other 48
+- YJ-3: the 1995 Wrangler removed, as the Mini 850 of 1964 in M850-3 (its definition, sound, listing, hand-drawn set,
+  loudness entry, its place in the ledger's validation and scenario and its procedural shape), the ledger's generated
+  documents made again by their tools; the ledger's selections are twelve, and its three remaining procedural sets
+  rebake byte-identical.
+- The loudness measurement runs its sound to −43.5 LUFS (the 1995 Wrangler's −43.4), not heard; the other 48
   vehicles' entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one
   process.
 - SELECT VEHICLE opens on COLORADO RED, the default, as 1/8, the key's, first. The selection order is 59, after the 240D's
-  58; `WRANGLER_YJ_1995`'s 43 is left free once YJ-3 removes it.
+  58; the 1995 Wrangler's 43 is left free.
 - To look at in DEV: revving and driving's sound; the eight colors (K has not seen them); the driver and seats, greyish
   on every color, the first person in the traffic; the glass, the windscreen's front face alone, its faces seen from the
   rear matte black; the front bumper about 4 cm thinner than the model's; the matte black top, roll bar, flares, bumpers
   and mirrors; the mirrors, 2.107 m across (the body 1.676 m); the tyres' outer faces about 6 mm outside the flares.
 - Estimates and secondary sources: the length (without the spare) and height (the bikini top at the open body's
   height), the axles (a rear share of 0.47), the CG height (0.67 m), drag (0.735 kg/m) and redline (5,500 rpm), all
-  `WRANGLER_YJ_1995`'s; the idle (750 rpm); the tyres' rolling radius (0.352 m, the nominal size); the exhaust, the 1995
+  the 1995 Wrangler's; the idle (750 rpm); the tyres' rolling radius (0.352 m, the nominal size); the exhaust, the 1995
   car's value for value, nothing read for the 1987 car; the colors' names (paint charts) and their base colors but the
   red.
 - Not checked: whether the 1987 Wrangler was offered in these eight colors.

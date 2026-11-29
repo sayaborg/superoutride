@@ -1382,6 +1382,6 @@ picture baker. `review` reads the saved sets and exports labelled PNGs without r
 explicit overwrite. Outputs, including all directions, six LODs, palette/brake sheets and per-game overviews,
 are written to `dist/chase-turbo-pictures/`.
 
-`npm run chase-turbo-validation` observes the ledger's thirteen admitted selections through the existing
+`npm run chase-turbo-validation` observes the ledger's twelve admitted selections through the existing
 acceleration, braking, restart and cornering observer. It writes conditions and traces to
 `dist/chase-turbo-validation/measurements.json`. It does not edit vehicle data or create series reference times.

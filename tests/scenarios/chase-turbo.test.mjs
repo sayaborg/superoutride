@@ -14,7 +14,6 @@ scenarioTests({
     'FERRARI_F40_1988',
     'PORSCHE_959_1987',
     'CORVETTE_C4_1984',
-    'WRANGLER_YJ_1995',
     'CHEVROLET_NOVA_1975',
     'CHEVROLET_NOVA_POLICE_1975',
   ].map((vehicleId) => ({

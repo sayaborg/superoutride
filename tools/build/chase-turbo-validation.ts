@@ -7,7 +7,7 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 import { VEHICLE_SUBSTEPS } from '../../src/vehicle/physics/vehicle-model.js';
 
 /**
- * The thirteen vehicles the [ledger](../../docs/chase-turbo-vehicles.md) validates, in its order: those with procedural
+ * The twelve vehicles the [ledger](../../docs/chase-turbo-vehicles.md) validates, in its order: those with procedural
  * pictures, and those whose pictures are baked from models: the Porsche 959 and 928 S4 of 1987, the F40 of 1988, the
  * Turbo Esprit of 1984, the Countach 5000 QV of 1985, the 911 Turbo 3.3 of 1986, the GTO of 1984 and the Nova of 1975.
  */
@@ -22,7 +22,6 @@ const CHASE_TURBO_VEHICLE_IDS = Object.freeze([
   'FERRARI_F40_1988',
   'PORSCHE_959_1987',
   'CORVETTE_C4_1984',
-  'WRANGLER_YJ_1995',
   'CHEVROLET_NOVA_1975',
   'CHEVROLET_NOVA_POLICE_1975',
 ]);

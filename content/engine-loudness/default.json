@@ -197,12 +197,6 @@
       "lufs": -42.57223515736508
     },
     {
-      "vehicleId": "WRANGLER_YJ_1995",
-      "vehicleSha256": "4a6e5e36e6f987428ade53956c390bcab889bb537e7b2b1153a12236b9f21e1c",
-      "soundSha256": "e7e3b65943e9669ca39a96e95c46a0bb788157b6be034c1bb7ec5914e2ffbf27",
-      "lufs": -43.4385759487545
-    },
-    {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "9a8cb00f1680aecf5e3d29839e86c7c5fbc404ccf0934bf5079d142fb91b8383",
       "soundSha256": "9c926bb5a34fab8fa0fcb98d5532bd9c8cd831d1a5d4f8369c40593154971f30",

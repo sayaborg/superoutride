@@ -1,6 +1,6 @@
 # CHASE H.Q. and Turbo OutRun vehicle selections, the RX-7 Turbo II of 1987 and OUT RUN's traffic cars
 
-This ledger owns thirteen of the fourteen additional vehicle definitions selected from the supplied arcade-vehicle
+This ledger owns twelve of the fourteen additional vehicle definitions selected from the supplied arcade-vehicle
 report, and the [Mazda RX-7 Turbo II of 1987](#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored), and OUT RUN's
 traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-versus-authored), the
 [Ford F-150 of 1975](#ford-f-150-of-1975-sources-versus-authored), the
@@ -28,7 +28,8 @@ removed, the 1986 car taking its place (MF-6c, K 2026-11-22).
 The 1977 Nova 250 and police Nova have been removed, the 1975 Nova 4-Door Sedan and its police car taking their places
 (NV-1, NV-2, K 2026-11-26).
 The early-1964 Austin Mini 850 has been removed, the Morris 850 of 1960 taking its place in TURBO OUTRUN's traffic
-(M850-3, K 2026-11-30); the thirteen others remain.
+(M850-3, K 2026-11-30). The 1995 Wrangler S YJ has been removed, the Wrangler of 1987 taking its place in TURBO
+OUTRUN's and ENDURO RACER's traffic (YJ-3, K 2026-11-30); the twelve others remain.
 The unidentified box truck is deferred. These fourteen additions bring the selectable catalog from 21 to 35.
 They enter existing FREE PLAY car/all pools through catalog membership; no course, series, traffic policy,
 pursuit behavior, HUD, gear label or physics mechanism is added. They use ordinary contact and recovery.
@@ -54,13 +55,12 @@ the ledger is an audit, not an input loader. Do not interpret a precise decimal 
 | FERRARI_F40_1988           | 1988 European F40, non-catalyst, fixed ride height   | F120-family 2936.25 cc twin-turbo flat-plane V8; 5MT            | Red, high fixed wing, round rear lamps, three exhaust outlets           |
 | PORSCHE_959_1987           | 1987 European 959 Komfort, left-hand drive           | 2849 cc twin-turbo flat six; G59.01 G+5 MT, AWD                 | White, covered oval lamps and integrated rear wing                      |
 | CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                         | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Blue early C4, four round rear lamps, no high-mounted stop lamp         |
-| WRANGLER_YJ_1995           | 1995 MY US Wrangler S YJ, soft top                   | 2464 cc MPI four; AX-5 5MT                                      | Tan, rectangular headlights, family cage, rear spare and high stop lamp |
 | CHEVROLET_NOVA_1975        | 1975 MY US Nova 4-Door Sedan, 1XX69                  | LM1 5735 cc OHV V8, 4-bbl; Turbo Hydra-Matic, 3.08 axle         | Red, K's model; four-door body, chrome bumpers, no plates or badges     |
 | CHEVROLET_NOVA_POLICE_1975 | The Nova of 1975 as a police car (1XX69, not 9C1)    | The Nova of 1975's, the same file's values                      | Black and white, K's model; door stars, a roof lamp                     |
 
 The supplied report's year choices are selections, not new identifications of the arcade sprites. In particular, The
 Countach's 1985 is K's choice (2026-11-22), not a claim about the arcade original; the GTO's 1984, its debut year, is
-K's choice (2026-11-22) likewise; YJ 1995 postdates the games. The F40 is K's 1988 choice. The 1984 C4 intentionally
+K's choice (2026-11-22) likewise. The F40 is K's 1988 choice. The 1984 C4 intentionally
 substitutes a production-volume choice for an arcade appearance that may be 1986 or later. No annual production count is
 asserted by these runtime definitions.
 
@@ -87,8 +87,6 @@ color ([item 18](#evidence-actually-consulted)).
 - The 959's G position and five road gears are six ordinary forward gears, shown G and 1–5 by its listing's gear
   names ([below](#porsche-959-of-1987-sources-versus-authored)). Its front drive fraction is a fixed provisional 0.4.
   Dynamic PSK distribution, ride-height control and a separate low-range control are absent.
-- The Wrangler is in 2H, using the existing rear-drive model. No transfer-case selector or four-wheel-drive
-  mode is introduced. Its family cage is beneath the soft top; no early slanted cage is substituted.
 - Existing automatic shifts and launch assistance operate all these manually geared source vehicles. They
   are game behavior, not evidence that the original cars had automatic transmissions or modern traction aids.
 - Wings and spoilers are visual geometry only. Turbo engines use steady full-throttle torque envelopes;
@@ -103,9 +101,9 @@ Ferrari's dry mass is converted using 120 L fuel at an estimated 0.75 kg/L plus 
 then the driver. The F40's 1,235 kg is K's base ([below](#ferrari-f40-of-1988-sources-versus-authored)). Consumption and changing fuel mass are not simulated.
 
 Mass bases before the driver are S4 1590, Esprit 1220, Countach 1490, 930 1335, GTO 1265, early 928 S 1520,
-Pickup 1118.1, F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370, YJ 1331 and the two Novas of 1975 1616 kg.
-S4 is a factory-table curb anchor; Pickup is 2465 lb converted from the exact long-bed column; C4 and YJ are
-rounded secondary curb values. Other non-Ferrari masses remain estimates or uncertain secondary-market
+Pickup 1118.1, F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370 and the two Novas of 1975 1616 kg.
+S4 is a factory-table curb anchor; Pickup is 2465 lb converted from the exact long-bed column; C4 is a rounded
+secondary curb value. Other non-Ferrari masses remain estimates or uncertain secondary-market
 interpretations. They must not be relabelled as verified dry weights.
 
 The five-point engine curve holds the adopted maximum-torque anchor at point 2 and maximum-power anchor
@@ -182,12 +180,8 @@ A source-verified secondary value means that page was read, not that it has prim
    255/50 VR16 tires, 96.2 in wheelbase and approximately 3020 lb curb mass. Its narrative description of
    overdrive is incomplete; [C4 history](<https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C4)>) distinguishes
    the four-speed gearbox plus overdrive on the upper three gears. Exact adopted base ratios remain provisional.
-7. **1995 YJ S specifications**, [Carspecs exact S 2.5 manual entry](https://www.carspecs.us/cars/1995/jeep/wrangler/3598):
-   123 hp at 5250, 139 lb-ft at 3250, 2934 lb curb, 151.9/66/71.9 in, 93.4 in wheelbase and 15 gallon tank.
-   [Novak AX5 guide](https://www.novak-adapt.com/knowledge/transmissions/manual/ax5.html) gives
-   3.92/2.33/1.44/1/0.85, adopted in preference to unsourced 3.93/1.45 variants. Final 4.10 remains an
-   option assumption. [YJ history](<https://en.wikipedia.org/wiki/Jeep_Wrangler_(YJ)>) distinguishes the 1992-on
-   family cage and 1994-on high-mounted stop lamp.
+7. **1995 YJ S specifications**, [Carspecs exact S 2.5 manual entry](https://www.carspecs.us/cars/1995/jeep/wrangler/3598),
+   supported the 1995 Wrangler S YJ, which the Wrangler of 1987 replaced (YJ-3); no value now rests on it.
 8. **Secondary model histories**, [Esprit](https://en.wikipedia.org/wiki/Lotus_Esprit),
    [Countach](https://en.wikipedia.org/wiki/Lamborghini_Countach), [930](https://en.wikipedia.org/wiki/Porsche_930),
    [959](https://en.wikipedia.org/wiki/Porsche_959). These support engine families and headline anchors, with
@@ -296,15 +290,15 @@ are not evidence for the selected 1988 non-catalyst road specification.
 
 ## Pictures and sound
 
-[Shape authoring](../tools/graphics/chase-turbo-shapes.ts) creates original surface samples in metres for five of the
-cars; the 959's pictures are baked from K's model instead, in its four period colors, the 928 S4's in eight Porsche
-colors, the F40's in one, ROSSO CORSA, the Turbo Esprit's in four Lotus colors, MONACO WHITE the default, the Countach's
-in its four real colors, GIALLO FLY the default, the 911 TURBO 3.3 of 1986's in four Porsche colors
-([below](#porsche-911-turbo-33-of-1986-the-third-stages-car)), the GTO's in two, ROSSO CORSA the default
-([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight GM colors, RED the default, and its
-police car's in four, BLACK & WHITE the default ([below](#chevrolet-nova-of-1975-sources-versus-authored);
-[Model solids](image-assets.md#model-solids)). Those samples go through the existing shared camera, palette, shadows,
-sprite and six-LOD baker. Each of the five has 64 yaw
+[Shape authoring](../tools/graphics/chase-turbo-shapes.ts) creates original surface samples in metres for three of the
+cars, the 928 S of 1984, the Toyota pickup of 1980 and the C4 of 1984; the 959's pictures are baked from K's model
+instead, in its four period colors, the 928 S4's in eight Porsche colors, the F40's in one, ROSSO CORSA, the Turbo
+Esprit's in four Lotus colors, MONACO WHITE the default, the Countach's in its four real colors, GIALLO FLY the default,
+the 911 TURBO 3.3 of 1986's in four Porsche colors ([below](#porsche-911-turbo-33-of-1986-the-third-stages-car)), the
+GTO's in two, ROSSO CORSA the default ([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight
+GM colors, RED the default, and its police car's in four, BLACK & WHITE the default
+([below](#chevrolet-nova-of-1975-sources-versus-authored); [Model solids](image-assets.md#model-solids)). Those samples
+go through the existing shared camera, palette, shadows, sprite and six-LOD baker. Each of the three has 64 yaw
 pictures, one bank, four palettes and the existing brake-lamp slot. No source photograph, ROM image or downloaded manual
 image is redistributed. Facet locations, window proportions, lights, rims, paint and details are visual estimates; this
 is not a dimensioned CAD reconstruction. Dimensions include a provisional visual envelope, so tiny mirrors, lamps or the
@@ -1580,7 +1574,7 @@ values above, and the colors.
 ## Jeep Wrangler of 1987: sources versus authored
 
 K takes the Jeep Wrangler YJ of 1987, its first year, for the Jeep of three series' traffic (K, 2026-11-30): TOP SPEED's
-four-wheel drive, added there; TURBO OUTRUN's Jeep and ENDURO RACER's, in place of `WRANGLER_YJ_1995`, the hand-drawn
+four-wheel drive, added there; TURBO OUTRUN's Jeep and ENDURO RACER's, in place of the 1995 Wrangler S YJ, the hand-drawn
 provisional car this one replaces; nothing here claims the originals say so. `JEEP_WRANGLER_1987` is the standard car:
 the AMC 2.5 L four, the Aisin M-5 five-speed manual and P215/75R15 tyres, with a bikini top over the front seats alone,
 the rear open, its driver kept and no spare tyre on the rear (K). It is driven by its rear wheels: the part-time
@@ -1607,20 +1601,20 @@ The source column is the stage auditor's reading (2026-11-30), not read for the 
 | Width, height        | 1,676 mm (A); 1,744 mm open body, 1,828 mm with the soft top (A)                                | 1.676 m; **1.744 m**, the bikini top laid at the open body's height, on the screen's frame and the roll bar | source, estimate   |
 | Tracks, wheelbase    | 1,473 / 1,473 mm; 2,373 mm (A)                                                                  | 1.473 / 1.473 m; 2.373 m                                                                                    | source             |
 | Mass                 | 1,301 kg (2,868 lb) empty, the four (A)                                                         | **1,376 kg**: 1,301 + the 75 kg driver                                                                      | source, calculated |
-| Axles                | —                                                                                               | **1.1153 / 1.2577 m** from the CG: a rear share of 0.47, `WRANGLER_YJ_1995`'s (no axle loads were read)     | estimate           |
+| Axles                | —                                                                                               | **1.1153 / 1.2577 m** from the CG: a rear share of 0.47, the 1995 Wrangler's (no axle loads were read)      | estimate           |
 | Engine               | AMC 2.5 L four, OHV, 98.4 × 81.0 mm, 2,466 cc, 9.2:1 (A)                                        | 2,466 cc, `cycle` 4, 9.2; idle **750** (no source)                                                          | source, estimate   |
 | Power, torque        | 117 hp at 5,000 rpm, 135 lb-ft at 3,500 rpm (B)                                                 | Point 3: 183.035423 N m at 3,500; point 4: 166.629276 N m at 5,000 (117 hp)                                 | source             |
 | Curve's other points | —                                                                                               | 106.16 at 750 and 155.58 at 2,125 (0.58 and 0.85 of point 3's), 136.636006 at 5,500 (0.82 of 4's)           | estimate           |
-| Redline              | —                                                                                               | **5,500 rpm**, `WRANGLER_YJ_1995`'s; the check holds ((1 − 0.82) × 5,000 / (5,500 − 5,000) = 1.8 ≥ 1)       | estimate           |
+| Redline              | —                                                                                               | **5,500 rpm**, the 1995 Wrangler's; the check holds ((1 − 0.82) × 5,000 / (5,500 − 5,000) = 1.8 ≥ 1)        | estimate           |
 | Transmission         | Aisin M-5: 3.93 / 2.33 / 1.45 / 1.00 / 0.84; axle 4.11, the four's only; transfer high 1.00 (A) | As A, shifted by the existing automatic shifts                                                              | source             |
 | Drive                | Part-time four-wheel drive, the front axle disconnected (A)                                     | `frontDriveTorqueFraction` 0, two-wheel drive alone                                                         | source, estimate   |
 | Tires                | P215/75R15 on 15 × 7.0JJ (A)                                                                    | Radii **0.352 m**, half the nominal 703.5 mm; inertias 3.098 / 3.345                                        | source, estimate   |
-| Drag                 | —                                                                                               | **0.735 kg/m**, `WRANGLER_YJ_1995`'s; no Cd or frontal area was read                                        | estimate           |
-| CG height            | —                                                                                               | **0.67 m**, `WRANGLER_YJ_1995`'s                                                                            | estimate           |
+| Drag                 | —                                                                                               | **0.735 kg/m**, the 1995 Wrangler's; no Cd or frontal area was read                                         | estimate           |
+| CG height            | —                                                                                               | **0.67 m**, the 1995 Wrangler's                                                                             | estimate           |
 | Inertias             | —                                                                                               | Box estimates 1,985 / 2,012 kg m² (on 3.808 m)                                                              | calculated         |
 | Brakes               | —                                                                                               | 1,376 × 11.5 m/s², 65:35, × 0.352 m, to 25 N m: 3,625 / 1,950 N m                                           | game design        |
 | Suspension           | Spring rates and travel (A, not used)                                                           | 1.5 Hz, 0.4, 0.3 m                                                                                          | game design        |
-| Exhaust              | —                                                                                               | `WRANGLER_YJ_1995`'s, value for value (the same AMC 2.5 L family); nothing read for the 1987 car            | estimate           |
+| Exhaust              | —                                                                                               | the 1995 Wrangler's, value for value (the same AMC 2.5 L family); nothing read for the 1987 car             | estimate           |
 
 Its reach, half the diagonal of its length and width, is 2.08 m, under the 4 m limit.
 
@@ -1630,9 +1624,9 @@ Its reach, half the diagonal of its length and width, is 2.08 m, under the 4 m l
   The transfer box's high range (1.00) changes nothing; its low range and the front drive are not represented.
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.352 m, is the tyre's nominal half
   diameter, and its pictures draw 0.35175 m.
-- Its engine sound is `WRANGLER_YJ_1995`'s exhaust, value for value, its sources in its own note
+- Its engine sound is the 1995 Wrangler's exhaust, value for value, its sources in its own note
   ([Audio](audio.md#observations-and-engine-sounds)); that note points to the first-written exhaust kept in
-  `sayaborg/callcutter`. The loudness measurement runs it to −43.5 LUFS (`WRANGLER_YJ_1995`'s is −43.4), not
+  `sayaborg/callcutter`. The loudness measurement runs it to −43.5 LUFS (the 1995 Wrangler's was −43.4), not
   heard.
 - Its pictures are baked from K's model in eight colors, COLORADO RED the default, at a spacing of 0.004 m
   ([Model solids](image-assets.md#model-solids)). Its driver is the first person seen in the traffic.
@@ -1652,8 +1646,8 @@ car's figures and not tuned:
 | Braking from 100 km/h          | 2.62 s, 37.3 m                                                 |
 
 It launches, shifts through four of its five gears and restarts from rest (84 km/h 8 s after stopping); as
-`WRANGLER_YJ_1995`, it settles in fourth under the existing automatic-shift rule. `WRANGLER_YJ_1995`, measured the same
-way, reaches 100 km/h in 11.0 s and 163.4 km/h after 240 s.
+the 1995 Wrangler, it settles in fourth under the existing automatic-shift rule. The 1995 Wrangler, measured the same
+way, reached 100 km/h in 11.0 s and 163.4 km/h after 240 s.
 
 ### The Wrangler of 1987's sources
 
