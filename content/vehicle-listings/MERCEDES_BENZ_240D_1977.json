@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 58,
+  "visuals": {
+    "spriteSet": "mercedes-benz-240d-1977",
+    "palette": "signal-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "signal-red": "SIGNAL RED",
+      "classic-white": "CLASSIC WHITE",
+      "light-ivory": "LIGHT IVORY",
+      "maple-yellow": "MAPLE YELLOW",
+      "astral-silver": "ASTRAL SILVER",
+      "english-red": "ENGLISH RED",
+      "caledonia-green": "CALEDONIA GREEN",
+      "black": "BLACK"
+    }
+  },
+  "sound": "MERCEDES_BENZ_240D_1977",
+  "metadata": {
+    "manufacturer": "Mercedes-Benz",
+    "model": "240D",
+    "period": "1977",
+    "mobileLabel": "240D",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "W123", "shortLabel": "W123" },
+    "selectedSpecification": ["USA", "2.4L diesel", "4MT"],
+    "physicsAnchor": { "modelYear": "1977", "market": "USA" }
+  }
+}

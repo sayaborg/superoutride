@@ -8,8 +8,9 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 [Ford F-700 of 1980](#ford-f-700-of-1980-sources-versus-authored), the
 [BMW 325i Convertible of 1987](#bmw-325i-convertible-of-1987-sources-versus-authored), the
 [Ford Econoline E-150 of 1983](#ford-econoline-e-150-of-1983-sources-versus-authored), the
-[Ford Cargo CF6000 of 1986](#ford-cargo-cf6000-of-1986-sources-versus-authored) and the
-[Suzuki SJ 410 Pick-up of 1983](#suzuki-sj-410-pick-up-of-1983-sources-versus-authored), and the
+[Ford Cargo CF6000 of 1986](#ford-cargo-cf6000-of-1986-sources-versus-authored), the
+[Suzuki SJ 410 Pick-up of 1983](#suzuki-sj-410-pick-up-of-1983-sources-versus-authored) and the
+[Mercedes-Benz 240D of 1977](#mercedes-benz-240d-of-1977-sources-versus-authored), and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
 [its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
@@ -1486,3 +1487,90 @@ The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for th
 read. No axle loads, Cd, frontal area, compression, idle, drawing of the exhaust or workshop data was read. Not decided,
 for K ([NEXT](NEXT.md#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)): the estimates and the secondary values
 above, the colors and their names, and whether the pick-up was sold in Europe in 1982.
+
+## Mercedes-Benz 240D of 1977: sources versus authored
+
+K takes a W123 for the traffic, the Mercedes-Benz 240D of 1977 (K, 2026-11-30), the US car of the first US model year
+with its large bumpers and round lamps, placed as the 325i Convertible of 1987 is, one US car in both OUT RUN's
+(European) traffic and TOP SPEED's (American), added to the others; nothing here claims either original says so.
+`MERCEDES_BENZ_240D_1977` is the 240D (W 123 D 24) with the OM 616 2,404 cc indirect-injection diesel inline four and
+the four-speed manual, driven by its rear wheels. Its listing selects the US car, the 2.4L diesel and the 4MT; its
+engine is shown as `I4`, its identifier as `W123`, its name as `240D`. FREE PLAY's classes offer it through catalog
+membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car.
+
+The source column is the stage auditor's reading (2026-11-30), not read for the PR that wrote this section, of:
+
+- **A**, Mercedes-Benz Classic's archive, "240 D (W 123 D 24) 1976 - 1985", the maker's values, mostly European, with no
+  word of the US car's differences
+  ([mercedes-benz-publicarchive.com](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/240-D--W-123-D-24-1976---1985.xhtml?oid=5094));
+- **B**, Hagerty's and automobile-catalog's 1977 240D (North America), **secondary** sources
+  ([hagerty.com](https://www.hagerty.com/valuation-tools/mercedes~benz/240d/1977/1977-mercedes~benz-240d),
+  [automobile-catalog.com](https://www.automobile-catalog.com/car/1977/1473950/mercedes-benz_240_d_automatic.html));
+- **C**, a forum's quotation of the workshop manual for the OM 615/616/617's idle (700 to 800 rpm) and no-load
+  maximum (4,900 to 5,200 rpm), a **secondary** source
+  ([peachparts.com](https://www.peachparts.com/shopforum/diesel-discussion/305016-diy-adjust-base-idle-om615-616-617-a.html));
+- **D**, paint sellers' lists of 1977 Mercedes-Benz colors, **secondary**
+  ([paintscratch.com](https://www.paintscratch.com/touch_up_paint/Mercedes-Benz/1977-Mercedes-Benz-All-Models.html)).
+
+No US catalogue of 1977 was read (its dimensions, weight, power, manual ratios or colors).
+
+| Item                  | Source (auditor's reading)                                                                        | Authored `MERCEDES_BENZ_240D_1977`                                                                            | Class              |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length, width, height | 4,849 mm (190.9 in) with the US bumpers (B; A gives Europe's 4,725 mm); 1,786 / 1,438 mm (A, B)   | 4.849 / 1.786 / 1.438 m                                                                                       | secondary, source  |
+| Tracks, wheelbase     | 1,488 / 1,446 mm; 2,795 mm (A)                                                                    | 1.488 / 1.446 m; 2.795 m                                                                                      | source             |
+| Mass                  | 1,395 kg DIN empty (A, European, without the US bumpers); 3,080 lb (1,397 kg) shipping (B)        | **1,470 kg**: 1,395 + the 75 kg driver                                                                        | source, calculated |
+| Axles                 | —                                                                                                 | **1.3137 / 1.4813 m** from the CG: a rear share of 0.47 (no axle loads were read)                             | estimate           |
+| Engine                | OM 616, 91.0 × 92.4 mm, 2,404 cc (2,399 cc from 8/1978), 21.5:1 (A)                               | 2,404 cc, `cycle` 4, 21.5                                                                                     | source             |
+| Power, torque         | 48 kW (65 PS) at 4,200, 137 N m at 2,400 (A, K's choice); US 62 hp SAE net at 4,000, 97 lb-ft (B) | Point 3: 137 N m at 2,400; point 4: 109.134818 N m at 4,200 (48 kW)                                           | source, K          |
+| Curve's other points  | —                                                                                                 | 79.46 at 750 and 116.45 at 1,575 (0.58 and 0.85 of point 3's), 89.490551 at 4,900 (0.82 of 4's)               | estimate           |
+| Idle, redline         | Idle 700 to 800 rpm; no-load maximum 4,900 to 5,200 rpm (C)                                       | **750 rpm**; **4,900 rpm**, the check holds ((1 − 0.82) × 4,200 / (4,900 − 4,200) = 1.08 ≥ 1; 4,956 or below) | secondary          |
+| Transmission          | 3.90 / 2.30 / 1.41 / 1.00, the four-speed manual to 9/1980; final 3.69 (A)                        | As A, shifted by the existing automatic shifts; whether the US manual had these ratios was not checked        | source             |
+| Tires                 | 175 SR 14 on 5½J × 14 (A); top speed 138 km/h (A)                                                 | Radii **0.321 m**, half the nominal 643 mm (as 82-series; 137.7 km/h at 4,200 rpm in fourth); 2.576 / 2.782   | source, estimate   |
+| Drag                  | —                                                                                                 | `q = 0.5 × 1.225 × 0.44 × 2.05 m²` = **0.5525 kg/m**; Cd and the frontal area are estimates                   | estimate           |
+| CG height             | —                                                                                                 | **0.55 m**                                                                                                    | estimate           |
+| Inertias              | —                                                                                                 | Box estimates 3,271 / 3,134 kg m²                                                                             | calculated         |
+| Brakes                | —                                                                                                 | 1,470 × 11.5 m/s², 65:35, × 0.321 m, to 25 N m: 3,525 / 1,900 N m                                             | game design        |
+| Suspension            | —                                                                                                 | 1.5 Hz, 0.4, 0.3 m                                                                                            | game design        |
+| Valves, firing        | —                                                                                                 | **`valve` 0.034 m, `open` 0.3194** (the Morris 850's opening); `firingPhases` by quarters                     | estimate           |
+| `exhaust.diameter`    | —                                                                                                 | **0.045 m**                                                                                                   | estimate           |
+| `exhaust.tubes`       | —                                                                                                 | Four branches of **0.25 m** to junction 0; one pipe of **4.0 m** to the open under the rear bumper            | estimate           |
+
+Its reach, half the diagonal of its length and width, is 2.58 m, under the 4 m limit.
+
+### The 240D in the current model
+
+- Its four forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.321 m, is the tyre's nominal half
+  diameter, and its pictures draw 0.3213 m.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): every exhaust value an estimate, the silencers counted in the
+  4.0 m pipe. Nothing of a diesel's own sound is made (as the Cargo CF6000's). The loudness measurement runs it to
+  −44.6 LUFS, not heard.
+- Its pictures are baked from K's model in eight Mercedes-Benz colors, SIGNAL RED the default, at a spacing of 0.004 m
+  ([Model solids](image-assets.md#model-solids)).
+
+### The 240D on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                         | Measured                                             |
+| ------------------------------- | ---------------------------------------------------- |
+| 0–100 km/h                      | 20.8 s (60 mph in 19.2 s); 200 km/h not reached      |
+| 0–400 m, 0–1,000 m              | 21.6 s, 40.4 s (between 1 s samples)                 |
+| Speed after 240 s               | 143.2 km/h in fourth at 4,383 rpm, below the redline |
+| Redline speeds, first to fourth | 41, 70, 114, 161 km/h                                |
+| Shifts                          | 41, 70 and 114 km/h, at 4.2, 9.8 and 29.2 s          |
+| Braking from 100 km/h           | 2.53 s, 35.7 m                                       |
+
+It launches, shifts through all four gears and restarts from rest (62 km/h 8 s after stopping). A gives 138 km/h at the
+top.
+
+### The 240D's sources
+
+The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for these PRs. No US catalogue of 1977, axle
+loads, Cd, frontal area, drawing of the exhaust or workshop data was read. Not decided, for K
+([NEXT](NEXT.md#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)): the estimates and the secondary
+values above, and the colors.

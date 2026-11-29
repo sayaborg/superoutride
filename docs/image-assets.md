@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1842,6 +1842,47 @@ The listing's default is `apple-red`, the model's red, the key's and the recipe'
 on APPLE RED as 1/3. The model is K's `suzuki-sj-410-pick-up-1983.glb` (SHA-256 `4c5fc577…`), kept on K's branch
 `codex/suzuki-sj-410-pick-up-1983-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3505,
 1.1875).
+
+**The 240D of 1977.** Its set, `mercedes-benz-240d-1977`, is baked from K's model of the W123 240D as sold in the United
+States in 1977, with its large bumpers and round lamps, by the Econoline E-150's recipe (the stage auditor's): the same
+one key color, the body's red (200, 20, 26) within 8, the same light, reflections, glare, glass key, ramps (seven paint
+steps, three glass steps and four greys), spacing (0.004 m), 64 directions and brake lamp colors, none moved for this
+car. K (2026-11-30) asked for the moulding running straight along each side to be body colour, and for the emblems, the
+star and the garbled lettering on the boot lid, to stay. The star on the bonnet was reddish as it came and shows the
+same pale red on every color; the moulding's ridge stays, only its color changed; the rear lamps' outer ends are amber
+on the left and reddish on the right, as the model came. The bumpers, grille, wheels and bright parts fall in the greys.
+The magenta (255, 0, 255) is the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.3975 and −1.3975, the 2,795 mm wheelbase). K's model was 1.1 % narrow and 3.1 % tall for its length: its
+width is scaled by 1.011 and its height by 0.969. It is 4,849 mm long with the US bumpers, the overhangs, 824 mm front
+and 1,230 mm rear, keeping the model's own share (the sources give none), 1,786 mm across the body and 1,866 mm across
+its two mirrors, and 1,438 mm high. Its tyres are 175 SR 14, drawn at their nominal size (0.643 m across, as an 82
+series, an estimate; 0.175 m wide), and its four wheels are spun at that size: centres (±0.744, 0.3213, 1.3975) m front
+and (±0.723, 0.3213, −1.3975) m rear, the 1,488 and 1,446 mm tracks, radius 0.3213 and width 0.175; the rims are 0.233,
+the model's edge between wheel and tyre measured (0.232–0.234 m). Measured on the model, the tyres are 0.643 m across
+and their lowest points stand 0.2 to 1.0 mm above the road (the stage auditor's).
+
+Its eight liveries take the names and codes of a paint seller's list of 1977 Mercedes-Benz colors (paintscratch.com, a
+secondary source; 568, 737, 623, 606, 735, 504, 867 and 040); ASTRAL SILVER is the list's Astro Silver Metallic,
+Astralsilber in German. Whether the 1977 US 240D was offered in them was not checked; no US color list was read. The
+base colors but the key's red are the stage auditor's, provisional, not measured from paint samples:
+
+| Palette           | Name            | Base color    |
+| ----------------- | --------------- | ------------- |
+| `signal-red`      | SIGNAL RED      | 200, 20, 26   |
+| `classic-white`   | CLASSIC WHITE   | 236, 234, 224 |
+| `light-ivory`     | LIGHT IVORY     | 226, 214, 176 |
+| `maple-yellow`    | MAPLE YELLOW    | 214, 170, 60  |
+| `astral-silver`   | ASTRAL SILVER   | 168, 172, 176 |
+| `english-red`     | ENGLISH RED     | 150, 52, 44   |
+| `caledonia-green` | CALEDONIA GREEN | 70, 104, 84   |
+| `black`           | BLACK           | 26, 26, 28    |
+
+The listing's default is `signal-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE opens
+on SIGNAL RED as 1/8. The model is K's `mercedes-benz-240d-1977.glb` (SHA-256 `832aa76f…`), kept on K's branch
+`codex/mercedes-benz-240d-1977-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3213,
+1.3975).
 
 ## HUD picture generator
 

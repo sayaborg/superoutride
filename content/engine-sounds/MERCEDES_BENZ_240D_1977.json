@@ -1,0 +1,20 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.25, 0.5, 0.75],
+  "exhaust": {
+    "valve": { "diameter": 0.034, "open": 0.3194 },
+    "diameter": 0.045,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": 0, "to": null, "length": 4.0 }
+    ]
+  },
+  "metadata": {
+    "note": "1977 Mercedes-Benz 240D (W123, United States; OM 616, 2,404 cc indirect-injection diesel): an inline four with a single overhead camshaft and one exhaust valve a cylinder, firing at even intervals. All exhaust values are estimates, no drawing or workshop data read: valve head 34 mm, opening 0.3194 (MORRIS_850_1960's), four branches of 0.25 m into one pipe of 4.0 m to the mouth under the rear bumper (the silencers counted in it), diameter 0.045 m. Nothing of a diesel's own sound is made."
+  }
+}

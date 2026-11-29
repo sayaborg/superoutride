@@ -32,9 +32,10 @@ Each line is one area as it stands, with the document that owns it.
   1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960,
   47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
   again without the Mini 850 of 1964, which the Morris 850 replaces
-  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)) and 47 with the SJ 410 Pick-up of 1983
-  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), in the same ledger; the Nova 250 of 1977 is now
-  the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), 47 with the SJ 410 Pick-up of 1983
+  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)) and 48 with the 240D of 1977
+  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), in the same
+  ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -47,7 +48,8 @@ Each line is one area as it stands, with the document that owns it.
   [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
   [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
   [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
-  [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored)). Among the fourteen, the
+  [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
+  [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -85,7 +87,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -738,6 +740,36 @@ weights awaits K.
   axle's 4.111 times the early transfer high 1.590, 1.580 after 7/1983), the front drive left out; every exhaust value;
   the colors' names (a forum's table) and base colors. The catalogue (A) was read as transcribed, not from its pages.
 - Not checked: whether the pick-up was sold in Europe in 1982; the 1983 West German color offer.
+
+## Stage W123 — The 240D of 1977 in OUT RUN's and TOP SPEED's traffic
+
+K's decisions of 2026-11-30: a W123, the Mercedes-Benz 240D of 1977 (the US car of the first US model year, the large
+bumpers and round lamps, the 2.4 L diesel four, 4MT), is a vehicle of its own, `MERCEDES_BENZ_240D_1977`; as the 325i
+Convertible of 1987, the one US car runs in both OUT RUN's traffic and TOP SPEED's, after their vehicles. Its power and
+torque are the maker's archive's, its redline 4,900 rpm and idle 750 rpm, its colors the eight below (the stage
+auditor's advice, which K accepted). K's model had the moulding along each side made body colour, the star and the
+boot's garbled lettering kept ([Arcade car
+selections](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- W123-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `832aa76f…`, on
+  `codex/mercedes-benz-240d-1977-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- W123-2: OUT RUN's traffic, in each of its six classes, and TOP SPEED's, in each of its seven, take the 240D after
+  their vehicles, of weight 1.
+- The loudness measurement runs its sound to −44.6 LUFS, not heard; the other 47 vehicles' entries are unchanged. The
+  measurement tool ran out of memory here, so its own plan and jobs were run in one process. Nothing of a diesel's own
+  sound is made (as the Cargo CF6000's).
+- SELECT VEHICLE opens on SIGNAL RED, the default, as 1/8, the key's, first. The selection order is 58, after the SJ 410
+  Pick-up's 57.
+- To look at in DEV: revving and driving's sound; the eight colors; the bonnet's star, the same pale red on every color
+  (kept, K); the boot's garbled lettering (kept, K); the rear lamps' outer ends, amber on the left and reddish on the
+  right, as the model came; the moulding's ridge, now body colour; the mirrors, 1.866 m across (the body 1.786 m); the
+  overhangs (0.824 and 1.230 m), the model's own share.
+- Estimates and secondary sources: the length (a secondary source's US figure), the axles (a rear share of 0.47), the
+  CG height (0.55 m), the tyres' rolling radius (0.321 m, the nominal size taken as an 82 series), the Cd and frontal
+  area (0.44, 2.05 m²), the idle and redline (a forum's quotation of the workshop manual); the mass (Europe's, without
+  the US bumpers); every exhaust value; the colors' names (a paint seller's list) and their base colors but the red.
+- Not checked: the 1977 US catalogue (dimensions, weight, power, the manual's ratios, colors).
 
 ## Stage F120 — The F40 of 1988
 
