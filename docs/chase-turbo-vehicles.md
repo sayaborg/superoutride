@@ -956,6 +956,8 @@ axle, with a 14 ft × 96 in dry van body. Its listing selects the 370-4V, the 4x
 body; its engine is shown as `V8`. FREE PLAY's classes offer it through catalog membership, as every vehicle. Its
 numbers follow this ledger's [conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them
 add no formula or rule and no exception for this car, and its paired rear wheels add none to the wheels' inertia.
+Since K's decision of 2026-11-30 the [Cargo CF6000 of 1986](#ford-cargo-cf6000-of-1986-sources-versus-authored) takes
+its place in OUT RUN's traffic, and it runs in no series (K plans it for CISCO HEAT).
 
 K's decisions (2026-11-25) are the year and the specification, that it is added to OUT RUN's traffic, the four key
 colors with the box's right side as the original and its left mirrored, the wheels' grey discs, the eight colors and
@@ -991,8 +993,8 @@ test report 404311-6, Figure 12, measuring a 1986 F700 van truck on a 5,245 mm w
 ### The F-700 in the current model
 
 - Its five forward gears, the two-speed axle's high range (K), are shifted by the existing automatic shifts, as every
-  car's; its tire is the default tire. Its redline speed in fifth is about 113 km/h; OUT RUN's traffic at 90 km/h runs
-  at about 3,180 rpm in fifth.
+  car's; its tire is the default tire. Its redline speed in fifth is about 113 km/h; at 90 km/h it runs at about 3,180
+  rpm in fifth.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
   ([Audio](audio.md#observations-and-engine-sounds)): the two banks' tubes meet in one tube to a single outlet, no
   expansion chamber, every number an estimate.

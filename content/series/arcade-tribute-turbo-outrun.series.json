@@ -60,6 +60,10 @@
           {
             "vehicle": "911_TURBO_3_3_1986",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_CARGO_CF_6000_1986",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -116,6 +120,10 @@
           },
           {
             "vehicle": "911_TURBO_3_3_1986",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_CARGO_CF_6000_1986",
             "weight": 1
           }
         ],
@@ -174,6 +182,10 @@
           {
             "vehicle": "911_TURBO_3_3_1986",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_CARGO_CF_6000_1986",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -230,6 +242,10 @@
           },
           {
             "vehicle": "911_TURBO_3_3_1986",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_CARGO_CF_6000_1986",
             "weight": 1
           }
         ],

@@ -676,6 +676,13 @@ BORG logo and its grille one matte black; it then runs in no series (K plans it 
 
 - CF-1: the Cargo added (definition, sound, listing, the set baked from K's model, SHA-256 `dbd51a68…`, on
   `codex/ford-cargo-cf-6000-1986-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- CF-2: OUT RUN's traffic takes the Cargo in the F-700's place, of the same weight and place in each of the six classes,
+  and TURBO OUTRUN's takes it after its five, of weight 1, in each of its four classes; no measured product changes. The
+  F-700 runs in no series.
+- Driven by the run driver, the Cargo recovers often where the F-700 does not. In FREE PLAY's RACE on OUT RUN's road B
+  for 90 s, with the Cargo as the player's car and so its 11 rivals', the field runs recover the player 4 times and the
+  rivals 30 to 31 (seeds 0 and 1; traffic off as on); the Cargo alone, 1; the F-700 the same way, 0 and 1. As OUT RUN's
+  and TURBO OUTRUN's traffic it drives its lanes. Not changed: no rule added, the definition as the stage gave it.
 - The Cargo's sound is a petrol six's, as the kernel writes every engine: no diesel combustion and no turbine (the
   kernel has no form for them). The loudness measurement runs it to −45.6 LUFS, not heard. Its last firing phase is 5/6
   as every six's (the stage brief wrote 0.8333333333333333, one bit under).

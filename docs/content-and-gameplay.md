@@ -1075,11 +1075,11 @@ up to 150 km/h (provisional). The original's turbo is not made.
 
 ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its original roads A, B, C LEFT, C RIGHT, D
 and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
-rivals; the traffic drives its lanes, ten vehicles of equal weight standing for the original's (the Beetle 1500 of
-1968, in the Mini 850's place since K's decision of 2026-11-24, a GOLF GTI 16V for the BMW cabriolet, the Corvette
-Stingray of 1970, in the 1984 Corvette's place since K's decision of 2026-11-25, the 911 Turbo 3.3, the F-150 of 1975
-for the truck, in the Toyota pickup's place since K's decision of 2026-11-25, a 928 S, the F-700 of 1980, a van
-truck added on K's decision of 2026-11-25, the Nova of 1975, added on K's decision of 2026-11-26, the 325i
+rivals; the traffic drives its lanes, ten vehicles of equal weight standing for the original's (the Beetle 1500 of 1968,
+in the Mini 850's place since K's decision of 2026-11-24, a GOLF GTI 16V for the BMW cabriolet, the Corvette Stingray of
+1970, in the 1984 Corvette's place since K's decision of 2026-11-25, the 911 Turbo 3.3, the F-150 of 1975 for the truck,
+in the Toyota pickup's place since K's decision of 2026-11-25, a 928 S, the Cargo CF6000 of 1986, a van truck in the
+F-700 of 1980's place since K's decision of 2026-11-30, the Nova of 1975, added on K's decision of 2026-11-26, the 325i
 Convertible of 1987, added on K's decision of 2026-11-27, and the Econoline E-150 of 1983, a van added on K's decision
 of 2026-11-27), at 4 a kilometre and up to 90 km/h (provisional). B to E have a margin of 1.35; A has no clock for now,
 since its reference run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the
@@ -1106,11 +1106,12 @@ kilometre and up to 90 km/h. The original's clock, its time extensions, turbo, b
 by ramming are not made.
 
 ARCADE TRIBUTE - TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on its original SECTION 1 to 4, each one
-run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in GRAND
-PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`); the traffic
-drives its lanes, five vehicles of equal weight standing for the original's (the C4 Corvette, the Nova of 1975, in
-the Nova 250's place since K's decision of 2026-11-26, the Mini 850, the Wrangler and a 911 Turbo 3.3), at 4 a
-kilometre and up to 90 km/h (provisional). The F40's reference runs recover 4 to 10 times a section.
+run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in
+GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`); the
+traffic drives its lanes, six vehicles of equal weight standing for the original's (the C4 Corvette, the Nova of 1975,
+in the Nova 250's place since K's decision of 2026-11-26, the Mini 850, the Wrangler, a 911 Turbo 3.3 and the Cargo
+CF6000 of 1986, a van truck added on K's decision of 2026-11-30), at 4 a kilometre and up to 90 km/h (provisional). The
+F40's reference runs recover 4 to 10 times a section.
 
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
 USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
