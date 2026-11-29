@@ -28,8 +28,9 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage C3](#stage-c3--the-corvette-stingray-of-1970-in-out-runs-traffic)), 41 with the F-700 of 1980
   ([Stage F700](#stage-f700--the-f-700-of-1980-in-out-runs-traffic)), 42 with the 325i Convertible of 1987
   ([Stage E30](#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)), 43 with the 300ZX 2+2 of 1984, 44 with
-  its police car ([Stage Z31](#stage-z31--the-300zx-22-of-1984-and-its-police-car)) and 45 with the Econoline E-150 of
-  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), in the same ledger; the Nova 250 of 1977 is now
+  its police car ([Stage Z31](#stage-z31--the-300zx-22-of-1984-and-its-police-car)), 45 with the Econoline E-150 of
+  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)) and 46 with the Morris 850 of 1960
+  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -40,7 +41,8 @@ Each line is one area as it stands, with the document that owns it.
   [the Nova of 1975's](chase-turbo-vehicles.md#chevrolet-nova-of-1975-sources-versus-authored),
   [the 325i Convertible's](chase-turbo-vehicles.md#bmw-325i-convertible-of-1987-sources-versus-authored),
   [the 300ZX 2+2's](chase-turbo-vehicles.md#nissan-300zx-22-of-1984-sources-versus-authored),
-  [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored)). Among the fourteen, the
+  [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
+  [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -78,7 +80,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -624,6 +626,41 @@ lettering and emblems kept
 - The model's own note (`extras.note`) is from before the ladder and the roof's ribs were changed; the branch's commit
   message is the right account. The model is not remade (its SHA-256 would change).
 - Not checked: Ford's 1983 color catalogue.
+
+## Stage M850 — The Morris 850 of 1960 in TURBO OUTRUN's traffic
+
+K's decisions of 2026-11-30: the Morris 850 of 1960 (BMC's ADO15, Mark I, as sold in the United States, left-hand drive,
+the 848 cc inline four, the four-speed manual) is a vehicle of its own, `MORRIS_850_1960`, and replaces
+`AUSTIN_MINI_850_1964` in TURBO OUTRUN's traffic. The name is the stage auditor's: K's model has the Morris grille and
+badges, and BMC sold the car in the US in 1960 both as the Austin 850 and as the Morris 850. K's model had the rear of
+each door window's two upright lines made glass, every pane made flat, the brake lamps made the red lower half of the
+rear lamps alone, the wipers taken off and the red bleed on the bright parts cleaned; the emblems, grille, mirrors,
+filler cap and tail pipe stay
+([Arcade car selections](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
+[Model solids](image-assets.md#model-solids)).
+
+- M850-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `b59d336c…`, on
+  `codex/morris-850-1960-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- M850-2: TURBO OUTRUN's traffic takes the Morris 850 in the four places of `AUSTIN_MINI_850_1964`, of the same weights
+  and speeds.
+- M850-3: `AUSTIN_MINI_850_1964` removed (its definition, sound, listing, set and loudness entry, its place in the
+  ledger's validation and its hand-drawn shape), the ledger's generated documents made again by their tools.
+- The loudness measurement runs its sound to −45.3 LUFS (the Mini 850's −46.1), not heard; the other 45 vehicles'
+  entries are unchanged.
+- SELECT VEHICLE opens on CHERRY RED, the default, as 1/3, the key's, first. The selection order is 55, after the
+  Econoline's 54; the Mini 850's 42 is free once M850-3 removes it.
+- To look at in DEV: revving, idling at 500 rpm and driving's sound; the three colors and their order; the wipers'
+  posts, painted over in the body color, which stand as bumps of about 3 cm, and their arms, left on the bright strip at
+  the windscreen's foot, from which they could not be told; the mirrors, 1.427 m across (the body 1.410 m); the tyres
+  0.1 to 0.2 mm above the road; the overhangs (0.497 and 0.521 m), the model's own share, BMC giving none; the amber
+  lenses above the rear lamps, as the model has them.
+- Estimates and secondary sources: the length, width and height (a transcribed handbook); the axles (a rear share of
+  0.40), the CG height (0.52 m), the drag (0.5145 kg/m) and the redline (6,000 rpm), all the Mini 850's; springs,
+  damping and travel; the idle (about 500 rpm, an OCR reading whose row is unclear); the exhaust's tubes (four branches
+  of 0.2 m, one pipe of 2.5 m) and its diameter (0.035 m, the Mini 850's); the colors' names (a magazine's extract of
+  the British launch colors; that the US car's "White, Red or Blue" were these is the stage auditor's estimate) and
+  their base colors; the tyre's drawn size (a present-day 5.20-10's).
+- Not checked: BMC's US color chart of 1960, the original pages of the workshop manual.
 
 ## Stage F120 — The F40 of 1988
 

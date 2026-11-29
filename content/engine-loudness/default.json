@@ -273,6 +273,12 @@
       "vehicleSha256": "1d145c218558587f937458e5caeaa230dd8ab0ae8d7e2aaabf1012ef125c3eeb",
       "soundSha256": "dba45e26047a03b8d1622dd2f3128ce36df617f3c02806ce1bef8c9231ca4790",
       "lufs": -46.161707553802366
+    },
+    {
+      "vehicleId": "MORRIS_850_1960",
+      "vehicleSha256": "150280b60a9344c85b0335cb809b786078f24a0e809a33f4f8012c72a7a6cda6",
+      "soundSha256": "4218bcf0f746dadefcec7c12e960c8b888df9dfe208f4c5bdf25356c2460c8da",
+      "lufs": -45.31403261666517
     }
   ]
 }

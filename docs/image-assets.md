@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1735,6 +1735,44 @@ and SELECT VEHICLE offers the colors in the set's order, so it opens on LIGHT DE
 The model is K's `ford-econoline-e-150-1983.glb` (SHA-256 `bbaddb68…`), kept on K's branch
 `codex/ford-econoline-e-150-1983-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3593,
 1.7526).
+
+**The Morris 850 of 1960.** Its set, `morris-850-1960`, is baked from K's model of BMC's ADO15 (Mark I) as sold in the
+United States in 1960 as the Morris 850, left-hand drive, by the Econoline E-150's recipe (the stage auditor's): the
+same one key color, the body's red (200, 20, 26) within 8, the same light, reflections, glare, glass key, ramps (seven
+paint steps, three glass steps and four greys), spacing (0.004 m), 64 directions and brake lamp colors, none moved for
+this car. K (2026-11-30) asked for the windows and their rubbers to be glass, every pane one smooth surface; for the
+forward of each door window's two upright lines to be kept and the rear one made glass; for the wipers to be taken off;
+and for the red bleed on the bright parts to be cleaned. The wipers' posts are painted over in the body color and stand
+as bumps of about 3 cm; their arms could not be told from the bright strip at the windscreen's foot and stay on it. The
+emblems, grille, lamps, bumpers, mirrors, filler cap, wheels and tail pipe are as the model came; the bright parts and
+the wheels fall in the greys. The magenta (255, 0, 255) is the brake lamp: the red lower lens of each rear lamp alone;
+the amber lenses above stay as the model has them.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.018 and −1.018, BMC's 2,036 mm wheelbase). It is sized bumper to bumper to the definition's 3,054 mm,
+the overhangs, 497 mm front and 521 mm rear, keeping the model's own share (BMC gives none); it is 1,410 mm across the
+body and 1,427 mm across the mirrors, and its height is the roof's, 1,346 mm. Its tyres are 5.20-10, drawn at a
+present-day 5.20-10's size (0.500 m across, 0.128 m wide; a seller's figures, a secondary source), and its four wheels
+are spun at that size: centres (±0.6065, 0.25, 1.018) m front and (±0.5825, 0.25, −1.018) m rear, the 1960 car's
+1,213 and 1,165 mm tracks, radius 0.25 and width 0.128; the rims are 0.148, the model's edge between wheel and tyre
+measured (0.147–0.149 m). Measured on the model, the tracks are 1.213 and 1.165 m and the tyres' lowest points stand
+0.1 to 0.2 mm above the road (the stage auditor's). The wheels drawn are the tyre's nominal size, not the 0.239 m its
+driving uses.
+
+Its three liveries are the colors BMC's US sheet of 1960 names, "White, Red or Blue", given the names of the three
+colors the Morris Mini-Minor was launched in, from an extract of a magazine's article (a secondary source); that the
+US car's three were these is the stage auditor's estimate. The base colors are the stage auditor's, provisional, not
+measured from paint samples:
+
+| Palette             | Name              | Base color    |
+| ------------------- | ----------------- | ------------- |
+| `cherry-red`        | CHERRY RED        | 200, 20, 26   |
+| `clipper-blue`      | CLIPPER BLUE      | 112, 152, 190 |
+| `old-english-white` | OLD ENGLISH WHITE | 236, 230, 208 |
+
+The listing's default is `cherry-red`, the key's, the recipe's first livery, so SELECT VEHICLE opens on CHERRY RED as
+1/3. The model is K's `morris-850-1960.glb` (SHA-256 `b59d336c…`), kept on K's branch
+`codex/morris-850-1960-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.25, 1.018).
 
 ## HUD picture generator
 

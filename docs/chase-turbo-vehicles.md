@@ -9,7 +9,9 @@ the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-ver
 [BMW 325i Convertible of 1987](#bmw-325i-convertible-of-1987-sources-versus-authored) and the
 [Ford Econoline E-150 of 1983](#ford-econoline-e-150-of-1983-sources-versus-authored), and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
-[its police car](#the-police-300zx-22-of-1984), which no series runs yet, authored by its conventions.
+[its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
+[Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
+conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the
 two Novas [the 1975 Nova 4-Door Sedan](#chevrolet-nova-of-1975-sources-versus-authored) and
 [its police car](#the-police-nova-of-1975).
@@ -1242,3 +1244,84 @@ engine's bore, stroke, compression, power and torque and for the overdrive's rat
 colors ([Model solids](image-assets.md#model-solids)). No Ford source of 1983 for the engine, the gears, the axle or the
 exhaust, and no drawing of the exhaust, was read. Not decided, for K
 ([NEXT](NEXT.md#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)): the estimates above.
+
+## Morris 850 of 1960: sources versus authored
+
+K takes a Morris 850 of 1960 for TURBO OUTRUN's traffic (K, 2026-11-30), to replace the Austin Mini 850 of 1964 there;
+nothing here claims the original says so. `MORRIS_850_1960` is BMC's ADO15 (Mark I) as BMC sold it in the United States
+in 1960 under the name Morris 850: left-hand drive, the 848 cc A-series inline four across the front, a four-speed
+manual and front drive on rubber springs. The name is the stage auditor's choice: K's model has the Morris grille and
+badges, and BMC's US sheet of 1960 offers the car both as the Austin 850 and as the Morris 850. Its listing selects the
+US car and the 4MT; its engine is shown as `I4`, its identifier as BMC's project code `ADO15`. FREE PLAY's classes
+offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car.
+
+The source column is the stage auditor's reading (2026-11-30), not read for the PR that wrote this section, of:
+
+- **A**, BMC's US dealer sheet "Austin 850 / Morris 850" (#1124-J/BW, 1,200M-2/60), a primary source, read from a
+  seller's photograph ([tulipstuff.com](https://tulipstuff.com/products/austin-850-morris-850-dealer-sales-specification-sheet-1960));
+- **B**, the General Data of BMC's workshop manual AKD 4935, a primary source read through OCR, whose table of
+  dimensions has its columns shifted ([manuals.online](https://manuals.online/bmw/automobile/mini-cooper-1968/instruction-manual/v1jz));
+- **C**, a transcription of a Morris Mini handbook's Technical Information, a **secondary** source of no stated edition
+  or year ([komunikacjatechnicznavistula.github.io](https://komunikacjatechnicznavistula.github.io/morris-mini/docs/technical-information.html));
+- **D**, Motor Sport of September 1959, "Revolutionary New British Small Cars"
+  ([motorsportmagazine.com](https://www.motorsportmagazine.com/archive/article/september-1959/28/revolutionary-new-british-small-cars/)).
+
+| Item                  | Source (auditor's reading)                                                                        | Authored `MORRIS_850_1960`                                                                                       | Class              |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length, width, height | 10 ft 0¼ in (3,054 mm), 4 ft 7½ in (1,410 mm), 4 ft 5 in (1,346 mm) empty (C; D 10 ft, 4 ft 7 in) | 3.054 / 1.41 / 1.346 m                                                                                           | secondary source   |
+| Tracks, wheelbase     | 3 ft 11¾ in / 3 ft 9⅞ in (1,213 / 1,165 mm) (A, D; later B and C 1,205 mm front); 2,036 mm (B, C) | 1.213 / 1.165 m, the 1960 car's; 2.036 m                                                                         | source             |
+| Mass                  | 1,294 lb (587 kg), the rubber-sprung car empty (B, C); about 11½ cwt (584 kg) (D)                 | **662 kg**: 587 + the 75 kg driver                                                                               | source, calculated |
+| Axles                 | —                                                                                                 | **0.8144 / 1.2216 m** from the CG: a rear share of 0.40, the Mini 850's (no axle loads were read)                | estimate           |
+| Engine                | 848 cc, 8.3:1 (A, B); idle about 500 rpm (B, an OCR reading whose row is unclear)                 | 848 cc, `cycle` 4, 8.3; idle **500**                                                                             | source, estimate   |
+| Power, torque         | 34 bhp net at 5,500 rpm (D; 38 gross); 44 lb-ft at 2,900 rpm (B); A and B give no power           | Point 3: 59.65599 N m at 2,900; point 4: 44.020174 N m at 5,500 (34 bhp)                                         | source             |
+| Curve's other points  | —                                                                                                 | 34.600474 at 500 and 50.707591 at 1,700 (0.58 and 0.85 of point 3's), 36.096543 at 6,000 (0.82 of 4's)           | estimate           |
+| Redline               | —                                                                                                 | **6,000 rpm**, the Mini 850's; the curve's check holds ((1 − 0.82) × 5,500 / (6,000 − 5,500) = 1.98 ≥ 1)         | estimate           |
+| Transmission          | 3.627 / 2.172 / 1.412 / 1.000 (B); overall 13.657 / 8.176 / 5.317 / 3.765 (A); final 3.765 (A, B) | As the source, shifted by the existing automatic shifts                                                          | source             |
+| Tires                 | Dunlop 5.20-10 (A); 1,073 revolutions a mile (D)                                                  | Radii **0.239 m**, rolling (0.2387 from D); inertias `25r²` / `27r²` = 1.428 / 1.542                             | source, calculated |
+| Drag                  | —                                                                                                 | **0.5145 kg/m**, the Mini 850's; no Cd or frontal area was read                                                  | estimate           |
+| CG height             | —                                                                                                 | **0.52 m**, the Mini 850's                                                                                       | estimate           |
+| Inertias              | —                                                                                                 | Box estimates 624 / 614 kg m²                                                                                    | calculated         |
+| Brakes                | —                                                                                                 | 662 × 11.5 m/s², 65:35, × 0.239 m, to 25 N m: 1,175 / 625 N m                                                    | game design        |
+| Suspension            | Rubber cones (not represented)                                                                    | 1.5 Hz, 0.4, 0.3 m                                                                                               | game design        |
+| Valves, firing        | Exhaust valve head 1.000 in, lift 0.285 in; opens 40° BBDC, closes 10° ATDC (B); 1-3-4-2          | `valve` 0.0254 m (π d lift exceeds the head's area), `open` 0.3194 (230 / 720); `firingPhases` by quarters       | source             |
+| `exhaust.diameter`    | —                                                                                                 | **0.035 m**, the Mini 850's                                                                                      | estimate           |
+| `exhaust.tubes`       | —                                                                                                 | Four branches of **0.2 m** in the cast manifold to junction 0; one pipe of **2.5 m** along K's model to the open | estimate           |
+
+### The Morris 850 in the current model
+
+- Its four forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire,
+  and its rubber springs are the ledger's springs.
+- Its driving keeps the rolling radius, 0.239 m, while its pictures draw the tyre's nominal size, 0.250 m, as the
+  Beetle's do. The Mini 850's first gear was 3.765, the final's number; the 1960 car's, read in B, is 3.627.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): the valve and its opening from B, the tubes estimates with no
+  drawing read, the single rear silencer counted once in the 2.5 m pipe. The loudness measurement runs it to
+  −45.3 LUFS (the Mini 850's is −46.1), not heard.
+- Its pictures are baked from K's model in three colors, CHERRY RED the default, at a spacing of 0.004 m
+  ([Model solids](image-assets.md#model-solids)).
+
+### The Morris 850 on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                         | Measured                                             |
+| ------------------------------- | ---------------------------------------------------- |
+| 0–100 km/h                      | 21.2 s (60 mph in 18.9 s); 200 km/h not reached      |
+| 0–400 m, 0–1,000 m              | 21.2 s, 41.1 s (between 1 s samples)                 |
+| Speed after 240 s               | 120.1 km/h in fourth at 5,039 rpm, below the redline |
+| Redline speeds, first to fourth | 40, 66, 102, 144 km/h                                |
+| Shifts                          | 40, 66 and 102 km/h, at 3.6, 8.1 and 22.7 s          |
+| Braking from 100 km/h           | 2.82 s, 39.6 m                                       |
+
+It launches, shifts through all four gears and restarts from rest (65 km/h 8 s after stopping). The Mini 850, measured
+the same way, reaches 100 km/h in 22.6 s and 119.7 km/h after 240 s.
+
+### The Morris 850's sources
+
+The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for these PRs; B's original pages, as
+pictures, could not be opened. No axle loads, Cd, frontal area or drawing of the exhaust was read. Not decided, for K
+([NEXT](NEXT.md#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)): the estimates and the secondary values
+above, the idle's reading, the colors and their names.

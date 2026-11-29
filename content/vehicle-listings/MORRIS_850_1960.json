@@ -1,0 +1,28 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 55,
+  "visuals": {
+    "spriteSet": "morris-850-1960",
+    "palette": "cherry-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "cherry-red": "CHERRY RED",
+      "clipper-blue": "CLIPPER BLUE",
+      "old-english-white": "OLD ENGLISH WHITE"
+    }
+  },
+  "sound": "MORRIS_850_1960",
+  "metadata": {
+    "manufacturer": "Morris",
+    "model": "850",
+    "period": "1960",
+    "mobileLabel": "MORRIS 850",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "ADO15", "shortLabel": "ADO15" },
+    "selectedSpecification": ["USA", "4MT"],
+    "physicsAnchor": { "modelYear": "1960", "market": "USA" }
+  }
+}
