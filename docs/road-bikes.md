@@ -448,7 +448,7 @@ auditor's placement, marked so below; it is not a measurement.
 | Transmission | 2.384, 1.647, 1.250, 1.000, 0.840; primary 2.188, secondary 3.428 (14T/48T; manual)   | As the source; final `2.188 × 3.428 = 7.5`                                                                |
 | Top speed    | 83 mph (133.6 km/h), standard 14T (Cycle World, July 1985)                            | Fifth's fuel cut, not drag, ends it: 141 km/h at about 7,350 rpm on the flat                              |
 | Tires        | 80/100-21 front, 110/100-17 rear (17 in rear for 1985 to 1987; justxr.com and others) | Radii **0.347 / 0.326 m** from K's model, sized to these tires; the default tire                          |
-| Travel       | 295 / 280 mm (motorcyclespecs.co.za and others)                                       | `frontQTravel` / `rearQTravel` 0.295 / 0.280                                                              |
+| Travel       | 295 / 280 mm (motorcyclespecs.co.za and others)                                       | `frontQTravel` / `rearQTravel` 0.3 / 0.3, the two-wheel vehicles' common value (K, 2026-11-29)            |
 | Envelope     | —                                                                                     | K's model: 2,184 × 862 × 1,638 mm (the rider's helmet top)                                                |
 | CG height    | —                                                                                     | **0.435 m**, 0.30 of its wheelbase, for now (K, 2026-11-18)                                               |
 | Drag         | —                                                                                     | `q = 0.34 kg/m`, the auditor's for an upright rider (R80_GS_PARIS_DAKAR's is 0.36)                        |

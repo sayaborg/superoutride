@@ -1254,8 +1254,9 @@ are DEV's ([Tire law](vehicle-physics.md#tire-law)).
 
 Not decided, for K in DEV after the stage:
 
-- The tires of the four F1 cars and the two GP motorcycles, their grip balance and how downforce is treated (their
-  values are provisional, [Racing vehicles](racing-vehicles.md)).
+- The tires of the four F1 cars and the two GP motorcycles, each vehicle's own values (for now the F1 cars share one
+  tire and the GP motorcycles run on the default, K, 2026-11-29, [Racing vehicles](racing-vehicles.md)), their grip
+  balance and how downforce is treated.
 - Each production vehicle's grip balance; BAL leaves DEV once every vehicle's is decided.
 - At grip balance 0, since TR-3, the rear steps out about as far as before Stage TR when the throttle is lifted at full
   steering input (TESTAROSSA at 160 km/h: the body slip angle reaches 8.4°, against 7.9° before Stage TR and 13.0°

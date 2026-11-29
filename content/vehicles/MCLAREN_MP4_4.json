@@ -13,12 +13,12 @@
   "frontAxle": 1.6,
   "rearAxle": 1.275,
   "desiredCgHeight": 0.3,
-  "frontRideFrequency": 3.2,
-  "rearRideFrequency": 3.2,
+  "frontRideFrequency": 3,
+  "rearRideFrequency": 3,
   "frontDampingRatio": 0.65,
   "rearDampingRatio": 0.65,
-  "frontQTravel": 0.1,
-  "rearQTravel": 0.1,
+  "frontQTravel": 0.2,
+  "rearQTravel": 0.2,
   "frontWheelRadius": 0.305,
   "rearWheelRadius": 0.322,
   "frontWheelInertia": 1.2,
@@ -27,9 +27,9 @@
   "rearBrakeTorqueMax": 1800,
   "quadraticDrag": 0.5,
   "tire": {
-    "grip": 1.5,
+    "grip": 3,
     "stiffness": 90,
-    "slidingRatio": 0.9
+    "slidingRatio": 1
   },
   "powertrain": {
     "displacementCc": 1494,

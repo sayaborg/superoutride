@@ -117,11 +117,11 @@ curves are continuous and nonzero. Their modest differences are estimates, not a
 `frontAxle + rearAxle` gives wheelbase. Static front fraction is `rearAxle / wheelbase`. Inertias use estimated mass
 radii `k = sqrt(I/m)`; wheel inertia uses equivalent rotating mass `I/r²`. Spring rate and damping are derived by the
 existing compiler from ride frequency, station mass and damping ratio. The numeric ledger records these assumptions;
-there are no hidden vehicle-ID multipliers. The F1 cars' tires have grip 1.5 and the GP motorcycles' 1.25; their
-stiffness puts the peak slip `3*grip/stiffness` at 0.05 on unit grip (stiffness 90 and 75), calibrated so wheelspin
-can settle before the existing rolling-speed shift threshold/fuel-cut gap. Lotus uses stiffness 37.5, a peak slip of
-0.12. All have sliding ratio 0.9. These are **provisional game tire calibration** (TR, until K sets them in DEV), not
-manufacturer measurements. Grip is not raised to impersonate missing downforce.
+there are no hidden vehicle-ID multipliers. The four-wheel racing vehicles share one tire and one suspension (K,
+2026-11-29), each still written in its own mechanics: grip 3, stiffness 90 and sliding ratio 1; ride frequencies 3 Hz,
+damping ratios 0.65 and Q travel 0.2 m. The GP motorcycles run on the default tire with the two-wheel vehicles'
+suspension: ride frequencies 1.5 Hz, damping ratios 0.4 and Q travel 0.3 m. These are **game calibration**, one
+value per kind of vehicle until each is set again, not manufacturer measurements.
 
 MP4/4 and Lotus use estimated front/rear axle wheel inertias of 1.2/2.0 kg m², equivalent to about 12.9/19.3 kg
 and 12.9/19.2 kg of rotating mass at their adopted radii. These estimates also keep the existing planner-versus-solver
@@ -166,8 +166,8 @@ they reach 145.08, 185.46, 219.39, 249.86, 281.09 and 304.91 km/h. Unlike the Lo
 two-speed gap: the engine is the DFV's and the two kept ratios are two of the six. `L` is 3rd: its speed at redline is
 72 % of `H`'s, the nearest of the six to POLE POSITION II's LO, which tops out at about 0.73 of HI's top ([its research
 note](research/pole-position-ii.md#gears-lo-and-hi)). The other values follow the Lotus, the same era's DFV car: CG
-height, ride, damping, travel, wheel inertias and the tire (grip 1.5, stiffness 37.5, sliding ratio 0.9, grip balance 0,
-K's to set in DEV); yaw and pitch inertias scale with its mass, its static front share is the Lotus's 42.6 %, and its
+height, wheel inertias and grip balance 0; its ride, damping, travel and tire are the four-wheel racing vehicles'
+common values above; yaw and pitch inertias scale with its mass, its static front share is the Lotus's 42.6 %, and its
 brake torques are the Lotus's scaled by its wheel radii (1,900 / 1,950 N m).
 
 The Lotus and the M23 listings alone opt into `contactResponse: "explode"`. The [shared contact
@@ -197,14 +197,15 @@ ratios and the final drive are the 1987 machine's authored set, carried over unc
 lower redline, sixth at redline is about 292 km/h, just above the speed where its power meets the drag and rolling
 resistance, so the machine tops out in sixth below its redline, at 285.5 km/h
 ([Validation](racing-vehicles/validation.md)). Its static front share is the 1987 machine's 47 %. The values no source
-gives follow the 1987 machine: ride frequencies, damping, travel, the front wheel's inertia and brake and the drag
+gives follow the 1987 machine: the front wheel's inertia and brake and the drag
 `q=0.18 kg/m`; yaw and pitch inertias scale with its mass and the square of its wheelbase (92 / 111 kg m²), the rear
 wheel's inertia with the square of its radius (0.58 kg m²) and the rear brake with its radius (253 N m). Compression 11
 is the 1987 machine's estimate. Its sound is its own (`NSR500_1984`), four separate paths; its pictures are baked from K's model in eight liveries ([Model
 solids](image-assets.md#model-solids)).
 
-The NSR500 of 1984 runs on the default tire and carries its mass 0.30 of its wheelbase high, both for now
-(K, 2026-11-18): it has no tire of its own, as VFR750R, and its CG is 0.414 m, the provisional bike rule of
+The NSR500 of 1984 runs on the default tire with the two-wheel vehicles' suspension (1.5 Hz, 0.4, 0.3 m; K,
+2026-11-29) and carries its mass 0.30 of its wheelbase high, for now (K, 2026-11-18): it has no tire of its own, as
+VFR750R, and its CG is 0.414 m, the provisional bike rule of
 [Calibration](calibration.md) in place of the 0.49 m first estimated from Honda's 30 mm.
 
 ## Reproducible provisional pictures and sound

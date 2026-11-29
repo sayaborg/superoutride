@@ -20,7 +20,7 @@ Terminal range is the minimum/maximum road speed during the final 10 seconds. Br
 | `NSR500_1984`         |         285.488 |         6 / 12480.8 |   2.950 / 6.900 |                       5.683 / 216.60 |       215.71 |
 
 MP4/4 is limited by top-gear fuel-cut cycling: its instantaneous final acceleration is not zero, and the range above records the cycle. The other four reach steady power/resistance balance. These are **simulation results**, not manufacturer acceleration or speed claims. The M23's and the NSR500 of 1984's rows were measured after Stage TR's brush tire (the NSR500's on the default tire
-and its 0.414 m CG); the other rows predate it and are not measured again here (the Lotus now reaches 353.318 km/h, 0–100 / 0–200 in 3.317 / 6.567 s). All ordinary cars reach all six/seven gears; Lotus makes exactly one upshift.
+and its 0.414 m CG); the other rows predate it and are not measured again here (the Lotus now reaches 353.318 km/h, 0–100 / 0–200 in 3.317 / 6.567 s). Every row predates the common tire and suspension values of 2026-11-29 ([ledger](../racing-vehicles.md#engine-and-chassis-assumptions)) and is not measured again. All ordinary cars reach all six/seven gears; Lotus makes exactly one upshift.
 
 | Vehicle               | Actual ratios                                                  | Compiled rear rolling radius (m) | Nominal redline speeds, km/h, all gears                |
 | --------------------- | -------------------------------------------------------------- | -------------------------------: | ------------------------------------------------------ |

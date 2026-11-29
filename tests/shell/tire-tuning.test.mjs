@@ -30,12 +30,13 @@ test('DEV tunes the tire by its grip, stiffness and sliding ratio, the game-wide
     drivingTuningItems('TIRES').map(({ id }) => id),
     ['G', 'C', 'SR', 'LS', 'BAL'],
   );
-  // A vehicle with its own tire has G, C and SR tuned in its mechanics; LS is always the driving definition's.
+  // A vehicle with its own tire has G, C and SR tuned in its mechanics (SR, at its top, wraps to its bottom); LS is
+  // always the driving definition's.
   const tuned = ['G', 'C', 'SR', 'LS'].reduce((documents, id) => stepDrivingTuning(documents, id, 1), {
     driving,
     mechanics: own,
   });
-  assert.deepEqual(tuned.mechanics.tire, { grip: 1.55, stiffness: 91, slidingRatio: 0.91 });
+  assert.deepEqual(tuned.mechanics.tire, { grip: 3.05, stiffness: 91, slidingRatio: 0.5 });
   assert.deepEqual(tuned.driving.tire, driving.tire);
   assert.equal(tuned.driving.tireLoadSensitivity, 0.16);
   // A vehicle without one has them tuned in the driving definition, which admits the result.
