@@ -8,9 +8,9 @@
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
-      "vehicleSha256": "04f09d644bd3eb9a8a9fa41ce6a9da7a8f4bb3bf7cb248170fd2d0edafed4d7c",
-      "seconds": 134.843,
-      "minimumCurvatureSeconds": 134.987
+      "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
+      "seconds": 109.002,
+      "minimumCurvatureSeconds": 109.04
     }
   ],
   "lines": [

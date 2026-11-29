@@ -8,7 +8,7 @@
   "vehicles": [
     {
       "vehicleId": "XR600R_1985",
-      "vehicleSha256": "a4571aae92ceb292ff3ae3ff4831e23f2025e4887a39bbc4fb05c182fc65a733",
+      "vehicleSha256": "c2720a846045ffb4d02388c9da6b932ff677d926f4871ede7ab3772a2bc48e69",
       "seconds": 473.316,
       "minimumCurvatureSeconds": 477.89
     }

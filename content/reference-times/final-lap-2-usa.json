@@ -6,9 +6,9 @@
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
-      "vehicleSha256": "a5eb523377f0836bb2ed9fb05a5c6a06cb4fd55bef64a927ffda732c800591a6",
-      "initialSeconds": 54.31118639268894,
-      "after": [["usa-GOAL", [47.74785915545772, 47.79068792471742, 47.78764797536772]]]
+      "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
+      "initialSeconds": 43.016068368344925,
+      "after": [["usa-GOAL", [38.97717582459362, 38.972658574434945, 38.97887662396717]]]
     }
   ]
 }

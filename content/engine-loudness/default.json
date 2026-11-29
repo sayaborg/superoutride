@@ -72,43 +72,43 @@
     },
     {
       "vehicleId": "XR600R_1985",
-      "vehicleSha256": "b53071eb59de021432f9b78b0ad982b0cfd75f005521e4ac7da69428973617a9",
+      "vehicleSha256": "eb6d8feb877dc8c93efd92d18592d8e09f627ebc6c2535fb170468892ec2bf9e",
       "soundSha256": "b20e06fa4246b046964fef6c9fe66326c6ed86928cd4e94ede2dc551cf893f3e",
       "lufs": -39.926766182681305
     },
     {
       "vehicleId": "NSR500_1984",
-      "vehicleSha256": "3d46e74c86efa5c92436066fa9295fcd41a0cc71d356c386f54b488df114cacc",
+      "vehicleSha256": "eff5449ecd01b50c2dd640cb36a200562fb4b2f8aeee4b54822967031be5a668",
       "soundSha256": "01c49d37eed8a37c7fa17e5e1af68539dbf28e53f11acf43436114cc17c23495",
       "lufs": -36.43343506167995
     },
     {
       "vehicleId": "YZR500_0W98",
-      "vehicleSha256": "dcba05aaaec947c78bfefc7e5e80e363a0deb0b46801d456d02abca527a698cb",
+      "vehicleSha256": "31b67d10971d97428b3d2f3303c7a1cc8a5b80562aa4b785dc119c3719f3c741",
       "soundSha256": "be1700fcd408f7741629af70c9713074e663cc198a5af897b691507c11ee6815",
       "lufs": -36.70444823305595
     },
     {
       "vehicleId": "MCLAREN_MP4_4",
-      "vehicleSha256": "151fbbaa3891f8e009419b38a9948b0288c25f9cc4c757e9e05f5858d2ad7295",
+      "vehicleSha256": "c1c7c6a6510c40c58f3e0f8641cbb794f8ef4481b9617c7097f1221953bde31a",
       "soundSha256": "664d9ff3e4d5ff03f2728b68162debd11606295266db990caf5fc4b47ea79042",
       "lufs": -37.947335335045935
     },
     {
       "vehicleId": "FERRARI_640",
-      "vehicleSha256": "0f5b6c96c1b2fd07550dde2ea730853831960ade4c5a2a67dbc9fe3b0ad6c12c",
+      "vehicleSha256": "cc6c2bb7696f3f942a44a50db167303f5aa7804f0a6f34b68af926cf127819a2",
       "soundSha256": "af56bb120c1b4367157467c95704f008c63b35f7b48a66f47db4aa79d83dbd59",
       "lufs": -38.38082055864942
     },
     {
       "vehicleId": "LOTUS_79_SPECIAL",
-      "vehicleSha256": "b491c34c4e40e45177e40db87738b26759c6e93ee222c3a91e93eb76e8008c61",
+      "vehicleSha256": "40abfb9749acd4d4b2365555ebb9beae845c585037af9237aa91bd8bb469c14e",
       "soundSha256": "f5f9c6caf51c160186e79765721af46152bdd32041607c50e15358926e0f9f3d",
       "lufs": -39.594282576101776
     },
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
-      "vehicleSha256": "74d715a63199940a12b276ba398e5cb9510eec30b228e37796d1525a1b3df4c5",
+      "vehicleSha256": "0a28d1407df2e10ebf944faf658ae11dbd2b092f9fb08a890410ded6470c87d1",
       "soundSha256": "f5f9c6caf51c160186e79765721af46152bdd32041607c50e15358926e0f9f3d",
       "lufs": -39.39552896653569
     },

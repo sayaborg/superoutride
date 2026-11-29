@@ -8,9 +8,9 @@
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
-      "vehicleSha256": "a5eb523377f0836bb2ed9fb05a5c6a06cb4fd55bef64a927ffda732c800591a6",
-      "seconds": 131.361,
-      "minimumCurvatureSeconds": 131.361
+      "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
+      "seconds": 98.907,
+      "minimumCurvatureSeconds": 98.907
     }
   ],
   "lines": [

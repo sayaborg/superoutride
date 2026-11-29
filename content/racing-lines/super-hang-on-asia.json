@@ -8,9 +8,9 @@
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
-      "vehicleSha256": "891b2a7e4f4879d7823cf13a697114240b94abd4845f4b95a0d77fd54db1b184",
-      "seconds": 444.956,
-      "minimumCurvatureSeconds": 447.174
+      "vehicleSha256": "c7197ea83cf06816937ad9c84d62eb8c24a54163a46c2d342ea4875ea543f6e5",
+      "seconds": 447.445,
+      "minimumCurvatureSeconds": 450.051
     }
   ],
   "lines": [
