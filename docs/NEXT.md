@@ -1237,6 +1237,15 @@ Not decided, for later: the replanning interval and the no-progress count (AD-5'
 protection solvers can be skipped with the same results (AD-3.4's report);
 simpler traffic and unseen rivals (not now, K); small differences between rivals, should their order set too firmly.
 
+## Stage VT — Vehicle values by kind
+
+VT-1 (K, 2026-11-29): the four-wheel racing vehicles share one tire and one suspension, and the two-wheelers the
+road cars' suspension and the default tire ([Racing vehicles](racing-vehicles.md)); K tunes them while playing.
+Four driving checks are provisional until K's tuning ends, and return to their former bounds or are decided again
+then: MP4/4's and Ferrari 640's stops against the braking plan (`tests/race/model-check.test.mjs`, 7 % and 16 % for
+5 %), the Lotus's top speed (`tests/race/racing-vehicles.test.mjs`, 350 to 360 km/h for 345 to 355) and the fastest
+vehicle's recovery before the road's end (`tests/race/terminal.test.mjs`, 0.05 m past the 8 m backtrack).
+
 ## Stage TR — The brush tire
 
 K's decisions (2026-11-16): the tire law is a brush, the same along the wheel and across it, with no knee; a tire's

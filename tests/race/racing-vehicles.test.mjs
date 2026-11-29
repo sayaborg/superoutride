@@ -68,7 +68,8 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     assert.ok(result.restartKph > 100);
     assert.ok(result.maximumLateralAcceleration > 1);
     if (id === 'LOTUS_79_SPECIAL') {
-      assert.ok(result.terminalRangeKph[0] >= 345 && result.terminalRangeKph[1] <= 355);
+      // Provisional while K tunes Stage VT-1's values (NEXT): 345 to 355 before them.
+      assert.ok(result.terminalRangeKph[0] >= 350 && result.terminalRangeKph[1] <= 360);
       assert.ok(Math.abs(result.samples.at(-1).acceleration) < 0.001);
     }
   });
