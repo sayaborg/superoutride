@@ -1376,12 +1376,12 @@ The racing validation command keeps its original targets. Neither measurement co
 
 ## CHASE H.Q. and Turbo OutRun vehicle authoring
 
-`npm run chase-turbo-pictures -- <vehicle ID|all|review> [replace]` uses the fourteen selections in the
+`npm run chase-turbo-pictures -- <vehicle ID|all|review> [replace]` uses the procedural selections in the
 [arcade car ledger](chase-turbo-vehicles.md). Its original provisional geometry goes through the existing common
 picture baker. `review` reads the saved sets and exports labelled PNGs without rebaking; `replace` permits an
 explicit overwrite. Outputs, including all directions, six LODs, palette/brake sheets and per-game overviews,
 are written to `dist/chase-turbo-pictures/`.
 
-`npm run chase-turbo-validation` observes those fourteen admitted vehicles through the existing acceleration,
-braking, restart and cornering observer. It writes conditions and traces to
+`npm run chase-turbo-validation` observes the ledger's thirteen admitted selections through the existing
+acceleration, braking, restart and cornering observer. It writes conditions and traces to
 `dist/chase-turbo-validation/measurements.json`. It does not edit vehicle data or create series reference times.

@@ -29,9 +29,10 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage F700](#stage-f700--the-f-700-of-1980-in-out-runs-traffic)), 42 with the 325i Convertible of 1987
   ([Stage E30](#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)), 43 with the 300ZX 2+2 of 1984, 44 with
   its police car ([Stage Z31](#stage-z31--the-300zx-22-of-1984-and-its-police-car)), 45 with the Econoline E-150 of
-  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960
-  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)) and 47 with the Cargo CF6000 of 1986
-  ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)), in the same ledger; the Nova 250 of 1977 is now
+  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960,
+  47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
+  again without the Mini 850 of 1964, which the Morris 850 replaces
+  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -646,11 +647,14 @@ filler cap and tail pipe stay
 - M850-2: TURBO OUTRUN's traffic takes the Morris 850 in the four places of `AUSTIN_MINI_850_1964`, of the same weights
   and speeds; no measured product changes, and no series runs the Mini 850 any more.
 - M850-3: `AUSTIN_MINI_850_1964` removed (its definition, sound, listing, set and loudness entry, its place in the
-  ledger's validation and its hand-drawn shape), the ledger's generated documents made again by their tools.
+  ledger's validation, its scenario and its hand-drawn shape), the ledger's generated documents made again by their
+  tools; the ledger's selections are thirteen. The validation's record had not been made again since NV-2, so the
+  928 S's, the Pickup's, the C4's and the YJ's runs move with it (0–100 km/h by up to 0.02 s; the YJ's stop from
+  100 km/h 37.34 m for 36.14 m); the other nine's are unchanged.
 - The loudness measurement runs its sound to −45.3 LUFS (the Mini 850's −46.1), not heard; the other 45 vehicles'
   entries are unchanged.
 - SELECT VEHICLE opens on CHERRY RED, the default, as 1/3, the key's, first. The selection order is 55, after the
-  Econoline's 54; the Mini 850's 42 is free once M850-3 removes it.
+  Econoline's 54; the Mini 850's 42 is free.
 - To look at in DEV: revving, idling at 500 rpm and driving's sound; the three colors and their order; the wipers'
   posts, painted over in the body color, which stand as bumps of about 3 cm, and their arms, left on the bright strip at
   the windscreen's foot, from which they could not be told; the mirrors, 1.427 m across (the body 1.410 m); the tyres

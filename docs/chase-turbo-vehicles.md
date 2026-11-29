@@ -1,8 +1,8 @@
 # CHASE H.Q. and Turbo OutRun vehicle selections, the RX-7 Turbo II of 1987 and OUT RUN's traffic cars
 
-This ledger owns the fourteen additional vehicle definitions selected from the supplied arcade-vehicle report, and
-the [Mazda RX-7 Turbo II of 1987](#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored), and OUT RUN's traffic cars,
-the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-versus-authored), the
+This ledger owns thirteen of the fourteen additional vehicle definitions selected from the supplied arcade-vehicle
+report, and the [Mazda RX-7 Turbo II of 1987](#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored), and OUT RUN's
+traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-versus-authored), the
 [Ford F-150 of 1975](#ford-f-150-of-1975-sources-versus-authored), the
 [Chevrolet Corvette Stingray of 1970](#chevrolet-corvette-stingray-of-1970-sources-versus-authored), the
 [Ford F-700 of 1980](#ford-f-700-of-1980-sources-versus-authored), the
@@ -23,6 +23,8 @@ The existing 1989 Corvette C4 remains a separate, byte-for-byte unchanged vehicl
 removed, the 1986 car taking its place (MF-6c, K 2026-11-22).
 The 1977 Nova 250 and police Nova have been removed, the 1975 Nova 4-Door Sedan and its police car taking their places
 (NV-1, NV-2, K 2026-11-26).
+The early-1964 Austin Mini 850 has been removed, the Morris 850 of 1960 taking its place in TURBO OUTRUN's traffic
+(M850-3, K 2026-11-30); the thirteen others remain.
 The unidentified box truck is deferred. These fourteen additions bring the selectable catalog from 21 to 35.
 They enter existing FREE PLAY car/all pools through catalog membership; no course, series, traffic policy,
 pursuit behavior, HUD, gear label or physics mechanism is added. They use ordinary contact and recovery.
@@ -48,7 +50,6 @@ the ledger is an audit, not an input loader. Do not interpret a precise decimal 
 | FERRARI_F40_1988           | 1988 European F40, non-catalyst, fixed ride height   | F120-family 2936.25 cc twin-turbo flat-plane V8; 5MT            | Red, high fixed wing, round rear lamps, three exhaust outlets           |
 | PORSCHE_959_1987           | 1987 European 959 Komfort, left-hand drive           | 2849 cc twin-turbo flat six; G59.01 G+5 MT, AWD                 | White, covered oval lamps and integrated rear wing                      |
 | CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                         | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Blue early C4, four round rear lamps, no high-mounted stop lamp         |
-| AUSTIN_MINI_850_1964       | Early 1964 UK standard Austin Mini 850, A-A2S7       | 848 cc A-series OHV four; 4MT, rubber-cone suspension           | Green, short upright two-door saloon; not a Cooper                      |
 | WRANGLER_YJ_1995           | 1995 MY US Wrangler S YJ, soft top                   | 2464 cc MPI four; AX-5 5MT                                      | Tan, rectangular headlights, family cage, rear spare and high stop lamp |
 | CHEVROLET_NOVA_1975        | 1975 MY US Nova 4-Door Sedan, 1XX69                  | LM1 5735 cc OHV V8, 4-bbl; Turbo Hydra-Matic, 3.08 axle         | Red, K's model; four-door body, chrome bumpers, no plates or badges     |
 | CHEVROLET_NOVA_POLICE_1975 | The Nova of 1975 as a police car (1XX69, not 9C1)    | The Nova of 1975's, the same file's values                      | Black and white, K's model; door stars, a roof lamp                     |
@@ -98,7 +99,7 @@ Ferrari's dry mass is converted using 120 L fuel at an estimated 0.75 kg/L plus 
 then the driver. The F40's 1,235 kg is K's base ([below](#ferrari-f40-of-1988-sources-versus-authored)). Consumption and changing fuel mass are not simulated.
 
 Mass bases before the driver are S4 1590, Esprit 1220, Countach 1490, 930 1335, GTO 1265, early 928 S 1520,
-Pickup 1118.1, F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370, Mini 630, YJ 1331 and the two Novas of 1975 1616 kg.
+Pickup 1118.1, F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370, YJ 1331 and the two Novas of 1975 1616 kg.
 S4 is a factory-table curb anchor; Pickup is 2465 lb converted from the exact long-bed column; C4 and YJ are
 rounded secondary curb values. Other non-Ferrari masses remain estimates or uncertain secondary-market
 interpretations. They must not be relabelled as verified dry weights.
@@ -122,7 +123,7 @@ converted to station torque by its rolling radius and rounded to 25 Nm. Actual b
 unchanged tire, load and protection rules. This is not a reconstruction of period hydraulic brake pressure,
 ABS, spring rates, bump travel, tire temperature, handling limits or stopping-distance tests.
 
-The 928 S, Mini and Toyota still lack a read, exact-year primary gearbox ratio table (the Esprit's
+The 928 S and Toyota still lack a read, exact-year primary gearbox ratio table (the Esprit's
 ratios are Autocar's road-test tables, and the Countach's the period catalogue's, below). Their provisional ratios are explicit engineering estimates, not borrowed verified facts from
 another year. The F40 uses gear pairs 2.769/1.722/1.227/0.963/0.767 and the European effective final reduction
 `(30/11)*(28/21)`; the transfer reduction is folded into the existing single final-drive field. The GTO manual's
@@ -188,10 +189,8 @@ A source-verified secondary value means that page was read, not that it has prim
    [959](https://en.wikipedia.org/wiki/Porsche_959). These support engine families and headline anchors, with
    exact-year application still provisional where noted in the CSV. The 930's anchor is the European 930/66's 300 PS at 5500 and 430 Nm at 4000 (MF-6a), no longer the US 282 hp. The QV's carburetted 455 PS is distinct from
    the US injected 420 hp. The 959's mass is K's 1,600 kg ([below](#porsche-959-of-1987-sources-versus-authored)), no longer the 1450 kg Komfort curb mass first adopted.
-9. **Mini secondary specifications**, [Mini 850](https://www.uniquecarsandparts.com/mini_850_technical_specifications.htm).
-   Mixed-market page supports the 848 cc OHV family and approximate envelope, but is not an exact early-1964
-   UK homologation. The 34 hp/5500, 44 lb-ft/2900, 8.3:1, curb mass and gearbox choices remain estimates.
-   The contradictory SOHC description and later/Australian gear ratios are not adopted as verified UK data.
+9. **Mini secondary specifications**, [Mini 850](https://www.uniquecarsandparts.com/mini_850_technical_specifications.htm),
+   supported the early-1964 Austin Mini 850, which the Morris 850 of 1960 replaced (M850-3); no value now rests on it.
 10. **Nova production records**, [NovaResource](https://www.novaresource.org/production.htm), supported the supplied
     1977 family/engine selection of the two Novas of 1977, which the Novas of 1975 replaced (NV-1, NV-2); no value now
     rests on them.

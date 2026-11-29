@@ -12,7 +12,6 @@ export const CHASE_TURBO_PICTURES = {
   PORSCHE_928_S_1984: 'porsche-928-s-1984',
   TOYOTA_PICKUP_1980: 'toyota-pickup-1980',
   CORVETTE_C4_1984: 'corvette-c4-1984',
-  AUSTIN_MINI_850_1964: 'austin-mini-850-1964',
   WRANGLER_YJ_1995: 'wrangler-yj-1995',
 } as const;
 export type ChaseTurboId = keyof typeof CHASE_TURBO_PICTURES;
@@ -29,7 +28,6 @@ const bodies: Record<ChaseTurboId, Rgb> = {
   PORSCHE_928_S_1984: red,
   TOYOTA_PICKUP_1980: [190, 115, 55],
   CORVETTE_C4_1984: blue,
-  AUSTIN_MINI_850_1964: [45, 115, 75],
   WRANGLER_YJ_1995: [180, 150, 95],
 };
 
@@ -78,7 +76,6 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     h = m.overallHeight;
   const p928 = id === 'PORSCHE_928_S_1984',
     c4 = id === 'CORVETTE_C4_1984',
-    mini = id === 'AUSTIN_MINI_850_1964',
     pickup = id === 'TOYOTA_PICKUP_1980',
     jeep = id === 'WRANGLER_YJ_1995';
   const mix = (a: Point3, b: Point3, t: number): Point3 => [
@@ -158,34 +155,27 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
         [0.85, 0.83, 0.36, 0.43],
         [1, 0.62, 0.29, 0.32],
       ]
-    : mini
+    : pickup
       ? [
-          [-1, 0.88, 0.57, 0.59],
-          [-0.8, 1, 0.62, 0.64],
-          [0.72, 1, 0.62, 0.64],
-          [1, 0.88, 0.53, 0.55],
+          [-1, 0.94, 0.55, 0.55],
+          [0.3, 0.94, 0.55, 0.55],
+          [0.55, 0.92, 0.54, 0.55],
+          [1, 0.88, 0.48, 0.5],
         ]
-      : pickup
+      : jeep
         ? [
-            [-1, 0.94, 0.55, 0.55],
-            [0.3, 0.94, 0.55, 0.55],
-            [0.55, 0.92, 0.54, 0.55],
-            [1, 0.88, 0.48, 0.5],
+            [-0.9, 0.88, 0.48, 0.5],
+            [0.15, 0.88, 0.5, 0.53],
+            [0.45, 0.65, 0.57, 0.59],
+            [0.9, 0.65, 0.57, 0.59],
           ]
-        : jeep
-          ? [
-              [-0.9, 0.88, 0.48, 0.5],
-              [0.15, 0.88, 0.5, 0.53],
-              [0.45, 0.65, 0.57, 0.59],
-              [0.9, 0.65, 0.57, 0.59],
-            ]
-          : [
-              [-1, 0.88, 0.45, 0.49],
-              [-0.7, 1, 0.55, 0.58],
-              [0.05, 0.94, 0.54, 0.59],
-              [0.65, 0.97, 0.49, 0.55],
-              [1, 0.78, 0.32, 0.36],
-            ];
+        : [
+            [-1, 0.88, 0.45, 0.49],
+            [-0.7, 1, 0.55, 0.58],
+            [0.05, 0.94, 0.54, 0.59],
+            [0.65, 0.97, 0.49, 0.55],
+            [1, 0.78, 0.32, 0.36],
+          ];
   const bottom = jeep ? 0.25 * h : pickup ? 0.18 * h : 0.13 * h;
   for (let i = 1; i < stations.length; i++) {
     const a = stations[i - 1]!,
@@ -219,13 +209,13 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
   }
   if (pickup) slab([0, 0.29 * h, -0.36 * z], [0.8 * x, 0.025, 0.62 * z], dark, 'plain');
   // A separate cabin with framed front, rear and side glazing. Positive z faces the road ahead.
-  const floor = (mini ? 0.63 : jeep ? 0.54 : 0.56) * h;
-  const roofFront = (mini ? 0.52 : jeep ? 0.21 : pickup ? 0.35 : -0.03) * z;
-  const roofRear = (mini ? -0.62 : jeep ? -0.75 : pickup ? -0.02 : -0.4) * z;
-  const baseFront = roofFront + (jeep ? 0.07 : pickup ? 0.16 : mini ? 0.13 : 0.3) * z,
-    baseRear = roofRear - (jeep ? 0.06 : pickup ? 0.04 : mini ? 0.13 : 0.34) * z;
+  const floor = (jeep ? 0.54 : 0.56) * h;
+  const roofFront = (jeep ? 0.21 : pickup ? 0.35 : -0.03) * z;
+  const roofRear = (jeep ? -0.75 : pickup ? -0.02 : -0.4) * z;
+  const baseFront = roofFront + (jeep ? 0.07 : pickup ? 0.16 : 0.3) * z,
+    baseRear = roofRear - (jeep ? 0.06 : pickup ? 0.04 : 0.34) * z;
   const roofY = h,
-    roofX = (jeep ? 0.8 : pickup ? 0.83 : mini ? 0.85 : 0.68) * x;
+    roofX = (jeep ? 0.8 : pickup ? 0.83 : 0.68) * x;
   const roofColor = jeep ? black : paint;
   const roofKind = jeep ? 'plain' : 'paint';
   quad(
@@ -261,7 +251,7 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     ];
     quad(points[0]!, points[1]!, points[2]!, points[3]!, roofColor, roofKind, false, true);
     window(points[0]!, points[1]!, points[2]!, points[3]!);
-    if (mini || p928)
+    if (p928)
       s.cylinder(
         [side * 0.875 * x, floor + 0.02, -0.17 * z],
         [side * roofX, roofY, -0.17 * z],
@@ -270,21 +260,21 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
         roofKind,
       );
     slab([side * 0.96 * x, floor - 0.06, 0], [0.012, 0.018, 0.07], metal, 'plain');
-    if (!mini) slab([side * 1.01 * x, floor + 0.08, baseFront - 0.18], [0.07, 0.04, 0.09], black, 'plain');
+    slab([side * 1.01 * x, floor + 0.08, baseFront - 0.18], [0.07, 0.04, 0.09], black, 'plain');
     for (const [axle, track, radius, width, rim] of [
       [
         m.frontAxle,
         m.frontTrack,
         m.frontWheelRadius,
-        mini ? 0.13 : jeep ? 0.205 : pickup ? 0.165 : 0.225,
-        mini ? 10 : pickup ? 14 : jeep ? 15 : 16,
+        jeep ? 0.205 : pickup ? 0.165 : 0.225,
+        pickup ? 14 : jeep ? 15 : 16,
       ],
       [
         -m.rearAxle,
         m.rearTrack,
         m.rearWheelRadius,
-        mini ? 0.13 : jeep ? 0.205 : pickup ? 0.165 : p928 ? 0.225 : 0.245,
-        mini ? 10 : pickup ? 14 : jeep ? 15 : 16,
+        jeep ? 0.205 : pickup ? 0.165 : p928 ? 0.225 : 0.245,
+        pickup ? 14 : jeep ? 15 : 16,
       ],
     ])
       s.wheel(
@@ -292,16 +282,16 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
         radius!,
         width!,
         metal,
-        c4 ? 16 : pickup || jeep ? 6 : mini ? 12 : 5,
+        c4 ? 16 : pickup || jeep ? 6 : 5,
         (rim! * 0.0254) / 2,
       );
   }
   // Lamps and trim remain fixed colors; the rear brake lamps use the existing reserved palette slot.
   const tailZ = stations[0]![0] * z - 0.012,
     noseZ = stations.at(-1)![0] * z + 0.012;
-  const bumperY = (jeep ? 0.33 : pickup ? 0.23 : mini ? 0.27 : 0.22) * h;
-  slab([0, bumperY, noseZ], [0.86 * x, 0.035, 0.045], mini || pickup ? metal : black, 'plain');
-  slab([0, bumperY, tailZ], [0.84 * x, 0.035, 0.04], mini || pickup ? metal : black, 'plain');
+  const bumperY = (jeep ? 0.33 : pickup ? 0.23 : 0.22) * h;
+  slab([0, bumperY, noseZ], [0.86 * x, 0.035, 0.045], pickup ? metal : black, 'plain');
+  slab([0, bumperY, tailZ], [0.84 * x, 0.035, 0.04], pickup ? metal : black, 'plain');
   slab([0, bumperY + 0.08, tailZ - 0.045], [0.16, 0.055, 0.007], white, 'plain');
   const roundLamp = (cx: number, cy: number, cz: number, r: number, brake = false) =>
     s.cylinder([cx, cy, cz + 0.008], [cx, cy, cz - 0.012], r, brake ? red : white, brake ? 'lamp' : 'plain');
@@ -309,13 +299,12 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     if (c4) for (const offset of [0.48, 0.72]) roundLamp(side * offset * x, 0.4 * h, tailZ, 0.075, true);
     else
       slab(
-        [side * 0.67 * x, (pickup ? 0.43 : jeep ? 0.4 : mini ? 0.48 : p928 ? 0.43 : 0.4) * h, tailZ],
-        [mini || jeep || pickup ? 0.07 : 0.2 * x, mini || pickup ? 0.1 : 0.055, 0.01],
+        [side * 0.67 * x, (pickup ? 0.43 : jeep ? 0.4 : p928 ? 0.43 : 0.4) * h, tailZ],
+        [jeep || pickup ? 0.07 : 0.2 * x, pickup ? 0.1 : 0.055, 0.01],
         red,
         'lamp',
       );
-    if (mini) roundLamp(side * 0.68 * x, 0.57 * h, noseZ, 0.09);
-    else if (p928) s.ellipsoid([side * 0.65 * x, 0.45 * h, 0.78 * z], [0.13, 0.025, 0.16], white);
+    if (p928) s.ellipsoid([side * 0.65 * x, 0.45 * h, 0.78 * z], [0.13, 0.025, 0.16], white);
     else
       slab(
         [side * (jeep ? 0.49 : 0.64) * x, (jeep ? 0.5 : pickup ? 0.44 : 0.25) * h, noseZ],
@@ -324,22 +313,18 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
         'plain',
       );
     slab([side * 0.72 * x, bumperY + 0.055, noseZ + 0.015], [0.055, 0.025, 0.012], amber, 'plain');
-    if (!(mini || pickup || jeep)) slab([side * 0.2 * x, 0.15 * h, tailZ - 0.02], [0.045, 0.035, 0.07], metal, 'plain');
+    if (!(pickup || jeep)) slab([side * 0.2 * x, 0.15 * h, tailZ - 0.02], [0.045, 0.035, 0.07], metal, 'plain');
   }
-  if (mini || pickup || jeep) {
+  if (pickup || jeep) {
     slab(
-      [0, (jeep ? 0.48 : mini ? 0.48 : pickup ? 0.43 : 0.44) * h, noseZ],
+      [0, (jeep ? 0.48 : pickup ? 0.43 : 0.44) * h, noseZ],
       [jeep ? 0.3 * x : 0.48 * x, jeep ? 0.1 * h : 0.075, 0.01],
       black,
       'plain',
     );
     for (let i = -3; i <= 3; i++)
       slab(
-        [
-          jeep ? i * 0.075 * x : 0,
-          (jeep ? 0.48 : mini ? 0.48 : pickup ? 0.43 : 0.44) * h + (jeep ? 0 : i * 0.018),
-          noseZ + 0.012,
-        ],
+        [jeep ? i * 0.075 * x : 0, (jeep ? 0.48 : pickup ? 0.43 : 0.44) * h + (jeep ? 0 : i * 0.018), noseZ + 0.012],
         [jeep ? 0.018 : 0.45 * x, jeep ? 0.09 * h : 0.007, 0.005],
         metal,
         'plain',
