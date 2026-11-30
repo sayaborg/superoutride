@@ -173,12 +173,6 @@
       "lufs": -42.41606490677073
     },
     {
-      "vehicleId": "TOYOTA_PICKUP_1980",
-      "vehicleSha256": "aaa529da09a039b13d61e380d1b9af855ac6ca724722a38ff7b677a59d4a9a29",
-      "soundSha256": "125804a54c09cd5b7a4d6478057d745f5ef8a0b57e2a68581e51a8e2e82f21fa",
-      "lufs": -45.388219062539434
-    },
-    {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "b0db14312bf061e62681a66ef996418995daad76a6bad36dd2bda73c1e813d1f",
       "soundSha256": "5c56f0856efdd1afe64e415e15013ccfa5fe7a7d44dec5db02eac90460da3f67",

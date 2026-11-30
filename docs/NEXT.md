@@ -39,7 +39,8 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), 49 with the LTD Country Squire of 1979
   ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), 50 with the Supra
   Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), 52 with the 300ZX Turbo
-  of 1984 and its police car and 50 again without the 300ZX 2+2 and its police car, which they replace ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
+  of 1984 and its police car, 50 again without the 300ZX 2+2 and its police car, which they replace, and 49 without
+  the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
   the same ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -864,7 +865,10 @@ solids](image-assets.md#model-solids)).
 - ZT-3: the 300ZX 2+2 and its police car removed (their definitions, sound, listings, recipes, baked sets, loudness
   entries, tests and documents; their model branches stay); the 300ZX Turbo and its police car take their selection
   orders, 52 and 53, and Stage Z31's section goes, its open points the 2+2's.
-- ZT-4: the Toyota pickup of 1980 removed, as the 928 S of 1984 in ORT-2 and the Mini 850 of 1964 in M850-3.
+- ZT-4: the Toyota pickup of 1980 removed, as the 928 S of 1984 in ORT-2 and the Mini 850 of 1964 in M850-3 (its
+  definition, sound, listing, hand-drawn set, loudness entry, its place in the ledger's validation and scenario and its
+  procedural shape), the ledger's generated documents made again by their tools; the ledger's selections are eleven,
+  its two remaining procedural sets rebake byte-identical, and its CHASE H.Q. sheet holds the 928 S of 1984 alone.
 - The loudness measurement runs their sound to −42.0 LUFS (the 2+2's −42.5), not heard; the other 50 vehicles'
   entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on REGATTA RED, the default, as 1/8, the key's, first; the police car on RED & WHITE as 1/4.

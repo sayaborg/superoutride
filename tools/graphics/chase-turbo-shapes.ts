@@ -10,7 +10,6 @@ import { createProceduralVehicleSolid, type Point3, type SurfaceColor } from './
  */
 export const CHASE_TURBO_PICTURES = {
   PORSCHE_928_S_1984: 'porsche-928-s-1984',
-  TOYOTA_PICKUP_1980: 'toyota-pickup-1980',
   CORVETTE_C4_1984: 'corvette-c4-1984',
 } as const;
 export type ChaseTurboId = keyof typeof CHASE_TURBO_PICTURES;
@@ -25,7 +24,6 @@ const black: Rgb = [18, 20, 23],
   paint: Rgb = [180, 180, 180];
 const bodies: Record<ChaseTurboId, Rgb> = {
   PORSCHE_928_S_1984: red,
-  TOYOTA_PICKUP_1980: [190, 115, 55],
   CORVETTE_C4_1984: blue,
 };
 
@@ -73,8 +71,7 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     z = m.overallLength / 2,
     h = m.overallHeight;
   const p928 = id === 'PORSCHE_928_S_1984',
-    c4 = id === 'CORVETTE_C4_1984',
-    pickup = id === 'TOYOTA_PICKUP_1980';
+    c4 = id === 'CORVETTE_C4_1984';
   const mix = (a: Point3, b: Point3, t: number): Point3 => [
     a[0] + (b[0] - a[0]) * t,
     a[1] + (b[1] - a[1]) * t,
@@ -152,21 +149,14 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
         [0.85, 0.83, 0.36, 0.43],
         [1, 0.62, 0.29, 0.32],
       ]
-    : pickup
-      ? [
-          [-1, 0.94, 0.55, 0.55],
-          [0.3, 0.94, 0.55, 0.55],
-          [0.55, 0.92, 0.54, 0.55],
-          [1, 0.88, 0.48, 0.5],
-        ]
-      : [
-          [-1, 0.88, 0.45, 0.49],
-          [-0.7, 1, 0.55, 0.58],
-          [0.05, 0.94, 0.54, 0.59],
-          [0.65, 0.97, 0.49, 0.55],
-          [1, 0.78, 0.32, 0.36],
-        ];
-  const bottom = pickup ? 0.18 * h : 0.13 * h;
+    : [
+        [-1, 0.88, 0.45, 0.49],
+        [-0.7, 1, 0.55, 0.58],
+        [0.05, 0.94, 0.54, 0.59],
+        [0.65, 0.97, 0.49, 0.55],
+        [1, 0.78, 0.32, 0.36],
+      ];
+  const bottom = 0.13 * h;
   for (let i = 1; i < stations.length; i++) {
     const a = stations[i - 1]!,
       b = stations[i]!;
@@ -174,18 +164,7 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
       const aa: Point3 = [side * a[1] * x, a[2] * h, a[0] * z],
         bb: Point3 = [side * b[1] * x, b[2] * h, b[0] * z];
       quad([aa[0], bottom, aa[2]], [bb[0], bottom, bb[2]], bb, aa, paint, 'paint', true);
-      // An open pickup bed has a floor and thin side rails, not a painted solid deck.
-      if (pickup && b[0] <= 0.3) {
-        quad(aa, bb, [bb[0] * 0.88, bb[1], bb[2]], [aa[0] * 0.88, aa[1], aa[2]]);
-        quad(
-          [aa[0] * 0.88, 0.28 * h, aa[2]],
-          [bb[0] * 0.88, 0.28 * h, bb[2]],
-          [bb[0] * 0.88, bb[1], bb[2]],
-          [aa[0] * 0.88, aa[1], aa[2]],
-          dark,
-          'plain',
-        );
-      } else quad(aa, bb, [0, b[3] * h, b[0] * z], [0, a[3] * h, a[0] * z]);
+      quad(aa, bb, [0, b[3] * h, b[0] * z], [0, a[3] * h, a[0] * z]);
     }
   }
   for (const index of [0, stations.length - 1]) {
@@ -197,15 +176,14 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
       [-a[1] * x, a[2] * h, a[0] * z],
     );
   }
-  if (pickup) slab([0, 0.29 * h, -0.36 * z], [0.8 * x, 0.025, 0.62 * z], dark, 'plain');
   // A separate cabin with framed front, rear and side glazing. Positive z faces the road ahead.
   const floor = 0.56 * h;
-  const roofFront = (pickup ? 0.35 : -0.03) * z;
-  const roofRear = (pickup ? -0.02 : -0.4) * z;
-  const baseFront = roofFront + (pickup ? 0.16 : 0.3) * z,
-    baseRear = roofRear - (pickup ? 0.04 : 0.34) * z;
+  const roofFront = -0.03 * z;
+  const roofRear = -0.4 * z;
+  const baseFront = roofFront + 0.3 * z,
+    baseRear = roofRear - 0.34 * z;
   const roofY = h,
-    roofX = (pickup ? 0.83 : 0.68) * x;
+    roofX = 0.68 * x;
   const roofColor = paint;
   const roofKind = 'paint';
   quad(
@@ -252,47 +230,28 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     slab([side * 0.96 * x, floor - 0.06, 0], [0.012, 0.018, 0.07], metal, 'plain');
     slab([side * 1.01 * x, floor + 0.08, baseFront - 0.18], [0.07, 0.04, 0.09], black, 'plain');
     for (const [axle, track, radius, width, rim] of [
-      [m.frontAxle, m.frontTrack, m.frontWheelRadius, pickup ? 0.165 : 0.225, pickup ? 14 : 16],
-      [-m.rearAxle, m.rearTrack, m.rearWheelRadius, pickup ? 0.165 : p928 ? 0.225 : 0.245, pickup ? 14 : 16],
+      [m.frontAxle, m.frontTrack, m.frontWheelRadius, 0.225, 16],
+      [-m.rearAxle, m.rearTrack, m.rearWheelRadius, p928 ? 0.225 : 0.245, 16],
     ])
-      s.wheel(
-        [(side * track!) / 2, radius!, axle!],
-        radius!,
-        width!,
-        metal,
-        c4 ? 16 : pickup ? 6 : 5,
-        (rim! * 0.0254) / 2,
-      );
+      s.wheel([(side * track!) / 2, radius!, axle!], radius!, width!, metal, c4 ? 16 : 5, (rim! * 0.0254) / 2);
   }
   // Lamps and trim remain fixed colors; the rear brake lamps use the existing reserved palette slot.
   const tailZ = stations[0]![0] * z - 0.012,
     noseZ = stations.at(-1)![0] * z + 0.012;
-  const bumperY = (pickup ? 0.23 : 0.22) * h;
-  slab([0, bumperY, noseZ], [0.86 * x, 0.035, 0.045], pickup ? metal : black, 'plain');
-  slab([0, bumperY, tailZ], [0.84 * x, 0.035, 0.04], pickup ? metal : black, 'plain');
+  const bumperY = 0.22 * h;
+  slab([0, bumperY, noseZ], [0.86 * x, 0.035, 0.045], black, 'plain');
+  slab([0, bumperY, tailZ], [0.84 * x, 0.035, 0.04], black, 'plain');
   slab([0, bumperY + 0.08, tailZ - 0.045], [0.16, 0.055, 0.007], white, 'plain');
   const roundLamp = (cx: number, cy: number, cz: number, r: number, brake = false) =>
     s.cylinder([cx, cy, cz + 0.008], [cx, cy, cz - 0.012], r, brake ? red : white, brake ? 'lamp' : 'plain');
   for (const side of [-1, 1]) {
     if (c4) for (const offset of [0.48, 0.72]) roundLamp(side * offset * x, 0.4 * h, tailZ, 0.075, true);
-    else
-      slab(
-        [side * 0.67 * x, (pickup ? 0.43 : p928 ? 0.43 : 0.4) * h, tailZ],
-        [pickup ? 0.07 : 0.2 * x, pickup ? 0.1 : 0.055, 0.01],
-        red,
-        'lamp',
-      );
+    else slab([side * 0.67 * x, (p928 ? 0.43 : 0.4) * h, tailZ], [0.2 * x, 0.055, 0.01], red, 'lamp');
     if (p928) s.ellipsoid([side * 0.65 * x, 0.45 * h, 0.78 * z], [0.13, 0.025, 0.16], white);
-    else slab([side * 0.64 * x, (pickup ? 0.44 : 0.25) * h, noseZ], [pickup ? 0.1 : 0.14, 0.065, 0.01], white, 'plain');
+    else slab([side * 0.64 * x, 0.25 * h, noseZ], [0.14, 0.065, 0.01], white, 'plain');
     slab([side * 0.72 * x, bumperY + 0.055, noseZ + 0.015], [0.055, 0.025, 0.012], amber, 'plain');
-    if (!pickup) slab([side * 0.2 * x, 0.15 * h, tailZ - 0.02], [0.045, 0.035, 0.07], metal, 'plain');
+    slab([side * 0.2 * x, 0.15 * h, tailZ - 0.02], [0.045, 0.035, 0.07], metal, 'plain');
   }
-  if (pickup) {
-    slab([0, 0.43 * h, noseZ], [0.48 * x, 0.075, 0.01], black, 'plain');
-    for (let i = -3; i <= 3; i++)
-      slab([0, 0.43 * h + i * 0.018, noseZ + 0.012], [0.45 * x, 0.007, 0.005], metal, 'plain');
-  }
-  if (pickup) for (const side of [-1, 1]) slab([side * 0.83 * x, 0.56 * h, -0.36 * z], [0.035, 0.02, 0.63 * z]);
   if (p928) {
     slab([0, 0.3 * h, tailZ - 0.03], [0.8 * x, 0.055, 0.035], black, 'plain');
     for (const side of [-1, 1]) slab([side * 0.77 * x, 0.42 * h, tailZ - 0.014], [0.04, 0.05, 0.01], amber, 'plain');

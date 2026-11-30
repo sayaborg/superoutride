@@ -11,14 +11,13 @@ They are game outcomes from provisional vehicle data, not measured performance o
 | 911_TURBO_3_3_1986         |    4.70 |       17.13 |      265.0 |          4 |   35.94 |    2.55 |
 | FERRARI_GTO_1984           |    3.57 |       11.77 |      301.2 |          5 |   36.12 |    2.55 |
 | PORSCHE_928_S_1984         |    6.28 |       27.10 |      238.3 |          4 |   35.72 |    2.55 |
-| TOYOTA_PICKUP_1980         |   11.28 | not reached |      157.4 |          4 |   36.09 |    2.57 |
 | FERRARI_F40_1988           |    3.10 |        9.50 |      332.6 |          5 |   36.09 |    2.55 |
 | PORSCHE_959_1987           |    3.75 |       12.45 |      320.2 |          6 |   36.06 |    2.57 |
 | CORVETTE_C4_1984           |    6.43 |       27.77 |      215.0 |          4 |   35.24 |    2.50 |
 | CHEVROLET_NOVA_1975        |   10.25 | not reached |      185.2 |          3 |   35.00 |    2.48 |
 | CHEVROLET_NOVA_POLICE_1975 |   10.25 | not reached |      185.2 |          3 |   35.00 |    2.48 |
 
-All twelve stopped both after the acceleration run and from a fresh rolling 100 km/h state, restarted, and produced lateral acceleration in both directions without non-finite state. Reaction time is excluded.
+All eleven stopped both after the acceleration run and from a fresh rolling 100 km/h state, restarted, and produced lateral acceleration in both directions without non-finite state. Reaction time is excluded.
 
 The 928 S settles in fourth gear under the existing automatic-shift rule in this flat full-throttle run; its fifth ratio exists but is not reached in this observation. No new shift rule or force was added to make it use top gear. The C4 has only the four base gears represented: its overdrive limitation is documented in the [owning ledger](../chase-turbo-vehicles.md).
 
@@ -31,7 +30,6 @@ The [complete overview](overview.png), [CHASE H.Q. selections](chase-hq.png) and
 | Vehicle            | Eight directions              | Colors and brake lamps                           | All 64 directions by LOD                                                                                                                                                                                        |
 | ------------------ | ----------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PORSCHE_928_S_1984 | [PNG](porsche-928-s-1984.png) | [PNG](porsche-928-s-1984-palettes-and-lamps.png) | [0](porsche-928-s-1984-lod0.png) / [1](porsche-928-s-1984-lod1.png) / [2](porsche-928-s-1984-lod2.png) / [3](porsche-928-s-1984-lod3.png) / [4](porsche-928-s-1984-lod4.png) / [5](porsche-928-s-1984-lod5.png) |
-| TOYOTA_PICKUP_1980 | [PNG](toyota-pickup-1980.png) | [PNG](toyota-pickup-1980-palettes-and-lamps.png) | [0](toyota-pickup-1980-lod0.png) / [1](toyota-pickup-1980-lod1.png) / [2](toyota-pickup-1980-lod2.png) / [3](toyota-pickup-1980-lod3.png) / [4](toyota-pickup-1980-lod4.png) / [5](toyota-pickup-1980-lod5.png) |
 | CORVETTE_C4_1984   | [PNG](corvette-c4-1984.png)   | [PNG](corvette-c4-1984-palettes-and-lamps.png)   | [0](corvette-c4-1984-lod0.png) / [1](corvette-c4-1984-lod1.png) / [2](corvette-c4-1984-lod2.png) / [3](corvette-c4-1984-lod3.png) / [4](corvette-c4-1984-lod4.png) / [5](corvette-c4-1984-lod5.png)             |
 
 [Sprite review](review.json) records each saved sprite hash, yaw/bank dimensions and per-LOD transparency/lamp counts. The smallest LOD follows the existing baker and can omit a brake-lamp pixel. All larger rear-facing views use the reserved brake color; body recolors preserve windows, trim, lamps and wheels.

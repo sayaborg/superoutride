@@ -39,45 +39,6 @@
     ]
   },
   {
-    "id": "TOYOTA_PICKUP_1980",
-    "sprite": "toyota-pickup-1980",
-    "sha256": "e50d877353c62f7b15a18409a492269651656b153ec51be05f205b32aafb990a",
-    "yawVariants": 64,
-    "bankVariants": 1,
-    "lods": [
-      {
-        "lod": 0,
-        "transparent": 0,
-        "lampPictures": 38
-      },
-      {
-        "lod": 1,
-        "transparent": 0,
-        "lampPictures": 47
-      },
-      {
-        "lod": 2,
-        "transparent": 0,
-        "lampPictures": 31
-      },
-      {
-        "lod": 3,
-        "transparent": 0,
-        "lampPictures": 33
-      },
-      {
-        "lod": 4,
-        "transparent": 0,
-        "lampPictures": 33
-      },
-      {
-        "lod": 5,
-        "transparent": 0,
-        "lampPictures": 0
-      }
-    ]
-  },
-  {
     "id": "CORVETTE_C4_1984",
     "sprite": "corvette-c4-1984",
     "sha256": "282f4664ce0a1634aa2b466033ed1a73f018df9cd497cde07908deace3ae08dc",
