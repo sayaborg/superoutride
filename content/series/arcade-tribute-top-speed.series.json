@@ -35,7 +35,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -97,7 +97,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -159,7 +159,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -221,7 +221,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -283,7 +283,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -345,7 +345,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {
@@ -407,7 +407,7 @@
         "path": "lane",
         "vehicles": [
           {
-            "vehicle": "NISSAN_300ZX_2PLUS2_1984",
+            "vehicle": "NISSAN_300ZX_TURBO_1984",
             "weight": 1
           },
           {

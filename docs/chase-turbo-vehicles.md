@@ -14,11 +14,11 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 [Jeep Wrangler of 1987](#jeep-wrangler-of-1987-sources-versus-authored), for TURBO OUTRUN's, ENDURO RACER's and TOP
 SPEED's traffic, the [Ford LTD Country Squire of 1979](#ford-ltd-country-squire-of-1979-sources-versus-authored), for
 TOP SPEED's and CHASE H.Q.'s traffic, the
-[Toyota Supra Turbo of 1987](#toyota-supra-turbo-of-1987-sources-versus-authored), for TOP SPEED's traffic, and the
+[Toyota Supra Turbo of 1987](#toyota-supra-turbo-of-1987-sources-versus-authored), for TOP SPEED's traffic, the
+[Nissan 300ZX Turbo of 1984](#nissan-300zx-turbo-of-1984-sources-versus-authored), for TOP SPEED's traffic, and
+[its police car](#the-police-300zx-turbo-of-1984), and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
-[its police car](#the-police-300zx-22-of-1984), and the
-[Nissan 300ZX Turbo of 1984](#nissan-300zx-turbo-of-1984-sources-versus-authored) and
-[its police car](#the-police-300zx-turbo-of-1984), which no series runs yet, and the
+[its police car](#the-police-300zx-22-of-1984), which no series runs, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
 conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the
