@@ -825,7 +825,7 @@ solids](image-assets.md#model-solids)).
   `71c8ce50…`, on `codex/ford-ltd-country-squire-1979-glb-source`, never on main), the engine loudness measured again;
   no series runs it.
 - SQ-2: TOP SPEED's traffic, in each of its seven classes, and CHASE H.Q.'s, in each of its five, take the wagon after
-  their vehicles, of weight 1 (the stage auditor's choice, not yet K's).
+  their vehicles, of weight 1 (the stage auditor's choice, not yet K's); no measured product changes.
 - The loudness measurement runs its sound to −44.9 LUFS, not heard; the other 48 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on PASTEL CHAMOIS, the default, as 1/2, the key's, first. The selection order is 60, after the

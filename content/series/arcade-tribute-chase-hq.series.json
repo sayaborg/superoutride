@@ -50,6 +50,10 @@
           {
             "vehicle": "CHEVROLET_NOVA_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -96,6 +100,10 @@
           },
           {
             "vehicle": "CHEVROLET_NOVA_1975",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
             "weight": 1
           }
         ],
@@ -144,6 +152,10 @@
           {
             "vehicle": "CHEVROLET_NOVA_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -191,6 +203,10 @@
           {
             "vehicle": "CHEVROLET_NOVA_1975",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -237,6 +253,10 @@
           },
           {
             "vehicle": "CHEVROLET_NOVA_1975",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
             "weight": 1
           }
         ],

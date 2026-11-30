@@ -57,6 +57,10 @@
           {
             "vehicle": "JEEP_WRANGLER_1987",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -110,6 +114,10 @@
           },
           {
             "vehicle": "JEEP_WRANGLER_1987",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
             "weight": 1
           }
         ],
@@ -165,6 +173,10 @@
           {
             "vehicle": "JEEP_WRANGLER_1987",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -218,6 +230,10 @@
           },
           {
             "vehicle": "JEEP_WRANGLER_1987",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
             "weight": 1
           }
         ],
@@ -273,6 +289,10 @@
           {
             "vehicle": "JEEP_WRANGLER_1987",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -327,6 +347,10 @@
           {
             "vehicle": "JEEP_WRANGLER_1987",
             "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+            "weight": 1
           }
         ],
         "speedKilometersPerHour": 90
@@ -380,6 +404,10 @@
           },
           {
             "vehicle": "JEEP_WRANGLER_1987",
+            "weight": 1
+          },
+          {
+            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
             "weight": 1
           }
         ],
