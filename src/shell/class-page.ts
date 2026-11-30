@@ -70,7 +70,7 @@ function classParts(
   const field = cars.length,
     position = [...cars].sort((a, b) => a.slot - b.slot).findIndex((car) => car.player) + 1;
   const candidates = runClass.vehicles?.map(modelOf) ?? [ANY];
-  const traffic = runClass.traffic?.vehicles.map(modelOf) ?? [];
+  const traffic = runClass.traffic?.flatMap((group) => group.vehicles.map(modelOf)) ?? [];
   // On any course a grid may hold fewer of the field: its rivals are at most the class's, its place first or last.
   const open = course === null;
   const facts: PageFact[] = [
@@ -111,8 +111,8 @@ function classParts(
 
 /**
  * What SHEET writes of a class (K, 2026-11-20): its series along the title's foot, and its rules in full under its grid:
- * its course, every vehicle, laps, start; its rivals' vehicles each with its entries' colors; its traffic's density,
- * speed and vehicles; the rank to hold at each gate where it has one; and its clock with its margin.
+ * its course, every vehicle, laps, start; its rivals' vehicles each with its entries' colors; each traffic group's
+ * density, speed, path and vehicles; the rank to hold at each gate where it has one; and its clock with its margin.
  */
 function classSheet(
   runClass: SeriesClass,
@@ -159,14 +159,15 @@ function classSheet(
             label: 'RIVALS',
             value: `${open && rivals.length > 1 ? 'UP TO ' : ''}${rivals.length}: ${field.join(', ')}`,
           },
-      traffic === null
-        ? { label: 'TRAFFIC', value: 'OFF' }
-        : {
+      // One row for each traffic group, a group of the racing line saying so.
+      ...(traffic === null
+        ? [{ label: 'TRAFFIC', value: 'OFF' }]
+        : traffic.map((group) => ({
             label: 'TRAFFIC',
-            value: `${traffic.density}/KM AT ${traffic.speedKilometersPerHour} KM/H: ${[
-              ...new Set(traffic.vehicles.map(modelOf)),
-            ].join(', ')}`,
-          },
+            value: `${group.density}/KM AT ${group.speedKilometersPerHour} KM/H${
+              group.path === 'line' ? ' ON THE LINE' : ''
+            }: ${[...new Set(group.vehicles.map(modelOf))].join(', ')}`,
+          }))),
       ...(ranks.length === 0
         ? []
         : [{ label: 'RANK', value: ranks.map(([gate, rank]) => `TOP ${rank} AT ${gate.toUpperCase()}`).join(', ') }]),

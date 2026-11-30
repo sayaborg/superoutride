@@ -962,6 +962,22 @@ solids](image-assets.md#model-solids)).
   the exhaust's valve (a secondary source), open and every length; the colors' base colors but the red's.
 - Not added: the Olds 403 automatic, the 301, the T-top, the Special Edition and the Tenth Anniversary car.
 
+## Stage TF — Traffic in two kinds
+
+K's decisions of 2026-11-30 and 2026-12-01: a series' traffic is of two kinds, the ordinary traffic keeping its lanes
+(`path: lane`) and cars driven hard on the racing line, which the player laps and which never pass it (`path: line`),
+as SUPER HANG-ON's NSR500s already are; a class runs one group of each kind at most. Where the two kinds' places meet,
+a car that appeared before in the same update holds its place ([Traffic](content-and-gameplay.md#traffic)).
+
+- TF-1: the series document's version 22: a class's `traffic` is null or one or two traffic groups of different paths,
+  each the former traffic settings; every series is written again with its traffic one group, its vehicles unchanged.
+  Each group draws its own positions, vehicles, colors and lanes, the first from the run seed as before, the second
+  from a mix of it (`trafficGroupSeed`), and names its vehicles apart (`TRAFFIC_0001`, …; `TRAFFIC_2_0001`, …); the 16
+  present at once count both groups. SHEET writes one TRAFFIC row per group, a group of the line `ON THE LINE`.
+- In every class of one group, run 60 s from GO with seeds 7 and 3141592653, the traffic appears as before TF-1: the
+  same vehicles, colors, lanes, places and speeds, and the same state at every step (38 classes, 233 and 242
+  appearances).
+
 ## Stage F120 — The F40 of 1988
 
 K's decisions of 2026-11-19 and 2026-11-20: TURBO OUTRUN's car is the Ferrari F40 of 1988, European specification, an

@@ -16,6 +16,7 @@ import type {
   StageInterval,
 } from '../content/series-catalog.js';
 import type { RunConfiguration } from './run-configuration.js';
+import type { TrafficSettings } from '../course/run-rules.js';
 import { drawRivalPairs, vehicleColors } from './free-play-field.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
@@ -73,10 +74,10 @@ export function createRunMechanics(runVehicle: RunVehicle): RunMechanics {
   return Object.freeze({ model, limits, speedCap: limits.speedCap(0) });
 }
 
-/** The run's resolved traffic: metres between traffic positions and the candidates drawn for them. */
+/** A resolved traffic group of the run: metres between its positions, its path and the candidates drawn for them. */
 export interface ResolvedTraffic {
   readonly spacing: number;
-  readonly path: 'lane' | 'line';
+  readonly path: TrafficSettings['path'];
   readonly candidates: readonly TrafficCandidate[];
 }
 
@@ -88,7 +89,7 @@ export interface ResolvedTraffic {
 export function runDemand(configuration: RunConfiguration, runClass: ClassRules) {
   const ids = [
     ...(configuration.mode === 'RACE' ? runClass.entries.map((entry) => entry.vehicle) : []),
-    ...(configuration.traffic?.vehicles ?? []),
+    ...(configuration.traffic?.flatMap((group) => group.vehicles) ?? []),
   ];
   return Object.freeze({
     vehicleIds: Object.freeze([...new Set(ids)]),
@@ -205,37 +206,40 @@ export function resolveRunSetup(
   // TIME ATTACK starts the player alone; with no rivals, it reads no other run vehicle.
   const started = configuration.mode === 'RACE' ? runClass : aloneClass(runClass, configuration.vehicleId);
   const entries = classEntries(course, started, seed, { vehicle }, playerColor, field.vehicleOf!);
-  // Traffic drives each candidate vehicle's driver at the traffic utilization, capped at the one traffic speed,
-  // converted from km/h here once (a vehicle slower than it keeps its own maximum speed); each driver is compiled
-  // once here.
-  const trafficSpeed = configuration.traffic
-    ? configuration.traffic.speedKilometersPerHour / KILOMETERS_PER_HOUR_PER_METER_PER_SECOND
-    : 0;
-  const traffic: ResolvedTraffic | null = configuration.traffic
-    ? Object.freeze({
-        spacing: 1000 / configuration.traffic.density,
-        path: configuration.traffic.path,
-        candidates: Object.freeze(
-          configuration.traffic.vehicles.map((id, index) => {
-            const candidate = field.vehicleOf!(id);
-            const { model, limits, speedCap } = mechanicsOf(candidate.vehicle);
-            return Object.freeze({
-              ...candidate,
-              colors: spriteSetColors(candidate.vehicle.vehicleDefinition.spriteSet),
-              weight: configuration.traffic!.weights[index]!,
-              // Traffic never changes lanes to pass; it follows a slower vehicle in its lane and merges where its lane ends.
-              driver: compilePlannedDriver(
-                model,
-                limits,
-                roles.traffic.utilization,
-                Math.min(trafficSpeed, speedCap),
-                false,
-              ),
-            });
-          }),
-        ),
-      })
-    : null;
+  // Each traffic group drives each candidate vehicle's driver at the traffic utilization, capped at the group's one
+  // traffic speed, converted from km/h here once (a vehicle slower than it keeps its own maximum speed); each driver is
+  // compiled once here.
+  const traffic: readonly ResolvedTraffic[] | null =
+    configuration.traffic &&
+    Object.freeze(
+      configuration.traffic.map((group) => {
+        const trafficSpeed = group.speedKilometersPerHour / KILOMETERS_PER_HOUR_PER_METER_PER_SECOND;
+        return Object.freeze({
+          spacing: 1000 / group.density,
+          path: group.path,
+          candidates: Object.freeze(
+            group.vehicles.map((id, index) => {
+              const candidate = field.vehicleOf!(id);
+              const { model, limits, speedCap } = mechanicsOf(candidate.vehicle);
+              return Object.freeze({
+                ...candidate,
+                colors: spriteSetColors(candidate.vehicle.vehicleDefinition.spriteSet),
+                weight: group.weights[index]!,
+                // Traffic never changes lanes to pass; it follows a slower vehicle in its lane and merges where its
+                // lane ends.
+                driver: compilePlannedDriver(
+                  model,
+                  limits,
+                  roles.traffic.utilization,
+                  Math.min(trafficSpeed, speedCap),
+                  false,
+                ),
+              });
+            }),
+          ),
+        });
+      }),
+    );
   return Object.freeze({
     course,
     configuration,

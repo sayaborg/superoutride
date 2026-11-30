@@ -1,4 +1,17 @@
 import { scenarioTests } from './driving-harness.mjs';
+import { createTrafficPositions, trafficGroupSeed } from '../../src/race/traffic.js';
+
+// The first seed whose two traffic groups, 100 m apart each, have their positions within 1 cm of each other's: every
+// position of the second group falls where one of the first appears, in the same step.
+const coincidentSeed = (() => {
+  const offset = (seed) => {
+    let first = NaN;
+    createTrafficPositions({ spacing: 100 }, seed, -1).pass(100, (position, s) => (first = position === 0 ? s : first));
+    return first;
+  };
+  for (let seed = 0; ; seed++)
+    if (Math.abs(offset(trafficGroupSeed(seed, 0)) - offset(trafficGroupSeed(seed, 1))) < 0.01) return seed;
+})();
 
 // Short deterministic scenarios on the product course TSUKUBA.
 scenarioTests({
@@ -38,6 +51,19 @@ scenarioTests({
       class: 'traffic',
       policy: 'finish',
       seed: 7,
+      seconds: 30,
+      bounded: true,
+      expect: { traffic: true },
+    },
+    // RACE with two traffic groups on TSUKUBA, cars in their lanes and cars on the racing line, at 10 a kilometre each,
+    // in a seed whose groups' positions coincide: both groups appear, each its own vehicles on its own path, together
+    // within the traffic limit, and no car appears on another's place, though the two groups' reach it in one step.
+    {
+      name: 'RACE with two traffic groups at the same places',
+      mode: 'RACE',
+      class: 'traffic-groups',
+      policy: 'finish',
+      seed: coincidentSeed,
       seconds: 30,
       bounded: true,
       expect: { traffic: true },

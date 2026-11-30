@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-pole-position-ii",
   "title": "ARCADE TRIBUTE - POLE POSITION II",
   "description": "NAMCO, 1983. The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
@@ -79,17 +79,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "MCLAREN_M23_PP_SPEC",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "MCLAREN_M23_PP_SPEC",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -162,17 +164,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "MCLAREN_M23_PP_SPEC",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "MCLAREN_M23_PP_SPEC",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -245,17 +249,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "MCLAREN_M23_PP_SPEC",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "MCLAREN_M23_PP_SPEC",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -328,17 +334,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "MCLAREN_M23_PP_SPEC",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "MCLAREN_M23_PP_SPEC",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

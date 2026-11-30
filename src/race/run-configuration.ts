@@ -34,8 +34,8 @@ export interface RunConfiguration extends PlayerChoice {
   readonly timeLimit: boolean;
   /** m/s along the grid slot's road tangent for every competitor at spawn; finite, negative allowed. The product uses 0. */
   readonly initialSpeed: number;
-  /** Traffic, or null for none; TIME ATTACK has none. RACE takes its class's. */
-  readonly traffic: TrafficSettings | null;
+  /** Traffic, its one or two groups, or null for none; TIME ATTACK has none. RACE takes its class's. */
+  readonly traffic: readonly TrafficSettings[] | null;
   /** A CHASE start, its class's (RACE only); null for the field together from the grid. */
   readonly chase: ClassRules['chase'];
 }

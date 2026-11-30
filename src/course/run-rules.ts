@@ -10,7 +10,7 @@ export const RUN_RULE_LIMITS = Object.freeze({
   rivals: COMPETITORS - 1,
   laps: 99,
   timeMargin: 10,
-  /** Traffic vehicles present at once. */
+  /** Traffic vehicles present at once, of every traffic group together. */
   traffic: 16,
   /** Traffic density ceiling in vehicles per kilometre: one position every 25 m. */
   trafficDensity: 40,
@@ -19,14 +19,21 @@ export const RUN_RULE_LIMITS = Object.freeze({
 });
 
 /**
- * A run's traffic: positions along the Route at `density` vehicles per kilometre, each a vehicle drawn from
- * `vehicles` (vehicle IDs) in proportion to its integer weight in `weights` (one each, in the same order), driving at
- * the one traffic speed `speedKilometersPerHour`, as on a public road.
+ * The paths traffic drives (K, 2026-11-30): `lane`, the ordinary traffic keeping its lanes; `line`, the racing line, as
+ * rivals do, never passing (the cars and riders the player laps).
+ */
+export const TRAFFIC_PATHS = Object.freeze(['lane', 'line'] as const);
+
+/**
+ * One group of a run's traffic: positions along the Route at `density` vehicles per kilometre, each a vehicle drawn
+ * from `vehicles` (vehicle IDs) in proportion to its integer weight in `weights` (one each, in the same order), driving
+ * its `path` at the group's one traffic speed `speedKilometersPerHour`. A run's traffic is one or two groups, at most
+ * one of each path (`TRAFFIC_PATHS`).
  */
 export interface TrafficSettings {
   readonly density: number;
   /** `lane`: each drives a lane's centre; `line`: the racing line, as rivals do, never passing. */
-  readonly path: 'lane' | 'line';
+  readonly path: (typeof TRAFFIC_PATHS)[number];
   readonly vehicles: readonly string[];
   readonly weights: readonly number[];
   readonly speedKilometersPerHour: number;

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-outrun",
   "title": "ARCADE TRIBUTE - OUTRUN",
   "description": "SEGA, 1986. A red convertible, a passenger at your side and the open road. Fifteen roads fork toward five goals, the big cabinet sways with every turn, and the radio plays three tunes.",
@@ -30,61 +30,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -108,61 +110,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -186,61 +190,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -264,61 +270,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -342,61 +350,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -420,61 +430,63 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-            "weight": 1
-          },
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "CORVETTE_C3_1970",
-            "weight": 1
-          },
-          {
-            "vehicle": "911_TURBO_3_3_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "PORSCHE_928_S_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_CARGO_CF_6000_1986",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_ECONOLINE_E_150_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "PORSCHE_928_S_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

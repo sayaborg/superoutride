@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "free-play",
   "title": "FREE PLAY",
   "description": "Any course, any machine: alone, through traffic, against a full grid of your own machine, or chasing one down.",
@@ -50,17 +50,19 @@
       "playerSlot": "first",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 5,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": null,
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 80
-      },
+      "traffic": [
+        {
+          "density": 5,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": null,
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 80
+        }
+      ],
       "timeMargin": null,
       "fixedColors": false
     },
@@ -314,17 +316,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 5,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": null,
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 80
-      },
+      "traffic": [
+        {
+          "density": 5,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": null,
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 80
+        }
+      ],
       "timeMargin": null,
       "fixedColors": false
     },
@@ -382,17 +386,19 @@
       "playerSlot": "first",
       "chase": { "seconds": 3 },
       "rankLimits": {},
-      "traffic": {
-        "density": 5,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": null,
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 80
-      },
+      "traffic": [
+        {
+          "density": 5,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": null,
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 80
+        }
+      ],
       "timeMargin": null,
       "fixedColors": false
     }

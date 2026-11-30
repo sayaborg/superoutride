@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "scenario-rules",
   "title": "SCENARIO RULES",
   "description": "A series of the driving scenarios, not delivered.",
@@ -64,21 +64,68 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 6,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "GOLF_GTI_16V",
-            "weight": 1
-          },
-          {
-            "vehicle": "DELTA_HF_INTEGRALE",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 120
-      },
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            },
+            {
+              "vehicle": "DELTA_HF_INTEGRALE",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 120
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": false
+    },
+    {
+      "id": "traffic-groups",
+      "title": "TRAFFIC GROUPS",
+      "course": "tsukuba",
+      "laps": 1,
+      "vehicles": ["911_TURBO_3_3_1986"],
+      "entries": [
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": null,
+          "slot": 14,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 10,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "GOLF_GTI_16V",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 120
+        },
+        {
+          "density": 10,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": false
     }

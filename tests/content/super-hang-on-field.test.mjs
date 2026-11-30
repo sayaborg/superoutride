@@ -42,7 +42,10 @@ test('SUPER HANG-ON is a one-make of the NSR500 of 1984 in its eight liveries, t
     );
     assert.equal(runClass.playerSlot, 'last');
     assert.equal(runClass.fixedColors, true);
-    // Its traffic is the NSR500 alone, drawn in any of the set's colors.
-    assert.deepEqual(runClass.traffic.vehicles, ['NSR500_1984']);
+    // Its traffic is one group of the racing line, the NSR500 alone, drawn in any of the set's colors.
+    assert.deepEqual(
+      runClass.traffic.map((group) => [group.path, group.vehicles]),
+      [['line', ['NSR500_1984']]],
+    );
   }
 });

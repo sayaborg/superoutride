@@ -31,10 +31,19 @@ import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
+import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 import { fieldClass } from '../race/field-class.mjs';
+
+/** A present vehicle's footprint along the road at its route position, as body contact lays it. */
+const routeFootprint = ({ vehicle, model }) => ({
+  s: vehicle.course.s,
+  l: vehicle.course.l,
+  length: model.compiledVehicle.footprint,
+  width: model.compiledVehicle.footprint,
+});
 
 /** The player's position as `P<rank>/<competitors present>`, from the race's standing. */
 const playerPosition = (race) => `P${race.standing.rank}/${race.standing.count}`;
@@ -394,13 +403,28 @@ export async function runScenario({ course }, scenario) {
     for (const t of race.traffic) {
       finiteState(t.vehicle, t.id);
       if (!trafficIds.has(t.id)) {
-        traffic.appeared.push({ id: t.id, tick, s: t.vehicle.course.s, playerS: vehicle.course.s });
-        // Traffic appears in a lane there for it: one no narrower than its vehicle.
+        traffic.appeared.push({
+          id: t.id,
+          vehicle: t.observation.vehicleId,
+          line: t.driving.offset !== null,
+          tick,
+          s: t.vehicle.course.s,
+          playerS: vehicle.course.s,
+        });
+        // Traffic appears on no other vehicle's footprint, a competitor's or traffic's, of either traffic group.
+        for (const other of [...competitors.filter((c) => c.present).map((c) => c.actor), ...race.traffic])
+          assert.ok(
+            other.vehicle === t.vehicle || !footprintsOverlap(routeFootprint(t), routeFootprint(other)),
+            `${t.id} appeared on ${other.vehicle === vehicle ? race.player.id : other.id}'s footprint`,
+          );
+        // Traffic of the lanes appears in a lane there for it: one no narrower than its vehicle. Traffic of the racing
+        // line has taken the line from its lane as it appeared, its intent the line's.
         const { lane, at } = t.driving.intent;
-        assert.ok(
-          laneWidth(scene, at, lane) >= t.model.compiledVehicle.footprint,
-          `${t.id} appeared in a lane narrower than its vehicle`,
-        );
+        if (t.driving.offset === null)
+          assert.ok(
+            laneWidth(scene, at, lane) >= t.model.compiledVehicle.footprint,
+            `${t.id} appeared in a lane narrower than its vehicle`,
+          );
       }
       digest.update(JSON.stringify([t.id, t.vehicle, t.step.state]));
     }
@@ -600,8 +624,26 @@ export async function runScenario({ course }, scenario) {
   if (scenario.expect?.traffic) {
     assert.ok(traffic.appeared.length > 0, 'no traffic appeared');
     assert.ok(traffic.departed > 0, 'no traffic left the view');
+    // Each traffic group's vehicles are its own candidates on its own path: the first group's IDs TRAFFIC_0001, …,
+    // the second's TRAFFIC_2_0001, ….
+    const groups = runClass.traffic.map((group, index) =>
+      traffic.appeared.filter((t) => t.id.startsWith(index === 0 ? 'TRAFFIC_0' : `TRAFFIC_${index + 1}_`)),
+    );
+    assert.equal(
+      groups.reduce((n, appeared) => n + appeared.length, 0),
+      traffic.appeared.length,
+      'traffic of no group',
+    );
+    runClass.traffic.forEach((group, index) => {
+      assert.ok(groups[index].length > 0, `no traffic of group ${index + 1} appeared`);
+      for (const t of groups[index]) {
+        assert.ok(group.vehicles.includes(t.vehicle), `${t.id} is ${t.vehicle}, not of its group`);
+        assert.equal(t.line, group.path === 'line', `${t.id} does not drive its group's path`);
+      }
+    });
     evidence.traffic = {
       appeared: traffic.appeared.length,
+      groups: groups.map((appeared) => appeared.length),
       departed: traffic.departed,
       maxPresent: traffic.maxPresent,
       first: traffic.appeared[0],

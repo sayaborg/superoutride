@@ -12,7 +12,7 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../core/admission.js';
-import { READY_SECONDS, RUN_RULE_LIMITS, type TrafficSettings } from '../course/run-rules.js';
+import { READY_SECONDS, RUN_RULE_LIMITS, TRAFFIC_PATHS, type TrafficSettings } from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
@@ -43,9 +43,8 @@ export function classTitleLines(title: string): readonly string[] {
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 21;
+export const SERIES_DOCUMENT_VERSION = 22;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
-const TRAFFIC_PATHS = ['lane', 'line'] as const;
 
 /**
  * One series: a named set of classes, the one owner of its classes, the races it runs. It holds no rule values; every
@@ -96,7 +95,10 @@ export interface StageInterval {
   readonly last: number;
 }
 
-/** A class's traffic: its settings, a candidate null for the player's own vehicle in a class open to every vehicle. */
+/**
+ * A traffic group of a class: its settings, a candidate null for the player's own vehicle in a class open to every
+ * vehicle.
+ */
 export type ClassTraffic = Omit<TrafficSettings, 'vehicles'> & { readonly vehicles: readonly (VehicleId | null)[] };
 
 /**
@@ -132,8 +134,8 @@ export interface SeriesClass {
   readonly chase: { readonly seconds: number } | null;
   /** Rank limit N by race gate ID: the player fails when the N-th other competitor crosses that gate first. */
   readonly rankLimits: Readonly<Record<string, number>>;
-  /** The course's RACE traffic; null for none. */
-  readonly traffic: ClassTraffic | null;
+  /** The course's RACE traffic, one or two groups of different paths in document order; null for none. */
+  readonly traffic: readonly ClassTraffic[] | null;
   /**
    * The clock's margin over the reference times: positive and at most `RUN_RULE_LIMITS.timeMargin`; null for a RACE
    * without a clock, which needs no reference times and whose rivals drive unpaced.
@@ -155,7 +157,7 @@ export interface CourseClass extends Omit<SeriesClass, 'course' | 'vehicles' | '
   readonly vehicles: readonly VehicleId[];
   /** The field; an entry's color null is drawn by the run's seed. */
   readonly entries: readonly (SeriesEntry & { readonly vehicle: VehicleId })[];
-  readonly traffic: TrafficSettings | null;
+  readonly traffic: readonly TrafficSettings[] | null;
 }
 
 /** What a run reads of its class on its course: its rules, without its series or names. */
@@ -452,11 +454,33 @@ function readEntries(
   return entries;
 }
 
+/** A class's traffic: one traffic group of each path at most (`readTrafficGroup`), in document order. */
+function readTraffic(
+  value: unknown,
+  path: string,
+  classVehicles: readonly VehicleId[] | null,
+  vehicleOf: (id: string) => CompiledVehicleDefinition | undefined,
+): readonly ClassTraffic[] {
+  const groups = readArray(value, path, (item, at) => readTrafficGroup(item, at, classVehicles, vehicleOf), {
+    min: 1,
+    max: TRAFFIC_PATHS.length,
+  });
+  groups.forEach((group, index) =>
+    requireAdmission(
+      groups.findIndex((other) => other.path === group.path) === index,
+      'invalid_value',
+      `${path}/${index}/path`,
+      `A class has one traffic group of path ${group.path}`,
+    ),
+  );
+  return groups;
+}
+
 /**
- * Traffic settings: a density within the run rule ceiling, unique catalog vehicles and a speed in km/h; in a class of
+ * A traffic group: a density within the run rule ceiling, unique catalog vehicles and a speed in km/h; in a class of
  * any vehicle (`classVehicles` null), the one candidate is the player's vehicle (null).
  */
-function readTraffic(
+function readTrafficGroup(
   value: unknown,
   path: string,
   classVehicles: readonly VehicleId[] | null,
@@ -602,10 +626,11 @@ export function classOnCourse(
     entries: Object.freeze(open ? entries.filter((entry) => entry.slot === null || entry.slot < grid) : entries),
     traffic:
       runClass.traffic &&
-      Object.freeze({
-        ...runClass.traffic,
-        vehicles: Object.freeze(runClass.traffic.vehicles.map((v) => v ?? vehicleId)),
-      }),
+      Object.freeze(
+        runClass.traffic.map((group) =>
+          Object.freeze({ ...group, vehicles: Object.freeze(group.vehicles.map((v) => v ?? vehicleId)) }),
+        ),
+      ),
   });
 }
 

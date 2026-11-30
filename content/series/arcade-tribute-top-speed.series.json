@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-top-speed",
   "title": "ARCADE TRIBUTE - TOP SPEED",
   "description": "TAITO, 1987, called Full Throttle in Japan. A red sports car across America in five stages, roads forking halfway through, and a nitro button for bursts past 400 km/h.",
@@ -30,45 +30,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -92,45 +94,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -154,45 +158,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -216,45 +222,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -278,45 +286,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -340,45 +350,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     },
@@ -402,45 +414,47 @@
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 4,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "NISSAN_300ZX_TURBO_1984",
-            "weight": 1
-          },
-          {
-            "vehicle": "BMW_325I_CONVERTIBLE_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "CHEVROLET_NOVA_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_F_150_1975",
-            "weight": 1
-          },
-          {
-            "vehicle": "MERCEDES_BENZ_240D_1977",
-            "weight": 1
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          },
-          {
-            "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-            "weight": 1
-          },
-          {
-            "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 90
-      },
+      "traffic": [
+        {
+          "density": 4,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "NISSAN_300ZX_TURBO_1984",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     }

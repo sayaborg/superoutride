@@ -940,14 +940,14 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 21) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 22) is the one owner of its classes, the races it runs. A series
 holds no rule values: every rule is a class's, and classes of one series may repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
 
 ```json
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -965,15 +965,23 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 6,
-        "path": "lane",
-        "vehicles": [
-          { "vehicle": "GOLF_GTI_16V", "weight": 3 },
-          { "vehicle": "DELTA_HF_INTEGRALE", "weight": 1 }
-        ],
-        "speedKilometersPerHour": 120
-      },
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            { "vehicle": "GOLF_GTI_16V", "weight": 3 },
+            { "vehicle": "DELTA_HF_INTEGRALE", "weight": 1 }
+          ],
+          "speedKilometersPerHour": 120
+        },
+        {
+          "density": 1,
+          "path": "line",
+          "vehicles": [{ "vehicle": "911_TURBO_3_3_1986", "weight": 1 }],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": false
     }
@@ -994,7 +1002,8 @@ unique within the series, its display name `title` in full (at most a course nam
 characters, which break at the last space that fits into one or two lines of at most 23: the PRE-RACE card writes it
 from column 17 of the 40), a delivered `course`, its `laps` (1 through 99), its RACE vehicle candidates
 `vehicles` (at least one, unique and in the catalog, in selection order), `entries`, `playerSlot`, `start`,
-`rankLimits`, `traffic` (null, or traffic settings whose vehicles are catalog vehicles; see [Traffic](#traffic)), `timeMargin`, the
+`rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog vehicles; see
+[Traffic](#traffic)), `timeMargin`, the
 clock's margin (positive, finite and at most 10), or null for a RACE without a clock (K, 2026-11-10: for a course whose
 reference run cannot finish, ENDURO RACER's): it needs no reference times, and `fixedColors`, whether the player drives
 in its entry's color rather than its own chosen color. `entries` lists the whole field, 1 through 16 entries, each a
@@ -1170,14 +1179,16 @@ course it runs the class's laps to a finish; on a CIRCUIT it has no lap count (`
 a finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)). One admission,
 `compileRunConfiguration`, derives these rules from a request and checks it against the course, its class on that
 course and the vehicle catalog; every run has a class. RACE takes its class's traffic, and TIME ATTACK has none.
-Traffic settings are null or `{density, path, vehicles, speedKilometersPerHour}`, which series admission checks: a
-density in vehicles per kilometre in (0, 40] (`RUN_RULE_LIMITS.trafficDensity`), the path its vehicles drive (`lane`, a
-lane's centre, or `line`, the racing line), at least one vehicle `{vehicle, weight}` with
+Traffic is null or one or two traffic groups, at most one of each path (K, 2026-12-01: the ordinary traffic in its
+lanes and the cars the player laps on the racing line), each `{density, path, vehicles, speedKilometersPerHour}`, which
+series admission checks: a density in vehicles per kilometre in (0, 40] (`RUN_RULE_LIMITS.trafficDensity`), the path its
+vehicles drive (`lane`, a lane's centre, or `line`, the racing line), at least one vehicle `{vehicle, weight}` with
 unique vehicle IDs, each weight an integer from 1 to 100 (`RUN_RULE_LIMITS.trafficWeight`, K, 2026-11-10: a class sets
-how often each traffic vehicle comes), and the one
-traffic speed in km/h in (0, 864] (`MAXIMUM_VEHICLE_SPEED` in km/h). Run resolution converts that speed to m/s once
+how often each traffic vehicle comes), and the group's one
+traffic speed in km/h in (0, 864] (`MAXIMUM_VEHICLE_SPEED` in km/h). A vehicle may be a candidate of both groups. Run
+resolution converts each group's speed to m/s once
 (÷ `KILOMETERS_PER_HOUR_PER_METER_PER_SECOND`, 3.6), resolves each traffic vehicle's run vehicle and compiles its driver
-once: the traffic role's utilization with that speed as its speed cap ([Driver roles](#driver-roles)), so a vehicle
+once per group: the traffic role's utilization with that speed as its speed cap ([Driver roles](#driver-roles)), so a vehicle
 whose own speed cap is lower keeps its own; curve speeds and following are any driver's. On an untimed course, run
 resolution rejects RACE; a RACE clock without its delivered time budgets fails. Unsupported course/vehicle/grid/lap
 combinations fail before activation. A run binds immutable course, entries, lap target, start speed and timing
@@ -1681,23 +1692,27 @@ vehicle it follows at that vehicle's speed; where its lane ends it merges as eve
 Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from its lane's centre
 where it appears, as an appearing rival does, and drives it with its path offset, giving room to a vehicle alongside
 as every driver of the line does, but never passing: behind a slower vehicle on its line it follows at that vehicle's
-speed. Traffic positions lie on the Route at stations `offset + k × 1000/density` (k = 0, 1, …);
+speed. Each traffic group has its own positions and draws, and appears, drives and leaves by the same rules. A group's
+positions lie on the Route at stations `offset + k × 1000/density` (k = 0, 1, …);
 the offset in [0, spacing), and each position's vehicle, color and lane (a lane there for its vehicle of the road it
-drives at that station: the centre lane's), derive from the run seed and k through 32-bit integer avalanche steps
+drives at that station: the centre lane's), derive from the group's seed and k through 32-bit integer avalanche steps
 (`mix`: `Math.imul`, shifts and xor, so every runtime computes the same draws): the vehicle's draw falls in [0, the sum
 of
 the weights), each candidate taking as many values as its weight in order, so a vehicle comes in proportion to its
-weight (FREE PLAY's candidates weigh 1 each, the draw then the candidate's index).
+weight (FREE PLAY's candidates weigh 1 each, the draw then the candidate's index). The first group's seed is the run
+seed, the second's a mix of it (`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are
+`TRAFFIC_0001`, `TRAFFIC_0002`, … by k, the second's `TRAFFIC_2_0001`, ….
 
 The appearance line is the player's route station plus the farthest rendered distance ahead of it,
 `s − cameraDistance + far` from the loading coverage's view, whose `cameraDistance` is the camera's distance behind
-the player's route position. In each step in which the line reaches a position, a
-traffic vehicle appears there, at its lane's centre and its driver's planned speed behind the vehicle ahead in that
+the player's route position. In each step in which the line reaches positions, of either group in Route order, a
+traffic vehicle appears at each, at its lane's centre and its driver's planned speed behind the vehicle ahead in that
 lane, the same appearance as a later stage's entry. Positions at or before the line when the run starts never appear. A position passes unused,
-never to appear later, when `min(16, 32 − competitors)` traffic vehicles are present (`RUN_RULE_LIMITS.traffic`
-and `.vehicles`), when the resident Route does not reach it yet, when its road there has one lane there for it (traffic
-appears only on roads of two or more lanes there for it), when its place overlaps another vehicle's footprint
-([Body contact](#body-contact)), or when a vehicle behind in its lane whose driver never changes lanes to pass, another traffic
+never to appear later, when `min(16, 32 − competitors)` traffic vehicles of both groups together are present
+(`RUN_RULE_LIMITS.traffic` and `.vehicles`), when the resident Route does not reach it yet, when its road there has one
+lane there for it (traffic appears only on roads of two or more lanes there for it), when its place overlaps another
+vehicle's footprint ([Body contact](#body-contact)), a vehicle present or one that appeared at an earlier position in
+the same step, or when a vehicle behind in its lane whose driver never changes lanes to pass, another traffic
 vehicle in practice, could not stop for it (the appearance rule above). A traffic vehicle leaves, for good, once out of view by the same rule as competitors.
 Traffic exists only where the player can see it: it appears at the farthest visible distance ahead of the player
 and leaves once out of the player's view, so competitors far from the player meet none.

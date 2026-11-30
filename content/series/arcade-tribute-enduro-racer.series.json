@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-enduro-racer",
   "title": "ARCADE TRIBUTE - ENDURO RACER",
   "description": "SEGA, 1986. An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
@@ -58,21 +58,23 @@
       "playerSlot": "first",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "lane",
-        "vehicles": [
-          {
-            "vehicle": "XR600R_1985",
-            "weight": 3
-          },
-          {
-            "vehicle": "JEEP_WRANGLER_1987",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 100
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "XR600R_1985",
+              "weight": 3
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 100
+        }
+      ],
       "timeMargin": null,
       "fixedColors": true
     }

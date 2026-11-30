@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-final-lap-2",
   "title": "ARCADE TRIBUTE - FINAL LAP 2",
   "description": "NAMCO, 1990. The sequel to Final Lap: Formula One in Japan, Monaco, Italy and on an American speedway, with up to eight players racing at once on four linked twin cabinets.",
@@ -79,17 +79,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "LOTUS_79_SPECIAL",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -162,17 +164,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "LOTUS_79_SPECIAL",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -245,17 +249,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "LOTUS_79_SPECIAL",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -328,17 +334,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "LOTUS_79_SPECIAL",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

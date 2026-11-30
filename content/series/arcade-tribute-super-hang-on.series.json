@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 21,
+  "version": 22,
   "id": "arcade-tribute-super-hang-on",
   "title": "ARCADE TRIBUTE - SUPER HANG-ON",
   "description": "SEGA, 1987. The sequel to Hang-On: a 500cc racer across four continents, from Africa's six stages to Europe's eighteen, with a turbo beyond 280 km/h and four tunes to ride to.",
@@ -79,17 +79,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "NSR500_1984",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "NSR500_1984",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -162,17 +164,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "NSR500_1984",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "NSR500_1984",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -245,17 +249,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "NSR500_1984",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "NSR500_1984",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -328,17 +334,19 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": {
-        "density": 2,
-        "path": "line",
-        "vehicles": [
-          {
-            "vehicle": "NSR500_1984",
-            "weight": 1
-          }
-        ],
-        "speedKilometersPerHour": 150
-      },
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "NSR500_1984",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

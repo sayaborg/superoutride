@@ -7,6 +7,8 @@ import type { createRoadsideObjects } from './object-contacts.js';
 import type { PresentVehicle } from './present-vehicle.js';
 import { RECOVERY_POLICY, type RecoveryTarget } from './recovery.js';
 
+const NONE: readonly PresentVehicle[] = Object.freeze([]);
+
 /**
  * Where the race places vehicles: whether a place is free and where recovery backs a vehicle to. It reads the present
  * vehicles (`bodies`, which the race keeps current) and the standing roadside objects; it moves no vehicle.
@@ -24,21 +26,29 @@ export function createVehiclePlacement(options: {
     length: model.compiledVehicle.footprint,
     width: model.compiledVehicle.footprint,
   });
-  // What a footprint of `model` at (s, l) would overlap — a present vehicle other than `self`, or a fixed object — as its
-  // route station and length; null when the place is free.
-  const occupant = (
-    model: VehicleModel,
-    s: number,
-    l: number,
-    self: VehicleState | null = null,
-  ): { readonly s: number; readonly length: number } | null => {
-    const at = footprint(model, s, l);
-    for (const body of bodies)
+  // The first of `present`, other than `self`, that footprint `at` overlaps, as its route station and length; null when
+  // there is none.
+  const overlapped = (at: RouteFootprint, present: readonly PresentVehicle[], self: VehicleState | null) => {
+    for (const body of present)
       if (
         body.vehicle !== self &&
         footprintsOverlap(at, footprint(body.model, body.vehicle.course.s, body.vehicle.course.l))
       )
         return { s: body.vehicle.course.s, length: body.model.compiledVehicle.footprint };
+    return null;
+  };
+  // What a footprint of `model` at (s, l) would overlap — a present vehicle other than `self`, one `appearing` in the
+  // same update, or a fixed object — as its route station and length; null when the place is free.
+  const occupant = (
+    model: VehicleModel,
+    s: number,
+    l: number,
+    self: VehicleState | null = null,
+    appearing: readonly PresentVehicle[] = NONE,
+  ): { readonly s: number; readonly length: number } | null => {
+    const at = footprint(model, s, l);
+    const vehicle = overlapped(at, bodies, self) ?? overlapped(at, appearing, self);
+    if (vehicle) return vehicle;
     let object: { s: number; length: number } | null = null;
     const near = at.length / 2 + roadsideObjects.objectReach();
     roadsideObjects.sight(s - near, s + near, (objectS, objectL, width, depth) => {
@@ -72,8 +82,12 @@ export function createVehiclePlacement(options: {
     return { s, l };
   };
   return Object.freeze({
-    /** Whether a footprint of `model` at (s, l) would overlap a present vehicle or a standing fixed object. */
-    occupied: (model: VehicleModel, s: number, l: number) => occupant(model, s, l) !== null,
+    /**
+     * Whether a footprint of `model` at (s, l) would overlap a present vehicle, one of `appearing` (vehicles appearing
+     * in the same update, which the present vehicles do not hold yet) or a standing fixed object.
+     */
+    occupied: (model: VehicleModel, s: number, l: number, appearing: readonly PresentVehicle[] = NONE) =>
+      occupant(model, s, l, null, appearing) !== null,
     vacantPlace,
     /**
      * Where a recovery from route station `s` places `self`, every vehicle alike: the centre of the lane nearest it
