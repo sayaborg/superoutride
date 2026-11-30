@@ -73,7 +73,7 @@ runs ([Content and gameplay](content-and-gameplay.md) owns their definitions).
 | Competitor entries | Vehicle, color, stage interval and appearance (grid slot or ahead distance) |
 | Player slot        | The player's own entry position, or the last grid slot                      |
 | Laps               | Circuits only                                                               |
-| Traffic            | Off, or a density in vehicles per kilometre, vehicle candidates and a speed |
+| Traffic            | Off, or one or two groups: in the lanes and on the racing line (below)      |
 
 **Field.** A run has at most sixteen competitors, the player included. The entries of a class list
 its whole field in grid order. The player occupies the rearmost entry of the selected vehicle in grid
@@ -115,10 +115,14 @@ difference is visible driving, not a hidden correction.
 Traffic appears only on roads of two or more lanes.
 They are ordinary vehicles with ordinary drivers, travelling the player's way. Where each one appears along the
 road, its vehicle, color and lane follow from the run's seed. A traffic vehicle appears ahead at the farthest
-visible distance, keeps its lane at the traffic speed, the same for every traffic vehicle as on a public road, slowing for
-corners as any driver does, and leaves once it
+visible distance, keeps its lane at the traffic speed, the same for every traffic vehicle of its group as on a public
+road, slowing for corners as any driver does, and leaves once it
 is out of view. A traffic vehicle never changes lanes to pass: behind a slower vehicle it matches that vehicle's speed. Where
 its lane ends, it merges into the lane beside it once that lane is free. At most sixteen traffic vehicles are present at once.
+A class's traffic is of one or two groups, each with its own density, vehicle candidates and speed (K, 2026-11-30 and
+2026-12-01): the ordinary traffic, keeping its lanes, and cars driven hard on the racing line, which the player laps:
+they drive the line as rivals do but never pass, following a slower vehicle ahead on it. No two traffic vehicles
+appear in one place.
 
 ## 4. Sessions and FREE PLAY
 

@@ -41,7 +41,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -54,6 +54,18 @@
             },
             {
               "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_700_1980",
+              "weight": 1
+            },
+            {
+              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
               "weight": 1
             }
           ],
@@ -94,7 +106,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -107,6 +119,18 @@
             },
             {
               "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_700_1980",
+              "weight": 1
+            },
+            {
+              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
               "weight": 1
             }
           ],
@@ -147,7 +171,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -160,6 +184,18 @@
             },
             {
               "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_700_1980",
+              "weight": 1
+            },
+            {
+              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
               "weight": 1
             }
           ],
@@ -200,7 +236,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -213,6 +249,18 @@
             },
             {
               "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_700_1980",
+              "weight": 1
+            },
+            {
+              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
               "weight": 1
             }
           ],
@@ -253,7 +301,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -266,6 +314,18 @@
             },
             {
               "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_ECONOLINE_E_150_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_700_1980",
+              "weight": 1
+            },
+            {
+              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
               "weight": 1
             }
           ],

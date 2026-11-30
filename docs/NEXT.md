@@ -967,7 +967,12 @@ solids](image-assets.md#model-solids)).
 K's decisions of 2026-11-30 and 2026-12-01: a series' traffic is of two kinds, the ordinary traffic keeping its lanes
 (`path: lane`) and cars driven hard on the racing line, which the player laps and which never pass it (`path: line`),
 as SUPER HANG-ON's NSR500s already are; a class runs one group of each kind at most. Where the two kinds' places meet,
-a car that appeared before in the same update holds its place ([Traffic](content-and-gameplay.md#traffic)).
+a car that appeared before in the same update holds its place ([Traffic](content-and-gameplay.md#traffic)). The cars
+driven hard are OUTRUN's European sports car, TOP SPEED's Japanese and TURBO OUTRUN's US ones, ENDURO RACER's XR600Rs
+and SUPER HANG-ON's NSR500s; OUTRUN's traffic follows the original's more closely, TOP SPEED's lanes hold US vehicles
+alone, the Sedan deVille of 1980 joins TOP SPEED's and CHASE H.Q.'s lanes, and the four-wheeled series' densities are
+half again the former (K, 2026-12-01; [series](content-and-gameplay.md#series-documents)). Vehicles no series runs any
+longer go, but for the F1 cars and the motorcycles.
 
 - TF-1: the series document's version 22: a class's `traffic` is null or one or two traffic groups of different paths,
   each the former traffic settings; every series is written again with its traffic one group, its vehicles unchanged.
@@ -977,6 +982,29 @@ a car that appeared before in the same update holds its place ([Traffic](content
 - In every class of one group, run 60 s from GO with seeds 7 and 3141592653, the traffic appears as before TF-1: the
   same vehicles, colors, lanes, places and speeds, and the same state at every step (38 classes, 233 and 242
   appearances).
+- TF-2: the six series' traffic in its final form, the auditor's assignment to the lanes and the line and order:
+
+  | Series (classes)  | In the lanes (`lane`)                                                                                                                      | On the line (`line`)                                  |
+  | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+  | OUTRUN (6)        | 6/km, 90 km/h: Beetle 1500 1968, Corvette Stingray 1970, Cargo CF6000 1986, 325i Convertible 1987, SJ 410 1983, 240D 1977, Morris 850 1960 | 1.5/km, 150 km/h: 911 Turbo 3.3 1986                  |
+  | TOP SPEED (7)     | 6/km, 90 km/h: Nova 1975, F-150 1975, Wrangler 1987, LTD Country Squire 1979, Econoline E-150 1983, F-700 1980, Sedan deVille 1980         | 1.5/km, 150 km/h: 300ZX Turbo, Supra Turbo            |
+  | TURBO OUTRUN (4)  | 6/km, 90 km/h: Nova 1975, Morris 850 1960, Wrangler 1987, 911 Turbo 3.3 1986, Cargo CF6000 1986, F-150 1975, Beetle 1500 1968              | 1.5/km, 150 km/h: C4 Corvette, Firebird Trans Am 1979 |
+  | CHASE H.Q. (5)    | 6/km, 90 km/h: F-150 1975, Nova 1975, LTD Country Squire 1979, Econoline E-150 1983, F-700 1980, Sedan deVille 1980                        | none                                                  |
+  | ENDURO RACER (1)  | 0.5/km, 100 km/h: Wrangler 1987                                                                                                            | 1.5/km, 100 km/h: XR600R                              |
+  | SUPER HANG-ON (4) | none                                                                                                                                       | 2/km, 150 km/h: NSR500 (as before)                    |
+
+  Every weight is 1. The lanes' 6 a kilometre is the former 4 half again, at the former 90 km/h; the line's 1.5 a
+  kilometre and 150 km/h, SUPER HANG-ON's speed, are for now, K to set them by driving (K, 2026-12-01). ENDURO RACER's
+  former 2 a kilometre, XR600Rs and Wranglers weighing 3 and 1, is split into its two groups in the same shares.
+
+- K's decisions of 2026-12-01 not made in this stage:
+  - TURBO OUTRUN: the police Nova of 1975 (`CHEVROLET_NOVA_POLICE_1975`) chases the player. No vehicle chases the player
+    in main, and the rules of a chasing car are not designed.
+  - CISCO HEAT, whose series is not made: the player drives `NISSAN_300ZX_TURBO_POLICE_1984` or
+    `CADILLAC_SEDAN_DEVILLE_POLICE_1980`; its rivals are police cars of the same two, and so is its traffic on the line;
+    no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
+    `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and
+    `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
 
 ## Stage F120 — The F40 of 1988
 

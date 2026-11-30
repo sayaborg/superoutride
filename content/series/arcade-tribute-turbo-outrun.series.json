@@ -39,13 +39,9 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4",
-              "weight": 1
-            },
             {
               "vehicle": "CHEVROLET_NOVA_1975",
               "weight": 1
@@ -65,9 +61,32 @@
             {
               "vehicle": "FORD_CARGO_CF_6000_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "CORVETTE_C4",
+              "weight": 1
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -102,13 +121,9 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4",
-              "weight": 1
-            },
             {
               "vehicle": "CHEVROLET_NOVA_1975",
               "weight": 1
@@ -128,9 +143,32 @@
             {
               "vehicle": "FORD_CARGO_CF_6000_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "CORVETTE_C4",
+              "weight": 1
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -165,13 +203,9 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4",
-              "weight": 1
-            },
             {
               "vehicle": "CHEVROLET_NOVA_1975",
               "weight": 1
@@ -191,9 +225,32 @@
             {
               "vehicle": "FORD_CARGO_CF_6000_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "CORVETTE_C4",
+              "weight": 1
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -228,13 +285,9 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4",
-              "weight": 1
-            },
             {
               "vehicle": "CHEVROLET_NOVA_1975",
               "weight": 1
@@ -254,9 +307,32 @@
             {
               "vehicle": "FORD_CARGO_CF_6000_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "CORVETTE_C4",
+              "weight": 1
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,

@@ -32,7 +32,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -40,23 +40,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -64,15 +48,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -82,9 +58,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": null,
@@ -112,7 +103,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -120,23 +111,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -144,15 +119,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -162,9 +129,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -192,7 +174,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -200,23 +182,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -224,15 +190,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -242,9 +200,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -272,7 +245,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -280,23 +253,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -304,15 +261,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -322,9 +271,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -352,7 +316,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -360,23 +324,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -384,15 +332,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -402,9 +342,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
@@ -432,7 +387,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 4,
+          "density": 6,
           "path": "lane",
           "vehicles": [
             {
@@ -440,23 +395,7 @@
               "weight": 1
             },
             {
-              "vehicle": "GOLF_GTI_16V",
-              "weight": 1
-            },
-            {
               "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "PORSCHE_928_S_1984",
               "weight": 1
             },
             {
@@ -464,15 +403,7 @@
               "weight": 1
             },
             {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
               "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
               "weight": 1
             },
             {
@@ -482,9 +413,24 @@
             {
               "vehicle": "MERCEDES_BENZ_240D_1977",
               "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 90
+        },
+        {
+          "density": 1.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
         }
       ],
       "timeMargin": 1.35,
