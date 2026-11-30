@@ -42,7 +42,8 @@ Each line is one area as it stands, with the document that owns it.
   of 1984 and its police car, 50 again without the 300ZX 2+2 and its police car, which they replace, and 49 without
   the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)) and
   51 with the Sedan deVille of 1980 and its police car
-  ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)), in the same ledger; the Nova 250 of 1977 is now
+  ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)) and 52 with the Firebird Trans Am of 1979
+  ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -61,7 +62,8 @@ Each line is one area as it stands, with the document that owns it.
   [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored),
   [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored),
   [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored),
-  [the Sedan deVille's](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored)). Among the fourteen, the
+  [the Sedan deVille's](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored),
+  [the Trans Am's](chase-turbo-vehicles.md#pontiac-firebird-trans-am-of-1979-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -99,7 +101,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -927,6 +929,38 @@ solids](image-assets.md#model-solids)).
   roofs'; the police liveries' blue, yellow and green, after CISCO HEAT's table.
 - Not checked: which colors and roofs the 1980 Sedan deVille offered (the catalogue has no color page; only STEEL BLUE
   is shown on a Sedan deVille).
+
+## Stage FB — The Firebird Trans Am of 1979
+
+K's decisions of 2026-12-01: the 1979 Pontiac Firebird Trans Am in its fastest form (the T/A 6.6, the 400, 4MT, the 3.23
+axle, WS6, the standard roof) is a vehicle of its own, `PONTIAC_FIREBIRD_TRANS_AM_1979`, black and gold by default, K's
+bird gold on the bonnet, the rear panel smoothed and lettered TRANS AM in gold, the fenders' and doors' lettering
+painted out. K plans it for TURBO OUTRUN's hard-driving traffic and CISCO HEAT's, in the stage that makes traffic of two
+kinds; this stage adds the car alone ([Arcade car
+selections](chase-turbo-vehicles.md#pontiac-firebird-trans-am-of-1979-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- FB-1: the car added (definition, sound, listing, the set baked from K's model with two key colors, SHA-256
+  `d905ad5c…`, on `codex/pontiac-firebird-trans-am-1979-glb-source`, never on main), the engine loudness measured again;
+  no series runs it.
+- The loudness measurement runs its sound to −41.0 LUFS, not heard; the other 51 vehicles' entries are unchanged. The
+  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on STARLIGHT BLACK, the default, as 2/8: the colors are offered in the set's order, MAYAN RED,
+  the key's, first. The selection order is 64, after the police Sedan deVille's 63.
+- On the flat it reaches 100 km/h in 7.6 s and, in fourth, its top gear, runs past the 4,700 rpm redline (191 km/h)
+  to the existing fuel cut (4,935 rpm), where it stays at 197.5 to 198.8 km/h: the redline, an estimate, sets its top
+  speed. No shift rule or value was changed.
+- To look at in DEV: revving and driving's sound; the eight colors and the gold; the bird, K's outline filled with gold,
+  1.25 m across, not over the scoop; TRANS AM, 50 mm high, a short gold band in the pictures; the windows' lower line
+  0.91 m above the road, 5 cm above the catalogue's; the brake lamps, the red band under the black rear lamps (the real
+  car's whole black lens lights); in black the body's brightest step near white; the overhangs (1.151 and 1.133 m), the
+  model's own share; the rear pillars' small bird, the lamps, grille, wheels (larger than the real 15 in), underside and
+  windows as the model came.
+- Estimates and secondary sources: the height, mass, axles (a secondary source's 57.6 % front, given for the Tenth
+  Anniversary car), bore, stroke, compression, power, torque and the second to fourth ratios (secondary sources); the CG
+  height (0.50 m), Cd (0.45) and frontal area, the tyres' rolling radius, the idle (750 rpm) and redline (4,700 rpm);
+  the exhaust's valve (a secondary source), open and every length; the colors' base colors but the red's.
+- Not added: the Olds 403 automatic, the 301, the T-top, the Special Edition and the Tenth Anniversary car.
 
 ## Stage F120 — The F40 of 1988
 

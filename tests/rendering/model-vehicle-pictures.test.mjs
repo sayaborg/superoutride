@@ -548,6 +548,7 @@ for (const [vehicle, name, liveries, count] of [
   ['the 240D of 1977', 'mercedes-benz-240d-1977', 'eight', 8],
   ['the Wrangler of 1987', 'jeep-wrangler-1987', 'eight', 8],
   ['the Sedan deVille of 1980', 'cadillac-sedan-deville-1980', 'eight', 8],
+  ['the Firebird Trans Am of 1979', 'pontiac-firebird-trans-am-1979', 'eight', 8],
   ['the Supra Turbo of 1987', 'toyota-supra-turbo-1987', 'seven', 7],
 ])
   test(`${vehicle}’s saved set: seven paint steps, three glass steps, four greys, ${liveries} liveries`, async () => {

@@ -18,7 +18,9 @@ TOP SPEED's and CHASE H.Q.'s traffic, the
 [Nissan 300ZX Turbo of 1984](#nissan-300zx-turbo-of-1984-sources-versus-authored), for TOP SPEED's traffic, and
 [its police car](#the-police-300zx-turbo-of-1984), and the
 [Cadillac Sedan deVille of 1980](#cadillac-sedan-deville-of-1980-sources-versus-authored) and
-[its police car](#the-police-sedan-deville-of-1980), which no series runs yet, and the
+[its police car](#the-police-sedan-deville-of-1980) and the
+[Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored), which no series runs
+yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
 conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the
@@ -1914,3 +1916,85 @@ torque and the automatic's ratios, not read for these PRs. No primary source for
 loads, Cd, frontal area or the exhaust was read. Not decided, for K
 ([NEXT](NEXT.md#stage-cd--the-sedan-deville-of-1980-and-its-police-car)): the estimates and secondary values above, the
 colors' names and base colors, and the traffic the car joins.
+
+## Pontiac Firebird Trans Am of 1979: sources versus authored
+
+K takes the Pontiac Firebird Trans Am of 1979 in its fastest form as a vehicle of its own (K, 2026-12-01), for TURBO
+OUTRUN's hard-driving traffic and CISCO HEAT's traffic once traffic is of two kinds; nothing here claims an original says
+so. `PONTIAC_FIREBIRD_TRANS_AM_1979` is the 1979 US Trans Am with the T/A 6.6 (the Pontiac 400), the four-speed manual,
+the 3.23 axle, the WS6 handling package and the standard roof, driven by its rear wheels. Its listing selects the US
+car, the T/A 6.6 V8 and the 4MT; its engine is shown as `V8`, its identifier as `Trans Am` and its name as `TRANS AM`.
+FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car. Its selection order is 64. It is longer than 5 m, by 32 mm.
+
+The source column is the stage auditor's reading (2026-12-01), not read for the PR that wrote this section, of:
+
+- **A**, Pontiac's 1979 Buyer's Guide (Facts & Figures, the Firebird's pages), a primary source
+  ([xr793.com](https://xr793.com/wp-content/uploads/2017/02/1979-Pontiac-Fact-Sheet.pdf));
+- **B**, Pontiac's 1979 Full Line catalogue (page 27, colors) and 1979 Colors and Interiors (page 6, Firebird), primary
+  sources (xr793.com);
+- **C**, pontiacv8.com's "1979 Pontiac Trans Am – Discovering Atlantis", a **secondary** source
+  ([pontiacv8.com](https://www.pontiacv8.com/articles/2018/2/27/1979-pontiac-trans-am-discovering-atlantis-over-and-over-again));
+- **D**, automobile-catalog's 1979 Firebird Trans Am T/A 6.6-litre V8 4-speed, tran-zam.com's 1979 page and 78ta.com,
+  **secondary** sources, read in search excerpts and summaries.
+
+| Item                  | Source (auditor's reading)                                                            | Authored `PONTIAC_FIREBIRD_TRANS_AM_1979`                                                             | Class             |
+| --------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
+| Length, width, height | 198.1 / 73.0 in (5,032 / 1,854 mm) (A); 49.3 in (1,252 mm) (**S**; 49.4 in elsewhere) | 5.032 / 1.854 / 1.252 m                                                                               | source, secondary |
+| Tracks, wheelbase     | 61.3 / 60.0 in (1,557 / 1,524 mm); 108.2 in (2,748 mm) (A)                            | 1.557 / 1.524 m; 2.748 m                                                                              | source            |
+| Mass                  | 3,662 lb (1,661 kg), the T/A 6.6 4-speed (D; 3,635 lb elsewhere)                      | **1,736 kg**: 1,661 + the 75 kg driver                                                                | secondary         |
+| Axles                 | 57.6 % front, 42.4 % rear, given for the 1979 Tenth Anniversary car (**S**)           | **1.1652 / 1.5828 m** from the CG                                                                     | secondary         |
+| Engine                | 400 CID (A); 4.12 × 3.75 in, 8.0:1 (C)                                                | 6,558 cc, `cycle` 4, 8.0; idle **750**                                                                | source, estimate  |
+| Power, torque         | 220 hp SAE net at 4,000 rpm, 320 lb-ft at 2,800 rpm (C, D)                            | Point 3: 433.861743 N m at 2,800; point 4: 391.650008 N m at 4,000                                    | secondary         |
+| Curve's other points  | —                                                                                     | 251.639811 at 750 and 368.78 at 1,775 (0.58 and 0.85 of point 3's), 321.153007 at 4,700 (0.82 of 4's) | estimate          |
+| Redline               | —                                                                                     | **4,700 rpm**; the check holds ((1 − 0.82) × 4,000 / (4,700 − 4,000) = 1.03 ≥ 1; 4,720 or below)      | estimate          |
+| Transmission          | Borg-Warner Super T-10; first 2.43 (C); 1.61 / 1.23 / 1.00, its 2.43 set's usual (D)  | The four ratios, shifted by the existing automatic shifts                                             | secondary         |
+| Final                 | 3.23, the T/A 6.6 4-speed's only axle (A)                                             | 3.23                                                                                                  | source            |
+| Tires                 | 225/70R15 on WS6's 15 × 8 wheels (A)                                                  | Radii **0.348 m**, (381 + 2 × 0.70 × 225) / 2; inertias 3.028 / 3.27                                  | source, estimate  |
+| Drag                  | —                                                                                     | `q = 0.5 × 1.225 × 0.45 × (1.854 × 1.252 × 0.85)` = **0.5438 kg/m**                                   | estimate          |
+| CG height             | —                                                                                     | **0.50 m**, between the Corvette Stingray's 0.46 and the Nova's 0.55                                  | estimate          |
+| Inertias              | —                                                                                     | Box estimates 4,160 / 3,890 kg m²                                                                     | calculated        |
+| Brakes                | —                                                                                     | 1,736 × 11.5 m/s², 65:35, × 0.348 m, to 25 N m: 4,525 / 2,425 N m                                     | game design       |
+| Suspension            | —                                                                                     | 1.5 Hz, 0.4, 0.3 m                                                                                    | game design       |
+| Valves, firing        | 1-8-4-3-6-5-7-2; exhaust valve head 1.66 in (42.2 mm) (C)                             | `valve` 0.0422 m, `open` **0.4** (the Nova of 1975's); `firingPhases` by eighths                      | secondary         |
+| `exhaust.diameter`    | —                                                                                     | **0.043 m**, the Nova of 1975's                                                                       | estimate          |
+| `exhaust.tubes`       | Two log manifolds, a Y pipe, one converter, two silencers, two splitter tails (C)     | Each manifold 0.20 m ends, 0.10 m middles; a crossover of **1.0 m**; **2.8 m**; two of **1.6 m**      | estimate          |
+
+Its reach, half the diagonal of its length and width, is 2.68 m, under the 4 m limit.
+
+### The Trans Am in the current model
+
+- Its four forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.348 m, is the 225/70R15's nominal.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe crossing to the
+  right's, one tube through the converter, then two to the tails, every length an estimate. The loudness measurement
+  runs it to −41.0 LUFS, not heard.
+- Its pictures are baked from K's model in eight Pontiac colors, the bird and TRANS AM gold in all, STARLIGHT BLACK the
+  default, at a spacing of 0.004 m ([Model solids](image-assets.md#model-solids)).
+
+### The Trans Am on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                         | Measured                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| 0–100 km/h                      | 7.6 s (60 mph in 7.2 s); 200 km/h not reached                                          |
+| 0–400 m, 0–1,000 m              | 15.6 s, 28.2 s (between 1 s samples)                                                   |
+| Speed after 240 s               | 197.5–198.8 km/h in fourth, on the fuel cut (4,918 rpm when sampled; it cuts at 4,935) |
+| Redline speeds, first to fourth | 79, 119, 155, 191 km/h                                                                 |
+| Shifts                          | 79, 119 and 155 km/h, at 5.4, 10.0 and 16.9 s                                          |
+| Braking from 100 km/h           | 2.48 s, 35.1 m                                                                         |
+
+It launches, shifts through its four gears and restarts from rest (103 km/h 8 s after stopping). In fourth, its top
+gear, it passes the 4,700 rpm redline at 191 km/h and runs on to the existing fuel cut (1.05 × the redline, 4,935 rpm),
+where it stays: the redline, an estimate, not the drag, sets its top speed. No shift rule or value was changed for it.
+
+### The Trans Am's sources
+
+The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs. No primary source for the height,
+mass, axle loads, power, torque, the second to fourth ratios, Cd, frontal area or the exhaust was read. Not decided, for
+K ([NEXT](NEXT.md#stage-fb--the-firebird-trans-am-of-1979)): the estimates and secondary values above, the colors' base
+colors, and the traffic it joins.

@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 64,
+  "visuals": {
+    "spriteSet": "pontiac-firebird-trans-am-1979",
+    "palette": "starlight-black",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "mayan-red": "MAYAN RED",
+      "starlight-black": "STARLIGHT BLACK",
+      "cameo-white": "CAMEO WHITE",
+      "platinum": "PLATINUM",
+      "atlantis-blue": "ATLANTIS BLUE",
+      "nocturne-blue": "NOCTURNE BLUE",
+      "solar-gold": "SOLAR GOLD",
+      "heritage-brown": "HERITAGE BROWN"
+    }
+  },
+  "sound": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+  "metadata": {
+    "manufacturer": "Pontiac",
+    "model": "Firebird Trans Am",
+    "period": "1979",
+    "mobileLabel": "TRANS AM",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "Trans Am", "shortLabel": "T/A" },
+    "selectedSpecification": ["USA", "T/A 6.6 V8", "4MT"],
+    "physicsAnchor": { "modelYear": "1979", "market": "USA" }
+  }
+}

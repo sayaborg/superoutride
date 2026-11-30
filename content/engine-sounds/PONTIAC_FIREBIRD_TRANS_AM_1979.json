@@ -1,0 +1,27 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875],
+  "exhaust": {
+    "valve": { "diameter": 0.0422, "open": 0.4 },
+    "diameter": 0.043,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 1, "length": 0.2 },
+      { "from": null, "to": 1, "length": 0.1 },
+      { "from": null, "to": 0, "length": 0.1 },
+      { "from": null, "to": 1, "length": 0.1 },
+      { "from": null, "to": 0, "length": 0.1 },
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 1, "length": 0.2 },
+      { "from": 0, "to": 1, "length": 1 },
+      { "from": 1, "to": 2, "length": 2.8 },
+      { "from": 2, "to": null, "length": 1.6 },
+      { "from": 2, "to": null, "length": 1.6 }
+    ]
+  },
+  "metadata": {
+    "note": "1979 US Pontiac Firebird Trans Am, T/A 6.6 (Pontiac 400 CID, 6,558 cc, 220 hp SAE net): a V8, one exhaust valve a cylinder, firing 1-8-4-3-6-5-7-2 at even intervals; the tubes from the valves in that order, the left bank (1-3-5-7) to junction 0 and the right (2-4-6-8) to junction 1. Valve head 1.66 in (42.2 mm), from a secondary source (pontiacv8.com); open 0.4 and diameter 0.043 m are CHEVROLET_NOVA_1975's (estimates here; Pontiac did not publish the camshaft's timing). The layout from the same secondary source: two log manifolds, a Y pipe into one catalytic converter, then a split to two silencers and two splitter tail pipes. Every length is an estimate, no drawing or workshop data read: each manifold with the end cylinders' tubes 0.20 m and the middle two 0.10 m; the left manifold's pipe to the right's 1.0 m; one tube of 2.8 m through the converter to the split ahead of the rear axle; from the split two tubes of 1.6 m, each a pipe, its silencer (the path within counted in the length) and its tail pipe. No expansion chamber is written."
+  }
+}

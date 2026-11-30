@@ -309,6 +309,12 @@
       "vehicleSha256": "04620ba6d68290680a2f203f1a889b77f1f4419abadd9d61afd7d1939d2d7a2e",
       "soundSha256": "06dc34fff19f70ef117bdf5927c5cfd0c9f3a514eeaa8df565d99c2b4d3bc968",
       "lufs": -44.39394603412178
+    },
+    {
+      "vehicleId": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+      "vehicleSha256": "71c7e71bdfda6c4602d30ec14a8c7c83e5397e8b2075458749bda8341fa1ed3f",
+      "soundSha256": "9c4d79cb69ddad8ebef801af376123a023e52a8c3c2404b1eaf93c4cf16f7c32",
+      "lufs": -41.03818048818736
     }
   ]
 }

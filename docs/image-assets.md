@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -2071,6 +2071,52 @@ lens's red are the same in each:
 The listing's default is `red-and-white`, the key's and the set's first. The model is K's
 `cadillac-sedan-deville-police-1980.glb` (SHA-256 `6a7626ef…`), kept on K's branch
 `codex/cadillac-sedan-deville-police-1980-glb-source`, never on main; its front hub is (0, 0.35175, 1.5425).
+
+**The Firebird Trans Am of 1979.** Its set, `pontiac-firebird-trans-am-1979`, is baked from K's model of the 1979 US
+Pontiac Firebird Trans Am by the 240D's recipe with two key colors (the stage auditor's): the body's red (200, 20, 26)
+and the gold (214, 164, 44), each within 8, of six and one steps; the same light, reflections, glare, glass key (three
+steps), greys (four), spacing (0.004 m), 64 directions and brake lamp colors, none moved for this car, fourteen steps in
+all as the 240D's. The gold is K's bird on the bonnet, in K's drawing's outline filled with gold (its 9 mm lines alone
+broke apart in the baked pictures; 1.25 m across, not drawn over the scoop), and `TRANS AM` on the smoothed rear panel,
+in square letters the stage auditor drew, 50 mm high and 0.735 m across, a short gold band in the baked pictures; it is
+the same gold in every livery (K). The fenders' and doors' lettering is painted out and smoothed (K). The key is the red,
+not the default black: a black key could not be told from the glass (10, 10, 12) and the matte black (22, 22, 24). The
+magenta (255, 0, 255) is the brake lamp, the red band under the black rear lamps (the real car's whole black lens
+lights). The small bird on the rear pillars, the lamps, grille, wheels, underside and the windows' shapes are as the
+model came.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.374 and −1.374, Pontiac's 2,748 mm wheelbase). K's model was 14 % too wide and 17.5 % too tall for its
+length; its height was fitted in two steps, the tyres' scale up to the wheel arches' tops and a stronger one above, so
+that tyres of the real size fit the arches; the windows' lower line stands 0.91 m above the road, 5 cm above the
+catalogue's side view's about 0.86 m. It is 5,032 mm long; the overhangs, 1,151 mm front and 1,133 mm rear, keep the
+model's own share (Pontiac's are not read). Its tyres are 225/70R15, drawn at 0.696 m across and 0.225 m wide, and its
+four wheels are spun at that size: centres (±0.7785, 0.348, 1.374) m front and (±0.762, 0.348, −1.374) m rear,
+Pontiac's 1,557 and 1,524 mm tracks, radius 0.348 and width 0.225; the rims are 0.235, the model's wheels' outer edge
+measured (the model draws them larger than the real 15 in, not corrected). Measured on the model, the tyres are 0.696
+to 0.699 m across and their lowest points stand 0.0 to 0.1 mm above the road (the stage auditor's).
+
+Its eight liveries are eight of the nine colors Pontiac's 1979 catalogues (primary sources) offer on the Trans Am, by
+their catalogue names; 51 Sundance Yellow is left out, eight colors being the limit (the stage auditor's choice). The
+gold is the same in each (K). The base colors but the red's are the stage auditor's estimates, from the catalogue's
+color samples:
+
+| Palette           | Name            | Body          | Gold         |
+| ----------------- | --------------- | ------------- | ------------ |
+| `mayan-red`       | MAYAN RED       | 200, 20, 26   | 214, 164, 44 |
+| `starlight-black` | STARLIGHT BLACK | 26, 26, 28    | 214, 164, 44 |
+| `cameo-white`     | CAMEO WHITE     | 236, 234, 224 | 214, 164, 44 |
+| `platinum`        | PLATINUM        | 168, 172, 176 | 214, 164, 44 |
+| `atlantis-blue`   | ATLANTIS BLUE   | 30, 104, 140  | 214, 164, 44 |
+| `nocturne-blue`   | NOCTURNE BLUE   | 20, 28, 54    | 214, 164, 44 |
+| `solar-gold`      | SOLAR GOLD      | 200, 120, 30  | 214, 164, 44 |
+| `heritage-brown`  | HERITAGE BROWN  | 64, 36, 28    | 214, 164, 44 |
+
+The listing's default is `starlight-black` (K), not the key's first livery, as the 928 S4's `black` is; in black the
+body's brightest step comes out near white, as the ramps are made. The model is K's
+`pontiac-firebird-trans-am-1979.glb` (SHA-256 `d905ad5c…`), kept on K's branch
+`codex/pontiac-firebird-trans-am-1979-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.348,
+1.374).
 
 ## HUD picture generator
 
