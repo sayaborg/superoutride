@@ -1090,12 +1090,13 @@ mended.
 
 ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to G, each one run
 without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE RED (`fixedColors`), from the grid's
-first slot (`own`), without rivals; the original's nitro is not made. The traffic drives its lanes, for now seven
+first slot (`own`), without rivals; the original's nitro is not made. The traffic drives its lanes, for now eight
 vehicles of equal weight: four in the original's traffic's places (K, 2026-11-27, for now), the 300ZX 2+2 of 1984 in its
 sports car's, the 325i Convertible of 1987 and the Nova of 1975 in its two saloons', and the F-150 of 1975 in its
-four-wheel drive's, then the 240D of 1977, the Wrangler of 1987, a second four-wheel drive, and the LTD Country Squire
-of 1979, a woodgrain family wagon, added on K's decisions of 2026-11-30; its van's place is filled when a van of the
-original's kind is in the catalog's traffic, at 4 a kilometre and up to 90 km/h, OUTRUN's figures.
+four-wheel drive's, then the 240D of 1977, the Wrangler of 1987, a second four-wheel drive, the LTD Country Squire of
+1979, a woodgrain family wagon, added on K's decisions of 2026-11-30, and the Supra Turbo of 1987, added on K's decision
+of 2026-12-01; its van's place is filled when a van of the original's kind is in the catalog's traffic, at 4 a kilometre
+and up to 90 km/h, OUTRUN's figures.
 
 ARCADE TRIBUTE - CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
 nothing new: STAGE 1 RIGHT, 2 LEFT, 3 LEFT, 4 LEFT and 5 LEFT, the roads [the product](product.md#arcade-tribute) names,

@@ -862,7 +862,7 @@ made in this stage.
 - A70-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `21ba6b6e…`, on
   `codex/toyota-supra-turbo-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - A70-2: TOP SPEED's traffic, in each of its seven classes, takes the Supra after its vehicles, of weight 1 (the stage
-  auditor's choice).
+  auditor's choice); no measured product changes.
 - The loudness measurement runs its sound to −42.7 LUFS, not heard; the other 49 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on RED PEARL, the default, as 1/7, the key's, first. The selection order is 61, after the LTD
