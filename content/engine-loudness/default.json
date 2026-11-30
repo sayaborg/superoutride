@@ -297,6 +297,12 @@
       "vehicleSha256": "cc940ede0f1dc4ee2c07a33749a93d9ab629ce7da7559e9a122f55aa7cead9dc",
       "soundSha256": "5c27e31d564c6276a09bed4d3e02675e8eb2cd151609c06ee415e58d64211073",
       "lufs": -44.856087730910886
+    },
+    {
+      "vehicleId": "TOYOTA_SUPRA_TURBO_1987",
+      "vehicleSha256": "332c928e0a2488f513e0557a1d664888886174c13a46ca48c8bd478188d71d62",
+      "soundSha256": "66a6e5e6aead08503fcf2cb28268a6ebbf9d08461712ae0b37f2419ca863deb8",
+      "lufs": -42.6973829881949
     }
   ]
 }

@@ -36,9 +36,10 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), 48 with the 240D of 1977
   ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), 49 with the Wrangler of 1987 and 48
   again without the 1995 Wrangler, which it replaces
-  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)) and 49 with the LTD Country Squire of 1979
-  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), in the same
-  ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), 49 with the LTD Country Squire of 1979
+  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)) and 50 with the Supra
+  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), in the same ledger; the
+  Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -54,7 +55,8 @@ Each line is one area as it stands, with the document that owns it.
   [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
   [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored),
   [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored),
-  [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored)). Among the fourteen, the
+  [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored),
+  [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -92,7 +94,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -846,6 +848,34 @@ solids](image-assets.md#model-solids)).
   sources); every exhaust value; DARK CORDOVAN METALLIC's base color.
 - The model's branch's commit message gives K's original model as 146,091,216 bytes, the stage auditor's slip; it was
   147,607,252 bytes, SHA-256 `c065f059…` (corrected in that PR's description; the branch is not rewritten).
+
+## Stage A70 — The Supra Turbo of 1987 in TOP SPEED's traffic
+
+K's decisions of 2026-11-30 to 2026-12-01: SUPER OUTRIDE's Japanese sports cars are the RX-7, the Z and the Supra; the
+Supra is the US Supra Turbo of 1987 (the fixed roof, the 7M-GTE 3.0 L turbocharged six, 5MT), a vehicle of its own,
+`TOYOTA_SUPRA_TURBO_1987`, for TOP SPEED's traffic, in the catalogue's colors but its two-tones; its brake lamps are the
+tail lamps' red outside their upright dividers alone; the rest was left to the stage auditor ([Arcade car
+selections](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)). Traffic in two grades, ordinary and driven hard, has no mechanism yet and is not
+made in this stage.
+
+- A70-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `21ba6b6e…`, on
+  `codex/toyota-supra-turbo-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
+- A70-2: TOP SPEED's traffic, in each of its seven classes, takes the Supra after its vehicles, of weight 1 (the stage
+  auditor's choice).
+- The loudness measurement runs its sound to −42.7 LUFS, not heard; the other 49 vehicles' entries are unchanged. The
+  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on RED PEARL, the default, as 1/7, the key's, first. The selection order is 61, after the LTD
+  Country Squire's 60.
+- To look at in DEV: revving and driving's sound; the seven colors; the brake lamps, the tail lamps' red outside their
+  dividers (0.455 m from the centreline) and the wing's central lamp (the stage auditor's choice), the red inside the
+  dividers as the model came; the six panes ringed in matte black; the garbled lettering, front lamps, mirrors' glass,
+  wheels and the two tail pipes on the left, as the model came; the mirrors, 1.858 m across (the body 1.745 m); the
+  overhangs (0.954 and 1.070 m), the model's own share.
+- Estimates and secondary sources: the axles (a rear share of 0.47), the CG height (0.50 m), the frontal area, the
+  tyres' rolling radius (the nominal size); the idle (the 1990 car's), the redline, the R154's ratios and the final
+  (3.909; 3.727 from mid-1988) (secondary sources); the exhaust valves (parts sellers'), their opening and every pipe's
+  length; the six colors' base colors and the names' spelling.
 
 ## Stage F120 — The F40 of 1988
 

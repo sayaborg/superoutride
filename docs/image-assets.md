@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1965,6 +1965,43 @@ opens on PASTEL CHAMOIS as 1/2. The model is K's `ford-ltd-country-squire-1979.g
 branch `codex/ford-ltd-country-squire-1979-glb-source`, never on main; it has no wheel nodes, and its front hub is (0,
 0.3425, 1.453). The branch's commit message gives K's original model as 146,091,216 bytes, the stage auditor's slip: it
 was 147,607,252 bytes, SHA-256 `c065f059…` (corrected in that PR's description; the branch is not rewritten).
+
+**The Supra Turbo of 1987.** Its set, `toyota-supra-turbo-1987`, is baked from K's model of the 1987 US Toyota Supra
+Turbo (A70) with the fixed roof, by the Econoline E-150's recipe with only the vehicle, model, wheels and liveries
+replaced (the stage auditor's): the same one key color, the body's red (200, 20, 26) within 8, the same light,
+reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004 m), 64
+directions and brake lamp colors. K (2026-12-01) asked for the brake lamp to be the tail lamps' red outside their
+upright dividers alone (0.455 m from the centreline); the red inside them is as the model came. The wing's central lamp
+is a brake lamp too (the stage auditor's choice). The glass is six panes, the windscreen, the hatch, the two doors' and
+the two beside the hatch, each ringed in matte black. The garbled lettering, the front lamps, the mirrors' glass, the
+wheels and the two tail pipes on the left are as the model came. The magenta (255, 0, 255) is the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.298 and −1.298, Toyota's 2,596 mm wheelbase). K's model was 3.6 % wide and 4.6 % tall for its length:
+its width is scaled by 0.964 and its height by 0.954. It is 4,620 mm long, the overhangs, 954 mm front and 1,070 mm
+rear, keeping the model's own share (the catalogue gives none), 1,745 mm across the body and 1,858 mm across the
+mirrors, and 1,311 mm high. Its tyres are 225/50VR16, drawn at their nominal size (0.6314 m across, 0.225 m wide), and
+its four wheels are spun at that size: centres (±0.743, 0.3157, ±1.298) m, Toyota's 1,486 mm tracks, radius 0.3157 and
+width 0.225; the rims are 0.24, the bright part of the model's wheel measured to its outer edge.
+
+Its seven liveries are the catalogue's colors for the Turbo but its two two-tones, by the names another stage auditor
+read from the catalogue's color table; whether the catalogue writes METALLIC as here was not checked, and K has not seen
+them. The base colors but the key's red are the stage auditor's, provisional, not measured from paint samples:
+
+| Palette               | Name                | Base color    |
+| --------------------- | ------------------- | ------------- |
+| `red-pearl`           | RED PEARL           | 200, 20, 26   |
+| `white-pearl`         | WHITE PEARL         | 238, 236, 228 |
+| `dark-blue-pearl`     | DARK BLUE PEARL     | 22, 32, 72    |
+| `amethyst-metallic`   | AMETHYST METALLIC   | 96, 62, 98    |
+| `brown-metallic`      | BROWN METALLIC      | 92, 64, 48    |
+| `light-blue-metallic` | LIGHT BLUE METALLIC | 150, 180, 208 |
+| `black-metallic`      | BLACK METALLIC      | 28, 28, 32    |
+
+The listing's default is `red-pearl`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE opens
+on RED PEARL as 1/7. The model is K's `toyota-supra-turbo-1987.glb` (SHA-256 `21ba6b6e…`), kept on K's branch
+`codex/toyota-supra-turbo-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3157,
+1.298).
 
 ## HUD picture generator
 

@@ -547,6 +547,7 @@ for (const [vehicle, name, liveries, count] of [
   ['the SJ 410 Pick-up of 1983', 'suzuki-sj-410-pick-up-1983', 'three', 3],
   ['the 240D of 1977', 'mercedes-benz-240d-1977', 'eight', 8],
   ['the Wrangler of 1987', 'jeep-wrangler-1987', 'eight', 8],
+  ['the Supra Turbo of 1987', 'toyota-supra-turbo-1987', 'seven', 7],
 ])
   test(`${vehicle}’s saved set: seven paint steps, three glass steps, four greys, ${liveries} liveries`, async () => {
     const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));

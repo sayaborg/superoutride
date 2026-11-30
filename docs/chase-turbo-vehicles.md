@@ -13,7 +13,8 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 [Mercedes-Benz 240D of 1977](#mercedes-benz-240d-of-1977-sources-versus-authored), the
 [Jeep Wrangler of 1987](#jeep-wrangler-of-1987-sources-versus-authored), for TURBO OUTRUN's, ENDURO RACER's and TOP
 SPEED's traffic, the [Ford LTD Country Squire of 1979](#ford-ltd-country-squire-of-1979-sources-versus-authored), for
-TOP SPEED's and CHASE H.Q.'s traffic, and the
+TOP SPEED's and CHASE H.Q.'s traffic, the
+[Toyota Supra Turbo of 1987](#toyota-supra-turbo-of-1987-sources-versus-authored), for TOP SPEED's traffic, and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
 [its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
@@ -1739,3 +1740,82 @@ The stage auditor's reading (2026-11-30) of A, B and C above, not read for these
 the ratios, the engine's power and torque, the axle loads, Cd, frontal area or the exhaust was read. Not decided, for K
 ([NEXT](NEXT.md#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)): the final, the estimates
 and secondary values above, the second color's base color, and the traffic it joins.
+
+## Toyota Supra Turbo of 1987: sources versus authored
+
+K takes the Toyota Supra Turbo of 1987 for TOP SPEED's traffic (K, 2026-11-30 to 2026-12-01), beside the RX-7 and the Z
+as SUPER OUTRIDE's Japanese sports cars, added to the others; nothing here claims the original says so.
+`TOYOTA_SUPRA_TURBO_1987` is the US A70 Supra Turbo of 1987 with the fixed roof, the 7M-GTE 3.0 L turbocharged in-line
+six and the R154 five-speed manual, driven by its rear wheels. Its listing selects the 7M-GTE 3.0 L, the 5MT and the
+3.91 axle; its engine is shown as `I6T`, its identifier as `Supra Turbo` and its name as `SUPRA`. FREE PLAY's classes
+offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car. K left the rest to the stage auditor (2026-12-01).
+
+The source column is the stage auditor's reading (2026-12-01), not read for the PR that wrote this section, of:
+
+- **A**, Toyota's 1987 US Supra catalogue (© 1986 Toyota Motor Sales, U.S.A.), its DATA page, a primary source, read by
+  another stage auditor; the page is a picture
+  ([PDF](https://xr793.com/wp-content/uploads/2024/12/1987-Toyota-Supra.pdf));
+- **B**, Toyota's announcement of 1986-02-06 of the Japanese 7M-GTEU, a primary source
+  ([global.toyota](https://global.toyota/en/detail/7776580));
+- **C**, Toyota's workshop manual of the 1990 car (the 1987 car's not read);
+- **D**, forum and parts sellers' pages, **secondary** sources.
+
+| Item                  | Source (auditor's reading)                                                        | Authored `TOYOTA_SUPRA_TURBO_1987`                                                                               | Class               |
+| --------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Length, width, height | 181.9 / 68.7 / 51.6 in (4,620 / 1,745 / 1,311 mm) (A)                             | 4.62 / 1.745 / 1.311 m                                                                                           | source              |
+| Tracks, wheelbase     | 58.5 / 58.5 in (1,486 mm); 102.2 in (2,596 mm) (A)                                | 1.486 / 1.486 m; 2.596 m                                                                                         | source              |
+| Mass                  | 3,529 lb (1,601 kg) with the 5MT (A)                                              | **1,676 kg**: 1,601 + the 75 kg driver                                                                           | source, calculated  |
+| Axles                 | —                                                                                 | **1.2201 / 1.3759 m** from the CG: a rear share of 0.47 (no axle loads were read)                                | estimate            |
+| Engine                | 7M-GTE, 83.0 × 91.0 mm, 2,954 cc, 8.4:1 (B, the Japanese 7M-GTEU)                 | 2,954 cc, `cycle` 4, 8.4; idle **650** (C, the 1990 car's)                                                       | source, estimate    |
+| Power, torque         | 230 hp SAE net at 5,600 rpm, 246 lb-ft at 4,000 rpm (A)                           | Point 3: 333.531215 N m at 4,000; point 4: 292.465915 N m at 5,600 (230 hp)                                      | source              |
+| Curve's other points  | —                                                                                 | 193.45 at 650 and 283.5 at 2,325 (0.58 and 0.85 of point 3's), 239.82205 at 6,500 (0.82 of 4's)                  | estimate            |
+| Redline               | 6,500 rpm (D)                                                                     | **6,500 rpm**; the check holds ((1 − 0.82) × 5,600 / (6,500 − 5,600) = 1.12 ≥ 1)                                 | secondary           |
+| Transmission          | R154: 3.251 / 1.955 / 1.310 / 1.000 / 0.753; final 3.909, 3.727 from mid-1988 (D) | As D, shifted by the existing automatic shifts                                                                   | secondary           |
+| Tires                 | 225/50VR16 (A)                                                                    | Radii **0.3157 m**, half the nominal 631.4 mm; inertias 2.492 / 2.691                                            | source, estimate    |
+| Drag                  | Cd 0.33 (A)                                                                       | `q = 0.5 × 1.225 × 0.33 × (1.745 × 1.311 × 0.85)` = **0.393 kg/m**; the frontal area an estimate                 | source, estimate    |
+| CG height             | —                                                                                 | **0.50 m**                                                                                                       | estimate            |
+| Inertias              | —                                                                                 | Box estimates 3,406 / 3,221 kg m²                                                                                | calculated          |
+| Brakes                | —                                                                                 | 1,676 × 11.5 m/s², 65:35, × 0.3157 m, to 25 N m: 3,950 / 2,125 N m                                               | game design         |
+| Suspension            | —                                                                                 | 1.5 Hz, 0.4, 0.3 m                                                                                               | game design         |
+| Valves, firing        | 1-5-3-6-2-4; two exhaust valves a cylinder of 27.5 mm (D, parts sellers')         | `valve` **0.0389 m**, their combined area (27.5 × √2, as the 959's), `open` **0.3333**; `firingPhases` by sixths | secondary, estimate |
+| `exhaust.diameter`    | —                                                                                 | **0.044 m**, the valve × 1.14                                                                                    | estimate            |
+| `exhaust.tubes`       | Dual chrome tips (A)                                                              | A log manifold to the turbocharger (0.25, 0.16, 0.07 m); one tube of **4.9 m**; two tail pipes of **0.25 m**     | estimate            |
+
+Its reach, half the diagonal of its length and width, is 2.47 m, under the 4 m limit.
+
+### The Supra Turbo in the current model
+
+- Its five forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
+  Its turbocharger is in its torque curve alone; no turbine or boost is in its sound or its powertrain.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.3157 m, is the tyre's nominal half
+  diameter.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): the manifold, the pipe and the two tail pipes are estimates, the
+  silencer counted in the pipe's length as the 300ZX's. The loudness measurement runs it to −42.7 LUFS, not heard.
+- Its pictures are baked from K's model in seven catalogue colors, RED PEARL the default, at a spacing of 0.004 m
+  ([Model solids](image-assets.md#model-solids)).
+
+### The Supra Turbo on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                        | Measured                                                |
+| ------------------------------ | ------------------------------------------------------- |
+| 0–100 km/h                     | 6.35 s (60 mph in 6.0 s); 0–200 km/h 26.7 s             |
+| 0–400 m, 0–1,000 m             | 14.6 s, 26.6 s (between 1 s samples)                    |
+| Speed after 240 s              | 250.8 km/h in fifth at 6,244 rpm, below the redline     |
+| Redline speeds, first to fifth | 61, 101, 151, 198, 263 km/h                             |
+| Shifts                         | 61, 101, 151 and 198 km/h, at 3.1, 6.5, 13.6 and 25.8 s |
+| Braking from 100 km/h          | 2.55 s, 35.9 m                                          |
+
+It launches, shifts through all five gears and restarts from rest (114 km/h 8 s after stopping).
+
+### The Supra Turbo's sources
+
+The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs; A's DATA page is a picture this
+stage's auditor could not read. No 1987 workshop manual, cam figure, axle load, frontal area or exhaust drawing was read.
+Not decided, for K ([NEXT](NEXT.md#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)): the estimates and the
+secondary values above, the six colors' base colors and the colors' names' spelling.

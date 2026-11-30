@@ -1,0 +1,32 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 61,
+  "visuals": {
+    "spriteSet": "toyota-supra-turbo-1987",
+    "palette": "red-pearl",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "red-pearl": "RED PEARL",
+      "white-pearl": "WHITE PEARL",
+      "dark-blue-pearl": "DARK BLUE PEARL",
+      "amethyst-metallic": "AMETHYST METALLIC",
+      "brown-metallic": "BROWN METALLIC",
+      "light-blue-metallic": "LIGHT BLUE METALLIC",
+      "black-metallic": "BLACK METALLIC"
+    }
+  },
+  "sound": "TOYOTA_SUPRA_TURBO_1987",
+  "metadata": {
+    "manufacturer": "Toyota",
+    "model": "Supra Turbo",
+    "period": "1987",
+    "mobileLabel": "SUPRA",
+    "engine": "I6T",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "Supra Turbo", "shortLabel": "SUPRA" },
+    "selectedSpecification": ["7M-GTE 3.0 L", "5MT", "3.91 axle"],
+    "physicsAnchor": { "modelYear": "1987", "market": "US" }
+  }
+}

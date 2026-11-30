@@ -1,0 +1,24 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.16666666666666666, 0.3333333333333333, 0.5, 0.6666666666666666, 0.8333333333333334],
+  "exhaust": {
+    "valve": { "diameter": 0.0389, "open": 0.3333 },
+    "diameter": 0.044,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": null, "to": 0, "length": 0.16 },
+      { "from": null, "to": 0, "length": 0.07 },
+      { "from": null, "to": 0, "length": 0.25 },
+      { "from": null, "to": 0, "length": 0.16 },
+      { "from": null, "to": 0, "length": 0.07 },
+      { "from": 0, "to": 1, "length": 4.9 },
+      { "from": 1, "to": null, "length": 0.25 },
+      { "from": 1, "to": null, "length": 0.25 }
+    ]
+  },
+  "metadata": {
+    "note": "1987 US Toyota Supra Turbo (A70), 7M-GTE (2,954 cc, 230 hp SAE net at 5,600 rpm), 5-speed manual: an in-line six with one turbocharger, firing 1-5-3-6-2-4 at even intervals; the tubes from the valves in that order, all to junction 0, where the turbocharger stands. Valve: two exhaust valves a cylinder of 27.5 mm (parts sellers' figure, not Toyota's), written as one of their combined area, 27.5 x sqrt(2) = 38.9 mm; open 240 / 720 = 0.3333 (an estimate: no cam figures read). Diameter 0.044 m: the valve times 1.14 (an estimate). No drawing or workshop data read for the pipes, every length is an estimate: a log manifold with the turbocharger at its middle, the tubes 0.25, 0.16 and 0.07 m from the end cylinders inward (from a bore spacing taken as 0.092 m); one tube of 4.9 m from there (about 3.25 m of pipe through the converter to the silencer at the tail, and 1.65 m within the silencer, three times a 0.55 m body, counted in the tube's length as for the 300ZX); two tail pipes of 0.25 m, the catalogue's dual chrome tips, which K's model shows side by side on the left. No expansion chamber is written."
+  }
+}
