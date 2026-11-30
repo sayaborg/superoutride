@@ -542,6 +542,7 @@ for (const [vehicle, name, liveries, count] of [
   ['the Nova of 1975', 'chevrolet-nova-1975', 'eight', 8],
   ['the 325i Convertible of 1987', 'bmw-325i-convertible-1987', 'eight', 8],
   ['the 300ZX 2+2 of 1984', 'nissan-300zx-2plus2-1984', 'eight', 8],
+  ['the 300ZX Turbo of 1984', 'nissan-300zx-turbo-1984', 'eight', 8],
   ['the Econoline E-150 of 1983', 'ford-econoline-e-150-1983', 'eight', 8],
   ['the Morris 850 of 1960', 'morris-850-1960', 'three', 3],
   ['the SJ 410 Pick-up of 1983', 'suzuki-sj-410-pick-up-1983', 'three', 3],
@@ -643,5 +644,29 @@ for (const [vehicle, name] of [
       for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
     }
     // Every slot of the six ramps shows at size 0, and so does the lamp.
+    assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
+  });
+
+for (const [vehicle, name] of [['the police 300ZX Turbo of 1984', 'nissan-300zx-turbo-police-1984']])
+  test(`${vehicle}’s saved set: three paints of 5, 3 and 1 steps, two glass steps, three greys, four liveries`, async () => {
+    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
+    const { set } = readVehicleSpriteSetDocument(value, name);
+    assert.equal(set.yawVariants, 64);
+    assert.equal(set.bankVariants, 1);
+    const palettes = Object.values(value.palettes);
+    assert.equal(palettes.length, 4);
+    // The white (slots 6–8), the lens (9), the glass (10–11), the greys (12–14) and the lamp are every livery's; the
+    // body (1–5) is each livery's own.
+    for (const palette of palettes) assert.deepEqual(palette.slice(5), palettes[0].slice(5));
+    assert.equal(new Set(palettes.map((p) => p.slice(0, 5).join())).size, 4, 'the body');
+    // No palette color, nor the lamp's, is the model's magenta.
+    const magenta = 0x7c1f;
+    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
+    const used = new Set();
+    for (const picture of value.pictures) {
+      assert.equal(picture.sizes.length, 6);
+      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
+    }
+    // Every slot of the five ramps shows at size 0, and so does the lamp.
     assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
   });

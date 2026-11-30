@@ -303,6 +303,18 @@
       "vehicleSha256": "332c928e0a2488f513e0557a1d664888886174c13a46ca48c8bd478188d71d62",
       "soundSha256": "66a6e5e6aead08503fcf2cb28268a6ebbf9d08461712ae0b37f2419ca863deb8",
       "lufs": -42.6973829881949
+    },
+    {
+      "vehicleId": "NISSAN_300ZX_TURBO_1984",
+      "vehicleSha256": "fb533d6a702e9397907a538e4073548fb2a52436be02000bff42231448a637af",
+      "soundSha256": "69d22151478683d836aae025befa9c2df68d63cc15b719181649c18453cc3fbb",
+      "lufs": -42.02280421861507
+    },
+    {
+      "vehicleId": "NISSAN_300ZX_TURBO_POLICE_1984",
+      "vehicleSha256": "fb533d6a702e9397907a538e4073548fb2a52436be02000bff42231448a637af",
+      "soundSha256": "69d22151478683d836aae025befa9c2df68d63cc15b719181649c18453cc3fbb",
+      "lufs": -42.02280421861507
     }
   ]
 }

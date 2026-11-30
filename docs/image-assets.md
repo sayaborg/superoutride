@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1696,6 +1696,69 @@ stage auditor's, provisional:
 The listing's default is `black-and-white`. SELECT VEHICLE offers the colors in the set's order, the table's. The model
 is K's `nissan-300zx-2plus2-police-1984.glb` (SHA-256 `2770aea7…`), kept on K's branch
 `codex/nissan-300zx-2plus2-police-1984-glb-source`, never on main.
+
+**The 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-1984`, is baked from K's model of the 1984 US 300ZX Turbo
+(Z31, the two-seater, standard roof) by the 300ZX 2+2's recipe with only the vehicle, model and wheels replaced (the
+stage auditor's): the same two key colors, the body's red (200, 20, 26) and the strip that joins the rear lamps (240,
+20, 10), each within 8, the same ramps (six and one paint steps, three glass steps, four greys), light, reflections,
+glare, glass key, spacing (0.004 m), 64 directions and brake lamp colors, and the same eight liveries. The strip stays a
+red lens that does not light, (150, 14, 20) in every livery; its lettering is painted out (K), as is the lettering on
+the side sills; the emblem at the rear's upper left stays, though it cannot be read (K). The magenta (255, 0, 255) is
+the brake lamp: the red of the rear lamps' upper row. The dark red bar under the spoiler and the lower lenses are as the
+model came.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.16 and −1.16, Nissan's 2,320 mm wheelbase). K's model was too wide for its length: its width is scaled
+by 0.949 and its height by 0.997 against its length (the model's own note gives the width's scale as 0.954, the stage
+auditor's slip; 0.949 is right, corrected in the branch's PR description, the branch not rewritten). It is 4,335 mm
+long, 1,717 mm across the body (Nissan's 1,725 mm is with the side molding; the wheel arches' edges, the widest point,
+came 4 mm inward when the tyres were moved) and 1,904 mm across the mirrors. Its tyres are P215/60R15 at 0.639 m across,
+and its four wheels are spun at that size: centres (±0.7075, 0.3195, 1.16) m front and (±0.7175, 0.3195, −1.16) m rear,
+Nissan's 1,415 and 1,435 mm tracks, radius 0.3195 and width 0.215; the rims are 0.225, the bright edge of the model's
+wheels measured. Measured on the model, the tyres are round, of radius 0.319 to 0.3225 m (the stage auditor's).
+
+Its eight liveries are the 300ZX 2+2's, Nissan's 1984 300ZX paint names, all eight in a refinish paint list for the
+1984 cars (paintscratch.com, a secondary source); Nissan's US color catalogue was not read. The base colors are the
+stage auditor's, provisional, not measured from paint samples:
+
+| Palette                 | Name                  | Base color    |
+| ----------------------- | --------------------- | ------------- |
+| `regatta-red`           | REGATTA RED           | 200, 20, 26   |
+| `mint-white`            | MINT WHITE            | 236, 238, 232 |
+| `thunder-black`         | THUNDER BLACK         | 30, 30, 34    |
+| `light-pewter-metallic` | LIGHT PEWTER METALLIC | 176, 172, 164 |
+| `dark-pewter-metallic`  | DARK PEWTER METALLIC  | 98, 94, 90    |
+| `blue-mist-metallic`    | BLUE MIST METALLIC    | 124, 152, 190 |
+| `gold-mist-metallic`    | GOLD MIST METALLIC    | 176, 150, 96  |
+| `dark-green-metallic`   | DARK GREEN METALLIC   | 30, 70, 56    |
+
+The listing's default is `regatta-red`, the key's (K's model is grey). The model is K's
+`nissan-300zx-turbo-1984.glb` (SHA-256 `30ed4919…`), kept on K's branch `codex/nissan-300zx-turbo-1984-glb-source`,
+never on main; it has no wheel nodes, and its front hub is (0, 0.3195, 1.16).
+
+**The police 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by the
+police 300ZX 2+2's recipe with the vehicle, model, paints, ramps, wheels and liveries replaced (the stage auditor's):
+the 300ZX Turbo's body, to one vertex, with a roof lamp, painted after CISCO HEAT's sedans, the doors white and the roof
+the body's color (K). Its three key colors are each its own paint ramp: the body (214, 30, 30), the white (236, 236, 232) and the red lens (240, 20, 10), each within 8, of five, three and one steps, with two glass steps and three greys,
+fourteen in all. The red lens is both the roof lamp's red and the strip joining the rear lamps. The star on the doors,
+eight-pointed, 0.34 m across, is the body's key, and the `JALECO` on the rear fenders is white, set in DejaVu Sans Bold:
+both drawn by the stage auditor after looking at the original's pictures, not copied from them. The roof lamp stands at
+the roof's middle, red, white and red, its top 1.439 m above the road. It is a police car that never was.
+
+Its four liveries follow the order of CISCO HEAT's table of car colors, red, blue, yellow and green; the white and the
+lens's red are the same in each. The body's red is the recipe's key, the others the stage auditor's, after the
+original's table:
+
+| Palette            | Name           | Body        |
+| ------------------ | -------------- | ----------- |
+| `red-and-white`    | RED & WHITE    | 214, 30, 30 |
+| `blue-and-white`   | BLUE & WHITE   | 20, 30, 230 |
+| `yellow-and-white` | YELLOW & WHITE | 205, 205, 0 |
+| `green-and-white`  | GREEN & WHITE  | 0, 148, 0   |
+
+The listing's default is `red-and-white`, the key's and the set's first. The model is K's
+`nissan-300zx-turbo-police-1984.glb` (SHA-256 `6d64b65f…`), kept on K's branch
+`codex/nissan-300zx-turbo-police-1984-glb-source`, never on main; its front hub is (0, 0.3195, 1.16).
 
 **The Econoline E-150 of 1983.** Its set, `ford-econoline-e-150-1983`, is baked from K's model of the 1983 US Econoline
 E-150 Regular Van on the 138 in wheelbase, a converted van with a roof rack, a ladder and a spare tyre on the rear doors

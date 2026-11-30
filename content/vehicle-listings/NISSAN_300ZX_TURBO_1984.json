@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 62,
+  "visuals": {
+    "spriteSet": "nissan-300zx-turbo-1984",
+    "palette": "regatta-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "regatta-red": "REGATTA RED",
+      "mint-white": "MINT WHITE",
+      "thunder-black": "THUNDER BLACK",
+      "light-pewter-metallic": "LIGHT PEWTER METALLIC",
+      "dark-pewter-metallic": "DARK PEWTER METALLIC",
+      "blue-mist-metallic": "BLUE MIST METALLIC",
+      "gold-mist-metallic": "GOLD MIST METALLIC",
+      "dark-green-metallic": "DARK GREEN METALLIC"
+    }
+  },
+  "sound": "NISSAN_300ZX_TURBO_1984",
+  "metadata": {
+    "manufacturer": "Nissan",
+    "model": "300ZX Turbo",
+    "period": "1984",
+    "mobileLabel": "300ZX",
+    "engine": "V6T",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "300ZX Turbo", "shortLabel": "300ZX Turbo" },
+    "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
+    "physicsAnchor": { "modelYear": "1984", "market": "US" }
+  }
+}

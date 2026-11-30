@@ -1,0 +1,29 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 63,
+  "visuals": {
+    "spriteSet": "nissan-300zx-turbo-police-1984",
+    "palette": "red-and-white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "red-and-white": "RED & WHITE",
+      "blue-and-white": "BLUE & WHITE",
+      "yellow-and-white": "YELLOW & WHITE",
+      "green-and-white": "GREEN & WHITE"
+    }
+  },
+  "sound": "NISSAN_300ZX_TURBO_1984",
+  "metadata": {
+    "manufacturer": "Nissan",
+    "model": "300ZX Turbo Police Car",
+    "period": "1984",
+    "mobileLabel": "300ZX POLICE",
+    "engine": "V6T",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "300ZX Police", "shortLabel": "300ZX Police" },
+    "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
+    "physicsAnchor": { "modelYear": "1984", "market": "US" }
+  }
+}

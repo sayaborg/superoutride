@@ -37,9 +37,10 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), 49 with the Wrangler of 1987 and 48
   again without the 1995 Wrangler, which it replaces
   ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), 49 with the LTD Country Squire of 1979
-  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)) and 50 with the Supra
-  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), in the same ledger; the
-  Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), 50 with the Supra
+  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)) and 52 with the 300ZX Turbo
+  of 1984 and its police car ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
+  the same ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -56,7 +57,8 @@ Each line is one area as it stands, with the document that owns it.
   [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored),
   [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored),
   [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored),
-  [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored)). Among the fourteen, the
+  [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored),
+  [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -94,7 +96,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -876,6 +878,44 @@ made in this stage.
   tyres' rolling radius (the nominal size); the idle (the 1990 car's), the redline, the R154's ratios and the final
   (3.909; 3.727 from mid-1988) (secondary sources); the exhaust valves (parts sellers'), their opening and every pipe's
   length; the six colors' base colors and the names' spelling.
+
+## Stage ZT — The 300ZX Turbo of 1984 and its police car in the 2+2's place
+
+K's decisions of 2026-11-30 and 2026-12-01: the 300ZX is the 1984 US 300ZX Turbo two-seater with the standard roof
+(Z31, `HL-JTU`: US but California, GL, the VG30ET, 5MT), `NISSAN_300ZX_TURBO_1984`, and its police car
+`NISSAN_300ZX_TURBO_POLICE_1984`, after CISCO HEAT's sedans (white doors, the roof the body's color); they replace the
+300ZX 2+2 of 1984 and its police car, which then go, and the Toyota pickup of 1980, which no series runs, goes too. The
+side sills' lettering is painted out; the strip joining the rear lamps stays red, its lettering painted out; the
+emblem at the rear's upper left stays, though it cannot be read. The police Nova of 1975 and the 2+2's model branches
+stay ([Arcade car selections](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- ZT-1: the two cars added (definitions, one sound, listings, the sets baked from K's models, SHA-256 `30ed4919…` and
+  `6d64b65f…`, on `codex/nissan-300zx-turbo-1984-glb-source` and `codex/nissan-300zx-turbo-police-1984-glb-source`,
+  never on main), the police car's definition the 300ZX Turbo's, held equal by a test, its listing naming the 300ZX
+  Turbo's sound; the engine loudness measured again; no series runs them.
+- ZT-2: TOP SPEED's traffic, in each of its seven classes, takes the 300ZX Turbo in the 2+2's place, of the same
+  weight; no measured product changes.
+- ZT-3: the 300ZX 2+2 and its police car removed.
+- ZT-4: the Toyota pickup of 1980 removed, as the 928 S of 1984 in ORT-2 and the Mini 850 of 1964 in M850-3.
+- The loudness measurement runs their sound to −42.0 LUFS (the 2+2's −42.5), not heard; the other 50 vehicles'
+  entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on REGATTA RED, the default, as 1/8, the key's, first; the police car on RED & WHITE as 1/4.
+  The selection orders are 62 and 63, after the Supra Turbo's 61, until ZT-3 gives them the 2+2s' 52 and 53.
+- To look at in DEV: revving and driving's sound; the body, 1.717 m across as measured (Nissan's 1.725 m is with the
+  side molding; the wheel arches' edges, the widest point, came 4 mm inward when the tyres were moved), 1.904 m across
+  the mirrors; the tyres, round, of radius 0.319 to 0.3225 m as measured; the brake lamps, the red of the rear lamps'
+  upper row (the dark red bar under the spoiler and the lower lenses as the model came); the police car's star
+  (eight-pointed, body color, 0.34 m across) and `JALECO` (white, on the rear fenders, DejaVu Sans Bold), both drawn by
+  the stage auditor after the original's pictures, not copied; its roof lamp at the roof's middle, red, white and red,
+  its top 1.439 m above the road. It is a police car that never was.
+- Estimates and secondary sources: the mass (Hemmings' 3,050 lb; Car and Driver's road test 3,120 lb), the power and
+  torque (secondary), the redline (6,000 rpm), the axles (a rear share of 0.48, the 2+2's), the CG height and drag (the
+  2+2's), the tyres' rolling radius (half the nominal size); the turbo car's exhaust (the manual's FE chapter not read:
+  its form and every length); the colors' names (a refinish paint list) and base colors but the keys'; the police
+  liveries' blue, yellow and green, after CISCO HEAT's table.
+- The model's own note gives its width's scale as 0.954, the stage auditor's slip; it is 0.949 (corrected in the
+  branch's PR description; the branch is not rewritten).
 
 ## Stage F120 — The F40 of 1988
 
