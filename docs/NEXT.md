@@ -36,8 +36,9 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), 48 with the 240D of 1977
   ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), 49 with the Wrangler of 1987 and 48
   again without the 1995 Wrangler, which it replaces
-  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), in the same ledger; the Nova 250 of 1977 is
-  now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)) and 49 with the LTD Country Squire of 1979
+  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), in the same
+  ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -52,7 +53,8 @@ Each line is one area as it stands, with the document that owns it.
   [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
   [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
   [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored),
-  [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored)). Among the fourteen, the
+  [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored),
+  [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -90,7 +92,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -808,6 +810,42 @@ solids](image-assets.md#model-solids)).
   car's value for value, nothing read for the 1987 car; the colors' names (paint charts) and their base colors but the
   red.
 - Not checked: whether the 1987 Wrangler was offered in these eight colors.
+
+## Stage SQ — The LTD Country Squire of 1979 in TOP SPEED's and CHASE H.Q.'s traffic
+
+K's decisions of 2026-11-30: the Ford LTD Country Squire of 1979 (US, the 5.0 L V8, the three-speed automatic), a
+woodgrain family wagon, is a vehicle of its own, `FORD_LTD_COUNTRY_SQUIRE_1979`, for TOP SPEED's and CHASE H.Q.'s
+traffic. Its woodgrain is the same on every color, the rest of the body the body's key; its roof rack is silver; its two
+colors are the real car's; each side and rear window is ringed, from the inside, by the glass, a bright moulding, matte
+black and an outer bright moulding. Its steps were left to the stage auditor ([Arcade car
+selections](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- SQ-1: the car added (definition, sound, listing, the set baked from K's model with two key colors, SHA-256
+  `71c8ce50…`, on `codex/ford-ltd-country-squire-1979-glb-source`, never on main), the engine loudness measured again;
+  no series runs it.
+- SQ-2: TOP SPEED's traffic, in each of its seven classes, and CHASE H.Q.'s, in each of its five, take the wagon after
+  their vehicles, of weight 1 (the stage auditor's choice, not yet K's).
+- The loudness measurement runs its sound to −44.9 LUFS, not heard; the other 48 vehicles' entries are unchanged. The
+  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on PASTEL CHAMOIS, the default, as 1/2, the key's, first. The selection order is 60, after the
+  Wrangler of 1987's 59.
+- Not decided: the final (2.26, an owner's memory; 3.08, 2.90, 2.47 and 2.73 are also found, no primary source read),
+  the stage auditor's choice; the traffic it joins and its weight. On 2.26, the flat run holds second near the redline
+  (159.5 km/h at 4,097 rpm after 240 s) and never takes third under the existing automatic-shift rule.
+- To look at in DEV: revving and driving's sound; the two colors; the woodgrain, one brown without grain, of two steps;
+  the light trim round the wood and the tailgate's handle, body colour; the window rings (side: silver to 17 mm from the
+  glass, matte black to 34 mm, silver to 52 mm; rear: the outer silver the 16 mm before the body colour, its upper edge
+  jagged); the windscreen's frame as the model came; the silver roof rack, which with the bumpers, grille, wheel covers
+  and mouldings falls in the same four greys; the rear lamps' red the brake lamp, the side and front lamps in the
+  greys; the garbled emblems; the mirrors, 2.051 m across (the body 2.014 m); the overhangs (1.091 and 1.456 m), the
+  model's own share.
+- Estimates and secondary sources: the axles (a rear share of 0.46), the CG height (0.60 m), the tyres' size (a
+  secondary source) and rolling radius, the Cd (a secondary source's estimate) and frontal area, the idle (650 rpm) and
+  redline (4,200 rpm); the engine's bore, stroke, compression, power and torque and the automatic's ratios (secondary
+  sources); every exhaust value; DARK CORDOVAN METALLIC's base color.
+- The model's branch's commit message gives K's original model as 146,091,216 bytes, the stage auditor's slip; it was
+  147,607,252 bytes, SHA-256 `c065f059…` (corrected in that PR's description; the branch is not rewritten).
 
 ## Stage F120 — The F40 of 1988
 

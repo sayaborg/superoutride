@@ -1,0 +1,27 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 60,
+  "visuals": {
+    "spriteSet": "ford-ltd-country-squire-1979",
+    "palette": "pastel-chamois",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "pastel-chamois": "PASTEL CHAMOIS",
+      "dark-cordovan-metallic": "DARK CORDOVAN METALLIC"
+    }
+  },
+  "sound": "FORD_LTD_COUNTRY_SQUIRE_1979",
+  "metadata": {
+    "manufacturer": "Ford",
+    "model": "LTD Country Squire",
+    "period": "1979",
+    "mobileLabel": "SQUIRE",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "Country Squire", "shortLabel": "SQUIRE" },
+    "selectedSpecification": ["USA", "5.0L V8", "3AT"],
+    "physicsAnchor": { "modelYear": "1979", "market": "USA" }
+  }
+}

@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1924,6 +1924,47 @@ the key's red are the stage auditor's, provisional, not measured from paint samp
 The listing's default is `colorado-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE
 opens on COLORADO RED as 1/8. The model is K's `jeep-wrangler-1987.glb` (SHA-256 `84aff113…`), kept on K's branch
 `codex/jeep-wrangler-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.35175, 1.1865).
+
+**The LTD Country Squire of 1979.** Its set, `ford-ltd-country-squire-1979`, is baked from K's model of the 1979 US Ford
+LTD Country Squire by the Econoline E-150's recipe with two key colors (the stage auditor's): the body's Pastel Chamois
+(236, 208, 122), the model's own color, and the woodgrain's brown (92, 48, 26), each within 8, of five and two steps;
+the same light, reflections, glare, glass key (three steps), greys (four), spacing (0.004 m), 64 directions and brake
+lamp colors, none moved for this car, fourteen steps in all as the Econoline's. K (2026-11-30) asked for the woodgrain
+to be the same on every color, the rest of the body the body's key; the roof rack silver; and each side and rear window
+ringed, from the inside, by the glass, a bright moulding, matte black and an outer bright moulding. The woodgrain is one
+brown, without grain. The light trim round the wood and the tailgate's handle are body colour. Round the side windows
+the rings are as the model's bands: silver to 17 mm from the glass, matte black to 34 mm and silver to 52 mm; round the
+rear window the black is wider above and below, so the outer silver is the 16 mm before the body colour, its upper edge
+jagged as the model's. The windscreen's frame is as the model came. The roof rack is all silver; the bumpers, grille,
+wheel covers, mouldings and rack fall in the same four greys. The magenta (255, 0, 255) is the brake lamp, the red of
+the rear lamps; the small red side lamps and the amber front lamps fall in the greys. The garbled emblems on the fenders
+and the tailgate are as the model came.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.453 and −1.453, Ford's 2,906 mm wheelbase). K's model had its length and width right and stood 9.6 % too
+tall: its height alone is scaled by 0.912, to the roof panel's 1,443 mm (the roof rack's top is 1,451 mm). It is 5,453
+mm long, the overhangs, 1,091 mm front and 1,456 mm rear, keeping the model's own share (Ford gives none), and 2,014 mm
+across the body and 2,051 mm across the mirrors. Its tyres were moved 7 to 8 cm inward each side to Ford's tracks. They
+are GR78-14, drawn at 0.685 m across (a secondary source) and 0.215 m wide (an estimate), and its four wheels are spun
+at that size: centres (±0.79, 0.3425, 1.453) m front and (±0.7875, 0.3425, −1.453) m rear, Ford's 1,580 and 1,575 mm
+tracks, radius 0.3425 and width 0.215; the rims are 0.193, the wheel cover's outer edge measured (the white band is the
+tyre's). Measured on the model, the tyres are 0.685 m across and their lowest points stand 0.0 to 1.3 mm above the road
+(the stage auditor's).
+
+Its two liveries are the two colors Ford's 1979 catalogues show for the Country Squire, by their catalogue names and
+codes (5P and 8N); the whole 1979 LTD color list was not read. The woodgrain's brown is the same in both (K). The base
+colors are the stage auditor's, the body's first the model's own; DARK CORDOVAN METALLIC's is an estimate:
+
+| Palette                  | Name                   | Body          | Woodgrain  |
+| ------------------------ | ---------------------- | ------------- | ---------- |
+| `pastel-chamois`         | PASTEL CHAMOIS         | 236, 208, 122 | 92, 48, 26 |
+| `dark-cordovan-metallic` | DARK CORDOVAN METALLIC | 78, 34, 36    | 92, 48, 26 |
+
+The listing's default is `pastel-chamois`, the model's color, the key's and the recipe's first livery, so SELECT VEHICLE
+opens on PASTEL CHAMOIS as 1/2. The model is K's `ford-ltd-country-squire-1979.glb` (SHA-256 `71c8ce50…`), kept on K's
+branch `codex/ford-ltd-country-squire-1979-glb-source`, never on main; it has no wheel nodes, and its front hub is (0,
+0.3425, 1.453). The branch's commit message gives K's original model as 146,091,216 bytes, the stage auditor's slip: it
+was 147,607,252 bytes, SHA-256 `c065f059…` (corrected in that PR's description; the branch is not rewritten).
 
 ## HUD picture generator
 

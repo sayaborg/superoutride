@@ -12,7 +12,8 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 [Suzuki SJ 410 Pick-up of 1983](#suzuki-sj-410-pick-up-of-1983-sources-versus-authored) and the
 [Mercedes-Benz 240D of 1977](#mercedes-benz-240d-of-1977-sources-versus-authored), the
 [Jeep Wrangler of 1987](#jeep-wrangler-of-1987-sources-versus-authored), for TURBO OUTRUN's, ENDURO RACER's and TOP
-SPEED's traffic, and the
+SPEED's traffic, the [Ford LTD Country Squire of 1979](#ford-ltd-country-squire-of-1979-sources-versus-authored), for
+TOP SPEED's and CHASE H.Q.'s traffic, and the
 [Nissan 300ZX 2+2 of 1984](#nissan-300zx-22-of-1984-sources-versus-authored) and
 [its police car](#the-police-300zx-22-of-1984), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
@@ -1655,3 +1656,86 @@ The stage auditor's reading (2026-11-30) of A, B and C above, not read for these
 idle, redline or exhaust of the 1987 car was read. Not decided, for K
 ([NEXT](NEXT.md#stage-yj--the-wrangler-of-1987-in-three-series-traffic)): the estimates above, the exhaust taken from the
 1995 car, and the colors.
+
+## Ford LTD Country Squire of 1979: sources versus authored
+
+K takes a woodgrain family wagon for TOP SPEED's and CHASE H.Q.'s traffic, the Ford LTD Country Squire of 1979 (K,
+2026-11-30), added to the others; nothing here claims either original says so. `FORD_LTD_COUNTRY_SQUIRE_1979` is the
+1979 US LTD Country Squire with the 5.0 L (302 CID) V8 and the SelectShift three-speed automatic, driven by its rear
+wheels. Its listing selects the US car, the 5.0L V8 and the 3AT; its engine is shown as `V8`, its identifier as `Country
+Squire` (`LTD Country Squire` with the year passes the 20-character limit by four) and its name as `SQUIRE`. FREE PLAY's
+classes offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car. It is longer than 5 m, as the F-150 of 1975; whether such a car may be the player's awaits K.
+
+The source column is the stage auditor's reading (2026-11-30), not read for the PR that wrote this section, of:
+
+- **A**, Ford's 1979 LTD catalogue (printing 164 8/78), a primary source, pages 8–9 and 12–16
+  ([oldcarbrochures.org](https://oldcarbrochures.org/United%20States/Ford/1979_Ford/1979-Ford-LTD-Brochure/index.html));
+- **B**, Ford's 1979 Wagons catalogue (199-Rev. 1/79), a primary source, pages 4 and 16
+  ([oldcarbrochures.org](https://oldcarbrochures.org/United%20States/Ford/1979_Ford/1979-Ford-Wagons-Brochure/index.html));
+- **C**, automobile-catalog's 1979 LTD Country Squire 5.0L V-8 (aut. 3) and Unique Cars and Parts' 1979 LTD Sedan
+  4.9 litre, **secondary** sources
+  ([automobile-catalog.com](https://www.automobile-catalog.com/car/1979/863255/ford_ltd_country_squire_5_0l_v-8.html),
+  [uniquecarsandparts.com.au](https://www.uniquecarsandparts.com.au/specifications/ford_usa/1979_ford_ltd_sedan_4.9_litre)).
+
+| Item                  | Source (auditor's reading)                                                                           | Authored `FORD_LTD_COUNTRY_SQUIRE_1979`                                                                  | Class               |
+| --------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------- |
+| Length, width, height | 214.7 / 79.3 / 56.8 in (5,453 / 2,014 / 1,443 mm), the wagon, to the roof panel (A)                  | 5.453 / 2.014 / 1.443 m; the optional roof rack's top is 1.451 m on the model                            | source              |
+| Tracks, wheelbase     | 62.2 / 62.0 in (1,580 / 1,575 mm); 114.4 in (2,906 mm) (A; B 114.3 in)                               | 1.58 / 1.575 m; 2.906 m                                                                                  | source              |
+| Mass                  | 3,850 lb (1,746 kg), the wagon's one row, LTD Wagon and Country Squire together (A)                  | **1,821 kg**: 1,746 + the 75 kg driver                                                                   | source, calculated  |
+| Axles                 | —                                                                                                    | **1.3368 / 1.5692 m** from the CG: a rear share of 0.46 (no axle loads were read)                        | estimate            |
+| Engine                | 5.0 L (302 CID) V8 (A); 4.00 × 3.00 in, 4,942 cc, 8.4:1 (C)                                          | 4,942 cc, `cycle` 4, 8.4; idle **650** (the Econoline's)                                                 | source, secondary   |
+| Power, torque         | 129 hp SAE net at 3,600 rpm, 223 lb-ft at 2,600 rpm (C)                                              | Point 3: 302.347402 N m at 2,600; point 4: 255.165914 N m at 3,600 (129 hp)                              | secondary           |
+| Curve's other points  | —                                                                                                    | 175.36 at 650 and 257 at 1,625 (0.58 and 0.85 of point 3's), 209.236049 at 4,200 (0.82 of 4's)           | estimate            |
+| Redline               | —                                                                                                    | **4,200 rpm**; the check holds ((1 − 0.82) × 3,600 / (4,200 − 3,600) = 1.08 ≥ 1; 4,248 or below)         | estimate            |
+| Transmission          | SelectShift three-speed automatic (A); 2.46 / 1.46 / 1.00, Ford C4's usual (C)                       | The three ratios, shifted by the existing automatic shifts; the format has no automatic's field          | secondary           |
+| Final                 | 2.26 (an owner's memory); 3.08 (a police table), 2.90, later years' 2.47 and 2.73; no primary source | **2.26**, the stage auditor's choice, not yet K's                                                        | undecided           |
+| Tires                 | GR78-14, 685 mm across (C, and a 1979 dealer's advertisement)                                        | Radii **0.3425 m**, half the 685 mm; inertias 2.933 / 3.167                                              | secondary, estimate |
+| Drag                  | Cd about 0.55 (C, an estimate)                                                                       | `q = 0.5 × 1.225 × 0.55 × (2.014 × 1.443 × 0.85)` = **0.832 kg/m**                                       | estimate            |
+| CG height             | —                                                                                                    | **0.60 m**                                                                                               | estimate            |
+| Inertias              | —                                                                                                    | Box estimates 5,128 / 4,828 kg m²                                                                        | calculated          |
+| Brakes                | —                                                                                                    | 1,821 × 11.5 m/s², 65:35, × 0.3425 m, to 25 N m: 4,650 / 2,500 N m                                       | game design         |
+| Suspension            | —                                                                                                    | 1.5 Hz, 0.4, 0.3 m                                                                                       | game design         |
+| Valves, firing        | 1-5-4-2-6-3-7-8; exhaust valve 1.45 in, common on the web for the 302                                | `valve` **0.0368 m**, `open` **0.4** (the Nova of 1975's); `firingPhases` by eighths                     | estimate            |
+| `exhaust.diameter`    | —                                                                                                    | **0.043 m**, the Nova of 1975's                                                                          | estimate            |
+| `exhaust.tubes`       | —                                                                                                    | Each bank's cast manifold (0.20 m ends, 0.10 m middles); a crossover of **0.8 m**; one pipe of **4.5 m** | estimate            |
+
+Its reach, half the diagonal of its length and width, is 2.91 m, under the 4 m limit.
+
+### The LTD Country Squire in the current model
+
+- Its three forward gears are shifted by the existing automatic shifts, as every car's; its torque converter is not
+  represented; its tire is the default tire.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.3425 m, is half the GR78-14's 685 mm.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe crossing to the
+  right's, then one pipe to the open behind the rear axle, every value an estimate. The loudness measurement runs it to
+  −44.9 LUFS, not heard.
+- Its pictures are baked from K's model in its two catalogue colors, PASTEL CHAMOIS the default, the woodgrain the same
+  brown on both, at a spacing of 0.004 m ([Model solids](image-assets.md#model-solids)).
+
+### The LTD Country Squire on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                        | Measured                                                       |
+| ------------------------------ | -------------------------------------------------------------- |
+| 0–100 km/h                     | 15.3 s (60 mph in 14.3 s); 200 km/h not reached                |
+| 0–400 m, 0–1,000 m             | 20.8 s, 37.1 s (between 1 s samples)                           |
+| Speed after 240 s              | 159.5 km/h in second at 4,097 rpm, below the redline; no third |
+| Redline speeds, first to third | 98, 164, 240 km/h                                              |
+| Shifts                         | 98 km/h, at 14.5 s                                             |
+| Braking from 100 km/h          | 2.48 s, 35.1 m                                                 |
+
+It launches and restarts from rest (60 km/h 8 s after stopping). On the final of 2.26 the existing automatic-shift rule
+holds it in second near the redline: third, at 159.5 km/h, would turn 2,790 rpm, and the rule does not take it. No
+shift rule or value was changed for it; the final awaits K.
+
+### The LTD Country Squire's sources
+
+The stage auditor's reading (2026-11-30) of A, B and C above, not read for these PRs. No primary source for the final,
+the ratios, the engine's power and torque, the axle loads, Cd, frontal area or the exhaust was read. Not decided, for K
+([NEXT](NEXT.md#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)): the final, the estimates
+and secondary values above, the second color's base color, and the traffic it joins.
