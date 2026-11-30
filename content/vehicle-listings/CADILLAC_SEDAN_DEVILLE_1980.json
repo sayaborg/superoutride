@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 62,
+  "visuals": {
+    "spriteSet": "cadillac-sedan-deville-1980",
+    "palette": "bordeaux-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "bordeaux-red": "BORDEAUX RED",
+      "steel-blue": "STEEL BLUE",
+      "saxony-red": "SAXONY RED",
+      "cotillion-white": "COTILLION WHITE",
+      "sable-black": "SABLE BLACK",
+      "colonial-yellow": "COLONIAL YELLOW",
+      "twilight-blue": "TWILIGHT BLUE",
+      "desert-sand-firemist": "DESERT SAND FIREMIST"
+    }
+  },
+  "sound": "CADILLAC_SEDAN_DEVILLE_1980",
+  "metadata": {
+    "manufacturer": "Cadillac",
+    "model": "Sedan deVille",
+    "period": "1980",
+    "mobileLabel": "DEVILLE",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "Sedan deVille", "shortLabel": "Sedan deVille" },
+    "selectedSpecification": ["6.0 L V8", "3AT", "2.28 axle"],
+    "physicsAnchor": { "modelYear": "1980", "market": "US" }
+  }
+}

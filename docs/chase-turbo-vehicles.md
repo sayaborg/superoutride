@@ -16,7 +16,9 @@ SPEED's traffic, the [Ford LTD Country Squire of 1979](#ford-ltd-country-squire-
 TOP SPEED's and CHASE H.Q.'s traffic, the
 [Toyota Supra Turbo of 1987](#toyota-supra-turbo-of-1987-sources-versus-authored), for TOP SPEED's traffic, the
 [Nissan 300ZX Turbo of 1984](#nissan-300zx-turbo-of-1984-sources-versus-authored), for TOP SPEED's traffic, and
-[its police car](#the-police-300zx-turbo-of-1984), which no series runs yet, and the
+[its police car](#the-police-300zx-turbo-of-1984), and the
+[Cadillac Sedan deVille of 1980](#cadillac-sedan-deville-of-1980-sources-versus-authored) and
+[its police car](#the-police-sedan-deville-of-1980), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
 conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the
@@ -1822,3 +1824,93 @@ The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs
 stage's auditor could not read. No 1987 workshop manual, cam figure, axle load, frontal area or exhaust drawing was read.
 Not decided, for K ([NEXT](NEXT.md#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)): the estimates and the
 secondary values above, the six colors' base colors and the colors' names' spelling.
+
+## Cadillac Sedan deVille of 1980: sources versus authored
+
+K takes the Cadillac Sedan deVille of 1980 as a vehicle of its own and its police car as another (K, 2026-11-30 and
+12-01): the police car after CISCO HEAT's Cadillac, the other of the original's two heroes' cars, and the car for
+traffic still to be chosen; nothing here claims an original says so. `CADILLAC_SEDAN_DEVILLE_1980` is the 1980 US
+(federal) Sedan deVille, four doors, with the 6.0 L (368 CID) V8, the THM-400 three-speed automatic and the 2.28 axle,
+driven by its rear wheels. Its listing selects the 6.0 L V8, the 3AT and the 2.28 axle; its engine is shown as `V8`, its
+name as `Sedan deVille`. FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow
+this ledger's [conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or
+rule and no exception for this car. Its selection order is 62. It is longer than 5 m, 5.614 m; K allows such a car to
+be the player's (K, 2026-11-30), and adding it changed no check.
+
+The source column is the stage auditor's reading (2026-12-01), not read for the PR that wrote this section, of Cadillac's
+1980 catalogue (Prestige), page 32, "1980 Specifications", a primary source
+([xr793.com](https://xr793.com/wp-content/uploads/2017/03/1980-Cadillac-Prestige.pdf)), and of secondary sources
+(**S**).
+
+| Item                  | Source (auditor's reading)                                                                       | Authored `CADILLAC_SEDAN_DEVILLE_1980`                                                                    | Class              |
+| --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length, width, height | 221.0 / — / 55.6 in (5,614 / — / 1,411 mm); width 76.4 in (1,941 mm) (**S**; the table has none) | 5.614 / 1.941 / 1.411 m                                                                                   | source, secondary  |
+| Tracks, wheelbase     | 61.7 / 60.7 in (1,568 / 1,542 mm); 121.4 in (3,085 mm)                                           | 1.568 / 1.542 m; 3.085 m                                                                                  | source             |
+| Mass                  | Shipping weight 4,084 lb (1,852 kg)                                                              | **1,927 kg**: 1,852 + the 75 kg driver, the shipping weight taken as the empty car                        | source, calculated |
+| Axles                 | —                                                                                                | **1.3882 / 1.6968 m** from the CG: a rear share of 0.45                                                   | estimate           |
+| Engine                | 6.0 L (368 CID) V8, 3.80 × 4.06 in (96.52 × 103.12 mm), 8.2:1                                    | 6,036 cc (calculated), `cycle` 4, 8.2; idle **600**                                                       | source, estimate   |
+| Power, torque         | 150 hp at 3,800 rpm, 265 lb-ft at 1,600 rpm (**S**)                                              | Point 3: 359.291756 N m at 1,600; point 4: 281.088523 N m at 3,800                                        | secondary          |
+| Curve's other points  | —                                                                                                | 208.389219 at 600 and 305.397993 at 1,100 (0.58 and 0.85 of point 3's), 230.492588 at 4,400 (0.82 of 4's) | estimate           |
+| Redline               | —                                                                                                | **4,400 rpm**; the check holds ((1 − 0.82) × 3,800 / (4,400 − 3,800) = 1.14 ≥ 1)                          | estimate           |
+| Transmission          | THM-400, 2.48 / 1.48 / 1.00 (**S**)                                                              | The three ratios, shifted by the existing automatic shifts; the format has no automatic's field           | secondary          |
+| Final, tires          | 2.28 (federal); P215/75R15                                                                       | 2.28; radii **0.35175 m**, half the nominal 703.5 mm; inertias 3.093 / 3.341                              | source, estimate   |
+| Drag                  | —                                                                                                | `q = 0.5 × 1.225 × 0.50 × (1.941 × 1.411 × 0.85)` = **0.713 kg/m**                                        | estimate           |
+| CG height             | —                                                                                                | **0.58 m**                                                                                                | estimate           |
+| Inertias              | —                                                                                                | Box estimates 5,666 / 5,381 kg m²                                                                         | calculated         |
+| Brakes                | —                                                                                                | 1,927 × 11.5 m/s², 65:35, × 0.35175 m, to 25 N m: 5,075 / 2,725 N m                                       | game design        |
+| Suspension            | —                                                                                                | 1.5 Hz, 0.4, 0.3 m                                                                                        | game design        |
+| Firing                | 1-5-6-3-4-2-7-8                                                                                  | `firingPhases` by eighths; the left bank (1-3-5-7) to junction 0, the right (2-4-6-8) to junction 1       | source             |
+| `exhaust.valve`       | —                                                                                                | **0.0381 m** (1.50 in), `open` **0.4** (the Nova of 1975's)                                               | estimate           |
+| `exhaust.diameter`    | —                                                                                                | **0.043 m**, the Nova of 1975's                                                                           | estimate           |
+| `exhaust.tubes`       | —                                                                                                | Each bank's cast manifold (0.20 m ends, 0.10 m middles); a crossover of **1.0 m**; one pipe of **5.0 m**  | estimate           |
+
+Its reach, half the diagonal of its length and width, is 2.97 m, under the 4 m limit.
+
+### The Sedan deVille in the current model
+
+- Its three forward gears are shifted by the existing automatic shifts, as every car's; its torque converter is not
+  represented; its tire is the default tire.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.35175 m, is half the P215/75R15's
+  703.5 mm.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): the LTD Country Squire's form, the left bank's pipe crossing to the
+  right's, then one pipe to the mouth behind the rear axle on the right, every value an estimate. The loudness
+  measurement runs it to −44.4 LUFS, not heard.
+- Its pictures are baked from K's model in eight Cadillac colors of body and roof, BORDEAUX RED the default, at a
+  spacing of 0.004 m ([Model solids](image-assets.md#model-solids)).
+
+### The Sedan deVille on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                        | Measured                                            |
+| ------------------------------ | --------------------------------------------------- |
+| 0–100 km/h                     | 13.7 s (60 mph in 13.0 s); 200 km/h not reached     |
+| 0–400 m, 0–1,000 m             | 20.0 s, 35.5 s (between 1 s samples)                |
+| Speed after 240 s              | 168.4 km/h in third at 2,910 rpm, below the redline |
+| Redline speeds, first to third | 103, 173, 256 km/h                                  |
+| Shifts                         | 103 and 173 km/h, at 14.4 and 73.4 s                |
+| Braking from 100 km/h          | 2.47 s, 34.8 m                                      |
+
+It launches, shifts through its three gears and restarts from rest (65 km/h 8 s after stopping). Unlike the LTD
+Country Squire on its 2.26 final, it takes third under the existing automatic-shift rule on its 2.28: second runs it up
+to 172.9 km/h, its redline, 73 s after the start, and third then holds 168.4 km/h. No shift rule or value was changed
+for it.
+
+### The police Sedan deVille of 1980
+
+`CADILLAC_SEDAN_DEVILLE_POLICE_1980` is the Sedan deVille of 1980 as a police car (K, 2026-11-30 and 12-01), after CISCO
+HEAT's Cadillac, added beside it: its definition is a second file of the same values, which a test holds equal, its
+listing names the Sedan deVille's sound, and on the flat it measures as the Sedan deVille; its selection order is 63. It
+differs in its pictures alone: baked from K's second model, the Sedan deVille's body with a roof lamp, its four doors,
+roof and pillars white, in four liveries, RED & WHITE the default ([Model solids](image-assets.md#model-solids)). Its
+roof lamp is part of its pictures; it does not introduce flashing, sirens or pursuit AI. No series runs it yet.
+
+### The Sedan deVille's sources
+
+The stage auditor's reading (2026-12-01) of Cadillac's 1980 catalogue and of secondary sources for the width, power,
+torque and the automatic's ratios, not read for these PRs. No primary source for the width, power, torque, ratios, axle
+loads, Cd, frontal area or the exhaust was read. Not decided, for K
+([NEXT](NEXT.md#stage-cd--the-sedan-deville-of-1980-and-its-police-car)): the estimates and secondary values above, the
+colors' names and base colors, and the traffic the car joins.

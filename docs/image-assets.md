@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -2007,6 +2007,70 @@ The listing's default is `red-pearl`, the model's red, the key's and the recipe'
 on RED PEARL as 1/7. The model is K's `toyota-supra-turbo-1987.glb` (SHA-256 `21ba6b6e…`), kept on K's branch
 `codex/toyota-supra-turbo-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3157,
 1.298).
+
+**The Sedan deVille of 1980.** Its set, `cadillac-sedan-deville-1980`, is baked from K's model of the 1980 US Cadillac
+Sedan deVille by the LTD Country Squire's recipe with two key colors (the stage auditor's): the body's Bordeaux Red (80,
+16, 32) and the cloth roof's (104, 52, 72), both the model's own colors, each within 8, of five and two steps; the same
+light, reflections, glare, glass key (three steps), greys (four), spacing (0.004 m), 64 directions and brake lamp colors,
+none moved for this car, fourteen steps in all. Each livery is a body color and a roof color, as the real car's two
+(K). The magenta (255, 0, 255) is the brake lamp, the red of the tall rear lamps. The tyres' black does not reach over
+the rear fenders, and the rear doors' glass is glass to its rear edge, the small window behind the divider included (K).
+The front and rear fenders hang over the tyres, as K's model has them.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.5425 and −1.5425, Cadillac's 3,085 mm wheelbase). K's model was 3.8 % too wide and 9.8 % too tall for
+its length and its wheelbase 2.1 % short: its width is scaled by 0.963 and its height by 0.911, and the length between
+the axles stretched by 2.7 %. It is 5,614 mm long and 1,932 mm across the body as measured (a secondary source's 1,941
+mm), 1,966 mm across the mirrors. Its tyres are P215/75R15, drawn at 0.7035 m across, round, and its four wheels are
+spun at that size: centres (±0.784, 0.35175, 1.5425) m front and (±0.771, 0.35175, −1.5425) m rear, Cadillac's 1,568
+and 1,542 mm tracks, radius 0.35175 and width 0.215; the rims are 0.21, the wire wheel cover's edge (the white band is
+the tyre's).
+
+Its eight liveries are Cadillac colors of 1980 by name: STEEL BLUE (the catalogue's Sedan deVille, the roof the same
+color), SAXONY RED (its Coupe deVille, a white roof), SABLE BLACK, COLONIAL YELLOW, TWILIGHT BLUE and DESERT SAND
+FIREMIST (its other models' pictures), all from the catalogue (a primary source); BORDEAUX RED (a refinish list's "Dark
+Claret (Bordeaux Red) Metallic") and COTILLION WHITE from a refinish paint list for 1980 (a secondary source). The
+catalogue has no color page, and which body and roof pairs the Sedan deVille offered was not checked. The base colors
+but BORDEAUX RED's are the stage auditor's estimates:
+
+| Palette                | Name                 | Body          | Roof          |
+| ---------------------- | -------------------- | ------------- | ------------- |
+| `bordeaux-red`         | BORDEAUX RED         | 80, 16, 32    | 104, 52, 72   |
+| `steel-blue`           | STEEL BLUE           | 122, 150, 182 | 100, 126, 158 |
+| `saxony-red`           | SAXONY RED           | 168, 24, 30   | 236, 236, 230 |
+| `cotillion-white`      | COTILLION WHITE      | 236, 236, 230 | 236, 236, 230 |
+| `sable-black`          | SABLE BLACK          | 26, 26, 28    | 34, 34, 36    |
+| `colonial-yellow`      | COLONIAL YELLOW      | 226, 208, 134 | 226, 208, 134 |
+| `twilight-blue`        | TWILIGHT BLUE        | 28, 40, 78    | 36, 48, 88    |
+| `desert-sand-firemist` | DESERT SAND FIREMIST | 178, 152, 120 | 160, 134, 104 |
+
+The listing's default is `bordeaux-red`, the model's color, the keys' and the recipe's first livery, so SELECT VEHICLE
+opens on BORDEAUX RED as 1/8. The model is K's `cadillac-sedan-deville-1980.glb` (SHA-256 `65649bf6…`), kept on K's
+branch `codex/cadillac-sedan-deville-1980-glb-source`, never on main; it has no wheel nodes, and its front hub is (0,
+0.35175, 1.5425).
+
+**The police Sedan deVille of 1980.** Its set, `cadillac-sedan-deville-police-1980`, is baked from K's second model by
+the police 300ZX Turbo's recipe with the vehicle, model and wheels replaced (the stage auditor's): the Sedan deVille's
+body with a roof lamp, painted after CISCO HEAT's Cadillac (K), its four doors, roof and pillars white. Its three key
+colors are each its own paint ramp: the body (214, 30, 30), the white (236, 236, 232) and the roof lamp's red lens (240,
+20, 10), each within 8, of five, three and one steps, with two glass steps and three greys, fourteen in all. The star on
+the front doors, eight-pointed, 0.46 m across, is the body's key, and the `JALECO` on the rear fenders is white, set in
+DejaVu Sans Bold: both drawn by the stage auditor after looking at the original's pictures, not copied from them. The
+roof lamp is red, white and red, its top 1.557 m above the road.
+
+Its four liveries are the police 300ZX Turbo's, in the order of CISCO HEAT's table of car colors; the white and the
+lens's red are the same in each:
+
+| Palette            | Name           | Body        |
+| ------------------ | -------------- | ----------- |
+| `red-and-white`    | RED & WHITE    | 214, 30, 30 |
+| `blue-and-white`   | BLUE & WHITE   | 20, 30, 230 |
+| `yellow-and-white` | YELLOW & WHITE | 205, 205, 0 |
+| `green-and-white`  | GREEN & WHITE  | 0, 148, 0   |
+
+The listing's default is `red-and-white`, the key's and the set's first. The model is K's
+`cadillac-sedan-deville-police-1980.glb` (SHA-256 `6a7626ef…`), kept on K's branch
+`codex/cadillac-sedan-deville-police-1980-glb-source`, never on main; its front hub is (0, 0.35175, 1.5425).
 
 ## HUD picture generator
 

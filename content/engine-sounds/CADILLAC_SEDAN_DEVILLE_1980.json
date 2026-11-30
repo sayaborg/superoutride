@@ -1,0 +1,25 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875],
+  "exhaust": {
+    "valve": { "diameter": 0.0381, "open": 0.4 },
+    "diameter": 0.043,
+    "tubes": [
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 0, "length": 0.1 },
+      { "from": null, "to": 1, "length": 0.1 },
+      { "from": null, "to": 0, "length": 0.1 },
+      { "from": null, "to": 1, "length": 0.1 },
+      { "from": null, "to": 1, "length": 0.2 },
+      { "from": null, "to": 0, "length": 0.2 },
+      { "from": null, "to": 1, "length": 0.2 },
+      { "from": 0, "to": 1, "length": 1 },
+      { "from": 1, "to": null, "length": 5 }
+    ]
+  },
+  "metadata": {
+    "note": "1980 US Cadillac Sedan deVille, 6.0 L (368 CID) four-barrel V8 (L61; 6,036 cc, 150 hp SAE net): a V8, one exhaust valve a cylinder, firing 1-5-6-3-4-2-7-8 at even intervals (Cadillac's 1980 catalogue); the tubes from the valves in that order, the left bank (1-3-5-7) to junction 0 and the right (2-4-6-8) to junction 1. All exhaust values are estimates, no drawing or workshop data read: valve head 38.1 mm (1.50 in); open 0.4 and diameter 0.043 m are CHEVROLET_NOVA_1975's; each bank's cast manifold with the end cylinders' tubes 0.20 m and the middle two 0.10 m; the left bank's pipe crosses under the engine to the right's (1.0 m), then one pipe of 5.0 m to the mouth behind the rear axle on the right, where K's model shows it (the converter and the single silencer counted in it)."
+  }
+}

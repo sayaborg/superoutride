@@ -40,8 +40,10 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), 50 with the Supra
   Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), 52 with the 300ZX Turbo
   of 1984 and its police car, 50 again without the 300ZX 2+2 and its police car, which they replace, and 49 without
-  the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
-  the same ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
+  the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)) and
+  51 with the Sedan deVille of 1980 and its police car
+  ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)), in the same ledger; the Nova 250 of 1977 is now
+  the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
   [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
@@ -58,7 +60,8 @@ Each line is one area as it stands, with the document that owns it.
   [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored),
   [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored),
   [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored),
-  [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored)). Among the fourteen, the
+  [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored),
+  [the Sedan deVille's](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -96,7 +99,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -887,6 +890,43 @@ solids](image-assets.md#model-solids)).
   liveries' blue, yellow and green, after CISCO HEAT's table.
 - The model's own note gives its width's scale as 0.954, the stage auditor's slip; it is 0.949 (corrected in the
   branch's PR description; the branch is not rewritten).
+
+## Stage CD — The Sedan deVille of 1980 and its police car
+
+K's decisions of 2026-11-30 and 2026-12-01: CISCO HEAT's other police car is a Cadillac, as the original's, the 1980
+Sedan deVille (four doors, US federal, the 6.0 L V8, the THM-400, the 2.28 axle), `CADILLAC_SEDAN_DEVILLE_1980`, with its
+police car `CADILLAC_SEDAN_DEVILLE_POLICE_1980`, after the original's. A car of 5.6 m may be the player's. The car's
+colors are the real car's two, the body and the cloth roof (two keys), each a real color; the traffic it joins is still
+to be decided. The tyres' black does not reach over the rear fenders, and the rear doors' glass is glass to its rear
+edge ([Arcade car selections](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- CD-1: the two cars added (definitions, one sound, listings, the sets baked from K's models, SHA-256 `65649bf6…` and
+  `6a7626ef…`, on `codex/cadillac-sedan-deville-1980-glb-source` and `codex/cadillac-sedan-deville-police-1980-glb-source`,
+  never on main), the police car's definition the car's, held equal by a test, its listing naming the car's sound; the
+  engine loudness measured again; no series runs them.
+- The loudness measurement runs their sound to −44.4 LUFS, not heard; the other 49 vehicles' entries are unchanged.
+  The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
+- SELECT VEHICLE opens on BORDEAUX RED, the default, as 1/8, the keys', first; the police car on RED & WHITE as 1/4. The
+  selection orders are 62 and 63, after the Supra Turbo's 61.
+- On the flat, unlike the LTD Country Squire on its 2.26, the car takes third under the existing automatic-shift rule
+  on its 2.28: second runs it to 172.9 km/h, its redline, 73 s after the start, and third holds 168.4 km/h at 2,910 rpm
+  after 240 s.
+- Adding the two cars, 5.614 m long, changed no check; how a car longer than 5 m stands on the grid and shows as the
+  player's was not looked at in DEV.
+- To look at in DEV: revving and driving's sound; the eight colors of body and roof; the body, 1.932 m across as measured
+  (a secondary source's 1.941 m), 1.966 m across the mirrors; the tyres, 0.7035 m across and round, the fenders hanging
+  over them front and rear (K's model's shape); the rear doors' glass to the small window behind the divider; the brake
+  lamps, the red of the tall rear lamps; the police car's four white doors, roof and pillars, the body-color star on the
+  front doors (eight-pointed, 0.46 m across) and the white `JALECO` on the rear fenders (DejaVu Sans Bold), both drawn by
+  the stage auditor after the original's pictures, not copied; its roof lamp, red, white and red, its top 1.557 m above
+  the road.
+- Estimates and secondary sources: the width, power, torque and the automatic's ratios (secondary sources); the idle
+  (600 rpm), redline (4,400 rpm), axles (a rear share of 0.45), CG height (0.58 m), Cd (0.50) and frontal area, the
+  tyres' rolling radius (half the nominal size); every exhaust value; the colors' base colors but BORDEAUX RED's and the
+  roofs'; the police liveries' blue, yellow and green, after CISCO HEAT's table.
+- Not checked: which colors and roofs the 1980 Sedan deVille offered (the catalogue has no color page; only STEEL BLUE
+  is shown on a Sedan deVille).
 
 ## Stage F120 — The F40 of 1988
 

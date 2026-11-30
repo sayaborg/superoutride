@@ -297,6 +297,18 @@
       "vehicleSha256": "332c928e0a2488f513e0557a1d664888886174c13a46ca48c8bd478188d71d62",
       "soundSha256": "66a6e5e6aead08503fcf2cb28268a6ebbf9d08461712ae0b37f2419ca863deb8",
       "lufs": -42.6973829881949
+    },
+    {
+      "vehicleId": "CADILLAC_SEDAN_DEVILLE_1980",
+      "vehicleSha256": "04620ba6d68290680a2f203f1a889b77f1f4419abadd9d61afd7d1939d2d7a2e",
+      "soundSha256": "06dc34fff19f70ef117bdf5927c5cfd0c9f3a514eeaa8df565d99c2b4d3bc968",
+      "lufs": -44.39394603412178
+    },
+    {
+      "vehicleId": "CADILLAC_SEDAN_DEVILLE_POLICE_1980",
+      "vehicleSha256": "04620ba6d68290680a2f203f1a889b77f1f4419abadd9d61afd7d1939d2d7a2e",
+      "soundSha256": "06dc34fff19f70ef117bdf5927c5cfd0c9f3a514eeaa8df565d99c2b4d3bc968",
+      "lufs": -44.39394603412178
     }
   ]
 }

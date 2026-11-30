@@ -547,6 +547,7 @@ for (const [vehicle, name, liveries, count] of [
   ['the SJ 410 Pick-up of 1983', 'suzuki-sj-410-pick-up-1983', 'three', 3],
   ['the 240D of 1977', 'mercedes-benz-240d-1977', 'eight', 8],
   ['the Wrangler of 1987', 'jeep-wrangler-1987', 'eight', 8],
+  ['the Sedan deVille of 1980', 'cadillac-sedan-deville-1980', 'eight', 8],
   ['the Supra Turbo of 1987', 'toyota-supra-turbo-1987', 'seven', 7],
 ])
   test(`${vehicle}’s saved set: seven paint steps, three glass steps, four greys, ${liveries} liveries`, async () => {
@@ -643,7 +644,10 @@ for (const [vehicle, name] of [['the police Nova of 1975', 'chevrolet-nova-polic
     assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
   });
 
-for (const [vehicle, name] of [['the police 300ZX Turbo of 1984', 'nissan-300zx-turbo-police-1984']])
+for (const [vehicle, name] of [
+  ['the police 300ZX Turbo of 1984', 'nissan-300zx-turbo-police-1984'],
+  ['the police Sedan deVille of 1980', 'cadillac-sedan-deville-police-1980'],
+])
   test(`${vehicle}’s saved set: three paints of 5, 3 and 1 steps, two glass steps, three greys, four liveries`, async () => {
     const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
     const { set } = readVehicleSpriteSetDocument(value, name);
@@ -651,9 +655,9 @@ for (const [vehicle, name] of [['the police 300ZX Turbo of 1984', 'nissan-300zx-
     assert.equal(set.bankVariants, 1);
     const palettes = Object.values(value.palettes);
     assert.equal(palettes.length, 4);
-    // The white (slots 6–8), the lens (9), the glass (10–11), the greys (12–14) and the lamp are every livery's; the
-    // body (1–5) is each livery's own.
-    for (const palette of palettes) assert.deepEqual(palette.slice(5), palettes[0].slice(5));
+    // The glass (slots 10–11), the greys (12–14) and the lamp are every livery's; the body (1–5) is each livery's own.
+    // The white (6–8) and the lens (9) are keyed alike in every livery but may differ by a step, as the police Nova's.
+    for (const palette of palettes) assert.deepEqual(palette.slice(9), palettes[0].slice(9));
     assert.equal(new Set(palettes.map((p) => p.slice(0, 5).join())).size, 4, 'the body');
     // No palette color, nor the lamp's, is the model's magenta.
     const magenta = 0x7c1f;

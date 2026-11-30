@@ -1,0 +1,29 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 63,
+  "visuals": {
+    "spriteSet": "cadillac-sedan-deville-police-1980",
+    "palette": "red-and-white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "red-and-white": "RED & WHITE",
+      "blue-and-white": "BLUE & WHITE",
+      "yellow-and-white": "YELLOW & WHITE",
+      "green-and-white": "GREEN & WHITE"
+    }
+  },
+  "sound": "CADILLAC_SEDAN_DEVILLE_1980",
+  "metadata": {
+    "manufacturer": "Cadillac",
+    "model": "Sedan deVille Police Car",
+    "period": "1980",
+    "mobileLabel": "DEVILLE POLICE",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "identifier": { "officialLabel": "deVille Police", "shortLabel": "deVille Police" },
+    "selectedSpecification": ["6.0 L V8", "3AT", "2.28 axle"],
+    "physicsAnchor": { "modelYear": "1980", "market": "US" }
+  }
+}
