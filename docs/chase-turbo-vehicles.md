@@ -1,6 +1,6 @@
 # CHASE H.Q. and Turbo OutRun vehicle selections, the RX-7 Turbo II of 1987 and OUT RUN's traffic cars
 
-This ledger owns eleven of the fourteen additional vehicle definitions selected from the supplied arcade-vehicle
+This ledger owns ten of the fourteen additional vehicle definitions selected from the supplied arcade-vehicle
 report, and the [Mazda RX-7 Turbo II of 1987](#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored), and OUT RUN's
 traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-1968-sources-versus-authored), the
 [Ford F-150 of 1975](#ford-f-150-of-1975-sources-versus-authored), the
@@ -36,7 +36,8 @@ The 1977 Nova 250 and police Nova have been removed, the 1975 Nova 4-Door Sedan 
 The early-1964 Austin Mini 850 has been removed, the Morris 850 of 1960 taking its place in TURBO OUTRUN's traffic
 (M850-3, K 2026-11-30). The 1995 Wrangler S YJ has been removed, the Wrangler of 1987 taking its place in TURBO
 OUTRUN's and ENDURO RACER's traffic (YJ-3, K 2026-11-30). The 1980 Toyota pickup has been removed, no series running it
-(ZT-4, K 2026-12-01); the eleven others remain. The 1984 300ZX 2+2 and its police car have been removed, the 1984 300ZX Turbo and its police car taking their places (ZT-3, K 2026-12-01).
+(ZT-4, K 2026-12-01). The 1984 928 S has been removed, OUT RUN's traffic no longer running it (TF-3b, K
+2026-11-24, 2026-11-30 and 2026-12-01); the ten others remain. The 1984 300ZX 2+2 and its police car have been removed, the 1984 300ZX Turbo and its police car taking their places (ZT-3, K 2026-12-01).
 The unidentified box truck is deferred. These fourteen additions bring the selectable catalog from 21 to 35.
 They enter existing FREE PLAY car/all pools through catalog membership; no course, series, traffic policy,
 pursuit behavior, HUD, gear label or physics mechanism is added. They use ordinary contact and recovery.
@@ -57,7 +58,6 @@ the ledger is an audit, not an input loader. Do not interpret a precise decimal 
 | COUNTACH_5000_QV_1985      | 1985 European carburetted 5000 Quattrovalvole      | 5167 cc DOHC 48-valve V12; 5MT                                  | Yellow, rear wing and wide rear tires; not the 25th Anniversary body    |
 | 911_TURBO_3_3_1986         | 1986 MY European 911 Turbo 3.3 Coupe               | 3299 cc air-cooled turbo flat six (930/66, 300 PS); 4MT         | Silver metallic, round headlights, wide rear fenders, black-rimmed tray |
 | FERRARI_GTO_1984           | 1984 European GTO, Tipo F114                       | F114B, 2855.08 cc twin-turbo flat-plane V8; 5MT                 | Rosso Corsa or H.Q. BLUE, K's model; paired round rear lamps            |
-| PORSCHE_928_S_1984         | 1984 MY US 928 S                                   | M28.19, 4664 cc SOHC 16-valve V8; 5MT                           | Red early body, rubber bumper trim and small spoiler                    |
 | FERRARI_F40_1988           | 1988 European F40, non-catalyst, fixed ride height | F120-family 2936.25 cc twin-turbo flat-plane V8; 5MT            | Red, high fixed wing, round rear lamps, three exhaust outlets           |
 | PORSCHE_959_1987           | 1987 European 959 Komfort, left-hand drive         | 2849 cc twin-turbo flat six; G59.01 G+5 MT, AWD                 | White, covered oval lamps and integrated rear wing                      |
 | CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                       | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Blue early C4, four round rear lamps, no high-mounted stop lamp         |
@@ -106,7 +106,7 @@ qualified below; fuel and fluids already in those masses are not added again. Fo
 Ferrari's dry mass is converted using 120 L fuel at an estimated 0.75 kg/L plus 15 kg of other fluids,
 then the driver. The F40's 1,235 kg is K's base ([below](#ferrari-f40-of-1988-sources-versus-authored)). Consumption and changing fuel mass are not simulated.
 
-Mass bases before the driver are S4 1590, Esprit 1220, Countach 1490, 930 1335, GTO 1265, early 928 S 1520,
+Mass bases before the driver are S4 1590, Esprit 1220, Countach 1490, 930 1335, GTO 1265,
 F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370 and the two Novas of 1975 1616 kg.
 S4 is a factory-table curb anchor; C4 is a rounded
 secondary curb value. Other non-Ferrari masses remain estimates or uncertain secondary-market
@@ -131,15 +131,12 @@ converted to station torque by its rolling radius and rounded to 25 Nm. Actual b
 unchanged tire, load and protection rules. This is not a reconstruction of period hydraulic brake pressure,
 ABS, spring rates, bump travel, tire temperature, handling limits or stopping-distance tests.
 
-The 928 S still lacks a read, exact-year primary gearbox ratio table (the Esprit's
-ratios are Autocar's road-test tables, and the Countach's the period catalogue's, below). Its provisional ratios are explicit engineering estimates, not borrowed verified facts from
-another year. The F40 uses gear pairs 2.769/1.722/1.227/0.963/0.767 and the European effective final reduction
+The Esprit's ratios are Autocar's road-test tables, and the Countach's the period catalogue's (below). The F40 uses gear pairs 2.769/1.722/1.227/0.963/0.767 and the European effective final reduction
 `(30/11)*(28/21)`; the transfer reduction is folded into the existing single final-drive field. The GTO manual's
 published ratios already include its transfer gears and therefore must not receive that factor a second time.
-The 928 final reductions distinguish US S4 2.20 and 1984 US S 2.36. The S4's gears are the 1987 US G28/13's
+The S4's final reduction is the US 2.20. Its gears are the 1987 US G28/13's
 4.067/2.714/1.934/1.463/1.000 ([below](#porsche-928-s4-of-1987-sources-versus-authored)), which already include the
-gearbox's 33/21 countershaft pair and must not receive it again; the 928 S's intermediate gear set remains
-provisional. The 959's six ratios are its G59.01's tooth counts as the stage auditor read them
+gearbox's 33/21 countershaft pair and must not receive it again. The 959's six ratios are its G59.01's tooth counts as the stage auditor read them
 ([below](#porsche-959-of-1987-sources-versus-authored)). The two Novas of 1975's three ratios and axle are GM's
 ([below](#chevrolet-nova-of-1975-sources-versus-authored)).
 
@@ -163,7 +160,8 @@ A source-verified secondary value means that page was read, not that it has prim
    p98 and p99. M28.19/20, 4664 cc, 9.3:1, SAE J1349 174 kW at 5250, 357 Nm at 4000, maximum 6100 rpm;
    one overhead cam per bank and 225/50 VR16 tires. This resolves secondary pages that incorrectly say 4464 cc,
    DOHC or 5500 rpm. [928GT transmission chart](https://www.928gt.com/t-928trans.aspx) gives US 1983–84
-   manual final ratio 2.36 and US 1987–88 manual 2.20; it does not verify this addition's intermediate gears.
+   manual final ratio 2.36 and US 1987–88 manual 2.20. The 1984 928 S these supported has been removed (TF-3b);
+   the chart's 2.20 still supports the S4's final drive.
 3. **Ferrari official model specifications**, [GTO](https://www.ferrari.com/en-EN/auto/gto) and
    [F40](https://www.ferrari.com/en-EN/auto/f40). GTO: 294 kW at 7000, 496 Nm at 3800, 2855.08 cc, 7.6:1,
    1160 kg dry. F40: 351.5 kW at 7000, 577 Nm at 4000, 2936.25 cc, 7.7:1, 1100 kg dry. Both list dimensions,
@@ -292,22 +290,22 @@ are not evidence for the selected 1988 non-catalyst road specification.
 
 ## Pictures and sound
 
-[Shape authoring](../tools/graphics/chase-turbo-shapes.ts) creates original surface samples in metres for two of the
-cars, the 928 S of 1984 and the C4 of 1984; the 959's pictures are baked from K's model
+[Shape authoring](../tools/graphics/chase-turbo-shapes.ts) creates original surface samples in metres for one of the
+cars, the C4 of 1984; the 959's pictures are baked from K's model
 instead, in its four period colors, the 928 S4's in eight Porsche colors, the F40's in one, ROSSO CORSA, the Turbo
 Esprit's in four Lotus colors, MONACO WHITE the default, the Countach's in its four real colors, GIALLO FLY the default,
 the 911 TURBO 3.3 of 1986's in four Porsche colors ([below](#porsche-911-turbo-33-of-1986-the-third-stages-car)), the
 GTO's in two, ROSSO CORSA the default ([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight
 GM colors, RED the default, and its police car's in four, BLACK & WHITE the default
 ([below](#chevrolet-nova-of-1975-sources-versus-authored); [Model solids](image-assets.md#model-solids)). Those samples
-go through the existing shared camera, palette, shadows, sprite and six-LOD baker. Each of the two has 64 yaw
+go through the existing shared camera, palette, shadows, sprite and six-LOD baker. It has 64 yaw
 pictures, one bank, four palettes and the existing brake-lamp slot. No source photograph, ROM image or downloaded manual
 image is redistributed. Facet locations, window proportions, lights, rims, paint and details are visual estimates; this
 is not a dimensioned CAD reconstruction. Dimensions include a provisional visual envelope, so tiny mirrors, lamps or the
 spare can extend slightly beyond the nominal body panel dimensions.
 
 Each car has its own sound with its cylinder count and evenly spaced firing phases. Ferrari flat-plane banks alternate;
-the two 928s route 1-3-7-2-6-5-4-8 by banks 1–4/5–8, while Chevy V8s route 1-8-4-3-6-5-7-2 by odd/even banks. Flat
+the 928 S4 routes 1-3-7-2-6-5-4-8 by banks 1–4/5–8, while Chevy V8s route 1-8-4-3-6-5-7-2 by odd/even banks. Flat
 sixes and V12 use alternating banks. Except the S4's, the F40's and the Novas of 1975's, whose sources are given below,
 all valve openings and diameters are estimates. They are synthesized approximations, not recordings. No siren, turbo
 sound process or physics is added.

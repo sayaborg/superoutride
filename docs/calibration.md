@@ -200,19 +200,18 @@ width is also the side of the vehicle's square footprint ([Vehicle physics](vehi
 The front and rear tracks are published figures; no primary source was found, so each value is one that two or more
 sources agree on. A two-wheeler's tracks are 0, its wheels in one line. Physics does not read them:
 
-| Vehicle            | Front track | Rear track | Sources                                                                                                                                   |
-| ------------------ | ----------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| TESTAROSSA         | 1.518 m     | 1.660 m    | ultimatespecs (Europe 1986–89, 151.8 / 166.0 cm); conceptcarz 1989 (59.8 / 65.4 in)                                                       |
-| 911_TURBO_3_3_1986 | 1.432 m     | 1.501 m    | auto-data (930 3.3 Turbo 300 PS); the wider rear with the 9J wheels from 1986                                                             |
-| CORVETTE_C4        | 1.514 m     | 1.534 m    | 59.6 / 60.4 in: corvetteactioncenter 1989 specifications; vetteregistry 1989                                                              |
-| DELTA_HF_INTEGRALE | 1.426 m     | 1.406 m    | carsales (1988 HF Integrale); sportscarlegends (8V). auto-data gives the rear as 1426 and encycarpedia 55.5 / 55.3 in, which do not agree |
-| GOLF_GTI_16V       | 1.427 m     | 1.422 m    | auto-data (GTI 16V 1987–91); carsales 1988 GTI                                                                                            |
-| VFR750R            | 0           | 0          | Single track                                                                                                                              |
-| FXRT_SPORT_GLIDE   | 0           | 0          | Single track                                                                                                                              |
-| R80_GS_PARIS_DAKAR | 0           | 0          | Single track                                                                                                                              |
-| PX200E_ARCOBALENO  | 0           | 0          | Single track                                                                                                                              |
-| S13_DRIFT_TUNED    | 1.465 m     | 1.460 m    | DT-2's value table (Silvia K's, early, 5MT)                                                                                               |
-| AE86_DRIFT_TUNED   | 1.355 m     | 1.345 m    | DT-2's value table (Levin 3-door GT-APEX, early)                                                                                          |
+| Vehicle            | Front track | Rear track | Sources                                                                             |
+| ------------------ | ----------- | ---------- | ----------------------------------------------------------------------------------- |
+| TESTAROSSA         | 1.518 m     | 1.660 m    | ultimatespecs (Europe 1986–89, 151.8 / 166.0 cm); conceptcarz 1989 (59.8 / 65.4 in) |
+| 911_TURBO_3_3_1986 | 1.432 m     | 1.501 m    | auto-data (930 3.3 Turbo 300 PS); the wider rear with the 9J wheels from 1986       |
+| CORVETTE_C4        | 1.514 m     | 1.534 m    | 59.6 / 60.4 in: corvetteactioncenter 1989 specifications; vetteregistry 1989        |
+| GOLF_GTI_16V       | 1.427 m     | 1.422 m    | auto-data (GTI 16V 1987–91); carsales 1988 GTI                                      |
+| VFR750R            | 0           | 0          | Single track                                                                        |
+| FXRT_SPORT_GLIDE   | 0           | 0          | Single track                                                                        |
+| R80_GS_PARIS_DAKAR | 0           | 0          | Single track                                                                        |
+| PX200E_ARCOBALENO  | 0           | 0          | Single track                                                                        |
+| S13_DRIFT_TUNED    | 1.465 m     | 1.460 m    | DT-2's value table (Silvia K's, early, 5MT)                                         |
+| AE86_DRIFT_TUNED   | 1.355 m     | 1.345 m    | DT-2's value table (Levin 3-door GT-APEX, early)                                    |
 
 Each torque curve has five points of RPM and torque in N m, joined linearly: A at idle; B, the knee between A and
 C where the slope changes markedly; C, the maximum torque; D, the maximum power; and E at redline. C and D are the
@@ -231,7 +230,6 @@ ratio is the geometric ratio from references; physics does not read it, and the 
 | TESTAROSSA         | 9.2               |
 | 911_TURBO_3_3_1986 | 7.0               |
 | CORVETTE_C4        | 9.5               |
-| DELTA_HF_INTEGRALE | 8.0               |
 | GOLF_GTI_16V       | 10.0              |
 | VFR750R            | 11.0              |
 | FXRT_SPORT_GLIDE   | 8.5               |

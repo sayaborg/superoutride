@@ -9,7 +9,6 @@ import { createProceduralVehicleSolid, type Point3, type SurfaceColor } from './
  * pictures are baked from K's models.
  */
 export const CHASE_TURBO_PICTURES = {
-  PORSCHE_928_S_1984: 'porsche-928-s-1984',
   CORVETTE_C4_1984: 'corvette-c4-1984',
 } as const;
 export type ChaseTurboId = keyof typeof CHASE_TURBO_PICTURES;
@@ -23,7 +22,6 @@ const black: Rgb = [18, 20, 23],
   amber: Rgb = [240, 140, 20],
   paint: Rgb = [180, 180, 180];
 const bodies: Record<ChaseTurboId, Rgb> = {
-  PORSCHE_928_S_1984: red,
   CORVETTE_C4_1984: blue,
 };
 
@@ -65,13 +63,11 @@ export function chaseTurboPictureStyle(id: ChaseTurboId): VehiclePictureStyle {
   };
 }
 
-export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) {
+export function chaseTurboSolids(m: VehicleMechanicsDocument) {
   const s = createProceduralVehicleSolid(),
     x = m.overallWidth / 2,
     z = m.overallLength / 2,
     h = m.overallHeight;
-  const p928 = id === 'PORSCHE_928_S_1984',
-    c4 = id === 'CORVETTE_C4_1984';
   const mix = (a: Point3, b: Point3, t: number): Point3 => [
     a[0] + (b[0] - a[0]) * t,
     a[1] + (b[1] - a[1]) * t,
@@ -140,22 +136,13 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
   ) => s.box(center, half, color, kind);
   // Body sections: forward coordinate, half width, shoulder height, centre height (fractions of overall size).
   type Section = readonly [number, number, number, number];
-  const stations: readonly Section[] = p928
-    ? [
-        [-1, 0.78, 0.38, 0.42],
-        [-0.8, 1, 0.52, 0.57],
-        [-0.15, 0.96, 0.57, 0.6],
-        [0.48, 0.97, 0.5, 0.58],
-        [0.85, 0.83, 0.36, 0.43],
-        [1, 0.62, 0.29, 0.32],
-      ]
-    : [
-        [-1, 0.88, 0.45, 0.49],
-        [-0.7, 1, 0.55, 0.58],
-        [0.05, 0.94, 0.54, 0.59],
-        [0.65, 0.97, 0.49, 0.55],
-        [1, 0.78, 0.32, 0.36],
-      ];
+  const stations: readonly Section[] = [
+    [-1, 0.88, 0.45, 0.49],
+    [-0.7, 1, 0.55, 0.58],
+    [0.05, 0.94, 0.54, 0.59],
+    [0.65, 0.97, 0.49, 0.55],
+    [1, 0.78, 0.32, 0.36],
+  ];
   const bottom = 0.13 * h;
   for (let i = 1; i < stations.length; i++) {
     const a = stations[i - 1]!,
@@ -219,21 +206,13 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
     ];
     quad(points[0]!, points[1]!, points[2]!, points[3]!, roofColor, roofKind, false, true);
     window(points[0]!, points[1]!, points[2]!, points[3]!);
-    if (p928)
-      s.cylinder(
-        [side * 0.875 * x, floor + 0.02, -0.17 * z],
-        [side * roofX, roofY, -0.17 * z],
-        0.025,
-        roofColor,
-        roofKind,
-      );
     slab([side * 0.96 * x, floor - 0.06, 0], [0.012, 0.018, 0.07], metal, 'plain');
     slab([side * 1.01 * x, floor + 0.08, baseFront - 0.18], [0.07, 0.04, 0.09], black, 'plain');
     for (const [axle, track, radius, width, rim] of [
       [m.frontAxle, m.frontTrack, m.frontWheelRadius, 0.225, 16],
-      [-m.rearAxle, m.rearTrack, m.rearWheelRadius, p928 ? 0.225 : 0.245, 16],
+      [-m.rearAxle, m.rearTrack, m.rearWheelRadius, 0.245, 16],
     ])
-      s.wheel([(side * track!) / 2, radius!, axle!], radius!, width!, metal, c4 ? 16 : 5, (rim! * 0.0254) / 2);
+      s.wheel([(side * track!) / 2, radius!, axle!], radius!, width!, metal, 16, (rim! * 0.0254) / 2);
   }
   // Lamps and trim remain fixed colors; the rear brake lamps use the existing reserved palette slot.
   const tailZ = stations[0]![0] * z - 0.012,
@@ -245,18 +224,11 @@ export function chaseTurboSolids(id: ChaseTurboId, m: VehicleMechanicsDocument) 
   const roundLamp = (cx: number, cy: number, cz: number, r: number, brake = false) =>
     s.cylinder([cx, cy, cz + 0.008], [cx, cy, cz - 0.012], r, brake ? red : white, brake ? 'lamp' : 'plain');
   for (const side of [-1, 1]) {
-    if (c4) for (const offset of [0.48, 0.72]) roundLamp(side * offset * x, 0.4 * h, tailZ, 0.075, true);
-    else slab([side * 0.67 * x, (p928 ? 0.43 : 0.4) * h, tailZ], [0.2 * x, 0.055, 0.01], red, 'lamp');
-    if (p928) s.ellipsoid([side * 0.65 * x, 0.45 * h, 0.78 * z], [0.13, 0.025, 0.16], white);
-    else slab([side * 0.64 * x, 0.25 * h, noseZ], [0.14, 0.065, 0.01], white, 'plain');
+    for (const offset of [0.48, 0.72]) roundLamp(side * offset * x, 0.4 * h, tailZ, 0.075, true);
+    slab([side * 0.64 * x, 0.25 * h, noseZ], [0.14, 0.065, 0.01], white, 'plain');
     slab([side * 0.72 * x, bumperY + 0.055, noseZ + 0.015], [0.055, 0.025, 0.012], amber, 'plain');
     slab([side * 0.2 * x, 0.15 * h, tailZ - 0.02], [0.045, 0.035, 0.07], metal, 'plain');
   }
-  if (p928) {
-    slab([0, 0.3 * h, tailZ - 0.03], [0.8 * x, 0.055, 0.035], black, 'plain');
-    for (const side of [-1, 1]) slab([side * 0.77 * x, 0.42 * h, tailZ - 0.014], [0.04, 0.05, 0.01], amber, 'plain');
-  }
-  if (p928) slab([0, 0.52 * h, -0.82 * z], [0.79 * x, 0.035, 0.09 * z], black, 'plain');
-  if (c4) slab([0, 0.46 * h, tailZ], [0.36, 0.08, 0.008], black, 'plain');
+  slab([0, 0.46 * h, tailZ], [0.36, 0.08, 0.008], black, 'plain');
   return [s.finish()];
 }

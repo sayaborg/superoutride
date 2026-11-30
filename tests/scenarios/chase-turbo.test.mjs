@@ -9,7 +9,6 @@ scenarioTests({
     'COUNTACH_5000_QV_1985',
     '911_TURBO_3_3_1986',
     'FERRARI_GTO_1984',
-    'PORSCHE_928_S_1984',
     'FERRARI_F40_1988',
     'PORSCHE_959_1987',
     'CORVETTE_C4_1984',

@@ -29,12 +29,6 @@
       "lufs": -42.805042573173615
     },
     {
-      "vehicleId": "DELTA_HF_INTEGRALE",
-      "vehicleSha256": "c3ddc2fb0b7ab3c0a9891b4727671fd28b0cf52e41dcc207662e60a2e0b60b93",
-      "soundSha256": "b7b31bf126ad8c8c8afcfc09aa46968fb34a048f50f8ba454c08bd46e7e721bb",
-      "lufs": -42.35981321798176
-    },
-    {
       "vehicleId": "S13_DRIFT_TUNED",
       "vehicleSha256": "820cede1504f67c64c3464a21dc9c1a9ffa2d3dec06c4e825fcaf0b0298a48d5",
       "soundSha256": "b7b31bf126ad8c8c8afcfc09aa46968fb34a048f50f8ba454c08bd46e7e721bb",
@@ -165,12 +159,6 @@
       "vehicleSha256": "66ecfb2db6950528cc47cd6df25671036fc699e1d7655a609268413fa93843a5",
       "soundSha256": "9add91ca4def6d60e05b145d01deeacf795f28c7d09d912734b5372197107758",
       "lufs": -41.74060580730469
-    },
-    {
-      "vehicleId": "PORSCHE_928_S_1984",
-      "vehicleSha256": "787f70746a414a8ff84775dffd862fa09c5e548603cf49b99a5517f5b95d0092",
-      "soundSha256": "445e1028a02bdc24ed45343a6f72363905b20f166082f005e9ffeaa794c31748",
-      "lufs": -42.41606490677073
     },
     {
       "vehicleId": "FERRARI_F40_1988",

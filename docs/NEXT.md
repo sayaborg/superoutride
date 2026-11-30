@@ -43,7 +43,8 @@ Each line is one area as it stands, with the document that owns it.
   the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)) and
   51 with the Sedan deVille of 1980 and its police car
   ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)) and 52 with the Firebird Trans Am of 1979
-  ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), in the same ledger; the Nova 250 of 1977 is now
+  ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), and 50 without the 928 S of 1984 and the DELTA HF
+  INTEGRALE, which no series runs ([Stage TF](#stage-tf--traffic-in-two-kinds)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -1007,6 +1008,12 @@ longer go, but for the F1 cars and the motorcycles.
     `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
 - TF-3a: S13 DRIFT TUNED's engine sound, the DELTA HF INTEGRALE's, which it named, is renamed `S13_DRIFT_TUNED`,
   unchanged, so that it stays when the DELTA HF INTEGRALE goes; both listings name it until then.
+- TF-3b: the 928 S of 1984 and the DELTA HF INTEGRALE removed, as the Toyota pickup of 1980 in ZT-4 (their
+  definitions, the 928 S's sound, listings, sets and loudness entries, the 928 S's place in the ledger's validation,
+  scenario and procedural shapes, and the DELTA HF INTEGRALE's rows in [Calibration](calibration.md) and its colors'
+  names), the ledger's generated documents made again by their tools; the ledger's selections are ten, its one
+  remaining procedural set, the C4 of 1984's, rebakes byte-identical, and its picture review has no CHASE H.Q. sheet
+  any more. The test series' traffic takes the Morris 850 of 1960 in the DELTA HF INTEGRALE's place.
 
 ## Stage F120 — The F40 of 1988
 
@@ -2281,7 +2288,7 @@ Choices made where Stage FE left them open, each recorded in its PR:
   the small print): 911 TURBO 3.3 SILVER METALLIC, BLACK, GUARDS RED, GRAND PRIX WHITE (Porsche's names, Stage P930);
   TESTAROSSA ROSSO CORSA, GIALLO, BIANCO, NERO,
   ARGENTO METALLIZZATO, BLU SERA METALLIZZATO, AZZURRO METALLIZZATO, VERDE SCURO METALLIZZATO; GOLF GTI 16V TORNADO RED, ALPINE
-  WHITE, BLACK, SILVER; DELTA HF INTEGRALE BIANCO, ROSSO MONZA, BLU LANCIA, NERO; CORVETTE C4 BRIGHT RED; FXRT SPORT
+  WHITE, BLACK, SILVER; CORVETTE C4 BRIGHT RED; FXRT SPORT
   GLIDE VIVID BLACK; every other color its plain name. To confirm or replace.
 - PRE-RACE: the start bar stands at the entry Section's origin; a BRANCH map takes each fork's first exit; FREE PLAY has
   no BEST line; RETRY passes the card too; the course format change changed every course identity, so records saved

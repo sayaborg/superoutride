@@ -94,7 +94,7 @@ try {
       const { source } = requireLoaded(
         compileVehicleMechanicsDocument(JSON.parse(bytes.toString()), id, file.pathname, await contentDigest(bytes)),
       );
-      document = drawVehicleSpriteSet(chaseTurboSolids(id, source), chaseTurboPictureStyle(id), CAMERA_DEFINITION);
+      document = drawVehicleSpriteSet(chaseTurboSolids(source), chaseTurboPictureStyle(id), CAMERA_DEFINITION);
       readVehicleSpriteSet(document, name);
       output = formatSavedJson({ format: VEHICLE_SPRITE_SET_FORMAT, version: VEHICLE_SPRITE_SET_VERSION, ...document });
       await writeFile(spriteFile, output, { flag: replace ? 'w' : 'wx' });
@@ -136,8 +136,7 @@ try {
   }
   if (requested === 'all' || requested === 'review') {
     await save('overview', overview);
-    await save('chase-hq', overview.slice(0, 1));
-    await save('turbo-outrun', overview.slice(1));
+    await save('turbo-outrun', overview);
   }
   await writeFile(
     new URL(requested === 'all' || requested === 'review' ? 'review.json' : `${requested}-review.json`, directory),
