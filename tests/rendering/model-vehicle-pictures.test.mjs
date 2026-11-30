@@ -541,7 +541,6 @@ for (const [vehicle, name, liveries, count] of [
   ['the Corvette Stingray of 1970', 'corvette-c3-1970', 'eight', 8],
   ['the Nova of 1975', 'chevrolet-nova-1975', 'eight', 8],
   ['the 325i Convertible of 1987', 'bmw-325i-convertible-1987', 'eight', 8],
-  ['the 300ZX 2+2 of 1984', 'nissan-300zx-2plus2-1984', 'eight', 8],
   ['the 300ZX Turbo of 1984', 'nissan-300zx-turbo-1984', 'eight', 8],
   ['the Econoline E-150 of 1983', 'ford-econoline-e-150-1983', 'eight', 8],
   ['the Morris 850 of 1960', 'morris-850-1960', 'three', 3],
@@ -621,10 +620,7 @@ test('the LTD Country Squire of 1979’s saved set: a body of 5 steps, wood of 2
   assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
 });
 
-for (const [vehicle, name] of [
-  ['the police Nova of 1975', 'chevrolet-nova-police-1975'],
-  ['the police 300ZX 2+2 of 1984', 'nissan-300zx-2plus2-police-1984'],
-])
+for (const [vehicle, name] of [['the police Nova of 1975', 'chevrolet-nova-police-1975']])
   test(`${vehicle}’s saved set: four paints of 4, 3, 1 and 1 steps, two glass steps, three greys, four liveries`, async () => {
     const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
     const { set } = readVehicleSpriteSetDocument(value, name);

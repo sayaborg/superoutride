@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-2plus2-1984`, `nissan-300zx-2plus2-police-1984`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
@@ -1637,69 +1637,9 @@ is K's `bmw-325i-convertible-1987.glb` (SHA-256 `95834f1d…`), kept on K's bran
 `codex/bmw-325i-convertible-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3046,
 1.2853).
 
-**The 300ZX 2+2 of 1984.** Its set, `nissan-300zx-2plus2-1984`, is baked from K's model of the 1984 US 300ZX 2+2 (Z31,
-T-bar roof, non-turbo) by the Nova's recipe (K, 2026-11-27): the same light, reflections, glare, glass key, 64
-directions and brake lamp colors, none moved for this car. It differs in its two key colors, the body's red (200, 20, 26) and the strip that joins the rear lamps (240, 20, 10), each within 8, its ramps (six paint steps for the body and
-one for the strip, three glass steps and four greys) and its spacing, 0.004 m as the Novas'. The strip is a red lens
-that does not light (K): every livery paints it (150, 14, 20), near an unlit brake lamp. The magenta (255, 0, 255) is
-the brake lamp: the red upper lenses of the rear lamps. K's model had a turbocharger's scoop on the bonnet; it is
-taken off, the bonnet's left half taking the right half's height (K chose the non-turbo car), and a very faint shade of
-it remains. The two black squares on the roof and the badge on the hatch's right are painted over (K).
-
-The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
-the axles (z +1.26 and −1.26, Nissan's 2,520 mm wheelbase). It is 4,535 mm long, 1,307 mm high (Nissan's 1,310 mm; the
-height's scale is the tyres') and 1,894 mm across the mirrors; the front overhang is 945 mm and the rear 1,070 mm, as
-Nissan's. Its tyres are P215/60R15 at 0.639 m across, and its four wheels are spun at that size: centres (±0.7075,
-0.3195, 1.26) m front and (±0.7175, 0.3195, −1.26) m rear, Nissan's 1,415 and 1,435 mm tracks, radius 0.3195 and width
-0.215; the rims are 0.19 (an estimate). Measured on the model, the tracks are 1.417 and 1.429 m, and the rear tyres'
-lowest points stand 3 mm above the road, the front 1 mm (the stage auditor's).
-
-Its eight liveries are Nissan's 1984 300ZX paint names by their codes (013, 002, 505, 210, 218, 106, 226 and 235), checked
-in refinish charts (paintref.com's 1984 300ZX) and a Z31 color list (xenonzcar.com); Nissan's 1984 color catalogue was
-not read, and the sources differ on whether the names carry METALLIC, written with it. The base colors are the stage
-auditor's, provisional, not measured from paint samples:
-
-| Palette                 | Name                  | Base color    |
-| ----------------------- | --------------------- | ------------- |
-| `regatta-red`           | REGATTA RED           | 200, 20, 26   |
-| `mint-white`            | MINT WHITE            | 236, 238, 232 |
-| `thunder-black`         | THUNDER BLACK         | 30, 30, 34    |
-| `light-pewter-metallic` | LIGHT PEWTER METALLIC | 176, 172, 164 |
-| `dark-pewter-metallic`  | DARK PEWTER METALLIC  | 98, 94, 90    |
-| `blue-mist-metallic`    | BLUE MIST METALLIC    | 124, 152, 190 |
-| `gold-mist-metallic`    | GOLD MIST METALLIC    | 176, 150, 96  |
-| `dark-green-metallic`   | DARK GREEN METALLIC   | 30, 70, 56    |
-
-The listing's default is `regatta-red`, the model's own. The model is K's `nissan-300zx-2plus2-1984.glb` (SHA-256
-`add6a67c…`), kept on K's branch `codex/nissan-300zx-2plus2-1984-glb-source`, never on main; it has no wheel nodes, and
-its front hub is (0, 0.3195, 1.26).
-
-**The police 300ZX 2+2 of 1984.** Its set, `nissan-300zx-2plus2-police-1984`, is baked from K's second model by the
-police Nova's recipe (K, 2026-11-27): the 300ZX's body, vertex for vertex, with five boxes of roof lamp behind the
-roof's glass panels (120 vertices, standing to 1,430 mm), and its own texture. It differs in the police Nova's four key
-colors, each its own paint ramp: the body (214, 30, 30), the doors and roof, white (236, 236, 232), the doors' star,
-gold (214, 164, 44), and the red lens (240, 20, 10), each within 8; its ramps are four, three, one and one steps, two
-glass steps and three greys, fourteen in all. The red lens key is both the roof lamp and the strip joining the rear
-lamps, so the strip is a brighter red than the 300ZX's. The white doors end at z +0.57 and −0.72 m, read from the
-model's texture (the stage auditor's estimate). The star is a few pixels wide in the pictures.
-
-Its four liveries are K's, the white, the star's gold and the lens's red the same in each; the base colors are the
-stage auditor's, provisional:
-
-| Palette            | Name           | Body         |
-| ------------------ | -------------- | ------------ |
-| `red-and-white`    | RED & WHITE    | 214, 30, 30  |
-| `black-and-white`  | BLACK & WHITE  | 34, 34, 38   |
-| `green-and-white`  | GREEN & WHITE  | 30, 120, 62  |
-| `yellow-and-white` | YELLOW & WHITE | 240, 200, 40 |
-
-The listing's default is `black-and-white`. SELECT VEHICLE offers the colors in the set's order, the table's. The model
-is K's `nissan-300zx-2plus2-police-1984.glb` (SHA-256 `2770aea7…`), kept on K's branch
-`codex/nissan-300zx-2plus2-police-1984-glb-source`, never on main.
-
 **The 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-1984`, is baked from K's model of the 1984 US 300ZX Turbo
-(Z31, the two-seater, standard roof) by the 300ZX 2+2's recipe with only the vehicle, model and wheels replaced (the
-stage auditor's): the same two key colors, the body's red (200, 20, 26) and the strip that joins the rear lamps (240,
+(Z31, the two-seater, standard roof) by the recipe of the 300ZX 2+2 of 1984, which it replaces, with only the vehicle,
+model and wheels replaced (the stage auditor's): the same two key colors, the body's red (200, 20, 26) and the strip that joins the rear lamps (240,
 20, 10), each within 8, the same ramps (six and one paint steps, three glass steps, four greys), light, reflections,
 glare, glass key, spacing (0.004 m), 64 directions and brake lamp colors, and the same eight liveries. The strip stays a
 red lens that does not light, (150, 14, 20) in every livery; its lettering is painted out (K), as is the lettering on
@@ -1717,7 +1657,8 @@ and its four wheels are spun at that size: centres (±0.7075, 0.3195, 1.16) m fr
 Nissan's 1,415 and 1,435 mm tracks, radius 0.3195 and width 0.215; the rims are 0.225, the bright edge of the model's
 wheels measured. Measured on the model, the tyres are round, of radius 0.319 to 0.3225 m (the stage auditor's).
 
-Its eight liveries are the 300ZX 2+2's, Nissan's 1984 300ZX paint names, all eight in a refinish paint list for the
+Its eight liveries are the 300ZX 2+2's, Nissan's 1984 300ZX paint names by their codes (013, 002, 505, 210, 218, 106, 226
+and 235), checked in refinish charts (paintref.com's 1984 300ZX) and a Z31 color list (xenonzcar.com), and all eight in a refinish paint list for the
 1984 cars (paintscratch.com, a secondary source); Nissan's US color catalogue was not read. The base colors are the
 stage auditor's, provisional, not measured from paint samples:
 
@@ -1737,7 +1678,8 @@ The listing's default is `regatta-red`, the key's (K's model is grey). The model
 never on main; it has no wheel nodes, and its front hub is (0, 0.3195, 1.16).
 
 **The police 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by the
-police 300ZX 2+2's recipe with the vehicle, model, paints, ramps, wheels and liveries replaced (the stage auditor's):
+police 300ZX 2+2's recipe (that car removed in ZT-3) with the vehicle, model, paints, ramps, wheels and liveries
+replaced (the stage auditor's):
 the 300ZX Turbo's body, to one vertex, with a roof lamp, painted after CISCO HEAT's sedans, the doors white and the roof
 the body's color (K). Its three key colors are each its own paint ramp: the body (214, 30, 30), the white (236, 236, 232) and the red lens (240, 20, 10), each within 8, of five, three and one steps, with two glass steps and three greys,
 fourteen in all. The red lens is both the roof lamp's red and the strip joining the rear lamps. The star on the doors,

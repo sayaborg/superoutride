@@ -28,7 +28,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage C3](#stage-c3--the-corvette-stingray-of-1970-in-out-runs-traffic)), 41 with the F-700 of 1980
   ([Stage F700](#stage-f700--the-f-700-of-1980-in-out-runs-traffic)), 42 with the 325i Convertible of 1987
   ([Stage E30](#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)), 43 with the 300ZX 2+2 of 1984, 44 with
-  its police car ([Stage Z31](#stage-z31--the-300zx-22-of-1984-and-its-police-car)), 45 with the Econoline E-150 of
+  its police car, 45 with the Econoline E-150 of
   1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960,
   47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
   again without the Mini 850 of 1964, which the Morris 850 replaces
@@ -38,8 +38,8 @@ Each line is one area as it stands, with the document that owns it.
   again without the 1995 Wrangler, which it replaces
   ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), 49 with the LTD Country Squire of 1979
   ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), 50 with the Supra
-  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)) and 52 with the 300ZX Turbo
-  of 1984 and its police car ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
+  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), 52 with the 300ZX Turbo
+  of 1984 and its police car and 50 again without the 300ZX 2+2 and its police car, which they replace ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)), in
   the same ledger; the Nova 250 of 1977 is now the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -49,7 +49,6 @@ Each line is one area as it stands, with the document that owns it.
   [the F-700's](chase-turbo-vehicles.md#ford-f-700-of-1980-sources-versus-authored),
   [the Nova of 1975's](chase-turbo-vehicles.md#chevrolet-nova-of-1975-sources-versus-authored),
   [the 325i Convertible's](chase-turbo-vehicles.md#bmw-325i-convertible-of-1987-sources-versus-authored),
-  [the 300ZX 2+2's](chase-turbo-vehicles.md#nissan-300zx-22-of-1984-sources-versus-authored),
   [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
   [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
   [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
@@ -96,7 +95,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the 300ZX 2+2 of 1984's and its police car's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -575,40 +574,6 @@ badges and the `325i` lettering stay, and the body's sides from the doors back h
   frame, 1.366 m.
 - Not checked: BMW's 1987 color catalogue, and whether the Convertible offered all eight colors.
 
-## Stage Z31 — The 300ZX 2+2 of 1984 and its police car
-
-K's decisions of 2026-11-27: the Nissan 300ZX 2+2 of 1984 (Z31, `KHLG-JU`: US 49-state, T-bar roof, GL, the VG30E
-without a turbocharger, 5MT) is a vehicle of its own, `NISSAN_300ZX_2PLUS2_1984`, and its police car another, none
-replaced. K's model had a turbocharger's bonnet scoop; Nissan gives the US 2+2 no turbo, so K chose the non-turbo car
-and the scoop is taken off. The strip joining the brake lamps is a red lens that does not light, red in every color.
-The police car has the 300ZX's mechanics and sound and differs in looks alone, held as the Novas are: two ids, two
-definition files of the same values, one sound
-([Arcade car selections](chase-turbo-vehicles.md#nissan-300zx-22-of-1984-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)). K plans the police car as a second CISCO HEAT car beside the police Nova; that series is not on
-main, so the police car runs in no series. The 300ZX runs in TOP SPEED's traffic (Stage TS, K, 2026-11-27).
-
-- Z31-1: the 300ZX added (definition, sound, listing, the set baked from K's model, SHA-256 `add6a67c…`, on
-  `codex/nissan-300zx-2plus2-1984-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- Z31-2: `NISSAN_300ZX_2PLUS2_POLICE_1984` added (the set baked from K's second model, SHA-256 `2770aea7…`, on
-  `codex/nissan-300zx-2plus2-police-1984-glb-source`, never on main), its definition the 300ZX's, held equal by a test,
-  its listing naming the 300ZX's sound; four liveries, BLACK & WHITE the default; the engine loudness measured again, its
-  entry the 300ZX's; no series runs it.
-- The loudness measurement runs its sound to −42.5 LUFS, not heard.
-- To look at in DEV: revving and driving's sound; the eight colors and REGATTA RED the default; the windows and the top
-  shining white in the side pictures (the recipe's light is every car's); the strip's dark red; the brake lamps; the
-  rear tyres 3 mm above the road (the front 1 mm); the faint shade where the bonnet's scoop was.
-- Estimates and secondary sources: the mass (an Australian car's, no US 1984 figure found), the axles (a front share of
-  0.52), the CG height, springs, damping, travel, the Cd (the turbo two-seater's, secondary) and the frontal area
-  (1.80 m²), the power and torque (secondary; the manual gives none), idle and redline; the valve's lift (not in the
-  manual), every exhaust tube's length and the diameter; the colors' base colors.
-- Measured on the model, the tracks are 1.417 and 1.429 m (Nissan's 1.415 and 1.435).
-- Not checked: Nissan's 1984 color catalogue, and whether the names carry METALLIC (written with it).
-- The police car's white doors end at z +0.57 and −0.72 m, read from the model's texture (an estimate); its red lens key
-  is the roof lamp's and the rear strip's, so its strip is brighter than the 300ZX's.
-- SELECT VEHICLE offers the police car's colors in its set's order, RED & WHITE first, as the police Nova's (the
-  recipe's liveries are the police Nova's), not BLACK & WHITE, GREEN, YELLOW, RED; BLACK & WHITE stays the default. Not
-  changed: reordering the liveries would change the bake.
-
 ## Stage E150 — The Econoline E-150 of 1983 in OUT RUN's traffic
 
 K's decisions of 2026-11-27: the Ford Econoline E-150 Regular Van of 1983 (US, the 138 in wheelbase, the 4.9 L inline
@@ -896,12 +861,14 @@ solids](image-assets.md#model-solids)).
   Turbo's sound; the engine loudness measured again; no series runs them.
 - ZT-2: TOP SPEED's traffic, in each of its seven classes, takes the 300ZX Turbo in the 2+2's place, of the same
   weight; no measured product changes.
-- ZT-3: the 300ZX 2+2 and its police car removed.
+- ZT-3: the 300ZX 2+2 and its police car removed (their definitions, sound, listings, recipes, baked sets, loudness
+  entries, tests and documents; their model branches stay); the 300ZX Turbo and its police car take their selection
+  orders, 52 and 53, and Stage Z31's section goes, its open points the 2+2's.
 - ZT-4: the Toyota pickup of 1980 removed, as the 928 S of 1984 in ORT-2 and the Mini 850 of 1964 in M850-3.
 - The loudness measurement runs their sound to −42.0 LUFS (the 2+2's −42.5), not heard; the other 50 vehicles'
   entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on REGATTA RED, the default, as 1/8, the key's, first; the police car on RED & WHITE as 1/4.
-  The selection orders are 62 and 63, after the Supra Turbo's 61, until ZT-3 gives them the 2+2s' 52 and 53.
+  The selection orders are the 2+2s' 52 and 53 (62 and 63 until ZT-3).
 - To look at in DEV: revving and driving's sound; the body, 1.717 m across as measured (Nissan's 1.725 m is with the
   side molding; the wheel arches' edges, the widest point, came 4 mm inward when the tyres were moved), 1.904 m across
   the mirrors; the tyres, round, of radius 0.319 to 0.3225 m as measured; the brake lamps, the red of the rear lamps'
