@@ -9,7 +9,7 @@
     "steeringPicture": "prototipo",
     "colorNames": { "white": "BIANCO", "red": "ROSSO MONZA", "blue": "BLU LANCIA", "black": "NERO" }
   },
-  "sound": "DELTA_HF_INTEGRALE",
+  "sound": "S13_DRIFT_TUNED",
   "metadata": {
     "manufacturer": "Lancia",
     "model": "Delta HF Integrale",

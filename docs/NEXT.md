@@ -1005,6 +1005,8 @@ longer go, but for the F1 cars and the motorcycles.
     no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
     `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and
     `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
+- TF-3a: S13 DRIFT TUNED's engine sound, the DELTA HF INTEGRALE's, which it named, is renamed `S13_DRIFT_TUNED`,
+  unchanged, so that it stays when the DELTA HF INTEGRALE goes; both listings name it until then.
 
 ## Stage F120 — The F40 of 1988
 
@@ -1851,7 +1853,8 @@ borrow:
   names stand for the real paints, the borrowed pictures' colors do not match them: S13 CRANBERRY RED, WARM WHITE,
   BLUISH SILVER and LIME GREEN (the two-tones named without "two-tone"); AE86 HIGH FLASH, HIGH TECH, HIGH METAL and
   PENDING. AE86's fourth color awaits K: the early GT-APEX may have had only the three two-tones.
-- Engine sounds: S13 DELTA HF INTEGRALE's (inline four, turbocharged), AE86 GOLF GTI 16V's (inline four, 16 valves)
+- Engine sounds: S13 its own `S13_DRIFT_TUNED`, the DELTA HF INTEGRALE's as written for it (inline four,
+  turbocharged; named for S13 in TF-3a, as the DELTA HF INTEGRALE goes), AE86 GOLF GTI 16V's (inline four, 16 valves)
   ([exhausts](calibration.md#exhaust-topologies)).
 - DT-3: FC3S DRIFT TUNED. Its 13B is written as RX-7 TURBO II's (K, 2026-11-20): `cycle` 2 (the 2-stroke volume
   rule), one exhaust per rotor per revolution in the engine sound and ENGINE shown as `R2T`; no engine kind is added and

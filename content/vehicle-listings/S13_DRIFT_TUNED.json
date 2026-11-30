@@ -9,7 +9,7 @@
     "steeringPicture": "mod02",
     "colorNames": { "red": "CRANBERRY RED", "white": "WARM WHITE", "silver": "BLUISH SILVER", "black": "LIME GREEN" }
   },
-  "sound": "DELTA_HF_INTEGRALE",
+  "sound": "S13_DRIFT_TUNED",
   "metadata": {
     "manufacturer": "Nissan",
     "model": "Silvia",
