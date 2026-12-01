@@ -971,10 +971,20 @@ in capitals) is an original series on OUTRUN's roads, no ARCADE TRIBUTE, after t
 stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at stage 5, are made
 ([series](content-and-gameplay.md#series-documents), [its roads](outrun-road-data.md#outruns-roads)). What remains:
 
-- Next PR, RV-5: find why, with traffic, the player's run driver sometimes reaches GAME OVER before the second
-  checkpoint (B and E, 3 of 8 runs over seeds 1, 2, 3, 7 and 3141592653, about 5.2 to 5.5 km in, after recoveries in
-  COCONUT BEACH; OUTRUN B and E with the same seeds, none), and report which class, which seed and where it stops. K
-  decides the fix after the report.
+- RV-5's report, K to decide the fix: with traffic the player's run driver reaches GAME OVER at the first fork, its
+  clock running out in COCONUT BEACH's fork piece (about 4.8 to 5.5 km, 163.5 to 171.3 s), on OUTRUN's roads too. Over
+  seeds 1 to 10 on B to E (A has no clock), headless from GO to 260 s on main of 2026-12-02 (`ee00237`, traffic at
+  most 32 at once; before AP-1's driving changes, so to be measured again): OUTRUN 9 of 40, RENDEZVOUS IN OUTRUN without its rivals 19 of 40, with them 34 of 40; every one but four (at
+  GATEWAY) in COCONUT BEACH's fork piece. The clock is not tighter: at the gate closing COCONUT BEACH a RENDEZVOUS road
+  has 41.6 to 43.6 s over its reference run, OUTRUN's 38.9 to 40.3 s. The player loses more time there: to that gate,
+  in the runs that reach it, median 34.0 s (without rivals) and 36.4 s (with) over the reference against OUTRUN's
+  24.8 s, with 5.2 and 5.7 course limit contacts in COCONUT BEACH a run against 2.8, and 2.2 and 2.5 recoveries against
+  1.5; contacts with traffic are alike (1.8 to 2.3). The difference lies at one bend, about 1.1 km into COCONUT BEACH
+  (route 1630 to 1650 m on a RENDEZVOUS road, 1090 to 1100 m on OUTRUN's), where the run driver also recovers without
+  traffic on both: there a RENDEZVOUS run meets the limit 0.8 to 0.9 times and recovers 0.5 to 0.6 times a run,
+  OUTRUN's none. A RENDEZVOUS player reaches it after the start piece's 544 m more of run-up, at up to 60 m/s (48 to
+  60 in the runs that hit it), where OUTRUN's, about 900 m from a standing start, comes at 25 to 52. The rivals add
+  their contacts with the player in COCONUT BEACH (0.5 a run) and the rest of the difference.
 - RV-3 is not made (K, 2026-12-02): a rival leaves as every rival with a last stage does, out of view in the next
   stage, and does not take its fork's side not taken. Making it needs a road there to drive: the road not taken is a
   picture alone (its edges are `leaving-*` boundaries for its Strips, about 43 m off the road taken 52 m into the
