@@ -1153,7 +1153,8 @@ drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`), for now
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track,
-and its courses' race tracks, are OUTRUN's for now.
+and its courses' race tracks, are OUTRUN's for now. Its roads are its own courses, which no other series runs,
+so it times their racing lines itself (`racingLines: own`), with the TESTAROSSA alone; it borrows none of OUTRUN's.
 
 ## Front end selection document
 
