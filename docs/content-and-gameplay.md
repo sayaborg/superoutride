@@ -1712,14 +1712,16 @@ The appearance line is the player's route station plus the farthest rendered dis
 the player's route position. In each step in which the line reaches positions, of either group in Route order, a
 traffic vehicle appears at each, at its lane's centre and its driver's planned speed behind the vehicle ahead in that
 lane, the same appearance as a later stage's entry. Positions at or before the line when the run starts never appear. A position passes unused,
-never to appear later, when `min(16, 32 − competitors)` traffic vehicles of both groups together are present
-(`RUN_RULE_LIMITS.traffic` and `.vehicles`), when the resident Route does not reach it yet, when its road there has one
+never to appear later, when 32 traffic vehicles of both groups together are present (`RUN_RULE_LIMITS.traffic`, for now:
+GHOST RIDERS' 20 a kilometre held up to 24 at once in its runs, no other class more than 12), when the resident Route does not reach it yet, when its road there has one
 lane there for it (traffic appears only on roads of two or more lanes there for it), when its place overlaps another
 vehicle's footprint ([Body contact](#body-contact)), a vehicle present or one that appeared at an earlier position in
 the same step, or when a vehicle behind in its lane whose driver never changes lanes to pass, another traffic
 vehicle in practice, could not stop for it (the appearance rule above). A traffic vehicle leaves, for good, once out of view by the same rule as competitors.
 Traffic exists only where the player can see it: it appears at the farthest visible distance ahead of the player
-and leaves once out of the player's view, so competitors far from the player meet none.
+and leaves once out of the player's view, so competitors far from the player meet none. As the line moves with the
+player, a group's traffic in view is denser than its positions by `v_p / (v_p − v_t)` while the player at `v_p` gains on
+traffic at `v_t`: half again at three times the traffic's speed, four times at a third faster.
 The race publishes traffic observations in their own list. Records do not depend on traffic settings.
 
 ## Body contact

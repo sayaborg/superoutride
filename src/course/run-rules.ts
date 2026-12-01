@@ -10,8 +10,8 @@ export const RUN_RULE_LIMITS = Object.freeze({
   rivals: COMPETITORS - 1,
   laps: 99,
   timeMargin: 10,
-  /** Traffic vehicles present at once, of every traffic group together. */
-  traffic: 16,
+  /** Traffic vehicles present at once, of every traffic group together: for now, what dense lanes hold (Stage GR). */
+  traffic: 32,
   /** Traffic density ceiling in vehicles per kilometre: one position every 25 m. */
   trafficDensity: 40,
   /** A traffic vehicle's weight: how many shares of the draw it takes, an integer. */

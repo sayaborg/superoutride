@@ -118,7 +118,7 @@ road, its vehicle, color and lane follow from the run's seed. A traffic vehicle 
 visible distance, keeps its lane at the traffic speed, the same for every traffic vehicle of its group as on a public
 road, slowing for corners as any driver does, and leaves once it
 is out of view. A traffic vehicle never changes lanes to pass: behind a slower vehicle it matches that vehicle's speed. Where
-its lane ends, it merges into the lane beside it once that lane is free. At most sixteen traffic vehicles are present at once.
+its lane ends, it merges into the lane beside it once that lane is free. At most thirty-two traffic vehicles are present at once.
 A class's traffic is of one or two groups, each with its own density, vehicle candidates and speed (K, 2026-11-30 and
 2026-12-01): the ordinary traffic, keeping its lanes, and cars driven hard on the racing line, which the player laps:
 they drive the line as rivals do but never pass, following a slower vehicle ahead on it. No two traffic vehicles
