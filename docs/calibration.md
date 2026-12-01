@@ -204,7 +204,6 @@ sources agree on. A two-wheeler's tracks are 0, its wheels in one line. Physics 
 | ------------------ | ----------- | ---------- | ----------------------------------------------------------------------------------- |
 | TESTAROSSA         | 1.518 m     | 1.660 m    | ultimatespecs (Europe 1986–89, 151.8 / 166.0 cm); conceptcarz 1989 (59.8 / 65.4 in) |
 | 911_TURBO_3_3_1986 | 1.432 m     | 1.501 m    | auto-data (930 3.3 Turbo 300 PS); the wider rear with the 9J wheels from 1986       |
-| CORVETTE_C4        | 1.514 m     | 1.534 m    | 59.6 / 60.4 in: corvetteactioncenter 1989 specifications; vetteregistry 1989        |
 | GOLF_GTI_16V       | 1.427 m     | 1.422 m    | auto-data (GTI 16V 1987–91); carsales 1988 GTI                                      |
 | VFR750R            | 0           | 0          | Single track                                                                        |
 | FXRT_SPORT_GLIDE   | 0           | 0          | Single track                                                                        |
@@ -229,7 +228,6 @@ ratio is the geometric ratio from references; physics does not read it, and the 
 | ------------------ | ----------------- |
 | TESTAROSSA         | 9.2               |
 | 911_TURBO_3_3_1986 | 7.0               |
-| CORVETTE_C4        | 9.5               |
 | GOLF_GTI_16V       | 10.0              |
 | VFR750R            | 11.0              |
 | FXRT_SPORT_GLIDE   | 8.5               |

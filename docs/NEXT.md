@@ -44,7 +44,8 @@ Each line is one area as it stands, with the document that owns it.
   51 with the Sedan deVille of 1980 and its police car
   ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)) and 52 with the Firebird Trans Am of 1979
   ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), and 50 without the 928 S of 1984 and the DELTA HF
-  INTEGRALE, which no series runs ([Stage TF](#stage-tf--traffic-in-two-kinds)), in the same ledger; the Nova 250 of 1977 is now
+  INTEGRALE, which no series runs ([Stage TF](#stage-tf--traffic-in-two-kinds)), and 49 without the Corvette C4 of 1989
+  ([Stage C4R](#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -71,7 +72,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage C5K](#stage-c5k--the-countach-5000-qv-of-1985s-pictures)), the 911 Turbo 3.3 of 1986 the car chased in
   its third stage ([Stage P930](#stage-p930--the-911-turbo-33-of-1986s-pictures)) and the GTO of 1984 the car chased
   in its fourth ([Stage F114](#stage-f114--the-gto-of-1984s-pictures)). The
-  1986 Porsche 930 and 1984 Corvette C4 coexist with their existing 1989 versions; the unidentified box truck remains
+  1986 Porsche 930 and 1984 Corvette C4 have replaced their 1989 versions; the unidentified box truck remains
   deferred. The ledger owns specification limits and validation.
 - **Product.** TSUKUBA, the first product course, is timed by TSUKUBA CLUBMAN, the first product series, with its
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
@@ -1023,7 +1024,9 @@ K's decision of 2026-12-01: TURBO OUTRUN's US sports car driven hard on the raci
 - C4R-1: in each of TURBO OUTRUN's four classes, the line group takes `CORVETTE_C4_1984` in `CORVETTE_C4`'s place, first
   of its two, of weight 1, beside `PONTIAC_FIREBIRD_TRANS_AM_1979`, at 1.5 a kilometre and up to 150 km/h as before.
   The lanes and the other series are unchanged; no series runs `CORVETTE_C4` any more.
-- C4R-2: `CORVETTE_C4` removed, as the 928 S of 1984 in TF-3b.
+- C4R-2: `CORVETTE_C4` removed, as the 928 S of 1984 in TF-3b: its definition, listing, sound, set (`corvette-c4`),
+  loudness entry, rows in [Calibration](calibration.md) and color name to confirm. No other vehicle named its sound or
+  set, and it had no picture recipe. Selection orders are not compacted.
 
 ## Stage F120 — The F40 of 1988
 
@@ -2298,7 +2301,7 @@ Choices made where Stage FE left them open, each recorded in its PR:
   the small print): 911 TURBO 3.3 SILVER METALLIC, BLACK, GUARDS RED, GRAND PRIX WHITE (Porsche's names, Stage P930);
   TESTAROSSA ROSSO CORSA, GIALLO, BIANCO, NERO,
   ARGENTO METALLIZZATO, BLU SERA METALLIZZATO, AZZURRO METALLIZZATO, VERDE SCURO METALLIZZATO; GOLF GTI 16V TORNADO RED, ALPINE
-  WHITE, BLACK, SILVER; CORVETTE C4 BRIGHT RED; FXRT SPORT
+  WHITE, BLACK, SILVER; FXRT SPORT
   GLIDE VIVID BLACK; every other color its plain name. To confirm or replace.
 - PRE-RACE: the start bar stands at the entry Section's origin; a BRANCH map takes each fork's first exit; FREE PLAY has
   no BEST line; RETRY passes the card too; the course format change changed every course identity, so records saved

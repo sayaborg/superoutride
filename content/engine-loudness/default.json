@@ -17,12 +17,6 @@
       "lufs": -40.91511600330155
     },
     {
-      "vehicleId": "CORVETTE_C4",
-      "vehicleSha256": "b9acd0dd683e62c553d2c6900bfb8f6402d3cc178d8970adf9c5befadcf35684",
-      "soundSha256": "c396e75e736440f653f86c6a3aadb510a9bda17e07a5a712c747fbfdcd5a81d6",
-      "lufs": -40.55729707129448
-    },
-    {
       "vehicleId": "GOLF_GTI_16V",
       "vehicleSha256": "9e6acfcab3b8dd37d2b2a8570117ef26228ec06022f8ab9e236bcecef1ba54ca",
       "soundSha256": "34929880b9b63a9a36856f4da18c960e22c5f01565f910600aa324c5d7fce5b3",

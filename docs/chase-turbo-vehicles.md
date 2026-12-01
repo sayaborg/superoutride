@@ -29,8 +29,8 @@ two Novas [the 1975 Nova 4-Door Sedan](#chevrolet-nova-of-1975-sources-versus-au
 It records the chosen real-car specification, the limits of the evidence, the provisional authoring inputs and
 validation. Shared physics, images, sound and selection behavior retain their existing owners.
 
-The existing 1989 Corvette C4 remains a separate, byte-for-byte unchanged vehicle; the 1989 Porsche 930 has been
-removed, the 1986 car taking its place (MF-6c, K 2026-11-22).
+The 1989 Corvette C4 has been removed, the 1984 car taking its place on TURBO OUTRUN's racing line (C4R-2, K
+2026-12-01); the 1989 Porsche 930 has been removed, the 1986 car taking its place (MF-6c, K 2026-11-22).
 The 1977 Nova 250 and police Nova have been removed, the 1975 Nova 4-Door Sedan and its police car taking their places
 (NV-1, NV-2, K 2026-11-26).
 The early-1964 Austin Mini 850 has been removed, the Morris 850 of 1960 taking its place in TURBO OUTRUN's traffic
