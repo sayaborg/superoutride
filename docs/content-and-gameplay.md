@@ -1143,9 +1143,10 @@ of one group, on the racing line; no traffic drives the lanes. Cars stand parked
 of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
 deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
 
-RENDEZVOUS in OUTRUN (a provisional name, K, 2026-12-01) is the game's own series, no ARCADE TRIBUTE: an original
+RENDEZVOUS IN OUTRUN (K's RENDEZVOUS in OUTRUN, a provisional name, 2026-12-01, written in capitals, which the cards'
+small print draws alone) is the game's own series, no ARCADE TRIBUTE: an original
 series set on OUTRUN's roads, where roads fork and join without end, a rival met where two roads join drives with the
-player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS in OUTRUN A,
+player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS IN OUTRUN A,
 B, C LEFT, C RIGHT, D and E, run [its six roads](outrun-road-data.md#outruns-roads), OUTRUN's LONG roads' stages each
 begun where a road comes in, one run each, timed as OUTRUN's: B to E with a margin of 1.35, A without a clock. The player
 drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`), for now without rivals ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)).
@@ -1167,7 +1168,7 @@ FrontEndSelection {
 ```
 
 `series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
-them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS in OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
+them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS IN OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
 POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
 (August and October 1990); the [course texts](#course-texts) and the series' title tracks' `selectionOrder` follow it.
@@ -2111,7 +2112,7 @@ new record) are the game's effects until their fields are made ([NEXT](NEXT.md#m
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
-BEAT, and ENDURO RACER's ENDURO RACER IN GAME; RENDEZVOUS in OUTRUN's six roads play OUTRUN's road of the same
+BEAT, and ENDURO RACER's ENDURO RACER IN GAME; RENDEZVOUS IN OUTRUN's six roads play OUTRUN's road of the same
 letter's for now, each its own document.
 
 ## Course texts

@@ -964,9 +964,9 @@ solids](image-assets.md#model-solids)).
   the exhaust's valve (a secondary source), open and every length; the colors' base colors but the red's.
 - Not added: the Olds 403 automatic, the 301, the T-top, the Special Edition and the Tenth Anniversary car.
 
-## Stage RV — RENDEZVOUS in OUTRUN
+## Stage RV — RENDEZVOUS IN OUTRUN
 
-K's decisions of 2026-12-01: RENDEZVOUS in OUTRUN (a provisional name) is an original series on OUTRUN's roads, no
+K's decisions of 2026-12-01: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN OUTRUN as shown, in capitals) is an original series on OUTRUN's roads, no
 ARCADE TRIBUTE, after the manner of a series with one rival a stage: a rival met where two roads join drives with the
 player until a fork parts them, and all of them drive the last stage together
 ([series](content-and-gameplay.md#series-documents), [product](product.md#the-games-own-series)).

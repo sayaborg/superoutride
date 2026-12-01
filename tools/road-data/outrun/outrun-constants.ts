@@ -67,7 +67,7 @@ export const RENDEZVOUS_ROUTES: readonly OutrunRoute[] = Object.freeze([
 ]);
 /**
  * The roads the conversion raises, each set with the title its documents' names begin by (`routeName`): OUTRUN's own,
- * then RENDEZVOUS in OUTRUN's, RENDEZVOUS alone within a document name's 21 code units (its display name, RENDEZVOUS in
+ * then RENDEZVOUS in OUTRUN's, RENDEZVOUS alone within a document name's 21 code units (its display name, RENDEZVOUS IN
  * OUTRUN A, is its course texts').
  */
 export const OUTRUN_ROAD_SETS: readonly { readonly title: string; readonly routes: readonly OutrunRoute[] }[] =

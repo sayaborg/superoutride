@@ -760,7 +760,7 @@ coming in the right, so that all five stages begin where two roads join, the fir
 conversion from the same stages and pieces, after OUTRUN's own twelve, which they leave byte for byte as they were
 (their things of several pieces are planned over all eighteen, and plan OUTRUN's as before); they have no edits of
 their own. Their document names are RENDEZVOUS and the letter by the same rule (within a document name's 21 code
-units); their display names, RENDEZVOUS in OUTRUN A to E, and their ids, `rendezvous-in-outrun-` and the letter, are
+units); their display names, RENDEZVOUS IN OUTRUN A to E (in capitals, which the cards' small print draws alone), and their ids, `rendezvous-in-outrun-` and the letter, are
 the [course texts'](content-and-gameplay.md#course-texts).
 
 | Course                         | Name               | Start, forks | Stages                |

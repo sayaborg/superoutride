@@ -2,7 +2,7 @@
   "format": "superoutride.series",
   "version": 23,
   "id": "rendezvous-in-outrun",
-  "title": "RENDEZVOUS in OUTRUN",
+  "title": "RENDEZVOUS IN OUTRUN",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
   "image": "rendezvous-in-outrun",
   "music": {
@@ -13,7 +13,7 @@
   "classes": [
     {
       "id": "a",
-      "title": "RENDEZVOUS in OUTRUN A",
+      "title": "RENDEZVOUS IN OUTRUN A",
       "course": "rendezvous-in-outrun-a",
       "laps": 1,
       "vehicles": [
@@ -85,7 +85,7 @@
     },
     {
       "id": "b",
-      "title": "RENDEZVOUS in OUTRUN B",
+      "title": "RENDEZVOUS IN OUTRUN B",
       "course": "rendezvous-in-outrun-b",
       "laps": 1,
       "vehicles": [
@@ -157,7 +157,7 @@
     },
     {
       "id": "c-left",
-      "title": "RENDEZVOUS in OUTRUN C LEFT",
+      "title": "RENDEZVOUS IN OUTRUN C LEFT",
       "course": "rendezvous-in-outrun-c-left",
       "laps": 1,
       "vehicles": [
@@ -229,7 +229,7 @@
     },
     {
       "id": "c-right",
-      "title": "RENDEZVOUS in OUTRUN C RIGHT",
+      "title": "RENDEZVOUS IN OUTRUN C RIGHT",
       "course": "rendezvous-in-outrun-c-right",
       "laps": 1,
       "vehicles": [
@@ -301,7 +301,7 @@
     },
     {
       "id": "d",
-      "title": "RENDEZVOUS in OUTRUN D",
+      "title": "RENDEZVOUS IN OUTRUN D",
       "course": "rendezvous-in-outrun-d",
       "laps": 1,
       "vehicles": [
@@ -373,7 +373,7 @@
     },
     {
       "id": "e",
-      "title": "RENDEZVOUS in OUTRUN E",
+      "title": "RENDEZVOUS IN OUTRUN E",
       "course": "rendezvous-in-outrun-e",
       "laps": 1,
       "vehicles": [
