@@ -209,10 +209,11 @@ The game's own series are decided after ARCADE TRIBUTE (K, 2026-11-05; [NEXT](NE
 Until then TSUKUBA CLUBMAN stays as it is. The table's rule columns are class values, written once where every class
 of the series has the same; each class also has its time margin and whether it fixes colors.
 
-| Series               | Classes and courses                                                      | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic |
-| -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------- |
-| TSUKUBA CLUBMAN      | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                 | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off     |
-| RENDEZVOUS IN OUTRUN | A, B, C LEFT, C RIGHT, D, E: each its RENDEZVOUS IN OUTRUN road (LINEAR) | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes   |
+| Series                       | Classes and courses                                                      | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic      |
+| ---------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------------ |
+| TSUKUBA CLUBMAN              | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                 | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off          |
+| RENDEZVOUS IN OUTRUN         | A, B, C LEFT, C RIGHT, D, E: each its RENDEZVOUS IN OUTRUN road (LINEAR) | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes        |
+| GHOST RIDERS IN TURBO OUTRUN | SECTION 1–4: TURBO OUTRUN's SECTION 1–4                                  | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | on          | none        | 16, whole race             | last        | lanes, 20/km |
 
 - **TSUKUBA CLUBMAN** is an original series in the manner of a late-1980s club race meeting at Tsukuba. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -224,6 +225,14 @@ of the series has the same; each class also has its time margin and whether it f
   the stage's fork parts them, after the manner of a series with one rival a stage, and at the last stage every rival
   comes back to drive to the goal together. Its traffic is OUTRUN's lanes' cars with European motorcycles among them
   ([its series](content-and-gameplay.md#series-documents)).
+- **GHOST RIDERS IN TURBO OUTRUN** (K's GHOST RIDERS in TURBO OUTRUN, provisional, 2026-12-01) is an original series,
+  not an ARCADE TRIBUTE: sixteen road motorcycles of the 1980s, four each of four, race through very dense traffic on
+  TURBO OUTRUN's four sections, as riders filter between the cars of an open road. Its name is an original title in
+  the original it is set in, and it borrows that original's racing lines, which it never moves (K, 2026-12-02). Each
+  class is one section, run once with TURBO OUTRUN's margin of 1.35; the player rides one of the four bikes and starts
+  last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 20 a
+  kilometre; nothing drives the racing line, chases the player or boosts. The name, the bikes, their numbers and the
+  density are for now; it borrows TURBO OUTRUN's picture and title track.
 
 ## 6. Flow and screens
 

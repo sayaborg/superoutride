@@ -2242,4 +2242,5 @@ share their pattern and palette, which are saved once.
 | `arcade-tribute-big-run`            | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-cisco-heat`         | 4:3               | 40×30, `fill`    |
 | `rendezvous-in-outrun`              | 4:3               | 40×30, `fill`    |
+| `ghost-riders-in-turbo-outrun`      | 4:3               | 40×30, `fill`    |
 | `controls`                          | 4:3               | 40×30, `fill`    |

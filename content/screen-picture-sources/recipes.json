@@ -16,6 +16,7 @@
     "arcade-tribute-big-run": { "columns": 40, "rows": 30, "fit": "fill" },
     "arcade-tribute-cisco-heat": { "columns": 40, "rows": 30, "fit": "fill" },
     "rendezvous-in-outrun": { "columns": 40, "rows": 30, "fit": "fill" },
+    "ghost-riders-in-turbo-outrun": { "columns": 40, "rows": 30, "fit": "fill" },
     "controls": { "columns": 40, "rows": 30, "fit": "fill" }
   }
 }

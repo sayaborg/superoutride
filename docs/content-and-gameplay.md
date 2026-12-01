@@ -1064,6 +1064,18 @@ document holds its classes, with their fields. It has the title track
 GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of 1.35, without traffic or rank limits: sixteen grid entries of the
 class's vehicle in its four colors in turn, the player last.
 
+GHOST RIDERS IN TURBO OUTRUN (K's GHOST RIDERS in TURBO OUTRUN, a provisional name, 2026-12-01, written in capitals as
+RENDEZVOUS IN OUTRUN's is; `ghost-riders-in-turbo-outrun`) is the game's own series too, not an ARCADE TRIBUTE:
+TURBO OUTRUN's SECTION 1 to 4 (classes SECTION 1 to 4), each run once with TURBO OUTRUN's margin of 1.35, without rank
+limits, on TURBO OUTRUN's racing lines (`racingLines: borrowed`; K, 2026-12-02). Its sixteen entries are road
+motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
+VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
+entries in its sprite set's four colors in order; the player rides any of the four, taking the rearmost entry of its
+bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, TURBO
+OUTRUN's seven lane vehicles of equal weight at 20 a kilometre and up to 90 km/h; nothing drives the racing line. It
+stands on its own picture, for now TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
+The name, the bikes and their numbers, the density and the classes' titles are for now.
+
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE class is titled with its course's official name (POLE POSITION II FUJI; K, 2026-11-11:
 names are written in full). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
@@ -1183,7 +1195,7 @@ FrontEndSelection {
 ```
 
 `series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
-them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS IN OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
+them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS IN OUTRUN, GHOST RIDERS IN TURBO OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
 POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
 (August and October 1990); the [course texts](#course-texts) and the series' title tracks' `selectionOrder` follow it.

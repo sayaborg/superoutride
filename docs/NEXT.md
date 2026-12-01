@@ -1076,6 +1076,23 @@ TURBO OUTRUN's roads and series are not touched.
   documents](content-and-gameplay.md#series-documents), [Racing lines](content-and-gameplay.md#racing-lines)). Every
   series delivered is `own` but FREE PLAY, whose classes of any course timed nothing before either; no racing line,
   reference time or clock changes.
+- GR-2: the series `ghost-riders-in-turbo-outrun`, as [the product](product.md#the-games-own-series) and [its series
+  paragraph](content-and-gameplay.md#series-documents) describe it (K, 2026-12-02: four bikes, four of each, the
+  VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
+  name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main; its four courses'
+  reference times add the four bikes' runs on those lines.
+- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 20 a kilometre, the
+  traffic limit 32 and the classes' titles):
+  - Load: sixteen bikes and 20 a kilometre take 11 to 13 ms an update on average and 21 to 23 ms at worst on the
+    implementer's machine, against 16.7 ms a frame; not seen on a device. K sets the density or the limit by a device.
+  - The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (SECTION 2 at 6,190 m, SECTION 1 at
+    4,966 m, SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
+  - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most
+    10.1 m (51 and 8.1 m in GR-2's runs).
+  - The clock: its budgets are the bikes' reference runs alone, without traffic, with TURBO OUTRUN's margin of 1.35.
+    Through 20 a kilometre the player's run driver reaches SECTION 2's GOAL with 24 to 62 s left but runs out of time
+    on SECTION 1, 3 and 4, 2.4 to 5.5 km in (seeds 0, 7, 3141592653 and 12345). Without the clock the field of
+    sixteen reaches every GOAL. K sets the margin or the density by driving.
 
 ## Stage F120 — The F40 of 1988
 

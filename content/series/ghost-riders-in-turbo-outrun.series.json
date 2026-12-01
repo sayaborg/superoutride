@@ -1,0 +1,687 @@
+{
+  "format": "superoutride.series",
+  "version": 23,
+  "id": "ghost-riders-in-turbo-outrun",
+  "title": "GHOST RIDERS IN TURBO OUTRUN",
+  "description": "Sixteen superbikes of the '80s race coast to coast on TURBO OUTRUN's roads, filtering at full speed through the thick traffic of the open highway.",
+  "image": "ghost-riders-in-turbo-outrun",
+  "music": {
+    "title": "arcade-tribute-turbo-outrun"
+  },
+  "dev": false,
+  "racingLines": "borrowed",
+  "classes": [
+    {
+      "id": "section-1",
+      "title": "SECTION 1",
+      "course": "turbo-outrun-section-1",
+      "laps": 1,
+      "vehicles": [
+        "GSX_R750_1985",
+        "GPZ900R_A1",
+        "GSX1100SZ",
+        "VFR750R"
+      ],
+      "entries": [
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "stock",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "stock",
+          "stages": null,
+          "slot": 1,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "stock",
+          "stages": null,
+          "slot": 2,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "tricolor",
+          "stages": null,
+          "slot": 3,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "red",
+          "stages": null,
+          "slot": 4,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "red",
+          "stages": null,
+          "slot": 5,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "red",
+          "stages": null,
+          "slot": 6,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "red",
+          "stages": null,
+          "slot": 7,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "blue",
+          "stages": null,
+          "slot": 8,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "blue",
+          "stages": null,
+          "slot": 9,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "blue",
+          "stages": null,
+          "slot": 10,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "blue",
+          "stages": null,
+          "slot": 11,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "black",
+          "stages": null,
+          "slot": 12,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "black",
+          "stages": null,
+          "slot": 13,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "black",
+          "stages": null,
+          "slot": 14,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "black",
+          "stages": null,
+          "slot": 15,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 20,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": false
+    },
+    {
+      "id": "section-2",
+      "title": "SECTION 2",
+      "course": "turbo-outrun-section-2",
+      "laps": 1,
+      "vehicles": [
+        "GSX_R750_1985",
+        "GPZ900R_A1",
+        "GSX1100SZ",
+        "VFR750R"
+      ],
+      "entries": [
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "stock",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "stock",
+          "stages": null,
+          "slot": 1,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "stock",
+          "stages": null,
+          "slot": 2,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "tricolor",
+          "stages": null,
+          "slot": 3,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "red",
+          "stages": null,
+          "slot": 4,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "red",
+          "stages": null,
+          "slot": 5,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "red",
+          "stages": null,
+          "slot": 6,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "red",
+          "stages": null,
+          "slot": 7,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "blue",
+          "stages": null,
+          "slot": 8,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "blue",
+          "stages": null,
+          "slot": 9,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "blue",
+          "stages": null,
+          "slot": 10,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "blue",
+          "stages": null,
+          "slot": 11,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "black",
+          "stages": null,
+          "slot": 12,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "black",
+          "stages": null,
+          "slot": 13,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "black",
+          "stages": null,
+          "slot": 14,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "black",
+          "stages": null,
+          "slot": 15,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 20,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": false
+    },
+    {
+      "id": "section-3",
+      "title": "SECTION 3",
+      "course": "turbo-outrun-section-3",
+      "laps": 1,
+      "vehicles": [
+        "GSX_R750_1985",
+        "GPZ900R_A1",
+        "GSX1100SZ",
+        "VFR750R"
+      ],
+      "entries": [
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "stock",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "stock",
+          "stages": null,
+          "slot": 1,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "stock",
+          "stages": null,
+          "slot": 2,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "tricolor",
+          "stages": null,
+          "slot": 3,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "red",
+          "stages": null,
+          "slot": 4,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "red",
+          "stages": null,
+          "slot": 5,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "red",
+          "stages": null,
+          "slot": 6,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "red",
+          "stages": null,
+          "slot": 7,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "blue",
+          "stages": null,
+          "slot": 8,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "blue",
+          "stages": null,
+          "slot": 9,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "blue",
+          "stages": null,
+          "slot": 10,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "blue",
+          "stages": null,
+          "slot": 11,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "black",
+          "stages": null,
+          "slot": 12,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "black",
+          "stages": null,
+          "slot": 13,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "black",
+          "stages": null,
+          "slot": 14,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "black",
+          "stages": null,
+          "slot": 15,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 20,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": false
+    },
+    {
+      "id": "section-4",
+      "title": "SECTION 4",
+      "course": "turbo-outrun-section-4",
+      "laps": 1,
+      "vehicles": [
+        "GSX_R750_1985",
+        "GPZ900R_A1",
+        "GSX1100SZ",
+        "VFR750R"
+      ],
+      "entries": [
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "stock",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "stock",
+          "stages": null,
+          "slot": 1,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "stock",
+          "stages": null,
+          "slot": 2,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "tricolor",
+          "stages": null,
+          "slot": 3,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "red",
+          "stages": null,
+          "slot": 4,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "red",
+          "stages": null,
+          "slot": 5,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "red",
+          "stages": null,
+          "slot": 6,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "red",
+          "stages": null,
+          "slot": 7,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "blue",
+          "stages": null,
+          "slot": 8,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "blue",
+          "stages": null,
+          "slot": 9,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "blue",
+          "stages": null,
+          "slot": 10,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "blue",
+          "stages": null,
+          "slot": 11,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX_R750_1985",
+          "color": "black",
+          "stages": null,
+          "slot": 12,
+          "ahead": null
+        },
+        {
+          "vehicle": "GPZ900R_A1",
+          "color": "black",
+          "stages": null,
+          "slot": 13,
+          "ahead": null
+        },
+        {
+          "vehicle": "GSX1100SZ",
+          "color": "black",
+          "stages": null,
+          "slot": 14,
+          "ahead": null
+        },
+        {
+          "vehicle": "VFR750R",
+          "color": "black",
+          "stages": null,
+          "slot": 15,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 20,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "CHEVROLET_NOVA_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            },
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_F_150_1975",
+              "weight": 1
+            },
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": false
+    }
+  ]
+}
