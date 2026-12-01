@@ -82,6 +82,62 @@
             "section": "desert-left-2",
             "lane": "h"
           }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "wilderness-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "wilderness-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "wilderness-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "wilderness-left-2",
+            "lane": "h"
+          }
         }
       ],
       "playerSlot": "own",
@@ -208,6 +264,62 @@
           "ahead": {
             "distance": 40,
             "section": "alps-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "old-capital-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "old-capital-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "old-capital-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "old-capital-left-2",
             "lane": "h"
           }
         }
@@ -338,6 +450,62 @@
             "section": "alps-right-2",
             "lane": "k"
           }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "wheat-field-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "wheat-field-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "wheat-field-left-2",
+            "lane": "h"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "wheat-field-left-2",
+            "lane": "h"
+          }
         }
       ],
       "playerSlot": "own",
@@ -465,6 +633,62 @@
             "distance": 40,
             "section": "alps-left-2",
             "lane": "h"
+          }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "old-capital-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "old-capital-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "old-capital-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "old-capital-right-2",
+            "lane": "k"
           }
         }
       ],
@@ -594,6 +818,62 @@
             "section": "alps-right-2",
             "lane": "k"
           }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "wheat-field-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "wheat-field-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "wheat-field-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "wheat-field-right-2",
+            "lane": "k"
+          }
         }
       ],
       "playerSlot": "own",
@@ -720,6 +1000,62 @@
           "ahead": {
             "distance": 40,
             "section": "cloudy-mountain-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 76,
+            "section": "seaside-town-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 64,
+            "section": "seaside-town-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 52,
+            "section": "seaside-town-right-2",
+            "lane": "k"
+          }
+        },
+        {
+          "vehicle": "FERRARI_GTO_1984",
+          "color": "rosso-corsa",
+          "stages": {
+            "first": 5,
+            "last": 6
+          },
+          "slot": null,
+          "ahead": {
+            "distance": 40,
+            "section": "seaside-town-right-2",
             "lane": "k"
           }
         }

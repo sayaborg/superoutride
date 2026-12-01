@@ -47,7 +47,7 @@ test("RENDEZVOUS in OUTRUN's roads begin every stage where a road comes in, and 
   }
 });
 
-test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, and a rival a stage where its road comes in", () => {
+test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage where its road comes in, and all four at the last", () => {
   assert.ok(series && !series.title.startsWith('ARCADE TRIBUTE'));
   assert.deepEqual(
     series.classes.map((runClass) => runClass.course),
@@ -67,15 +67,27 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, and a ri
     // ahead (for now), from STAGE n to STAGE n + 1.
     const course = document(runClass.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
+    const centre = (section) => (laneIds(section).includes('h') ? 'h' : 'k');
+    // At stage 5's head all four come back, by the same rule, one behind another on its centre lane at the car grid's
+    // 12 m: the first met foremost, the last 40 m ahead; they drive to the goal.
     assert.deepEqual(
       others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.ahead]),
-      rivals.map((vehicle, n) => [
-        vehicle,
-        own(vehicle),
-        { first: n + 1, last: n + 2 },
-        null,
-        { distance: 40, section: joins[n].id, lane: laneIds(joins[n]).includes('h') ? 'h' : 'k' },
-      ]),
+      [
+        ...rivals.map((vehicle, n) => [
+          vehicle,
+          own(vehicle),
+          { first: n + 1, last: n + 2 },
+          null,
+          { distance: 40, section: joins[n].id, lane: centre(joins[n]) },
+        ]),
+        ...rivals.map((vehicle, n) => [
+          vehicle,
+          own(vehicle),
+          { first: 5, last: 6 },
+          null,
+          { distance: 40 + 12 * (3 - n), section: joins[4].id, lane: centre(joins[4]) },
+        ]),
+      ],
     );
   });
 });

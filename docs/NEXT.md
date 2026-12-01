@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-3; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-3; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -979,11 +979,16 @@ player until a fork parts them, and all of them drive the last stage together
   entry by the player brings it and that Section's lane (`ahead: {distance, section, lane}`), in place of the stage's
   opening gate and a lane number, which no series used; it appears at the player's speed once its lane has room.
   `ahead.distance` is 40 m for now, K to set in DEV.
-- RV-3: each rival takes its stage's fork's side not taken, moving to that half's centre lane (e or b) before the fork,
-  and leaves where the road not taken's picture ends or out of view, whichever is first. If the format cannot say it
-  simply, report what is missing and keep RV-2's leaving.
-- RV-4: at stage 5's head all four appear, by RV-2's rule, one behind another on the centre lane at the grid's spacing,
-  and drive to the goal, written as further entries of the same vehicles.
+- RV-3 (not made, K to decide): each rival was to take its stage's fork's side not taken, to where that road's
+  picture ends. The format holds no road there to drive: the road not taken is a picture alone (its edges are
+  `leaving-*` boundaries for its Strips, about 43 m off the road taken 52 m into the fork), while its lanes d, e, f
+  (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the course limits, the covered
+  material's edges, close with them; the picture beyond lies outside the limits, which push every vehicle back. A path
+  to drive needs the road not taken as course data, lanes or a branch Section along its picture with ground to where
+  it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own twelve roads included (an exception for six
+  roads is not wanted). Until then the rivals leave as RV-2 has them.
+- RV-4 (made): at stage 5's head all four appear by RV-2's rule, four more entries of the same vehicles, one behind
+  another on the centre lane 12 m apart (the car grid's spacing), 76 to 40 m ahead, and drive to the goal.
 - Not in this stage: the name, the rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo
   0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic), a win or loss shown, the motorcycles' share, and GHOST RIDERS
   in TURBO OUTRUN (sixteen motorcycles in dense traffic on TURBO OUTRUN's roads).

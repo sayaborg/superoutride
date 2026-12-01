@@ -1160,7 +1160,10 @@ own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 
 1985 and the GTO of 1984. Each appears where its stage's road comes in, when the player enters the fork piece's Section
 cut at 362 (the start's on COCONUT BEACH's way in), 40 m ahead of the player (for now, K to set it in DEV) on the road
 coming in's centre lane, h or k, at the player's speed, as soon as that lane has room for it (about 14 m into the
-Section); it leaves as every rival with a last stage does ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)).
+Section); it leaves as every rival with a last stage does ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)). At stage 5's
+head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the
+GOAL: one behind another on the road coming in's centre lane at the car grid's 12 m, the first met foremost and the
+last 40 m ahead (76, 64, 52 and 40 m), and they drive to the goal.
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track,
