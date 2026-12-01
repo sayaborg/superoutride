@@ -6,7 +6,7 @@ Each line is one area as it stands, with the document that owns it.
 
 - **Scene and runs.** One compiled graph scene serves TSUKUBA and the courses raised from the originals' ROMs with RACE,
   TIME ATTACK and FREE PLAY's classes. Without DEV, FREE PLAY offers the courses a series runs (TSUKUBA, and for now the
-  originals of the ARCADE TRIBUTE series delivered); the other originals' courses, in no series, are DEV's
+  originals of the ARCADE TRIBUTE series delivered and RENDEZVOUS IN OUTRUN's roads); the other originals' courses, in no series, are DEV's
   ([Architecture](architecture.md), [Run setup](content-and-gameplay.md#run-setup)).
 - The [six racing vehicles](racing-vehicles.md) are catalog vehicles for FREE PLAY with provisional pictures and sound.
   The NSR500 of 1984 is K's SUPER HANG-ON machine ([Stage NSR](#stage-nsr--the-nsr500-of-1984-and-super-hang-ons-one-make)).
@@ -78,7 +78,7 @@ Each line is one area as it stands, with the document that owns it.
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
   ([Product courses](content-and-gameplay.md#product-courses),
   [Series documents](content-and-gameplay.md#series-documents)).
-- **Courses of the originals.** OUTRUN's twelve roads, SUPER HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's,
+- **Courses of the originals.** OUTRUN's twelve roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's,
   POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s ten, TOP SPEED's seven, CONTINENTAL CIRCUS's eight and BIG
   RUN's six courses are raised from the ROMs by the road data tool ([Original road data](original-road-data.md), [Courses of the
   originals](#courses-of-the-originals)). Stage EX has put them on their road path P: their plans raised from the ROMs'
@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-3; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5, and K's DEV check of RENDEZVOUS IN OUTRUN; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -966,32 +966,32 @@ solids](image-assets.md#model-solids)).
 
 ## Stage RV — RENDEZVOUS IN OUTRUN
 
-K's decisions of 2026-12-01: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN OUTRUN as shown, in capitals) is an original series on OUTRUN's roads, no
-ARCADE TRIBUTE, after the manner of a series with one rival a stage: a rival met where two roads join drives with the
-player until a fork parts them, and all of them drive the last stage together
-([series](content-and-gameplay.md#series-documents), [product](product.md#the-games-own-series)).
+K's decisions of 2026-12-01 and 2026-12-02: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN OUTRUN as shown,
+in capitals) is an original series on OUTRUN's roads, no ARCADE TRIBUTE, after the manner of a series with one rival a
+stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at stage 5, are made
+([series](content-and-gameplay.md#series-documents), [its roads](outrun-road-data.md#outruns-roads)). What remains:
 
-- RV-1 (made): six roads, the LONG roads' forks each started into COCONUT BEACH as a SHORT road is (L), raised by
-  OUTRUN's conversion beside its own twelve, which stay byte for byte
-  ([OUTRUN's roads](outrun-road-data.md#outruns-roads)); the series of six classes, the TESTAROSSA alone, OUTRUN's
-  clock, one lane group of OUTRUN's seven cars (weight 3) and three motorcycles (weight 1).
-- RV-2 (made): stages 1 to 4's rivals appear where their stage's road comes in. An ahead entry names the Section whose
-  entry by the player brings it and that Section's lane (`ahead: {distance, section, lane}`), in place of the stage's
-  opening gate and a lane number, which no series used; it appears at the player's speed once its lane has room.
-  `ahead.distance` is 40 m for now, K to set in DEV.
-- RV-3 (not made, K to decide): each rival was to take its stage's fork's side not taken, to where that road's
-  picture ends. The format holds no road there to drive: the road not taken is a picture alone (its edges are
-  `leaving-*` boundaries for its Strips, about 43 m off the road taken 52 m into the fork), while its lanes d, e, f
-  (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the course limits, the covered
-  material's edges, close with them; the picture beyond lies outside the limits, which push every vehicle back. A path
-  to drive needs the road not taken as course data, lanes or a branch Section along its picture with ground to where
-  it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own twelve roads included (an exception for six
-  roads is not wanted). Until then the rivals leave as RV-2 has them.
-- RV-4 (made): at stage 5's head all four appear by RV-2's rule, four more entries of the same vehicles, one behind
-  another on the centre lane 12 m apart (the car grid's spacing), 76 to 40 m ahead, and drive to the goal.
-- Not in this stage: the name, the rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo
-  0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic), a win or loss shown, the motorcycles' share, and GHOST RIDERS
-  in TURBO OUTRUN (sixteen motorcycles in dense traffic on TURBO OUTRUN's roads).
+- Next PR, RV-5: find why, with traffic, the player's run driver sometimes reaches GAME OVER before the second
+  checkpoint (B and E, 3 of 8 runs over seeds 1, 2, 3, 7 and 3141592653, about 5.2 to 5.5 km in, after recoveries in
+  COCONUT BEACH; OUTRUN B and E with the same seeds, none), and report which class, which seed and where it stops. K
+  decides the fix after the report.
+- RV-3 is not made (K, 2026-12-02): a rival leaves as every rival with a last stage does, out of view in the next
+  stage, and does not take its fork's side not taken. Making it needs a road there to drive: the road not taken is a
+  picture alone (its edges are `leaving-*` boundaries for its Strips, about 43 m off the road taken 52 m into the
+  fork), while its lanes d, e, f (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the
+  course limits, the covered material's edges, close with them, so the picture beyond lies outside the limits, which
+  push every vehicle back. A path needs the road not taken as course data, lanes or a branch Section along its picture
+  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own twelve roads included
+  (an exception for six roads is not wanted).
+- Stage 2's rival, the 911 Turbo 3.3, touches the course limit just after it joins on C RIGHT, D and E, coming in from
+  the right (seed 7, no traffic; it does not recover). A rival taking the racing line where the roads close is up to
+  15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).
+- Provisional, K to set in DEV: the name; `ahead.distance`, 40 m; stage 5's order, the first met foremost (76, 64, 52
+  and 40 m); the motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the
+  cars' 3); the rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach
+  1.21, GTO 1.24, the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.
+- Not in this stage: a win or loss shown, and GHOST RIDERS in TURBO OUTRUN (sixteen motorcycles in dense traffic on
+  TURBO OUTRUN's roads).
 
 ## Stage TF — Traffic in two kinds
 
