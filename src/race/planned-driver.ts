@@ -11,6 +11,7 @@ import { fullSteeringYawRate } from '../vehicle/physics/vehicle-physics.js';
 import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
 import { createSteeringRule, driverSteering } from '../vehicle/steering-rule.js';
 import type { VehicleLimits } from '../vehicle/vehicle-limits.js';
+import { apRecord } from './ap-record.js';
 
 /**
  * The planned driver's policy values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)). `version`
@@ -653,6 +654,12 @@ function plan(
     ws.constrained.set(ws.free);
     ws.plan.target = ws.plan.free;
   } else ws.plan.target = backwardPass(limits, ws, u, ws.constrained, terminal, 0, stop, ahead * ahead);
+  // Stage AP trial only: the speed now held to the cornering speed of the cell the vehicle is in.
+  if (apRecord.brakeTrial && ws.count > 0) {
+    const cap = Math.sqrt(ws.cornering.squared[ws.segmentCells[1]!]!);
+    ws.plan.free = Math.min(ws.plan.free, cap);
+    ws.plan.target = Math.min(ws.plan.target, cap);
+  }
   return ws.plan;
 }
 

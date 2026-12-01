@@ -29,6 +29,7 @@ import {
 } from './lane-following.js';
 import type { createRoadsideObjects } from './object-contacts.js';
 import { presentTarget, type PresentVehicle } from './present-vehicle.js';
+import { apRecord } from './ap-record.js';
 
 /**
  * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, passing or
@@ -155,6 +156,7 @@ export function createLaneDriving(options: {
       following.leader(intent, driven.sighting, sightings),
       true,
     );
+    apRecord.hook?.linePlan(driven, plan.free, plan.target, offset);
     const { resolution, blendSeconds, blendLeast } = PATH_OFFSET;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
@@ -188,6 +190,7 @@ export function createLaneDriving(options: {
       driving.target = (station: number) => laneField.targetL(station, intent);
       driven.sighting.target = driving.target(driven.sighting.s);
     }
+    apRecord.hook?.lineDone(driven);
     return plannedDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace, plan.target);
   };
   /*
@@ -233,7 +236,10 @@ export function createLaneDriving(options: {
       // Between its plans a driver drives its held plan, deciding nothing about other vehicles.
       if (!replanDue(driving.workspace, driving.target, s))
         return heldDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace);
-      if (driving.offset) return driveLine(driven, driving.offset, domain);
+      if (driving.offset) {
+        apRecord.hook?.begin(driven);
+        return driveLine(driven, driving.offset, domain);
+      }
       const ahead = s + PLANNED_DRIVER.lookahead;
       // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
       // it, whichever comes first.
