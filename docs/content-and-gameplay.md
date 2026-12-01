@@ -922,8 +922,10 @@ first step it can: at the player's route station plus its ahead distance, on its
 as a driver's lane is), moving at the player's speed then, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
 ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
-vehicle ahead to those behind it. A rival appearing takes the racing line from its lane's centre
-([Path offsets](#path-offsets)). It waits for a later step while its lane there leaves its vehicle no room (narrower
+vehicle ahead to those behind it. A rival appearing on the road drivers drive takes the racing line from its lane's
+centre ([Path offsets](#path-offsets)); one appearing on another road, a road coming in, keeps its lane as traffic
+does until that lane is a lane of the road drivers drive, and then takes the racing line from where it is (the racing
+line's edge margin is that road's, which a road coming in lies beyond). It waits for a later step while its lane there leaves its vehicle no room (narrower
 than its footprint: a road coming in widens its lanes from nothing), while its place overlaps another vehicle's
 footprint or while a driven vehicle behind in its lane, whose
 driver does not pass, could not stop for it (one moving backward can): for that vehicle's route speed `v_b` and its driver's braking `a_b`,

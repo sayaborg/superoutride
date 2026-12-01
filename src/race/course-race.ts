@@ -352,8 +352,12 @@ export function createCourseRace(options: {
   // An entry appearing ahead (K, 2026-12-01) is reached when the player enters its Section in the entry's first stage:
   // from then it appears its distance ahead of the player on that Section's lane, at the player's speed then, its
   // progress counting the gates after that station. It waits for a later step while its lane there has no room for it
-  // (`roomy`), its place lies on another vehicle's footprint, or a vehicle behind could not stop for it.
+  // (`roomy`), its place lies on another vehicle's footprint, or a vehicle behind could not stop for it. On the road
+  // drivers drive it takes the racing line from its lane's centre; on another road (a road coming in) it keeps its lane
+  // as traffic does until that lane is a lane of the road drivers drive (`join`).
   const reached = new Map<(typeof rivals)[number], LaneIntent>();
+  // The rivals keeping their lanes on a road coming in, each with its racing line driving, held until it joins.
+  const joining = new Map<(typeof rivals)[number], VehicleDriving>();
   const appear = () => {
     let appeared = false;
     const playerS = player.actor.vehicle.course.s;
@@ -373,17 +377,33 @@ export function createCourseRace(options: {
       }
       const s = playerS + entry.ahead.distance;
       if (!laneField.roomy(s, lane)) continue;
-      const { intent, driver, offset } = c.body.driving!;
-      // It takes the racing line from its lane's centre.
-      takeLine(intent, s, laneField.targetL(s, lane), offset!);
-      c.body.driving!.target = (station: number) => laneField.targetL(station, intent);
-      const target = c.body.driving!.target;
-      if (placement.occupied(c.actor.model, s, target(s))) continue;
-      const speed = laneDriving.appearanceSpeed(c.actor.model, s, intent, driver, player.actor.vehicle.speed);
+      const own: LaneIntent = { ...lane };
+      laneField.carry(own, s);
+      const line = c.body.driving!;
+      const keeps = !laneField.roadLanes(s, own.width).includes(own.lane);
+      if (!keeps) {
+        // It takes the racing line from its lane's centre.
+        takeLine(line.intent, s, laneField.targetL(s, own), line.offset!);
+        line.target = (station: number) => laneField.targetL(station, line.intent);
+      }
+      const driving: VehicleDriving = keeps
+        ? { ...line, intent: own, offset: null, target: (station: number) => laneField.targetL(station, own) }
+        : line;
+      const l = driving.target(s);
+      if (placement.occupied(c.actor.model, s, l)) continue;
+      const speed = laneDriving.appearanceSpeed(
+        c.actor.model,
+        s,
+        driving.intent,
+        line.driver,
+        player.actor.vehicle.speed,
+      );
       if (speed === null) continue;
-      c.body.actor = spawn(entry, { s, l: target(s), initialSpeed: speed });
+      c.body.driving = driving;
+      if (keeps) joining.set(c, line);
+      c.body.actor = spawn(entry, { s, l, initialSpeed: speed });
       // It starts where it appears: it moved from nowhere, so its contacts sweep nothing before it.
-      Object.assign(c.body.previous, { s, l: target(s) });
+      Object.assign(c.body.previous, { s, l });
       c.observer = createRouteProgress(lines, c.actor.vehicle.course, s);
       c.present = c.appeared = true;
       appeared = true;
@@ -391,6 +411,21 @@ export function createCourseRace(options: {
     if (appeared) {
       active = competitors.filter((c) => c.present);
       refreshBodies();
+    }
+  };
+  // A rival keeping its lane on a road coming in takes the racing line from where it is once its lane is a lane of the
+  // road drivers drive.
+  const join = () => {
+    for (const [c, line] of joining) {
+      const { intent } = c.body.driving!;
+      const { s, l } = c.actor.vehicle.course;
+      laneField.carry(intent, s);
+      if (c.present && !laneField.roadLanes(s, intent.width).includes(intent.lane)) continue;
+      joining.delete(c);
+      if (!c.present) continue;
+      takeLine(line.intent, s, l, line.offset!);
+      line.target = (station: number) => laneField.targetL(station, line.intent);
+      c.body.driving = line;
     }
   };
   const depart = () => {
@@ -747,6 +782,7 @@ export function createCourseRace(options: {
       if (ending.end.status === 'GOAL') takeOver();
     } else {
       depart();
+      join();
       appear();
     }
     stepObservation.recovered = player.body.recovered;

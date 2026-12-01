@@ -86,4 +86,12 @@ test('an ahead entry appears where the player enters its Section: its distance a
   assert.ok(Math.abs(courseBoundaryAt(lane.center, at) - occurrence.lateralOrigin - place.l) < 1e-6);
   assert.ok(courseBoundaryAt(lane.width, at) >= esprit.actor.model.compiledVehicle.footprint);
   assert.ok(player.course.s - entered < 30, `${player.course.s - entered} m into the Section`);
+  // On the road coming in it keeps its lane, no course limit pushing it, until its lane is the road drivers drive's;
+  // then it drives the racing line.
+  assert.equal(esprit.body.driving.offset, null);
+  for (let tick = 0; tick < 5 / SIM_DT; tick++) {
+    const step = race.advance(null);
+    assert.ok(!step.barriers.includes(esprit.id), 'a course limit pushed the rival');
+  }
+  assert.notEqual(esprit.body.driving.offset, null, 'the rival drives the racing line');
 });
