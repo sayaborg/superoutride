@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-1 awaits K's decision on main, then its next step; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5, and K's DEV check of RENDEZVOUS IN OUTRUN; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-1 awaits K's decision on main, then its next step; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -968,7 +968,9 @@ solids](image-assets.md#model-solids)).
 
 K's decisions of 2026-12-01 and 2026-12-02: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN OUTRUN as shown,
 in capitals) is an original series on OUTRUN's roads, no ARCADE TRIBUTE, after the manner of a series with one rival a
-stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at stage 5, are made
+stage. Its six roads, its series and its rivals, stages 1 to 4's, each turning into its fork's road not taken (RV-3,
+K, 2026-12-02: seen to go along the road not taken's picture, no road there to drive), and all four at stage 5, are
+made
 ([series](content-and-gameplay.md#series-documents), [its roads](outrun-road-data.md#outruns-roads)). What remains:
 
 - RV-5's report, K to decide the fix: with traffic the player's run driver reaches GAME OVER at the first fork, its
@@ -985,14 +987,6 @@ stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at
   OUTRUN's none. A RENDEZVOUS player reaches it after the start piece's 544 m more of run-up, at up to 60 m/s (48 to
   60 in the runs that hit it), where OUTRUN's, about 900 m from a standing start, comes at 25 to 52. The rivals add
   their contacts with the player in COCONUT BEACH (0.5 a run) and the rest of the difference.
-- RV-3 is not made (K, 2026-12-02): a rival leaves as every rival with a last stage does, out of view in the next
-  stage, and does not take its fork's side not taken. Making it needs a road there to drive: the road not taken is a
-  picture alone (its edges are `leaving-*` boundaries for its Strips, about 43 m off the road taken 52 m into the
-  fork), while its lanes d, e, f (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the
-  course limits, the covered material's edges, close with them, so the picture beyond lies outside the limits, which
-  push every vehicle back. A path needs the road not taken as course data, lanes or a branch Section along its picture
-  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own six roads included
-  (an exception for RENDEZVOUS's six is not wanted).
 - Stage 2's rival, the 911 Turbo 3.3, touches the course limit just after it joins on C RIGHT, D and E, coming in from
   the right (seed 7, no traffic; it does not recover). A rival taking the racing line where the roads close is up to
   15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).

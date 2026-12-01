@@ -914,7 +914,19 @@ player has crossed since GO, continuing across laps and counted by number whiche
 k runs from the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A competitor whose entry has a
 stage interval is present in the run until the player has crossed its last stage's closing gate and the
 competitor is out of view: behind the camera, or farther from it than the farthest rendered depth, both read from
-the camera window in the Route runtime's loading coverage. Leaving is final. A competitor that is not present is not
+the camera window in the Route runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A
+competitor with a last stage whose last stage holds a parting with a road not taken's picture leaves there (K,
+2026-12-02): once it is in the Section that ends at the parting, with the parting within its driver's lookahead (480 m),
+it keeps the lane of that Section where the picture's middle begins (of the lanes at the Section's end there for its
+vehicle, `roomy`, on the side not taken of their middle, the nearest to it: on a narrow road the outer one) as traffic
+keeps its lane, its lane held to the parting (`until`: where it ends beyond is not its concern). At the parting, still
+on the side taken of the road's middle, it leaves the run there; otherwise it leaves its physics and goes on along the
+picture's middle, halfway between its outermost edges, its lateral off the middle at the parting closing evenly to none
+at the picture's end, at the speed it had there, heading along its way (`placeVehicle`: placed on the plan and profile,
+no tire, contact, recovery or powertrain law), out of contact and of every driver's sight, and leaves when the picture
+ends (where its first edge ends) or when it is out of view, whichever is first. The picture is the parting's Section's
+`leaving-*` boundaries, the road not taken's edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without
+them is not left at. A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing ahead (K, 2026-12-01: where a road comes in) is
 reached in the step in which the player enters its Section in the entry's first stage, and from then appears in the
@@ -1172,7 +1184,8 @@ own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 
 1985 and the GTO of 1984. Each appears where its stage's road comes in, when the player enters the fork piece's Section
 cut at 362 (the start's on COCONUT BEACH's way in), 40 m ahead of the player (for now, K to set it in DEV) on the road
 coming in's centre lane, h or k, at the player's speed, as soon as that lane has room for it (about 14 m into the
-Section); it leaves as every rival with a last stage does ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)). At stage 5's
+Section); at its stage's fork it turns into the road not taken and is seen to go off along its picture (K,
+2026-12-02; [Race time and events](#race-time-and-events)). At stage 5's
 head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the
 GOAL: one behind another on the road coming in's centre lane at the car grid's 12 m, the first met foremost and the
 last 40 m ahead (76, 64, 52 and 40 m), and they drive to the goal.

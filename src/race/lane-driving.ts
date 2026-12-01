@@ -246,7 +246,8 @@ export function createLaneDriving(options: {
       if (!replanDue(driving.workspace, driving.target, s))
         return heldDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace);
       if (driving.offset) return driveLine(driven, driving.offset, domain);
-      const ahead = s + driver.terms.lookahead;
+      // Within the lookahead, or to the station its lane is held to.
+      const ahead = Math.min(s + driver.terms.lookahead, intent.until ?? Infinity);
       // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
       // it, whichever comes first.
       const seamEnd = (lane: number) => {

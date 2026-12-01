@@ -149,6 +149,49 @@ export function createVehicle(
   return state;
 }
 
+/**
+ * Places a vehicle with none of its physics (K, 2026-12-02: a rival going on along the road not taken's picture): on
+ * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way at `speed`,
+ * its wheels rolling at it. No tire, contact, recovery or powertrain law runs, and (s, l) needs no surface material.
+ */
+export function placeVehicle(
+  { coordinates, height, surfaces }: VehicleWorld,
+  vehicle: VehicleState,
+  model: VehicleModel,
+  at: { readonly s: number; readonly l: number; readonly turn: number; readonly speed: number },
+): void {
+  const { s, l, turn, speed } = at;
+  const surface = sampleSurfaceGeometryAtCoordinate(
+    coordinates,
+    height,
+    surfaces,
+    { s, l, inDomain: true },
+    createSurfaceGeometryWorkspace(),
+  );
+  const { compiledVehicle } = model;
+  const position = add3(surface.point, scale3(surface.normal, compiledVehicle.desiredCgHeight));
+  const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z) + turn;
+  Object.assign(vehicle, {
+    x: position.x,
+    y: position.y,
+    z: position.z,
+    velocityX: Math.sin(yaw) * speed,
+    velocityY: 0,
+    velocityZ: Math.cos(yaw) * speed,
+    yaw,
+    pitch: surface.gradeAngle,
+    yawRate: 0,
+    pitchRate: 0,
+    frontSteerAngle: 0,
+    frontWheelOmega: speed / compiledVehicle.frontStation.rollingRadius,
+    rearWheelOmega: speed / compiledVehicle.rearStation.rollingRadius,
+    longitudinalAcceleration: 0,
+    lateralAcceleration: 0,
+  });
+  Object.assign(vehicle.course, { s, l, inDomain: true });
+  publishVehicleRenderY(vehicle, model);
+}
+
 /** Refreshes the render-height observation after any pose change outside an update. */
 export function publishVehicleRenderY(vehicle: VehicleState, model: VehicleModel): void {
   vehicle.renderY = vehicle.y - model.compiledVehicle.desiredCgHeight;

@@ -102,6 +102,11 @@ export interface LaneIntent extends DriverIntent {
   lane: number;
   at: number;
   width?: number;
+  /**
+   * A route station its lane is held to: where the lane ends beyond it is not the driver's concern (K, 2026-12-02: a
+   * rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at). None, no hold.
+   */
+  until?: number;
 }
 
 /**
