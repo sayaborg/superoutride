@@ -29,8 +29,9 @@ export const OUTRUN_NAMES: ReadonlyMap<number, string> = new Map([
 export interface OutrunRoute {
   readonly id: string;
   /**
-   * A SHORT road's start (K, 2026-10-24): on the road from beyond the map into the third row's top stage, DESERT (L), or
-   * its bottom one, CLOUDY MOUNTAIN (R); none, COCONUT BEACH's GO.
+   * Its start on the road from beyond the map into its first stage, a fork piece as the other side takes it (K,
+   * 2026-10-24 and 2026-12-01): L into its first row's top stage, R into its bottom one; none, COCONUT BEACH's GO. A road
+   * begins on the row as many rows before the map's last (`LAST_ROW`) as it has forks.
    */
   readonly start?: 'L' | 'R';
   /** Each fork's side, left (L) or right (R), in order. */
@@ -51,6 +52,31 @@ export const OUTRUN_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'outrun-short-d', start: 'R', forks: 'RL' },
   { id: 'outrun-short-e', start: 'R', forks: 'RR' },
 ]);
+/**
+ * RENDEZVOUS in OUTRUN's roads (K, 2026-12-01): the six LONG roads' forks, each road started as a SHORT road is, on the
+ * road from beyond the map into COCONUT BEACH, its own road the left one and the road coming in at 362 the right (L, as
+ * into DESERT), so that every stage, the first too, begins where two roads join.
+ */
+export const RENDEZVOUS_ROUTES: readonly OutrunRoute[] = Object.freeze([
+  { id: 'rendezvous-in-outrun-a', start: 'L', forks: 'LLLL' },
+  { id: 'rendezvous-in-outrun-b', start: 'L', forks: 'LRLL' },
+  { id: 'rendezvous-in-outrun-c-left', start: 'L', forks: 'LRRL' },
+  { id: 'rendezvous-in-outrun-c-right', start: 'L', forks: 'RLLR' },
+  { id: 'rendezvous-in-outrun-d', start: 'L', forks: 'RLRR' },
+  { id: 'rendezvous-in-outrun-e', start: 'L', forks: 'RRRR' },
+]);
+/**
+ * The roads the conversion raises, each set with the title its documents' names begin by (`routeName`): OUTRUN's own,
+ * then RENDEZVOUS in OUTRUN's, RENDEZVOUS alone within a document name's 21 code units (its display name, RENDEZVOUS in
+ * OUTRUN A, is its course texts').
+ */
+export const OUTRUN_ROAD_SETS: readonly { readonly title: string; readonly routes: readonly OutrunRoute[] }[] =
+  Object.freeze([
+    { title: 'OUTRUN', routes: OUTRUN_ROUTES },
+    { title: 'RENDEZVOUS', routes: RENDEZVOUS_ROUTES },
+  ]);
+/** The original's map's last row, the fifth, whose stages end in the goals. */
+export const LAST_ROW = 4;
 /** The map's row a SHORT road starts in, the third: its top stage is column 0, its bottom one column 2. */
 export const SHORT_ROW = 2;
 

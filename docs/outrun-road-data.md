@@ -554,7 +554,7 @@ procedure, which its conversion runs from its ROMs as OUTRUN's does, without a d
 ## Course documents
 
 `npm run road-data -- outrun-course` ([Development](development.md#road-data-commands)) reads the ROM set above and writes
-[OUTRUN's roads](#outruns-roads) to `content/originals/courses/`; with `--check` it rebuilds them and fails where one differs from
+[OUTRUN's roads](#outruns-roads), RENDEZVOUS in OUTRUN's among them, to `content/originals/courses/`; with `--check` it rebuilds them and fails where one differs from
 the committed document. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
 
 The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. A lane is K's 3.6 m over the original's lane
@@ -650,15 +650,19 @@ The roads are made of pieces, each one shape whatever comes before or after it (
   ground's colors with it, over the change's 260.44 m (Skies, [Sky baking](original-road-data.md#sky-baking)). Entering a fork piece L leaves the stage by lane b, R by e; leaving, L by b and R by e, the road
   taken's middle lane, so the side taken enters the next stage's d, e, f (L), its centre lane e, or a, b, c (R), its
   centre lane b.
-- **SHORT starts** (`routeSpans`, K, 2026-10-24). A SHORT road starts on the road from beyond the map into the third
-  row's top stage, DESERT (L), or its bottom one, CLOUDY MOUNTAIN (R): a fork piece from w₀ = 0 as the other side
-  takes it (L's as R's, R's as L's). Its GO is where the fork stretch's first curve ends, 160, where its curve table
+- **Starts** (`routeSpans`, K, 2026-10-24 and 2026-12-01). A SHORT road starts on the road from beyond the map into the
+  third row's top stage, DESERT (L), or its bottom one, CLOUDY MOUNTAIN (R), and a RENDEZVOUS in OUTRUN road on the
+  road from beyond the map into the first row's one stage, COCONUT BEACH (L): a fork piece from w₀ = 0 as the other
+  side takes it (L's as R's, R's as L's), so that its road is the left one and the road coming in at 362 the right
+  (L). Its GO is where the fork stretch's first curve ends, 160, where its curve table
   returns to straight; 208 m of straight follow before its second curve. Its own road reaches 6 m behind GO, and 180 m of
   straight, level, behind that ([The road's plan](original-road-data.md#the-roads-plan)); the fork stretch reaches
   314.4 m farther back, to its start, which the course does not take. The road not taken has ended before GO. It is level (the fork stretch's height table 0 is), in the
   entered stage's colors and sky, and cut at 362 as a fork piece. Its grid and start objects are COCONUT BEACH's on its
   road, not mirrored: the grids on its centre lane and the lane left of it, the objects across from its road as from
-  COCONUT BEACH's left road at 450. The entered stage has its checkpoint as from a fork.
+  COCONUT BEACH's left road at 450. The entered stage has its checkpoint as from a fork, and starts, as every stage
+  entered from a fork, at the fork stretch's closed width, 212: COCONUT BEACH so entered has no road's entry and none
+  of its game's start's width, 450.
 - **Goal pieces** (`stageSpan` with a goal), the goal stretch (S's path at 0x3ACA0) from 0 to its path's end, 624, after
   its stage in one span: the original's road past its GOAL to where its table ends (K, 2026-10-28). Each stage of row 5
   ends in the goal its place in the stage table numbers (the byte at 0xE4EC + its place, 0x8A04's `move.b (a0, d0.w)`):
@@ -673,8 +677,8 @@ The roads are made of pieces, each one shape whatever comes before or after it (
 
 ### OUTRUN's roads
 
-Each road (`outrunRoad`) is a LINEAR course of pieces: the first row's stage, or a SHORT road's start and the third
-row's stage it enters, each fork's side taken (left to the next row's stage at the same place counted from the left,
+Each road (`outrunRoad`) is a LINEAR course of pieces: the first row's stage, or a road's start and the stage it
+enters (a SHORT road's the third row's, a RENDEZVOUS in OUTRUN road's the first's), each fork's side taken (left to the next row's stage at the same place counted from the left,
 right to the one after it), and the last stage with its goal.
 Each span is laid in the world after the one before, the next's centre lane's centre on the
 Link's lane's centre:
@@ -697,7 +701,7 @@ Link's lane's centre:
   it stands beside.
 - **Guidance** is not the road's (K, 2026-10-24): the road is the original's, and each fork's `parting` gate tells the
   HUD the side taken.
-- **Gates.** The grids on COCONUT BEACH (a SHORT road's on its start, as there) by [the grid's
+- **Gates.** The grids on COCONUT BEACH (a road with a start's on its start, as there) by [the grid's
   rule](original-road-data.md#the-grid), on lanes a and b, with no rival of the original's: the car grid's first slot at
   GO at lane b's centre, the start line there, where the original's car stands (a game's start clears its x, 0x8564,
   and sets the width to 450, 0xB4E4; the width's first change then carries the car from 0 to the left road's centre,
@@ -731,9 +735,9 @@ The roads are K's (2026-10-24): six LONG, C's two LRRL and RLLR, and six SHORT. 
 pieces is run by a road, each stage of the third row by four roads and each of the fourth by three; LONG C runs
 neither SHORT C's stages, and only A and E, whose last stages no other road reaches, run all of a SHORT road's. A
 road's name (`routeName`, K, 2026-10-24) is OUTRUN, SHORT for a SHORT road, and its goal's letter; C's two of each
-length, the only two roads as long to one goal, add the side they begin by, LEFT or RIGHT: a LONG road's first fork's,
-a SHORT road's start's. Names write no marks; the longest, OUTRUN SHORT C RIGHT, is 20 characters. A course's id is
-its name in lower case, joined by hyphens.
+length, the only two roads as long to one goal, add the side they begin by, LEFT or RIGHT: their first choice, a
+start's or a fork's, that differs (a LONG road's first fork's, a SHORT road's start's). Names write no marks; the
+longest, OUTRUN SHORT C RIGHT, is 20 characters. A course's id is its name in lower case, joined by hyphens.
 
 | Course                 | Name                 | Start, forks | Stages                                                                     |
 | ---------------------- | -------------------- | ------------ | -------------------------------------------------------------------------- |
@@ -749,6 +753,24 @@ its name in lower case, joined by hyphens.
 | `outrun-short-c-right` | OUTRUN SHORT C RIGHT | R, LL        | CLOUDY MOUNTAIN, WHEAT FIELD, DESOLATION HILL (C)                          |
 | `outrun-short-d`       | OUTRUN SHORT D       | R, RL        | CLOUDY MOUNTAIN, SEASIDE TOWN, AUTOBAHN (D)                                |
 | `outrun-short-e`       | OUTRUN SHORT E       | R, RR        | CLOUDY MOUNTAIN, SEASIDE TOWN, LAKESIDE (E)                                |
+
+RENDEZVOUS in OUTRUN's roads (K, 2026-12-01; [its series](content-and-gameplay.md#series-documents)) are the six LONG
+roads' forks, each started as a SHORT road is but into COCONUT BEACH, L: the player's road the left one, the road
+coming in the right, so that all five stages begin where two roads join, the first too. They are raised by the same
+conversion from the same stages and pieces, after OUTRUN's own twelve, which they leave byte for byte as they were
+(their things of several pieces are planned over all eighteen, and plan OUTRUN's as before); they have no edits of
+their own. Their document names are RENDEZVOUS and the letter by the same rule (within a document name's 21 code
+units); their display names, RENDEZVOUS in OUTRUN A to E, and their ids, `rendezvous-in-outrun-` and the letter, are
+the [course texts'](content-and-gameplay.md#course-texts).
+
+| Course                         | Name               | Start, forks | Stages                |
+| ------------------------------ | ------------------ | ------------ | --------------------- |
+| `rendezvous-in-outrun-a`       | RENDEZVOUS A       | L, LLLL      | as `outrun-a`'s       |
+| `rendezvous-in-outrun-b`       | RENDEZVOUS B       | L, LRLL      | as `outrun-b`'s       |
+| `rendezvous-in-outrun-c-left`  | RENDEZVOUS C LEFT  | L, LRRL      | as `outrun-c-left`'s  |
+| `rendezvous-in-outrun-c-right` | RENDEZVOUS C RIGHT | L, RLLR      | as `outrun-c-right`'s |
+| `rendezvous-in-outrun-d`       | RENDEZVOUS D       | L, RLRR      | as `outrun-d`'s       |
+| `rendezvous-in-outrun-e`       | RENDEZVOUS E       | L, RRRR      | as `outrun-e`'s       |
 
 SAND reaches the car's [lateral
 limit](original-road-data.md#the-ground-beside-the-road), 500 units from its road's centre (the word at 0xE2F4, which
@@ -832,6 +854,9 @@ constants](original-road-data.md#the-hardwares-constants)).
 | ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OUTRUN_NAMES`                     | the 15 stages'                         | the original's map's, a picture: no program holds a stage's name as text ([OUTRUN's stages](#outruns-stages))                               |
 | `OUTRUN_ROUTES`                    | six LONG, C's LRRL and RLLR, six SHORT | K's (2026-10-24, [OUTRUN's roads](#outruns-roads))                                                                                          |
+| `RENDEZVOUS_ROUTES`                | the six LONG roads' forks, each L      | K's (2026-12-01, [OUTRUN's roads](#outruns-roads))                                                                                          |
+| `OUTRUN_ROAD_SETS`                 | OUTRUN; RENDEZVOUS                     | the roads raised, each set with the title its document names begin by                                                                       |
+| `LAST_ROW`                         | 4                                      | the original's map's last row, the fifth: a road starts its forks' count of rows before it, checked against the stage table                 |
 | `SHORT_ROW`                        | 2                                      | the original's map's row a SHORT road starts in, the third: its top stage column 0, its bottom one column 2                                 |
 | `OUTRUN_ROAD`, `CENTRE_LINE`       | its lines and edges across; 4 units    | the road ROM's nearest line (`opr-10185`, row 255), checked against it (`checkRoadRom`); its centre line, in the surface's color, not drawn |
 | `ROAD_MATERIAL`, `GROUND_MATERIAL` | `ASPHALT`; `SAND`                      | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                                          |

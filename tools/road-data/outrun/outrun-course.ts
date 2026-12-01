@@ -6,7 +6,7 @@ import { outrunJoining } from './outrun-joined.js';
 import { positionMetres } from '../out-run-hardware/clock.js';
 import { sceneryRoutine, startObjects } from './outrun-sprites.js';
 import { cameraDistance } from '../../../src/view/camera.js';
-import { OUTRUN_NAMES, OUTRUN_ROUTES } from './outrun-constants.js';
+import { OUTRUN_NAMES, OUTRUN_ROAD_SETS } from './outrun-constants.js';
 import { outrunRoad, routeName, routeSpans } from './outrun-layout.js';
 import { CENTRE_INSIDE, checkRoadRom, readStartWidth } from './outrun-cross-section.js';
 import { instruction, word } from '../cpu/program-words.js';
@@ -39,7 +39,7 @@ import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { UNIT_METRES } from '../out-run-hardware/constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 84;
+export const CONVERSION_VERSION = 85;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {
@@ -93,10 +93,14 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   let finalName: ((name: string, shaded: boolean) => string) | undefined;
   const starts = startObjects(programs.main);
   const goalStop = readGoalStop(programs.main);
-  const prepared = OUTRUN_ROUTES.map((route) =>
+  // Every set's roads, OUTRUN's own first, each named among its set.
+  const routes = OUTRUN_ROAD_SETS.flatMap(({ title, routes: set }) =>
+    set.map((route) => ({ ...route, name: routeName(route, set, title) })),
+  );
+  const prepared = routes.map((route) =>
     outrunRoad(routeSpans(route, inputs), {
       id: route.id,
-      name: routeName(route, OUTRUN_ROUTES),
+      name: route.name,
       tables,
       distances,
       kmh,
@@ -147,7 +151,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const [high, low] = instruction(programs.main, 0xc2ca, [0xd079, null, null], "the car's lateral limit");
   const ground = micrometre((word(programs.main, high! * 0x10000 + low!) - CENTRE_INSIDE) * UNIT_METRES);
   const courses = [];
-  for (const [k, route] of OUTRUN_ROUTES.entries()) {
+  for (const [k, route] of routes.entries()) {
     const road = roads[k]!;
     const document = road.write(ground);
     const file = outputs.course(route.id, document);
@@ -197,7 +201,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       courses,
       boards: boards.map((b) => b.name),
       joined: joined.map((thing) => thing.report),
-      plan: OUTRUN_ROUTES.map((route, k) => ({ route: route.id, ...plan[k]! })),
+      plan: routes.map((route, k) => ({ route: route.id, ...plan[k]! })),
       unlayered: joining.unlayered(),
       notConverted: Object.fromEntries([...skipped].map(([kind, n]) => [`kind ${kind}`, n])),
       skies: rows.flat().map(skyName),

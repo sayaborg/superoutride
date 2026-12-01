@@ -8,6 +8,7 @@
  */
 import { GATE_ROOM, VECTOR_RESOLUTION } from '../shared/shared-constants.js';
 import { requireInput } from '../../authoring/authoring-error.js';
+import { romDiffers } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import {
   arrangements,
@@ -34,7 +35,14 @@ import {
   joinedWidth,
   withEntry,
 } from './outrun-pieces.js';
-import { SHORT_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL } from './outrun-constants.js';
+import {
+  LAST_ROW,
+  SHORT_ROW,
+  OUTRUN_ROAD,
+  type OutrunRoute,
+  ROAD_MATERIAL,
+  GROUND_MATERIAL,
+} from './outrun-constants.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
@@ -1210,28 +1218,33 @@ function regimes(
 /** The last column of the map's row `row`: row r holds r + 1 stages, its bottom one column r. */
 const lastColumn = (row: number) => row;
 /**
- * A road's first row and column on the map, counted from the left fork's side: a SHORT road's the SHORT row's top
- * stage or its bottom one, the row's last column.
+ * A road's first row and column on the map, counted from the left fork's side: its row as many before the last
+ * (`LAST_ROW`) as it has forks, a road with a start (`start`) that row's top stage (L) or its bottom one, the row's last
+ * column (R).
  */
-const startOf = (route: OutrunRoute) =>
-  route.start ? { row: SHORT_ROW, column: route.start === 'L' ? 0 : lastColumn(SHORT_ROW) } : { row: 0, column: 0 };
+const startOf = (route: OutrunRoute) => {
+  const row = LAST_ROW - route.forks.length;
+  return { row, column: route.start === 'R' ? lastColumn(row) : 0 };
+};
 /** The goal a road reaches, A to E down the map from the left fork's side: each right fork one further down. */
 const goalLetter = (route: OutrunRoute) =>
   String.fromCharCode(0x41 + startOf(route).column + [...route.forks].filter((f) => f === 'R').length);
 
 /**
- * A road's name among `routes` (K, 2026-10-24): OUTRUN, SHORT if it is, and its goal's letter; where another road of
- * `routes` as long reaches the same goal, the side it begins by, LEFT or RIGHT: a SHORT road's start's, a LONG one's
- * first fork's.
+ * A road's name among `routes` (K, 2026-10-24): its set's `title` (OUTRUN), SHORT if it starts on the SHORT row, and its
+ * goal's letter; where another road of `routes` from the same row reaches the same goal, the side it begins by, LEFT or
+ * RIGHT: its first choice, its start's or a fork's, that differs from the other road's.
  */
-export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[]): string {
-  const twin = routes.some((r) => r !== route && !r.start === !route.start && goalLetter(r) === goalLetter(route));
-  const side = route.start ?? route.forks[0];
+export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[], title = 'OUTRUN'): string {
+  const row = startOf(route).row;
+  const twin = routes.find((r) => r !== route && startOf(r).row === row && goalLetter(r) === goalLetter(route));
+  const choices = (r: OutrunRoute) => [r.start, ...r.forks];
+  const side = twin && choices(route).find((c, k) => c !== choices(twin)[k]);
   return [
-    'OUTRUN',
-    ...(route.start ? ['SHORT'] : []),
+    title,
+    ...(row === SHORT_ROW ? ['SHORT'] : []),
     goalLetter(route),
-    ...(twin ? [side === 'L' ? 'LEFT' : 'RIGHT'] : []),
+    ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : []),
   ].join(' ');
 }
 
@@ -1268,6 +1281,7 @@ interface Step {
 function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
   const fromLeft = inputs.rows.map((row) => [...row].reverse());
   const last = inputs.rows.length - 1;
+  if (last !== LAST_ROW) throw romDiffers(`The stage table holds ${last + 1} rows, not ${LAST_ROW + 1}`);
   const at = (r: number, c: number) => inputs.stages.get(fromLeft[r]![c]!)!;
   const goal = (r: number, c: number) => {
     if (r !== last) return null;
@@ -1291,12 +1305,12 @@ function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
 }
 
 /**
- * A route's spans: a SHORT road's start, each stage of rows 1 to 4 and its fork piece's side taken, and the last stage
- * with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L) has the
- * road taken as its right half (its centre lane e); by a right side (R), its left (b). A SHORT road starts on the road
- * into its first stage from beyond the map (K, 2026-10-24): a fork piece from w₀ = 0 as the other side takes it (L,
- * into DESERT at the map's top, as R's), in its first stage's colors and sky, its GO where the fork stretch's first
- * curve ends.
+ * A route's spans: its start if it has one, each stage of rows 1 to 4 and its fork piece's side taken, and the last
+ * stage with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L)
+ * has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A road with a start (a
+ * SHORT road, K, 2026-10-24, and RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into its first stage from
+ * beyond the map: a fork piece from w₀ = 0 as the other side takes it (L, into DESERT at the map's top, as R's), in its
+ * first stage's colors and sky, its GO where the fork stretch's first curve ends.
  */
 export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] {
   const steps = routeSteps(route, inputs);
