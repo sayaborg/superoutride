@@ -1036,7 +1036,7 @@ sections, as riders filter through the cars of an open road. Its name is an orig
 TURBO OUTRUN's roads and series are not touched.
 
 - GR-1: `RUN_RULE_LIMITS.traffic` 32, from 16, so that 20 a kilometre is not cut short. Sixteen bikes behind the
-  player's run driver on the four sections, three seeds each and no limit, held up to 24 traffic vehicles at once (15
+  player's run driver on the four sections, three seeds each and no limit, held up to 24 traffic vehicles at once (12
   to 24 a run): the appearance line moves with the player, so traffic in view is denser than its positions while the
   player gains on it slowly ([Traffic](content-and-gameplay.md#traffic)). No other class reaches 16: every class with
   traffic, run to its end or 600 s from GO with seeds 7 and 3141592653, held at most 12, and its traffic is the same at
