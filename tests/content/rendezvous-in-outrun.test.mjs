@@ -47,19 +47,36 @@ test("RENDEZVOUS in OUTRUN's roads begin every stage where a road comes in, and 
   }
 });
 
-test('RENDEZVOUS in OUTRUN: six classes of the TESTAROSSA alone, as OUTRUN times them', () => {
+test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, and a rival a stage where its road comes in", () => {
   assert.ok(series && !series.title.startsWith('ARCADE TRIBUTE'));
   assert.deepEqual(
     series.classes.map((runClass) => runClass.course),
     ROADS.map((road) => `rendezvous-in-outrun-${road}`),
   );
+  const rivals = ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'];
+  const own = (id) => vehicles.find((v) => v.compiledVehicle.id === id).listing.visuals.palette;
   series.classes.forEach((runClass, k) => {
     assert.deepEqual(runClass.vehicles, ['TESTAROSSA']);
+    const [player, ...others] = runClass.entries;
     assert.deepEqual(
-      runClass.entries.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.ahead]),
-      [['TESTAROSSA', 'rosso-corsa', null, 0, null]],
+      [player.vehicle, player.color, player.stages, player.slot, player.ahead],
+      ['TESTAROSSA', 'rosso-corsa', null, 0, null],
     );
     assert.equal(runClass.timeMargin, outrun.classes[k].timeMargin);
+    // Stage n's rival, in its own color, appears where the road comes in at stage n's head, on its centre lane, 40 m
+    // ahead (for now), from STAGE n to STAGE n + 1.
+    const course = document(runClass.course);
+    const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
+    assert.deepEqual(
+      others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.ahead]),
+      rivals.map((vehicle, n) => [
+        vehicle,
+        own(vehicle),
+        { first: n + 1, last: n + 2 },
+        null,
+        { distance: 40, section: joins[n].id, lane: laneIds(joins[n]).includes('h') ? 'h' : 'k' },
+      ]),
+    );
   });
 });
 

@@ -211,6 +211,15 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       const { occurrence, at } = place(s);
       return courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.center, at) - occurrence.lateralOrigin;
     },
+    /**
+     * Whether the intent's lane at route station `s` is there for its vehicle (`roomy` for its width); the racing line
+     * always is.
+     */
+    roomy(s: number, intent: DriverIntent) {
+      if (intent.lane === LINE) return true;
+      const { occurrence, at } = place(s);
+      return roomy(courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.width, at), intent.width);
+    },
     /** Rewrite an intent's lane as its lane at route station `s`. */
     carry(intent: { lane: number; at: number }, s: number) {
       intent.lane = laneIn(intent, s);

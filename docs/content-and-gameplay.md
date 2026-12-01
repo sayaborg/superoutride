@@ -916,15 +916,16 @@ stage interval is present in the run until the player has crossed its last stage
 competitor is out of view: behind the camera, or farther from it than the farthest rendered depth, both read from
 the camera window in the Route runtime's loading coverage. Leaving is final. A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
-competitor's presence and the player's STAGE. A competitor joining at a later stage appears in the step in which the
-player enters that stage: at the player's route station plus its ahead distance, in its lane, moving at its
-driver's planned speed there (the speed that is the driver's own planned target at that station, with the vehicle
-ahead in that lane as its constraint, a standing object in that lane counting as a stopped vehicle), and awaits only
-the race gates after that station. An appearance reads the drivers' sightings, refreshed as the vehicles stand when it
-is decided, and the drivers' rules ([Drivers](#drivers)): the appearing
-vehicle, at its lane's centre, in line with the road and at its planned speed, is a vehicle ahead to those behind it. A rival appearing takes the racing line from its lane's centre
-([Path offsets](#path-offsets)). It waits for a
-later step while its place overlaps another vehicle's footprint or while a driven vehicle behind in its lane, whose
+competitor's presence and the player's STAGE. A competitor appearing ahead (K, 2026-12-01: where a road comes in) is
+reached in the step in which the player enters its Section in the entry's first stage, and from then appears in the
+first step it can: at the player's route station plus its ahead distance, on its Section's lane (carried across seams
+as a driver's lane is), moving at the player's speed then, and awaits only the race gates after that station. An
+appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
+([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
+vehicle ahead to those behind it. A rival appearing takes the racing line from its lane's centre
+([Path offsets](#path-offsets)). It waits for a later step while its lane there leaves its vehicle no room (narrower
+than its footprint: a road coming in widens its lanes from nothing), while its place overlaps another vehicle's
+footprint or while a driven vehicle behind in its lane, whose
 driver does not pass, could not stop for it (one moving backward can): for that vehicle's route speed `v_b` and its driver's braking `a_b`,
 the gap Δs and the appearing speed `v`,
 `v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − terminalClearance − v_b × responseSeconds − v × followSeconds)`,
@@ -1015,11 +1016,13 @@ reference run cannot finish, ENDURO RACER's): it needs no reference times, and `
 in its entry's color rather than its own chosen color. `entries` lists the whole field, 1 through 16 entries, each a
 catalog vehicle, a color its sprite set declares, `stages` (null for the whole run, or `{first, last}` with `last`
 at least `first` and no later than the stage count of a run of the course: its race gates along its route, times the laps
-on a circuit) and one appearance. An entry taking part from STAGE 1 has a grid `slot` index (0 through 15) and `ahead:
-null`; grid entries are in grid order with strictly increasing slots. An entry whose first stage is later has `slot:
-null` and `ahead: {distance, lane}`: a positive distance in metres ahead of the player and its lane number, which every
-Section of the course has. The distance falls short of the next race gate
-after the gate opening that stage. Every candidate vehicle of the class has at least one grid
+on a circuit) and one appearance. A grid entry, taking part from STAGE 1, has a grid `slot` index (0 through 15) and
+`ahead: null`; grid entries are in grid order with strictly increasing slots. An entry appearing ahead of the player
+has `stages`, `slot: null` and `ahead: {distance, section, lane}` (K, 2026-12-01; before it read `{distance, lane}`,
+a lane number, which no series used): a positive distance in metres ahead of the player, the ID of the Section whose
+entry by the player in the entry's first stage brings it, and the ID of a lane of that Section. The Section begins
+in that stage on a run of the course, and its start falls short of the stage's next race gate by more than the
+distance. Every candidate vehicle of the class has at least one grid
 entry, which the player can take. `playerSlot` is `own` (the player stands in
 its own entry's slot), `last` (in the rearmost of the grid entries' slots, the other grid entries in order in the slots
 in front of it) or `first` (in the frontmost, the others in order in the slots behind it; K, 2026-11-10, for ENDURO
@@ -1048,7 +1051,8 @@ IDs, the vehicle catalog, the screen pictures and the tracks. A course may be ru
 series. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
 its field uses of the grid it starts from (the bike grid when every entry is a bike and the course has one), no bike
 among the candidate vehicles of a field that is not all bikes on a course with a bike grid (below, [Measured
-products](#measured-products)), every ahead lane below the fewest lanes of the course's Sections, and rank limits naming
+products](#measured-products)), every ahead entry's Section beginning in its first stage short of the next race gate
+by more than its distance and having its lane, and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
 build admits every class; a Run admits the class it drives.
 
@@ -1149,7 +1153,12 @@ series set on OUTRUN's roads, where roads fork and join without end, a rival met
 player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS IN OUTRUN A,
 B, C LEFT, C RIGHT, D and E, run [its six roads](outrun-road-data.md#outruns-roads), OUTRUN's LONG roads' stages each
 begun where a road comes in, one run each, timed as OUTRUN's: B to E with a margin of 1.35, A without a clock. The player
-drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`), for now without rivals ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)).
+drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of stages 1 to 4 has its rival, in its
+own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3 of 1986, the Countach 5000 QV of
+1985 and the GTO of 1984. Each appears where its stage's road comes in, when the player enters the fork piece's Section
+cut at 362 (the start's on COCONUT BEACH's way in), 40 m ahead of the player (for now, K to set it in DEV) on the road
+coming in's centre lane, h or k, at the player's speed, as soon as that lane has room for it (about 14 m into the
+Section); it leaves as every rival with a last stage does ([NEXT](NEXT.md#stage-rv--rendezvous-in-outrun)).
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track,

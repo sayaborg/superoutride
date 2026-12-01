@@ -160,6 +160,8 @@ export function createCourseRace(options: {
     driving: VehicleDriving | null,
     pacing: RivalPacing | null,
     stages: RunEntry['stages'],
+    /** Whether it appears ahead of the player, absent until then; else it is in the run from the grid. */
+    appearsAhead = false,
   ) => {
     const body = createPresentVehicle(id, actor, driving, defaultSteering(actor.model), (self, s) =>
       placement.recoveryPlace(self, s),
@@ -180,9 +182,9 @@ export function createCourseRace(options: {
        * Whether the competitor is in the run: one that has not yet appeared or has left is never moved, ranked,
        * judged, drawn or voiced.
        */
-      present: stages === null || stages.first === 1,
+      present: !appearsAhead,
       /** Whether the competitor has entered the run; its leaving is final. */
-      appeared: stages === null || stages.first === 1,
+      appeared: !appearsAhead,
       observer: createRouteProgress(lines, body.vehicle.course),
       get progress() {
         return this.observer.state;
@@ -191,7 +193,7 @@ export function createCourseRace(options: {
        * Race time its current lap began: GO for a competitor on the grid, else its latest FINISH line crossing; null for
        * one that appeared ahead until it first crosses the FINISH line.
        */
-      lapStartSeconds: (stages === null || stages.first === 1 ? 0 : null) as number | null,
+      lapStartSeconds: (appearsAhead ? null : 0) as number | null,
       /** On a CIRCUIT, its fastest complete lap in seconds; null until it completes one, and on other course types. */
       bestLapSeconds: null as number | null,
       /** On a CIRCUIT, its latest complete lap in seconds; null until it completes one, and on other course types. */
@@ -247,7 +249,7 @@ export function createCourseRace(options: {
     // A grid rival takes the racing line from its slot; an ahead entry names its lane, read where it appears, and a
     // CHASE rival takes the line where it appears; until then nothing reads it.
     const width = modelOf(entry.vehicle).compiledVehicle.footprint;
-    const intent: LaneIntent = entry.ahead ? { lane: entry.ahead.lane, at: 0, width } : { lane: LINE, at: 0 };
+    const intent: LaneIntent = { lane: LINE, at: 0, ...(entry.ahead && { width }) };
     // A grid rival takes the racing line from its slot; an ahead entry when it appears, from its lane.
     const offset = entry.slot ? takeLine(intent, gridRouteS(runtime.route, entry.slot), entry.slot.l) : lineOffset();
     // Until it appears, an ahead entry's actor waits unmoved at the player's slot; nothing reads it.
@@ -267,6 +269,7 @@ export function createCourseRace(options: {
       },
       { pace, set },
       entry.stages,
+      entry.ahead !== null,
     );
   });
   const resync = (c: typeof player) => c.observer.resync(c.actor.vehicle.course);
@@ -346,30 +349,41 @@ export function createCourseRace(options: {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;
     return s < cameraS || s - cameraS > view.far;
   };
-  // An entry from a later stage appears ahead of the player when the player enters that stage, in its lane, at its
-  // driver's planned speed there; its progress counts the gates after that station.
+  // An entry appearing ahead (K, 2026-12-01) is reached when the player enters its Section in the entry's first stage:
+  // from then it appears its distance ahead of the player on that Section's lane, at the player's speed then, its
+  // progress counting the gates after that station. It waits for a later step while its lane there has no room for it
+  // (`roomy`), its place lies on another vehicle's footprint, or a vehicle behind could not stop for it.
+  const reached = new Map<(typeof rivals)[number], LaneIntent>();
   const appear = () => {
     let appeared = false;
+    const playerS = player.actor.vehicle.course.s;
+    const here = runtime.route.at(playerS);
     for (let i = 0; i < rivals.length; i += 1) {
       const c = rivals[i]!;
-      if (c.appeared || playerGates < c.stages!.first - 1) continue;
       const entry = rivalEntries[i]!;
-      const s = player.actor.vehicle.course.s + entry.ahead!.distance;
+      if (c.appeared || !entry.ahead) continue;
+      let lane = reached.get(c);
+      if (!lane) {
+        if (playerGates + 1 !== entry.stages!.first || here?.section.id !== entry.ahead.section) continue;
+        // Its lane as an index of the Section's lanes, at the player's station in the Section.
+        const lanes = here.section.lanes.elements.filter((element) => element.kind === 'lane');
+        const index = lanes.findIndex((element) => element.lane.id === entry.ahead!.lane);
+        lane = { lane: index, at: playerS, width: c.body.driving!.intent.width };
+        reached.set(c, lane);
+      }
+      const s = playerS + entry.ahead.distance;
+      if (!laneField.roomy(s, lane)) continue;
       const { intent, driver, offset } = c.body.driving!;
-      // Its lane number is a lane of the Section where it appears; it takes the racing line from that lane's centre.
-      intent.lane = entry.ahead!.lane;
-      intent.offset = undefined;
-      intent.at = s;
-      takeLine(intent, s, laneField.targetL(s, intent), offset!);
+      // It takes the racing line from its lane's centre.
+      takeLine(intent, s, laneField.targetL(s, lane), offset!);
       c.body.driving!.target = (station: number) => laneField.targetL(station, intent);
-      const lane = c.body.driving!.target;
-      // An appearance on another vehicle's footprint, or one a vehicle behind could not stop for, waits for a later step.
-      if (placement.occupied(c.actor.model, s, lane(s))) continue;
-      const speed = laneDriving.appearanceSpeed(c.actor.model, s, intent, driver);
+      const target = c.body.driving!.target;
+      if (placement.occupied(c.actor.model, s, target(s))) continue;
+      const speed = laneDriving.appearanceSpeed(c.actor.model, s, intent, driver, player.actor.vehicle.speed);
       if (speed === null) continue;
-      c.body.actor = spawn(entry, { s, l: lane(s), initialSpeed: speed });
+      c.body.actor = spawn(entry, { s, l: target(s), initialSpeed: speed });
       // It starts where it appears: it moved from nowhere, so its contacts sweep nothing before it.
-      Object.assign(c.body.previous, { s, l: lane(s) });
+      Object.assign(c.body.previous, { s, l: target(s) });
       c.observer = createRouteProgress(lines, c.actor.vehicle.course, s);
       c.present = c.appeared = true;
       appeared = true;

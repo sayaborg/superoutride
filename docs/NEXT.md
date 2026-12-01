@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-2; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-3; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -975,10 +975,10 @@ player until a fork parts them, and all of them drive the last stage together
   OUTRUN's conversion beside its own twelve, which stay byte for byte
   ([OUTRUN's roads](outrun-road-data.md#outruns-roads)); the series of six classes, the TESTAROSSA alone, OUTRUN's
   clock, one lane group of OUTRUN's seven cars (weight 3) and three motorcycles (weight 1).
-- RV-2: stages 1 to 4's rivals, the Turbo Esprit of 1984, the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and
-  the GTO of 1984, each in its default color, appear when the player reaches 362 of the fork stretch at its stage's
-  head, on the road coming in's centre lane (h or k), `ahead.distance` (40 m for now, K to set in DEV) ahead of the
-  player, at the player's speed then; one rule for all five stages.
+- RV-2 (made): stages 1 to 4's rivals appear where their stage's road comes in. An ahead entry names the Section whose
+  entry by the player brings it and that Section's lane (`ahead: {distance, section, lane}`), in place of the stage's
+  opening gate and a lane number, which no series used; it appears at the player's speed once its lane has room.
+  `ahead.distance` is 40 m for now, K to set in DEV.
 - RV-3: each rival takes its stage's fork's side not taken, moving to that half's centre lane (e or b) before the fork,
   and leaves where the road not taken's picture ends or out of view, whichever is first. If the format cannot say it
   simply, report what is missing and keep RV-2's leaving.

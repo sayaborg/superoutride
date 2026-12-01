@@ -282,11 +282,18 @@ export function createLaneDriving(options: {
     /**
      * How fast a vehicle of `model` appears at (s, its intent's lane centre) under `driver`, seeing the present vehicles
      * and standing objects as they stand now: its planned speed there behind the vehicle ahead in that lane, and short of
-     * that lane's end when it ends within the lookahead. Null when a driven vehicle behind in that lane whose driver does
+     * that lane's end when it ends within the lookahead, or the speed `given` (an entry appearing ahead takes the
+     * player's). Null when a driven vehicle behind in that lane whose driver does
      * not pass could not stop for it at that speed, so the appearance waits or passes like an occupied one. Drivers that
      * pass move over or match its speed; the player avoids it.
      */
-    appearanceSpeed(model: VehicleModel, s: number, intent: LaneIntent, driver: PlannedDriver): number | null {
+    appearanceSpeed(
+      model: VehicleModel,
+      s: number,
+      intent: LaneIntent,
+      driver: PlannedDriver,
+      given?: number,
+    ): number | null {
       observe(s);
       const lane = (station: number) => laneField.targetL(station, intent);
       const laneEnd = laneField.laneEnd(s, s + PLANNED_DRIVER.lookahead, intent)?.s ?? null;
@@ -300,7 +307,8 @@ export function createLaneDriving(options: {
         target: lane(s),
         driver,
       });
-      appearing.speed = plannedSpeed(road, s, driver, lane, domain, following.leader(intent, appearing, sightings));
+      appearing.speed =
+        given ?? plannedSpeed(road, s, driver, lane, domain, following.leader(intent, appearing, sightings));
       return following.followersCanStop(appearing, intent, intent.lane, sightings, (other) => !other.passes)
         ? appearing.speed
         : null;

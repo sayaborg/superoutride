@@ -76,8 +76,8 @@ export interface CompiledSeries {
 }
 
 /**
- * One competitor entry: its vehicle, color, pace ratio and stage interval, and how it appears: a grid slot index when
- * it takes part from STAGE 1, otherwise an ahead appearance. In a class open to every vehicle an entry's vehicle is
+ * One competitor entry: its vehicle, color, pace ratio and stage interval, and how it appears: a grid slot index, or an
+ * appearance ahead of the player. In a class open to every vehicle an entry's vehicle is
  * the player's (null), in a color the run's seed draws (null).
  */
 export interface SeriesEntry {
@@ -89,11 +89,16 @@ export interface SeriesEntry {
   readonly ahead: AheadAppearance | null;
 }
 
-/** Where a later entry appears when the player enters its first stage: metres ahead of the player, in its lane. */
+/**
+ * Where an entry appears when the player enters Section `section` in the entry's first stage (K, 2026-12-01): `distance`
+ * metres ahead of the player, on that Section's lane `lane`.
+ */
 export interface AheadAppearance {
   readonly distance: number;
-  /** Its lane number (0 is the leftmost lane), valid in every Section of the course. */
-  readonly lane: number;
+  /** The Section's ID. */
+  readonly section: string;
+  /** The ID of a lane of the Section. */
+  readonly lane: string;
 }
 
 /** An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. */
@@ -414,9 +419,14 @@ function readEntries(
         );
         return Object.freeze({ vehicle: id, color, stages, slot: null, ahead: null });
       }
-      // An entry from STAGE 1 stands in a grid slot; a later one appears ahead of the player.
-      if (stages === null || stages.first === 1) {
-        requireAdmission(record.ahead === null, 'invalid_value', `${at}/ahead`, 'A grid entry has no ahead appearance');
+      // A grid entry stands in a slot from STAGE 1; any other appears ahead of the player in its first stage.
+      if (record.ahead === null) {
+        requireAdmission(
+          stages === null || stages.first === 1,
+          'invalid_value',
+          `${at}/stages/first`,
+          'An entry from a later stage appears ahead',
+        );
         const slot = readNumber(record.slot, `${at}/slot`, {
           min: 0,
           max: RUN_RULE_LIMITS.competitors - 1,
@@ -431,8 +441,9 @@ function readEntries(
         previous = slot;
         return Object.freeze({ vehicle: id, color, stages, slot, ahead: null });
       }
-      requireAdmission(record.slot === null, 'invalid_value', `${at}/slot`, 'An entry from a later stage has no slot');
-      const ahead = readRecord(record.ahead, `${at}/ahead`, ['distance', 'lane']);
+      requireAdmission(record.slot === null, 'invalid_value', `${at}/slot`, 'An entry appearing ahead has no slot');
+      requireAdmission(stages !== null, 'invalid_value', `${at}/stages`, 'An entry appearing ahead names its stages');
+      const ahead = readRecord(record.ahead, `${at}/ahead`, ['distance', 'section', 'lane']);
       return Object.freeze({
         vehicle: id,
         color,
@@ -440,7 +451,8 @@ function readEntries(
         slot: null,
         ahead: Object.freeze({
           distance: readNumber(ahead.distance, `${at}/ahead/distance`, { min: 0, exclusiveMin: true }),
-          lane: readNumber(ahead.lane, `${at}/ahead/lane`, { min: 0, integer: true }),
+          section: readString(ahead.section, `${at}/ahead/section`),
+          lane: readString(ahead.lane, `${at}/ahead/lane`),
         }),
       });
     },
@@ -573,10 +585,15 @@ function courseStageCount(course: CompiledCourse, laps: number): number {
 }
 
 /**
- * The distance from the race gate opening STAGE `stage` to the next race gate after it: an ahead appearance must fall
- * short of it.
+ * Where Section `id` first begins along a run of the course (laps of a circuit), and the stage it begins in: the
+ * route station of its start, the stage (STAGE k runs from the (k−1)-th race gate to the k-th) and the distance from
+ * there to the next race gate, which an ahead appearance must fall short of; null where no run reaches it.
  */
-function aheadRoom(course: CompiledCourse, laps: number, stage: number): number {
+function sectionPlace(
+  course: CompiledCourse,
+  laps: number,
+  id: string,
+): { readonly stage: number; readonly room: number } | null {
   const gatesOf = new Map(
     course.gates.intervals.map(({ section, checkpoints, finish }) => [
       section,
@@ -594,8 +611,11 @@ function aheadRoom(course: CompiledCourse, laps: number, stage: number): number 
   const gates: number[] = [];
   for (const occurrence of builder.route.occurrences)
     for (const gate of gatesOf.get(occurrence.section) ?? []) gates.push(occurrence.start + gate.at.s);
-  const opening = gates[stage - 2]!;
-  return (gates[stage - 1] ?? Infinity) - opening;
+  const start = builder.route.occurrences.find((occurrence) => occurrence.section.id === id)?.start;
+  if (start === undefined) return null;
+  // A gate at the Section's start opens the stage it begins.
+  const passed = gates.filter((gate) => gate <= start).length;
+  return { stage: passed + 1, room: (gates[passed] ?? Infinity) - start };
 }
 
 function requireUnique(values: readonly string[], path: string, kind: string): void {
@@ -645,8 +665,8 @@ export function classOnCourse(
 /**
  * Admit a class against its compiled course and the vehicle catalog: the laps fit the course's lap maximum, every
  * entry's slot is in the grid its field starts from (`courseStartGrid`), a field that is not all bikes has no bike
- * candidate on a course with a bike grid (whose reference run starts from that grid), every ahead entry's lane exists
- * in every Section of the course, and each rank limit names a race gate of the course with N below the field size. The
+ * candidate on a course with a bike grid (whose reference run starts from that grid), every ahead entry's Section begins
+ * in its first stage, short of the stage's next race gate by more than its distance, and has its lane, and each rank limit names a race gate of the course with N below the field size. The
  * build admits every class; a run admits the class it drives.
  */
 export function admitSeriesClass(
@@ -704,24 +724,37 @@ export function admitSeriesClass(
         `Every run of ${course.id} has ${stageCount} stages`,
       ),
     );
-    // A lane number is valid on every route when every Section of the course has that lane.
-    const lanes = Math.min(
-      ...course.sections.map((section) => section.lanes.elements.filter((element) => element.kind === 'lane').length),
-    );
+    // An ahead entry appears in a Section the run reaches in the entry's first stage, on a lane of that Section, short
+    // of the stage's next race gate.
     settings.entries.forEach((entry, i) => {
       if (!entry.ahead) return;
+      const at = `/classes/${index}/entries/${i}/ahead`;
+      const { section, lane, distance } = entry.ahead;
+      const place = sectionPlace(course, settings.laps, section);
       requireAdmission(
-        entry.ahead.lane < lanes,
-        'invalid_value',
-        `/classes/${index}/entries/${i}/ahead/lane`,
-        `Some Section of ${course.id} has only ${lanes} lanes`,
+        place !== null,
+        'unresolved_reference',
+        `${at}/section`,
+        `No run of ${course.id} reaches ${section}`,
       );
-      const room = aheadRoom(course, settings.laps, entry.stages!.first);
       requireAdmission(
-        entry.ahead.distance < room,
+        place!.stage === entry.stages!.first,
         'invalid_value',
-        `/classes/${index}/entries/${i}/ahead/distance`,
-        `STAGE ${entry.stages!.first} of ${course.id} leaves ${room.toFixed(2)} m before its next gate or fork lock`,
+        `${at}/section`,
+        `${section} of ${course.id} begins in STAGE ${place!.stage}, not the entry's first`,
+      );
+      const lanes = course.sections.find((s) => s.id === section)!.lanes.elements;
+      requireAdmission(
+        lanes.some((element) => element.kind === 'lane' && element.lane.id === lane),
+        'unresolved_reference',
+        `${at}/lane`,
+        `${section} of ${course.id} has no lane ${lane}`,
+      );
+      requireAdmission(
+        distance < place!.room,
+        'invalid_value',
+        `${at}/distance`,
+        `${section} of ${course.id} begins ${place!.room.toFixed(2)} m before its next race gate`,
       );
     });
     for (const [gate, limit] of Object.entries(settings.rankLimits)) {
