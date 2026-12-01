@@ -78,7 +78,7 @@
           "path": "line",
           "vehicles": [
             {
-              "vehicle": "CORVETTE_C4",
+              "vehicle": "CORVETTE_C4_1984",
               "weight": 1
             },
             {
@@ -160,7 +160,7 @@
           "path": "line",
           "vehicles": [
             {
-              "vehicle": "CORVETTE_C4",
+              "vehicle": "CORVETTE_C4_1984",
               "weight": 1
             },
             {
@@ -242,7 +242,7 @@
           "path": "line",
           "vehicles": [
             {
-              "vehicle": "CORVETTE_C4",
+              "vehicle": "CORVETTE_C4_1984",
               "weight": 1
             },
             {
@@ -324,7 +324,7 @@
           "path": "line",
           "vehicles": [
             {
-              "vehicle": "CORVETTE_C4",
+              "vehicle": "CORVETTE_C4_1984",
               "weight": 1
             },
             {

@@ -67,7 +67,8 @@ the ledger is an audit, not an input loader. Do not interpret a precise decimal 
 The supplied report's year choices are selections, not new identifications of the arcade sprites. In particular, The
 Countach's 1985 is K's choice (2026-11-22), not a claim about the arcade original; the GTO's 1984, its debut year, is
 K's choice (2026-11-22) likewise. The F40 is K's 1988 choice. The 1984 C4 intentionally
-substitutes a production-volume choice for an arcade appearance that may be 1986 or later. No annual production count is
+substitutes a production-volume choice for an arcade appearance that may be 1986 or later. It drives TURBO OUTRUN's
+racing line, in the 1989 C4's place (C4R-1, K 2026-12-01). No annual production count is
 asserted by these runtime definitions.
 
 K takes CHASE H.Q.'s rival for the Lotus Turbo Esprit of 1984, United Kingdom, Type 82 (K, 2026-11-22);

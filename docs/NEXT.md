@@ -1015,6 +1015,16 @@ longer go, but for the F1 cars and the motorcycles.
   remaining procedural set, the C4 of 1984's, rebakes byte-identical, and its picture review has no CHASE H.Q. sheet
   any more. The test series' traffic takes the Morris 850 of 1960 in the DELTA HF INTEGRALE's place.
 
+## Stage C4R — The Corvette C4 of 1984 on TURBO OUTRUN's racing line
+
+K's decision of 2026-12-01: TURBO OUTRUN's US sports car driven hard on the racing line is the Corvette C4 of 1984
+(`CORVETTE_C4_1984`), and the Corvette C4 of 1989 (`CORVETTE_C4`) goes. The C4 of 1984 keeps its ID and name.
+
+- C4R-1: in each of TURBO OUTRUN's four classes, the line group takes `CORVETTE_C4_1984` in `CORVETTE_C4`'s place, first
+  of its two, of weight 1, beside `PONTIAC_FIREBIRD_TRANS_AM_1979`, at 1.5 a kilometre and up to 150 km/h as before.
+  The lanes and the other series are unchanged; no series runs `CORVETTE_C4` any more.
+- C4R-2: `CORVETTE_C4` removed, as the 928 S of 1984 in TF-3b.
+
 ## Stage F120 — The F40 of 1988
 
 K's decisions of 2026-11-19 and 2026-11-20: TURBO OUTRUN's car is the Ferrari F40 of 1988, European specification, an

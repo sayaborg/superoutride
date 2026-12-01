@@ -1121,10 +1121,10 @@ run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its
 GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`). Its
 traffic is of two groups (K, 2026-12-01). In the lanes, seven vehicles of equal weight: the Nova of 1975, the Morris 850
 of 1960, the Wrangler of 1987, the 911 Turbo 3.3 of 1986, the Cargo CF6000 of 1986, the F-150 of 1975 and the Beetle
-1500 of 1968, at 6 a kilometre and up to 90 km/h; on the racing line, US sports cars driven hard, the C4 Corvette and
-the Firebird Trans Am of 1979, of equal weight, at 1.5 a kilometre and up to 150 km/h. The densities and speeds are for
-now. The police Nova of 1975 is to chase the player (K, 2026-12-01); no vehicle chases the player in main, and the rules
-of a chasing car are not designed. The F40's reference runs recover 4 to 10 times a section.
+1500 of 1968, at 6 a kilometre and up to 90 km/h; on the racing line, US sports cars driven hard, the Corvette C4 of
+1984 (K, 2026-12-01) and the Firebird Trans Am of 1979, of equal weight, at 1.5 a kilometre and up to 150 km/h. The
+densities and speeds are for now. The police Nova of 1975 is to chase the player (K, 2026-12-01); no vehicle chases the
+player in main, and the rules of a chasing car are not designed. The F40's reference runs recover 4 to 10 times a section.
 
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
 USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
