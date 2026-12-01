@@ -1,0 +1,447 @@
+{
+  "format": "superoutride.series",
+  "version": 23,
+  "id": "rendezvous-in-outrun",
+  "title": "RENDEZVOUS in OUTRUN",
+  "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
+  "image": "rendezvous-in-outrun",
+  "music": {
+    "title": "arcade-tribute-outrun"
+  },
+  "dev": false,
+  "racingLines": "own",
+  "classes": [
+    {
+      "id": "a",
+      "title": "RENDEZVOUS in OUTRUN A",
+      "course": "rendezvous-in-outrun-a",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": null,
+      "fixedColors": true
+    },
+    {
+      "id": "b",
+      "title": "RENDEZVOUS in OUTRUN B",
+      "course": "rendezvous-in-outrun-b",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "c-left",
+      "title": "RENDEZVOUS in OUTRUN C LEFT",
+      "course": "rendezvous-in-outrun-c-left",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "c-right",
+      "title": "RENDEZVOUS in OUTRUN C RIGHT",
+      "course": "rendezvous-in-outrun-c-right",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "d",
+      "title": "RENDEZVOUS in OUTRUN D",
+      "course": "rendezvous-in-outrun-d",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "e",
+      "title": "RENDEZVOUS in OUTRUN E",
+      "course": "rendezvous-in-outrun-e",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "ahead": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 6,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 3
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 3
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 3
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 3
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 3
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 3
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 3
+            },
+            {
+              "vehicle": "PX200E_ARCOBALENO",
+              "weight": 1
+            },
+            {
+              "vehicle": "R80_GS_PARIS_DAKAR",
+              "weight": 1
+            },
+            {
+              "vehicle": "CB900F_1981",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    }
+  ]
+}

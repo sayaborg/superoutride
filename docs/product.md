@@ -209,15 +209,21 @@ The game's own series are decided after ARCADE TRIBUTE (K, 2026-11-05; [NEXT](NE
 Until then TSUKUBA CLUBMAN stays as it is. The table's rule columns are class values, written once where every class
 of the series has the same; each class also has its time margin and whether it fixes colors.
 
-| Series          | Classes and courses                                      | Vehicles                                                                                  | Clock | Rank limits | Field          | Player slot | Traffic |
-| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----- | ----------- | -------------- | ----------- | ------- |
-| TSUKUBA CLUBMAN | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT) | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on    | none        | 16, whole race | last        | off     |
+| Series               | Classes and courses                                                      | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic |
+| -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------- |
+| TSUKUBA CLUBMAN      | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                 | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off     |
+| RENDEZVOUS in OUTRUN | A, B, C LEFT, C RIGHT, D, E: each its RENDEZVOUS in OUTRUN road (LINEAR) | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes   |
 
 - **TSUKUBA CLUBMAN** is an original series in the manner of a late-1980s club race meeting at Tsukuba. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
   the GSX-R750 is in the catalog), GTI CUP for the Golf GTI 16V and 911 CUP for the 911 Turbo. Each class is one-make:
   sixteen of its vehicle, in their four colors, with the player last on the grid. The clock extends at each of the three
   sector lines; colors are not fixed.
+- **RENDEZVOUS in OUTRUN** (a provisional name, K, 2026-12-01) is an original series on OUTRUN's roads, not a tribute:
+  roads fork and join without end; at each stage's head a road joins, bringing a rival who drives with the player until
+  the stage's fork parts them, after the manner of a series with one rival a stage, and at the last stage every rival
+  comes back to drive to the goal together. Its traffic is OUTRUN's lanes' cars with European motorcycles among them
+  ([its series](content-and-gameplay.md#series-documents)).
 
 ## 6. Flow and screens
 

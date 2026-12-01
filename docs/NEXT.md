@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-2; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -963,6 +963,30 @@ solids](image-assets.md#model-solids)).
   height (0.50 m), Cd (0.45) and frontal area, the tyres' rolling radius, the idle (750 rpm) and redline (4,700 rpm);
   the exhaust's valve (a secondary source), open and every length; the colors' base colors but the red's.
 - Not added: the Olds 403 automatic, the 301, the T-top, the Special Edition and the Tenth Anniversary car.
+
+## Stage RV — RENDEZVOUS in OUTRUN
+
+K's decisions of 2026-12-01: RENDEZVOUS in OUTRUN (a provisional name) is an original series on OUTRUN's roads, no
+ARCADE TRIBUTE, after the manner of a series with one rival a stage: a rival met where two roads join drives with the
+player until a fork parts them, and all of them drive the last stage together
+([series](content-and-gameplay.md#series-documents), [product](product.md#the-games-own-series)).
+
+- RV-1 (made): six roads, the LONG roads' forks each started into COCONUT BEACH as a SHORT road is (L), raised by
+  OUTRUN's conversion beside its own twelve, which stay byte for byte
+  ([OUTRUN's roads](outrun-road-data.md#outruns-roads)); the series of six classes, the TESTAROSSA alone, OUTRUN's
+  clock, one lane group of OUTRUN's seven cars (weight 3) and three motorcycles (weight 1).
+- RV-2: stages 1 to 4's rivals, the Turbo Esprit of 1984, the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and
+  the GTO of 1984, each in its default color, appear when the player reaches 362 of the fork stretch at its stage's
+  head, on the road coming in's centre lane (h or k), `ahead.distance` (40 m for now, K to set in DEV) ahead of the
+  player, at the player's speed then; one rule for all five stages.
+- RV-3: each rival takes its stage's fork's side not taken, moving to that half's centre lane (e or b) before the fork,
+  and leaves where the road not taken's picture ends or out of view, whichever is first. If the format cannot say it
+  simply, report what is missing and keep RV-2's leaving.
+- RV-4: at stage 5's head all four appear, by RV-2's rule, one behind another on the centre lane at the grid's spacing,
+  and drive to the goal, written as further entries of the same vehicles.
+- Not in this stage: the name, the rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo
+  0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic), a win or loss shown, the motorcycles' share, and GHOST RIDERS
+  in TURBO OUTRUN (sixteen motorcycles in dense traffic on TURBO OUTRUN's roads).
 
 ## Stage TF — Traffic in two kinds
 
