@@ -940,20 +940,22 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 22) is the one owner of its classes, the races it runs. A series
-holds no rule values: every rule is a class's, and classes of one series may repeat the same values. It is saved
+A series document (`superoutride.series` version 23) is the one owner of its classes, the races it runs. A series
+holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
+repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
 
 ```json
 {
   "format": "superoutride.series",
-  "version": 22,
+  "version": 23,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
   "image": "tsukuba-clubman",
   "music": { "title": "placeholder-two" },
   "dev": true,
+  "racingLines": "own",
   "classes": [
     {
       "id": "traffic",
@@ -997,7 +999,11 @@ and what it was. `image` names its series image, an opaque 40×30-tile
 the main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or null for a silent series, a delivered
 track by ID, which plays on its SELECT SERIES card and in its world; a run's race track is its course's
 ([Course sounds](#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it is
-visibility, not a rule. `classes` lists at least one class in selection order. A class is one race: its `id`,
+visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its vehicles
+time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's courses (an
+original title in the original it is set in, "… in OUTRUN") drives the lines that course's own series time and times
+none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course, borrows. Version
+23 added `racingLines`. `classes` lists at least one class in selection order. A class is one race: its `id`,
 unique within the series, its display name `title` in full (at most a course name's 40 of the text tiles'
 characters, which break at the last space that fits into one or two lines of at most 23: the PRE-RACE card writes it
 from column 17 of the 40), a delivered `course`, its `laps` (1 through 99), its RACE vehicle candidates
@@ -1318,8 +1324,10 @@ implementation for its own build only, and never saves the result.
 ### Racing lines
 
 A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../tools/course/racing-line.ts)). Every vehicle drives the same lines. They depend on the
-course and on the vehicles that time them, every vehicle a class runs on the course (`racingLineVehicles`). A course no
-class runs is timed by no vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only ones solved.
+course and on the vehicles that time them, every vehicle a class of a series with its own lines (`racingLines: own`)
+runs on the course (`racingLineVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
+reference runs drive the lines the course's own series time. A course no class of such a series runs is timed by no
+vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only ones solved.
 
 - **Shape.** For a length weight `λ` they minimise `J_λ = Σ m κ² + λ Σ len`. The first sum is the squared path
   curvature, measured as the planned driver reads a smooth path's curvature ([Drivers](#drivers)): at each station the

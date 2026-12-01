@@ -43,12 +43,17 @@ export function classTitleLines(title: string): readonly string[] {
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 22;
+export const SERIES_DOCUMENT_VERSION = 23;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
+/**
+ * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
+ * `borrowed`, a series set on another's courses ("… in OUTRUN") drives their lines and times none.
+ */
+export const SERIES_RACING_LINES = ['own', 'borrowed'] as const;
 
 /**
  * One series: a named set of classes, the one owner of its classes, the races it runs. It holds no rule values; every
- * rule is its classes'. `dev` series appear only with DEV.
+ * rule is its classes', but for whose racing lines they drive (`racingLines`). `dev` series appear only with DEV.
  */
 export interface CompiledSeries {
   readonly id: string;
@@ -64,6 +69,8 @@ export interface CompiledSeries {
   /** Its title track, null for a silent series; a course's race tracks are its course sounds' (K, 2026-11-11). */
   readonly music: { readonly title: MusicTrack | null };
   readonly dev: boolean;
+  /** `own`: its classes' vehicles time their courses' racing lines; `borrowed`: they drive the lines others time. */
+  readonly racingLines: (typeof SERIES_RACING_LINES)[number];
   /** The classes in selection order. */
   readonly classes: readonly SeriesClass[];
 }
@@ -220,7 +227,7 @@ function readSeries(
   const vehicleOf = (id: string) => catalog.find((vehicle) => vehicle.compiledVehicle.id === id);
   const root = readDocument(
     source.value,
-    ['format', 'version', 'id', 'title', 'description', 'image', 'music', 'dev', 'classes'],
+    ['format', 'version', 'id', 'title', 'description', 'image', 'music', 'dev', 'racingLines', 'classes'],
     SERIES_DOCUMENT_FORMAT,
     SERIES_DOCUMENT_VERSION,
   );
@@ -251,6 +258,7 @@ function readSeries(
     image,
     music: Object.freeze({ title: track(tracks.title, '/music/title') }),
     dev: readBoolean(root.dev, '/dev'),
+    racingLines: readEnum(root.racingLines, SERIES_RACING_LINES, '/racingLines'),
     classes: [] as SeriesClass[],
   };
   const classes = readIdentified(

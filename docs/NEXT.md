@@ -1041,6 +1041,12 @@ TURBO OUTRUN's roads and series are not touched.
   player gains on it slowly ([Traffic](content-and-gameplay.md#traffic)). No other class reaches 16: every class with
   traffic, run to its end or 600 s from GO with seeds 7 and 3141592653, held at most 12, and its traffic is the same at
   every step with either limit. The value is for now.
+- GR-3: K's decision of 2026-12-02: a course's racing lines are timed by the vehicles of its own series alone; a series
+  set on another's courses borrows their lines and never moves their lines, reference times or clocks. The series
+  document's version 23 says so in `racingLines` (`own` or `borrowed`; [Series
+  documents](content-and-gameplay.md#series-documents), [Racing lines](content-and-gameplay.md#racing-lines)). Every
+  series delivered is `own` but FREE PLAY, whose classes of any course timed nothing before either; no racing line,
+  reference time or clock changes.
 
 ## Stage F120 — The F40 of 1988
 

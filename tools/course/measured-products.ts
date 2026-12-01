@@ -1,4 +1,5 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
+import type { SERIES_RACING_LINES } from '../../src/content/series-catalog.js';
 import { courseBudgetLandmarks } from '../../src/content/course-time-budgets.js';
 import {
   RACING_LINE_FORMAT,
@@ -62,18 +63,23 @@ export function measuredCourses<Course extends { readonly id: string }>(
 }
 
 /**
- * The vehicles that time a course's racing lines: every vehicle a class runs there, in catalog order; none on a course
- * no class runs.
+ * The vehicles that time a course's racing lines: every vehicle a class of a series with its own lines runs there, in
+ * catalog order; none on a course no such class runs. A series that borrows its courses' lines times none (K,
+ * 2026-12-02), so it never moves them.
  */
 export function racingLineVehicles(
   courseId: string,
   classes: readonly {
     readonly course: { readonly id: string };
-    readonly settings: { readonly vehicles: readonly string[] };
+    readonly settings: {
+      readonly vehicles: readonly string[];
+      readonly series: { readonly racingLines: (typeof SERIES_RACING_LINES)[number] };
+    };
   }[],
   catalog: readonly string[],
 ): readonly string[] {
-  return measuredCourses(classes, catalog).find(({ course }) => course.id === courseId)?.vehicles ?? [];
+  const timing = classes.filter(({ settings }) => settings.series.racingLines === 'own');
+  return measuredCourses(timing, catalog).find(({ course }) => course.id === courseId)?.vehicles ?? [];
 }
 
 /**
