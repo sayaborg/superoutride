@@ -1,7 +1,7 @@
 # Car model tools (the Chevrolet Corvette of 1984)
 
 The auditor's scripts that took K's generated GLB (`b9a41021-2b8a-4d7d-ac47-2d6cb37fb578.glb`, 145,948,748 bytes,
-SHA-256 `8893f623…1037b54e`) to the model on `codex/corvette-c4-1984-glb-source` ,
+SHA-256 `8893f623…1037b54e`) to the model on `codex/corvette-c4-1984-glb-source`,
 2026-12-02. A record, not a library, laid out and run as `../supra-a70/`'s.
 
 Model: `corvette-c4-1984.glb`, 76,698,760 bytes, SHA-256
