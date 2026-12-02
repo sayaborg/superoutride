@@ -930,7 +930,7 @@ than its footprint: a road coming in widens its lanes from nothing), while its p
 footprint or while a driven vehicle behind in its lane, whose
 driver does not pass, could not stop for it (one moving backward can): for that vehicle's route speed `v_b` and its driver's braking `a_b`,
 the gap Δs and the appearing speed `v`,
-`v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − terminalClearance − v_b × responseSeconds − v × followSeconds)`,
+`v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − stopGap − v_b × responseSeconds − v × followSeconds)`,
 the same constraint the drivers plan with. A vehicle behind whose driver passes (a rival, or the player's
 takeover after GOAL) moves aside or matches the new vehicle's speed, and the player avoids it, so neither holds an
 appearance back, however close. Run assembly rejects an ahead distance beyond the Route kept loaded ahead of
@@ -1519,11 +1519,16 @@ runs two passes over the cells' end nodes from the vehicle's station:
   back, so a take-off is no faster than the landing and what follows allow; a segment over which even braking speeds
   the vehicle up allows no more than standstill at its start. The terminal is a stop
   `terminalClearance` plus the response distance (`responseSeconds` times the speed) before it; the vehicle ahead is an
-  end at its speed (below). An end inside a segment brakes from its own station, by the same rule: where even braking
-  speeds the vehicle up, it allows no more than standstill at the segment's start.
+  end of the plan, which the rules among vehicles hand it (below): a station, the half lengths and the gap to keep
+  short of it, and a speed, with the response distance before that. A terminal is such an end at standstill. An end
+  inside a segment brakes from its own station, by the same rule: where even braking speeds the vehicle up, it allows
+  no more than standstill at the segment's start.
 
-The plan's speed now is the backward bound at the vehicle's station, with the terminal only (free) and also behind the
-vehicle ahead (target). The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the
+The plan's speed now is the backward bound at the vehicle's station, with the terminal only (free) and also with its
+end (target), each within the cornering speed of the cell the vehicle is in: every node of the plan, the vehicle's own
+included, keeps within its cell's cornering speed (K, 2026-12-02). Without this the speed now rose at a cell's entry to
+what braking could still shed by the next node and fell back at its exit, so a driver at a speed limit was asked to
+speed up and slow down by turns, cell by cell (Stage AP: traffic braked about three times a second). The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the
 plan's node at least half a cell ahead, `speedSeconds` 0.5 s; a plan within the speed deadzone of standstill is a stop
 and the brake holds. The steering follows the path: its curvature read `curvatureSeconds` (0.2 s) of the speed ahead,
 its lateral error (read at most `pathErrorLimit`, 2 m, so a larger step closes at a bounded rate) and heading error at
@@ -1547,12 +1552,22 @@ The driver always treats the end of a Section with no outgoing Link as a zero-sp
 The Route exposes that terminal station only when its tail is such a Section; loaded tails
 with an outgoing Link, including circuit continuations, do not request a stop.
 The speed plan is bounded by `sqrt(2*a*d)`, with d reduced by the driver's response distance and a
-2 m terminal clearance (`terminalClearance`, the distance left before a terminal or behind the vehicle ahead). The
+2 m terminal clearance (`terminalClearance`, the distance left before a terminal). The
 driver holds the brake when its target speed is within the speed deadzone of zero (a stopped vehicle ahead keeps a
 residual speed), using ordinary vehicle physics. It does not inspect finish status or introduce a finished-driving
 state. Thus a finished LINEAR rival decelerates and stops on the runout while the run
 continues; a finished CIRCUIT rival keeps driving. The player's takeover after GOAL is the same driver with a stop
 station as its terminal.
+
+A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
+itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and the
+rules among vehicles, how it drives with the others (the gap to the vehicle ahead, passing and path offsets, yielding,
+giving room, merging; their values `CONDUCT`). The rules among vehicles read a driver only through its terms
+(`DriverTerms`): how far ahead it plans (`lookahead`), the speed its plan allows now before an end (`endSpeedSquared`,
+the constraint below), and the steering path it takes toward another lateral and how far that reaches
+(`traceSteering`, `steeringReach`). They give the driver back an end of its plan. They read another vehicle's size only
+from its sighting's footprint. A driver of another driving rule that offers the same terms and plans to an end so is
+driven among vehicles by the same rules, unchanged.
 
 Drivers keep clear of other vehicles. Each step the race gives every driver (rivals and the player's takeover after
 GOAL) a read-only list of the vehicles present in the run as they stand at the step's start: route position,
@@ -1592,10 +1607,13 @@ It is a constraint of the driver's plan, braked back like a curve speed: with th
 (0 while it moves backward: it is planned for as stopped), the driver's speed `v` and planning braking `a`,
 
 ```text
-gap    = max(terminalClearance + v_a × followSeconds, escape)
+gap    = max(stopGap + v_a × followSeconds, escape)
 margin = max(0, Δs − (F₁ + F₂)/2 − gap − v × responseSeconds)
 target² ≤ v_a² + 2 × a × margin
 ```
+
+The rules among vehicles hand it to the plan as an end (its station, `(F₁ + F₂)/2`, `gap` and `v_a`); the gap is
+theirs, the response distance and the braking the driver's.
 
 so a driver following at the leader's speed keeps the footprint gap `gap + v × responseSeconds`. `escape` applies to a
 driver that passes, and to any driver behind a standing object (which ends its lane, below); for others it is 0. It is
@@ -1605,8 +1623,8 @@ no adjacent lane does. Behind a standing object a driver of the racing line clea
 gap is the greater of the two from which its steering path from rest, along the clearing path to either side of the
 object (a blend from its lateral to the lateral beside the object, ending half the two lengths before it), passes
 clear, so that it can go by whichever side opens. Such a driver stops
-that far behind a stopped vehicle, at least `terminalClearance` (2 m), and when the adjacent lane is free it starts and
-steers into it past the stopped vehicle; any other driver stops `terminalClearance` behind it. The
+that far behind a stopped vehicle, at least `stopGap` (2 m), and when the adjacent lane is free it starts and
+steers into it past the stopped vehicle; any other driver stops `stopGap` behind it. The
 plan is computed once per step, with and without this constraint. Whether a driver passes is an attribute its builder
 gives it (`passes`): rivals' drivers and the player's run driver pass, by their path offsets
 ([Path offsets](#path-offsets)); traffic drivers, which run resolution compiles, do not, and keep their lanes. A
@@ -1663,7 +1681,7 @@ inside the edges of the road it drives; and the path keeps within it, holding at
 offset would leave it (or at the line, where the line itself lies outside the margin). The target is read in steps of
 `resolution` (0.25 m); a new one blends the offset from its value at the driver's station to the target by a cosine over
 `max(blendLeast, v × blendSeconds)` (30 m, 1.5 s), and the driver's path is then a new function, whose curvature the
-plan reads, so a move never asks for more than the plan allows. Nothing blocks a move. The constants are `PATH_OFFSET`
+plan reads, so a move never asks for more than the plan allows. Nothing blocks a move. The constants are in `CONDUCT`
 in `src/race/lane-following.ts`. These rules replace lane changes for passing; traffic keeps its lanes and the lane
 rules below.
 

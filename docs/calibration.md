@@ -137,31 +137,46 @@ The roles' utilizations are the driving definition's `roles` ([Driver roles](con
 a rival's follows the player within the five DEV values above, the standard driver's is 0.90 (`roles.standard`) and
 traffic's 0.75 (`roles.traffic`).
 
-| Setting            | Value | Meaning                                                                                             |
-| ------------------ | ----- | --------------------------------------------------------------------------------------------------- |
-| Following time     | 1.5 s | Drivers' following time (`PLANNED_DRIVER.followSeconds`)                                            |
-| Terminal clearance | 2 m   | Left before a terminal, or behind the vehicle ahead, at a stop (`PLANNED_DRIVER.terminalClearance`) |
+| Setting            | Value | Meaning                                                                         |
+| ------------------ | ----- | ------------------------------------------------------------------------------- |
+| Following time     | 1.5 s | Drivers' following time (`CONDUCT.followSeconds`)                               |
+| Stop gap           | 2 m   | Left behind the vehicle ahead when both stand (`CONDUCT.stopGap`)               |
+| Terminal clearance | 2 m   | Left before a terminal at a stop (`PLANNED_DRIVER.terminalClearance`)           |
 
-Drivers' rules read the following time and the terminal clearance
+The rules among vehicles read the following time and the stop gap
 ([Content and gameplay](content-and-gameplay.md#drivers)).
 
-`PLANNED_DRIVER.version` identifies the driver policy: the record's values and the driving law that reads them —
-planning, following, lane choice and merging, pedals and steering. It rises by one with every change that alters a
-driver's input for the same vehicle state and observations, whether the change is to a value or to that law, and with
-every field added to or removed from the record; a change that leaves every input the same keeps it. The reference
-driver's record, part of the reference run's procedure record, contains it. It is 7: the plan corners at the driver's
-utilization of the limit itself, with no margin and no capacity correction, a driver whose vehicle has stood 2 s
-(`standingSeconds`, K's, 2026-11-13) or has not passed its farthest point for 10 s (`progressSeconds`, K's,
-2026-11-15) asks for the player's manual recovery, and a driver plans once in three of its steps, driving its held plan
-between.
+A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping,
+the safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. The rules among vehicles are how it
+drives with the others: the gap to the vehicle ahead, passing and path offsets, yielding, giving room and merging. They
+read a driver only through its terms (`DriverTerms`: its lookahead, the speed its plan allows before an end, and its
+steering path and reach), hand it the vehicle ahead as an end of its plan, and keep their values in one record,
+[`CONDUCT`](../src/race/lane-following.ts).
 
-The planned driver's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts) and the path offset rules'
-[`PATH_OFFSET`](../src/race/lane-following.ts)) are author values: chosen by the implementer, neither derived from a
+`PLANNED_DRIVER.version` identifies the driving rule: the record's values and the law that reads them. It rises by one
+with every change that alters a driver's input for the same vehicle state and the same end, whether the change is to a
+value or to that law, and with every field added to or removed from the record; a change that leaves every input the
+same keeps it. The reference driver's record, part of the reference run's and the racing line's procedure records,
+contains it. It is 10: the plan corners at the driver's utilization of the limit itself, with no margin and no capacity
+correction; every node of the plan, the vehicle's own included, keeps within its cell's cornering speed (K,
+2026-12-02); a driver whose vehicle has stood 2 s (`standingSeconds`, K's, 2026-11-13) or has not passed its farthest
+point for 10 s (`progressSeconds`, K's, 2026-11-15) asks for the player's manual recovery; and a driver plans once in
+three of its steps, driving its held plan between.
+
+The rules among vehicles have no version and are no part of any measured product's identity: no measurement reads
+them, since measurements drive one vehicle alone (K, 2026-12-02). Changing `CONDUCT` changes drivers' inputs in a
+field, never a racing line or a reference time.
+
+The driving rule is the vehicle's: a vehicle is driven by one driving rule only. Vehicles that a later driving rule
+drives (DRIFT TUNED, for its drift driver) are kept out of every AI-driven measurement, so `PLANNED_DRIVER` remains the
+one driving rule in measured identity (K, 2026-12-02).
+
+The driving rule's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts)) and the rules among vehicles'
+([`CONDUCT`](../src/race/lane-following.ts)) are author values: chosen by the implementer, neither derived from a
 model nor DEV settings; each one's meaning is written beside it. Among them are the path-following error's natural
 frequency, 1.2 rad/s, and damping ratio, 0.8; the pedals' speed-closing time, 0.5 s, and the stopping response time,
-0.45 s; an offset change's least blend distance, 30 m, and the offset's resolution, 0.25 m; and the step the plan
-reads utilization in, 0.01; the steps from one plan to the next, 6 (provisional, K 2026-11-12). Changing
-any of them changes drivers' inputs, so `PLANNED_DRIVER.version` rises with it.
+0.45 s; the step the plan reads utilization in, 0.01; and the steps from one plan to the next, 3 (K, 2026-11-13); and
+among the rules', an offset change's least blend distance, 30 m, and the offset's resolution, 0.25 m.
 
 ## Camera settings
 
