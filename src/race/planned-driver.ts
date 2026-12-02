@@ -11,6 +11,7 @@ import { fullSteeringYawRate } from '../vehicle/physics/vehicle-physics.js';
 import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
 import { createSteeringRule, driverSteering } from '../vehicle/steering-rule.js';
 import type { VehicleLimits } from '../vehicle/vehicle-limits.js';
+import { apRecord } from './ap-record.js';
 
 /**
  * The planned driver's policy values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)). `version`
@@ -694,6 +695,7 @@ export function planDriving(
 ): { readonly free: number; readonly target: number } {
   const { s, l } = car.course;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
+  if (apRecord.timing) apRecord.plans++;
   return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth);
 }
 

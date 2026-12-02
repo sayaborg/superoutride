@@ -170,6 +170,7 @@ export function createLaneDriving(options: {
     );
     apRecord.hook?.linePlan(driven, plan.free, plan.target);
     const { resolution, blendSeconds, blendLeast } = CONDUCT;
+    const apStart = apRecord.timing ? performance.now() : 0;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
       path: driving.target,
@@ -179,6 +180,7 @@ export function createLaneDriving(options: {
       lapLength,
       speedBehind: (end) => speedBefore(driven, plan.free, end),
     });
+    if (apRecord.timing) apRecord.avoidMs += performance.now() - apStart;
     const next = Math.round(target.value / resolution) * resolution;
     if (next !== offset.to || target.clearing !== offset.clearing) {
       offset.from = intent.offset?.(s) ?? pathOffsetAt(offset, s);
