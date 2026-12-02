@@ -8,6 +8,8 @@ import {
   type PlannedDriver,
   type SteeringPath,
 } from './planned-driver.js';
+import { apRecord } from './ap-record.js';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
  * A present vehicle as drivers see it: its route footprint, speed (m/s), travel direction, the lateral it is heading
@@ -406,6 +408,7 @@ export function createLaneFollowing(
     candidate.edges = options.edges;
     if (best !== null)
       [target.value, target.clearing, target.by] = [best, true, met.s - (self.length + met.length) / 2];
+    apRecord.hook?.clearing(best !== null);
     return target;
   };
   /*
@@ -448,6 +451,7 @@ export function createLaneFollowing(
       const halfLengths = (self.length + other.length) / 2;
       if (laps < 1 || ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
       if (ds < -halfLengths && other.speed <= self.speed) continue;
+      apRecord.hook?.rule('A1', other);
       const away =
         other.target >= here
           ? Math.min(here, other.target - clearance(other))
@@ -470,9 +474,15 @@ export function createLaneFollowing(
       room = other.l >= from ? Math.min(from, other.l - clearance(other)) : Math.max(from, other.l + clearance(other));
     }
     for (const other of [...alongside.keys()]) if (!sightings.includes(other)) alongside.delete(other);
-    if (room !== null) return within(self.s, room) - here;
+    if (room !== null) {
+      if (apRecord.hook) for (const [other, gives] of alongside) if (gives) apRecord.hook.rule('A2', other);
+      return within(self.s, room) - here;
+    }
     // A driver that does not pass (traffic of the racing line) follows the vehicle ahead on its line.
-    if (!self.driver?.passes) return 0;
+    if (!self.driver?.passes) {
+      apRecord.hook?.rule('nopass', null);
+      return 0;
+    }
     // 3. Passing. A pass holds while the vehicle it passes is ahead, no farther than the gap it began from plus half the
     // two lengths, its side still lies within the road's edge margin and its path meets no standing object: the target
     // stays while it clears that vehicle, else moves out to clear it.
@@ -487,7 +497,10 @@ export function createLaneFollowing(
         within(vehicle.s, lateral) === lateral
       ) {
         candidate.value = side * (line(vehicle.s) + offset.to - lateral) >= 0 ? offset.to : lateral - line(vehicle.s);
-        if (!meetsBody(self, sightings)) return candidate.value;
+        if (!meetsBody(self, sightings)) {
+          apRecord.hook?.rule('B', vehicle, { side });
+          return candidate.value;
+        }
       }
       offset.passing = null;
     }
@@ -497,26 +510,43 @@ export function createLaneFollowing(
     candidate.value = 0;
     const behind = speedBehind(ahead(self, candidate, LINE, sightings));
     const blocking = aheadSighting;
-    if (blocking === null || blocking.standing || !(behind < speedBehind(null))) return 0;
+    if (blocking === null || blocking.standing || !(behind < speedBehind(null))) {
+      apRecord.hook?.rule('C', blocking, {
+        why: blocking === null ? 'none' : blocking.standing ? 'standing' : 'notLowering',
+      });
+      return 0;
+    }
+    const apSides: any[] = [];
     let best = 0,
       bestSide = 0,
       bestSpeed = behind + passingMargin;
     for (const side of [-1, 1]) {
       const lateral = blocking.l + side * clearance(blocking);
-      if (within(blocking.s, lateral) !== lateral) continue;
+      if (within(blocking.s, lateral) !== lateral) {
+        apSides.push({ side, why: 'edge' });
+        continue;
+      }
       candidate.value = lateral - line(blocking.s);
-      if (meetsBody(self, sightings)) continue;
+      if (meetsBody(self, sightings)) {
+        apSides.push({ side, why: 'standing' });
+        continue;
+      }
       const speed = speedBehind(ahead(self, candidate, LINE, sightings));
+      apSides.push({ side, why: speed > bestSpeed ? 'ok' : 'slow', speed, need: bestSpeed, leader: aheadSighting });
       if (speed > bestSpeed) [best, bestSide, bestSpeed] = [candidate.value, side, speed];
     }
+    apRecord.hook?.rule(bestSide !== 0 ? 'E' : 'D', blocking, { side: bestSide, sides: apSides, behind });
     if (bestSide !== 0) offset.passing = { vehicle: blocking, side: bestSide, gap: relative(blocking).ds };
     return best;
   };
   return Object.freeze({
     offsetTarget,
     /** The vehicle ahead in the driver's lane, or null. `self` is the driver's own sighting in `sightings`. */
-    leader: (intent: LaneIntent, self: VehicleSighting, sightings: readonly VehicleSighting[]) =>
-      ahead(self, intent, intent.lane, sightings),
+    leader: (intent: LaneIntent, self: VehicleSighting, sightings: readonly VehicleSighting[]) => {
+      const found = ahead(self, intent, intent.lane, sightings);
+      apRecord.hook?.planLeader(aheadSighting);
+      return found;
+    },
     followersCanStop,
     /**
      * The station of the nearest standing object ahead of the driver `self`, up to station `end`, that occupies `lane`:
