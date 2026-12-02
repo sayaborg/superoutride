@@ -1,0 +1,2210 @@
+{
+ "file": "ap1/run1.json",
+ "seconds": 300,
+ "status": "RUNNING",
+ "playerFinish": null,
+ "trial": false,
+ "competitors": [
+  "player GSX_R750_1985 -s 8541.8m",
+  "rival GSX_R750_1985 291.48218745691054s 11527.8m",
+  "rival GPZ900R_A1 294.4324608843632s 11498.3m",
+  "rival GSX1100SZ -s 10795.9m",
+  "rival VFR750R 287.52880147527696s 11528m",
+  "rival GSX_R750_1985 296.1166913847065s 11474.6m",
+  "rival GPZ900R_A1 -s 9069.5m",
+  "rival GSX1100SZ -s 10693.6m",
+  "rival VFR750R 292.69368637935673s 11526.7m",
+  "rival GSX_R750_1985 -s 10192.2m",
+  "rival GPZ900R_A1 -s 8540.3m",
+  "rival GSX1100SZ -s 10513.5m",
+  "rival VFR750R -s 11245.9m",
+  "rival GPZ900R_A1 -s 11329.1m",
+  "rival GSX1100SZ 297.4600461260076s 11434.7m",
+  "rival VFR750R -s 10157.6m"
+ ],
+ "overtaking": {
+  "rival": {
+   "drivers": 15,
+   "jamSeconds": 422.1,
+   "jamShare": "9.4% (of 4500s)",
+   "episodes": 1414,
+   "medianSeconds": 0.1,
+   "longestSeconds": 7.05,
+   "medianMetres": 1.9,
+   "byLeader": {
+    "rival:GSX1100SZ": {
+     "n": 219,
+     "s": 42.4
+    },
+    "traffic:CHEVROLET_NOVA_1975": {
+     "n": 50,
+     "s": 15.9
+    },
+    "traffic:VOLKSWAGEN_BEETLE_1500_1968": {
+     "n": 28,
+     "s": 11.4
+    },
+    "rival:GSX_R750_1985": {
+     "n": 120,
+     "s": 22
+    },
+    "traffic:MORRIS_850_1960": {
+     "n": 73,
+     "s": 16.5
+    },
+    "traffic:JEEP_WRANGLER_1987": {
+     "n": 64,
+     "s": 12
+    },
+    "traffic:FORD_F_150_1975": {
+     "n": 74,
+     "s": 15.8
+    },
+    "rival:VFR750R": {
+     "n": 198,
+     "s": 41
+    },
+    "standing:object": {
+     "n": 196,
+     "s": 162.2
+    },
+    "rival:GPZ900R_A1": {
+     "n": 222,
+     "s": 50.3
+    },
+    "traffic:911_TURBO_3_3_1986": {
+     "n": 31,
+     "s": 6.6
+    },
+    "player:GSX_R750_1985": {
+     "n": 96,
+     "s": 18.3
+    },
+    "traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 43,
+     "s": 7.7
+    }
+   },
+   "startedEpisodes": 154,
+   "startMedian": 0,
+   "startLongest": 4.6,
+   "startsOutsideJam": 517,
+   "reasons": {
+    "C": {
+     "n": 6310,
+     "s": 156.5
+    },
+    "E": {
+     "n": 167,
+     "s": 7.8
+    },
+    "B": {
+     "n": 3126,
+     "s": 127.2
+    },
+    "D": {
+     "n": 2583,
+     "s": 109.5
+    },
+    "A2": {
+     "n": 717,
+     "s": 24.4
+    },
+    "C+clearing": {
+     "n": 37,
+     "s": 0.6
+    }
+   },
+   "A_partners": {
+    "A2 traffic:CHEVROLET_NOVA_1975|traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 1,
+     "s": 0
+    },
+    "A2 traffic:CHEVROLET_NOVA_1975": {
+     "n": 47,
+     "s": 1.8
+    },
+    "A2 traffic:VOLKSWAGEN_BEETLE_1500_1968": {
+     "n": 30,
+     "s": 1.2
+    },
+    "A2 traffic:FORD_F_150_1975": {
+     "n": 37,
+     "s": 1.3
+    },
+    "A2 traffic:JEEP_WRANGLER_1987": {
+     "n": 23,
+     "s": 1
+    },
+    "A2 traffic:911_TURBO_3_3_1986": {
+     "n": 50,
+     "s": 2.3
+    },
+    "A2 rival:GPZ900R_A1": {
+     "n": 37,
+     "s": 1
+    },
+    "A2 rival:VFR750R": {
+     "n": 335,
+     "s": 9.4
+    },
+    "A2 traffic:MORRIS_850_1960": {
+     "n": 28,
+     "s": 1.3
+    },
+    "A2 rival:GSX_R750_1985": {
+     "n": 37,
+     "s": 1.3
+    },
+    "A2 traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 28,
+     "s": 1.1
+    },
+    "A2 traffic:FORD_CARGO_CF_6000_1986|traffic:FORD_F_150_1975|traffic:911_TURBO_3_3_1986": {
+     "n": 1,
+     "s": 0
+    },
+    "A2 traffic:FORD_CARGO_CF_6000_1986|traffic:911_TURBO_3_3_1986": {
+     "n": 2,
+     "s": 0.1
+    },
+    "A2 rival:GSX1100SZ": {
+     "n": 33,
+     "s": 1.5
+    },
+    "A2 rival:GPZ900R_A1|rival:VFR750R": {
+     "n": 1,
+     "s": 0.1
+    },
+    "A2 player:GSX_R750_1985": {
+     "n": 19,
+     "s": 0.8
+    },
+    "A2 traffic:MORRIS_850_1960|traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 1,
+     "s": 0.1
+    },
+    "A2 rival:GSX1100SZ|rival:VFR750R": {
+     "n": 7,
+     "s": 0.3
+    }
+   },
+   "B": {
+    "same": {
+     "n": 1526,
+     "s": 55.1
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|3+": {
+     "n": 63,
+     "s": 2.7
+    },
+    "other rival:VFR750R behind<-5 |dl|3+": {
+     "n": 8,
+     "s": 0.3
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|<1": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other rival:GPZ900R_A1 ahead15+ |dl|2-3": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 ahead15+ |dl|1-2": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 ahead15+ |dl|<1": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|3+": {
+     "n": 10,
+     "s": 0.4
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|3+": {
+     "n": 38,
+     "s": 1.4
+    },
+    "other rival:VFR750R ahead15+ |dl|<1": {
+     "n": 6,
+     "s": 0.2
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|<1": {
+     "n": 20,
+     "s": 0.8
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|1-2": {
+     "n": 12,
+     "s": 0.5
+    },
+    "other rival:GSX_R750_1985 ahead5-15 |dl|1-2": {
+     "n": 17,
+     "s": 0.9
+    },
+    "other rival:GSX_R750_1985 ahead0-5 |dl|1-2": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead15+ |dl|3+": {
+     "n": 43,
+     "s": 2
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead5-15 |dl|3+": {
+     "n": 24,
+     "s": 1.2
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead0-5 |dl|3+": {
+     "n": 7,
+     "s": 0.4
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|3+": {
+     "n": 29,
+     "s": 1.5
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|1-2": {
+     "n": 11,
+     "s": 0.4
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|<1": {
+     "n": 19,
+     "s": 1
+    },
+    "other rival:GSX_R750_1985 ahead5-15 |dl|3+": {
+     "n": 27,
+     "s": 1.3
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|1-2": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other traffic:CHEVROLET_NOVA_1975 ahead15+ |dl|<1": {
+     "n": 9,
+     "s": 0.5
+    },
+    "other rival:VFR750R ahead15+ |dl|3+": {
+     "n": 8,
+     "s": 0.4
+    },
+    "other rival:VFR750R behind<-5 |dl|<1": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other standing:object behind0-5 |dl|3+": {
+     "n": 5,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 ahead0-5 |dl|<1": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 ahead0-5 |dl|1-2": {
+     "n": 14,
+     "s": 0.5
+    },
+    "other rival:GSX_R750_1985 behind0-5 |dl|3+": {
+     "n": 20,
+     "s": 0.9
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|2-3": {
+     "n": 6,
+     "s": 0.2
+    },
+    "other traffic:CHEVROLET_NOVA_1975 ahead15+ |dl|3+": {
+     "n": 27,
+     "s": 1.3
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|1-2": {
+     "n": 8,
+     "s": 0.4
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|<1": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|1-2": {
+     "n": 10,
+     "s": 0.4
+    },
+    "other rival:GSX_R750_1985 behind0-5 |dl|2-3": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|3+": {
+     "n": 90,
+     "s": 3.7
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|3+": {
+     "n": 8,
+     "s": 0.4
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|3+": {
+     "n": 42,
+     "s": 2.1
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|3+": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|2-3": {
+     "n": 9,
+     "s": 0.5
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|1-2": {
+     "n": 15,
+     "s": 0.8
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|<1": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GSX1100SZ behind0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0
+    },
+    "other player:GSX_R750_1985 behind<-5 |dl|3+": {
+     "n": 28,
+     "s": 1
+    },
+    "other player:GSX_R750_1985 behind<-5 |dl|2-3": {
+     "n": 20,
+     "s": 0.6
+    },
+    "other player:GSX_R750_1985 behind0-5 |dl|1-2": {
+     "n": 18,
+     "s": 0.7
+    },
+    "other player:GSX_R750_1985 behind0-5 |dl|<1": {
+     "n": 23,
+     "s": 0.9
+    },
+    "other standing:object behind<-5 |dl|3+": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:FORD_F_150_1975 behind<-5 |dl|3+": {
+     "n": 133,
+     "s": 6.6
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|3+": {
+     "n": 50,
+     "s": 2.4
+    },
+    "other traffic:MORRIS_850_1960 behind<-5 |dl|3+": {
+     "n": 21,
+     "s": 1.1
+    },
+    "other traffic:MORRIS_850_1960 behind0-5 |dl|3+": {
+     "n": 11,
+     "s": 0.5
+    },
+    "other traffic:MORRIS_850_1960 ahead0-5 |dl|3+": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead15+ |dl|3+": {
+     "n": 32,
+     "s": 1.6
+    },
+    "other player:GSX_R750_1985 behind0-5 |dl|3+": {
+     "n": 9,
+     "s": 0.3
+    },
+    "other rival:GPZ900R_A1 ahead5-15 |dl|1-2": {
+     "n": 2,
+     "s": 0
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|1-2": {
+     "n": 10,
+     "s": 0.4
+    },
+    "other rival:GSX1100SZ ahead15+ |dl|3+": {
+     "n": 37,
+     "s": 1.9
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|2-3": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:MORRIS_850_1960 ahead0-5 |dl|<1": {
+     "n": 9,
+     "s": 0.4
+    },
+    "other rival:GSX1100SZ ahead15+ |dl|1-2": {
+     "n": 12,
+     "s": 0.5
+    },
+    "other rival:GSX1100SZ ahead15+ |dl|<1": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead5-15 |dl|1-2": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead5-15 |dl|<1": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other rival:GPZ900R_A1 ahead0-5 |dl|<1": {
+     "n": 26,
+     "s": 1.2
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead5-15 |dl|1-2": {
+     "n": 6,
+     "s": 0.2
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead5-15 |dl|<1": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other rival:GPZ900R_A1 ahead0-5 |dl|3+": {
+     "n": 18,
+     "s": 0.9
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead5-15 |dl|<1": {
+     "n": 11,
+     "s": 0.5
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead5-15 |dl|1-2": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead5-15 |dl|3+": {
+     "n": 20,
+     "s": 1
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 behind0-5 |dl|3+": {
+     "n": 10,
+     "s": 0.3
+    },
+    "other rival:GPZ900R_A1 ahead5-15 |dl|<1": {
+     "n": 13,
+     "s": 0.7
+    },
+    "other rival:VFR750R ahead0-5 |dl|1-2": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other rival:VFR750R ahead0-5 |dl|<1": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|1-2": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other rival:VFR750R ahead15+ |dl|1-2": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other rival:VFR750R ahead15+ |dl|2-3": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:VFR750R ahead5-15 |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other rival:VFR750R ahead5-15 |dl|3+": {
+     "n": 16,
+     "s": 0.4
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|<1": {
+     "n": 19,
+     "s": 0.8
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|2-3": {
+     "n": 10,
+     "s": 0.4
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead0-5 |dl|3+": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|<1": {
+     "n": 13,
+     "s": 0.6
+    },
+    "other player:GSX_R750_1985 ahead0-5 |dl|3+": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead15+ |dl|3+": {
+     "n": 8,
+     "s": 0.4
+    },
+    "other traffic:CHEVROLET_NOVA_1975 behind<-5 |dl|<1": {
+     "n": 17,
+     "s": 0.8
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|2-3": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other player:GSX_R750_1985 ahead0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other player:GSX_R750_1985 ahead0-5 |dl|1-2": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead5-15 |dl|3+": {
+     "n": 2,
+     "s": 0
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|<1": {
+     "n": 11,
+     "s": 0.6
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind0-5 |dl|2-3": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind0-5 |dl|1-2": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other rival:VFR750R behind<-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:VFR750R behind<-5 |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other rival:VFR750R behind0-5 |dl|3+": {
+     "n": 8,
+     "s": 0.3
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead5-15 |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead15+ |dl|<1": {
+     "n": 1,
+     "s": 0
+    },
+    "other player:GSX_R750_1985 behind<-5 |dl|<1": {
+     "n": 2,
+     "s": 0
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|2-3": {
+     "n": 23,
+     "s": 1.1
+    },
+    "other traffic:911_TURBO_3_3_1986 behind<-5 |dl|<1": {
+     "n": 24,
+     "s": 1.1
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|3+": {
+     "n": 35,
+     "s": 1.8
+    },
+    "other player:GSX_R750_1985 behind<-5 |dl|1-2": {
+     "n": 14,
+     "s": 0.6
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|1-2": {
+     "n": 17,
+     "s": 0.8
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead0-5 |dl|<1": {
+     "n": 4,
+     "s": 0.1
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 behind<-5 |dl|3+": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other traffic:CHEVROLET_NOVA_1975 behind<-5 |dl|3+": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:FORD_F_150_1975 ahead0-5 |dl|3+": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:FORD_F_150_1975 ahead0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:FORD_F_150_1975 behind0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:FORD_F_150_1975 behind0-5 |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:FORD_F_150_1975 behind<-5 |dl|1-2": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other traffic:MORRIS_850_1960 ahead5-15 |dl|3+": {
+     "n": 11,
+     "s": 0.6
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|<1": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|<1": {
+     "n": 4,
+     "s": 0.1
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead15+ |dl|2-3": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead15+ |dl|<1": {
+     "n": 11,
+     "s": 0.4
+    },
+    "other rival:GSX1100SZ ahead15+ |dl|2-3": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead5-15 |dl|2-3": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:911_TURBO_3_3_1986 behind<-5 |dl|3+": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other rival:GPZ900R_A1 ahead15+ |dl|3+": {
+     "n": 7,
+     "s": 0.4
+    }
+   },
+   "C": {
+    "none planLeader≠lineLeader": {
+     "n": 2,
+     "s": 0.1
+    },
+    "notLowering planLeader≠lineLeader": {
+     "n": 207,
+     "s": 6.8
+    },
+    "standing planLeader=lineLeader": {
+     "n": 5990,
+     "s": 145.4
+    },
+    "standing planLeader≠lineLeader": {
+     "n": 98,
+     "s": 2.3
+    },
+    "notLowering planLeader=lineLeader": {
+     "n": 50,
+     "s": 2.5
+    }
+   },
+   "D_combo": {
+    "L:standing R:edge blk=rival": {
+     "n": 147,
+     "s": 7.1
+    },
+    "L:standing R:edge blk=traffic": {
+     "n": 102,
+     "s": 4.9
+    },
+    "L:standing R:slow blk=rival": {
+     "n": 184,
+     "s": 8.9
+    },
+    "L:standing R:standing blk=rival": {
+     "n": 524,
+     "s": 24.7
+    },
+    "L:edge R:standing blk=rival": {
+     "n": 109,
+     "s": 5.1
+    },
+    "L:slow R:slow blk=rival": {
+     "n": 102,
+     "s": 4.7
+    },
+    "L:slow R:edge blk=rival": {
+     "n": 288,
+     "s": 10.3
+    },
+    "L:slow R:standing blk=rival": {
+     "n": 37,
+     "s": 1.6
+    },
+    "L:edge R:edge blk=rival": {
+     "n": 606,
+     "s": 23.5
+    },
+    "L:edge R:slow blk=rival": {
+     "n": 192,
+     "s": 4.9
+    },
+    "L:standing R:standing blk=traffic": {
+     "n": 51,
+     "s": 2.3
+    },
+    "L:standing R:slow blk=traffic": {
+     "n": 23,
+     "s": 1.1
+    },
+    "L:slow R:slow blk=traffic": {
+     "n": 33,
+     "s": 1.5
+    },
+    "L:slow R:edge blk=traffic": {
+     "n": 5,
+     "s": 0.3
+    },
+    "L:slow R:edge blk=player": {
+     "n": 6,
+     "s": 0.3
+    },
+    "L:standing R:slow blk=player": {
+     "n": 10,
+     "s": 0.4
+    },
+    "L:edge R:edge blk=player": {
+     "n": 104,
+     "s": 5.2
+    },
+    "L:slow R:standing blk=player": {
+     "n": 17,
+     "s": 0.8
+    },
+    "L:slow R:standing blk=traffic": {
+     "n": 7,
+     "s": 0.4
+    },
+    "L:edge R:slow blk=traffic": {
+     "n": 7,
+     "s": 0.3
+    },
+    "L:edge R:slow blk=player": {
+     "n": 4,
+     "s": 0.1
+    },
+    "L:slow R:slow blk=player": {
+     "n": 23,
+     "s": 1.1
+    },
+    "L:standing R:standing blk=player": {
+     "n": 2,
+     "s": 0.1
+    }
+   },
+   "D_slow_leader": {
+    "blocking itself": {
+     "n": 937,
+     "s": 36.6
+    },
+    "other rival:VFR750R ahead0-5 |dl|1-2": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead15+ |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead15+ |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other player:GSX_R750_1985 ahead5-15 |dl|<1": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:VFR750R behind0-5 |dl|<1": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|2-3": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|1-2": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|1-2": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|<1": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|1-2": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other rival:VFR750R behind<-5 |dl|1-2": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:FORD_F_150_1975 ahead0-5 |dl|3+": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|3+": {
+     "n": 6,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|<1": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 behind<-5 |dl|1-2": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 behind0-5 |dl|1-2": {
+     "n": 37,
+     "s": 1.8
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|1-2": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead0-5 |dl|1-2": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|3+": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:MORRIS_850_1960 ahead0-5 |dl|1-2": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:MORRIS_850_1960 ahead0-5 |dl|<1": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead15+ |dl|3+": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead0-5 |dl|<1": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 ahead0-5 |dl|<1": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead5-15 |dl|1-2": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|1-2": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|2-3": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GSX_R750_1985 ahead15+ |dl|3+": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other player:GSX_R750_1985 ahead15+ |dl|3+": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other rival:GSX_R750_1985 ahead5-15 |dl|<1": {
+     "n": 9,
+     "s": 0.5
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead5-15 |dl|<1": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other traffic:911_TURBO_3_3_1986 behind<-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|2-3": {
+     "n": 1,
+     "s": 0.1
+    }
+   },
+   "D_slow_short": {
+    "median": 0.15,
+    "max": 23.97
+   },
+   "D_slow_short_blockingItself": 0.15,
+   "D_slow_short_other": 1.619
+  },
+  "player": {
+   "drivers": 1,
+   "jamSeconds": 64,
+   "jamShare": "21.3% (of 300s)",
+   "episodes": 329,
+   "medianSeconds": 0.05,
+   "longestSeconds": 3.5,
+   "medianMetres": 1.3,
+   "byLeader": {
+    "rival:VFR750R": {
+     "n": 9,
+     "s": 5.4
+    },
+    "rival:GSX1100SZ": {
+     "n": 71,
+     "s": 6.6
+    },
+    "rival:GPZ900R_A1": {
+     "n": 41,
+     "s": 4.7
+    },
+    "traffic:MORRIS_850_1960": {
+     "n": 37,
+     "s": 8
+    },
+    "traffic:JEEP_WRANGLER_1987": {
+     "n": 50,
+     "s": 8.3
+    },
+    "traffic:CHEVROLET_NOVA_1975": {
+     "n": 16,
+     "s": 2.5
+    },
+    "traffic:911_TURBO_3_3_1986": {
+     "n": 12,
+     "s": 0.8
+    },
+    "standing:object": {
+     "n": 14,
+     "s": 17
+    },
+    "traffic:VOLKSWAGEN_BEETLE_1500_1968": {
+     "n": 13,
+     "s": 2.2
+    },
+    "traffic:FORD_F_150_1975": {
+     "n": 36,
+     "s": 4.7
+    },
+    "traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 30,
+     "s": 3.9
+    }
+   },
+   "startedEpisodes": 15,
+   "startMedian": 0,
+   "startLongest": 0.7,
+   "startsOutsideJam": 30,
+   "reasons": {
+    "D": {
+     "n": 216,
+     "s": 10.3
+    },
+    "C": {
+     "n": 680,
+     "s": 17.7
+    },
+    "A2": {
+     "n": 130,
+     "s": 5.3
+    },
+    "B": {
+     "n": 706,
+     "s": 30.4
+    },
+    "E": {
+     "n": 15,
+     "s": 0.6
+    }
+   },
+   "A_partners": {
+    "A2 rival:VFR750R|rival:GSX1100SZ": {
+     "n": 7,
+     "s": 0.3
+    },
+    "A2 rival:GSX1100SZ": {
+     "n": 22,
+     "s": 1.1
+    },
+    "A2 rival:VFR750R": {
+     "n": 2,
+     "s": 0.1
+    },
+    "A2 traffic:MORRIS_850_1960": {
+     "n": 2,
+     "s": 0.1
+    },
+    "A2 traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 66,
+     "s": 2.5
+    },
+    "A2 traffic:911_TURBO_3_3_1986": {
+     "n": 5,
+     "s": 0.2
+    },
+    "A2 traffic:JEEP_WRANGLER_1987": {
+     "n": 4,
+     "s": 0.1
+    },
+    "A2 traffic:FORD_F_150_1975": {
+     "n": 8,
+     "s": 0.4
+    },
+    "A2 rival:GPZ900R_A1": {
+     "n": 7,
+     "s": 0.3
+    },
+    "A2 rival:GSX1100SZ|traffic:CHEVROLET_NOVA_1975": {
+     "n": 3,
+     "s": 0.2
+    },
+    "A2 traffic:FORD_CARGO_CF_6000_1986|traffic:911_TURBO_3_3_1986": {
+     "n": 3,
+     "s": 0.1
+    },
+    "A2 traffic:CHEVROLET_NOVA_1975": {
+     "n": 1,
+     "s": 0
+    }
+   },
+   "B": {
+    "other rival:GSX1100SZ behind<-5 |dl|2-3": {
+     "n": 16,
+     "s": 0.8
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|1-2": {
+     "n": 14,
+     "s": 0.7
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|<1": {
+     "n": 11,
+     "s": 0.6
+    },
+    "same": {
+     "n": 218,
+     "s": 6.7
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead15+ |dl|1-2": {
+     "n": 11,
+     "s": 0.6
+    },
+    "other traffic:MORRIS_850_1960 behind<-5 |dl|3+": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead15+ |dl|<1": {
+     "n": 29,
+     "s": 1.5
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|<1": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other rival:GSX1100SZ behind<-5 |dl|3+": {
+     "n": 29,
+     "s": 1.4
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|3+": {
+     "n": 1,
+     "s": 0
+    },
+    "other rival:GSX1100SZ behind0-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:CHEVROLET_NOVA_1975 behind<-5 |dl|<1": {
+     "n": 20,
+     "s": 1
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|3+": {
+     "n": 21,
+     "s": 1.1
+    },
+    "other traffic:911_TURBO_3_3_1986 behind<-5 |dl|3+": {
+     "n": 27,
+     "s": 1.3
+    },
+    "other rival:VFR750R ahead0-5 |dl|1-2": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind0-5 |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind0-5 |dl|1-2": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|1-2": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|<1": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|2-3": {
+     "n": 16,
+     "s": 0.7
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|1-2": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 behind<-5 |dl|<1": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:MORRIS_850_1960 ahead5-15 |dl|1-2": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|3+": {
+     "n": 24,
+     "s": 1.2
+    },
+    "other rival:VFR750R ahead0-5 |dl|2-3": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:VFR750R ahead0-5 |dl|<1": {
+     "n": 1,
+     "s": 0
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:GPZ900R_A1 behind0-5 |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:MORRIS_850_1960 ahead5-15 |dl|3+": {
+     "n": 3,
+     "s": 0.1
+    },
+    "other traffic:FORD_F_150_1975 behind<-5 |dl|3+": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|3+": {
+     "n": 18,
+     "s": 0.9
+    },
+    "other traffic:JEEP_WRANGLER_1987 behind<-5 |dl|3+": {
+     "n": 62,
+     "s": 3
+    },
+    "other traffic:MORRIS_850_1960 behind0-5 |dl|3+": {
+     "n": 12,
+     "s": 0.6
+    },
+    "other traffic:MORRIS_850_1960 ahead0-5 |dl|3+": {
+     "n": 10,
+     "s": 0.5
+    },
+    "other traffic:911_TURBO_3_3_1986 ahead5-15 |dl|3+": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:GSX1100SZ ahead0-5 |dl|<1": {
+     "n": 9,
+     "s": 0.3
+    },
+    "other traffic:FORD_F_150_1975 behind<-5 |dl|1-2": {
+     "n": 1,
+     "s": 0
+    },
+    "other rival:GPZ900R_A1 behind<-5 |dl|3+": {
+     "n": 14,
+     "s": 0.7
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|1-2": {
+     "n": 16,
+     "s": 0.8
+    },
+    "other traffic:FORD_F_150_1975 ahead15+ |dl|<1": {
+     "n": 8,
+     "s": 0.4
+    },
+    "other traffic:FORD_F_150_1975 ahead5-15 |dl|1-2": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:FORD_F_150_1975 ahead5-15 |dl|<1": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|3+": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 behind<-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other traffic:CHEVROLET_NOVA_1975 ahead15+ |dl|3+": {
+     "n": 22,
+     "s": 1.1
+    }
+   },
+   "C": {
+    "none planLeader≠lineLeader": {
+     "n": 9,
+     "s": 0.4
+    },
+    "notLowering planLeader≠lineLeader": {
+     "n": 139,
+     "s": 4.1
+    },
+    "standing planLeader=lineLeader": {
+     "n": 532,
+     "s": 13.1
+    }
+   },
+   "D_combo": {
+    "L:standing R:standing blk=rival": {
+     "n": 87,
+     "s": 4.3
+    },
+    "L:standing R:slow blk=rival": {
+     "n": 24,
+     "s": 1.1
+    },
+    "L:standing R:edge blk=rival": {
+     "n": 1,
+     "s": 0
+    },
+    "L:slow R:edge blk=rival": {
+     "n": 28,
+     "s": 1.3
+    },
+    "L:edge R:edge blk=rival": {
+     "n": 10,
+     "s": 0.5
+    },
+    "L:slow R:standing blk=traffic": {
+     "n": 24,
+     "s": 1.2
+    },
+    "L:slow R:slow blk=traffic": {
+     "n": 9,
+     "s": 0.4
+    },
+    "L:slow R:slow blk=rival": {
+     "n": 19,
+     "s": 0.9
+    },
+    "L:standing R:slow blk=traffic": {
+     "n": 5,
+     "s": 0.3
+    },
+    "L:standing R:standing blk=traffic": {
+     "n": 9,
+     "s": 0.3
+    }
+   },
+   "D_slow_leader": {
+    "blocking itself": {
+     "n": 110,
+     "s": 5.2
+    },
+    "other rival:GSX1100SZ behind0-5 |dl|1-2": {
+     "n": 5,
+     "s": 0.2
+    },
+    "other rival:GSX1100SZ ahead15+ |dl|3+": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:JEEP_WRANGLER_1987 ahead15+ |dl|1-2": {
+     "n": 18,
+     "s": 0.8
+    },
+    "other traffic:FORD_CARGO_CF_6000_1986 ahead0-5 |dl|<1": {
+     "n": 3,
+     "s": 0.1
+    }
+   },
+   "D_slow_short": {
+    "median": 0.15,
+    "max": 1.03
+   },
+   "D_slow_short_blockingItself": 0.15,
+   "D_slow_short_other": 0.232
+  }
+ },
+ "brakes": {
+  "player GSX_R750_1985": {
+   "veh": 1,
+   "sec": 300,
+   "onsetsPerSec": 0.71,
+   "brakeShare": "26.3%",
+   "gapMedian": 15.6,
+   "gapTop": "4-5m:27 5-6m:19 1-2m:14"
+  },
+  "rival GPZ900R_A1": {
+   "veh": 4,
+   "sec": 1200,
+   "onsetsPerSec": 0.62,
+   "brakeShare": "23.2%",
+   "gapMedian": 19.1,
+   "gapTop": "4-5m:65 5-6m:52 1-2m:42"
+  },
+  "rival GSX1100SZ": {
+   "veh": 4,
+   "sec": 1200,
+   "onsetsPerSec": 0.56,
+   "brakeShare": "21.9%",
+   "gapMedian": 17.1,
+   "gapTop": "4-5m:71 5-6m:51 1-2m:34"
+  },
+  "rival GSX_R750_1985": {
+   "veh": 3,
+   "sec": 900,
+   "onsetsPerSec": 0.59,
+   "brakeShare": "20.8%",
+   "gapMedian": 17.8,
+   "gapTop": "5-6m:53 4-5m:46 2-3m:28"
+  },
+  "rival VFR750R": {
+   "veh": 4,
+   "sec": 1200,
+   "onsetsPerSec": 0.6,
+   "brakeShare": "22.4%",
+   "gapMedian": 17.1,
+   "gapTop": "4-5m:82 5-6m:51 2-3m:41"
+  },
+  "traffic 911_TURBO_3_3_1986": {
+   "veh": 12,
+   "sec": 261,
+   "onsetsPerSec": 0.1,
+   "brakeShare": "6%",
+   "gapMedian": 5,
+   "gapTop": "1-2m:6 5-6m:4 34-35m:2"
+  },
+  "traffic CHEVROLET_NOVA_1975": {
+   "veh": 19,
+   "sec": 378,
+   "onsetsPerSec": 0.15,
+   "brakeShare": "8.4%",
+   "gapMedian": 5.4,
+   "gapTop": "5-6m:8 4-5m:7 3-4m:4"
+  },
+  "traffic FORD_CARGO_CF_6000_1986": {
+   "veh": 19,
+   "sec": 359,
+   "onsetsPerSec": 0.15,
+   "brakeShare": "5.7%",
+   "gapMedian": 4.9,
+   "gapTop": "0-1m:9 4-5m:8 5-6m:8"
+  },
+  "traffic FORD_F_150_1975": {
+   "veh": 25,
+   "sec": 456,
+   "onsetsPerSec": 0.16,
+   "brakeShare": "8.8%",
+   "gapMedian": 4.3,
+   "gapTop": "1-2m:9 4-5m:9 0-1m:6"
+  },
+  "traffic JEEP_WRANGLER_1987": {
+   "veh": 20,
+   "sec": 310,
+   "onsetsPerSec": 0.26,
+   "brakeShare": "7.4%",
+   "gapMedian": 5,
+   "gapTop": "5-6m:18 4-5m:15 2-3m:7"
+  },
+  "traffic MORRIS_850_1960": {
+   "veh": 18,
+   "sec": 358,
+   "onsetsPerSec": 0.13,
+   "brakeShare": "4.5%",
+   "gapMedian": 5.9,
+   "gapTop": "4-5m:8 5-6m:5 0-1m:3"
+  },
+  "traffic VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 15,
+   "sec": 290,
+   "onsetsPerSec": 0.09,
+   "brakeShare": "3.9%",
+   "gapMedian": 6.4,
+   "gapTop": "5-6m:4 4-5m:3 75-76m:2"
+  },
+  "traffic(leader-lowering) 911_TURBO_3_3_1986": {
+   "veh": 0,
+   "sec": 43,
+   "onsetsPerSec": 0.33,
+   "brakeShare": "20.6%",
+   "gapMedian": 2.6,
+   "gapTop": "1-2m:6 5-6m:2 3-4m:1"
+  },
+  "traffic(leader-lowering) CHEVROLET_NOVA_1975": {
+   "veh": 0,
+   "sec": 43,
+   "onsetsPerSec": 0.45,
+   "brakeShare": "35.7%",
+   "gapMedian": 4.8,
+   "gapTop": "4-5m:4 3-4m:2 -1-0m:2"
+  },
+  "traffic(leader-lowering) FORD_CARGO_CF_6000_1986": {
+   "veh": 0,
+   "sec": 34,
+   "onsetsPerSec": 0.92,
+   "brakeShare": "28.5%",
+   "gapMedian": 3.5,
+   "gapTop": "0-1m:8 2-3m:3 4-5m:3"
+  },
+  "traffic(leader-lowering) FORD_F_150_1975": {
+   "veh": 0,
+   "sec": 48,
+   "onsetsPerSec": 0.54,
+   "brakeShare": "50.5%",
+   "gapMedian": 5.1,
+   "gapTop": "0-1m:5 2-3m:3 4-5m:2"
+  },
+  "traffic(leader-lowering) JEEP_WRANGLER_1987": {
+   "veh": 0,
+   "sec": 29,
+   "onsetsPerSec": 0.82,
+   "brakeShare": "42.1%",
+   "gapMedian": 5.1,
+   "gapTop": "4-5m:5 5-6m:3 2-3m:2"
+  },
+  "traffic(leader-lowering) MORRIS_850_1960": {
+   "veh": 0,
+   "sec": 13,
+   "onsetsPerSec": 1.5,
+   "brakeShare": "44.8%",
+   "gapMedian": 5.4,
+   "gapTop": "0-1m:3 4-5m:2 1-2m:1"
+  },
+  "traffic(leader-lowering) VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 0,
+   "sec": 15,
+   "onsetsPerSec": 0.78,
+   "brakeShare": "33.9%",
+   "gapMedian": 7.7,
+   "gapTop": "5-6m:3 1-2m:1 3-4m:1"
+  },
+  "traffic(no leader-lowering) 911_TURBO_3_3_1986": {
+   "veh": 0,
+   "sec": 218,
+   "onsetsPerSec": 0.06,
+   "brakeShare": "3.1%",
+   "gapMedian": 19.6,
+   "gapTop": "5-6m:2 4-5m:1 34-35m:1"
+  },
+  "traffic(no leader-lowering) CHEVROLET_NOVA_1975": {
+   "veh": 0,
+   "sec": 336,
+   "onsetsPerSec": 0.11,
+   "brakeShare": "4.9%",
+   "gapMedian": 9.9,
+   "gapTop": "5-6m:7 4-5m:3 9-10m:3"
+  },
+  "traffic(no leader-lowering) FORD_CARGO_CF_6000_1986": {
+   "veh": 0,
+   "sec": 325,
+   "onsetsPerSec": 0.07,
+   "brakeShare": "3.4%",
+   "gapMedian": 5.1,
+   "gapTop": "5-6m:6 4-5m:5 0-1m:1"
+  },
+  "traffic(no leader-lowering) FORD_F_150_1975": {
+   "veh": 0,
+   "sec": 408,
+   "onsetsPerSec": 0.12,
+   "brakeShare": "3.9%",
+   "gapMedian": 4.3,
+   "gapTop": "1-2m:8 4-5m:7 3-4m:4"
+  },
+  "traffic(no leader-lowering) JEEP_WRANGLER_1987": {
+   "veh": 0,
+   "sec": 281,
+   "onsetsPerSec": 0.21,
+   "brakeShare": "3.8%",
+   "gapMedian": 5,
+   "gapTop": "5-6m:15 4-5m:10 1-2m:5"
+  },
+  "traffic(no leader-lowering) MORRIS_850_1960": {
+   "veh": 0,
+   "sec": 345,
+   "onsetsPerSec": 0.08,
+   "brakeShare": "3%",
+   "gapMedian": 5.9,
+   "gapTop": "4-5m:6 5-6m:4 1-2m:1"
+  },
+  "traffic(no leader-lowering) VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 0,
+   "sec": 275,
+   "onsetsPerSec": 0.05,
+   "brakeShare": "2.3%",
+   "gapMedian": 6.2,
+   "gapTop": "4-5m:2 5-6m:1 7-8m:1"
+  }
+ }
+}
+{
+ "file": "ap1/run2.json",
+ "seconds": 300,
+ "status": "RUNNING",
+ "playerFinish": null,
+ "trial": false,
+ "competitors": [
+  "player TESTAROSSA -s 9025.1m",
+  "rival TURBO_ESPRIT_1984 -s 5938.8m (absent)",
+  "rival 911_TURBO_3_3_1986 -s 4631.2m",
+  "rival COUNTACH_5000_QV_1985 -s nullm (absent)",
+  "rival FERRARI_GTO_1984 -s nullm (absent)",
+  "rival TURBO_ESPRIT_1984 -s nullm (absent)",
+  "rival 911_TURBO_3_3_1986 -s nullm (absent)",
+  "rival COUNTACH_5000_QV_1985 -s nullm (absent)",
+  "rival FERRARI_GTO_1984 -s nullm (absent)"
+ ],
+ "overtaking": {
+  "rival": {
+   "drivers": 2,
+   "jamSeconds": 25.1,
+   "jamShare": "4.2% (of 600s)",
+   "episodes": 71,
+   "medianSeconds": 0.15,
+   "longestSeconds": 3.4,
+   "medianMetres": 1.3,
+   "byLeader": {
+    "traffic:VOLKSWAGEN_BEETLE_1500_1968": {
+     "n": 2,
+     "s": 0.1
+    },
+    "traffic:CORVETTE_C3_1970": {
+     "n": 8,
+     "s": 2.3
+    },
+    "standing:object": {
+     "n": 17,
+     "s": 12.5
+    },
+    "player:TESTAROSSA": {
+     "n": 9,
+     "s": 1.4
+    },
+    "traffic:MORRIS_850_1960": {
+     "n": 7,
+     "s": 2.7
+    },
+    "traffic:SUZUKI_SJ410_PICKUP_1983": {
+     "n": 7,
+     "s": 0.6
+    },
+    "traffic:MERCEDES_BENZ_240D_1977": {
+     "n": 1,
+     "s": 0
+    },
+    "rival:TURBO_ESPRIT_1984": {
+     "n": 19,
+     "s": 3.8
+    },
+    "traffic:PX200E_ARCOBALENO": {
+     "n": 1,
+     "s": 1.7
+    }
+   },
+   "startedEpisodes": 9,
+   "startMedian": 0,
+   "startLongest": 1.18,
+   "startsOutsideJam": 8,
+   "reasons": {
+    "C": {
+     "n": 473,
+     "s": 12
+    },
+    "E": {
+     "n": 9,
+     "s": 0.4
+    },
+    "A2": {
+     "n": 18,
+     "s": 0.7
+    },
+    "B": {
+     "n": 212,
+     "s": 8.1
+    },
+    "D": {
+     "n": 80,
+     "s": 4
+    },
+    "C+clearing": {
+     "n": 7,
+     "s": 0.2
+    }
+   },
+   "A_partners": {
+    "A2 traffic:MERCEDES_BENZ_240D_1977": {
+     "n": 3,
+     "s": 0.1
+    },
+    "A2 traffic:MORRIS_850_1960": {
+     "n": 12,
+     "s": 0.4
+    },
+    "A2 rival:TURBO_ESPRIT_1984": {
+     "n": 3,
+     "s": 0.2
+    }
+   },
+   "B": {
+    "same": {
+     "n": 131,
+     "s": 4.3
+    },
+    "other traffic:MORRIS_850_1960 ahead15+ |dl|<1": {
+     "n": 19,
+     "s": 0.8
+    },
+    "other traffic:SUZUKI_SJ410_PICKUP_1983 behind0-5 |dl|3+": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other traffic:PX200E_ARCOBALENO behind<-5 |dl|<1": {
+     "n": 21,
+     "s": 1
+    },
+    "other rival:TURBO_ESPRIT_1984 ahead15+ |dl|3+": {
+     "n": 9,
+     "s": 0.4
+    },
+    "other rival:TURBO_ESPRIT_1984 ahead5-15 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:TURBO_ESPRIT_1984 behind0-5 |dl|3+": {
+     "n": 2,
+     "s": 0.1
+    },
+    "other rival:TURBO_ESPRIT_1984 behind<-5 |dl|3+": {
+     "n": 21,
+     "s": 1
+    }
+   },
+   "C": {
+    "none planLeader≠lineLeader": {
+     "n": 11,
+     "s": 0.4
+    },
+    "standing planLeader=lineLeader": {
+     "n": 466,
+     "s": 11.6
+    },
+    "notLowering planLeader≠lineLeader": {
+     "n": 2,
+     "s": 0.1
+    },
+    "standing planLeader≠lineLeader": {
+     "n": 1,
+     "s": 0.1
+    }
+   },
+   "D_combo": {
+    "L:edge R:slow blk=player": {
+     "n": 31,
+     "s": 1.5
+    },
+    "L:edge R:edge blk=player": {
+     "n": 18,
+     "s": 0.9
+    },
+    "L:slow R:slow blk=traffic": {
+     "n": 5,
+     "s": 0.3
+    },
+    "L:edge R:edge blk=rival": {
+     "n": 26,
+     "s": 1.3
+    }
+   },
+   "D_slow_leader": {
+    "blocking itself": {
+     "n": 41,
+     "s": 2
+    }
+   },
+   "D_slow_short": {
+    "median": 0.15,
+    "max": 0.15
+   },
+   "D_slow_short_blockingItself": 0.15,
+   "D_slow_short_other": null
+  },
+  "player": {
+   "drivers": 1,
+   "jamSeconds": 41.8,
+   "jamShare": "13.9% (of 300s)",
+   "episodes": 146,
+   "medianSeconds": 0.05,
+   "longestSeconds": 3.67,
+   "medianMetres": 1.2,
+   "byLeader": {
+    "traffic:BMW_325I_CONVERTIBLE_1987": {
+     "n": 6,
+     "s": 1.4
+    },
+    "rival:TURBO_ESPRIT_1984": {
+     "n": 5,
+     "s": 6.2
+    },
+    "traffic:CORVETTE_C3_1970": {
+     "n": 46,
+     "s": 5.3
+    },
+    "standing:object": {
+     "n": 13,
+     "s": 17.6
+    },
+    "traffic:VOLKSWAGEN_BEETLE_1500_1968": {
+     "n": 14,
+     "s": 2.2
+    },
+    "traffic:MORRIS_850_1960": {
+     "n": 17,
+     "s": 1.4
+    },
+    "traffic:SUZUKI_SJ410_PICKUP_1983": {
+     "n": 36,
+     "s": 6.3
+    },
+    "rival:911_TURBO_3_3_1986": {
+     "n": 3,
+     "s": 0.6
+    },
+    "traffic:R80_GS_PARIS_DAKAR": {
+     "n": 1,
+     "s": 0.3
+    },
+    "traffic:FORD_CARGO_CF_6000_1986": {
+     "n": 5,
+     "s": 0.5
+    }
+   },
+   "startedEpisodes": 13,
+   "startMedian": 0,
+   "startLongest": 1,
+   "startsOutsideJam": 21,
+   "reasons": {
+    "E": {
+     "n": 13,
+     "s": 0.6
+    },
+    "B": {
+     "n": 460,
+     "s": 19
+    },
+    "D": {
+     "n": 24,
+     "s": 1
+    },
+    "C": {
+     "n": 593,
+     "s": 16.9
+    },
+    "A2": {
+     "n": 107,
+     "s": 3.9
+    },
+    "C+clearing": {
+     "n": 50,
+     "s": 0.8
+    }
+   },
+   "A_partners": {
+    "A2 rival:TURBO_ESPRIT_1984": {
+     "n": 76,
+     "s": 2.6
+    },
+    "A2 traffic:BMW_325I_CONVERTIBLE_1987": {
+     "n": 3,
+     "s": 0.1
+    },
+    "A2 traffic:MORRIS_850_1960": {
+     "n": 5,
+     "s": 0.2
+    },
+    "A2 traffic:CORVETTE_C3_1970": {
+     "n": 8,
+     "s": 0.3
+    },
+    "A2 traffic:SUZUKI_SJ410_PICKUP_1983": {
+     "n": 3,
+     "s": 0.1
+    },
+    "A2 traffic:R80_GS_PARIS_DAKAR": {
+     "n": 12,
+     "s": 0.5
+    }
+   },
+   "B": {
+    "same": {
+     "n": 269,
+     "s": 9.8
+    },
+    "other traffic:CORVETTE_C3_1970 ahead15+ |dl|2-3": {
+     "n": 1,
+     "s": 0
+    },
+    "other traffic:BMW_325I_CONVERTIBLE_1987 behind<-5 |dl|<1": {
+     "n": 9,
+     "s": 0.5
+    },
+    "other traffic:BMW_325I_CONVERTIBLE_1987 ahead15+ |dl|3+": {
+     "n": 6,
+     "s": 0.3
+    },
+    "other traffic:VOLKSWAGEN_BEETLE_1500_1968 ahead15+ |dl|3+": {
+     "n": 14,
+     "s": 0.7
+    },
+    "other traffic:CORVETTE_C3_1970 ahead15+ |dl|3+": {
+     "n": 5,
+     "s": 0.3
+    },
+    "other traffic:CORVETTE_C3_1970 behind<-5 |dl|3+": {
+     "n": 55,
+     "s": 2.7
+    },
+    "other rival:911_TURBO_3_3_1986 behind0-5 |dl|3+": {
+     "n": 9,
+     "s": 0.4
+    },
+    "other rival:911_TURBO_3_3_1986 behind<-5 |dl|3+": {
+     "n": 3,
+     "s": 0.2
+    },
+    "other rival:TURBO_ESPRIT_1984 ahead0-5 |dl|2-3": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other rival:TURBO_ESPRIT_1984 behind0-5 |dl|2-3": {
+     "n": 4,
+     "s": 0.2
+    },
+    "other rival:TURBO_ESPRIT_1984 behind<-5 |dl|2-3": {
+     "n": 15,
+     "s": 0.8
+    },
+    "other traffic:SUZUKI_SJ410_PICKUP_1983 ahead15+ |dl|<1": {
+     "n": 1,
+     "s": 0.1
+    },
+    "other traffic:R80_GS_PARIS_DAKAR behind<-5 |dl|3+": {
+     "n": 7,
+     "s": 0.3
+    },
+    "other traffic:SUZUKI_SJ410_PICKUP_1983 behind<-5 |dl|2-3": {
+     "n": 61,
+     "s": 2.8
+    }
+   },
+   "C": {
+    "standing planLeader=lineLeader": {
+     "n": 579,
+     "s": 16.6
+    },
+    "none planLeader≠lineLeader": {
+     "n": 10,
+     "s": 0.2
+    },
+    "standing planLeader≠lineLeader": {
+     "n": 54,
+     "s": 0.9
+    }
+   },
+   "D_combo": {
+    "L:edge R:edge blk=rival": {
+     "n": 24,
+     "s": 1
+    }
+   },
+   "D_slow_leader": {},
+   "D_slow_short": {
+    "median": null,
+    "max": 0
+   },
+   "D_slow_short_blockingItself": null,
+   "D_slow_short_other": null
+  }
+ },
+ "brakes": {
+  "player TESTAROSSA": {
+   "veh": 1,
+   "sec": 300,
+   "onsetsPerSec": 0.82,
+   "brakeShare": "22.2%",
+   "gapMedian": 5.1,
+   "gapTop": "4-5m:54 5-6m:51 3-4m:18"
+  },
+  "rival 911_TURBO_3_3_1986": {
+   "veh": 1,
+   "sec": 139,
+   "onsetsPerSec": 0.32,
+   "brakeShare": "18.5%",
+   "gapMedian": 37.9,
+   "gapTop": "2-3m:5 21-22m:2 22-23m:2"
+  },
+  "rival TURBO_ESPRIT_1984": {
+   "veh": 1,
+   "sec": 194,
+   "onsetsPerSec": 0.6,
+   "brakeShare": "18.6%",
+   "gapMedian": 5.5,
+   "gapTop": "5-6m:22 4-5m:14 2-3m:12"
+  },
+  "traffic BMW_325I_CONVERTIBLE_1987": {
+   "veh": 7,
+   "sec": 88,
+   "onsetsPerSec": 0.09,
+   "brakeShare": "4.3%",
+   "gapMedian": 5.1,
+   "gapTop": "4-5m:2 5-6m:1 24-25m:1"
+  },
+  "traffic CORVETTE_C3_1970": {
+   "veh": 7,
+   "sec": 164,
+   "onsetsPerSec": 0.23,
+   "brakeShare": "6.2%",
+   "gapMedian": 5.2,
+   "gapTop": "4-5m:7 5-6m:7 1-2m:3"
+  },
+  "traffic FORD_CARGO_CF_6000_1986": {
+   "veh": 6,
+   "sec": 73,
+   "onsetsPerSec": 0.1,
+   "brakeShare": "2.7%",
+   "gapMedian": 2.1,
+   "gapTop": "1-2m:2 2-3m:1 5-6m:1"
+  },
+  "traffic MERCEDES_BENZ_240D_1977": {
+   "veh": 6,
+   "sec": 25,
+   "onsetsPerSec": 0.08,
+   "brakeShare": "1.1%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic MORRIS_850_1960": {
+   "veh": 4,
+   "sec": 164,
+   "onsetsPerSec": 0.13,
+   "brakeShare": "10.4%",
+   "gapMedian": 6.2,
+   "gapTop": "4-5m:6 2-3m:1 5-6m:1"
+  },
+  "traffic PX200E_ARCOBALENO": {
+   "veh": 5,
+   "sec": 68,
+   "onsetsPerSec": 0.37,
+   "brakeShare": "4%",
+   "gapMedian": 4.9,
+   "gapTop": "5-6m:8 1-2m:4 3-4m:3"
+  },
+  "traffic R80_GS_PARIS_DAKAR": {
+   "veh": 3,
+   "sec": 27,
+   "onsetsPerSec": 0.04,
+   "brakeShare": "4.5%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic SUZUKI_SJ410_PICKUP_1983": {
+   "veh": 10,
+   "sec": 186,
+   "onsetsPerSec": 0.19,
+   "brakeShare": "9.5%",
+   "gapMedian": 11.8,
+   "gapTop": "4-5m:5 5-6m:3 6-7m:2"
+  },
+  "traffic VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 3,
+   "sec": 63,
+   "onsetsPerSec": 0.05,
+   "brakeShare": "2%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(leader-lowering) BMW_325I_CONVERTIBLE_1987": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 0,
+   "brakeShare": "100%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(leader-lowering) CORVETTE_C3_1970": {
+   "veh": 0,
+   "sec": 25,
+   "onsetsPerSec": 0.33,
+   "brakeShare": "10.8%",
+   "gapMedian": 16.6,
+   "gapTop": "1-2m:2 3-4m:1 16-17m:1"
+  },
+  "traffic(leader-lowering) FORD_CARGO_CF_6000_1986": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 0,
+   "brakeShare": "0%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(leader-lowering) MERCEDES_BENZ_240D_1977": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 0,
+   "brakeShare": "0%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(leader-lowering) MORRIS_850_1960": {
+   "veh": 0,
+   "sec": 4,
+   "onsetsPerSec": 1.14,
+   "brakeShare": "65.2%",
+   "gapMedian": 57.7,
+   "gapTop": "23-24m:1 47-48m:1 67-68m:1"
+  },
+  "traffic(leader-lowering) PX200E_ARCOBALENO": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 8.57,
+   "brakeShare": "42.9%",
+   "gapMedian": 3.5,
+   "gapTop": "1-2m:1 3-4m:1 5-6m:1"
+  },
+  "traffic(leader-lowering) R80_GS_PARIS_DAKAR": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 0,
+   "brakeShare": "0%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(leader-lowering) SUZUKI_SJ410_PICKUP_1983": {
+   "veh": 0,
+   "sec": 19,
+   "onsetsPerSec": 0.63,
+   "brakeShare": "29.2%",
+   "gapMedian": 36.5,
+   "gapTop": "2-3m:1 3-4m:1 4-5m:1"
+  },
+  "traffic(leader-lowering) VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 0,
+   "sec": 0,
+   "onsetsPerSec": 0,
+   "brakeShare": "0%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(no leader-lowering) BMW_325I_CONVERTIBLE_1987": {
+   "veh": 0,
+   "sec": 88,
+   "onsetsPerSec": 0.09,
+   "brakeShare": "3.9%",
+   "gapMedian": 5.1,
+   "gapTop": "4-5m:2 5-6m:1 24-25m:1"
+  },
+  "traffic(no leader-lowering) CORVETTE_C3_1970": {
+   "veh": 0,
+   "sec": 139,
+   "onsetsPerSec": 0.21,
+   "brakeShare": "5.4%",
+   "gapMedian": 5.1,
+   "gapTop": "4-5m:7 5-6m:7 2-3m:2"
+  },
+  "traffic(no leader-lowering) FORD_CARGO_CF_6000_1986": {
+   "veh": 0,
+   "sec": 73,
+   "onsetsPerSec": 0.1,
+   "brakeShare": "2.7%",
+   "gapMedian": 2.1,
+   "gapTop": "1-2m:2 2-3m:1 5-6m:1"
+  },
+  "traffic(no leader-lowering) MERCEDES_BENZ_240D_1977": {
+   "veh": 0,
+   "sec": 25,
+   "onsetsPerSec": 0.08,
+   "brakeShare": "1.1%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(no leader-lowering) MORRIS_850_1960": {
+   "veh": 0,
+   "sec": 160,
+   "onsetsPerSec": 0.11,
+   "brakeShare": "9.2%",
+   "gapMedian": 5,
+   "gapTop": "4-5m:6 2-3m:1 5-6m:1"
+  },
+  "traffic(no leader-lowering) PX200E_ARCOBALENO": {
+   "veh": 0,
+   "sec": 68,
+   "onsetsPerSec": 0.32,
+   "brakeShare": "3.8%",
+   "gapMedian": 4.9,
+   "gapTop": "5-6m:7 1-2m:3 4-5m:3"
+  },
+  "traffic(no leader-lowering) R80_GS_PARIS_DAKAR": {
+   "veh": 0,
+   "sec": 27,
+   "onsetsPerSec": 0.04,
+   "brakeShare": "4.5%",
+   "gapMedian": null,
+   "gapTop": ""
+  },
+  "traffic(no leader-lowering) SUZUKI_SJ410_PICKUP_1983": {
+   "veh": 0,
+   "sec": 167,
+   "onsetsPerSec": 0.14,
+   "brakeShare": "7.3%",
+   "gapMedian": 7.4,
+   "gapTop": "4-5m:4 5-6m:3 6-7m:2"
+  },
+  "traffic(no leader-lowering) VOLKSWAGEN_BEETLE_1500_1968": {
+   "veh": 0,
+   "sec": 63,
+   "onsetsPerSec": 0.05,
+   "brakeShare": "2%",
+   "gapMedian": null,
+   "gapTop": ""
+  }
+ }
+}

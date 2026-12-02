@@ -1,0 +1,70 @@
+===== 1. GHOST RIDERS section-1
+ competitors now: player GSX_R750_1985 -s 8541.8m | rival GSX_R750_1985 291.48218745691054s 11527.8m | rival GPZ900R_A1 294.4324608843632s 11498.3m | rival GSX1100SZ -s 10795.9m | rival VFR750R 287.52880147527696s 11528m | rival GSX_R750_1985 296.1166913847065s 11474.6m | rival GPZ900R_A1 -s 9069.5m | rival GSX1100SZ -s 10693.6m | rival VFR750R 292.69368637935673s 11526.7m | rival GSX_R750_1985 -s 10192.2m | rival GPZ900R_A1 -s 8540.3m | rival GSX1100SZ -s 10513.5m | rival VFR750R -s 11245.9m | rival GPZ900R_A1 -s 11329.1m | rival GSX1100SZ 297.4600461260076s 11434.7m | rival VFR750R -s 10157.6m
+ rival: jam 567.4s (12.6% (of 4500s)) -> 422.1s (9.4% (of 4500s))
+   A2 52.8->24.4  B 228.1->127.2  C 150.3->157.1  D 131.3->109.5  E 8.2->7.8
+ player: jam 76.9s (25.6% (of 300s)) -> 64s (21.3% (of 300s))
+   A2 8.8->5.3  B 35.0->30.4  C 10.4->17.7  D 21.9->10.3  E 0.7->0.6
+ brakes (onsets/s, share, gap median, top bins):
+   player GSX_R750_1985                                       0.74/s 24.4% 12.7m [3-4m:21 4-5m:18 1-2m:15] 300s  =>  0.71/s 26.3% 15.6m [4-5m:27 5-6m:19 1-2m:14] 300s
+   rival GPZ900R_A1                                           0.6/s 21.6% 14.6m [1-2m:59 5-6m:58 4-5m:55] 1200s  =>  0.62/s 23.2% 19.1m [4-5m:65 5-6m:52 1-2m:42] 1200s
+   rival GSX1100SZ                                            0.78/s 21.3% 8.8m [4-5m:106 5-6m:82 1-2m:80] 1200s  =>  0.56/s 21.9% 17.1m [4-5m:71 5-6m:51 1-2m:34] 1200s
+   rival GSX_R750_1985                                        0.59/s 21.1% 11.8m [0-1m:64 4-5m:35 1-2m:29] 900s  =>  0.59/s 20.8% 17.8m [5-6m:53 4-5m:46 2-3m:28] 900s
+   rival VFR750R                                              0.69/s 22.7% 13.1m [4-5m:81 0-1m:61 1-2m:55] 1200s  =>  0.6/s 22.4% 17.1m [4-5m:82 5-6m:51 2-3m:41] 1200s
+   traffic 911_TURBO_3_3_1986                                 1.42/s 10.5% 5m [5-6m:259 4-5m:90 1-2m:22] 337s  =>  0.1/s 6% 5m [1-2m:6 5-6m:4 34-35m:2] 261s
+   traffic CHEVROLET_NOVA_1975                                1.98/s 10.2% 5m [5-6m:556 4-5m:146 10-11m:63] 564s  =>  0.15/s 8.4% 5.4m [5-6m:8 4-5m:7 3-4m:4] 378s
+   traffic FORD_CARGO_CF_6000_1986                            1.46/s 8.3% 5m [5-6m:490 4-5m:181 10-11m:31] 591s  =>  0.15/s 5.7% 4.9m [0-1m:9 4-5m:8 5-6m:8] 359s
+   traffic FORD_F_150_1975                                    2.03/s 13.6% 5m [5-6m:290 4-5m:251 1-2m:28] 383s  =>  0.16/s 8.8% 4.3m [1-2m:9 4-5m:9 0-1m:6] 456s
+   traffic JEEP_WRANGLER_1987                                 1.83/s 13.2% 5m [5-6m:304 4-5m:205 10-11m:47] 402s  =>  0.26/s 7.4% 5m [5-6m:18 4-5m:15 2-3m:7] 310s
+   traffic MORRIS_850_1960                                    1.49/s 7.8% 5m [5-6m:415 4-5m:271 10-11m:46] 665s  =>  0.13/s 4.5% 5.9m [4-5m:8 5-6m:5 0-1m:3] 358s
+   traffic VOLKSWAGEN_BEETLE_1500_1968                        2/s 9.8% 5m [5-6m:475 4-5m:196 10-11m:34] 438s  =>  0.09/s 3.9% 6.4m [5-6m:4 4-5m:3 75-76m:2] 290s
+   traffic(leader-lowering) 911_TURBO_3_3_1986                0.23/s 10.5% 5.3m [1-2m:8 2-3m:5 5-6m:4] 192s  =>  0.33/s 20.6% 2.6m [1-2m:6 5-6m:2 3-4m:1] 43s
+   traffic(leader-lowering) CHEVROLET_NOVA_1975               0.33/s 14% 3.1m [1-2m:8 0-1m:7 2-3m:6] 167s  =>  0.45/s 35.7% 4.8m [4-5m:4 3-4m:2 -1-0m:2] 43s
+   traffic(leader-lowering) FORD_CARGO_CF_6000_1986           0.26/s 5.6% 3.2m [0-1m:16 1-2m:10 2-3m:10] 292s  =>  0.92/s 28.5% 3.5m [0-1m:8 2-3m:3 4-5m:3] 34s
+   traffic(leader-lowering) FORD_F_150_1975                   0.58/s 17.9% 5m [1-2m:13 2-3m:12 5-6m:9] 145s  =>  0.54/s 50.5% 5.1m [0-1m:5 2-3m:3 4-5m:2] 48s
+   traffic(leader-lowering) JEEP_WRANGLER_1987                0.35/s 15.9% 10.7m [1-2m:11 0-1m:5 2-3m:5] 181s  =>  0.82/s 42.1% 5.1m [4-5m:5 5-6m:3 2-3m:2] 29s
+   traffic(leader-lowering) MORRIS_850_1960                   0.31/s 8% 4.4m [1-2m:18 0-1m:14 2-3m:10] 320s  =>  1.5/s 44.8% 5.4m [0-1m:3 4-5m:2 1-2m:1] 13s
+   traffic(leader-lowering) VOLKSWAGEN_BEETLE_1500_1968       0.36/s 10.4% 14.2m [2-3m:8 1-2m:6 4-5m:5] 170s  =>  0.78/s 33.9% 7.7m [5-6m:3 1-2m:1 3-4m:1] 15s
+   traffic(no leader-lowering) 911_TURBO_3_3_1986             2.98/s 10.6% 5m [5-6m:255 4-5m:87 3-4m:15] 146s  =>  0.06/s 3.1% 19.6m [5-6m:2 4-5m:1 34-35m:1] 218s
+   traffic(no leader-lowering) CHEVROLET_NOVA_1975            2.68/s 8.7% 5m [5-6m:553 4-5m:143 9-10m:61] 397s  =>  0.11/s 4.9% 9.9m [5-6m:7 4-5m:3 9-10m:3] 336s
+   traffic(no leader-lowering) FORD_CARGO_CF_6000_1986        2.63/s 10.9% 5m [5-6m:487 4-5m:181 10-11m:30] 299s  =>  0.07/s 3.4% 5.1m [5-6m:6 4-5m:5 0-1m:1] 325s
+   traffic(no leader-lowering) FORD_F_150_1975                2.9/s 11% 5m [5-6m:281 4-5m:245 9-10m:23] 239s  =>  0.12/s 3.9% 4.3m [1-2m:8 4-5m:7 3-4m:4] 408s
+   traffic(no leader-lowering) JEEP_WRANGLER_1987             3.05/s 10.9% 5m [5-6m:303 4-5m:202 10-11m:46] 221s  =>  0.21/s 3.8% 5m [5-6m:15 4-5m:10 1-2m:5] 281s
+   traffic(no leader-lowering) MORRIS_850_1960                2.59/s 7.7% 5m [5-6m:407 4-5m:263 10-11m:45] 345s  =>  0.08/s 3% 5.9m [4-5m:6 5-6m:4 1-2m:1] 345s
+   traffic(no leader-lowering) VOLKSWAGEN_BEETLE_1500_1968    3.05/s 9.5% 5m [5-6m:472 4-5m:191 10-11m:34] 268s  =>  0.05/s 2.3% 6.2m [4-5m:2 5-6m:1 7-8m:1] 275s
+===== 2. RENDEZVOUS a
+ competitors now: player TESTAROSSA -s 9025.1m | rival TURBO_ESPRIT_1984 -s 5938.8m (absent) | rival 911_TURBO_3_3_1986 -s 4631.2m | rival COUNTACH_5000_QV_1985 -s nullm (absent) | rival FERRARI_GTO_1984 -s nullm (absent) | rival TURBO_ESPRIT_1984 -s nullm (absent) | rival 911_TURBO_3_3_1986 -s nullm (absent) | rival COUNTACH_5000_QV_1985 -s nullm (absent) | rival FERRARI_GTO_1984 -s nullm (absent)
+ rival: jam 30.2s (5% (of 600s)) -> 25.1s (4.2% (of 600s))
+   A2 2.5->0.7  B 5.5->8.1  C 17.2->12.2  D 5.1->4.0  E 0.2->0.4
+ player: jam 26.7s (8.9% (of 300s)) -> 41.8s (13.9% (of 300s))
+   A2 0.8->3.9  B 12.8->19.0  C 12.8->17.7  D 0.1->1.0  E 0.5->0.6
+ brakes (onsets/s, share, gap median, top bins):
+   player TESTAROSSA                                          0.87/s 22.5% 5.1m [4-5m:61 5-6m:53 2-3m:23] 300s  =>  0.82/s 22.2% 5.1m [4-5m:54 5-6m:51 3-4m:18] 300s
+   rival 911_TURBO_3_3_1986                                   0.79/s 22.2% 5.1m [0-1m:24 4-5m:13 5-6m:13] 136s  =>  0.32/s 18.5% 37.9m [2-3m:5 21-22m:2 22-23m:2] 139s
+   rival TURBO_ESPRIT_1984                                    0.38/s 18.2% 31.7m [4-5m:6 1-2m:4 6-7m:4] 154s  =>  0.6/s 18.6% 5.5m [5-6m:22 4-5m:14 2-3m:12] 194s
+   traffic BMW_325I_CONVERTIBLE_1987                          3.16/s 16.2% 5m [5-6m:172 4-5m:78 9-10m:21] 103s  =>  0.09/s 4.3% 5.1m [4-5m:2 5-6m:1 24-25m:1] 88s
+   traffic CORVETTE_C3_1970                                   0.91/s 7.4% 4.9m [4-5m:70 5-6m:42 3-4m:27] 219s  =>  0.23/s 6.2% 5.2m [4-5m:7 5-6m:7 1-2m:3] 164s
+   traffic FORD_CARGO_CF_6000_1986                            1.92/s 8.5% 5m [5-6m:72 4-5m:20 9-10m:3] 59s  =>  0.1/s 2.7% 2.1m [1-2m:2 2-3m:1 5-6m:1] 73s
+   traffic MERCEDES_BENZ_240D_1977                            2.6/s 18% 5m [5-6m:143 4-5m:82 15-16m:7] 104s  =>  0.08/s 1.1% -m [] 25s
+   traffic MORRIS_850_1960                                    2.04/s 10.2% 5m [5-6m:35 4-5m:10 3-4m:5] 33s  =>  0.13/s 10.4% 6.2m [4-5m:6 2-3m:1 5-6m:1] 164s
+   traffic PX200E_ARCOBALENO                                  0.3/s 1.9% 5.2m [4-5m:4 6-7m:3 5-6m:2] 49s  =>  0.37/s 4% 4.9m [5-6m:8 1-2m:4 3-4m:3] 68s
+   traffic R80_GS_PARIS_DAKAR                                 1.01/s 7.7% 4.5m [4-5m:21 3-4m:11 1-2m:10] 70s  =>  0.04/s 4.5% -m [] 27s
+   traffic SUZUKI_SJ410_PICKUP_1983                           2.88/s 14.5% 5m [5-6m:405 4-5m:207 9-10m:29] 266s  =>  0.19/s 9.5% 11.8m [4-5m:5 5-6m:3 6-7m:2] 186s
+   traffic VOLKSWAGEN_BEETLE_1500_1968                        3.47/s 10.1% 5m [5-6m:174 4-5m:44 10-11m:7] 72s  =>  0.05/s 2% -m [] 63s
+   traffic(leader-lowering) BMW_325I_CONVERTIBLE_1987         0.76/s 25.7% 11.2m [1-2m:4 12-13m:2 4-5m:1] 16s  =>  0/s 100% -m [] 0s
+   traffic(leader-lowering) CORVETTE_C3_1970                  0/s 0% -m [] 3s  =>  0.33/s 10.8% 16.6m [1-2m:2 3-4m:1 16-17m:1] 25s
+   traffic(leader-lowering) FORD_CARGO_CF_6000_1986           0/s 0% -m [] 0s  =>  0/s 0% -m [] 0s
+   traffic(leader-lowering) MERCEDES_BENZ_240D_1977           1.05/s 79.3% 4.9m [2-3m:2 4-5m:1 27-28m:1] 5s  =>  0/s 0% -m [] 0s
+   traffic(leader-lowering) MORRIS_850_1960                   0.5/s 23.8% 62.3m [24-25m:1 100-101m:1] 4s  =>  1.14/s 65.2% 57.7m [23-24m:1 47-48m:1 67-68m:1] 4s
+   traffic(leader-lowering) PX200E_ARCOBALENO                 0/s 0% -m [] 0s  =>  8.57/s 42.9% 3.5m [1-2m:1 3-4m:1 5-6m:1] 0s
+   traffic(leader-lowering) R80_GS_PARIS_DAKAR                0/s 0% -m [] 11s  =>  0/s 0% -m [] 0s
+   traffic(leader-lowering) SUZUKI_SJ410_PICKUP_1983          0/s 0% -m [] 1s  =>  0.63/s 29.2% 36.5m [2-3m:1 3-4m:1 4-5m:1] 19s
+   traffic(leader-lowering) VOLKSWAGEN_BEETLE_1500_1968       0/s 0% -m [] 0s  =>  0/s 0% -m [] 0s
+   traffic(no leader-lowering) BMW_325I_CONVERTIBLE_1987      3.59/s 14.4% 5m [5-6m:172 4-5m:77 9-10m:21] 88s  =>  0.09/s 3.9% 5.1m [4-5m:2 5-6m:1 24-25m:1] 88s
+   traffic(no leader-lowering) CORVETTE_C3_1970               0.92/s 7.5% 4.9m [4-5m:70 5-6m:42 3-4m:27] 216s  =>  0.21/s 5.4% 5.1m [4-5m:7 5-6m:7 2-3m:2] 139s
+   traffic(no leader-lowering) FORD_CARGO_CF_6000_1986        1.92/s 8.5% 5m [5-6m:72 4-5m:20 9-10m:3] 59s  =>  0.1/s 2.7% 2.1m [1-2m:2 2-3m:1 5-6m:1] 73s
+   traffic(no leader-lowering) MERCEDES_BENZ_240D_1977        2.67/s 15.1% 5m [5-6m:143 4-5m:81 15-16m:7] 100s  =>  0.08/s 1.1% -m [] 25s
+   traffic(no leader-lowering) MORRIS_850_1960                2.25/s 8.4% 5m [5-6m:35 4-5m:10 3-4m:5] 29s  =>  0.11/s 9.2% 5m [4-5m:6 2-3m:1 5-6m:1] 160s
+   traffic(no leader-lowering) PX200E_ARCOBALENO              0.3/s 1.9% 5.2m [4-5m:4 6-7m:3 5-6m:2] 49s  =>  0.32/s 3.8% 4.9m [5-6m:7 1-2m:3 4-5m:3] 68s
+   traffic(no leader-lowering) R80_GS_PARIS_DAKAR             1.2/s 9.3% 4.5m [4-5m:21 3-4m:11 1-2m:10] 58s  =>  0.04/s 4.5% -m [] 27s
+   traffic(no leader-lowering) SUZUKI_SJ410_PICKUP_1983       2.89/s 14.6% 5m [5-6m:405 4-5m:207 9-10m:29] 265s  =>  0.14/s 7.3% 7.4m [4-5m:4 5-6m:3 6-7m:2] 167s
+   traffic(no leader-lowering) VOLKSWAGEN_BEETLE_1500_1968    3.47/s 10.1% 5m [5-6m:174 4-5m:44 10-11m:7] 72s  =>  0.05/s 2% -m [] 63s
