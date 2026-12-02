@@ -5,9 +5,18 @@
   "selectionOrder": 41,
   "visuals": {
     "spriteSet": "corvette-c4-1984",
-    "palette": "stock",
+    "palette": "red",
     "steeringPicture": "montecarlo",
-    "colorNames": { "stock": "GAME BASE", "red": "GAME RED", "blue": "GAME BLUE", "white": "GAME WHITE" }
+    "colorNames": {
+      "red": "RED",
+      "white": "WHITE",
+      "black": "BLACK",
+      "silver-metallic": "SILVER METALLIC",
+      "gray-metallic": "GRAY METALLIC",
+      "light-blue-metallic": "LIGHT BLUE METALLIC",
+      "medium-blue-metallic": "MEDIUM BLUE METALLIC",
+      "gold-metallic": "GOLD METALLIC"
+    }
   },
   "sound": "CORVETTE_C4_1984",
   "metadata": {

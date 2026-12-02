@@ -168,9 +168,9 @@
     },
     {
       "vehicleId": "CORVETTE_C4_1984",
-      "vehicleSha256": "9425814881b0554738cd394e38c79da6dfc8777106b9a25f4945176fccdee5d3",
+      "vehicleSha256": "a0cd1581c78d0a23c01ed838c3f39babe5798c088198e0ac291809ee31bdf5ec",
       "soundSha256": "d7b87ef17a3b9c73cfe881c112d7b12dc7a5dd1933757f14b46eddbc87a4e5d1",
-      "lufs": -42.57223515736508
+      "lufs": -42.60456382619192
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",

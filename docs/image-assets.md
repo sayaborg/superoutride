@@ -620,10 +620,10 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
-sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`corvette-c4-1984`): drawn by
+sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`ferrari-640`): drawn by
 code, original, for an earlier camera, and converted mechanically until generated sets replace them. Their size `k` is the reduction at
 octave `k` of a full-size picture whose anchor sits at the vehicle's base point (where a camera 1.75 m up and 6 m
 behind its ground line sees half the vehicle's width behind it), each reduced texel taking the set slot nearest its
@@ -2117,6 +2117,44 @@ body's brightest step comes out near white, as the ramps are made. The model is 
 `pontiac-firebird-trans-am-1979.glb` (SHA-256 `d905ad5c…`), kept on K's branch
 `codex/pontiac-firebird-trans-am-1979-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.348,
 1.374).
+
+**The Corvette C4 of 1984.** Its set, `corvette-c4-1984`, is baked from K's model of the 1984 US Corvette coupe, in
+place of the provisional set drawn by shape authoring, by the Econoline E-150's recipe with only the vehicle, model,
+wheels and liveries replaced (the stage auditor's): the same one key color, the body's red (200, 20, 26) within 8, the
+same light, reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004
+m), 64 directions and brake lamp colors. The brake lamp is the red lens inside the silver ring of each of the four round
+rear lamps. The garbled lettering on the rear plate and above it was removed and painted body colour, its surface
+smoothed, though a faint trace shows at a slant; the readable "CORVETTE" on the front plate stays. The windows are as
+K's model has them: made one surface each, the doors' glass would have moved up to 60 mm. The magenta (255, 0, 255) is
+the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.2215 and −1.2215, the catalogue's 2,443 mm wheelbase). K's model was 4.3 % wide and 11.7 % tall for its
+length: its width is scaled by 0.959 and its height by 0.895, one step being enough (the arches stand 15 mm above the
+true-size tyres). It is 4,483 mm long, the overhangs, 990 mm front and 1,050 mm rear, keeping the model's own share (the
+catalogue gives none), 1,803 mm across the body and 1,882 mm across the mirrors, and 1,186 mm high. Its tyres are
+P215/65R15, drawn at their nominal size (0.6605 m across, 0.215 m wide), and its four wheels are spun at that size:
+centres (±0.757, 0.33, 1.2215) m front and (±0.767, 0.33, −1.2215) m rear, the catalogue's 1,514 and 1,534 mm tracks,
+radius 0.33 and width 0.215; the rims are 0.22, the bright part of the model's wheel measured to its outer edge.
+
+Its eight liveries are the catalogue's ten exterior colors (page 21) but its two bronzes, the catalogue's "16 – Silver
+(Metallic)" written SILVER METALLIC. Their base colors are estimates: RED is the model's key, WHITE and BLACK the stage
+auditor's, and the other five the medians of the catalogue's printed chips read at 300 dpi:
+
+| Palette                | Name                 | Base color    |
+| ---------------------- | -------------------- | ------------- |
+| `red`                  | RED                  | 200, 20, 26   |
+| `white`                | WHITE                | 236, 236, 232 |
+| `black`                | BLACK                | 26, 26, 28    |
+| `silver-metallic`      | SILVER METALLIC      | 219, 215, 213 |
+| `gray-metallic`        | GRAY METALLIC        | 114, 104, 96  |
+| `light-blue-metallic`  | LIGHT BLUE METALLIC  | 178, 185, 204 |
+| `medium-blue-metallic` | MEDIUM BLUE METALLIC | 85, 90, 104   |
+| `gold-metallic`        | GOLD METALLIC        | 232, 198, 128 |
+
+The listing's default is `red`, the model's red (the catalogue's 70 – Red), the key's and the recipe's first livery, so
+SELECT VEHICLE opens on RED as 1/8. The model is K's `corvette-c4-1984.glb` (SHA-256 `1b4ace19…`), kept on K's branch
+`codex/corvette-c4-1984-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.33, 1.2215).
 
 ## HUD picture generator
 

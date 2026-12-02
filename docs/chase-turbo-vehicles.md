@@ -60,7 +60,7 @@ the ledger is an audit, not an input loader. Do not interpret a precise decimal 
 | FERRARI_GTO_1984           | 1984 European GTO, Tipo F114                       | F114B, 2855.08 cc twin-turbo flat-plane V8; 5MT                 | Rosso Corsa or H.Q. BLUE, K's model; paired round rear lamps            |
 | FERRARI_F40_1988           | 1988 European F40, non-catalyst, fixed ride height | F120-family 2936.25 cc twin-turbo flat-plane V8; 5MT            | Red, high fixed wing, round rear lamps, three exhaust outlets           |
 | PORSCHE_959_1987           | 1987 European 959 Komfort, left-hand drive         | 2849 cc twin-turbo flat six; G59.01 G+5 MT, AWD                 | White, covered oval lamps and integrated rear wing                      |
-| CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                       | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Blue early C4, four round rear lamps, no high-mounted stop lamp         |
+| CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                       | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Red, K's model; four round rear lamps, no high-mounted stop lamp        |
 | CHEVROLET_NOVA_1975        | 1975 MY US Nova 4-Door Sedan, 1XX69                | LM1 5735 cc OHV V8, 4-bbl; Turbo Hydra-Matic, 3.08 axle         | Red, K's model; four-door body, chrome bumpers, no plates or badges     |
 | CHEVROLET_NOVA_POLICE_1975 | The Nova of 1975 as a police car (1XX69, not 9C1)  | The Nova of 1975's, the same file's values                      | Black and white, K's model; door stars, a roof lamp                     |
 
@@ -108,9 +108,9 @@ Ferrari's dry mass is converted using 120 L fuel at an estimated 0.75 kg/L plus 
 then the driver. The F40's 1,235 kg is K's base ([below](#ferrari-f40-of-1988-sources-versus-authored)). Consumption and changing fuel mass are not simulated.
 
 Mass bases before the driver are S4 1590, Esprit 1220, Countach 1490, 930 1335, GTO 1265,
-F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1370 and the two Novas of 1975 1616 kg.
-S4 is a factory-table curb anchor; C4 is a rounded
-secondary curb value. Other non-Ferrari masses remain estimates or uncertain secondary-market
+F40 1235, 959 Komfort 1600 (K's, [below](#porsche-959-of-1987-sources-versus-authored)), C4 1435 and the two Novas of 1975 1616 kg.
+S4 is a factory-table curb anchor; C4 is the 1984 catalogue's curb weight with the manual
+([below](#chevrolet-corvette-of-1984-sources-versus-authored)). Other non-Ferrari masses remain estimates or uncertain secondary-market
 interpretations. They must not be relabelled as verified dry weights.
 
 The five-point engine curve holds the adopted maximum-torque anchor at point 2 and maximum-power anchor
@@ -178,7 +178,9 @@ A source-verified secondary value means that page was read, not that it has prim
    supported the 1980 Toyota pickup, removed in ZT-4; no value now rests on it.
 6. **CorvSport 1984 specifications**, [1984 C4](https://www.corvsport.com/1984-corvette-specifications/).
    Secondary source for L83 205 SAE hp at 4300, 290 lb-ft at 2800, 9:1, manual axle 3.07,
-   255/50 VR16 tires, 96.2 in wheelbase and approximately 3020 lb curb mass. Its narrative description of
+   255/50 VR16 tires, 96.2 in wheelbase and approximately 3020 lb curb mass. The dimensions, mass, tyres and axle now
+   rest on Chevrolet's 1984 catalogue ([below](#chevrolet-corvette-of-1984-sources-versus-authored)); the power's and
+   torque's engine speeds and the torque on this source. Its narrative description of
    overdrive is incomplete; [C4 history](<https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C4)>) distinguishes
    the four-speed gearbox plus overdrive on the upper three gears. Exact adopted base ratios remain provisional.
 7. **1995 YJ S specifications**, [Carspecs exact S 2.5 manual entry](https://www.carspecs.us/cars/1995/jeep/wrangler/3598),
@@ -291,19 +293,16 @@ are not evidence for the selected 1988 non-catalyst road specification.
 
 ## Pictures and sound
 
-[Shape authoring](../tools/graphics/chase-turbo-shapes.ts) creates original surface samples in metres for one of the
-cars, the C4 of 1984; the 959's pictures are baked from K's model
-instead, in its four period colors, the 928 S4's in eight Porsche colors, the F40's in one, ROSSO CORSA, the Turbo
-Esprit's in four Lotus colors, MONACO WHITE the default, the Countach's in its four real colors, GIALLO FLY the default,
-the 911 TURBO 3.3 of 1986's in four Porsche colors ([below](#porsche-911-turbo-33-of-1986-the-third-stages-car)), the
-GTO's in two, ROSSO CORSA the default ([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight
-GM colors, RED the default, and its police car's in four, BLACK & WHITE the default
-([below](#chevrolet-nova-of-1975-sources-versus-authored); [Model solids](image-assets.md#model-solids)). Those samples
-go through the existing shared camera, palette, shadows, sprite and six-LOD baker. It has 64 yaw
-pictures, one bank, four palettes and the existing brake-lamp slot. No source photograph, ROM image or downloaded manual
-image is redistributed. Facet locations, window proportions, lights, rims, paint and details are visual estimates; this
-is not a dimensioned CAD reconstruction. Dimensions include a provisional visual envelope, so tiny mirrors, lamps or the
-spare can extend slightly beyond the nominal body panel dimensions.
+The 959's pictures are baked from K's model, in its four period colors, the 928 S4's in eight Porsche colors, the F40's
+in one, ROSSO CORSA, the Turbo Esprit's in four Lotus colors, MONACO WHITE the default, the Countach's in its four real
+colors, GIALLO FLY the default, the 911 TURBO 3.3 of 1986's in four Porsche colors
+([below](#porsche-911-turbo-33-of-1986-the-third-stages-car)), the GTO's in two, ROSSO CORSA the default
+([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight GM colors, RED the default, its
+police car's in four, BLACK & WHITE the default ([below](#chevrolet-nova-of-1975-sources-versus-authored)), and the C4
+of 1984's in eight Chevrolet colors, RED the default ([below](#chevrolet-corvette-of-1984-sources-versus-authored);
+[Model solids](image-assets.md#model-solids)). The C4's set was the last drawn by [shape
+authoring](../tools/graphics/chase-turbo-shapes.ts), original provisional surface samples; none of the ledger's pictures
+is drawn by it now. No source photograph, ROM image or downloaded manual image is redistributed.
 
 Each car has its own sound with its cylinder count and evenly spaced firing phases. Ferrari flat-plane banks alternate;
 the 928 S4 routes 1-3-7-2-6-5-4-8 by banks 1–4/5–8, while Chevy V8s route 1-8-4-3-6-5-7-2 by odd/even banks. Flat
@@ -1997,3 +1996,61 @@ The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs
 mass, axle loads, power, torque, the second to fourth ratios, Cd, frontal area or the exhaust was read. Not decided, for
 K ([NEXT](NEXT.md#stage-fb--the-firebird-trans-am-of-1979)): the estimates and secondary values above, the colors' base
 colors, and the traffic it joins.
+
+## Chevrolet Corvette of 1984: sources versus authored
+
+`CORVETTE_C4_1984` is one of the ledger's selections, the 1984 US Corvette Base Coupe (1YY07), its debut year, with the
+L83 Cross-Fire V8 and the Doug Nash 4+3 manual, of which the four base gears alone are represented (the overdrive does
+not engage at full throttle); it drives TURBO OUTRUN's racing line ([Stage
+C4R](NEXT.md#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)). K had it made from K's model (K,
+2026-12-01 and 2026-12-02): its pictures are baked from the model, no longer drawn by shape authoring, and its
+definition was set again from Chevrolet's 1984 catalogue and the ledger's conventions; its ID, name, sound, selection
+order (41) and traffic are unchanged. The dimensions, colors, estimates and the tools' removal are the stage auditor's,
+which K accepted.
+
+The source column is the stage auditor's reading (2026-12-02), not read for the PR that wrote this section, of
+Chevrolet's 1984 Corvette dealer catalogue (**A**, a primary source,
+[PDF](https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf)) and of secondary sources (**B**,
+CorvSport's 1984 specifications and others, the evidence's item 6).
+
+| Item                  | Source (auditor's reading)                                       | Authored `CORVETTE_C4_1984`                                                                                | Class              |
+| --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
+| Length, width, height | 176.5 / 71.0 / 46.7 in (4,483 / 1,803 / 1,186 mm) (A, p. 17)     | 4.483 / 1.803 / 1.186 m                                                                                    | source             |
+| Tracks, wheelbase     | 59.6 / 60.4 in (1,514 / 1,534 mm); 96.2 in (2,443 mm) (A, p. 17) | 1.514 / 1.534 m; axles 1.19707 / 1.24593 m (51:49, a 1989 car's figure, B; unchanged)                      | source, secondary  |
+| Mass                  | 3,164 lb (1,435 kg) with the manual (A, p. 17)                   | **1,510 kg**: 1,435 + the 75 kg driver (was 1,445)                                                         | source, calculated |
+| Inertias              | —                                                                | Box estimates 2,938 / 2,706 kg m² (were 2,812 / 2,589)                                                     | calculated         |
+| Tires                 | P215/65R15 (A, p. 2)                                             | Radii **0.33 m**, half the nominal 660.5 mm (were 0.324); inertias 2.7225 / 2.9403 (25r², 27r², unrounded) | source, estimate   |
+| Brakes                | —                                                                | 1,510 × 11.5 m/s², 65:35, × 0.33 m, to 25 N m: 3,725 / 2,000 N m (were 3,500 / 1,875)                      | game design        |
+| Final                 | 3.07 (A, p. 16)                                                  | 3.07                                                                                                       | source             |
+| Power, torque         | 205 hp (A, p. 16); at 4,300 rpm, 290 lb-ft at 2,800 rpm (B)      | Points 3 and 4 unchanged: 393.187205 N m at 2,800, 339.485266 N m at 4,300                                 | source, secondary  |
+| Redline               | —                                                                | **5,000 rpm** (was 5,200, which failed the curve's check): (1 − 0.82) × 4,300 / (5,000 − 4,300) = 1.11 ≥ 1 | estimate           |
+| Curve's fifth point   | —                                                                | 278.377918 N m at 5,000 (0.82 of point 4's; was 261.640505 at 5,200)                                       | estimate           |
+| Transmission          | 2.88 / 1.91 / 1.33 / 1.00, the 4+3's base four (B)               | As B, unchanged; the overdrive not represented                                                             | secondary          |
+| Idle, CG, drag        | —                                                                | 700 rpm, 0.46 m, 0.410375 kg/m, unchanged; their sources not established                                   | estimate           |
+| Sound                 | —                                                                | Unchanged                                                                                                  | —                  |
+
+Its reach, half the diagonal of its length and width, is 2.42 m, under the 4 m limit.
+
+### The C4 of 1984 on the flat
+
+The ledger's validation run ([validation](chase-turbo-vehicles/validation.md)), the existing solver on the flat, dry,
+windless straight with the automatic shifts, not compared with the real car's figures and not tuned:
+
+| Measure                         | Measured                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| 0–100 km/h, 0–200 km/h          | 6.73 s, 29.00 s (were 6.43 and 27.77 s)                                              |
+| Speed after 240 s               | 209.5 km/h in fourth, on the fuel cut at the redline, 5,170 to 5,230 rpm (was 215.0) |
+| Redline speeds, first to fourth | 70, 106, 152, 203 km/h                                                               |
+| Shifts                          | 70, 106 and 152 km/h, at 4.0, 7.4 and 14.6 s                                         |
+| Braking from 100 km/h           | 2.50 s, 35.2 m                                                                       |
+
+It launches, shifts through its four gears and restarts from rest (111 km/h 8 s after stopping). The lower redline
+holds fourth on the fuel cut near 210 km/h; the overdrive, not represented, would have taken it further.
+
+### The C4 of 1984's pictures and sources
+
+Its pictures are baked from K's model in eight colors of the catalogue's page 21, RED the default
+([Model solids](image-assets.md#model-solids)). The overhangs (0.990 and 1.050 m) are the model's own share, A giving
+none (a secondary source gives 40.5 and 39.7 in, 1.029 and 1.008 m). Not decided, for K
+([NEXT](NEXT.md#stage-c4m--the-corvette-c4-of-1984-from-ks-model)): the estimates and secondary values above and the
+colors' base colors.

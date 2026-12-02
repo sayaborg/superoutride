@@ -12,7 +12,7 @@ They are game outcomes from provisional vehicle data, not measured performance o
 | FERRARI_GTO_1984           |    3.57 |       11.77 |      301.2 |          5 |   36.12 |    2.55 |
 | FERRARI_F40_1988           |    3.10 |        9.50 |      332.6 |          5 |   36.09 |    2.55 |
 | PORSCHE_959_1987           |    3.75 |       12.45 |      320.2 |          6 |   36.06 |    2.57 |
-| CORVETTE_C4_1984           |    6.43 |       27.77 |      215.0 |          4 |   35.24 |    2.50 |
+| CORVETTE_C4_1984           |    6.73 |       29.00 |      209.5 |          4 |   35.16 |    2.50 |
 | CHEVROLET_NOVA_1975        |   10.25 | not reached |      185.2 |          3 |   35.00 |    2.48 |
 | CHEVROLET_NOVA_POLICE_1975 |   10.25 | not reached |      185.2 |          3 |   35.00 |    2.48 |
 

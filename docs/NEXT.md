@@ -103,7 +103,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -1104,6 +1104,36 @@ touches (its brake lights flicker).
     HANG-ON EUROPE with the NSR500 of 1984: 33 recoveries): the grades, which the stage that mends them takes on (K).
 - Next: one rule for clearing (passing, giving room and clearing standing objects as one), which K decides from AP's
   report and AP-1's answers. AP-1's two runs are its baseline.
+
+## Stage C4M — The Corvette C4 of 1984 from K's model
+
+K's decisions of 2026-12-01 and 2026-12-02: the Corvette C4 of 1984 (`CORVETTE_C4_1984`, the debut year, the 4+3
+manual's four base gears, the overdrive not engaging at full throttle) is made from K's model: its pictures are baked
+from it in place of the provisional set drawn by shape authoring, and its definition is set again from Chevrolet's 1984
+catalogue and the ledger's conventions. Its ID, set name, sound, selection order (41) and its driving TURBO OUTRUN's
+racing line are unchanged. The dimensions, colors, estimates and the shape tools' removal are the stage auditor's, which
+K accepted ([Arcade car selections](chase-turbo-vehicles.md#chevrolet-corvette-of-1984-sources-versus-authored), [Model
+solids](image-assets.md#model-solids)).
+
+- C4M-1: the set baked from K's model (SHA-256 `1b4ace19…`, on `codex/corvette-c4-1984-glb-source`, never on main) in
+  eight catalogue colors, RED the default; the definition's mass (1,510 kg), inertias, tyre radius (0.33 m), wheel
+  inertias, brakes, redline (5,000 rpm, the curve's check failing at 5,200) and the curve's fifth point set again; the
+  listing's colors; the engine loudness measured again; the ledger's values, CSVs and validation record.
+- C4M-2: the shape tools no picture uses any more removed (`chase-turbo-shapes.ts`, `chase-turbo-pictures.ts`, its
+  command, outputs and documents).
+- The loudness measurement (`npm run measure -- generate`, which ran to its end here) runs its sound to −42.6 LUFS (was
+  −42.57), not heard; the other 48 vehicles' entries are unchanged.
+- On the flat (the ledger's validation run) it reaches 100 km/h in 6.73 s (was 6.43) and holds fourth on the fuel cut
+  at the redline near 210 km/h after 240 s (was 215.0).
+- To look at in DEV: the brake lamps, the red lenses inside the silver rings of the four round rear lamps; the rear
+  plate's garbled lettering removed and painted body colour, a faint trace at a slant; the front plate's "CORVETTE"
+  kept; the windows as K's model has them; the mirrors, 1.882 m across (the body 1.803 m); the overhangs (0.990 and
+  1.050 m), the model's own share (a secondary source gives 1.029 and 1.008 m); the sound at the new redline.
+- Estimates and secondary sources: the power's and torque's engine speeds and the torque, the ratios and the axle split
+  (a 1989 car's 51:49) (secondary sources); the tyres' rolling radius (the nominal size); the redline; the idle, CG
+  height and drag, whose sources are not established; the colors' base colors (the key's red, the stage auditor's white
+  and black, the catalogue's printed chips for the others). The wheel inertias 2.7225 and 2.9403 are 25r² and 27r²
+  unrounded, as the stage brief gave them; the ledger's convention rounds to 0.001.
 
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 
