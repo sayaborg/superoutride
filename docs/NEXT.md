@@ -1752,19 +1752,19 @@ open decisions) are not kept.
 ## Stage CS — CISCO HEAT from the ROMs
 
 Stage CS raises JALECO's CISCO HEAT (1990) from its ROMs ([Raising an original from its
-ROMs](original-road-data.md#raising-an-original-from-its-roms)), after BIG RUN, whose studies read it with BIG RUN's.
+ROMs](original-road-data.md#raising-an-original-from-its-roms)).
 
-Its board and tables are [BIG RUN](big-run-road-data.md)'s, one layer reading both, its headings 65,536 a
-turn where BIG RUN's are 16,384, and its tick is BIG RUN's. MAME calls CISCO HEAT's pictures imperfect, so how it looks
-is compared with K's videos or a cabinet's records.
+Its board, tables and tick are [its chapter](cisco-heat-road-data.md)'s, the JALECO board's layer (`jaleco/`) reading
+them, its headings 65,536 a turn. MAME calls CISCO HEAT's pictures imperfect, so how it looks is compared with K's
+videos or a cabinet's records.
 
 K's decisions (2026-11-09):
 
 - **Its courses** are its five stages, one a course, as the [course texts](#course-names-and-descriptions) name them
-  (`cisco-heat-stage-1` to `cisco-heat-stage-5`); its two roads are BIG RUN's, the one that leaves at STAGE 5's end the
-  road not taken. In STAGE 5 they change their order across eight times, its first road on one side of its second where
-  they run side by side and on the other where they part widest, as BIG RUN's and its other stages' never do; [the lanes
-  over two roads](original-road-data.md#two-roads) take either order.
+  (`cisco-heat-stage-1` to `cisco-heat-stage-5`); its two roads are [its chapter](cisco-heat-road-data.md#its-plan)'s,
+  the one that leaves at STAGE 5's end the road not taken. In STAGE 5 they change their order across eight times, its
+  first road on one side of its second where they run side by side and on the other where they part widest, as its
+  other stages' never do; [the lanes over two roads](original-road-data.md#two-roads) take either order.
 - **Its heading's jumps** between straights (4° to 20°) are laid as turns by [the plan from a table's
   arcs](original-road-data.md#plan-from-a-tables-arcs), and where its first road jumps back onto its second at the end
   of their parting, a Section is cut.
@@ -1774,29 +1774,28 @@ K's decisions (2026-11-09):
   a camera that tilts with the road. Its 59 places steeper than −40°, in STAGES 1, 2, 3 and 5, show as crests the road
   falls away beyond and as climbs ahead, never as walls, as the study saw its road CPU draw them.
 - **Its scale along** is its program's: its car gains a position a tick for each whole unit of its speed, which its
-  speedometer shows times 1.75 km/h, so a position is 16.2 mm (1.75 / 108 m), 1.225 times BIG RUN's. Its program scales
-  the gain on an arc by the car's lateral and pushes on a car that falls behind; both are its handling, not its course,
-  and change no length.
-- **Its scale across** is its own car's, as BIG RUN's: the sedan, one of the two cars a player chooses from, as wide as
-  the Ford LTD Crown Victoria of 1990, 1.969 m, its chapter citing Edmunds. Its straight picture, 79 pixels wide, is
+  speedometer shows times 1.75 km/h, so a position is 16.2 mm (1.75 / 108 m). Its program scales the gain on an arc
+  by the car's lateral and pushes on a car that falls behind; both are its handling, not its course, and change no
+  length.
+- **Its scale across** is its own car's: the sedan, one of the two cars a player chooses from, as wide as the Ford LTD
+  Crown Victoria of 1990, 1.969 m, its chapter citing Edmunds. Its straight picture, 79 pixels wide, is
   drawn at its own size where its road shows 0.81 to 0.82 pixels a unit, so it is 97 units wide, as wide as the same car
   drawn as a rival near the camera, and a unit across is 20.3 mm, 1.25 times a unit along; K adjusts it at the end, as
   every original's scale across. The other car, of the Nissan 300ZX's kind, is 77 units wide.
 
 K decided (2026-11-12):
 
-- **Its two roads' heights** are taken as BIG RUN's are ([its conversion](big-run-road-data.md#its-conversion), K, 2026-11-11):
-  the course takes the heights of the road the original holds the car on, and where the two lie apart both are drawn at
-  the course's heights. Both roads' heights are read back from its screen by one rule, so that where one lies more than
+- **Its two roads' heights** ([its conversion](cisco-heat-road-data.md#its-conversion), K, 2026-11-11): the course
+  takes the heights of the road the original holds the car on, and where the two lie apart both are drawn at the
+  course's heights. Both roads' heights are read back from its screen by one rule, so that where one lies more than
   1 m below the other is taken between two readings alike.
 - **Its skies** turn with the road at one rate, as every course's do: its program shifts its planes only through a
   curve, by its speed and up to a limit, and back on a straight, so its sky is baked as one turning a fixed number of
   pixels a degree, the rate at which its planes shift through its curves at its default speed, its chapter giving how.
-- **One road layer.** The board takes no second road layer for now: its courses are raised on one road layer as BIG
-  RUN's are, its two roads where they lie apart drawn at the course's heights, and its courses' PR reports how far apart
-  in height its two roads lie where they part. A second road layer, which would draw them at their own heights and the
-  water BIG RUN's first road shows below its second over its rivers, would be a stage of its own, its courses and BIG
-  RUN's raised again then.
+- **One road layer.** The board takes no second road layer for now: its courses are raised on one road layer, its two
+  roads where they lie apart drawn at the course's heights, and its courses' PR reports how far apart in height its two
+  roads lie where they part. A second road layer, which would draw them at their own heights, would be a stage of its
+  own, its courses raised again then.
 - **STAGE 5's end.** Its course follows road 1 there, as its main program holds the car on it from 507,330 past its
   goal; road 2 is the road not taken from there, drawn clear to 515,706 and going on 16° right of road 1 from 556,330.
 - **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a
@@ -1832,7 +1831,7 @@ Defaults for K to confirm before the stage closes, each its PR's:
 - **Its skies' turn** (CS-2, CS-3f). Its planes slide through a curve at its highest top speed, 160 units a frame,
   while the car turns through its roads' sharpest common curves, 7,000 positions ([its
   skies](cisco-heat-road-data.md#its-skies)): 5.73 pixels a degree for the back and 11.84 for the front, its back
-  plane's pictures laid about 1.4 times narrower than the original draws them, as BIG RUN's 1.9; the radius its roads
+  plane's pictures laid about 1.4 times narrower than the original draws them; the radius its roads
   turn through longest, 40,000, would lay them 7.8 times narrower.
 - **A jump beside an arc** (CS-3g). [The plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)
   lays a heading's jump as a turn added to the records either side, straight or arc, over the fewest whole positions
@@ -1842,11 +1841,11 @@ Defaults for K to confirm before the stage closes, each its PR's:
 - **Its screen** (CS-3l). Its road CPU's rows as its program draws them from its tables ([its
   heights](cisco-heat-road-data.md#its-heights)), its nearest row on its screen's last, a frame every 64 positions of
   the car (about a metre), each stage's road read from its start to its end, its goal and on to the first record of
-  either road past it, at most 2,000 positions, as BIG RUN's, level before its start; in parts (CS-3n), cut at both ends
+  either road past it, at most 2,000 positions, level before its start; in parts (CS-3n), cut at both ends
   of each run of at least 200 m, its sight, whose screen shows no hill.
-- **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go, as BIG
-  RUN's keep its town's: four lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the
-  run at their centre is a lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
+- **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go: four
+  lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the run at their centre is a
+  lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
 - **Its colours** (CS-3m). A row's entry its word's bits 0 to 5, its bit 6 (the striped deck's variants) not read; each
   layer's palette as its stage loads it at its start, the changes its records make on along it not read; its sky's
   entries their first set, then their last from where its fade begins ([its
@@ -1865,12 +1864,12 @@ Defaults for K to confirm before the stage closes, each its PR's:
   program meets the car with it, between its descriptor's columns +0 and +2 within its picture's, the program's own
   meeting not read; descriptor 0x0FF0's hits and STAGE 4's barrier of 0x5484 and 0x5490, which would close
   the road, not laid.
-- **Its objects** (CS-4). Placed as BIG RUN's: a board a descriptor, scale and mirroring, in its stage's sprites'
+- **Its objects** (CS-4). A board a descriptor, scale and mirroring, in its stage's sprites'
   palette; at the course's height as their road is drawn, none past the road not taken; those of other kinds, which
   the program moves or picks, not placed ([its conversion](cisco-heat-road-data.md#its-conversion)).
 - **Each way's slide** (CS-2). A plane slides by its slide's whole pixels, a pixel more one way than the other (the
   front 15 and 16, the back 7 and 8): their mean.
-- **The steps along a scene** (CS-2). Not laid, as BIG RUN's: a sky lays its scene's own row offset.
+- **The steps along a scene** (CS-2). Not laid: a sky lays its scene's own row offset.
 
 The PRs, in order:
 

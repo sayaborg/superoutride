@@ -5,8 +5,9 @@ the parts the originals share are [Original road data](original-road-data.md)'s;
 its [research notes](research/cisco-heat.md)'s.
 
 CISCO HEAT's courses are raised from MAME's `cischeat` (JALECO, 1990) ([Stage
-CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)). Its board is BIG RUN's ([BIG RUN's
-hardware](big-run-road-data.md#big-runs-hardware)), and its road CPUs' code is BIG RUN's at other addresses.
+CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)). Its hardware was read from MAME's drivers
+`src/mame/jaleco/cischeat.cpp`, `jaleco_road.cpp`, `jaleco_zoomspr.cpp` and `ms1_tmap.cpp` at MAME commit
+`179cfab56339b66c056e42d128dfe4e132cf2616`; the layer that reads its board is `jaleco/`.
 
 ## Its ROM set
 
@@ -16,13 +17,43 @@ The main 68000's program is two pairs of 256 KiB ROMs, its even and odd bytes fr
 read, as no road needs it ([No decryption](original-road-data.md#rules-of-the-originals)); the main's and the road CPUs'
 programs are plain.
 
+## Its board
+
+- **Its screen.** 256 × 224 pixels, taken as shown at 4:3, its pixel 7/6 as wide as high (`PIXEL_ASPECT`).
+- **Its tile planes.** Three Mega System 1 tile generators: plane 0 (the back) and plane 1 (the front) draw the sky's
+  pictures, plane 2 the text. A plane is of 16 × 16 tiles, each four tiles of 8 × 8 of its tile ROM at 4 bits a pixel
+  (its code times 4: the left column's upper and lower, then the right's), the left pixel of a byte its high nibble; a
+  tile word holds its tile in bits 0–11 and its palette entry in 12–15, a tile past its ROM the one its address lines
+  reach (the tile modulo the ROM's tiles); pen 15 is not drawn (`jaleco/ms1-tiles`). The board draws the road's far
+  rows (their priority 5 to 7), then plane 0, plane 1, the road's near rows and plane 2 (MAME's description).
+- **Its colors.** A palette word is RRRRGGGGBBBBRGBx, each channel's four high bits and then its low bit
+  (`jaleco/palette`).
+- **Its road layers.** Two, one a road CPU, each line of the screen one line of the road ROMs' pictures, scrolled and
+  colored: so its road surface is drawn a line at a time and CISCO HEAT is inside the tool's boundary
+  ([Rules](original-road-data.md#0-rules)). The road ROMs hold 2,048 lines of 1,024 pixels at 4 bits, the left pixel of
+  a byte its high nibble (`jaleco/road-lines`). Above its road a road layer draws the sky's rows.
+- **Its tick** is 1/30 s (`TICK_SECONDS`): the main 68000's interrupt 4 (its vector at 0x70, M 0x44C) takes 1 from
+  `$f0000`, and its main loop (M 0x800) waits until `$f0000` is no longer 0, sets it to 0 again and runs a tick, so a
+  tick is interrupt 4's interval, which the board gives every second frame of 60 a second (MAME's description, taken
+  as an assumption).
+
 ## Its course tables
 
-Each stage's two roads are held by the road CPUs as BIG RUN's are, road N by the Nth road CPU, which draws it (the
-board's tables, `jaleco/road-tables`, where `cisco-heat-road` says CISCO HEAT's lie): road 1 from the table the first
-road CPU reads at R1 0x1652, road 2 from the second's at R2 0x1642, 16 bytes a stage of four pointers. A plan record is
-28 bytes and a profile record 24, a turn of a heading or a grade 65,536 units, and a plan's position is one road
-position along and across. The main program holds the car on a road where its lists of the roads' records say (M
+Each stage's two roads are held by the road CPUs, road N by the Nth road CPU, which draws it (the board's tables,
+`jaleco/road-tables`, where `cisco-heat-road` says CISCO HEAT's lie): road 1 from the table the first road CPU reads at
+R1 0x1652, road 2 from the second's at R2 0x1642, 16 bytes a stage of four pointers (a plan's starts and records, a
+profile's starts and records). A plan's position is one road position along and across.
+
+- **A plan record** (28 bytes, a table of starts beside it): its flag (+0), whose top bit turns its arc right on the
+  screen; its radius (+2, 0 a straight); its position where it starts, +0xA along heading 0 and +6 a quarter turn to
+  the right; its heading (+0xE, 65,536 a turn, turning right); its road's picture (+0x16, +0x18) and its stripes' word
+  (+0x1A).
+- **A profile record** (24 bytes, its own table of starts): its flag (+0), whose top bit makes it rise along it; its
+  vertical radius (+2, 0 a straight); its height where it starts (+6); its angle (+0xE, 65,536 a turn, up positive).
+- **The ends.** A table of starts ends at 0xFFFFFFFF or at a start no later than the one before; a course reads its
+  records up to its end.
+
+The main program holds the car on a road where its lists of the roads' records say (M
 0x220E: four lists a stage, road 1's the third, read as the player's +0x58, road 2's the fourth, +0x5C; 20 bytes a
 record, its end at +4 and its flags at +8), a record whose flags' bit 1 is set holding the car on its road from the end
 of the record before to its own end; each list's first record ends at 0, before the road.
@@ -32,13 +63,15 @@ stage where the car's position plus 90 reaches it (M 0x17B44), and its checkpoin
 and 336,000 in STAGES 2 to 5; STAGE 1's, at 800,000, past its goal, none). A road position is 16.2 mm (1.75 / 108 m,
 `positionMetres`): its speedometer shows a unit of the car's speed as 1.75 km/h (M 0x15CBA: the speed held within 0 and
 160 units, four times its whole units the index of its digits at M 0x3B00, 280 km/h at its top), and the unit gains the
-road a position a tick of 1/30 s ([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)).
+road a position a tick ([its tick](#its-board)).
 
 ## Its plan
 
-Each road's table is laid by [the plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs) within BIG
-RUN's limits (0.03° and 14 positions a record), road 2 P and road 1 beside it from its own table, as BIG RUN's are ([its
-plan](big-run-road-data.md#its-plan)): the most a record departs is 0.01° and 13.6 positions. Its headings jump by 4° to
+Each road's table is laid by [the plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs) (the
+board's, `jaleco/road-plan`), its records taken record by record within 0.03° and 14 positions (`PLAN_LIMITS`, K,
+2026-11-09 and 2026-11-11): road 2 as P, and road 1 [from its own table](original-road-data.md#plan-from-a-tables-arcs)
+beside it. Its headings turning right, a record's heading is its negative in the shared rule's plane, and its +6 its
+negative there. The most a record departs is 0.01° and 13.6 positions. Its headings jump by 4° to
 20° between straights in STAGES 1, 3, 4 and 5, and in STAGE 5 by 20° on both roads at 351,908, after an arc of 65,000
 positions, each laid as a turn. Five times its first road meets P again by a jump back onto it, its record there P's: in
 STAGE 4 at 143,120, 215,368 and 299,616 (by 20° and 6,025, 3,821 and 5,469 positions), in STAGE 5 at 78,497 (8°, 4,209)
@@ -52,8 +85,8 @@ they are (`arcRoad`, `jaleco/road-heights`): a straight at its record's angle, a
 along it by its length over its radius, each record from its own angle, so that where one starts at another angle than
 the one before ends at, the road kinks there (by up to 44°). Its angles pass 90° (STAGES 1, 2 and 5). Laid so from each
 stage's first record, its heights keep within 1.5 positions of the table's at each record but at one record of STAGE 2
-(606,891, 58 positions), and within 5 to 30 positions of them laid on (170 in STAGE 2). BIG RUN's profile, its grade's
-sine changing evenly along an arc, departs from these by thousands of positions; its heights are what its screen shows
+(606,891, 58 positions), and within 5 to 30 positions of them laid on (170 in STAGE 2). A profile whose grade's sine
+changed evenly along an arc would depart from these by thousands of positions; its heights are what its screen shows
 ([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)), read from this road.
 
 ## Its heights
@@ -77,14 +110,22 @@ stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its
 
 ## Its road across
 
-Each line of a road layer is a line of the road ROMs, BIG RUN's format (`jaleco/road-lines`). A plan record's picture
+A row of a road layer draws one line of the road ROMs ([its board](#its-board), `jaleco/road-lines`), picked by the plan
+record its road CPU is in and colored by an entry of its layer's palette ([its colours](#its-colours)).
+
+- **A line across.** At the nearest row a pixel is a unit: the line's centre lies at its pixel edge 512 and each pen's
+  run across it reaches as many units from it. Its surface is the pen its runs cover most of it with between its two
+  end runs (`widestSurface`), the run at its centre a lane line (the centre's pen where none lie between); every run
+  of that pen is the road's surface, the runs between the outermost of them are lines on it, from them out to the runs
+  that reach the line's ends, edges, and those two runs the ground beside the road, or clear (pen 15), where the other
+  layer or the planes show. A line of one run is all surface.
+
+A plan record's picture
 (+0x16, its kind) is picked as its road CPU picks it (`cisco-heat-road-picture`, R1 and R2 0x198C to 0x19A6): its
 nearest line the word its line-kind table gives the kind (R1 0x2848, R2 0x284C), 294 more below kind 0x14, a picture of
 291 lines; from 0x14 on, one line. Its stages take kinds 0 to 14 (lines 294 to 2,040) and 20 to 24 (lines 2,041 to
-2,043). A line's runs are painted as BIG RUN's but for its surface (`ciscoHeatPaints`, `widestSurface`): the run at its
-centre is a lane line, so its surface is the pen its runs cover most of it with between its two end runs, pen 6 in its
-pictures of kinds 0 to 8 and 12 and pen 8 in kind 14's, striped with pen 14; BIG RUN's rule, the run at the centre, is
-kept for BIG RUN, 346 of whose 2,048 lines another pen covers more. Its lanes are taken by [the lanes over two
+2,043). A line's runs are painted so (`ciscoHeatPaints`): its surface is pen 6 in its pictures of kinds 0 to 8 and 12
+and pen 8 in kind 14's, striped with pen 14. Its lanes are taken by [the lanes over two
 roads](original-road-data.md#two-roads) from its most common picture, kind 2's nearest line (`ciscoHeatLanePicture`):
 lane lines at 0 and ±142 units, edge lines at ±258 and its kerbs and verges out to ±408, so four lanes of 116, 142, 142
 and 116 units, the ground beyond 408; kinds 0 to 8 draw the same lanes, kind 12's and 14's lines are patterned, and
@@ -120,16 +161,27 @@ car and 2.51 m above the road, at 16.2 mm a position.
 
 ## Its skies
 
-CISCO HEAT's sky is the board's: its two tile planes over its road layer's sky rows, each plane showing a scene of
-pictures that changes along the road, read where its programs hold them (`cisco-heat-backgrounds`) as BIG RUN's are
-([its skies](big-run-road-data.md#its-skies), `jaleco/ms1-skies`).
+CISCO HEAT's sky is its two tile planes over its road layer's sky rows, each plane showing a scene of pictures that
+changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read where its programs hold them
+(`cisco-heat-backgrounds`).
 
-- **The ramp.** The second road CPU takes each row up from the horizon from its table of them (R2 0x1B80, the first's
-  0x1B7C the same), as BIG RUN's: a pen two rows each, entry 57 to 62, then entry 62's pen 13 every row above.
-- **The scenes.** Plane 0's from M 0xA600 (40 bytes a record, its size at 0xA62E), plane 1's from 0xA1A6 (38 bytes,
-  0xA230), the planes' tile words at 0xA0000 and 0xA8000; a record whose columns are 0xFFFFFFFF clears its plane with
-  tile 0 (M 0xA2E6), so it shows no picture. Their pictures are 32 to 96 columns (512 to 1,536 pixels); each plane is
-  loaded with its scroll 8 (M 0xA246, 0xA644), so they face the sky as BIG RUN's do.
+- **The ramp.** Above the horizon each line of a road layer is one of the road ROMs' lines 0 to 3, each four bands of
+  256 pixels of one pen each (pens 4 × line to 4 × line + 3), scrolled to one band and colored by one entry of its road
+  layer's palette: one color a row. The second road CPU takes each row up from the horizon from its table of them (R2
+  0x1B80, the first's 0x1B7C the same; a line, a scroll and an entry a row, 224 rows): a pen two rows each, entry 57 to
+  62, then entry 62's pen 13 every row above. The colors are the sky's entries as the stage loads them ([its
+  colours](#its-colours)). The color below the horizon is its first row's.
+- **The scenes.** Each plane's scenes, stage by stage, are its table's records (plane 0's from M 0xA600, 40 bytes a
+  record, its size at 0xA62E; plane 1's from 0xA1A6, 38 bytes, 0xA230): a record's start along the road, its picture's
+  tile columns (a ring from +4 to +16, +A bytes a column, +C + 1 tile words each), the plane's tile row they go to (+E,
+  the planes' tile words at 0xA0000 and 0xA8000), its row offset (+8) and its palette (+20, +24 entries, loaded to the
+  plane's first entry). A record whose columns are 0xFFFFFFFF clears its plane with tile 0 (M 0xA2E6), so it shows no
+  picture.
+- **Their pictures** are 32 to 96 columns (512 to 1,536 pixels). The program writes a scene's first 18 columns as it
+  loads it and the column moving in each time its plane turns 16 pixels (M 0xA3C0 to 0xA3F6, 0xA524, 0xA58A), so a
+  picture is its columns in turn, round. Plane 0 faces the sky. Each plane is loaded with its scroll 8 (M 0xA246,
+  0xA644), its pixel 136 at the screen's middle column (`SKY_MIDDLE`), and the front's overlap is the one at which both
+  face it; the seam lies half a turn of the back from it (`skySeam`).
 - **Their turn.** The program does not turn a plane with the road's heading: it slides each plane only through a curve
   and back on a straight (M 0xA454). Through a curve it moves a slide toward a limit of the car's speed by a rate of it
   (its table at M 0xA9B2, 8 bytes an index, the rate and then the limit, 16.16 pixels a frame; the index twice the
@@ -143,10 +195,11 @@ pictures that changes along the road, read where its programs hold them (`cisco-
   common curves', a twelfth of both roads' curves' length: 5.73 pixels a degree for the back (2,062 a turn) and 11.84
   for the front (4,261), each laid round from its seam ([Sky baking](original-road-data.md#sky-baking)). As this game
   turns its sky with the car's heading, the radius sets only how narrow its pictures are laid, not how fast its sky
-  moves on the screen: at 7,000 the back plane's about 1.4 times narrower than the original draws them, as BIG RUN's
-  1.9; at its longest curves', 40,000, they would be 7.8 times.
+  moves on the screen: at 7,000 the back plane's about 1.4 times narrower than the original draws them; at its
+  longest curves', 40,000, they would be 7.8 times.
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
-  gives (its shared word 0x500, M 0xA1EE), so a picture's bottom row lies as BIG RUN's do. Along a scene the program
+  gives (its shared word 0x500, M 0xA1EE), so that a picture's bottom row lies its scene's offset below the horizon less
+  the screen's 240 rows, whatever the road's rows. Along a scene the program
   moves a plane up and down by its record's table of steps (+1A, 8 bytes a step: its start, its rows and its rate, M
   0xA3F8); a sky lays its scene's own offset.
 
@@ -214,12 +267,12 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   STAGE 5's 2.
 - **Its lanes** are its most common picture's ([its road across](#its-road-across)) over its two roads, each at its
   own centre ([two roads](original-road-data.md#two-roads)).
-- **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre as BIG RUN's are, road 2's
-  over road 1's; a picture's neighbouring runs of one paint are one, its colors and material its widest run's, so that
-  the strips at a station keep within the course format's. Each run's colors are its stripes' over 510 positions in
-  its layer's palette as its stage loads it ([its colours](#its-colours)). Its Sections are cut where its roads part
-  and meet and a hold changes, and where its pictures change only as often as keeps each Section's strips within the
-  format's, its pictures changing within a Section.
+- **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, road 2's over road 1's,
+  as MAME draws the second road layer over the first at one priority; a picture's neighbouring runs of one paint are
+  one, its colors and material its widest run's, so that the strips at a station keep within the course format's. Each
+  run's colors are its stripes' over 510 positions in its layer's palette as its stage loads it ([its
+  colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
+  change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
 - **Its materials.** Its road `ASPHALT`; a one-line picture's and the ground beside the road by their colors
   (`groundMaterial`); under a clear run, between its roads and beyond its limits the city's `ASPHALT`.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
@@ -235,8 +288,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 - **Its objects** of kind 0 stand where their records put them, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
-  unit up a screen pixel's height over its width of a unit across (6/7), at the course's height as their road is drawn
-  ([BIG RUN's pictures](big-run-road-data.md#its-conversion)); past the road not taken's end none does. A hit has a
+  unit up a screen pixel's height over its width of a unit across (6/7), at the course's height as their road is drawn;
+  past the road not taken's end none does. A hit has a
   body between the columns its program meets the car between ([its objects](#its-objects), Their hits), within its
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. Descriptor 0x0FF0's hits, 9.1 m wide, most across its road's middle (30 over the five stages),
@@ -246,9 +299,13 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 
 ## Its objects
 
-Each stage's objects are its main program's records beside its roads (`cisco-heat-objects`), drawn as BIG RUN's by the
-board's zoomed sprites ([its objects](big-run-road-data.md#its-objects), `jaleco/zoom-sprites`) from four pairs of
-sprite ROMs (`ch9072.r15` to `.r20`, `.r25` and `.r26`, 4 MiB):
+Each stage's objects are its main program's records beside its roads (`cisco-heat-objects`), drawn by the board's
+zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r15` to `.r20`, `.r25` and `.r26`,
+4 MiB), each picture a board of its sprite (`jaleco/zoom-boards`):
+
+- **A sprite's tiles** are 16 × 16 pixels at 4 bits, a tile's left 8 columns, 4 bytes a row, before its right 8 (MAME's
+  description untangles them so), the left pixel of a byte its high nibble; pen 15 is not drawn and pen 0 is a shadow
+  where the sprite's attribute's bit 12 asks for one. A zoom of 128 draws a tile at its size.
 
 - **Their records.** A stage's list (M 0xDAF2: a pointer a stage; M 0xDDFE walks it, drawing those up to 20,000
   positions ahead) holds 16 bytes a record in the order of their positions: position (+0), descriptor (+4, its offset
@@ -266,10 +323,10 @@ sprite ROMs (`ch9072.r15` to `.r20`, `.r25` and `.r26`, 4 MiB):
   not read.
 - **Their places.** Its sprite's x is its road's centre plus its lateral at the road's scale there, its left edge; its y
   is the road's row less its height at that scale (M 0xE5E6 to 0xE7B2: 0xE8 less their sum), from which the board draws
-  CISCO HEAT's sprites up, as BIG RUN's down: its height is its picture's bottom edge over its road. Read so, the
-  pictures of kind 0 stand on their roads, 83 to 96 % of them in each stage at 0, where read as BIG RUN's, from their
-  top edges, they would sink 2 to 6 m. Its flags' bit 8 mirrors its picture and bit 9 draws its pen 0 as a shadow (M
-  0xE2D4, 0xE882).
+  its sprites up (MAME's description: its zoomed sprites' y their bottom edge, x their left edge): its height is its
+  picture's bottom edge over its road. Read so, the pictures of kind 0 stand on their roads, 83 to 96 % of them in each
+  stage at 0, where read from their top edges they would sink 2 to 6 m. Its flags' bit 8 mirrors its picture and bit 9
+  draws its pen 0 as a shadow (M 0xE2D4, 0xE882).
 - **Their hits.** The program meets the car with an object at height 0 on the car's road between its descriptor's
   columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its +0 is its +2
   (M 0xE8AE to 0xE964): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.

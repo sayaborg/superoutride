@@ -1,9 +1,9 @@
 /**
- * A course of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#two-roads), [BIG RUN road
- * data](../../../docs/big-run-road-data.md#its-conversion)): a stage from its start, laid on back for its grid, to its
- * end, laid by `road-layout` with road 2 as P and road 1 beside it from its own table, its lanes over both roads, its
- * pictures' strips, its limits and its skies' environments, each original giving its heights, pictures, skies and
- * objects.
+ * A course of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#two-roads), [CISCO HEAT
+ * road data](../../../docs/cisco-heat-road-data.md#its-conversion)): a stage from its start, laid on back for its grid,
+ * to its end, laid by `road-layout` with road 2 as P and road 1 beside it from its own table, its lanes over both
+ * roads, its pictures' strips, its limits and its skies' environments, each original giving its heights, pictures,
+ * skies and objects.
  */
 import type {
   CoursePosition,
@@ -199,9 +199,9 @@ export interface BoardStage {
   /** Positions where a Section is cut besides where the roads part and meet and a hold changes. */
   readonly cuts: readonly number[];
   /**
-   * Whether a Section is cut where either road's picture changes too (BIG RUN's), its outermost bands its own; else at
-   * as few of its pictures' changes as keep each Section's strips within the course format's, its pictures changing
-   * within it, its outermost bands those at its middle.
+   * Whether a Section is cut where either road's picture changes too, its outermost bands its own; else at as few of
+   * its pictures' changes as keep each Section's strips within the course format's, its pictures changing within it,
+   * its outermost bands those at its middle.
    */
   readonly cutAtPictures: boolean;
   /** The positions a stripe's colors span. */

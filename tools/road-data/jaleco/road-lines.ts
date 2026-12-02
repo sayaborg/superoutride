@@ -1,6 +1,7 @@
 /**
- * The road ROMs' lines of JALECO's driving board ([BIG RUN road data](../../../docs/big-run-road-data.md#its-road-across)):
- * a line across, its pens' runs, and their paints as a road picture across.
+ * The road ROMs' lines of JALECO's driving board ([CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-road-across)): a line across, its pens' runs, and their paints as a
+ * road picture across.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { Paint, RoadPicture } from '../shared/two-roads.js';
@@ -46,7 +47,7 @@ export interface PaintedRun extends PenRun {
   readonly paint: RunPaint;
 }
 
-/** A line's surface's pen, BIG RUN's: the pen of the run at its centre. */
+/** A line's surface's pen: the pen of the run at its centre. */
 export const centreSurface = (runs: readonly PenRun[]): number | null => runs.find((r) => r.from <= 0 && r.to > 0)!.pen;
 
 /**

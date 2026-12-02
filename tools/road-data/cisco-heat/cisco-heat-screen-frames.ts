@@ -141,8 +141,8 @@ export function ciscoHeatRoadFrames(
 export const RUN_OUT = 2000;
 
 /**
- * A stage's end, as BIG RUN's: its goal, and on to the first record of either road past it (`cpus`, its road CPUs'
- * programs), at most `RUN_OUT` positions.
+ * A stage's end: its goal, and on to the first record of either road past it (`cpus`, its road CPUs' programs), at most
+ * `RUN_OUT` positions.
  */
 export function stageEnd(main: Uint8Array, cpus: readonly [Uint8Array, Uint8Array], stage: number): number {
   const goal = stageGoal(main, stage);

@@ -89,8 +89,14 @@ holds and links the section here that states its rule; this is their one map.
   the chip draws at the bottom by its control word 6, every pen its color, the other over it, its pen 0 transparent)
   and its sprites (`z-sprites`: a sprite's tiles from its four ROMs, 16 pixels across and its board's rows down, 16 on
   CHASE H.Q.'s and 8 on CONTINENTAL CIRCUS's, laid by the spritemap, at its full size).
+- **The JALECO board** (`jaleco/`), how JALECO's driving board is read, CISCO HEAT's: its palette words as this
+  repository's color (`palette`: RRRRGGGGBBBBRGBx), its Mega System 1 tile planes' tiles (`ms1-tiles`) and the skies
+  they draw over its road layer's sky rows (`ms1-skies`), its road ROMs' lines and their paints (`road-lines`), its
+  road CPUs' course tables and the stretches its main program holds the car on a road over (`road-tables`), its two
+  roads' plan (`road-plan`) and their 3D road (`road-heights`), its zoomed sprites' tiles (`zoom-sprites`) and its
+  objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`).
 - **Each original** (`outrun/`, `super-hang-on/`, `turbo-outrun/`, `enduro-racer/`, `pole-position-ii/`, `final-lap-2/`,
-  `chase-hq/`, `top-speed/`, `continental-circus/`): its modules, one role a suffix ([An original's
+  `chase-hq/`, `top-speed/`, `continental-circus/`, `cisco-heat/`): its modules, one role a suffix ([An original's
   modules](#an-originals-modules)). CHASE H.Q.'s (`chase-hq/`) are its main and sub programs' and tile, road and sprite
   ROMs (`chase-hq-rom`), its things' pieces and a pixel's laterals at their full size (`chase-hq-things`), its things'
   places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
@@ -110,7 +116,12 @@ holds and links the section here that states its rule; this is their one map.
   (`continental-circus-road-colors`), its heights (`continental-circus-heights`), its sprites' ROMs and colors
   (`continental-circus-sprites`), its things' descriptions and hits (`continental-circus-things`) and pictures
   (`continental-circus-boards`), its laps' inputs on their models and its conversion (`continental-circus-course`) and
-  its commands (`continental-circus-commands`).
+  its commands (`continental-circus-commands`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
+  sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
+  its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
+  (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's frames and heights
+  (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`), its conversion (`cisco-heat-course`) and its
+  commands (`cisco-heat-commands`).
 - **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
   the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the
   order they are raised; the one list of them, which the entry and `originals` read), what the commands share
@@ -459,7 +470,7 @@ that would be stops its conversion.
 ### Plan from a table's arcs
 
 A table of straights and arcs, a record each where the road starts one, its radius and side, and, where the table holds
-them, its heading and position in the plane where it starts (BIG RUN's and CISCO HEAT's road CPUs'), becomes the plan
+them, its heading and position in the plane where it starts (CISCO HEAT's road CPUs'), becomes the plan
 its records draw (`arcPlan`, `arc-plan`) (K, 2026-11-09):
 
 - **Records.** Each record is a straight or an arc to the next record's start, the last's to the road's end; an arc's
@@ -481,7 +492,7 @@ its records draw (`arcPlan`, `arc-plan`) (K, 2026-11-09):
   (`leastLaneRadius`), so that the distance along the road is the table's and the heading after it the next record's.
   It reaches into the records either side and on over those of their curvature that run on from them, as far as the
   next jump or meeting. Between two straights it is [a heading table's turn](#plan-from-a-heading-table).
-- **A second road** from its own table beside P's (`secondRoad`; BIG RUN's and CISCO HEAT's two roads, each a road
+- **A second road** from its own table beside P's (`secondRoad`; CISCO HEAT's two roads, each a road
   CPU's): where the two tables hold one record, its start, arc, heading, position and end, the two roads are one. Where
   they part, the second is laid by its own arcs from P's point and heading where they part, and where the tables are one
   again its miss of P there is spread straight along the road over the parting, so that it meets P where they do; one

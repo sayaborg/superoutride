@@ -1,8 +1,8 @@
 /**
  * The heights of JALECO's driving board's roads ([Original road
- * data](../../../docs/original-road-data.md#profile-from-the-originals-screen), [BIG RUN road
- * data](../../../docs/big-run-road-data.md#its-heights)): a road's 3D road, its straights and vertical arcs, as a profile
- * along its positions, before the factor a conversion takes.
+ * data](../../../docs/original-road-data.md#profile-from-the-originals-screen), [CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-3d-road)): a road's 3D road, its straights and vertical arcs, as a
+ * profile along its positions, before the factor a conversion takes.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { profileOf, type Bend, type Kink, type Profile } from '../shared/road-profile.js';

@@ -1,8 +1,8 @@
 /**
- * The course tables of JALECO's driving board ([BIG RUN road data](../../../docs/big-run-road-data.md#its-course-tables)):
- * each stage's two roads, each a table of straights and arcs and a 3D road of straights and vertical arcs, held by the
- * road CPU that draws it, read where an original's road CPUs hold them (`RoadTablesAt`); each table found by the
- * instruction that reads it.
+ * The course tables of JALECO's driving board ([CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-course-tables)): each stage's two roads, each a table of straights
+ * and arcs and a 3D road of straights and vertical arcs, held by the road CPU that draws it, read where an original's
+ * road CPUs hold them (`RoadTablesAt`); each table found by the instruction that reads it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

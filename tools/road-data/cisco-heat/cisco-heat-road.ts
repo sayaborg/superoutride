@@ -8,7 +8,10 @@ import { heldStretches, type HeldStretch, type RoadTablesAt } from '../jaleco/ro
 import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
 
-/** The interval of CISCO HEAT's tick: BIG RUN's, its main loop waiting for every second frame. */
+/**
+ * The interval of CISCO HEAT's tick ([its board](../../../docs/cisco-heat-road-data.md#its-board)): interrupt 4's, from
+ * which its main loop waits (M 0x44C, 0x800), given every second frame of 60 a second (MAME's description).
+ */
 export const TICK_SECONDS = 1 / 30;
 
 /** The table its speedometer reads a speed's digits from (M 0x3B00): three words an index. */
