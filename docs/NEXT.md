@@ -1148,7 +1148,14 @@ segment digits gain one character, the lower-case `o` (segments c, d, e and g), 
 - C4O-1: the segment character `o` (`SEGMENT_CHARACTERS`, its glyph in the HUD design sources made by their rule, lit
   as in 8 where c, d, e or g is and as in OFF elsewhere); the text tiles written again, `DIGIT_o_0`…`_5` inserted after
   `DIGIT_G_5` and the tiles after them six later. No vehicle names a gear `o` yet.
-- C4O-2: the C4's fifth gear, 0.67, named `o` (`1 2 3 4 o`), and its ledger row, validation and documents.
+- C4O-2: the C4's fifth gear, 0.67, named `o` (`1 2 3 4 o`), and its ledger row, validation and documents. On the
+  flat (the ledger's validation run) it shifts from fourth at 5,037 rpm to `o` at 3,375 rpm (30.4 s, 203 km/h); `o`
+  reaches the redline at 302 km/h, and after 240 s it holds 236.5 km/h at 3,935 rpm, its power against drag (was 209.5
+  km/h in fourth on the fuel cut); 0–100 and 0–200 km/h unchanged (6.73 s, 29.00 s). Secondary sources: the Corvette
+  Action Center's and Corvette Story's 1984 specifications; no shop manual read.
+- The engine loudness measured again (`npm run measure -- generate`): the fifth gear changes the C4's mechanics'
+  identity, so its entry's `vehicleSha256` is new; its loudness is unchanged (−42.6 LUFS) and the other 48 vehicles'
+  entries are unchanged.
 
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 

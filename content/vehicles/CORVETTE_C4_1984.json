@@ -33,7 +33,7 @@
     "idleRpm": 700,
     "redlineRpm": 5000,
     "finalDriveRatio": 3.07,
-    "gearRatios": [2.88, 1.91, 1.33, 1],
+    "gearRatios": [2.88, 1.91, 1.33, 1, 0.67],
     "torqueCurve": [
       { "rpm": 700, "torqueNewtonMeters": 228.048579 },
       { "rpm": 1750, "torqueNewtonMeters": 334.209124 },

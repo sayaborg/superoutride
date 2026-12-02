@@ -88,9 +88,10 @@ color ([item 18](#evidence-actually-consulted)).
 
 ## Representation within the current model
 
-- The C4 retains the four base ratios of the 4+3 gearbox. The separate overdrive unit and its engagement logic
-  are absent. Consequently this version does not reproduce the real car's overdrive cruising or maximum-speed
-  gearing. It is not presented as a seven-speed manual or given an invented fifth gear.
+- The C4 has the four base ratios of the 4+3 gearbox and, above them, fourth gear with overdrive (0.67) as a fifth
+  gear the driver chooses, shown 1–4 and `o` by its listing's gear names. In the car the computer engages the
+  overdrive when cruising and never at full throttle; a gear the driver chooses is a game's choice (K, 2026-12-02).
+  The overdrives of second and third (1.28, 0.89), which lie between the base gears, are not represented.
 - The 959's G position and five road gears are six ordinary forward gears, shown G and 1–5 by its listing's gear
   names ([below](#porsche-959-of-1987-sources-versus-authored)). Its front drive fraction is a fixed provisional 0.4.
   Dynamic PSK distribution, ride-height control and a separate low-range control are absent.
@@ -1993,8 +1994,9 @@ colors, and the traffic it joins.
 ## Chevrolet Corvette of 1984: sources versus authored
 
 `CORVETTE_C4_1984` is one of the ledger's selections, the 1984 US Corvette Base Coupe (1YY07), its debut year, with the
-L83 Cross-Fire V8 and the Doug Nash 4+3 manual, of which the four base gears alone are represented (the overdrive does
-not engage at full throttle); it drives TURBO OUTRUN's racing line ([Stage
+L83 Cross-Fire V8 and the Doug Nash 4+3 manual, of which the four base gears and fourth with overdrive are represented,
+the overdrive as a fifth gear the driver chooses, `o` (K, 2026-12-02; in the car it does not engage at full throttle);
+it drives TURBO OUTRUN's racing line ([Stage
 C4R](NEXT.md#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)). K had it made from K's model (K,
 2026-12-01 and 2026-12-02): its pictures are baked from the model, no longer drawn by shape authoring, and its
 definition was set again from Chevrolet's 1984 catalogue and the ledger's conventions; its ID, name, sound, selection
@@ -2004,7 +2006,10 @@ which K accepted.
 The source column is the stage auditor's reading (2026-12-02), not read for the PR that wrote this section, of
 Chevrolet's 1984 Corvette dealer catalogue (**A**, a primary source,
 [PDF](https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf)) and of secondary sources (**B**,
-CorvSport's 1984 specifications and others, the evidence's item 6).
+CorvSport's 1984 specifications and others, the evidence's item 6) and, for the overdrive, of the Corvette Action
+Center's [1984 specifications](https://www.corvetteactioncenter.com/specs/c4/1984/84specs.html) and Corvette Story's
+[1984 specifications](https://corvettestory.com/specs/1984-Corvette-specs-options.php) (**C**, secondary; an
+overdrive of 0.60 told of in forums is held to be another car's, and no shop manual was read).
 
 | Item                  | Source (auditor's reading)                                       | Authored `CORVETTE_C4_1984`                                                                                | Class              |
 | --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
@@ -2018,7 +2023,7 @@ CorvSport's 1984 specifications and others, the evidence's item 6).
 | Power, torque         | 205 hp (A, p. 16); at 4,300 rpm, 290 lb-ft at 2,800 rpm (B)      | Points 3 and 4 unchanged: 393.187205 N m at 2,800, 339.485266 N m at 4,300                                 | source, secondary  |
 | Redline               | —                                                                | **5,000 rpm** (was 5,200, which failed the curve's check): (1 − 0.82) × 4,300 / (5,000 − 4,300) = 1.11 ≥ 1 | estimate           |
 | Curve's fifth point   | —                                                                | 278.377918 N m at 5,000 (0.82 of point 4's; was 261.640505 at 5,200)                                       | estimate           |
-| Transmission          | 2.88 / 1.91 / 1.33 / 1.00, the 4+3's base four (B)               | As B, unchanged; the overdrive not represented                                                             | secondary          |
+| Transmission          | 2.88 / 1.91 / 1.33 / 1.00 (B); fourth with overdrive 0.67 (C)    | The base four and **0.67**, a fifth gear shown `o`; second's and third's overdrives not represented        | secondary          |
 | Idle, CG, drag        | —                                                                | 700 rpm, 0.46 m, 0.410375 kg/m, unchanged; their sources not established                                   | estimate           |
 | Sound                 | —                                                                | Unchanged                                                                                                  | —                  |
 
@@ -2029,16 +2034,16 @@ Its reach, half the diagonal of its length and width, is 2.42 m, under the 4 m l
 The ledger's validation run ([validation](chase-turbo-vehicles/validation.md)), the existing solver on the flat, dry,
 windless straight with the automatic shifts, not compared with the real car's figures and not tuned:
 
-| Measure                         | Measured                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| 0–100 km/h, 0–200 km/h          | 6.73 s, 29.00 s (were 6.43 and 27.77 s)                                              |
-| Speed after 240 s               | 209.5 km/h in fourth, on the fuel cut at the redline, 5,170 to 5,230 rpm (was 215.0) |
-| Redline speeds, first to fourth | 70, 106, 152, 203 km/h                                                               |
-| Shifts                          | 70, 106 and 152 km/h, at 4.0, 7.4 and 14.6 s                                         |
-| Braking from 100 km/h           | 2.50 s, 35.2 m                                                                       |
+| Measure                      | Measured                                                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 0–100 km/h, 0–200 km/h       | 6.73 s, 29.00 s, unchanged by the fifth gear                                                                                  |
+| Speed after 240 s            | 236.5 km/h in `o` at 3,935 rpm, below the redline and off the fuel cut (209.5 km/h in fourth on the fuel cut with four gears) |
+| Redline speeds, first to `o` | 70, 106, 152, 203, 302 km/h                                                                                                   |
+| Shifts                       | 70, 106, 152 and 203 km/h, at 4.0, 7.4, 14.6 and 30.4 s; fourth to `o` from 5,037 to 3,375 rpm                                |
+| Braking from 100 km/h        | 2.50 s, 35.2 m                                                                                                                |
 
-It launches, shifts through its four gears and restarts from rest (111 km/h 8 s after stopping). The lower redline
-holds fourth on the fuel cut near 210 km/h; the overdrive, not represented, would have taken it further.
+It launches, shifts through its five gears and restarts from rest (111 km/h 8 s after stopping). In `o` its top speed is
+set by its power against drag, not by the redline.
 
 ### The C4 of 1984's pictures and sources
 

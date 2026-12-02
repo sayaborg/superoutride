@@ -16,7 +16,8 @@
       "light-blue-metallic": "LIGHT BLUE METALLIC",
       "medium-blue-metallic": "MEDIUM BLUE METALLIC",
       "gold-metallic": "GOLD METALLIC"
-    }
+    },
+    "gearNames": ["1", "2", "3", "4", "o"]
   },
   "sound": "CORVETTE_C4_1984",
   "metadata": {
@@ -27,7 +28,7 @@
     "engine": "V8",
     "engineKind": "4-stroke",
     "identifier": { "officialLabel": "C4 / 1YY07", "shortLabel": "C4" },
-    "selectedSpecification": ["L83", "4+3: base 4 gears", "OD not simulated"],
+    "selectedSpecification": ["L83", "4+3: base 4 + 4th OD"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }
 }

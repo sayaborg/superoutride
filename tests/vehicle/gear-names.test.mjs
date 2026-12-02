@@ -34,6 +34,10 @@ test('a listing names each of its vehicle’s gears by a segment character, or n
     [1, 2].map((gear) => gearName(m23.listing.visuals.gearNames, gear)),
     ['L', 'H'],
   );
+  // The Corvette C4 of 1984 names its fourth gear with overdrive, its fifth, o.
+  const c4 = delivered.value.vehicles.find((v) => v.compiledVehicle.id === 'CORVETTE_C4_1984');
+  assert.deepEqual(c4.listing.visuals.gearNames, ['1', '2', '3', '4', 'o']);
+  assert.equal(gearName(c4.listing.visuals.gearNames, 5), 'o');
   // A vehicle naming no gears shows each by its number.
   const lotus = delivered.value.vehicles.find((v) => v.compiledVehicle.id === 'LOTUS_79_SPECIAL');
   assert.equal(Object.hasOwn(lotus.listing.visuals, 'gearNames'), false);
