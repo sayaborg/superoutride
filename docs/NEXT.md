@@ -2072,26 +2072,32 @@ K's decisions (2026-12-03), from CR-1's list of what differs:
   the first road's only where the second's is clear (pen 15).
 - **Kept:** its dashed lane lines (the original's), its corners at 45° (CS-12) and its horizon's row (its camera's).
 - **K's to look at:** what its clear pictures (kinds 6, 8 and 24) show, in DEV and the videos.
-- **Read first (CR-2a):** why its far rows lie away from `rowsAt`'s (4 rows or more in 9 to 38 % of them a stage); why
-  STAGE 1's wall after the Golden Gate, which the original shows near position 20,000, comes about 300 m later in
-  this game; and whether STAGE 2's last part, read rising to a grade of +23 % before its goal and back to 0 7.5 m past
-  its road's end (1.4 m past its goal; found by GG-1), is a true climb or the reading's. Its heights are read from its
-  screen by `rowsAt`, so the first may be the others' cause. K decides on the reading whether any is fixed.
+- **Read (CR-2a):** its far rows leave `rowsAt`'s where the car's profile record is marked level (+0x16's top bit),
+  under which its road CPUs do not tilt their camera; and where a profile record starts its program takes the table's
+  height, where `arcRoad` lays its arcs on ([its chapter](cisco-heat-road-data.md#its-rows-run-on-its-code)).
+  STAGE 1's wall does not move with the original's rows; its course lays the reading where it reads it (a course's
+  station is its road before GO, 186 m, plus a position's metres), and a camera tilting with the road shows no uniform
+  grade, so the reading's wall is lower and later than the original's. STAGE 2's climb before its goal is the reading's: its last part's
+  grade is held at 0 at the road's end, where its tables keep bending down.
+
+K's decisions (2026-12-03), from CR-2a's reading: every difference is fixed, its heights still read from its screen;
+its heights made from its tables by a formula (CR-2b's three trials) are not taken
+([its chapter](cisco-heat-road-data.md#its-heights)).
 
 Its work:
 
-- **CR-2a** reads the three causes by the original's code: where (from which depth, in which stage, by what value)
-  its rows leave `rowsAt`'s, and whether its heights read from the rows its code writes bring STAGE 1's wall to the
-  original's place and keep STAGE 2's climb before its goal, checked in a research command alone, no course nor
-  `screen-pieces.json` changed; it reports their causes, a fix and what it would change (each stage's heights), and
-  stops there.
-- **CR-2** fixes its rails, its fixed entries and its overlapping roads, each checked by `row-ticks` and by the pictures
-  side by side again; only CISCO HEAT's output changes.
+- **CR-2** fixes its rails, its fixed entries and its overlapping roads, as above, each checked by `row-ticks` and by
+  the pictures side by side again; only CISCO HEAT's output changes.
+- **CR-2c** reads, before any piece is solved again, which of the roads its screen shows alike its solving takes
+  where a camera tilting with the road shows no uniform grade, and where a rule taking the flattest of them would go;
+  K then decides its heights' fix (its rows under its level marks, each record from its table's height, STAGE 2's last
+  part's grade free at the road's end) and its pieces are solved again.
 - **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, and its crossings at 45° are checked again.
 
-CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main.
+CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. Stage GG
+reviews the grades' limit (±30 %, K) for every original; CR-2 solves its pieces under the limit then on main.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 

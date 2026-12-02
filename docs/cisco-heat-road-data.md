@@ -110,6 +110,13 @@ stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its
 from the part's start and cut only where its road ends, as OUTRUN's tables and ENDURO RACER's cycles are: its cells
 reach past the part's end, and where they reach into the next part's, the two pieces' grade changes add.
 
+Its heights are not made from its tables by a formula (K, 2026-12-03), as three trials showed: each record's table
+height along its angle's sine times one factor a stage (f = min(its lens ratio, 2.03, 0.30 ÷ its steepest grade))
+loses STAGE 1's wall after the Golden Gate; its angle's changes times its lens ratio as this game's grade's changes,
+held within ±30 %, makes it rise and fall up to 1.5 km and its grade jump by 60 % where its records' angles do; and its
+angle less its mean over its farthest row's depth (20,020 positions) either side makes false slopes of up to +30 %
+where its tables lie level.
+
 ## Its road across
 
 A row of a road layer draws one line of the road ROMs ([its board](#its-board), `jaleco/road-lines`), picked by the plan
