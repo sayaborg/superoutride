@@ -628,7 +628,7 @@ function plannedUtilization(driver: PlannedDriver) {
 /**
  * The speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward pass
  * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now, which
- * like every node's keep within the cornering speed of the cell they are in. It reaches its
+ * like every node's keep within the driver's speed cap; a cell's cornering speed bounds the node at its end. It reaches its
  * stopping distance at its planning braking and `reachMargin` beyond, then twice as far up to the lookahead until its
  * speeds through the node the driver's input reads (`segmentAt` half a cell) settle (`settles`): they are the plan's
  * over the whole lookahead.
@@ -671,12 +671,9 @@ function plan(
     ws.constrained.set(ws.free);
     ws.plan.target = ws.plan.free;
   } else ws.plan.target = backwardPass(limits, ws, u, ws.constrained, terminal, 0, stop, ahead * ahead);
-  // The speed now, like every node's, within the cornering speed of the cell the vehicle is in.
-  if (ws.count > 0) {
-    const cornering = Math.sqrt(ws.cornering.squared[ws.segmentCells[1]!]!);
-    ws.plan.free = Math.min(ws.plan.free, cornering);
-    ws.plan.target = Math.min(ws.plan.target, cornering);
-  }
+  // The speed now, like every node's, within the driver's speed cap.
+  ws.plan.free = Math.min(ws.plan.free, driver.speedCap);
+  ws.plan.target = Math.min(ws.plan.target, driver.speedCap);
   return ws.plan;
 }
 

@@ -134,12 +134,14 @@ for (const file of process.argv.slice(2)) {
           ]
         : []),
     ]) {
-      bk[label] ??= { vehicles: 0, steps: 0, on: 0, onsets: 0, gaps: [] };
+      bk[label] ??= { vehicles: 0, steps: 0, on: 0, onsets: 0, gaps: [], curveSteps: 0, curveOnsets: 0 };
       const t = bk[label];
       if (part === b) t.vehicles++;
       t.steps += part.steps;
       t.on += part.on;
       t.onsets += part.onsets;
+      t.curveSteps += part.curveSteps ?? 0;
+      t.curveOnsets += part.curveOnsets ?? 0;
       t.gaps.push(...part.gaps);
     }
   }
@@ -156,6 +158,7 @@ for (const file of process.argv.slice(2)) {
           brakeShare: r((100 * t.on) / (t.steps || 1), 1) + '%',
           gapMedian: r(median(t.gaps), 1),
           gapTop: topBins(t.gaps).join(' '),
+          curve: `${t.curveOnsets}/${t.onsets} onsets in ${r((t.curveSteps * dt) || 0, 0)}s of curves below the cap`,
         },
       ]),
   );

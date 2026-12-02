@@ -252,6 +252,8 @@ for (; ; tick++) {
     const brake = typeof raw === 'boolean' ? (raw ? 1 : 0) : raw;
     const ws = b.driving?.workspace;
     const lowered = ws ? ws.plan.target < ws.plan.free : false;
+    // Whether the cell the held plan starts in corners slower than the driver's speed cap.
+    const curve = ws && ws.count > 0 ? ws.cornering.squared[ws.segmentCells[1]] < b.driving.driver.speedCap ** 2 : false;
     const r = brakes.get(b.id) ?? {
       id: b.id,
       ...k,
@@ -262,14 +264,15 @@ for (; ; tick++) {
       lastOnsetS: null as number | null,
       gaps: [] as number[],
       byLowered: {
-        no: { steps: 0, on: 0, onsets: 0, gaps: [] as number[] },
-        yes: { steps: 0, on: 0, onsets: 0, gaps: [] as number[] },
+        no: { steps: 0, on: 0, onsets: 0, gaps: [] as number[], curveSteps: 0, curveOnsets: 0 },
+        yes: { steps: 0, on: 0, onsets: 0, gaps: [] as number[], curveSteps: 0, curveOnsets: 0 },
       },
     };
     brakes.set(b.id, r);
     const c = r.byLowered[lowered ? 'yes' : 'no'];
     r.steps++;
     c.steps++;
+    if (curve) c.curveSteps++;
     if (brake > 0) {
       r.on++;
       c.on++;
@@ -277,6 +280,7 @@ for (; ; tick++) {
     if (brake > 0 && r.prev === 0) {
       r.onsets++;
       c.onsets++;
+      if (curve) c.curveOnsets++;
       const s = b.vehicle.course.s;
       if (r.lastOnsetS !== null) {
         r.gaps.push(s - r.lastOnsetS);
