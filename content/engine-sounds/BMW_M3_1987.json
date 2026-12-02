@@ -1,0 +1,53 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0453,
+      "open": 0.3417
+    },
+    "diameter": 0.046,
+    "tubes": [
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.45
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.35
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.45
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.35
+      },
+      {
+        "from": 0,
+        "to": null,
+        "length": 5.5
+      },
+      {
+        "from": 1,
+        "to": null,
+        "length": 5.5
+      }
+    ]
+  },
+  "metadata": {
+    "note": "1987 European BMW M3 (E30), S14B23 (2,302 cc, 200 PS DIN at 6,750 rpm, no catalytic converter), 5-speed manual: an in-line four, firing 1-3-4-2 at even intervals; the tubes from the valves in that order, cylinders 1 and 4 to junction 0 and 3 and 2 to junction 1. Valve: two exhaust valves a cylinder of 32 mm (BMW's technical data for the S14, plate diameter, exhaust), written as one of their combined area, 32 x sqrt(2) = 45.3 mm (the lift passes a quarter of the diameter); open 246 / 720 = 0.3417 (an estimate: a parts seller's 246 degrees for the standard inlet cam, taken for the exhaust too). Diameter 0.046 m: BMW's parts catalogue gives the manifold without a converter as pipe 50 x 2 mm. BMW's parts catalogue (03/1987, Europe, without a converter) draws a twin-tube system: the manifold's four branches end in two outlets, two pipes run side by side through a front silencer and a rear silencer to two tail pipes; BMW's US catalogue of 1987 says 'twin-tube exhaust with twin tailpipes'. Written so: the branches of cylinders 1 and 4 0.45 m, of 3 and 2 0.35 m (estimates from the 100 mm bore spacing), each pair to its junction; from each junction one tube of 5.5 m to its mouth (an estimate: about 2.35 m of pipe and 3.15 m within the two silencers, three times their 0.55 and 0.50 m bodies, counted in the tube's length as for the Beetle (K)); the two runs are kept apart, as the catalogue draws them. No expansion chamber is written. Every length is an estimate: the catalogue's drawing has no dimensions."
+  }
+}

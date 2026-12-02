@@ -1,0 +1,39 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 65,
+  "visuals": {
+    "spriteSet": "bmw-m3-1987",
+    "palette": "henna-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "henna-red": "HENNA RED",
+      "alpine-white": "ALPINE WHITE",
+      "salmon-silver-metallic": "SALMON SILVER METALLIC",
+      "diamond-black-metallic": "DIAMOND BLACK METALLIC"
+    }
+  },
+  "sound": "BMW_M3_1987",
+  "metadata": {
+    "manufacturer": "BMW",
+    "model": "M3",
+    "period": "1987",
+    "mobileLabel": "M3",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "identifier": {
+      "officialLabel": "E30 M3",
+      "shortLabel": "M3"
+    },
+    "selectedSpecification": [
+      "S14B23 2.3 L",
+      "5MT",
+      "3.25 axle"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1987",
+      "market": "Europe"
+    }
+  }
+}

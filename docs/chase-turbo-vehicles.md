@@ -19,8 +19,8 @@ TOP SPEED's and CHASE H.Q.'s traffic, the
 [its police car](#the-police-300zx-turbo-of-1984), and the
 [Cadillac Sedan deVille of 1980](#cadillac-sedan-deville-of-1980-sources-versus-authored) and
 [its police car](#the-police-sedan-deville-of-1980) and the
-[Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored), which no series runs
-yet, and the
+[Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored) and the
+[BMW M3 of 1987](#bmw-m3-of-1987-sources-versus-authored), which no series runs yet, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
 conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the
@@ -2052,3 +2052,88 @@ Its pictures are baked from K's model in eight colors of the catalogue's page 21
 none (a secondary source gives 40.5 and 39.7 in, 1.029 and 1.008 m). Not decided, for K
 ([NEXT](NEXT.md#stage-c4m--the-corvette-c4-of-1984-from-ks-model)): the estimates and secondary values above and the
 colors' base colors.
+
+## BMW M3 of 1987: sources versus authored
+
+K takes the BMW M3 of 1987, the E30 coupe, for OUTRUN's traffic driven hard on the racing line, beside the 911 Turbo 3.3
+of 1986, and later for CANNONBALL in TOP SPEED (K, 2026-12-02 and 2026-12-03); nothing here claims an original says so.
+`BMW_M3_1987` is the 1987 European M3 with the S14B23 2.3 L in-line four without a catalytic converter (200 PS), the
+Getrag 265 five-speed manual with its dog-leg first and the 3.25 final, driven by its rear wheels. Its listing selects
+the S14B23 2.3 L, the 5MT and the 3.25 axle; its engine is shown as `I4`, its identifier as `E30 M3` and its name as
+`M3`. FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
+[conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
+exception for this car. Its selection order is 65.
+
+The source column is the stage auditor's reading (2026-12-03), not read for the PR that wrote this section, of:
+
+- **A**, the E30 M3's specification table in the BMW Group's press material, a later compilation, read in a search
+  excerpt, the original not opened
+  ([press.bmwgroup.com](https://press.bmwgroup.com/deutschland/article/attachment/T0082243DE/125133));
+- **B**, BMW's German sales brochure of 1987, "M3 Faszination", a primary source;
+- **C**, BMW's workshop data (TIS), "TD Engine in General, S14, M3";
+- **D**, BMW's US catalogue of 1987, "M3";
+- **E**, auto motor und sport's figures, a **secondary** source, its axle loads those of a test car of 1988–89 with the
+  catalytic converter;
+- **F**, BMW's parts catalogue (ETK), the European car without a converter built 03/1987;
+- **G**, a parts seller's camshaft figure, a **secondary** source.
+
+| Item                  | Source (auditor's reading)                                                                                                | Authored `BMW_M3_1987`                                                                                 | Class              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
+| Length, width, height | 4,345 / 1,680 / 1,370 mm (A, E agreeing)                                                                                  | 4.345 / 1.68 / 1.37 m                                                                                  | source             |
+| Tracks, wheelbase     | 1,412 / 1,424 mm; 2,562 mm (A, E)                                                                                         | 1.412 / 1.424 m; 2.562 m                                                                               | source             |
+| Mass                  | 1,200 kg (A, E)                                                                                                           | **1,275 kg**: 1,200 + the 75 kg driver                                                                 | source, calculated |
+| Axles                 | 52.1 % front (E)                                                                                                          | **1.2272 / 1.3348 m** from the CG                                                                      | secondary          |
+| Engine                | 93.4 × 84.0 mm, 2,302 cc, 10.5:1 (C); 2,302 cm³ (B)                                                                       | 2,302 cc, `cycle` 4, 10.5; idle **880**                                                                | source, estimate   |
+| Power, torque         | 200 PS, 240 N m at 4,750 rpm (B); 200 PS (147 kW) at 6,750 rpm (A); C's line without a converter 147 kW at 6,900, 245 N m | Point 3: 240 N m at 4,750; point 4: 207.962459 N m at 6,750 (147 kW); B and A taken, not C             | source             |
+| Curve's other points  | —                                                                                                                         | 139.2 at 880 and 204.0 at 2,815 (0.58 and 0.85 of point 3's), 170.529216 at 7,250 (0.82 of 4's)        | estimate           |
+| Redline               | 7,250 rpm, C's highest permitted speed for the car with a converter (none given without)                                  | **7,250 rpm**; the check holds ((1 − 0.82) × 6,750 / (7,250 − 6,750) = 2.43 ≥ 1)                       | source             |
+| Transmission          | Getrag 265, dog-leg first: 3.72 / 2.40 / 1.77 / 1.26 / 1.00; final 3.25 (A)                                               | The five ratios and the final, shifted by the existing automatic shifts                                | source             |
+| Tires                 | 205/55 VR 15 (D, A)                                                                                                       | Radii **0.30325 m**, half the nominal 606.5 mm; inertias 2.299 / 2.483                                 | source, estimate   |
+| Drag                  | Cd 0.33 (D, A)                                                                                                            | `q = 0.5 × 1.225 × 0.33 × (1.68 × 1.37 × 0.85)` = **0.395 kg/m**; the frontal area an estimate         | source, estimate   |
+| CG height             | —                                                                                                                         | **0.50 m**                                                                                             | estimate           |
+| Inertias              | —                                                                                                                         | Box estimates 2,306 / 2,205 kg m²                                                                      | calculated         |
+| Brakes                | —                                                                                                                         | 1,275 × 11.5 m/s², 65:35, × 0.30325 m, to 25 N m: 2,900 / 1,550 N m                                    | game design        |
+| Suspension            | —                                                                                                                         | 1.5 Hz, 0.4, 0.3 m                                                                                     | game design        |
+| Valves, firing        | 1-3-4-2; two exhaust valves a cylinder of 32 mm (C); 246° for the standard inlet cam (G)                                  | `valve` **0.0453 m**, their combined area (32 × √2, as the Supra's), `open` **0.3417**, G's 246° / 720 | source, estimate   |
+| `exhaust.diameter`    | The manifold without a converter, pipe 50 × 2 mm (F)                                                                      | **0.046 m**                                                                                            | source             |
+| `exhaust.tubes`       | Two outlets, two pipes side by side through a front and a rear silencer to two tail pipes (F; D's "twin-tube exhaust")    | Branches of 0.45 (1, 4) and 0.35 m (3, 2) to two junctions; from each one tube of **5.5 m**            | estimate           |
+
+Its reach, half the diagonal of its length and width, is 2.33 m, under the 4 m limit.
+
+### The M3 in the current model
+
+- Its five forward gears are shifted by the existing automatic shifts, as every car's; its dog-leg first changes
+  nothing there. Its tire is the default tire.
+- Its driving and its pictures keep the same tyre size: the rolling radius, 0.30325 m, is the tyre's nominal half
+  diameter.
+- Its engine sound is written as the exhaust kernel reads it, its sources in its own note
+  ([Audio](audio.md#observations-and-engine-sounds)): F's two runs kept apart, the silencers counted in each tube's
+  length as the Beetle's (K), every length an estimate, F's drawing having no dimensions. The loudness measurement
+  runs it to −39.9 LUFS, not heard.
+- Its pictures are baked from K's model in four BMW colors, HENNA RED the default, at a spacing of 0.004 m
+  ([Model solids](image-assets.md#model-solids)).
+
+### The M3 on the flat
+
+The existing solver on this ledger's flat, dry, windless straight with the automatic shifts, not compared with the real
+car's figures and not tuned:
+
+| Measure                        | Measured                                                |
+| ------------------------------ | ------------------------------------------------------- |
+| 0–100 km/h                     | 6.22 s (60 mph in 5.9 s); 0–200 km/h 26.75 s            |
+| 0–400 m, 0–1,000 m             | 14.5 s, 26.4 s                                          |
+| Speed after 240 s              | 239.6 km/h in fifth at 6,863 rpm, below the redline     |
+| Redline speeds, first to fifth | 69, 106, 144, 202, 255 km/h                             |
+| Shifts                         | 69, 106, 144 and 202 km/h, at 3.7, 6.9, 11.9 and 28.1 s |
+| Braking from 100 km/h          | 2.57 s, 36.2 m                                          |
+
+It launches, shifts through all five gears and restarts from rest (116 km/h 8 s after stopping). In fifth its top
+speed is set by its power against drag, not by the redline.
+
+### The M3's sources
+
+The stage auditor's reading (2026-12-03) of A to G above, not read for these PRs. A and E agree on the dimensions; C's
+power and torque without a converter (147 kW at 6,900 rpm, 245 N m) disagree with B and A, which match the model year
+and were taken (the stage auditor's choice). No idle speed, frontal area or exhaust length was read. Not decided, for
+K ([NEXT](NEXT.md#stage-mv--the-m3-and-the-v8-vantage-of-1987)): the estimates and secondary values above, the three
+colors' base colors but the key's, and the colors' names, from secondary sources.

@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `bmw-m3-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`ferrari-640`): drawn by
@@ -2155,6 +2155,42 @@ auditor's, and the other five the medians of the catalogue's printed chips read 
 The listing's default is `red`, the model's red (the catalogue's 70 – Red), the key's and the recipe's first livery, so
 SELECT VEHICLE opens on RED as 1/8. The model is K's `corvette-c4-1984.glb` (SHA-256 `1b4ace19…`), kept on K's branch
 `codex/corvette-c4-1984-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.33, 1.2215).
+
+**The M3 of 1987.** Its set, `bmw-m3-1987`, is baked from K's model of the 1987 European BMW M3 (E30), by the
+Econoline E-150's recipe with only the vehicle, model, wheels and liveries replaced (the stage auditor's): the same one
+key color, the body's red (200, 20, 26) within 8, the same light, reflections, glare, glass key, ramps (seven paint
+steps, three glass steps and four greys), spacing (0.004 m), 64 directions and brake lamp colors. The brake lamp is the
+tail lamps' red lens between the amber and the white reversing lamp, its dividers included (K). The emblems, the round
+ones on the bonnet and the boot lid and the M3 on the grille and the boot lid, are as the model came, garbled or not
+(K). The glass is every dark part within the windows' outlines, each pane's surface evened (moved by 0.44 mm at most),
+ringed in matte black; the bright trim stays (K). The magenta (255, 0, 255) is the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.281 and −1.281, BMW's 2,562 mm wheelbase). For its length, K's model's width is scaled by 1.0017 and its
+height by 0.9969, and the part between the axles stretched by 1.067 (the model's wheelbase was 2.470 m). The front
+fenders are widened outward by up to 46.7 mm, so that the front and rear fenders are the widest part, 1,680 mm (K). It
+is 4,345 mm long, the overhangs, 802 mm front and 981 mm rear, keeping the model's own share (the sources give none),
+1,680 mm across the body and 1,716 mm across the mirrors. Its tyres are 205/55 VR 15, drawn at their nominal size
+(0.6065 m across, 0.205 m wide), placed on their treads' positions with no camber (K), and its four wheels are spun at
+that size: centres (±0.706, 0.3029, 1.281) m front and (±0.712, 0.3027, −1.281) m rear, BMW's 1,412 and 1,424 mm
+tracks, radius 0.30325 and width 0.205; the rims are 0.208, the 15 in rims' flanges' outer edge in the model. The tyres'
+upper halves stand 32 to 34 mm inside the front fenders and 24 mm inside the rear.
+
+Its four liveries are colors BMW offered on the European coupe of 1987, by BMW's English names, from secondary sources
+(the E30 wiki of e30zone and bimmertips; no period color chart was read): Hennarot 052, offered until August 1987
+(Zinnoberrot from September), Alpinweiß 146, Lachssilber metallic 203 and Diamantschwarz metallic 181. The base colors
+but the key's red are the stage auditor's, provisional, not measured from paint samples:
+
+| Palette                  | Name                   | Base color    |
+| ------------------------ | ---------------------- | ------------- |
+| `henna-red`              | HENNA RED              | 200, 20, 26   |
+| `alpine-white`           | ALPINE WHITE           | 236, 236, 232 |
+| `salmon-silver-metallic` | SALMON SILVER METALLIC | 172, 162, 152 |
+| `diamond-black-metallic` | DIAMOND BLACK METALLIC | 30, 30, 34    |
+
+The listing's default is `henna-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE opens
+on HENNA RED as 1/4. The model is K's `bmw-m3-1987.glb` (SHA-256 `66936e39…`), kept on K's branch
+`codex/bmw-m3-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3029, 1.281).
 
 ## HUD picture generator
 

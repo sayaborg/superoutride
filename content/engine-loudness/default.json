@@ -297,6 +297,12 @@
       "vehicleSha256": "71c7e71bdfda6c4602d30ec14a8c7c83e5397e8b2075458749bda8341fa1ed3f",
       "soundSha256": "9c4d79cb69ddad8ebef801af376123a023e52a8c3c2404b1eaf93c4cf16f7c32",
       "lufs": -41.03818048818736
+    },
+    {
+      "vehicleId": "BMW_M3_1987",
+      "vehicleSha256": "efa9307c766bef62253cb152e9954066de27e11c7da9e986c62488d072fa453c",
+      "soundSha256": "21fdb8040b4a359a9873a57042e47e1397260c4b88481a2f971de726c4297d25",
+      "lufs": -39.94235191216983
     }
   ]
 }
