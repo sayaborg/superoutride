@@ -25,16 +25,19 @@ export const OUTRUN_NAMES: ReadonlyMap<number, string> = new Map([
   [0x26, 'VINEYARD'],
 ]);
 
-/** One of OUTRUN's roads: its course id, where it starts and the side each fork takes. */
+/**
+ * One of OUTRUN's roads: its course id, whether it starts on the road from beyond the map, and the side each fork
+ * takes. Every road begins in COCONUT BEACH, the map's first row's one stage, and takes a fork at each of the four rows
+ * after it to a stage of the last row (`LAST_ROW`) and its goal.
+ */
 export interface OutrunRoute {
   readonly id: string;
   /**
-   * Its start on the road from beyond the map into its first stage, a fork piece as the other side takes it (a
-   * RENDEZVOUS in OUTRUN road's, K, 2026-12-01): L into its first row's top stage, R into its bottom one; none, COCONUT
-   * BEACH's GO. A road begins on the row as many rows before the map's last (`LAST_ROW`) as it has forks.
+   * Whether it starts on the road from beyond the map into COCONUT BEACH (RENDEZVOUS in OUTRUN's, K, 2026-12-01;
+   * [Starts](../../../docs/outrun-road-data.md#pieces)); else at COCONUT BEACH's GO.
    */
-  readonly start?: 'L' | 'R';
-  /** Each fork's side, left (L) or right (R), in order. */
+  readonly fromBeyond?: true;
+  /** Each fork's side, left (L) or right (R), in order: `LAST_ROW` of them. */
   readonly forks: string;
 }
 /** The six roads to the goals, each by its forks' sides (K, 2026-10-24). */
@@ -47,18 +50,15 @@ export const OUTRUN_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'outrun-e', forks: 'RRRR' },
 ]);
 /**
- * RENDEZVOUS in OUTRUN's roads (K, 2026-12-01): OUTRUN's six roads' forks, each road started on the road from beyond
- * the map into COCONUT BEACH ([Starts](../../../docs/outrun-road-data.md#outruns-roads)), its own road the left one and
- * the road coming in at 362 the right (L), so that every stage, the first too, begins where two roads join.
+ * RENDEZVOUS in OUTRUN's roads (K, 2026-12-01): OUTRUN's roads, the same stages in the same order, each started on the
+ * road from beyond the map into COCONUT BEACH, so that every stage, the first too, begins where two roads join; their
+ * ids OUTRUN's with `rendezvous-in-` before them.
  */
-export const RENDEZVOUS_ROUTES: readonly OutrunRoute[] = Object.freeze([
-  { id: 'rendezvous-in-outrun-a', start: 'L', forks: 'LLLL' },
-  { id: 'rendezvous-in-outrun-b', start: 'L', forks: 'LRLL' },
-  { id: 'rendezvous-in-outrun-c-left', start: 'L', forks: 'LRRL' },
-  { id: 'rendezvous-in-outrun-c-right', start: 'L', forks: 'RLLR' },
-  { id: 'rendezvous-in-outrun-d', start: 'L', forks: 'RLRR' },
-  { id: 'rendezvous-in-outrun-e', start: 'L', forks: 'RRRR' },
-]);
+export const RENDEZVOUS_ROUTES: readonly OutrunRoute[] = Object.freeze(
+  OUTRUN_ROUTES.map((route) =>
+    Object.freeze({ id: `rendezvous-in-${route.id}`, fromBeyond: true as const, forks: route.forks }),
+  ),
+);
 /**
  * The roads the conversion raises, each set with the title its documents' names begin by (`routeName`): OUTRUN's own,
  * then RENDEZVOUS in OUTRUN's, RENDEZVOUS alone within a document name's 21 code units (its display name, RENDEZVOUS IN
@@ -69,7 +69,7 @@ export const OUTRUN_ROAD_SETS: readonly { readonly title: string; readonly route
     { title: 'OUTRUN', routes: OUTRUN_ROUTES },
     { title: 'RENDEZVOUS', routes: RENDEZVOUS_ROUTES },
   ]);
-/** The original's map's last row, the fifth, whose stages end in the goals. */
+/** The original's map's last row, the fifth, whose stages end in the goals: a road's forks are as many. */
 export const LAST_ROW = 4;
 
 /**

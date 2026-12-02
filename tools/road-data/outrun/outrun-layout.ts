@@ -1208,31 +1208,16 @@ function regimes(
   return bounds.slice(1).flatMap((b, i) => arrangements(bounds[i]!, b, breaks, edgesAt, pictureAt, metres));
 }
 
-/** The last column of the map's row `row`: row r holds r + 1 stages, its bottom one column r. */
-const lastColumn = (row: number) => row;
-/**
- * A road's first row and column on the map, counted from the left fork's side: its row as many before the last
- * (`LAST_ROW`) as it has forks, a road with a start (`start`) that row's top stage (L) or its bottom one, the row's last
- * column (R).
- */
-const startOf = (route: OutrunRoute) => {
-  const row = LAST_ROW - route.forks.length;
-  return { row, column: route.start === 'R' ? lastColumn(row) : 0 };
-};
 /** The goal a road reaches, A to E down the map from the left fork's side: each right fork one further down. */
-const goalLetter = (route: OutrunRoute) =>
-  String.fromCharCode(0x41 + startOf(route).column + [...route.forks].filter((f) => f === 'R').length);
+const goalLetter = (route: OutrunRoute) => String.fromCharCode(0x41 + [...route.forks].filter((f) => f === 'R').length);
 
 /**
  * A road's name among `routes` (K, 2026-10-24): its set's `title` (OUTRUN) and its goal's letter; where another road of
- * `routes` from the same row reaches the same goal, the side it begins by, LEFT or RIGHT: its first choice, its start's
- * or a fork's, that differs from the other road's.
+ * `routes` reaches the same goal, the side, LEFT or RIGHT, of the first fork at which the two differ.
  */
 export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[], title = 'OUTRUN'): string {
-  const row = startOf(route).row;
-  const twin = routes.find((r) => r !== route && startOf(r).row === row && goalLetter(r) === goalLetter(route));
-  const choices = (r: OutrunRoute) => [r.start, ...r.forks];
-  const side = twin && choices(route).find((c, k) => c !== choices(twin)[k]);
+  const twin = routes.find((r) => r !== route && goalLetter(r) === goalLetter(route));
+  const side = twin && [...route.forks].find((f, k) => f !== twin.forks[k]);
   return [title, goalLetter(route), ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : [])].join(' ');
 }
 
@@ -1263,24 +1248,25 @@ interface Step {
 }
 
 /**
- * A route's stages: from its start's (`startOf`), each fork's side taken (left to the next row's stage at the same
- * place counted from the left, right to the one after it) to a last stage and its goal.
+ * A route's stages: from COCONUT BEACH, the first row's one stage, each fork's side taken (left to the next row's stage
+ * at the same place counted from the left, right to the one after it) to a last stage and its goal.
  */
 function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
   const fromLeft = inputs.rows.map((row) => [...row].reverse());
   const last = inputs.rows.length - 1;
   if (last !== LAST_ROW) throw romDiffers(`The stage table holds ${last + 1} rows, not ${LAST_ROW + 1}`);
+  if (route.forks.length !== LAST_ROW)
+    throw new Error(`${route.id} takes ${route.forks.length} forks, not ${LAST_ROW}`);
   const at = (r: number, c: number) => inputs.stages.get(fromLeft[r]![c]!)!;
   const goal = (r: number, c: number) => {
     if (r !== last) return null;
     const number = inputs.goalOf(r, fromLeft[r]!.length - 1 - c);
     return { stretch: inputs.goals.stretches[number]!, number };
   };
-  const start = startOf(route);
-  const side = (r: number) => (route.forks[r - start.row] === 'L' ? -1 : 1);
+  const side = (r: number) => (route.forks[r] === 'L' ? -1 : 1);
   const steps: Step[] = [];
-  let column = start.column;
-  for (let r = start.row; r <= last; r++) {
+  let column = 0;
+  for (let r = 0; r <= last; r++) {
     const next = r < last ? column + (side(r) < 0 ? 0 : 1) : null;
     steps.push({
       stage: at(r, column),
@@ -1293,12 +1279,13 @@ function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
 }
 
 /**
- * A route's spans: its start if it has one, each stage of rows 1 to 4 and its fork piece's side taken, and the last
- * stage with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L)
- * has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A road with a start
- * (RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into its first stage from beyond the map: a fork piece
- * from w₀ = 0 as the other side takes it (L as R's), in its first stage's colors and sky, its GO where the fork
- * stretch's first curve ends.
+ * A route's spans: its start from beyond the map if it has one, each stage of rows 0 to 3 and its fork piece's side
+ * taken, and the last stage with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered
+ * by a left side (L) has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A
+ * road from beyond the map (`fromBeyond`, RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into COCONUT BEACH:
+ * a fork piece from w₀ = 0 as its right side takes it, so that its own road is the left one and the road coming in at
+ * 362 the right, in COCONUT BEACH's colors and sky, its GO where the fork stretch's first curve ends, COCONUT BEACH
+ * entered on its centre lane b.
  */
 export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] {
   const steps = routeSteps(route, inputs);
@@ -1308,10 +1295,9 @@ export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] 
     const built: PiecewiseLinear[] = [];
     const width = () => widths?.[built.length];
     let centreLane: 'b' | 'e' = 'b';
-    if (route.start) {
+    if (route.fromBeyond) {
       const { stage } = steps[0]!;
-      const side = route.start === 'L' ? 1 : -1;
-      const piece = forkSpan(inputs.fork, side, stage, stage, 0, inputs.clock, width());
+      const piece = forkSpan(inputs.fork, 1, stage, stage, 0, inputs.clock, width());
       built.push(piece.width);
       const { parts } = inputs.fork.rules;
       const go = inputs.fork.curves.find((c) => c.position > parts && c.radius === 0)!.position - parts;
@@ -1321,11 +1307,10 @@ export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] 
         leaves: piece.centreLane,
         go,
       });
-      centreLane = side < 0 ? 'e' : 'b';
     }
     steps.forEach(({ stage, goal, next }, k) => {
       const id = inputs.idOf(stage);
-      const start = k === 0 && !route.start ? inputs.startWidth : inputs.fork.rules.touching;
+      const start = k === 0 && !route.fromBeyond ? inputs.startWidth : inputs.fork.rules.touching;
       // Each side leaves by its road taken's lane that continues as the next stage's centre lane: L's b as e, R's e as b.
       if (goal) {
         const options = { ...goal, path: inputs.goals.path, parting: inputs.goals.parting };
