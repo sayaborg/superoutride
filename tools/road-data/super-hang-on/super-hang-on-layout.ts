@@ -307,11 +307,11 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     length: end,
     lap: false,
   };
-  const canon = laidProfile(heights, null);
+  const canon = laidProfile(heights);
 
   // The Sections, SAND reaching `ground` beyond the lanes.
   const startHeading = path.pose(0).heading;
-  const write = (ground: number, image: (use: PictureUse) => string, profile: Profile = canon) =>
+  const write = (ground: number, image: (use: PictureUse) => string) =>
     courseDocument(
       inputs.name,
       spans.map((span, i) =>
@@ -332,7 +332,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
           go: stationOf(0),
           // The general form's lanes a and b either side of P.
           grid: { ...stand(stationOf(0)), lanes: ['a', 'b'], meet: 0, laneWidth: inputs.lane },
-          profile,
+          profile: canon,
           skyChanges,
           startHeading,
         }),
@@ -342,7 +342,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   return {
     /**
      * The course's document, SAND reaching `ground` beyond the lanes, to the bike's lateral limit, each picture by its
-     * image name, its heights `profile` (the course's unless given).
+     * image name.
      */
     write,
     heights,

@@ -373,7 +373,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
 ## TOP SPEED's conversion
 
 `top-speed-course` writes the seven courses to `content/originals/courses/` (`top-speed-a` to `top-speed-g`), their
-crest trials, their 32 skies (`top-speed-sky-<horizon>-<clouds>-<set>`, set 0 a tunnel's) and their things'
+32 skies (`top-speed-sky-<horizon>-<clouds>-<set>`, set 0 a tunnel's) and their things'
 pictures and bands (`topspeed-<index>`, `topspeed-<index>-across`) to `content/originals/images/` (`top-speed-course`; its conversion's version 17).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m

@@ -126,7 +126,6 @@ export function layCourse(options: {
   document: CourseDocument;
   sections: number;
   heights: RoadHeights;
-  write: (profile: Profile) => CourseDocument;
   /** The car grid's slots, at stations of the lap. */
   grid: GridPlace[];
 } {
@@ -336,10 +335,9 @@ export function layCourse(options: {
     return courseDocument(name, sections, chainLinks(sections, 'a', true), laps);
   };
   return {
-    document: write(options.profile ?? laidProfile(heights, null)),
+    document: write(options.profile ?? laidProfile(heights)),
     sections: starts.length,
     heights,
-    write,
     grid,
   };
 }

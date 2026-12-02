@@ -96,7 +96,6 @@ export function layRoad(options: RoadLayout): {
   document: CourseDocument;
   spans: readonly RoadSpan[];
   heights: RoadHeights;
-  write: (profile: Profile) => CourseDocument;
 } {
   const { id, name, finish } = options;
   const path = new CoursePath(options.pieces);
@@ -167,6 +166,6 @@ export function layRoad(options: RoadLayout): {
     const links = spans.slice(0, -1).map((span, i) => link(span.id, linkLanes[i]!, spans[i + 1]!.id));
     return courseDocument(name, sections, links);
   };
-  const document = write(laidProfile(heights, null));
-  return { document, spans, heights, write };
+  const document = write(laidProfile(heights));
+  return { document, spans, heights };
 }

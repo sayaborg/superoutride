@@ -2,7 +2,6 @@ import { createAudioTimingHud } from './audio-timing-hud.js';
 import { browserContent, isOriginalsBuild, isWorkbenchRun } from './browser-content.js';
 import { createRaceSprites } from '../view/race-sprites.js';
 import { DEFAULT_RESULT_DELAY_SECONDS, mountResultDelayControls } from './result-delay-controls.js';
-import { mountCrestControls } from './crest-controls.js';
 import { mountSlowDownControls } from './slow-down-controls.js';
 import { SLOW_DOWN } from '../race/slow-down.js';
 import { mountSafetyNetControls } from './safety-net-controls.js';
@@ -214,10 +213,7 @@ async function startPage(): Promise<void> {
     let slowDownUtilizations = SLOW_DOWN.utilizations;
     // The safety net's progress count: the owner's until DEV changes it for the next runs.
     let progressSeconds: number = PLANNED_DRIVER.progressSeconds;
-    // The crests rule's speed the next course loaded is laid with: none, the courses as saved, until DEV sets it.
-    let crestKmh: number | null = null;
     if (dev) {
-      mountCrestControls((kmh) => (crestKmh = kmh));
       mountResultDelayControls(resultDelaySeconds, (seconds) => (resultDelaySeconds = seconds));
       mountSlowDownControls((utilizations) => (slowDownUtilizations = utilizations));
       mountSafetyNetControls((seconds) => (progressSeconds = seconds));
@@ -250,7 +246,6 @@ async function startPage(): Promise<void> {
       vehicleSha256,
       cameraDefinition: () => cameraDefinition,
       resultDelaySeconds: () => resultDelaySeconds,
-      crestKmh: () => crestKmh,
       slowDownUtilizations: () => slowDownUtilizations,
       progressSeconds: () => progressSeconds,
       drawSeed: () => crypto.getRandomValues(new Uint32Array(1))[0]!,

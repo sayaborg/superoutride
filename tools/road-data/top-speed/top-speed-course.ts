@@ -9,7 +9,6 @@ import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { laneWidths } from '../shared/lane-mask.js';
@@ -85,7 +84,7 @@ import {
   TOP_SPEED,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 19;
+export const TOP_SPEED_CONVERSION_VERSION = 20;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -990,7 +989,6 @@ export function topSpeedCourses(set: RomSet) {
       },
     });
     outputs.course(id, laid.document);
-    outputs.crestTrials(id, crestTrials(laid.heights, laid.write));
     let departs = 0;
     for (let p = 0; p * STEP_METRES <= goal; p++)
       departs = Math.max(departs, Math.abs(profile.height(station(p)) - tableHeight(grades, station, p)));

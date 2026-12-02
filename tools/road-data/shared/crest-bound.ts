@@ -1,12 +1,11 @@
 /**
- * The crests rule ([Original road data](../../../docs/original-road-data.md#crests)): at a speed V no crest throws the
- * car, so the grade falls no faster than 1/R a metre, R = V²/g. Of the profiles that keep it, the one nearest to the
- * road's in its grades (the integral of the squared difference) is taken: the monotone regression (L2) of
+ * The crests rule ([Original road data](../../../docs/original-road-data.md#crests)): no crest sharper than a radius R,
+ * so the grade falls no faster than 1/R a metre. Of the profiles that keep it, the one nearest to the road's in its
+ * grades (the integral of the squared difference) is taken: the monotone regression (L2) of
  * h(s) = g(s) + s/R. Each crest sharper than R becomes one stretch [a, b] over which the grade falls straight at 1/R
  * from g(a) to g(b), touching the road at both ends, the height at b the road's; outside the stretches nothing changes.
  */
 import { contractUnmet } from './conversion-errors.js';
-import { VEHICLE_GRAVITY } from '../../../src/vehicle/physics/vehicle-state.js';
 import { heightExtremes, profileOf, type Bend, type Kink, type Profile } from './road-profile.js';
 
 /** A stretch the rule lays: its ends and its level c = h(a) = h(b), metres. */
@@ -268,33 +267,10 @@ export interface RoadHeights {
   readonly lap: boolean;
 }
 
-/** The crests' radius at `kmh`, metres: R = V²/g. */
-export const crestRadius = (kmh: number) => (kmh / 3.6) ** 2 / VEHICLE_GRAVITY;
-
-/** The original road's profile, its crests kept within the radius at `kmh` (as it is where `kmh` is null). */
-export const crestedRoad = (heights: RoadHeights, kmh: number | null) =>
-  bound(profileOf(heights.road.bends, [], heights.road.kinks), heights, kmh);
-
-const bound = (original: Profile, { lap, length }: RoadHeights, kmh: number | null) =>
-  kmh === null
-    ? original
-    : lap
-      ? crestBoundLap(original, length, crestRadius(kmh))
-      : crestBound(original, length, crestRadius(kmh));
-
 /**
- * A road's profile, in the order the profile is laid: the original road, its crests kept within the radius at `kmh`
- * (none where `kmh` is null), its mounds, broken at its Sections' cuts. A road the rule leaves as it is keeps its own
- * bends as given, so that its profile is the one without the rule.
+ * A road's profile, in the order the profile is laid: the original road, its mounds, broken at its Sections' cuts.
  */
-export function laidProfile(heights: RoadHeights, kmh: number | null): Profile {
+export function laidProfile(heights: RoadHeights): Profile {
   const { road, mounds, cuts } = heights;
-  const original = profileOf(road.bends, [], road.kinks);
-  const crested = bound(original, heights, kmh);
-  const laid = crested === original ? road : crested;
-  return profileOf([...laid.bends, ...mounds.bends], cuts, [...laid.kinks, ...mounds.kinks]);
+  return profileOf([...road.bends, ...mounds.bends], cuts, [...road.kinks, ...mounds.kinks]);
 }
-
-/** The stretches the crests rule laid on the road at `kmh` (`crestedRoad`): its bends falling at exactly 1/R. */
-export const crestStretches = (crested: Profile, kmh: number) =>
-  crested.bends.filter((b) => b.curvature === -1 / crestRadius(kmh));

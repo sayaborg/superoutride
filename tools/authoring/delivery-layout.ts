@@ -39,8 +39,6 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
       return 'course-index.json';
     case 'front-end':
       return `front-end/${id}.json`;
-    case 'crest-trial':
-      return `crest-trials/${id}.json`;
     case 'explosion':
       return `explosions/${id}.json`;
     case 'explosion-picture':

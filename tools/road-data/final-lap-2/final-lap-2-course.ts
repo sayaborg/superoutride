@@ -3,7 +3,6 @@
  * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
@@ -57,7 +56,7 @@ import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 21;
+export const FINAL_LAP_2_CONVERSION_VERSION = 22;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -328,7 +327,7 @@ function straightest(points: readonly [number, number][]): [number, number][] {
   return kept;
 }
 
-/** FINAL LAP 2's courses, from the ROM set: each one's document, crest trials and report. */
+/** FINAL LAP 2's courses, from the ROM set: each one's document and report. */
 export function finalLap2Courses(set: RomSet) {
   const p = assembleFinalLap2(set);
   const names = readNames(p);
@@ -485,7 +484,6 @@ export function finalLap2Courses(set: RomSet) {
       ...(edges && { edges }),
     });
     outputs.course(id, laid.document);
-    outputs.crestTrials(id, crestTrials(laid.heights, laid.write));
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     return {

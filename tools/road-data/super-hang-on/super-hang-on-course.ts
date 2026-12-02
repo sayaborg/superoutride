@@ -2,7 +2,6 @@
  * SUPER HANG-ON's four courses from its ROMs ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): what
  * the road data tool's commands write, the course documents, the pictures their objects show and their skies.
  */
-import { crestTrials } from '../shared/crest-trials.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
@@ -64,7 +63,7 @@ import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion }
 import { VECTOR_RESOLUTION } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 46;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 47;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -299,7 +298,6 @@ export function superHangOnCourses(set: RomSet) {
     road: {
       ...b.road,
       document: b.road.write(ground, named),
-      trials: crestTrials(b.road.heights, (profile) => b.road.write(ground, named, profile)),
     },
   }));
   // The top speed with the turbo as the display shows it.
@@ -329,7 +327,6 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
   const courses = [];
   for (const { course, road, dropped, passed } of built.built) {
     const file = outputs.course(courseId(course.name), road.document);
-    outputs.crestTrials(courseId(course.name), road.trials);
     courses.push({
       course: file,
       sections: road.document.sections.length,

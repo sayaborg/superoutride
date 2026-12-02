@@ -16,7 +16,6 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { laneWidths } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
@@ -89,7 +88,7 @@ import { passageSteps } from '../shared/passage-steps.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 14;
+export const CHASE_HQ_CONVERSION_VERSION = 15;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -942,7 +941,6 @@ export function chaseHqCourses(set: RomSet) {
         },
       });
       outputs.course(id, laid.document);
-      outputs.crestTrials(id, crestTrials(laid.heights, laid.write));
       let departs = 0;
       for (let p = 0; p * STEP_METRES <= goal; p++)
         departs = Math.max(departs, Math.abs(profile.height(station(p)) - tableHeight(grades, station, p)));

@@ -9,8 +9,7 @@ import type { Json } from '../../authoring/json-pointer.js';
 import { readCourseDocument, type CourseDocument } from '../../../src/course/course-document.js';
 import { planFidelity } from './heading-plan.js';
 import type { Profile } from './road-profile.js';
-import { crestedRoad, crestStretches, laidProfile, type RoadHeights } from './crest-bound.js';
-import { CREST_TRIAL_KMH } from '../../../src/content/crest-trials.js';
+import { laidProfile, type RoadHeights } from './crest-bound.js';
 import type { RomSet } from './rom-set.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 
@@ -59,21 +58,6 @@ export class OriginalOutputs {
     this.file(place, saved(document, originalFile(place)));
     return place;
   }
-
-  /**
-   * A course's crest trials ([Original road data](../../../docs/original-road-data.md#crests)): its Sections' profiles
-   * in each document of `trials`, by its speed and the Section's id, as the course saves them; its path in the
-   * originals' place.
-   */
-  crestTrials(id: string, trials: ReadonlyMap<number, CourseDocument>): string {
-    const place = `crest-trials/${id}.json`;
-    const profiles = (document: CourseDocument) => {
-      const read = JSON.parse(saved(document, originalFile(place))) as CourseDocument;
-      return Object.fromEntries(read.sections.map((section) => [section.id, section.profile]));
-    };
-    this.file(place, JSON.stringify(Object.fromEntries([...trials].map(([kmh, d]) => [kmh, profiles(d)]))) + '\n');
-    return place;
-  }
 }
 
 /** A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it. */
@@ -98,38 +82,21 @@ export const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 /**
  * A road's grades as the commands report them, sampled every metre to its end: its profile's heights' range and its
- * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), the pieces' `overlaps`; and
- * what the crests rule ([Original road data](../../../docs/original-road-data.md#crests)) does to it at each trial
- * speed: the stretches it lays, the most it moves the road and the share of its length moved 0.5 m or more.
+ * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), and the pieces' `overlaps`.
  */
 export function gradeReport(
   heights: RoadHeights,
   pieces: Profile,
   overlaps?: { readonly count: number; readonly metres: number },
 ) {
-  const profile = laidProfile(heights, null);
+  const profile = laidProfile(heights);
   const stations = Array.from({ length: Math.floor(heights.length) + 1 }, (_, s) => s);
   const steepest = (p: Profile) => round3(Math.max(...stations.map((s) => Math.abs(p.grade(s)))));
-  const road = crestedRoad(heights, null);
   return {
     heights: [round1(Math.min(...stations.map(profile.height))), round1(Math.max(...stations.map(profile.height)))],
     endHeight: round1(profile.height(heights.length)),
     steepest: { pieces: steepest(pieces), course: steepest(profile) },
     ...(overlaps ? { overlaps: { count: overlaps.count, metres: round1(overlaps.metres) } } : {}),
-    crests: Object.fromEntries(
-      CREST_TRIAL_KMH.map((kmh) => {
-        const crested = crestedRoad(heights, kmh);
-        const moved = stations.map((s) => Math.abs(crested.height(s) - road.height(s)));
-        return [
-          kmh,
-          {
-            stretches: crestStretches(crested, kmh).length,
-            most: round1(Math.max(...moved)),
-            moved: round3(moved.filter((d) => d >= 0.5).length / stations.length),
-          },
-        ];
-      }),
-    ),
   };
 }
 

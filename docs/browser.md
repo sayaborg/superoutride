@@ -481,11 +481,6 @@ record.
 
 DEV series and courses in no series are offered only with `dev=1`, which the composition root reads once.
 
-CREST SPEED, a DEV setting (not persisted), lays each original's course with the [crests rule](original-road-data.md#crests)
-at NONE, 170, 200, 230 or 260 km/h as it loads: the course delivered with its crest trials takes their Sections'
-profiles at that speed (`withCrestTrial`), its document's identity unchanged; a product course and TSUKUBA have none and
-load as saved. NONE, the default, loads every course as saved. A choice applies from the next course loaded.
-
 RESULT follows GOAL or GAME OVER after the RESULT delay, a DEV setting (default 3 s; 0, 1, 2, 3, 5 or 10 s; not
 persisted), which the shell counts in fixed simulation steps after the step that ended the run. Until then the loop,
 the field, rendering and sound continue and PAUSE stays available; a pause stops the count with the simulation.

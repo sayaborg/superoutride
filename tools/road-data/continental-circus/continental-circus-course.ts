@@ -9,7 +9,6 @@ import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearanc
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import type { RomSet } from '../shared/rom-set.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { crossings } from '../shared/overpasses.js';
 import { PASSAGE_STEP } from '../shared/shared-constants.js';
 import { passageSteps } from '../shared/passage-steps.js';
@@ -76,7 +75,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 11;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 12;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -373,7 +372,7 @@ function openingOf(face: {
   return Math.min(face.x - left, right + 1 - face.x);
 }
 
-/** CONTINENTAL CIRCUS's courses, from the ROM set: each one's document, crest trials and report. */
+/** CONTINENTAL CIRCUS's courses, from the ROM set: each one's document and report. */
 export function continentalCircusCourses(set: RomSet) {
   const [main, sub, tiles] = [
     assembleContinentalCircusMain(set),
@@ -682,7 +681,6 @@ export function continentalCircusCourses(set: RomSet) {
       lines: pitLines,
     });
     outputs.course(id, course.document);
-    outputs.crestTrials(id, crestTrials(course.heights, course.write));
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     const scaled = factor * within.factor;

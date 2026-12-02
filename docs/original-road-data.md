@@ -916,17 +916,8 @@ a closed road's lap), by one function (`crestBound`, `tools/road-data/shared/cre
 - **Checks.** The conversion stops where a stretch's ends do not keep the road's heights to a µm or a crest sharper than
   R is left, a kink down of a grade of 10⁻¹² or less being rounding's (a fixed point's mending), no crest.
 
-V is K's, course by course, chosen by driving (K, 2026-11-03); a course with no V is written without the rule
-([NEXT](NEXT.md#courses-of-the-originals) holds how a V goes in). Each original's conversion writes its trials beside its
-courses: for each course, `crest-trials/<course>.json` in the
-originals' place, for each speed K may choose (170, 200, 230 and 260 km/h, `CREST_TRIAL_KMH`) each Section's profile as
-the course would be written with the rule at that speed, its jumps and dips on it (`crestTrials`), compared by
-`--check` as every output is. Each course command reports for each road and speed what the rule does (`gradeReport`'s
-`crests`): the stretches it lays, the most it moves the road and the share of its length moved 0.5 m or more. Strips,
-pictures and walls stand on the profile and move with it.
-
-The content build delivers each course's trials beside it (`crest-trial`), each speed's profiles admitted in the course
-(`readCrestTrials`); the DEV setting CREST SPEED ([Browser](browser.md)) lays one over an original's course as it loads.
+No road takes the rule yet: every course is written with its profile as read
+([NEXT](NEXT.md#courses-of-the-originals)). Strips, pictures and walls stand on the profile and would move with it.
 
 ### Profile
 
@@ -1485,8 +1476,8 @@ Besides what its conversion writes, a raised original holds these in the reposit
   [Rules of the originals](#rules-of-the-originals); every step below keeps them.
 - How a stage starts (as Stage NM started): originals raised in one stage are studied before any is raised, so that the
   rules they share are decided once. Their hardware and sets are read from MAME's driver descriptions and checked
-  against the ROMs when the stage starts; their zips are checked as below (1). Their heights are raised by today's rule,
-  the crests' V decided later course by course as every other course's; their scales and replacements go to K with
+  against the ROMs when the stage starts; their zips are checked as below (1). Their heights are raised by today's rule;
+  their scales and replacements go to K with
   alternatives and a default. A fork in the original makes a course a road, as OUTRUN's do. Their courses' order by name
   and their programs' tick are read from the programs; K has no MAME ([Running an original's
   code](#rules-of-the-originals)), so what a static reading or a research command cannot settle stays an estimate, not

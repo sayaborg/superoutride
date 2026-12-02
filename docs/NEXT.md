@@ -1496,8 +1496,8 @@ item. It runs alongside the other stages, with the EX auditor's terms (2026-10-2
   (`readZip`, `RomSet`, each original's `-rom` module, ENDURO RACER's `-sprites`) takes bytes and reaches no Node
   module, which the dependency check keeps; the sprite editor's ROM extract imports it. Conversion outputs no command
   writes are removed by the set of files the conversions write, so nothing of this stage's goes.
-- The crests rule applies to the original courses alone, a course's V going in course by course ([Courses of the
-  originals](#courses-of-the-originals)). This stage touches nothing of the originals' canon.
+- The crests rule applies to the original courses alone ([Courses of the originals](#courses-of-the-originals)). This
+  stage touches nothing of the originals' canon.
 - A PR that raises a format's version moves the documents people hold (TSUKUBA, and the product courses and pictures)
   in the same PR, as TR-1 did TSUKUBA; this is the main line's rule, and this stage does not write it again.
 - A PS PR that newly imports something of road data, or deletes a file that imports it, tells K. Nothing is added
@@ -2415,16 +2415,9 @@ raised from its original, and the light's direction and the shadow's density are
 
 As raised, the cars fly at most crests at the top speed (EX-G2: TURBO OUTRUN's 130 flights, the longest 180 m). The
 [crests rule](original-road-data.md#crests) (K, 2026-11-02) is laid on the road after the pieces, not in the
-researcher's solve, at a speed V that K decides course by course by driving (K, 2026-11-03); a course with no V yet keeps
-its profile as read, without the rule.
-
-- Kept to choose V: the crest trials (`content/originals/crest-trials/`, one a course) and the DEV setting CREST SPEED.
-- The originals' canon may change only when a course's V goes in. Each comes, as K decides a course's V, in a small PR
-  of its own: a table of course id to V (km/h) in one place, made when the first V is decided (not now); the conversion
-  bounds the crests of the courses in the table alone, at their V; the original's version is raised and the course's
-  racing lines and reference runs measured again. A V K wants to try that the trials lack (`CREST_TRIAL_KMH`: 170,
-  200, 230, 260) is added to them first.
-- When every course has its V, or K says it is done, the trial files and CREST SPEED go.
+researcher's solve. A speed V course by course (K, 2026-11-03), its trials and DEV's CREST SPEED are gone (K,
+2026-12-02): Stage GG's GG-4 lays a vertical curve's least radius on every original's road but ENDURO RACER's and
+CISCO HEAT's, a crest's 500 m and a dip's 50 m. Until then every course keeps its profile as read, without the rule.
 
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 

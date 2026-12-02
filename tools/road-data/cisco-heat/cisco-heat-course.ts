@@ -6,7 +6,6 @@
 import { requireInput } from '../../authoring/authoring-error.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
@@ -63,7 +62,7 @@ import {
  */
 const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 4;
+export const CISCO_HEAT_CONVERSION_VERSION = 5;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -511,7 +510,6 @@ export function ciscoHeatCourses(set: RomSet) {
       },
     });
     outputs.course(id, laid.document);
-    outputs.crestTrials(id, crestTrials(laid.heights, laid.write));
     // Where its two roads part, how far apart in height their screens read them, metres.
     const apartOver = (from: number, to: number) => {
       let most = 0;

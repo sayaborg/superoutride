@@ -452,7 +452,7 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
   return {
     end,
     heights,
-    profile: laidProfile(heights, null),
+    profile: laidProfile(heights),
     screenProfile: profileOf(grades.changes.map(bendOf)),
     overlaps: overlaps(grades.stretches),
     /** Its Sections' stations, the first 0 and the last its end. */
@@ -546,7 +546,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
       const { k, p } = spanAt(position);
       return { k, p };
     });
-    const write = (ground: number, profile: Profile = canon) => {
+    const write = (ground: number) => {
       const sections: SectionDocument[] = [];
       const links: { id: string; from: { section: string; lane: string }; to: string }[] = [];
       laid.forEach((l, k) => {
@@ -572,7 +572,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
               checkpoints: cp ? [{ id: `${name}-CP`, p: cp.p }] : [],
               finish: goal,
               objects: placed.filter((o) => o.k === k && o.p >= from && o.p < to),
-              profile,
+              profile: canon,
               courseStart,
               go: along(go),
               ground,
@@ -588,8 +588,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
     };
     return {
       /**
-       * The road's document, SAND reaching `ground` beyond the lanes, the original's lateral limit, its heights `profile`
-       * (the road's unless given).
+       * The road's document, SAND reaching `ground` beyond the lanes, the original's lateral limit.
        */
       write,
       laid,

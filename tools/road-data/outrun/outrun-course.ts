@@ -1,5 +1,4 @@
 /** OUTRUN's conversion ([OUTRUN road data](../../../docs/outrun-road-data.md)). */
-import { crestTrials } from '../shared/crest-trials.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { boardName, boardNames, boardShapes, liftedUse, sceneryBoards, type BoardUse } from './outrun-boards.js';
 import { outrunJoining } from './outrun-joined.js';
@@ -39,7 +38,7 @@ import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { UNIT_METRES } from '../out-run-hardware/constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 85;
+export const CONVERSION_VERSION = 86;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {
@@ -155,10 +154,6 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
     const road = roads[k]!;
     const document = road.write(ground);
     const file = outputs.course(route.id, document);
-    outputs.crestTrials(
-      route.id,
-      crestTrials(road.heights, (profile) => road.write(ground, profile)),
-    );
     courses.push({
       course: file,
       sections: document.sections.length,

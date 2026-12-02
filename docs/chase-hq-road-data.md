@@ -290,7 +290,7 @@ Each course's things stand where its main program places them (`chase-hq-objects
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the ten courses to `content/originals/courses/` (`chase-hq-1-left` to `chase-hq-5-right`),
-their crest trials, their 38 skies (`chase-hq-sky-<set>-<mode>-<scene>`) and their 189 things' pictures
+their 38 skies (`chase-hq-sky-<set>-<mode>-<scene>`) and their 189 things' pictures
 (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 12).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt

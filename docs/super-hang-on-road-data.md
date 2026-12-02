@@ -207,7 +207,7 @@ straight before GO level.
   position.
 
 Its top speed is the turbo's (0x117, `cmpi.w #$117` at 0x64A2, shown as 0x117 × 0x117 / 0xF0 = 324.34 km/h); the
-courses' runs, heights, steepest grades and the crests the bike leaves the road on at it are the conversion's report's.
+courses' runs, heights and steepest grades are the conversion's report's.
 
 ## Placing SUPER HANG-ON's scenery
 

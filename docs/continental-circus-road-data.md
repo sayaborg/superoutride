@@ -483,7 +483,7 @@ near, as the original's do, is the replacement [the rule](original-road-data.md#
 ## Its conversion
 
 `continental-circus-course` writes the eight courses to `content/originals/courses/` (`continental-circus-brazil` to
-`continental-circus-japan`), their crest trials, and their skies (`continental-circus-<course>-sky`) to
+`continental-circus-japan`) and their skies (`continental-circus-<course>-sky`) to
 `content/originals/images/`, with its things' pictures (`contcirc-<address>`, `contcirc-joined-<address>`) and its
 bands' (`-band`, `-band-mirrored`, `contcirc-zone-8003`) (its conversion's version 8).
 

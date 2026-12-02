@@ -234,7 +234,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     length: end,
     lap: false,
   };
-  const profile = laidProfile(heights, null);
+  const profile = laidProfile(heights);
 
   return {
     /** How far a side's lanes reach from P at course position `g`, metres. */

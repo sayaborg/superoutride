@@ -209,7 +209,7 @@ export function layCourse(inputs: CourseInputs) {
     length: end,
     lap: false,
   };
-  const profile = laidProfile(heights, null);
+  const profile = laidProfile(heights);
   /** The course with `profile` its heights. */
   const write = (profile: Profile) =>
     courseDocument(
@@ -220,7 +220,6 @@ export function layCourse(inputs: CourseInputs) {
   requireInput(along(last) < end, `/${COURSE_ID}`, 'The goal lies past the course');
   return {
     document: write(profile),
-    write,
     heights,
     path,
     plan: {

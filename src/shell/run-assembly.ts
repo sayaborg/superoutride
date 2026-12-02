@@ -111,11 +111,6 @@ export interface RunPage {
   cameraDefinition(): CameraDefinition;
   /** The DEV RESULT delay in use. */
   resultDelaySeconds(): number;
-  /**
-   * The DEV crests rule's speed a course is laid with as it loads, its crest trials' profiles (an original's course's
-   * alone has them); null for the course as saved.
-   */
-  crestKmh(): number | null;
   /** The SLOW DOWN stages' utilizations in use: the owner's until DEV changes them. */
   slowDownUtilizations(): SlowDownUtilizations;
   /** The safety net's progress count in seconds: the owner's until DEV changes it. */
@@ -210,7 +205,6 @@ export async function assembleRun(
         compiled: (fraction) =>
           report?.progress(LOADING_SHARES.files + (LOADING_SHARES.compiled - LOADING_SHARES.files) * fraction),
       },
-      page.crestKmh(),
     );
   // A watched run holds its course while it lives.
   const held = watched?.hold(courseId, load) ?? null;

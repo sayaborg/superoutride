@@ -4,7 +4,6 @@
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { instruction } from '../cpu/program-words.js';
-import { crestTrials } from '../shared/crest-trials.js';
 import { limitBodies } from '../shared/limit-bodies.js';
 import { curvePlan, curveRuns } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
@@ -85,7 +84,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 19;
+export const POLE_POSITION_II_CONVERSION_VERSION = 20;
 
 /**
  * TEST's lap with its two long straights made `TEST_STRAIGHT` intervals each (K, 2026-11-04), the intervals added or
@@ -354,7 +353,7 @@ function craftReport(
   };
 }
 
-/** POLE POSITION II's courses, from the ROM set: each one's document, crest trials and report. */
+/** POLE POSITION II's courses, from the ROM set: each one's document and report. */
 export function polePositionIICourses(set: RomSet) {
   const p = assemblePolePositionII(set);
   const tables = readCurveTables(p);
@@ -514,7 +513,6 @@ export function polePositionIICourses(set: RomSet) {
       leastLaneRadius,
     });
     outputs.course(id, laid.document);
-    outputs.crestTrials(id, crestTrials(laid.heights, laid.write));
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     if (tightest < leastLaneRadius) throw contractUnmet(`${names[c]}'s tightest arc is tighter than its lanes keep`);

@@ -4,7 +4,6 @@
  * (`turbo-outrun-layout`), each Section written with its lanes, verges, strips (two roads as the road ROM draws them, in
  * each stage's colors), gates and skies.
  */
-import { crestTrials } from '../shared/crest-trials.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { bySlope, slopeColor, type Slope } from '../shared/jump-mound.js';
@@ -86,7 +85,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 61;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 62;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -303,7 +302,6 @@ export function turboOutrunCourses(set: RomSet) {
     return {
       id: courseId(leg),
       document: write(layout.profile),
-      write,
       layout,
       placing: placing.report,
       dip: { ...DIP, ...layout.mounds },
@@ -706,7 +704,6 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
   const files: string[] = [];
   for (const course of built.courses) {
     files.push(outputs.course(course.id, course.document));
-    outputs.crestTrials(course.id, crestTrials(course.layout.heights, course.write));
   }
   for (const { image } of built.pictures) outputs.file(image.path, image.bytes);
   // The things of several pieces, one picture each from the ROMs' pixels.
