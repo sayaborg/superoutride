@@ -158,8 +158,7 @@ with every change that alters a driver's input for the same vehicle state and th
 value or to that law, and with every field added to or removed from the record; a change that leaves every input the
 same keeps it. The reference driver's record, part of the reference run's and the racing line's procedure records,
 contains it. It is 10: the plan corners at the driver's utilization of the limit itself, with no margin and no capacity
-correction; every node of the plan, the vehicle's own included, keeps within its cell's cornering speed (K,
-2026-12-02); a driver whose vehicle has stood 2 s (`standingSeconds`, K's, 2026-11-13) or has not passed its farthest
+correction; every node of the plan, the speed now included, keeps within the driver's speed cap (K, 2026-12-02); a driver whose vehicle has stood 2 s (`standingSeconds`, K's, 2026-11-13) or has not passed its farthest
 point for 10 s (`progressSeconds`, K's, 2026-11-15) asks for the player's manual recovery; and a driver plans once in
 three of its steps, driving its held plan between.
 

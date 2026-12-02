@@ -1525,10 +1525,11 @@ runs two passes over the cells' end nodes from the vehicle's station:
   no more than standstill at the segment's start.
 
 The plan's speed now is the backward bound at the vehicle's station, with the terminal only (free) and also with its
-end (target), each within the cornering speed of the cell the vehicle is in: every node of the plan, the vehicle's own
-included, keeps within its cell's cornering speed (K, 2026-12-02). Without this the speed now rose at a cell's entry to
-what braking could still shed by the next node and fell back at its exit, so a driver at a speed limit was asked to
-speed up and slow down by turns, cell by cell (Stage AP: traffic braked about three times a second). The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the
+end (target), each within the driver's speed cap: the speed now, like every node of the plan, keeps within the speed
+cap, and a cell's cornering speed bounds the node at that cell's end, not the speed now (K, 2026-12-02). Without the
+cap the speed now rose at a cell's entry to what braking could still shed by the next node and fell back at its exit,
+so a driver at its speed cap (traffic at its speed) was asked to speed up and slow down by turns, cell by cell (Stage
+AP: traffic braked about three times a second). The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the
 plan's node at least half a cell ahead, `speedSeconds` 0.5 s; a plan within the speed deadzone of standstill is a stop
 and the brake holds. The steering follows the path: its curvature read `curvatureSeconds` (0.2 s) of the speed ahead,
 its lateral error (read at most `pathErrorLimit`, 2 m, so a larger step closes at a bounded rate) and heading error at
