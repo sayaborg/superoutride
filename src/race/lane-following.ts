@@ -8,6 +8,7 @@ import {
   type PlannedDriver,
   type SteeringPath,
 } from './planned-driver.js';
+import { apRecord } from './ap-record.js';
 
 /**
  * A present vehicle as drivers see it: its route footprint, speed (m/s), travel direction, the lateral it is heading
@@ -421,8 +422,18 @@ export function createLaneFollowing(
     target.by = Infinity;
     if (original.blocker === null) {
       [target.value, target.clearing] = [original.value, false];
+      apRecord.hook?.avoid({
+        self,
+        prior: prior !== null,
+        free,
+        weighed: [original],
+        chosen: original,
+        listed: false,
+        options,
+      });
       return target;
     }
+    const apUnavailable = { range: 0, taken: 0 };
     const weighed = [original];
     const has = (value: number, onGround: boolean) => weighed.some((a) => a.value === value && a.ground === onGround);
     if (prior === null && !has(offset.to, offset.clearing))
@@ -446,7 +457,14 @@ export function createLaneFollowing(
         if (has(value, blocker.standing)) continue;
         const to = line(blocker.s) + value;
         const { left, right } = (blocker.standing ? ground : edges)(blocker.s);
-        if (to < left + margin || to > right - margin || taken(self, sightings, lapLength, to)) continue;
+        if (to < left + margin || to > right - margin) {
+          apUnavailable.range++;
+          continue;
+        }
+        if (taken(self, sightings, lapLength, to)) {
+          apUnavailable.taken++;
+          continue;
+        }
         weighed.push(weigh(self, sightings, options, free, value, blocker.standing, blocker));
       }
     }
@@ -460,6 +478,16 @@ export function createLaneFollowing(
       const distance = Math.abs(a.value - offset.to);
       if (distance < nearest || (distance === nearest && a.value < chosen.value)) [chosen, nearest] = [a, distance];
     }
+    apRecord.hook?.avoid({
+      self,
+      prior: prior !== null,
+      free,
+      weighed,
+      chosen,
+      listed: true,
+      unavailable: apUnavailable,
+      options,
+    });
     target.value = chosen.value;
     target.clearing = chosen.object === null ? (chosen === original ? false : offset.clearing) : chosen.object.standing;
     const object = chosen.object;
