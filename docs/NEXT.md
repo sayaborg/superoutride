@@ -2095,7 +2095,7 @@ Its work:
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, and its crossings at 45° are checked again.
 
-CR-2 and CR-3 change CISCO HEAT's courses, so they start once the fix of its cut (Stage GG's GG-1) is on main.
+CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 
