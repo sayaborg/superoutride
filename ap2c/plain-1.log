@@ -1,0 +1,1 @@
+{"seconds":300,"status":"RUNNING","record":false,"update":{"meanMs":10.63878858511114,"p99Ms":19.849215,"maxMs":53.395403},"avoid":{"meanMs":1.337332999333122,"p99Ms":4.762676000003921,"maxMs":10.25060300000132,"plansMean":8.247722222222222,"plansMax":17}}

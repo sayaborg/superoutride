@@ -1666,12 +1666,14 @@ course limits (half the driver's width plus `edgeClearance` inside the course li
 wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
 side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A driver that does
 not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
-vehicle it follows. Of the paths within `passingMargin` (0.15 m/s) of the fastest, the driver takes the one nearest its
-target, the left on a tie. So it leaves the line only for a path faster than the line by more than the passing margin,
-and goes back to the line once nothing blocks the line and its move is over; it keeps no memory of a pass, and a side
-another vehicle comes to block is weighed again at the next plan. Beside a standing object its blend ends half the two
-lengths before the object; beside a vehicle it takes its usual length. Only a standing object's side holds the path
-within the ground inside the course limits (`clearing`); the racing line keeps clear of the bodies on the road ([Racing
+vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short
+of that object, whose own sides are weighed in turn; the original and the current path always are choices. Of the
+choices within `passingMargin` (0.15 m/s) of the fastest, the driver takes the one nearest its target, the left on a
+tie. So it leaves the line only for a path faster than the line by more than the passing margin, and goes back to the
+line once nothing blocks the line and its move is over; it keeps no memory of a pass, and a side another vehicle comes
+to block is weighed again at the next plan. Beside a standing object its blend ends half the two lengths before the
+object; beside a vehicle it takes its usual length. Only a standing object's side holds the path within the ground
+inside the course limits (`clearing`); the racing line keeps clear of the bodies on the road ([Racing
 lines](#racing-lines)), and the rule is the same wherever the driver is, off the road included: from there it takes the
 path back to the line clear of the objects. With no open side faster, the blocker holds the plan back until one opens.
 

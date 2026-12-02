@@ -400,14 +400,16 @@ export function createLaneFollowing(
    * the two widths plus `clearance`, outside both its lateral and the lateral it heads for, at the resolution outward.
    * A side is open within the road's edge margin beside a vehicle, within the ground inside the course limits beside a
    * fixed object, while no vehicle alongside or closing from behind takes it. A driver that does not pass (traffic of
-   * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows.
-   * Among the paths within `passingMargin` of the fastest it keeps the one nearest its target, the left on a tie. While
-   * it moves to a target other than the original path, it weighs so even when nothing blocks the original path, and
-   * takes that path only once the move is over. Beside a standing object it reaches the side half the two lengths
-   * before it; beside a vehicle it moves over its usual blend length. `line` is the racing line's lateral and `path` the
-   * driver's path now, `edges` the road's edges and `ground` the ground inside the course limits, `offset` the driver's
-   * path offset, whose memory of vehicles alongside this updates, `lapLength` is a circuit's lap (null elsewhere), and
-   * `speedBehind` gives the driver's plan behind a vehicle ahead.
+   * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows. A
+   * side that a standing object blocks is no choice, since there the driver would only stop, though that object's sides
+   * are weighed in turn; the original and the current path always are choices. Among the choices within `passingMargin`
+   * of the fastest it keeps the one nearest its target, the left on a tie. While it moves to a target other than the
+   * original path, it weighs so even when nothing blocks the original path, and takes that path only once the move is
+   * over. Beside a standing object it reaches the side half the two lengths before it; beside a vehicle it moves over
+   * its usual blend length. `line` is the racing line's lateral and `path` the driver's path now, `edges` the road's
+   * edges and `ground` the ground inside the course limits, `offset` the driver's path offset, whose memory of vehicles
+   * alongside this updates, `lapLength` is a circuit's lap (null elsewhere), and `speedBehind` gives the driver's plan
+   * behind a vehicle ahead.
    */
   const offsetTarget = (
     intent: LaneIntent,
@@ -473,13 +475,16 @@ export function createLaneFollowing(
         weighed.push(weigh(self, sightings, options, free, value, blocker.standing, blocker));
       }
     }
-    // Among those within the passing margin of the fastest, the nearest the target, the left on a tie.
+    // A side a standing object blocks only moves where the driver stops, so it is no choice (its blocker's sides are
+    // weighed all the same); the original and the current path always are. Among the choices within the passing margin
+    // of the fastest, the nearest the target, the left on a tie.
+    const choice = (a: Avoidance) => a.object === null || !a.blocker?.standing;
     let fastest = -Infinity;
-    for (const a of weighed) fastest = Math.max(fastest, a.speed);
+    for (const a of weighed) if (choice(a)) fastest = Math.max(fastest, a.speed);
     let chosen = original;
     let nearest = Infinity;
     for (const a of weighed) {
-      if (a.speed < fastest - passingMargin) continue;
+      if (!choice(a) || a.speed < fastest - passingMargin) continue;
       const distance = Math.abs(a.value - offset.to);
       if (distance < nearest || (distance === nearest && a.value < chosen.value)) [chosen, nearest] = [a, distance];
     }
