@@ -686,11 +686,12 @@ async function lineRival(objects) {
   return { race, scene, rival, route: (native) => native - origin };
 }
 
-test("a racing line driver's path clears a fixed object on it before anything holds it back", async () => {
+test("a racing line driver's path clears a fixed object on it once the object holds its plan, before it slows", async () => {
   const free = await approach(course, false);
   const fixed = await approach(await ringWith([{ offset: OBJECT_AT, l: free.native, movable: false }]), false);
   const speeds = (trace) => trace.map(([v]) => v);
-  // It never slows below its free run's speed, and its path passes the object by half the widths plus `clearance`,
+  // It goes aside as soon as the object holds its plan back, as from any vehicle that blocks its path, so it never
+  // slows below its free run's speed; and its path passes the object by half the widths plus `clearance`,
   // the nearer side first (the left on a tie), beyond the road's edge margin (lane a's left edge is 5 m left of the
   // object; the ground runs 8 m farther).
   assert.ok(Math.min(...speeds(fixed.trace)) >= Math.min(...speeds(free.trace)) - 1e-9);

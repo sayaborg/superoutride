@@ -36,7 +36,7 @@ export function occupiesLane(l: number, target: number, centre: number, halfWidt
 
 /**
  * The rules among vehicles' values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)): following,
- * passing and the path offsets. Author values, which no measured product reads: they have no version and are no part of
+ * avoiding and the path offsets. Author values, which no measured product reads: they have no version and are no part of
  * a measurement's identity ([Calibration](../../docs/calibration.md)).
  */
 export const CONDUCT = Object.freeze({
@@ -47,7 +47,10 @@ export const CONDUCT = Object.freeze({
   followSeconds: 1.5,
   /** Metres: the footprint gap a driver leaves behind the vehicle ahead when both stand. */
   stopGap: 2,
-  /** m/s: how much more speed another lane, or a passing offset, must allow before a driver that passes takes it. */
+  /**
+   * m/s: how near the fastest path a racing line driver's avoiding paths count as fast as it, so that among them it
+   * keeps the one nearest its target.
+   */
   passingMargin: 0.15,
   /**
    * Metres: what an offset keeps beyond half the two widths from a vehicle it passes or gives room to, and beyond half
@@ -64,9 +67,8 @@ export const CONDUCT = Object.freeze({
 
 /**
  * A racing line driver's offset from the line: a cosine blend from `from` at route station `at` to `to` over `length`
- * metres, held within the ground inside the course limits while it clears a fixed object (`clearing`), else within the
- * road's edge margin; for each vehicle alongside, whether the driver gives it room (it came alongside later); and the
- * pass it is making, if any: the vehicle it passes, on which side (-1 left, 1 right) and from what gap.
+ * metres, held within the ground inside the course limits while it goes beside a fixed object (`clearing`), else within
+ * the road's edge margin; and for each vehicle alongside, whether the driver gives it room (it came alongside later).
  */
 export interface PathOffset {
   from: number;
@@ -75,7 +77,6 @@ export interface PathOffset {
   length: number;
   clearing: boolean;
   readonly alongside: Map<VehicleSighting, boolean>;
-  passing: { readonly vehicle: VehicleSighting; readonly side: number; readonly gap: number } | null;
 }
 
 /**
@@ -321,106 +322,169 @@ export function createLaneFollowing(
       return heldLateral(l, candidate.value, candidate.edges(s), candidate.margin) - l;
     },
   };
-  const standing = (other: VehicleSighting) => other.standing;
   // What a path keeps from a vehicle or object it passes beside: half the two widths plus `clearance`.
   const clearanceOf = (self: VehicleSighting, other: VehicleSighting) =>
     (self.width + other.width) / 2 + CONDUCT.clearance;
-  // Whether the driver's path at the candidate offset meets a standing object ahead within its lookahead.
-  const meetsBody = (self: VehicleSighting, sightings: readonly VehicleSighting[]) =>
-    nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead) !== null;
-  // The target `offsetTarget` writes: the offset, whether it clears a fixed object, and then the route station by which
-  // it must be reached: where the first object it clears begins, less half the driver's length.
+  // The target `offsetTarget` writes: the offset, whether it goes beside a fixed object, and the route station by which
+  // it must be reached (Infinity for none).
   const target = { value: 0, clearing: false, by: Infinity };
+  type Options = {
+    readonly line: (s: number) => number;
+    readonly path: (s: number) => number;
+    readonly edges: (s: number) => { readonly left: number; readonly right: number };
+    readonly ground: (s: number) => { readonly left: number; readonly right: number };
+    readonly offset: PathOffset;
+    readonly lapLength: number | null;
+    readonly speedBehind: (end: PlanEnd | null) => number;
+  };
   /*
-   * The offset from the racing line the driver `self`, which drives the line, heads for (`target`): the first of the
-   * three path offset rules that applies, else 0, while its path meets no standing object ahead within the lookahead;
-   * else the offset that clears the objects it meets (`clearing`), when one is open. `line` is the racing line's
-   * lateral and `path` the driver's path now, `edges` the road's edges and `ground` the ground inside the course
-   * limits, `offset` the driver's path offset, whose memory of vehicles alongside and of its pass this updates,
-   * `lapLength` is a circuit's lap (null elsewhere), and `speedBehind` gives the driver's plan behind a vehicle ahead.
+   * A side is taken while a vehicle alongside, or closing from behind, lies across the driver's way to lateral `to`: on
+   * that side of the driver, no farther out than half the two widths beyond it.
+   */
+  const taken = (
+    self: VehicleSighting,
+    sightings: readonly VehicleSighting[],
+    lapLength: number | null,
+    to: number,
+  ) => {
+    const from = self.l,
+      toward = Math.sign(to - from);
+    if (toward === 0) return false;
+    for (const other of sightings) {
+      if (other === self || other.standing) continue;
+      let ds = other.s - self.s;
+      if (lapLength !== null) ds -= Math.round(ds / lapLength) * lapLength;
+      const halfLengths = (self.length + other.length) / 2;
+      if (ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
+      const halfWidths = (self.width + other.width) / 2;
+      for (const l of [other.l, other.target])
+        if (toward * (l - from) > 0 && toward * (l - to) < halfWidths) return true;
+    }
+    return false;
+  };
+  /*
+   * A path the avoiding rule weighs: its offset from the line, whether it is held within the ground inside the course
+   * limits (beside a fixed object) rather than the road's edge margin, the object it goes beside (null for the original
+   * and the current path), the speed the driver's plan allows behind the vehicle ahead on it, and what blocks it: that
+   * vehicle, when it holds the speed below the plan without a vehicle ahead (else null).
+   */
+  interface Avoidance {
+    readonly value: number;
+    readonly ground: boolean;
+    readonly object: VehicleSighting | null;
+    readonly speed: number;
+    readonly blocker: VehicleSighting | null;
+  }
+  const weigh = (
+    self: VehicleSighting,
+    sightings: readonly VehicleSighting[],
+    options: Options,
+    free: number,
+    value: number,
+    ground: boolean,
+    object: VehicleSighting | null,
+  ): Avoidance => {
+    candidate.value = value;
+    candidate.edges = ground ? options.ground : options.edges;
+    const speed = options.speedBehind(ahead(self, candidate, LINE, sightings));
+    candidate.edges = options.edges;
+    return { value, ground, object, speed, blocker: speed < free ? aheadSighting : null };
+  };
+  /*
+   * The offset from the racing line the driver `self`, which drives the line, heads for (`target`). Yielding and giving
+   * room (`priorTarget`) come first and give the original path; without them it is the line. The avoiding rule then
+   * keeps the original path while nothing on it holds the plan below its speed without a vehicle ahead. Else it weighs
+   * the original path, the current one (the target it heads for, unless yielding or giving room holds it) and each side
+   * of whatever blocks a path it weighs, the sides of what blocks those in turn, each object's once: beside it by half
+   * the two widths plus `clearance`, outside both its lateral and the lateral it heads for, at the resolution outward.
+   * A side is open within the road's edge margin beside a vehicle, within the ground inside the course limits beside a
+   * fixed object, while no vehicle alongside or closing from behind takes it. A driver that does not pass (traffic of
+   * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows.
+   * Among the paths within `passingMargin` of the fastest it keeps the one nearest its target, the left on a tie. While
+   * it moves to a target other than the original path, it weighs so even when nothing blocks the original path, and
+   * takes that path only once the move is over. Beside a standing object it reaches the side half the two lengths
+   * before it; beside a vehicle it moves over its usual blend length. `line` is the racing line's lateral and `path` the
+   * driver's path now, `edges` the road's edges and `ground` the ground inside the course limits, `offset` the driver's
+   * path offset, whose memory of vehicles alongside this updates, `lapLength` is a circuit's lap (null elsewhere), and
+   * `speedBehind` gives the driver's plan behind a vehicle ahead.
    */
   const offsetTarget = (
     intent: LaneIntent,
     self: VehicleSighting,
     sightings: readonly VehicleSighting[],
-    options: {
-      readonly line: (s: number) => number;
-      readonly path: (s: number) => number;
-      readonly edges: (s: number) => { readonly left: number; readonly right: number };
-      readonly ground: (s: number) => { readonly left: number; readonly right: number };
-      readonly offset: PathOffset;
-      readonly lapLength: number | null;
-      readonly speedBehind: (end: PlanEnd | null) => number;
-    },
+    options: Options,
   ): Readonly<typeof target> => {
-    target.value = rulesTarget(intent, self, sightings, options);
-    target.clearing = false;
+    const { line, edges, ground, offset, lapLength, speedBehind } = options;
+    const { resolution, passingMargin, edgeClearance } = CONDUCT;
+    const prior = priorTarget(intent, self, sightings, options);
+    const free = speedBehind(null);
+    const original = weigh(self, sightings, options, free, prior ?? 0, false, null);
     target.by = Infinity;
-    const { line, ground, lapLength } = options;
-    const { resolution } = CONDUCT;
-    // The path the three rules ask for, within the road's edge margin: kept while it meets no standing object.
-    candidate.value = target.value;
-    const met = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead);
-    if (met === null) return target;
-    // Clearing: on each side, the least offset at the resolution, within the ground inside the course limits, whose
-    // path passes every standing object it would meet by half the two widths plus `clearance`, the objects met in turn.
-    candidate.edges = ground;
-    const clearSide = (side: number) => {
-      let value = target.value;
-      for (let other: VehicleSighting | null = met; other !== null;) {
-        const needed = other.l + side * clearanceOf(self, other) - line(other.s);
-        if (side * (needed - value) <= 0) return null;
-        value = side * Math.ceil((side * needed) / resolution - 1e-9) * resolution;
-        candidate.value = value;
-        other = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead);
-      }
-      return value;
-    };
-    // A side is taken while a vehicle alongside, or closing from behind, lies across the way to it: on that side of the
-    // driver, no farther out than half the two widths beyond where the path goes.
-    const taken = (value: number) => {
-      const to = line(met.s) + value,
-        from = self.l,
-        toward = Math.sign(to - from);
-      if (toward === 0) return false;
-      for (const other of sightings) {
-        if (other === self || other.standing) continue;
-        let ds = other.s - self.s;
-        if (lapLength !== null) ds -= Math.round(ds / lapLength) * lapLength;
-        const halfLengths = (self.length + other.length) / 2;
-        if (ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
-        const halfWidths = (self.width + other.width) / 2;
-        for (const l of [other.l, other.target])
-          if (toward * (l - from) > 0 && toward * (l - to) < halfWidths) return true;
-      }
-      return false;
-    };
-    // The open side nearer the rules' offset, the left on a tie; none open, the rules' offset stands and the object
-    // holds the plan back.
-    let best: number | null = null;
-    for (const side of [-1, 1]) {
-      const value = clearSide(side);
-      if (value === null || taken(value)) continue;
-      if (best === null || Math.abs(value - target.value) < Math.abs(best - target.value)) best = value;
+    // Nothing blocks the original path: the driver takes it once its move to its target is over, or when that target
+    // is the original path; until then it weighs as when blocked, so it keeps on to a target as fast.
+    const moved = offset.length <= 0 || self.s >= offset.at + offset.length;
+    const toOriginal = !offset.clearing && Math.round(original.value / resolution) * resolution === offset.to;
+    if (original.blocker === null && (moved || toOriginal)) {
+      [target.value, target.clearing] = [original.value, false];
+      return target;
     }
-    candidate.edges = options.edges;
-    if (best !== null)
-      [target.value, target.clearing, target.by] = [best, true, met.s - (self.length + met.length) / 2];
+    const weighed = [original];
+    const has = (value: number, onGround: boolean) => weighed.some((a) => a.value === value && a.ground === onGround);
+    if (prior === null && !has(offset.to, offset.clearing))
+      weighed.push(weigh(self, sightings, options, free, offset.to, offset.clearing, null));
+    const vehicles = prior === null && !!self.driver?.passes;
+    const margin = self.width / 2 + edgeClearance;
+    const sided = new Set<VehicleSighting>();
+    // The paths weighed grow as they go: each blocks with its own blocker.
+    for (let k = 0; k < weighed.length; k++) {
+      const blocker = weighed[k]!.blocker;
+      if (blocker === null || sided.has(blocker) || (!blocker.standing && !vehicles)) continue;
+      sided.add(blocker);
+      const room = clearanceOf(self, blocker);
+      for (const side of [-1, 1]) {
+        const lateral = blocker.standing
+          ? blocker.l + side * room
+          : side < 0
+            ? Math.min(blocker.l, blocker.target) - room
+            : Math.max(blocker.l, blocker.target) + room;
+        const value = side * Math.ceil((side * (lateral - line(blocker.s))) / resolution - 1e-9) * resolution;
+        if (has(value, blocker.standing)) continue;
+        const to = line(blocker.s) + value;
+        const { left, right } = (blocker.standing ? ground : edges)(blocker.s);
+        if (to < left + margin || to > right - margin || taken(self, sightings, lapLength, to)) continue;
+        weighed.push(weigh(self, sightings, options, free, value, blocker.standing, blocker));
+      }
+    }
+    // Among those within the passing margin of the fastest, the nearest the target, the left on a tie.
+    let fastest = -Infinity;
+    for (const a of weighed) fastest = Math.max(fastest, a.speed);
+    let chosen = original;
+    let nearest = Infinity;
+    for (const a of weighed) {
+      if (a.speed < fastest - passingMargin) continue;
+      const distance = Math.abs(a.value - offset.to);
+      if (distance < nearest || (distance === nearest && a.value < chosen.value)) [chosen, nearest] = [a, distance];
+    }
+    target.value = chosen.value;
+    target.clearing = chosen.object === null ? (chosen === original ? false : offset.clearing) : chosen.object.standing;
+    // Beside a standing object the move ends half the two lengths before it; beside a vehicle it takes its usual length.
+    const object = chosen.object;
+    if (object?.standing) target.by = object.s - (self.length + object.length) / 2;
     return target;
   };
   /*
-   * The offset the three path offset rules give the driver `self`, within the road's edge margin: the first that
-   * applies, else 0. Leaves `candidate` reading the road's edges.
+   * The offset yielding or giving room gives the driver `self`, within the road's edge margin, the first that applies;
+   * null when neither does. Sets `candidate` to read the line and the road's edges.
    */
-  const rulesTarget = (
+  const priorTarget = (
     intent: LaneIntent,
     self: VehicleSighting,
     sightings: readonly VehicleSighting[],
-    options: Parameters<typeof offsetTarget>[3],
-  ): number => {
-    const { line, path, edges, offset, lapLength, speedBehind } = options;
+    options: Options,
+  ): number | null => {
+    const { line, path, edges, offset, lapLength } = options;
     const { alongside } = offset;
-    const { passingMargin, edgeClearance } = CONDUCT;
+    const { edgeClearance } = CONDUCT;
     const clearance = (other: VehicleSighting) => clearanceOf(self, other);
     // The lateral nearest `l` within the road's edge margin at station `s`.
     const within = (s: number, l: number) => {
@@ -470,47 +534,7 @@ export function createLaneFollowing(
       room = other.l >= from ? Math.min(from, other.l - clearance(other)) : Math.max(from, other.l + clearance(other));
     }
     for (const other of [...alongside.keys()]) if (!sightings.includes(other)) alongside.delete(other);
-    if (room !== null) return within(self.s, room) - here;
-    // A driver that does not pass (traffic of the racing line) follows the vehicle ahead on its line.
-    if (!self.driver?.passes) return 0;
-    // 3. Passing. A pass holds while the vehicle it passes is ahead, no farther than the gap it began from plus half the
-    // two lengths, its side still lies within the road's edge margin and its path meets no standing object: the target
-    // stays while it clears that vehicle, else moves out to clear it.
-    if (offset.passing) {
-      const { vehicle, side, gap } = offset.passing;
-      const { ds } = relative(vehicle);
-      const lateral = vehicle.l + side * clearance(vehicle);
-      if (
-        sightings.includes(vehicle) &&
-        ds > 0 &&
-        ds <= gap + (self.length + vehicle.length) / 2 &&
-        within(vehicle.s, lateral) === lateral
-      ) {
-        candidate.value = side * (line(vehicle.s) + offset.to - lateral) >= 0 ? offset.to : lateral - line(vehicle.s);
-        if (!meetsBody(self, sightings)) return candidate.value;
-      }
-      offset.passing = null;
-    }
-    // When the vehicle ahead on the racing line holds the plan back, the side that clears it, whose path meets no
-    // standing object, and allows more speed by the passing margin, the left on a tie. A standing object ahead is no
-    // vehicle to pass: clearing it is the path's first rule.
-    candidate.value = 0;
-    const behind = speedBehind(ahead(self, candidate, LINE, sightings));
-    const blocking = aheadSighting;
-    if (blocking === null || blocking.standing || !(behind < speedBehind(null))) return 0;
-    let best = 0,
-      bestSide = 0,
-      bestSpeed = behind + passingMargin;
-    for (const side of [-1, 1]) {
-      const lateral = blocking.l + side * clearance(blocking);
-      if (within(blocking.s, lateral) !== lateral) continue;
-      candidate.value = lateral - line(blocking.s);
-      if (meetsBody(self, sightings)) continue;
-      const speed = speedBehind(ahead(self, candidate, LINE, sightings));
-      if (speed > bestSpeed) [best, bestSide, bestSpeed] = [candidate.value, side, speed];
-    }
-    if (bestSide !== 0) offset.passing = { vehicle: blocking, side: bestSide, gap: relative(blocking).ds };
-    return best;
+    return room === null ? null : within(self.s, room) - here;
   };
   return Object.freeze({
     offsetTarget,
