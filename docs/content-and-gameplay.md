@@ -1165,7 +1165,7 @@ RENDEZVOUS IN OUTRUN (K's RENDEZVOUS in OUTRUN, a provisional name, 2026-12-01, 
 small print draws alone) is the game's own series, no ARCADE TRIBUTE: an original
 series set on OUTRUN's roads, where roads fork and join without end, a rival met where two roads join drives with the
 player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS IN OUTRUN A,
-B, C LEFT, C RIGHT, D and E, run [its six roads](outrun-road-data.md#outruns-roads), OUTRUN's LONG roads' stages each
+B, C LEFT, C RIGHT, D and E, run [its six roads](outrun-road-data.md#outruns-roads), OUTRUN's roads' stages each
 begun where a road comes in, one run each, timed as OUTRUN's: B to E with a margin of 1.35, A without a clock. The player
 drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of stages 1 to 4 has its rival, in its
 own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3 of 1986, the Countach 5000 QV of
@@ -2029,10 +2029,9 @@ from their frames (sources and recipes under `content/sprite-sources/`), the sky
 recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are walls for looks. No barrier is solid yet: the course limits at
 the verges' outer edges keep vehicles in. TSUKUBA CLUBMAN times it.
 
-OUTRUN's roads (six LONG, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, and six SHORT,
-`outrun-short-a` OUTRUN SHORT A to `outrun-short-e` OUTRUN SHORT E, from the road into DESERT or CLOUDY MOUNTAIN, each
-one of the original's routes to a goal, named by its goal and, for C's two of each, the side it begins by, LEFT or
-RIGHT ([OUTRUN road data](outrun-road-data.md#outruns-roads)))
+OUTRUN's roads (six, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, each one of the original's
+routes to a goal, named by its goal and, for C's two, the side it begins by, LEFT or RIGHT ([OUTRUN road
+data](outrun-road-data.md#outruns-roads)))
 are LINEAR courses written by the road data tool from the original's road data ([OUTRUN road
 data](outrun-road-data.md#outruns-roads)), which owns their plan, lanes, strips, hills, scenery, start, forks and goals. Each stage after a fork has its checkpoint where the original's
 checkpoint banner passes the car, and the finish is at the last stage's end. Their scenery is the ROMs' sprites,

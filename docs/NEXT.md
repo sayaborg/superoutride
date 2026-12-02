@@ -78,7 +78,7 @@ Each line is one area as it stands, with the document that owns it.
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
   ([Product courses](content-and-gameplay.md#product-courses),
   [Series documents](content-and-gameplay.md#series-documents)).
-- **Courses of the originals.** OUTRUN's twelve roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
+- **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
   HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s ten,
   TOP SPEED's seven, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road data
   tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage EX
@@ -981,8 +981,8 @@ stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at
   fork), while its lanes d, e, f (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the
   course limits, the covered material's edges, close with them, so the picture beyond lies outside the limits, which
   push every vehicle back. A path needs the road not taken as course data, lanes or a branch Section along its picture
-  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own twelve roads included
-  (an exception for six roads is not wanted).
+  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own six roads included
+  (an exception for RENDEZVOUS's six is not wanted).
 - Stage 2's rival, the 911 Turbo 3.3, touches the course limit just after it joins on C RIGHT, D and E, coming in from
   the right (seed 7, no traffic; it does not recover). A rival taking the racing line where the roads close is up to
   15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).
@@ -1588,9 +1588,9 @@ waiting item below.
 None starts before K decides:
 
 1. **Another original's products**, when K starts that original, made as K and the auditor then decide. OUTRUN's
-   twelve courses hold the same stages in separate files (about 53 MB in all), so how stages are held is decided
-   first; check whether TURBO OUTRUN and the others do the same. An original whose ROM extract the editor shows has
-   its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
+   six courses hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS IN OUTRUN's six), so
+   how stages are held is decided first; check whether TURBO OUTRUN and the others do the same. An original whose ROM
+   extract the editor shows has its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
    An original's things at one distance are drawn in the order its conversion writes them, and the originals change
    only by their V (GR-5), so where a sign lies under a pole or building written after it (135 groups in TURBO
    OUTRUN, 1 in ENDURO RACER, not all wrong; OUTRUN's 16, a board without a body written before a solid one it overlaps
@@ -1991,7 +1991,7 @@ Requirements left from the second design audit, by when they are taken up:
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
 experience and time margins on real devices. The first product series is TSUKUBA CLUBMAN: the TSUKUBA circuit and its
-three classes ([Series](product.md#5-series)). ARCADE TRIBUTE's eleven series follow, one at a time in the order K
+three classes ([Series](product.md#5-series)). ARCADE TRIBUTE's ten series follow, one at a time in the order K
 decides, and the game's own series after them (K, 2026-11-05; [Series](product.md#5-series)). The following production
 and authoring goals are collected from the topic specifications; their order within this stage is not yet scheduled.
 
@@ -2116,7 +2116,10 @@ Left by the stages that raised them, beside what follows:
   recovers; EX-7's one-off drive found it, and it predates Stage EX. FREE PLAY's rivals on OUTRUN's courses drive with
   the same driver. Its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10): the TESTAROSSA's reference
   runs recover 9 to 16 times a road, and outrun-a's ends off the pavement past its GOAL, so its class has no clock
-  until the driver is mended; then its product courses, its vehicles and the original's traffic.
+  until the driver is mended; then its product courses, its vehicles and the original's traffic. Its roads are laid
+  again later, with TOP SPEED's fewer roads (K, 2026-12-02): A and E as they are, B LLRL, C LEFT LRLR, C RIGHT RLRL and
+  D RRLR, so that its six roads run 18 fork pieces, the most six can, and each stage of the third row is run by two;
+  RENDEZVOUS IN OUTRUN's roads change with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture
@@ -2199,7 +2202,7 @@ As raised, the cars fly at most crests at the top speed (EX-G2: TURBO OUTRUN's 1
 researcher's solve, at a speed V that K decides course by course by driving (K, 2026-11-03); a course with no V yet keeps
 its profile as read, without the rule.
 
-- Kept to choose V: the crest trials (`content/originals/crest-trials/`, 29 files) and the DEV setting CREST SPEED.
+- Kept to choose V: the crest trials (`content/originals/crest-trials/`, one a course) and the DEV setting CREST SPEED.
 - The originals' canon may change only when a course's V goes in. Each comes, as K decides a course's V, in a small PR
   of its own: a table of course id to V (km/h) in one place, made when the first V is decided (not now); the conversion
   bounds the crests of the courses in the table alone, at their V; the original's version is raised and the course's

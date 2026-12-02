@@ -29,15 +29,15 @@ export const OUTRUN_NAMES: ReadonlyMap<number, string> = new Map([
 export interface OutrunRoute {
   readonly id: string;
   /**
-   * Its start on the road from beyond the map into its first stage, a fork piece as the other side takes it (K,
-   * 2026-10-24 and 2026-12-01): L into its first row's top stage, R into its bottom one; none, COCONUT BEACH's GO. A road
-   * begins on the row as many rows before the map's last (`LAST_ROW`) as it has forks.
+   * Its start on the road from beyond the map into its first stage, a fork piece as the other side takes it (a
+   * RENDEZVOUS in OUTRUN road's, K, 2026-12-01): L into its first row's top stage, R into its bottom one; none, COCONUT
+   * BEACH's GO. A road begins on the row as many rows before the map's last (`LAST_ROW`) as it has forks.
    */
   readonly start?: 'L' | 'R';
   /** Each fork's side, left (L) or right (R), in order. */
   readonly forks: string;
 }
-/** The six LONG roads and six SHORT ones to the goals, each by its start and its forks' sides (K, 2026-10-24). */
+/** The six roads to the goals, each by its forks' sides (K, 2026-10-24). */
 export const OUTRUN_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'outrun-a', forks: 'LLLL' },
   { id: 'outrun-b', forks: 'LRLL' },
@@ -45,17 +45,11 @@ export const OUTRUN_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'outrun-c-right', forks: 'RLLR' },
   { id: 'outrun-d', forks: 'RLRR' },
   { id: 'outrun-e', forks: 'RRRR' },
-  { id: 'outrun-short-a', start: 'L', forks: 'LL' },
-  { id: 'outrun-short-b', start: 'L', forks: 'LR' },
-  { id: 'outrun-short-c-left', start: 'L', forks: 'RR' },
-  { id: 'outrun-short-c-right', start: 'R', forks: 'LL' },
-  { id: 'outrun-short-d', start: 'R', forks: 'RL' },
-  { id: 'outrun-short-e', start: 'R', forks: 'RR' },
 ]);
 /**
- * RENDEZVOUS in OUTRUN's roads (K, 2026-12-01): the six LONG roads' forks, each road started as a SHORT road is, on the
- * road from beyond the map into COCONUT BEACH, its own road the left one and the road coming in at 362 the right (L, as
- * into DESERT), so that every stage, the first too, begins where two roads join.
+ * RENDEZVOUS in OUTRUN's roads (K, 2026-12-01): OUTRUN's six roads' forks, each road started on the road from beyond
+ * the map into COCONUT BEACH ([Starts](../../../docs/outrun-road-data.md#outruns-roads)), its own road the left one and
+ * the road coming in at 362 the right (L), so that every stage, the first too, begins where two roads join.
  */
 export const RENDEZVOUS_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'rendezvous-in-outrun-a', start: 'L', forks: 'LLLL' },
@@ -77,8 +71,6 @@ export const OUTRUN_ROAD_SETS: readonly { readonly title: string; readonly route
   ]);
 /** The original's map's last row, the fifth, whose stages end in the goals. */
 export const LAST_ROW = 4;
-/** The map's row a SHORT road starts in, the third: its top stage is column 0, its bottom one column 2. */
-export const SHORT_ROW = 2;
 
 /**
  * One road's lines and edge bands across from its centre, as the road ROM's nearest line (row 255 of `opr-10185`, 1 px

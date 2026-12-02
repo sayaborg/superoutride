@@ -27,7 +27,7 @@ const laneIds = (section) => section.lanes.filter((lane) => lane.kind === 'lane'
 const gateIds = (course, kind) =>
   course.sections.flatMap((section) => section.gates.filter((gate) => gate.kind === kind).map((gate) => gate.id));
 
-test("RENDEZVOUS in OUTRUN's roads begin every stage where a road comes in, and run OUTRUN's LONG roads' stages", () => {
+test("RENDEZVOUS in OUTRUN's roads begin every stage where a road comes in, and run OUTRUN's roads' stages", () => {
   for (const road of ROADS) {
     const course = document(`rendezvous-in-outrun-${road}`);
     const own = document(`outrun-${road}`);
@@ -40,7 +40,7 @@ test("RENDEZVOUS in OUTRUN's roads begin every stage where a road comes in, and 
     const joins = (c) => c.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins(course).length, 5, road);
     assert.equal(joins(own).length, 4, road);
-    // COCONUT BEACH has its checkpoint as a stage from a fork; the forks and the goal are its LONG road's.
+    // COCONUT BEACH has its checkpoint as a stage from a fork; the forks and the goal are its OUTRUN road's.
     assert.deepEqual(gateIds(course, 'checkpoint'), ['COCONUT BEACH-CP', ...gateIds(own, 'checkpoint')]);
     assert.deepEqual(gateIds(course, 'finish'), gateIds(own, 'finish'));
     assert.equal(gateIds(course, 'parting').length, gateIds(own, 'parting').length);

@@ -58,36 +58,6 @@
       "description": "Right at every fork! Through Devil's Canyon, up the misty slopes of Cloudy Mountain, past the white walls of Seaside Town, and on to the Lakeside for GOAL E."
     },
     {
-      "id": "outrun-short-a",
-      "name": "OUTRUN SHORT A",
-      "description": "A short run from the Desert! Ride the drifting dunes, wind along the cactus trail of the Wilderness, then cruise into the Vineyard's green countryside for GOAL A."
-    },
-    {
-      "id": "outrun-short-b",
-      "name": "OUTRUN SHORT B",
-      "description": "A short run from the Desert! Over the dunes, through the cactus-strewn Wilderness, then into Death Valley: red rock and sharp turns all the way to GOAL B."
-    },
-    {
-      "id": "outrun-short-c-left",
-      "name": "OUTRUN SHORT C LEFT",
-      "description": "A short run from the Desert! Cross the dunes, roll down the Old Capital's tree-lined main street, then out to the crumbling ruins of Desolation Hill for GOAL C."
-    },
-    {
-      "id": "outrun-short-c-right",
-      "name": "OUTRUN SHORT C RIGHT",
-      "description": "A short run from Cloudy Mountain! Climb into the clouds, cruise the crooked lanes of the golden Wheat Field, then cross the sandy wastes of Desolation Hill to GOAL C."
-    },
-    {
-      "id": "outrun-short-d",
-      "name": "OUTRUN SHORT D",
-      "description": "A short run from Cloudy Mountain! Down past the white walls and cliffs of Seaside Town, then onto the Autobahn: wide lanes and fast bends all the way to GOAL D!"
-    },
-    {
-      "id": "outrun-short-e",
-      "name": "OUTRUN SHORT E",
-      "description": "A short run from Cloudy Mountain! Down to the cliffs and white walls of Seaside Town, then a green highway all the way to the Lakeside for GOAL E."
-    },
-    {
       "id": "rendezvous-in-outrun-a",
       "name": "RENDEZVOUS IN OUTRUN A",
       "description": "Join Coconut Beach from a road of your own, then left at every fork: Gateway, the Desert, the Wilderness and the Vineyard for GOAL A. Another road joins yours at every stage."
