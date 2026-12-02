@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-1 awaits K's decision on main, then its next step; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -1158,8 +1158,30 @@ touches (its brake lights flicker).
     decides.
   - Runs of one vehicle alone on SUPER HANG-ON's and TURBO OUTRUN's courses recover many times, on main too (SUPER
     HANG-ON EUROPE with the NSR500 of 1984: 33 recoveries): the grades, which the stage that mends them takes on (K).
-- Next: one rule for clearing (passing, giving room and clearing standing objects as one), which K decides from AP's
-  report and AP-1's answers. AP-1's two runs are its baseline.
+- AP-2 (K, 2026-12-02/03): passing and clearing standing objects are one avoiding rule, and the pass memory is gone
+  ([Path offsets](content-and-gameplay.md#path-offsets)). Yielding and giving room come first and give the original
+  path, else the line. While nothing blocks the original path the driver takes it; else it weighs the original path,
+  the current one and each side of whatever blocks a path it weighs, in turn, and takes, of those within
+  `passingMargin` of the fastest, the one nearest its target. Three mends after the first runs: it goes back to the
+  original path only once its move is over (or when its target is the original path), since a move lowers its free
+  plan and made it go to and fro; it moves beside a vehicle over its usual blend length, beside a standing object
+  ending half the two lengths before it; and a side a standing object blocks is no choice, since there it would only
+  stop. `PLANNED_DRIVER` and every measured product are unchanged. Against AP-1's runs (seed 7, no clock, 300 s from
+  GO; records `ap1b/`, `ap2/`, `ap2b/`, `ap2c/` on the measurement branch): on GHOST RIDERS `section-1` rivals were
+  held 283 s (from 399 s; the first form 349 s, the second 356 s) and the player's run driver 41 s (from 64 s); 10
+  rivals reached GOAL within 300 s (from 6) and the run driver went 10,010 m (from 8,260 m); on RENDEZVOUS `a` rivals
+  were held 16 s (from 31 s) and the run driver 27 s (from 30 s). Targets going back to the one before within 2 s
+  stayed as before (rivals 4.4 a minute on `section-1`, from 4.6; the first form 31.5); an update took 14 % and 22 %
+  less on average, the avoiding rule 1.3 ms and 0.19 ms of it. RV-3's road not taken test now places the player behind
+  the rival rather than relying on a 240 s race to bring them together.
+- Left for K after AP-2:
+  - The largest hold: a standing object off the road blocking a racing line driver. On `section-1` rivals were held so
+    77 s while outside the road's edge margin and 19 s within it (`ap2c/`). The auditor's estimate: where the racing
+    line runs close beside objects off the road. K decides it in the next step.
+  - On RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slides off the line into the wall (on main a rival
+    recovers there twice), perhaps from the grades (estimate). It is looked at again after GG-4.
+  - GHOST RIDERS' clock margin (GR-4) and RENDEZVOUS' running out of time (RV-5) are looked at again once AP-2 is in
+    main.
 
 ## Stage C4M — The Corvette C4 of 1984 from K's model
 
