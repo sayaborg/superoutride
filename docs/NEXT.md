@@ -45,8 +45,8 @@ Each line is one area as it stands, with the document that owns it.
   ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)) and 52 with the Firebird Trans Am of 1979
   ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), and 50 without the 928 S of 1984 and the DELTA HF
   INTEGRALE, which no series runs ([Stage TF](#stage-tf--traffic-in-two-kinds)), and 49 without the Corvette C4 of 1989
-  ([Stage C4R](#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)) and 50 with the M3 of 1987
-  ([Stage MV](#stage-mv--the-m3-and-the-v8-vantage-of-1987)), in the same ledger; the Nova 250 of 1977 is now
+  ([Stage C4R](#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)) and 50 with the M3 of 1987 and 51
+  with the V8 Vantage of 1987 ([Stage MV](#stage-mv--the-m3-and-the-v8-vantage-of-1987)), in the same ledger; the Nova 250 of 1977 is now
   the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
   ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
   ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
@@ -67,7 +67,8 @@ Each line is one area as it stands, with the document that owns it.
   [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored),
   [the Sedan deVille's](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored),
   [the Trans Am's](chase-turbo-vehicles.md#pontiac-firebird-trans-am-of-1979-sources-versus-authored),
-  [the M3's](chase-turbo-vehicles.md#bmw-m3-of-1987-sources-versus-authored)). Among the fourteen, the
+  [the M3's](chase-turbo-vehicles.md#bmw-m3-of-1987-sources-versus-authored),
+  [the V8 Vantage's](chase-turbo-vehicles.md#aston-martin-v8-vantage-of-1987-sources-versus-authored)). Among the fourteen, the
   928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
   the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
   Countach 5000 QV of 1985 the car it chases on the second stage
@@ -105,7 +106,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M3 of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M3 of 1987's, the V8 Vantage of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -982,21 +983,38 @@ solids](image-assets.md#model-solids)).
 - MV-2: in each of OUTRUN's six classes, the group on the racing line takes `BMW_M3_1987` after the 911 Turbo 3.3 of
   1986, of weight 1 (the stage auditor's choice), the two at half each; the density, 1.5 a kilometre, the speed, up to
   150 km/h, and the other weights stay. No measured product changes.
-- MV-3, next: the V8 Vantage added as the M3 in MV-1; no series runs it.
-- The loudness measurement runs its sound to −39.9 LUFS, not heard; the other 49 vehicles' entries are unchanged.
-- SELECT VEHICLE opens on HENNA RED, the default, as 1/4, the key's, first. The selection order is 65, after the
-  Firebird Trans Am's 64.
-- On the flat it reaches 100 km/h in 6.22 s and runs at 239.6 km/h in fifth after 240 s, below the 7,250 rpm redline;
-  no shift rule or value was changed.
-- To look at in DEV: revving and driving's sound; the four colors; the brake lamps, the tail lamps' red lens between
-  the amber and the white reversing lamp, its dividers included; the emblems and the M3 lettering, as the model came
-  (K); the tyres' upper halves 32 to 34 mm (front) and 24 mm (rear) inside the fenders; the windows, every dark part
-  within their outlines made glass, evened by 0.44 mm at most, ringed in matte black; the mirrors, 1.716 m across (the
-  body 1.680 m); the overhangs (0.802 and 0.981 m), the model's own share.
-- Estimates and secondary sources: the axles (a secondary source's test car of 1988–89 with a converter), the CG height
-  (0.50 m), the frontal area, the tyres' rolling radius (the nominal size), the idle (880 rpm); the exhaust valves'
-  opening (a parts seller's inlet cam) and every pipe's length; the three colors' base colors but the key's red and the
-  colors' names (secondary sources).
+- MV-3: the V8 Vantage added (definition, sound, listing, the set baked from K's model, SHA-256 `2a178a47…`, on
+  `codex/aston-martin-v8-vantage-1987-glb-source`, never on main), the engine loudness measured again; no series runs
+  it.
+- The loudness measurement runs the M3's sound to −39.9 LUFS and the V8 Vantage's to −42.1 LUFS, neither heard; each
+  time the other vehicles' entries were unchanged (49, then 50).
+- SELECT VEHICLE opens the M3 on HENNA RED and the V8 Vantage on SUFFOLK RED, each the default as 1/4, the key's, first.
+  Their selection orders are 65 and 66, after the Firebird Trans Am's 64.
+- On the flat the M3 reaches 100 km/h in 6.22 s and runs at 239.6 km/h in fifth after 240 s, below its 7,250 rpm
+  redline. The V8 Vantage reaches 100 km/h in 4.90 s and in fifth passes its 6,500 rpm redline (271 km/h), settling at
+  275.4 km/h and 6,662 rpm, below the existing fuel cut: its redline, an estimate, is below where its power meets its
+  drag. No shift rule or value was changed.
+- To look at in DEV, the M3: revving and driving's sound; the four colors; the brake lamps, the tail lamps' red lens
+  between the amber and the white reversing lamp, its dividers included; the emblems and the M3 lettering, as the model
+  came (K); the tyres' upper halves 32 to 34 mm (front) and 24 mm (rear) inside the fenders; the windows, every dark
+  part within their outlines made glass, evened by 0.44 mm at most, ringed in matte black; the mirrors, 1.716 m across
+  (the body 1.680 m); the overhangs (0.802 and 0.981 m), the model's own share.
+- To look at in DEV, the V8 Vantage: revving and driving's sound; the four colors; the brake lamps, the tail lamps' red
+  lens outside the amber, its dividers included, the rear fog lamps under the bumper and the black valance about them as
+  the model came; the boot lid's VANTAGE painted body colour and the strakes' lettering made their silver, both
+  smoothed (K), the winged badges as the model came; the windows, every dark part within their outlines made glass,
+  evened by 3.9 mm at most (the rear window), the bright trim kept (K); the wheels' toe and camber set to 0, the front
+  arches' black liners moved with the wheels where they join; the mirrors within the body's 1.892 m; the overhangs
+  (0.931 and 1.126 m), the model's own share.
+- Estimates and secondary sources, the M3: the axles (a secondary source's test car of 1988–89 with a converter), the CG
+  height (0.50 m), the frontal area, the tyres' rolling radius (the nominal size), the idle (880 rpm); the exhaust
+  valves' opening (a parts seller's inlet cam) and every pipe's length; the three colors' base colors but the key's red
+  and the colors' names (secondary sources).
+- Estimates and secondary sources, the V8 Vantage: the width, tracks, compression, power and torque (403 bhp and 375 PS
+  elsewhere), tyres and Cd (secondary sources); the axles (52 % front), the CG height (0.50 m), the frontal area, the
+  tyres' rolling radius, the idle (800 rpm) and redline (6,500 rpm); the firing order (an owners' forum), the valve, its
+  opening, the pipes' diameter and every length; the three colors' base colors but the key's red and the colors' names
+  (secondary sources).
 
 ## Stage RV — RENDEZVOUS IN OUTRUN
 

@@ -1,0 +1,39 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 6,
+  "form": "car",
+  "selectionOrder": 66,
+  "visuals": {
+    "spriteSet": "aston-martin-v8-vantage-1987",
+    "palette": "suffolk-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "suffolk-red": "SUFFOLK RED",
+      "chichester-blue": "CHICHESTER BLUE",
+      "cumberland-grey": "CUMBERLAND GREY",
+      "dover-white": "DOVER WHITE"
+    }
+  },
+  "sound": "ASTON_MARTIN_V8_VANTAGE_1987",
+  "metadata": {
+    "manufacturer": "Aston Martin",
+    "model": "V8 Vantage",
+    "period": "1987",
+    "mobileLabel": "V8 VANTAGE",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "identifier": {
+      "officialLabel": "V8 Vantage",
+      "shortLabel": "VANTAGE"
+    },
+    "selectedSpecification": [
+      "X-Pack 5.3 L",
+      "5MT",
+      "3.54 axle"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1987",
+      "market": "Europe"
+    }
+  }
+}

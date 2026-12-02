@@ -1,0 +1,77 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.041,
+      "open": 0.4
+    },
+    "diameter": 0.045,
+    "tubes": [
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.4
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.4
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.4
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.3
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.3
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.3
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.3
+      },
+      {
+        "from": null,
+        "to": 1,
+        "length": 0.4
+      },
+      {
+        "from": 0,
+        "to": null,
+        "length": 5.6
+      },
+      {
+        "from": 1,
+        "to": null,
+        "length": 5.6
+      }
+    ]
+  },
+  "metadata": {
+    "note": "1987 Aston Martin V8 Vantage, the X-Pack saloon (V580X, 5,340 cc, 410 bhp at 6,000 rpm, four Weber 48 IDF carburettors), ZF five-speed manual: a 90-degree V8 with a two-plane crank, one exhaust valve a cylinder, firing 1-5-4-2-6-3-7-8 at even intervals (a secondary source, an owners' forum: 1 to 4 the right bank front to back, 5 to 8 the left; every two-plane V8 gives each bank the same uneven run of pulses, so only that is taken from it); the tubes from the valves in that order, the right bank to junction 0 and the left to junction 1. Valve 41 mm, open 0.4, and the primaries' diameter 0.045 m are estimates: no camshaft timing, valve size or manifold drawing read. The layout is an estimate from K's model (two tail pipes, one a side): each bank's manifold, its end cylinders' tubes 0.40 m and the middle two's 0.30 m, to one pipe of 5.6 m to its mouth (about 3.6 m of pipe along the car and two silencers of 0.5 m, their bodies counted three times in the tube's length as for the Beetle (K)); the two runs are kept apart. No expansion chamber is written. Every length is an estimate."
+  }
+}

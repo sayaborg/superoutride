@@ -303,6 +303,12 @@
       "vehicleSha256": "efa9307c766bef62253cb152e9954066de27e11c7da9e986c62488d072fa453c",
       "soundSha256": "21fdb8040b4a359a9873a57042e47e1397260c4b88481a2f971de726c4297d25",
       "lufs": -39.94235191216983
+    },
+    {
+      "vehicleId": "ASTON_MARTIN_V8_VANTAGE_1987",
+      "vehicleSha256": "faa981c5b0f83dba98555b0c92989f14048ecf69f891f6521351371c6d7b42fd",
+      "soundSha256": "63cad9d967d372beeca4b07b848b2aad146d4d45fad3b4c84c86a4871ca7a0d3",
+      "lufs": -42.14706779508917
     }
   ]
 }

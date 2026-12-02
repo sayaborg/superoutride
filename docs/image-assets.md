@@ -620,7 +620,7 @@ once and draws every picture with it, and it selects yaw/bank pictures. The imag
 sprite reader.
 
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
-and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `bmw-m3-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
+and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `bmw-m3-1987`, `aston-martin-v8-vantage-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
 ([Model solids](#model-solids)). The other
 sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`ferrari-640`): drawn by
@@ -2191,6 +2191,45 @@ but the key's red are the stage auditor's, provisional, not measured from paint 
 The listing's default is `henna-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE opens
 on HENNA RED as 1/4. The model is K's `bmw-m3-1987.glb` (SHA-256 `66936e39…`), kept on K's branch
 `codex/bmw-m3-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3029, 1.281).
+
+**The V8 Vantage of 1987.** Its set, `aston-martin-v8-vantage-1987`, is baked from K's model of the 1987 Aston Martin
+V8 Vantage, the X-Pack saloon, by the Econoline E-150's recipe with only the vehicle, model, wheels and liveries
+replaced (the stage auditor's): the same one key color, the body's red (200, 20, 26) within 8, the same light,
+reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004 m), 64
+directions and brake lamp colors. The brake lamp is the tail lamps' red lens outside the amber, its dividers included;
+the red lamps under the bumper (the rear fog lamps) and the black valance about them are as the model came. The VANTAGE
+on the boot lid is painted body colour and its raised plate smoothed, and the lettering on the front fenders' strakes
+is made the strakes' silver and smoothed (K); the winged badges on the bonnet and the boot lid are as the model came.
+The glass is every dark part within the windows' outlines (K's texture drew the interior behind them), each pane's
+surface evened (moved by 3.9 mm at most, in the rear window); the bright trim stays (K). The magenta (255, 0, 255) is
+the brake lamp.
+
+The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
+the axles (z +1.305 and −1.305, the catalogue's 2,610 mm wheelbase). For its length, K's model's width is scaled by
+0.9614 and its height by 0.9505, and the part between the axles shortened by 0.9785 (the model's wheelbase was 2.642 m).
+Its four wheels' toe and camber are set to 0 (K's model had the front wheels toed out 2.4° and 6.5°, the rear toed in
+1.1° and 1.4°, and cambers of −1.2° to −2.4°); the front wheels are joined to the arches' black liners, whose parts
+along the tyres moved with them. It is 4,667 mm long, the overhangs, 931 mm front and 1,126 mm rear, keeping the model's
+own share (the sources give none), 1,892 mm across the flared arches, the mirrors within it, and 1,327 mm high. Its
+tyres are 255/50VR16, drawn at their nominal size (0.6614 m across, 0.255 m wide), and its four wheels are spun at that
+size: centres (±0.777, 0.3302 and 0.3299, 1.305) m front and (±0.793, 0.3301, −1.305) m rear, the 1,554 and 1,586 mm
+tracks, radius 0.3307 and width 0.255; the rims are 0.221, the 16 in rims' flanges' outer edge in the model.
+
+Its four liveries are Aston Martin colors by their names in secondary sources (paint sellers' lists, carross.eu and
+chipfixx.ca, astonmartins.com and classicdriver's listings). The base colors but the key's red are the stage auditor's,
+provisional, not measured from paint samples:
+
+| Palette           | Name            | Base color    |
+| ----------------- | --------------- | ------------- |
+| `suffolk-red`     | SUFFOLK RED     | 200, 20, 26   |
+| `chichester-blue` | CHICHESTER BLUE | 50, 72, 116   |
+| `cumberland-grey` | CUMBERLAND GREY | 74, 78, 84    |
+| `dover-white`     | DOVER WHITE     | 236, 234, 224 |
+
+The listing's default is `suffolk-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE
+opens on SUFFOLK RED as 1/4. The model is K's `aston-martin-v8-vantage-1987.glb` (SHA-256 `2a178a47…`), kept on K's
+branch `codex/aston-martin-v8-vantage-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0,
+0.3301, 1.305), between the two front hubs' heights.
 
 ## HUD picture generator
 
