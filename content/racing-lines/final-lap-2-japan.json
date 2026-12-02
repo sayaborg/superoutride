@@ -1,7 +1,7 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "7466180e64bdb054913455630921ac735d21870a5b3a17ff61a5263f3433f873",
+  "courseBuildSha256": "d3bbda89c7ba999634236503cb0ce1086d87fe44d3c2a6389ecaedfbd5a58faa",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0,
@@ -9,8 +9,8 @@
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
-      "seconds": 98.907,
-      "minimumCurvatureSeconds": 98.907
+      "seconds": 98.805,
+      "minimumCurvatureSeconds": 98.805
     }
   ],
   "lines": [

@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "5f840240b8687309343b2237a58377a717e6c01b57ede759d26def320339c93f",
+  "courseBuildSha256": "b4bda0e4eb60cef127055ab70188eec1d95fbb02c53578060dda3fb4ae6716f6",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
-      "initialSeconds": 113.6335031618898,
-      "after": [["suzuka-GOAL", [107.48207360474699, 107.52936363409046, 107.54116866454808]]]
+      "initialSeconds": 113.63350473371564,
+      "after": [["suzuka-GOAL", [107.48207203292081, 107.5293636340908, 107.54116866454808]]]
     }
   ]
 }
