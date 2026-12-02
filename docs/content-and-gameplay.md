@@ -1576,7 +1576,7 @@ station as its terminal.
 
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
 itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and the
-rules among vehicles, how it drives with the others (the gap to the vehicle ahead, passing and path offsets, yielding,
+rules among vehicles, how it drives with the others (the gap to the vehicle ahead, avoiding by path offsets, yielding,
 giving room, merging; their values `CONDUCT`). The rules among vehicles read a driver only through its terms
 (`DriverTerms`): how far ahead it plans (`lookahead`), the speed its plan allows now before an end (`endSpeedSquared`,
 the constraint below), and the steering path it takes toward another lateral and how far that reaches
@@ -1595,9 +1595,9 @@ present vehicle's station to the foremost one's plus the driver lookahead (`PLAN
 from its Section's station-ordered list: an object is a stopped vehicle of zero length and its width, heading for its
 own lateral, at rest in line with the road. A driver sees a roadside object only where it is fixed: a movable object
 it drives through, and the physics does the rest (K, 2026-11-13); it is no vehicle ahead, ends no lane and bounds no
-path offset. A fixed object is part of the road's shape to a driver of the racing line, not a vehicle to wait for: its
-path clears every fixed object on it before any other path rule, over the whole ground inside the course limits, and
-its plan is held for one only while no clearing path is open (K, 2026-11-13; [Path offsets](#path-offsets)); a driver
+path offset. A fixed object is part of the road's shape to a driver of the racing line, not a vehicle to wait for:
+once one blocks its path, its path goes beside it as beside any blocker, over the whole ground inside the course limits,
+and its plan is held for one only while no side is open (K, 2026-11-13, 2026-12-02; [Path offsets](#path-offsets)); a driver
 held so long that its vehicle stands 2 s asks for the manual recovery ([Recovery](#recovery)). Knocked objects and
 barrier lines are not in it. An object standing in a driver's lane is thus a stopped
 vehicle ahead to it, and one outside every lane occupies none. A vehicle occupies both the
@@ -1653,23 +1653,9 @@ without a vehicle ahead and meets no other vehicle.
 
 #### Path offsets
 
-A driver of the racing line, except a reference run, sets the offset of its path from the line by three rules, in this
-order; the first that applies sets the target offset, otherwise it is 0, unless that path meets a fixed object, which
-it clears first (below). On a circuit, stations and laps compare over the lap length.
-
-Clearing (K, 2026-11-13). While the path at the three rules' offset meets a standing object ahead within the driver's
-lookahead (one occupies it, or its steering path into it meets one, as the vehicle ahead is judged), the driver heads
-instead for the offset that clears it, faster or not. On each side it is the least offset, at the resolution rounded
-outward, whose path passes each standing object it meets by half the two widths plus `clearance`, the objects met in
-turn, held within the ground inside the course limits: half the driver's width plus `edgeClearance` inside the course
-limits, and inside a solid wall lying wholly beside the road there, not the road's edge margin. A side is closed when
-no such offset clears (the steering path still meets an object, or the ground runs out), or while a vehicle alongside
-or closing from behind lies across the way to it: on that side of the driver, no farther out than half the two widths
-beyond the path's lateral at the object. Of the open sides the driver takes the one nearer the three rules' offset, the
-left on a tie, and its blend ends half its length before the first object it clears. With no side open the three
-rules' offset stands, and the object, the vehicle ahead on that path, holds the plan back until one opens. The rule is
-the same wherever the driver is, off the road included: from there it takes the path back to the line clear of the
-objects. The other rules move the path within the road's edge margin as before.
+A driver of the racing line, except a reference run, sets the offset of its path from the line at each plan. Yielding
+and giving room come first: the first that applies gives the original path; without them the original path is the line.
+The avoiding rule then decides the target (K, 2026-12-02). On a circuit, stations and laps compare over the lap length.
 
 1. Yielding: a competitor closing from behind (within its speed times `followSeconds` behind, faster than the driver)
    or alongside that leads the driver by a lap or more: the driver moves to the side of the line away from the lateral
@@ -1678,20 +1664,34 @@ objects. The other rules move the path within the road's edge margin as before.
    driver did (it was ahead when they came alongside, so the one that came alongside first keeps its line): the
    driver's path keeps at least half the two widths plus `clearance` from that vehicle's lateral, moving away from it
    and never toward it.
-3. Passing: when the vehicle ahead on its path, a vehicle and not a standing object (which clearing serves), lowers the
-   driver's plan, the driver weighs the two constant offsets at
-   which its path passes that vehicle's lateral by half the two widths plus `clearance` on either side, each within the
-   road's edge margin, by the speed its plan allows behind the vehicle ahead on that path (the current curve speeds
-   serve). A side counts only while its path meets no standing object (a fixed one, the only kind drivers see) ahead
-   within the driver's lookahead: none occupies that path, and its steering path into it meets none, as the vehicle
-   ahead is judged; the racing line keeps clear of the bodies on the road ([Racing lines](#racing-lines)), and a driver
-   leaves it to pass only where the pass hits none. It takes the side exceeding its constrained plan by more than
-   `passingMargin`, the left on a tie. The pass then holds while that vehicle is ahead, no farther than the gap the
-   pass began from plus half the two lengths, its side stays within the edge margin and its path still meets no
-   standing object: the target stays while it clears that vehicle by the same distance, else moves out to clear it.
-   Alongside, giving room takes over.
 
-Every target but a clearing one lies within the road's edge margin: half the driver's width plus `edgeClearance` (0.3 m)
+Avoiding. A path's speed is the speed the driver's plan allows behind the vehicle ahead on that path (the nearest
+vehicle or standing object ahead that occupies it or that the driver's steering path into it meets, as the vehicle ahead
+is judged; the current curve speeds serve); what blocks a path is that vehicle ahead, when it holds the path's speed
+below the plan without a vehicle ahead. While nothing blocks the original path, the driver takes it once its move to its
+target is over, or when its target is the original path; until then, and whenever the original path is blocked, it
+weighs paths at constant offsets: the original path, the current one (the target it heads for, unless yielding or giving
+room applies, whose offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what
+blocks those in turn, each blocker's sides once. A side lies beside its blocker at the blocker's station by half the two
+widths plus `clearance`, outside both the lateral a vehicle is at and the lateral it is heading for, as an offset from
+the line at the resolution rounded outward; paths of the same offset are weighed once. A side is open while it lies
+within its range there, beside a vehicle the road's edge margin and beside a standing object the ground inside the
+course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
+wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
+side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A driver that does
+not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
+vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short
+of that object, whose own sides are weighed in turn; the original and the current path always are choices. Of the
+choices within `passingMargin` (0.15 m/s) of the fastest, the driver takes the one nearest its target, the left on a
+tie. So it leaves the line only for a path faster than the line by more than the passing margin, and goes back to the
+line once nothing blocks the line and its move is over; it keeps no memory of a pass, and a side another vehicle comes
+to block is weighed again at the next plan. Beside a standing object its blend ends half the two lengths before the
+object; beside a vehicle it takes its usual length. Only a standing object's side holds the path within the ground
+inside the course limits (`clearing`); the racing line keeps clear of the bodies on the road ([Racing
+lines](#racing-lines)), and the rule is the same wherever the driver is, off the road included: from there it takes the
+path back to the line clear of the objects. With no open side faster, the blocker holds the plan back until one opens.
+
+Every target but a standing object's side lies within the road's edge margin: half the driver's width plus `edgeClearance` (0.3 m)
 inside the edges of the road it drives; and the path keeps within it, holding at the margin wherever the line plus the
 offset would leave it (or at the line, where the line itself lies outside the margin). The target is read in steps of
 `resolution` (0.25 m); a new one blends the offset from its value at the driver's station to the target by a cosine over
