@@ -297,6 +297,10 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, end + sight),
         );
         const second = arcRoad(tables[1]!.profile, end + sight);
+        // The second road with its angle 0, as its program raises its rows where its camera does not tilt.
+        const levelled = { height: second.height, run: second.run, angle: () => 0, departure: second.departure };
+        const marks = levelMarks(cpus[1], stage);
+        const levelAt = (p: number) => marks.filter((m) => m.start <= p).at(-1)?.level ?? false;
         const recordAt = (road: RoadNumber, p: number): RoadPlanRecord => {
           const plan = tables[road - 1]!.plan;
           let k = 0;
@@ -315,7 +319,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
             }),
           ),
         );
-        const compared = { nearest: 0, rows: 0, entries: 0 };
+        const compared = { nearest: 0, rows: 0, levelRows: 0, entries: 0 };
         const unread = {
           scroll: [Infinity, -Infinity],
           priorities: {} as Record<number, number>,
@@ -377,17 +381,26 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
                 // The second road's rows against `rowsAt`: the row k up from the nearest at its rise.
                 if (road === 2) {
                   const rows = rowsAt(screen, second, p);
+                  // As its program draws them: its camera tilted by the road's angle under the car only where the
+                  // car's profile record is not marked level.
+                  const level = levelAt(p);
+                  if (level) compared.levelRows++;
+                  const drawn = level ? rowsAt(screen, levelled, p) : rows;
                   for (const [k, up] of f.rises) {
                     // A row the original shows: its nearest row's, less its index and its rise, within its screen.
                     if (!(SHOWN - 1 - k - up >= 0 && SHOWN - 1 - k - up < SHOWN)) continue;
                     compared.rows++;
                     const model = SCREEN_ROWS - 1 - k - rows[k - 1]!;
                     if (up !== model)
-                      unlike.add(rowsBy(Math.abs(up - model)), {
+                      unlike.add(rowsBy(Math.abs(up - model)), { ...where, level, row: k, code: up, read: model });
+                    const unmarked = SCREEN_ROWS - 1 - k - drawn[k - 1]!;
+                    if (up !== unmarked)
+                      unlike.add(`level${rowsBy(Math.abs(up - unmarked)).replace(/^r/, 'R')}`, {
                         ...where,
+                        level,
                         row: k,
                         code: up,
-                        read: model,
+                        read: unmarked,
                       });
                   }
                 }
@@ -417,6 +430,29 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
     [CISCO_HEAT_ROMS],
   ),
 });
+
+/**
+ * The second road's profile records' level marks in stage `stage`, from its road CPU's program `program`: a record whose
+ * +0x16 has its top bit set (R2 0x17D8, R1 0x15DC: `tst.w $16(a5)`, `bmi`) is one under which neither road CPU tilts its
+ * camera by the road's angle, its rows raised by the road's height ahead alone (R1 0x2126: `$c009a` set).
+ */
+function levelMarks(program: Uint8Array, stage: number) {
+  instruction(program, 0x17d8, [0x4a6d, 0x0016, 0x6b00], "the second road's level mark (tst.w $16(a5), bmi)");
+  const at = CISCO_HEAT_TABLES.stageTables[1];
+  const [disp] = instruction(program, at, [0x41fa, null], "the second road's stage tables (lea pc)");
+  const table = at + 2 + ((disp << 16) >> 16) + 16 * stage;
+  const [starts, records] = [8, 12].map((k) => word(program, table + k) * 0x10000 + word(program, table + k + 2));
+  const marks: { start: number; level: boolean }[] = [];
+  for (let k = 0; ; k++) {
+    const start = word(program, starts! + 4 * k) * 0x10000 + word(program, starts! + 4 * k + 2);
+    if (start === 0xffffffff || (k > 0 && start <= marks.at(-1)!.start)) break;
+    marks.push({ start, level: (word(program, records! + PROFILE_BYTES * k + 0x16) & 0x8000) !== 0 });
+  }
+  return marks;
+}
+
+/** A profile record's bytes. */
+const PROFILE_BYTES = 24;
 
 /**
  * Which line of a picture a row draws, unread by the conversion: its kind's first line (R1 0x2848) plus its word of

@@ -180,8 +180,16 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
 - **What it confirms.** The layers' palettes as the main program loads them (M 0x2730 to 0x2752, M 0xED4A to 0xEDCC)
   are `stagePalettes`'s, and each nearest row's line and entry are `nearestLine`'s and `rowEntry`'s, in every stage.
   The second road's rows it shows lie within a row of `rowsAt`'s in 55 to 85 % of them, a stage, the main's pitch,
-  yaw and horizon 0; others lie 2 to hundreds of rows from them, chiefly its far rows (`row-ticks` names where), and
-  what moves them so is not read.
+  yaw and horizon 0, and 4 rows or more from them in 9 to 38 %, chiefly its far rows (`row-ticks` names where).
+- **Its level marks.** A profile record whose +0x16 has its top bit set is one under which neither road CPU tilts its
+  camera by the road's angle (R2 0x17D8 and R1 0x15DC: `tst.w $16(a5)`, `bmi`): its rows are raised by the road's
+  height ahead alone (R1 0x2126, `$c009a` set), its camera level. The second road's records so marked hold 20, 48, 74,
+  100 and 80 % of its positions in STAGES 1 to 5. `rowsAt` tilts its camera everywhere; with it level where the car's
+  record is marked, the second road's rows lie within a row of `rowsAt`'s in 91 to 97 % of them, a stage, and 4 rows
+  or more from them in 0.3 % at most, and the rest is the next item's.
+- **Its records' heights.** Where a profile record starts, its program takes the table's height (+6, R1 0x1FCA), where
+  `arcRoad` lays its arcs on from the first record's ([its 3D road](#its-3d-road)): so its road steps by their
+  difference there, by up to 0.4 m near STAGE 2's goal (its near rows 19 rows lower at 599,360).
 
 ## Its camera
 
