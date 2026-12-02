@@ -132,6 +132,10 @@ const hook = {
   },
 };
 apRecord.hook = RECORD ? hook : null;
+// Without the hooks, the race counts the avoiding rule's time and the plans (inside each update's time).
+apRecord.timing = !RECORD;
+const avoidMs: number[] = [],
+  plans: number[] = [];
 
 // ---------------------------------------------------------------- the run
 const maxSteps = Math.round(SECONDS / SIM_DT);
@@ -143,6 +147,7 @@ const targets = new Map<
   { to: number; changes: { t: number; from: number }[]; returns: number; minutes: number }
 >();
 const offLane = new Map<string, number>();
+const farthest = new Map<string, any>();
 let goSteps = 0;
 for (;;) {
   const ready = race.outcome.status === 'READY' || race.countdown.remainingSeconds > 0;
@@ -163,6 +168,12 @@ for (;;) {
   race.advance(null);
   const t1 = process.hrtime.bigint();
   times.push(Number(t1 - t0) / 1e6);
+  if (apRecord.timing) {
+    avoidMs.push(apRecord.avoidMs);
+    plans.push(apRecord.plans);
+    apRecord.avoidMs = 0;
+    apRecord.plans = 0;
+  }
   goSteps++;
   // After the update, outside the timing.
   const bodies = bodiesOf();
@@ -188,7 +199,30 @@ for (;;) {
       }
     } else if (b.driving && kindOfBody(b).kind === 'traffic') {
       const away = Math.abs(b.vehicle.course.l - b.driving.target(b.vehicle.course.s));
-      offLane.set(b.id, Math.max(offLane.get(b.id) ?? 0, away));
+      if (away > (offLane.get(b.id) ?? 0)) {
+        offLane.set(b.id, away);
+        // Where and when, and the vehicles within 30 m along the road then.
+        const { s, l } = b.vehicle.course;
+        const edges = race.laneField.roadEdges(s);
+        farthest.set(b.id, {
+          t: +now.toFixed(3),
+          type: b.model.compiledVehicle.id,
+          s: +s.toFixed(1),
+          l: +l.toFixed(2),
+          lane: +b.driving.target(s).toFixed(2),
+          edges: { left: +edges.left.toFixed(2), right: +edges.right.toFixed(2) },
+          onRoad: l >= edges.left && l <= edges.right,
+          near: bodies
+            .filter((o) => o !== b && Math.abs(o.vehicle.course.s - s) < 30)
+            .map((o) => ({
+              ...kindOfBody(o),
+              id: o.id,
+              ds: +(o.vehicle.course.s - s).toFixed(1),
+              dl: +(o.vehicle.course.l - l).toFixed(2),
+              speed: +o.vehicle.speed.toFixed(1),
+            })),
+        });
+      }
     }
   }
   hashes.push(h.digest('hex'));
@@ -215,9 +249,20 @@ const out = {
     maxMs: sorted.at(-1),
   },
   targets: [...targets].map(([id, r]) => ({ id, changes: r.changes.length, returns: r.returns, minutes: r.minutes })),
-  offLane: [...offLane].map(([id, away]) => ({ id, away })),
+  offLane: [...offLane].map(([id, away]) => ({ id, away, at: farthest.get(id) })),
+  avoid: avoidMs.length
+    ? {
+        meanMs: avoidMs.reduce((a, b) => a + b, 0) / avoidMs.length,
+        p99Ms: [...avoidMs].sort((a, b) => a - b)[Math.floor(0.99 * (avoidMs.length - 1))],
+        maxMs: Math.max(...avoidMs),
+        plansMean: plans.reduce((a, b) => a + b, 0) / plans.length,
+        plansMax: Math.max(...plans),
+      }
+    : null,
   drivers: [...drivers.values()].map((d) => ({ ...d, lastT: undefined })),
   hashes,
 };
 if (OUT) writeFileSync(OUT, JSON.stringify(out));
-console.log(JSON.stringify({ seconds: out.seconds, status: out.status, record: RECORD, update: out.update }));
+console.log(
+  JSON.stringify({ seconds: out.seconds, status: out.status, record: RECORD, update: out.update, avoid: out.avoid }),
+);

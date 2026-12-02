@@ -37,11 +37,15 @@ const vehicle = (s, l, speed, own = null) => ({
   standing: false,
 });
 
-/** The offset the driver at the origin, at 40 m/s heading for `to`, takes among `others` between road `edges`. */
-function avoid(others, to = 0, edges = { left: -7, right: 7 }) {
+/**
+ * The target the driver at the origin, at 40 m/s heading for `to` by a move from station `at` over `length` metres, takes
+ * among `others` between road `edges`: its offset, the station it is to be reached by and whether it is beside a fixed
+ * object.
+ */
+function aim(others, to = 0, edges = { left: -7, right: 7 }, { at = 0, length = 0 } = {}) {
   const following = createLaneFollowing(laneField, { end: Infinity });
   const self = vehicle(0, to, FREE, driver);
-  const offset = { from: to, to, at: 0, length: 0, clearing: false, alongside: new Map() };
+  const offset = { from: to, to, at, length, clearing: false, alongside: new Map() };
   const sightings = [self, ...others].sort((a, b) => a.s - b.s);
   const speedBehind = (end) =>
     end === null
@@ -55,7 +59,7 @@ function avoid(others, to = 0, edges = { left: -7, right: 7 }) {
                 Math.max(0, end.s - self.s - end.clearance - end.gap - FREE * PLANNED_DRIVER.responseSeconds),
           ),
         );
-  return following.offsetTarget({ lane: LINE, at: 0 }, self, sightings, {
+  const target = following.offsetTarget({ lane: LINE, at: 0 }, self, sightings, {
     line: () => 0,
     path: () => to,
     edges: () => edges,
@@ -63,8 +67,11 @@ function avoid(others, to = 0, edges = { left: -7, right: 7 }) {
     offset,
     lapLength: null,
     speedBehind,
-  }).value;
+  });
+  return { ...target };
 }
+/** The offset `aim` gives. */
+const avoid = (...args) => aim(...args).value;
 
 // Beside a 2 m wide vehicle a 2 m wide driver keeps half the two widths plus `clearance`.
 const SIDE = 2 + CONDUCT.clearance;
@@ -101,4 +108,26 @@ test('a driver does not move to a side a vehicle alongside takes, even to pass',
   const edges = { left: -7, right: 3 };
   assert.equal(avoid([slow], 0, edges), -SIDE);
   assert.equal(avoid([slow, vehicle(-1, -SIDE, FREE)], 0, edges), 0);
+});
+
+test('a driver moving to a side does not go back to the line while the move lasts, and does once it is over', () => {
+  // Midway through a 60 m move to the left side, nothing holding the line: it keeps on to that side.
+  assert.equal(avoid([], -SIDE, undefined, { at: -20, length: 60 }), -SIDE);
+  // The move over: back to the line.
+  assert.equal(avoid([], -SIDE, undefined, { at: -60, length: 60 }), 0);
+});
+
+test('a driver moves beside a vehicle over its usual length, and beside a fixed object ends the move before it', () => {
+  // A slow vehicle 40 m ahead, closed on in 2 s: the side it takes has no station to be reached by.
+  const beside = aim([vehicle(40, 0, 20)]);
+  assert.equal(beside.value, -SIDE);
+  assert.equal(beside.by, Infinity);
+  assert.equal(beside.clearing, false);
+  // A fixed object 1 m long and wide on the line 60 m ahead: beside it within the ground, the move ending half the two
+  // lengths before it.
+  const object = { s: 60, l: 0, length: 1, width: 1, speed: 0, heading: 0, target: 0, driver: null, standing: true };
+  const clear = aim([object]);
+  assert.equal(clear.value, -((2 + 1) / 2 + CONDUCT.clearance));
+  assert.equal(clear.by, 60 - (4 + 1) / 2);
+  assert.equal(clear.clearing, true);
 });

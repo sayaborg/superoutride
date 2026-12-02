@@ -401,12 +401,13 @@ export function createLaneFollowing(
    * A side is open within the road's edge margin beside a vehicle, within the ground inside the course limits beside a
    * fixed object, while no vehicle alongside or closing from behind takes it. A driver that does not pass (traffic of
    * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows.
-   * Among the paths within `passingMargin` of the fastest it keeps the one nearest its target, the left on a tie. Going
-   * beside an object, it reaches the side before it would close on the object, at both their speeds now, footprint to
-   * footprint. `line` is the racing line's lateral and `path` the driver's path now, `edges` the road's edges and
-   * `ground` the ground inside the course limits, `offset` the driver's path offset, whose memory of vehicles alongside
-   * this updates, `lapLength` is a circuit's lap (null elsewhere), and `speedBehind` gives the driver's plan behind a
-   * vehicle ahead.
+   * Among the paths within `passingMargin` of the fastest it keeps the one nearest its target, the left on a tie. While
+   * it moves to a target other than the original path, it weighs so even when nothing blocks the original path, and
+   * takes that path only once the move is over. Beside a standing object it reaches the side half the two lengths
+   * before it; beside a vehicle it moves over its usual blend length. `line` is the racing line's lateral and `path` the
+   * driver's path now, `edges` the road's edges and `ground` the ground inside the course limits, `offset` the driver's
+   * path offset, whose memory of vehicles alongside this updates, `lapLength` is a circuit's lap (null elsewhere), and
+   * `speedBehind` gives the driver's plan behind a vehicle ahead.
    */
   const offsetTarget = (
     intent: LaneIntent,
@@ -420,7 +421,11 @@ export function createLaneFollowing(
     const free = speedBehind(null);
     const original = weigh(self, sightings, options, free, prior ?? 0, false, null);
     target.by = Infinity;
-    if (original.blocker === null) {
+    // Nothing blocks the original path: the driver takes it once its move to its target is over, or when that target
+    // is the original path; until then it weighs as when blocked, so it keeps on to a target as fast.
+    const moved = offset.length <= 0 || self.s >= offset.at + offset.length;
+    const toOriginal = !offset.clearing && Math.round(original.value / resolution) * resolution === offset.to;
+    if (original.blocker === null && (moved || toOriginal)) {
       [target.value, target.clearing] = [original.value, false];
       apRecord.hook?.avoid({
         self,
@@ -490,16 +495,9 @@ export function createLaneFollowing(
     });
     target.value = chosen.value;
     target.clearing = chosen.object === null ? (chosen === original ? false : offset.clearing) : chosen.object.standing;
+    // Beside a standing object the move ends half the two lengths before it; beside a vehicle it takes its usual length.
     const object = chosen.object;
-    if (object !== null) {
-      const footprint = (self.length + object.length) / 2;
-      const closing = self.speed - Math.max(0, object.speed);
-      target.by = object.standing
-        ? object.s - footprint
-        : closing > 0
-          ? self.s + (self.speed * Math.max(0, object.s - self.s - footprint)) / closing
-          : Infinity;
-    }
+    if (object?.standing) target.by = object.s - (self.length + object.length) / 2;
     return target;
   };
   /*

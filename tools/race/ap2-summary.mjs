@@ -76,6 +76,12 @@ for (const [name, n, ap1bFile] of runs) {
   console.log(` pushed traffic: base ${off(base)} | AP-2 ${off(plain)}`);
   const w = (u) => `mean ${r(u.meanMs, 3)} p99 ${r(u.p99Ms, 3)} max ${r(u.maxMs, 2)} ms`;
   console.log(` update: base ${w(base.update)} | AP-2 ${w(plain.update)} | ratio mean ${r(plain.update.meanMs / base.update.meanMs, 3)} p99 ${r(plain.update.p99Ms / base.update.p99Ms, 3)}`);
+  const av = (a) => (a ? `avoid mean ${r(a.meanMs, 4)} p99 ${r(a.p99Ms, 3)} max ${r(a.maxMs, 2)} ms; plans/update mean ${r(a.plansMean, 2)} max ${a.plansMax}` : '-');
+  console.log(` avoiding rule: base ${av(base.avoid)} | AP-2 ${av(plain.avoid)}`);
+  for (const [label, run] of [['base', base], ['AP-2', plain]]) {
+    const far = [...run.offLane].sort((a, b) => b.away - a.away)[0];
+    if (far?.at) console.log(` farthest pushed (${label}): ${r(far.away, 2)} m`, JSON.stringify(far.at));
+  }
   console.log(' progress (ap1b -> AP-2):');
   for (let i = 0; i < plain.competitors.length; i++) {
     const a = ap1b.competitors[i],
