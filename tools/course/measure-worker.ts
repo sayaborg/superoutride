@@ -4,6 +4,12 @@ import { runMeasureJob, type MeasureJob, type MeasureResult } from '../authoring
 import { createNodeContentStore } from '../build/node-content-store.js';
 import { requireCompiled } from './authoring-io.js';
 
-/** The measurement tool's worker: one job on the content compiled through the authoring core. */
-const content = requireCompiled(await compileContent(createNodeContentStore(), { measured: false }));
-parentPort!.postMessage(runMeasureJob(content, workerData as MeasureJob) satisfies MeasureResult);
+/**
+ * The measurement tool's worker: one job on the content compiled through the authoring core, its own courses alone, so
+ * that a measurement holds only what it measures.
+ */
+const job = workerData as MeasureJob;
+const content = requireCompiled(
+  await compileContent(createNodeContentStore(), { measured: false, courses: job.courses }),
+);
+parentPort!.postMessage(runMeasureJob(content, job) satisfies MeasureResult);

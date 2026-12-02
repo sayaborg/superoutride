@@ -38,8 +38,12 @@ try {
 
 async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   const started = performance.now();
-  const content = requireCompiled(await compileContent(store, { measured: false }));
-  const plan = await planMeasurement(store, content, verb !== 'generate');
+  // The compiled content serves the plan alone: the plan keeps plain values, so it is released before the jobs run.
+  const plan = await planMeasurement(
+    store,
+    requireCompiled(await compileContent(store, { measured: false })),
+    verb !== 'generate',
+  );
   const { writes, report } = plan.assemble(await runJobs(plan.jobs));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
   if (verb === 'compare') {
