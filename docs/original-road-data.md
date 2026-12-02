@@ -197,7 +197,9 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   once, to check a model or a value against it: `height-ticks`, the heights' procedure tick by tick, every table the
   courses name, at the original's top speed; `goal-ticks`, CHASE H.Q.'s speed routine tick by tick from a standing
   start, its top speed and the tick it reaches it, and each stage's goal with its criminal's routines and its time run
-  beside it, against the values its conversion takes. No conversion runs an original's code, and nothing encrypted is
+  beside it, against the values its conversion takes; `row-ticks`, CISCO HEAT's two road CPUs' frame tick by tick from
+  each stage's start at its top speed, the rows they write against what its readers take of them, and its road layers
+  drawn at the places named as its board shows them. No conversion runs an original's code, and nothing encrypted is
   run. K has no MAME (K, 2026-11-05), so what a stage would see running is read statically, or run so where one CPU's
   routine suffices: a study's runs by throwaway steps outside the repository, their outputs under
   `reference-media/<original>/research/`, and a check a conversion's value needs by a research command (K, 2026-11-06).

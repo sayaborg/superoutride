@@ -259,3 +259,20 @@ test('a call takes its A5, A6 and stack; move to CCR sets every flag; regions be
   assert.equal(cpu.ccr, X | N | Z | V | C);
   assert.equal(cpu.a[7], RAM + 0x800);
 });
+
+test('nop changes nothing; a watch reads the registers before the instruction at its address runs', () => {
+  const seen = [];
+  const cpu = run([0x7005, 0x4e71, 0x5280, 0x4e71, RTS], (c) => (c.ccr = X | C), {
+    // moveq #5,D0; nop; addq.l #1,D0; nop
+    watch: new Map([
+      [2, (c) => seen.push([c.programCounter, c.d[0]])],
+      [6, (c) => seen.push([c.programCounter, c.d[0]])],
+    ]),
+  });
+  assert.equal(cpu.d[0], 6);
+  assert.deepEqual(seen, [
+    [2, 5],
+    [6, 6],
+  ]);
+  assert.equal(cpu.ccr, 0);
+});

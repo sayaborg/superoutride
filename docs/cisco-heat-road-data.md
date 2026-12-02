@@ -150,6 +150,37 @@ CPU's, road 2's the second's, alike but for their sky's fade.
   from its stage's position (M 0xEFF6, a long a stage: 310,000 in STAGE 1, 560,000 in the others) its fade (M 0xEF62)
   lays the eight sets after it over them 16 bytes a tick, 96 ticks, over layer 0, and in STAGE 5 over both (`skyFade`).
 
+## Its rows run on its code
+
+`row-ticks` runs each road CPU's frame on its own code ([running an original's
+code](original-road-data.md#rules-of-the-originals)): its main loop's copy of the main program's words (R1 0x486) and
+its two routines (R1 0x3102 and 0x141E; R2 0x3106 and 0x141E, its start at R2 0x29B6, its later routines 4 bytes on),
+the car at the original's top speed from each stage's start, the main program's words all 0 but the car's position,
+lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn of the main's, which are not run.
+
+- **Its rows' words.** A row of the 224 from the screen's row 16 is three words (R1 0x622, copied to the layer's RAM
+  each frame): its line (`$c2000`), its scroll (`$c1c00`), the screen's pixel x showing the line's pixel x + scroll
+  modulo 1,024, and its entry and priority (`$c1e00`, bits 0 to 5 and 8 to 10).
+- **Its lines by depth.** A row draws a line of its record's picture chosen by its depth: its kind's first line (R1
+  0x2848) plus the word of the table at R1 0x23A0E at its depth (a word each two positions), 294 at the nearest row and
+  26 at its farthest, within 2.2 of 294 × its pinhole's scale there. So each picture is its nearest line drawn smaller
+  line by line, and its nearest line is its road across.
+- **Its entries.** The nearest row's (R1 0x19AC to 0x19DE) is `rowEntry`'s. Every other row's takes its stripes'
+  table at its record's stripes' word plus the car's phase plus its depth modulo 1,024 (R1 0x317A, a word a row; R1
+  0x2688 between two rows' depths), so that past 1,024 positions its stripes lie 4 positions behind each 1,024; and a
+  record whose variant is 0x3F or more takes its variant's bits 0 to 5 alone, its stripes not read (R1 0x243A, 0x26D2):
+  kind 12's variant 0x3F entry 63, kind 14's 0x42 and 0x43 entries 2 and 3.
+- **Its two layers.** The board draws the first layer's rows of priority 5 to 7 with every pen, then the second's with
+  pen 15 clear, then the tile planes, then both layers' rows of priority 1 to 4 and of priority 0 with pen 15 clear, the
+  second over the first (MAME's description). Its rows' priorities are 0 near, 1 where a sprite stands behind them, and
+  5 far and above its road (the sky's rows, and a picture of kind 24, line 2,043 with priority 5): so the second road
+  covers the first wherever its pens are not 15, and the first road's far rows lie under the tile planes.
+- **What it confirms.** The layers' palettes as the main program loads them (M 0x2730 to 0x2752, M 0xED4A to 0xEDCC)
+  are `stagePalettes`'s, and each nearest row's line and entry are `nearestLine`'s and `rowEntry`'s, in every stage.
+  The second road's rows it shows lie within a row of `rowsAt`'s in 55 to 85 % of them, a stage, the main's pitch,
+  yaw and horizon 0; others lie 2 to hundreds of rows from them, chiefly its far rows (`row-ticks` names where), and
+  what moves them so is not read.
+
 ## Its camera
 
 Each road CPU draws its road's 92 rows up from the nearest at depths from its table (R1 0x3232, R2 0x3236; the `lea` at

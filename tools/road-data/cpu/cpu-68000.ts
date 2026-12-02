@@ -4,9 +4,9 @@
  * 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and the
  * instructions the routines it runs use, with their condition codes, X among them: moves and register lists, adds,
  * subtracts, compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and rotations, branches,
- * calls, jumps through tables, frames, traps and returns ([Running an original's code](../../../docs/original-road-data.md#rules-of-the-originals)).
+ * calls, jumps through tables, frames, traps, returns and `nop` ([Running an original's code](../../../docs/original-road-data.md#rules-of-the-originals)).
  * Any other instruction, an odd word access or a write outside the RAM and its regions is an error: the routine is not
- * one this CPU runs.
+ * one this CPU runs. A call may watch addresses, reading the registers and memory before the instruction at each runs.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 
@@ -44,6 +44,11 @@ export interface CallOptions {
   readonly stack?: number;
   /** Routines a call or jump to returns from at once, as if run: sound or other hardware the routine does not need. */
   readonly skip?: ReadonlySet<number>;
+  /**
+   * Addresses at which a research command reads the registers and the memory, each before the instruction there runs:
+   * what the routine computes on its way, which it keeps nowhere.
+   */
+  readonly watch?: ReadonlyMap<number, (cpu: Cpu68000) => void>;
 }
 
 /** A value's `size` bytes, unsigned; and signed. */
@@ -62,6 +67,7 @@ export class Cpu68000 {
   private c = false;
   private trapped = false;
   private skip: ReadonlySet<number> = new Set();
+  private watch: ReadonlyMap<number, (cpu: Cpu68000) => void> = new Map();
 
   /** The CPU over `program` (read-only from 0), `ram` (from `ramStart`) and `regions` beside it. */
   constructor(
@@ -80,11 +86,13 @@ export class Cpu68000 {
     if (options.a6 !== undefined) this.a[6] = options.a6;
     this.a[7] = (options.stack ?? this.ramStart + this.ram.length) - 4;
     this.skip = options.skip ?? new Set();
+    this.watch = options.watch ?? new Map();
     this.write(this.a[7]!, LONG, RETURNED);
     this.pc = address;
     this.trapped = false;
     for (let count = 0; this.pc !== RETURNED && !this.trapped; count++) {
       if (count >= MOST_INSTRUCTIONS) throw romDiffers(`The routine at 0x${address.toString(16)} does not return`);
+      this.watch.get(this.pc)?.(this);
       this.step();
     }
   }
@@ -99,6 +107,11 @@ export class Cpu68000 {
     this.z = (value & 4) !== 0;
     this.v = (value & 2) !== 0;
     this.c = (value & 1) !== 0;
+  }
+
+  /** The address of the instruction to run next: within a watch, the one watched. */
+  get programCounter() {
+    return this.pc;
   }
 
   /** A RAM word or long, unsigned, at its offset; and one written. */
@@ -515,6 +528,7 @@ export class Cpu68000 {
           this.pc = this.pop();
           return;
         }
+        if (op === 0x4e71) return; // nop
         if ((op & 0xfff0) === 0x4e40) {
           // trap: the program waits there, for its next frame or its system; the run ends.
           this.trapped = true;
