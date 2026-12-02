@@ -4,7 +4,7 @@ import { rgb555Of } from '../../tools/road-data/jaleco/palette.ts';
 import { tilePen } from '../../tools/road-data/jaleco/ms1-tiles.ts';
 import { boardScenes, boardSky, scenePicture, SKY_MIDDLE, skyRamp } from '../../tools/road-data/jaleco/ms1-skies.ts';
 import { lineRuns, paintedRuns, roadPictureOf } from '../../tools/road-data/jaleco/road-lines.ts';
-import { roadTables } from '../../tools/road-data/jaleco/road-tables.ts';
+import { roadTables, TURN_UNITS } from '../../tools/road-data/jaleco/road-tables.ts';
 import { twoRoadPlan } from '../../tools/road-data/jaleco/road-plan.ts';
 import { spritePen } from '../../tools/road-data/jaleco/zoom-sprites.ts';
 import { boardUses, zoomBoards } from '../../tools/road-data/jaleco/zoom-boards.ts';
@@ -156,14 +156,8 @@ test("a line's runs are its pens' from its centre, its surface's runs, the lines
   assert.deepEqual([lanes.half, lanes.inside, lanes.outer], [20, 10, 5.5]);
 });
 
-/** Where the road CPUs read their tables in the programs below: R1 0x1652, R2 0x1642, a turn 65,536. */
-const TABLES = Object.freeze({
-  stages: 5,
-  stageTables: [0x1652, 0x1642],
-  planBytes: 28,
-  profileBytes: 24,
-  turnUnits: 0x10000,
-});
+/** Where the road CPUs read their tables in the programs below: R1 0x1652, R2 0x1642. */
+const TABLES = Object.freeze({ stages: 5, stageTables: [0x1652, 0x1642] });
 const LIMITS = Object.freeze({ heading: (0.03 * Math.PI) / 180, position: 14 });
 
 /**
@@ -180,7 +174,7 @@ function roadProgram(road, plan, profile) {
   [0x2000, 0x3000, 0x4000, 0x5000].forEach((v, k) => long(at + 4 * k, v));
   plan.forEach((r, k) => {
     long(0x2000 + 4 * k, r.start);
-    const a = 0x3000 + TABLES.planBytes * k;
+    const a = 0x3000 + 28 * k;
     put(a, [r.flag, r.radius]);
     long(a + 6, r.y);
     long(a + 0xa, r.x);
@@ -190,7 +184,7 @@ function roadProgram(road, plan, profile) {
   long(0x2000 + 4 * plan.length, 0xffffffff);
   profile.forEach((r, k) => {
     long(0x4000 + 4 * k, r.start);
-    const a = 0x5000 + TABLES.profileBytes * k;
+    const a = 0x5000 + 24 * k;
     put(a, [r.flag, r.radius]);
     long(a + 6, r.height);
     put(a + 0xe, [r.grade & 0xffff]);
@@ -206,7 +200,7 @@ test("a road's tables are its road CPU's, a flag's top bit an arc to the right, 
   const plan = [
     { start: 0, radius: 0, flag: 0, heading: 0, x: 0, y: 0, kind: 8 },
     { start: 1000, radius: R, flag: 0x8000, heading: 0, x: 1000, y: 0 },
-    { start: 1000 + Math.round(turn), radius: 0, flag: 0, heading: TABLES.turnUnits / 4, x: 1000 + R, y: R },
+    { start: 1000 + Math.round(turn), radius: 0, flag: 0, heading: TURN_UNITS / 4, x: 1000 + R, y: R },
   ];
   const profile = [{ start: 0, radius: 0, flag: 0, height: 0, grade: 0 }];
   for (const road of [1, 2]) {
@@ -221,7 +215,7 @@ test("a road's tables are its road CPU's, a flag's top bit an arc to the right, 
   }
   // Laid by the shared rule its arc turns right, onto the table's next heading and position.
   const tables = roadTables(roadProgram(2, plan, profile), TABLES, 2, 1, 9000);
-  const laid = twoRoadPlan(TABLES, tables.plan, tables.plan, 9000, 0.0162, () => 10, LIMITS);
+  const laid = twoRoadPlan(tables.plan, tables.plan, 9000, 0.0162, () => 10, LIMITS);
   assert.ok(Math.abs(laid.p.elements[1].turn + Math.PI / 2) < 1e-3);
   assert.ok(laid.p.fidelity.position < 1 && laid.p.fidelity.heading < LIMITS.heading);
   assert.deepEqual(laid.beside.partings, []);

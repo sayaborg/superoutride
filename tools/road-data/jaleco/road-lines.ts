@@ -47,14 +47,14 @@ export interface PaintedRun extends PenRun {
   readonly paint: RunPaint;
 }
 
-/** A line's surface's pen: the pen of the run at its centre. */
-export const centreSurface = (runs: readonly PenRun[]): number | null => runs.find((r) => r.from <= 0 && r.to > 0)!.pen;
+/** The pen of the run at a line's centre. */
+const centreSurface = (runs: readonly PenRun[]): number | null => runs.find((r) => r.from <= 0 && r.to > 0)!.pen;
 
 /**
- * A line's surface's pen, CISCO HEAT's: the pen its runs cover most of the line with between its two end runs, the run
- * at its centre a lane line; the centre's, a line of one or two runs.
+ * A line's surface's pen: the pen its runs cover most of the line with between its two end runs, the run at its centre
+ * a lane line; the centre's, a line of one or two runs.
  */
-export function widestSurface(runs: readonly PenRun[]): number | null {
+function widestSurface(runs: readonly PenRun[]): number | null {
   const width = new Map<number, number>();
   for (const r of runs.slice(1, -1)) if (r.pen !== null) width.set(r.pen, (width.get(r.pen) ?? 0) + r.to - r.from);
   let [pen, most] = [centreSurface(runs), 0];
@@ -63,15 +63,11 @@ export function widestSurface(runs: readonly PenRun[]): number | null {
 }
 
 /**
- * A line's runs with their paints: its surface's pen (`surface`, the run at its centre's by default) is its surface's
- * runs; the runs between the outermost of them are lines; from those out to the runs that reach the line's ends,
+ * A line's runs with their paints: its surface's pen (`widestSurface`) is its surface's runs; the runs between the outermost of them are lines; from those out to the runs that reach the line's ends,
  * edges; those two runs the ground, or clear. A line of one run is all surface.
  */
-export function paintedRuns(
-  runs: readonly PenRun[],
-  surfaceOf: (runs: readonly PenRun[]) => number | null = centreSurface,
-): PaintedRun[] {
-  const surface = surfaceOf(runs);
+export function paintedRuns(runs: readonly PenRun[]): PaintedRun[] {
+  const surface = widestSurface(runs);
   const first = runs.findIndex((r) => r.pen === surface);
   const last = runs.length - 1 - [...runs].reverse().findIndex((r) => r.pen === surface);
   return runs.map((r, k) => ({

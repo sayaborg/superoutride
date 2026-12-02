@@ -21,6 +21,3 @@ export function spritePen(rom: Uint8Array, tile: number, x: number, y: number): 
   if (byte === undefined) throw romDiffers(`Sprite tile ${tile} lies past the sprite ROMs`);
   return x & 1 ? byte & 15 : byte >> 4;
 }
-
-/** A zoom (0 to 255, 128 the tile's own size): a tile's side, pixels, as the board draws it. */
-export const zoomedTile = (zoom: number) => (SPRITE_TILE * zoom) / 128;

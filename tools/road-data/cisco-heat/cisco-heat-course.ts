@@ -338,7 +338,6 @@ export function ciscoHeatCourses(set: RomSet) {
     } = layBoardCourse({
       id,
       name,
-      tables: CISCO_HEAT_TABLES,
       planLimits: PLAN_LIMITS,
       rightAngles: corners,
       acrossKinds: ACROSS_KINDS,
@@ -353,7 +352,6 @@ export function ciscoHeatCourses(set: RomSet) {
       lanes,
       heights: (on) => courseHeights(on, held, end, metres, read),
       cuts: [],
-      cutAtPictures: false,
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
       laneGround: CITY,

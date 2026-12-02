@@ -44,7 +44,6 @@ export function stripesTable(program: Uint8Array, road: RoadNumber): number {
  * not read.
  */
 export function rowEntry(program: Uint8Array, road: RoadNumber, record: RoadPlanRecord, position: number): number {
-  if (record.stripes === undefined) throw romDiffers(`A plan record at ${record.start} holds no stripes' word`);
   const phase = ((position % STRIPE_PERIOD) + STRIPE_PERIOD) % STRIPE_PERIOD;
   const stripe = word(program, stripesTable(program, road) + ((record.stripes + phase) & 0xffff & 0xfffe));
   return ((record.variant & 0xff) + stripe) & ENTRY_BITS;

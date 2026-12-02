@@ -200,7 +200,7 @@ export function ciscoHeatStageRoads(
     const end = stageEnd(main, cpus, stage);
     return ([1, 2] as const).flatMap((road) => {
       const { profile } = roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, end + sight);
-      const arcs = arcRoad(CISCO_HEAT_TABLES, profile, end + sight);
+      const arcs = arcRoad(profile, end + sight);
       const cuts = stageParts(screen, arcs, end, metres);
       return cuts.slice(0, -1).map((from, k) => ({
         piece: `STAGE ${stage + 1} road ${road} part ${k + 1}`,
