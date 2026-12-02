@@ -106,7 +106,9 @@ the car than a pinhole would.
 A stage's road is cut into parts at both ends of each run of at least 200 m of the car, its sight, over which its screen
 shows no hill (no line seen more than a row from its level road's row), so that each such run is a level part and each
 part's grade is 0 at its ends; its two roads' parts are one where their 3D roads are, as in STAGES 1 to 3. So each
-stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its own.
+stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its own. Each part's piece is laid whole
+from the part's start and cut only where its road ends, as OUTRUN's tables and ENDURO RACER's cycles are: its cells
+reach past the part's end, and where they reach into the next part's, the two pieces' grade changes add.
 
 ## Its road across
 

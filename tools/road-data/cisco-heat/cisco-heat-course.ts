@@ -63,7 +63,7 @@ import {
  */
 const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 3;
+export const CISCO_HEAT_CONVERSION_VERSION = 4;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -131,12 +131,18 @@ class ReadRoad {
 
 /**
  * Each stage's two roads read back from its screen: its parts' pieces (`screen-pieces`, CISCO HEAT's `STAGE n road r
- * part k`), each solved from these ROMs' screen alone, their changes laid from each part's start.
+ * part k`), each solved from these ROMs' screen alone, their changes laid whole from each part's start and cut only
+ * where its road ends, adding where they reach into the next part's.
  */
 function readRoads(parts: readonly CiscoHeatStageRoad[], metres: number, inputs: (r: CiscoHeatStageRoad) => string) {
   const pieces = screenPieces('cisco-heat');
   const file = '/tools/road-data/shared/screen-pieces.json';
   const roads = new Map<string, Change[]>();
+  const ends = new Map<string, number>();
+  for (const part of parts) {
+    const key = `${part.stage} ${part.road}`;
+    ends.set(key, Math.max(ends.get(key) ?? 0, part.to));
+  }
   for (const part of parts) {
     const piece = pieces.piece(part.piece);
     requireInput(piece, file, `CISCO HEAT's ${part.piece} has no piece`);
@@ -146,7 +152,7 @@ function readRoads(parts: readonly CiscoHeatStageRoad[], metres: number, inputs:
       `CISCO HEAT's ${part.piece} was solved from other inputs than these ROMs': solve it again (screen-pieces)`,
     );
     const key = `${part.stage} ${part.road}`;
-    roads.set(key, [...(roads.get(key) ?? []), ...placedChanges(piece, part.from * metres, part.to * metres)]);
+    roads.set(key, [...(roads.get(key) ?? []), ...placedChanges(piece, part.from * metres, ends.get(key)! * metres)]);
   }
   return (stage: number, road: RoadNumber) => new ReadRoad(roads.get(`${stage} ${road}`) ?? []);
 }
