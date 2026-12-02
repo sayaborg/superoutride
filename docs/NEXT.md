@@ -1070,19 +1070,38 @@ touches (its brake lights flicker).
   blocks (the pass holds its side while the vehicle it passes is ahead), to a standing object on the line with no
   clearing side open, and to neither side of the vehicle ahead allowing more speed, mostly because that same vehicle
   stays ahead on either side's path. Traffic braked about three times a second, each onset 5 m (one plan cell) after
-  the last, while no vehicle ahead held its plan: the plan's speed now was the one node its cell's cornering speed did
-  not bound. Holding it so (AP's trial) took that to 0.04–0.3 a second.
+  the last, while no vehicle ahead held its plan: the plan's speed now was the one point of the plan the driver's speed
+  cap did not bound. AP's trial held it within its cell's cornering speed instead, which took that to 0.04–0.3 a
+  second but asked for a step of braking at every cell where a curve tightens; AP-1 holds it within the speed cap.
 - AP-1 (K, 2026-12-02): a driver's rules are two, the driving rule (how a vehicle drives by itself; `PLANNED_DRIVER`,
   alone in measured identity) and the rules among vehicles (following, passing and path offsets, yielding, giving room,
   merging; their values `CONDUCT`, without a version and in no measured identity), which read a driver only through
   its terms and hand it the vehicle ahead as an end of its plan ([Calibration](calibration.md#vehicle-settings),
-  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within its cell's cornering speed, as every
-  node does; `PLANNED_DRIVER.version` 10; the measured products made again once. AP_RESULTS
+  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within the driver's speed cap, as every node
+  does; a cell's cornering speed bounds the node at its end (K, 2026-12-02). `PLANNED_DRIVER.version` 10; the measured
+  products made again once: every racing line and every reference time is that of main, only their procedure identity
+  new, and the engine loudness is unchanged. Against AP's runs (seed 7, no clock, 300 s): traffic brakes 0–0.21
+  times a second where no vehicle ahead holds its plan (from 0.3–3.6), with 1–9 % of the time on the brake (from
+  2–15 %); on `section-1` rivals were held 8.9 % of the time (from 12.6 %) and the player's run driver 21.3 % (from
+  25.6 %); on RENDEZVOUS `a` rivals 31 s (from 30 s) and the run driver 30 s (from 27 s). Before it, the measurement
+  tool keeps only what it measures (each worker compiles its own courses; the plan's writes read plain values), since a
+  full measurement exceeded about 13.7 GB; regenerating everything now peaks at 11.7 GB in 18 minutes, the allocator
+  keeping what the compiled content freed.
 - The driving rule is the vehicle's (K, 2026-12-02): a DRIFT TUNED vehicle is driven only by the drift driver, every
   other vehicle only by the planned driver; the player may choose either. A DRIFT TUNED vehicle runs in its drift
   series and also as one of the traffic of a racing-line series. DRIFT TUNED vehicles are kept out of every AI-driven
   measurement (racing line timing, reference runs), so `PLANNED_DRIVER` stays the one driving rule in measured identity.
   The vehicles' mark and the drift driver come in a later stage; the rules among vehicles apply to it unchanged.
+- Left for K after AP-1:
+  - In a curve that traffic takes slower than its speed cap, short brake touches may remain. In AP-1's two runs
+    traffic spent a few seconds in such curves and began 5 of its 259 brake onsets there (where no vehicle ahead held its
+    plan); where the other onsets (up to 0.21 a second) begin is not looked into.
+  - Rivals' and the player's run driver's brake onsets still come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a
+    second, median 5.1 m). The cause is not looked into; the estimate is the plan's cells (the pedals reading the node
+    half a cell ahead, and the racing line's curvature taken cell by cell from chord differences). K looks in DEV and
+    decides.
+  - Runs of one vehicle alone on SUPER HANG-ON's and TURBO OUTRUN's courses recover many times, on main too (SUPER
+    HANG-ON EUROPE with the NSR500 of 1984: 33 recoveries): the grades, which the stage that mends them takes on (K).
 - Next: one rule for clearing (passing, giving room and clearing standing objects as one), which K decides from AP's
   report and AP-1's answers. AP-1's two runs are its baseline.
 
