@@ -48,8 +48,10 @@ test('a vehicle placed off its physics stands on the plan and profile, heading i
 });
 
 test("a rival at its last stage's parting goes on along the road not taken's picture, out of contact, and leaves", async () => {
-  // RENDEZVOUS IN OUTRUN B without traffic, seed 1: the 911 Turbo, stage 2's rival, comes to GATEWAY's fork near
-  // the player.
+  // RENDEZVOUS IN OUTRUN B without traffic, seed 1: the 911 Turbo, stage 2's rival, comes to GATEWAY's fork. A rival
+  // goes on along the picture only while the player sees it, so from its appearance until it reaches the picture the
+  // test keeps the player 30 m behind it on the player's own path at its speed (as the recovery tests place a vehicle
+  // alongside); the run driver drives the player before and after.
   const settings = series.seriesClass('rendezvous-in-outrun', 'b');
   const runClass = requireLoaded(admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 't'));
   const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
@@ -61,8 +63,24 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   const route = scene.runtime.route;
   const along = [];
   let appeared = false;
+  const behind = 30;
+  let reached = false;
   for (let tick = 0; tick < 400 / SIM_DT && !(appeared && !rival.present); tick++) {
+    if (rival.present && !reached) {
+      const { body } = race.player;
+      const s = rival.actor.vehicle.course.s - behind;
+      placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
+        s,
+        l: body.driving.target(s),
+        turn: 0,
+        speed: rival.actor.vehicle.speed,
+      });
+      // Placed, it swept nothing to get there.
+      body.previous.s = s;
+      body.previous.l = body.vehicle.course.l;
+    }
     const step = race.advance(null);
+    reached ||= rival.present && route.at(rival.actor.vehicle.course.s)?.section.id === 'gateway-right';
     appeared ||= rival.present;
     if (!rival.present) continue;
     const { s, l } = rival.actor.vehicle.course;
