@@ -130,7 +130,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5, and K's DEV check of RENDEZVOUS IN OUTRUN; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-1 awaits K's decision on main, then its next step; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5, and K's DEV check of RENDEZVOUS IN OUTRUN; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -1056,6 +1056,35 @@ K's decision of 2026-12-01: TURBO OUTRUN's US sports car driven hard on the raci
 - C4R-2: `CORVETTE_C4` removed, as the 928 S of 1984 in TF-3b: its definition, listing, sound, set (`corvette-c4`),
   loudness entry, rows in [Calibration](calibration.md) and color name to confirm. No other vehicle named its sound or
   set, and it had no picture recipe. Selection orders are not compacted.
+
+## Stage AP — Passing and braking in traffic
+
+K's observation of 2026-12-02: with traffic, rivals stay behind a slow vehicle and seldom pass it, cars and bikes
+alike (GHOST RIDERS IN TURBO OUTRUN, RENDEZVOUS IN OUTRUN), and traffic keeps its speed by braking in short, frequent
+touches (its brake lights flicker).
+
+- AP (measurement only, never main; branch `codex/ap-overtaking-brake-measure`): GHOST RIDERS `section-1` (16 bikes,
+  traffic 20 a kilometre) and RENDEZVOUS `a` (traffic 6 a kilometre), seed 7, no clock, 300 s from GO, with a read-only
+  recorder. Rivals were held below 90 % of their free plan 12.6 % of the time on `section-1` and the player's run
+  driver 25.6 %. By the reason each held plan took, the most time went to a pass in progress whose path another vehicle
+  blocks (the pass holds its side while the vehicle it passes is ahead), to a standing object on the line with no
+  clearing side open, and to neither side of the vehicle ahead allowing more speed, mostly because that same vehicle
+  stays ahead on either side's path. Traffic braked about three times a second, each onset 5 m (one plan cell) after
+  the last, while no vehicle ahead held its plan: the plan's speed now was the one node its cell's cornering speed did
+  not bound. Holding it so (AP's trial) took that to 0.04–0.3 a second.
+- AP-1 (K, 2026-12-02): a driver's rules are two, the driving rule (how a vehicle drives by itself; `PLANNED_DRIVER`,
+  alone in measured identity) and the rules among vehicles (following, passing and path offsets, yielding, giving room,
+  merging; their values `CONDUCT`, without a version and in no measured identity), which read a driver only through
+  its terms and hand it the vehicle ahead as an end of its plan ([Calibration](calibration.md#vehicle-settings),
+  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within its cell's cornering speed, as every
+  node does; `PLANNED_DRIVER.version` 10; the measured products made again once. AP_RESULTS
+- The driving rule is the vehicle's (K, 2026-12-02): a DRIFT TUNED vehicle is driven only by the drift driver, every
+  other vehicle only by the planned driver; the player may choose either. A DRIFT TUNED vehicle runs in its drift
+  series and also as one of the traffic of a racing-line series. DRIFT TUNED vehicles are kept out of every AI-driven
+  measurement (racing line timing, reference runs), so `PLANNED_DRIVER` stays the one driving rule in measured identity.
+  The vehicles' mark and the drift driver come in a later stage; the rules among vehicles apply to it unchanged.
+- Next: one rule for clearing (passing, giving room and clearing standing objects as one), which K decides from AP's
+  report and AP-1's answers. AP-1's two runs are its baseline.
 
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 
