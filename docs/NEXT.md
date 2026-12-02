@@ -2015,6 +2015,48 @@ The PRs, in order:
   [Courses of the originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
   product](product.md#arcade-tribute).
 
+## Stage CR — CISCO HEAT's road read again
+
+Stage CR reads CISCO HEAT's road across and its colours again against its road CPUs' own code (K, 2026-12-02): its
+lane lines, crossings, rails and two roads do not look as the original's.
+
+K's decisions (2026-12-02):
+
+- **Before a fix** the original's road, drawn from its code, and this game's at the same place are shown to K side by
+  side, and K decides what is fixed.
+- **Its yellow lines** are the lines of its outer lanes.
+- **Its scale across** is a lane of 3.6 m where traffic runs in lanes; CISCO HEAT's lanes are of two widths, so its
+  inner lane, between two lines, is 3.6 m (CR-3).
+
+K's decisions (2026-12-03), from CR-1's list of what differs:
+
+- **Fixed (CR-2)** as CR-1 proposed: its rails (kind 12) laid as its picture's runs are, no thin rail merged away; a
+  record whose variant is 0x3F or more (its rails' 0x3F, its crossings' 0x42 and 0x43, kind 14) takes its variant's
+  entry alone, its stripes not read (R1 0x243A, 0x26D2); where its two roads overlap, the second road's picture alone,
+  the first road's only where the second's is clear (pen 15).
+- **Kept:** its dashed lane lines (the original's), its corners at 45° (CS-12) and its horizon's row (its camera's).
+- **K's to look at:** what its clear pictures (kinds 6, 8 and 24) show, in DEV and the videos.
+- **Read first (CR-2a):** why its far rows lie away from `rowsAt`'s (4 rows or more in 9 to 38 % of them a stage); why
+  STAGE 1's wall after the Golden Gate, which the original shows near position 20,000, comes about 300 m later in
+  this game; and whether STAGE 2's last part, read rising to a grade of +23 % before its goal and back to 0 7.5 m past
+  its road's end (1.4 m past its goal; found by GG-1), is a true climb or the reading's. Its heights are read from its
+  screen by `rowsAt`, so the first may be the others' cause. K decides on the reading whether any is fixed.
+
+Its work:
+
+- **CR-2a** reads the three causes by the original's code: where (from which depth, in which stage, by what value)
+  its rows leave `rowsAt`'s, and whether its heights read from the rows its code writes bring STAGE 1's wall to the
+  original's place and keep STAGE 2's climb before its goal, checked in a research command alone, no course nor
+  `screen-pieces.json` changed; it reports their causes, a fix and what it would change (each stage's heights), and
+  stops there.
+- **CR-2** fixes its rails, its fixed entries and its overlapping roads, each checked by `row-ticks` and by the pictures
+  side by side again; only CISCO HEAT's output changes.
+- **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
+  sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
+  original that keeps it, and its crossings at 45° are checked again.
+
+CR-2 and CR-3 change CISCO HEAT's courses, so they start once the fix of its cut (Stage GG's GG-1) is on main.
+
 ## Stage DT — DRIFT TUNED trial vehicles
 
 On hold (K, 2026-10-27), and it may be stopped. What is on main stays: each vehicle's tire and wheel slip protection,
