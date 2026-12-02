@@ -74,6 +74,10 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 150
@@ -144,6 +148,10 @@
           "vehicles": [
             {
               "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
               "weight": 1
             }
           ],
@@ -216,6 +224,10 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 150
@@ -286,6 +298,10 @@
           "vehicles": [
             {
               "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
               "weight": 1
             }
           ],
@@ -358,6 +374,10 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
+              "weight": 1
             }
           ],
           "speedKilometersPerHour": 150
@@ -428,6 +448,10 @@
           "vehicles": [
             {
               "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
               "weight": 1
             }
           ],

@@ -979,10 +979,10 @@ solids](image-assets.md#model-solids)).
 
 - MV-1: the M3 added (definition, sound, listing, the set baked from K's model, SHA-256 `66936e39…`, on
   `codex/bmw-m3-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- MV-2, next: in each of OUTRUN's six classes, the group on the racing line takes `BMW_M3_1987` after the 911 Turbo 3.3
-  of 1986, of weight 1 (the stage auditor's choice), the two at half each; the density (1.5 a kilometre), the speed
-  (150 km/h) and the other weights stay.
-- MV-3: the V8 Vantage added as the M3 in MV-1; no series runs it.
+- MV-2: in each of OUTRUN's six classes, the group on the racing line takes `BMW_M3_1987` after the 911 Turbo 3.3 of
+  1986, of weight 1 (the stage auditor's choice), the two at half each; the density, 1.5 a kilometre, the speed, up to
+  150 km/h, and the other weights stay. No measured product changes.
+- MV-3, next: the V8 Vantage added as the M3 in MV-1; no series runs it.
 - The loudness measurement runs its sound to −39.9 LUFS, not heard; the other 49 vehicles' entries are unchanged.
 - SELECT VEHICLE opens on HENNA RED, the default, as 1/4, the key's, first. The selection order is 65, after the
   Firebird Trans Am's 64.

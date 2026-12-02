@@ -19,8 +19,8 @@ TOP SPEED's and CHASE H.Q.'s traffic, the
 [its police car](#the-police-300zx-turbo-of-1984), and the
 [Cadillac Sedan deVille of 1980](#cadillac-sedan-deville-of-1980-sources-versus-authored) and
 [its police car](#the-police-sedan-deville-of-1980) and the
-[Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored) and the
-[BMW M3 of 1987](#bmw-m3-of-1987-sources-versus-authored), which no series runs yet, and the
+[Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored), which no series runs
+yet, the [BMW M3 of 1987](#bmw-m3-of-1987-sources-versus-authored), for OUTRUN's traffic on the racing line, and the
 [Morris 850 of 1960](#morris-850-of-1960-sources-versus-authored), for TURBO OUTRUN's traffic, authored by its
 conventions.
 The F40 among the fourteen is now [the 1988 European car](#ferrari-f40-of-1988-sources-versus-authored), and the

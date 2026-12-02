@@ -1124,7 +1124,8 @@ and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, fro
 rivals. Its traffic is of two groups, after the original's (K, 2026-12-01). In the lanes, seven vehicles of equal
 weight: the Beetle 1500 of 1968, the Corvette Stingray of 1970, the Cargo CF6000 of 1986, the 325i Convertible of 1987,
 the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 6 a kilometre and up to 90 km/h; on the
-racing line, a European sports car driven hard, the 911 Turbo 3.3 of 1986, at 1.5 a kilometre and up to 150 km/h. The
+racing line, European sports cars driven hard, the 911 Turbo 3.3 of 1986 and the M3 of 1987 (K, 2026-12-03), of equal
+weight, at 1.5 a kilometre and up to 150 km/h. The
 GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
 gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
 margin of 1.35; A has no clock for now, since its reference run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
