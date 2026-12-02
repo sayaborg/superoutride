@@ -1,0 +1,92 @@
+===== GHOST RIDERS section-1
+base = ap1b (distances, GOAL times): true
+AP-2 record = plain, every update: true (18000 updates)
+ rival: jam ap1b 398.8 s -> AP-2 283.3 s | prior 17.1 moving 68.3 blocked 197.9
+    blocked by standing:object driver outside margin, object off road: 76.8 s
+    blocked by rival:GSX_R750_1985: 23.7 s
+    blocked by rival:GPZ900R_A1: 19.7 s
+    blocked by rival:VFR750R: 19.5 s
+    blocked by standing:object driver within margin, object off road: 18.8 s
+    blocked by rival:GSX1100SZ: 17 s
+    blocked by traffic:CHEVROLET_NOVA_1975: 4 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 3.9 s
+    blocked by traffic:911_TURBO_3_3_1986: 3.7 s
+    blocked by traffic:JEEP_WRANGLER_1987: 3.4 s
+    blocked by traffic:FORD_F_150_1975: 3.1 s
+    blocked by traffic:MORRIS_850_1960: 3 s
+    blocked by player:GSX_R750_1985: 0.8 s
+    blocked by traffic:FORD_CARGO_CF_6000_1986: 0.7 s
+    candidates: listed in 46.98 % of 96015 plans; weighed median 2 max 19; sides closed: range 18886, taken 16366
+ player: jam ap1b 63.8 s -> AP-2 41.2 s (13.7 %) | prior 4.4 moving 16.6 blocked 20.2
+    blocked by rival:VFR750R: 3 s
+    blocked by standing:object driver within margin, object off road: 3 s
+    blocked by traffic:FORD_F_150_1975: 2.7 s
+    blocked by traffic:911_TURBO_3_3_1986: 2.6 s
+    blocked by standing:object driver outside margin, object off road: 2.3 s
+    blocked by traffic:FORD_CARGO_CF_6000_1986: 1.9 s
+    blocked by traffic:CHEVROLET_NOVA_1975: 1.3 s
+    blocked by traffic:JEEP_WRANGLER_1987: 0.9 s
+    blocked by rival:GSX_R750_1985: 0.9 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 0.8 s
+    blocked by traffic:MORRIS_850_1960: 0.8 s
+    blocked by rival:GSX1100SZ: 0.1 s
+    blocked by rival:GPZ900R_A1: 0.1 s
+    candidates: listed in 63.6 % of 6459 plans; weighed median 3 max 24; sides closed: range 1777, taken 805
+ targets rival: base 61.8 changes, 4.56 back within 2 s a minute | AP-2 30.95 changes, 4.4 back within 2 s a minute
+ targets player: base 114 changes, 13.2 back within 2 s a minute | AP-2 71.2 changes, 5.6 back within 2 s a minute
+ pushed traffic: base 11 traffic vehicles > 1 m, farthest 3.82 m | AP-2 8 traffic vehicles > 1 m, farthest 3.82 m
+ update: base mean 12.329 p99 25.88 max 71.5 ms | AP-2 mean 10.639 p99 19.849 max 53.4 ms | ratio mean 0.863 p99 0.767
+ avoiding rule: base avoid mean 2.0772 p99 6.527 max 21.81 ms; plans/update mean 8.23 max 18 | AP-2 avoid mean 1.3373 p99 4.763 max 10.25 ms; plans/update mean 8.25 max 17
+ farthest pushed (base): 3.82 m {"t":231.45,"type":"FORD_CARGO_CF_6000_1986","s":6825.4,"l":9.37,"lane":5.55,"edges":{"left":-11,"right":11},"onRoad":true,"near":[{"kind":"traffic","type":"CHEVROLET_NOVA_1975","id":"TRAFFIC_0135","ds":-22.4,"dl":-14.98,"speed":25},{"kind":"traffic","type":"911_TURBO_3_3_1986","id":"TRAFFIC_0137","ds":22.9,"dl":-0.17,"speed":25}]}
+ farthest pushed (AP-2): 3.82 m {"t":194.467,"type":"FORD_CARGO_CF_6000_1986","s":6825.4,"l":9.37,"lane":5.55,"edges":{"left":-11,"right":11},"onRoad":true,"near":[{"kind":"traffic","type":"CHEVROLET_NOVA_1975","id":"TRAFFIC_0135","ds":-26.2,"dl":-14.99,"speed":25},{"kind":"traffic","type":"911_TURBO_3_3_1986","id":"TRAFFIC_0137","ds":26.7,"dl":-0.17,"speed":25}]}
+ progress (ap1b -> AP-2):
+    player GSX_R750_1985: 8259.6 m -> 10010.2 m
+    rival GSX_R750_1985: GOAL 287.55 s -> 11195 m
+    rival GPZ900R_A1: GOAL 295.23 s -> GOAL 288.97 s
+    rival GSX1100SZ: 11108.1 m -> GOAL 295.95 s
+    rival VFR750R: 9954.2 m -> 10758.9 m
+    rival GSX_R750_1985: 10288.3 m -> GOAL 287.74 s
+    rival GPZ900R_A1: 9186.6 m -> GOAL 282.6 s
+    rival GSX1100SZ: 11198.3 m -> GOAL 293.08 s
+    rival VFR750R: GOAL 298.18 s -> GOAL 285.2 s
+    rival GSX_R750_1985: 10143.5 m -> GOAL 291.84 s
+    rival GPZ900R_A1: 10041.9 m -> 11263.9 m
+    rival GSX1100SZ: GOAL 289.06 s -> GOAL 294.18 s
+    rival VFR750R: 11056.8 m -> 10748.3 m
+    rival GPZ900R_A1: GOAL 292.6 s -> 10863.2 m
+    rival GSX1100SZ: 11303.9 m -> GOAL 280.07 s
+    rival VFR750R: 8842.5 m -> 10976.3 m
+===== RENDEZVOUS a
+base = ap1b (distances, GOAL times): true
+AP-2 record = plain, every update: true (18000 updates)
+ rival: jam ap1b 30.9 s -> AP-2 15.7 s | prior 0.3 moving 4.4 blocked 11
+    blocked by standing:object driver outside margin, object off road: 6.5 s
+    blocked by player:TESTAROSSA: 2.1 s
+    blocked by traffic:MERCEDES_BENZ_240D_1977: 1.4 s
+    blocked by traffic:PX200E_ARCOBALENO: 0.8 s
+    blocked by traffic:FORD_CARGO_CF_6000_1986: 0.2 s
+    candidates: listed in 30.01 % of 6104 plans; weighed median 3 max 17; sides closed: range 661, taken 241
+ player: jam ap1b 30.1 s -> AP-2 26.6 s (8.9 %) | prior 2.2 moving 9.9 blocked 14.6
+    blocked by standing:object driver outside margin, object off road: 9.4 s
+    blocked by rival:911_TURBO_3_3_1986: 1.5 s
+    blocked by traffic:MORRIS_850_1960: 1.4 s
+    blocked by traffic:MERCEDES_BENZ_240D_1977: 0.9 s
+    blocked by traffic:PX200E_ARCOBALENO: 0.3 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 0.3 s
+    blocked by traffic:CORVETTE_C3_1970: 0.3 s
+    blocked by traffic:SUZUKI_SJ410_PICKUP_1983: 0.2 s
+    blocked by rival:TURBO_ESPRIT_1984: 0.1 s
+    blocked by traffic:BMW_325I_CONVERTIBLE_1987: 0.1 s
+    candidates: listed in 56.52 % of 6433 plans; weighed median 3 max 16; sides closed: range 1424, taken 109
+ targets rival: base 49.59 changes, 3.23 back within 2 s a minute | AP-2 17.13 changes, 1.67 back within 2 s a minute
+ targets player: base 83.4 changes, 2.8 back within 2 s a minute | AP-2 43.6 changes, 2.4 back within 2 s a minute
+ pushed traffic: base 11 traffic vehicles > 1 m, farthest 4.29 m | AP-2 11 traffic vehicles > 1 m, farthest 30.29 m
+ update: base mean 2.46 p99 6.273 max 27.5 ms | AP-2 mean 1.92 p99 5.235 max 15.83 ms | ratio mean 0.781 p99 0.834
+ avoiding rule: base avoid mean 0.3441 p99 2.244 max 11 ms; plans/update mean 1.79 max 6 | AP-2 avoid mean 0.1905 p99 1.566 max 5.26 ms; plans/update mean 1.52 max 6
+ farthest pushed (base): 4.29 m {"t":174.617,"type":"MORRIS_850_1960","s":5580.4,"l":0.83,"lane":-3.46,"edges":{"left":-8.86,"right":8.86},"onRoad":true,"near":[]}
+ farthest pushed (AP-2): 30.29 m {"t":292.917,"type":"FORD_CARGO_CF_6000_1986","s":10135.4,"l":-23.85,"lane":-54.14,"edges":{"left":-25.37,"right":-14.57},"onRoad":true,"near":[]}
+ progress (ap1b -> AP-2):
+    player TESTAROSSA: 9339.2 m -> 10065.4 m
+    rival TURBO_ESPRIT_1984: 5244.1 m -> 4842.8 m
+    rival 911_TURBO_3_3_1986: 3561.3 m -> 5386.2 m
+    rival COUNTACH_5000_QV_1985: null m -> 71.8 m

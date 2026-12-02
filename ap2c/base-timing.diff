@@ -1,0 +1,48 @@
+diff --git a/src/race/lane-driving.ts b/src/race/lane-driving.ts
+index b5bc8c5c..20e5f0ae 100644
+--- a/src/race/lane-driving.ts
++++ b/src/race/lane-driving.ts
+@@ -28,6 +28,7 @@ import {
+ } from './lane-following.js';
+ import type { createRoadsideObjects } from './object-contacts.js';
+ import { presentTarget, type PresentVehicle } from './present-vehicle.js';
++import { apRecord } from './ap-record.js';
+ 
+ /**
+  * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, passing or
+@@ -168,6 +169,7 @@ export function createLaneDriving(options: {
+       true,
+     );
+     const { resolution, blendSeconds, blendLeast } = CONDUCT;
++    const apStart = apRecord.timing ? performance.now() : 0;
+     const target = following.offsetTarget(intent, driven.sighting, sightings, {
+       line,
+       path: driving.target,
+@@ -177,6 +179,7 @@ export function createLaneDriving(options: {
+       lapLength,
+       speedBehind: (end) => speedBefore(driven, plan.free, end),
+     });
++    if (apRecord.timing) apRecord.avoidMs += performance.now() - apStart;
+     const next = Math.round(target.value / resolution) * resolution;
+     if (next !== offset.to || target.clearing !== offset.clearing) {
+       offset.from = intent.offset?.(s) ?? pathOffsetAt(offset, s);
+diff --git a/src/race/planned-driver.ts b/src/race/planned-driver.ts
+index baa58ca1..d69e55e5 100644
+--- a/src/race/planned-driver.ts
++++ b/src/race/planned-driver.ts
+@@ -11,6 +11,7 @@ import { fullSteeringYawRate } from '../vehicle/physics/vehicle-physics.js';
+ import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
+ import { createSteeringRule, driverSteering } from '../vehicle/steering-rule.js';
+ import type { VehicleLimits } from '../vehicle/vehicle-limits.js';
++import { apRecord } from './ap-record.js';
+ 
+ /**
+  * The planned driver's policy values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)). `version`
+@@ -694,6 +695,7 @@ export function planDriving(
+ ): { readonly free: number; readonly target: number } {
+   const { s, l } = car.course;
+   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
++  if (apRecord.timing) apRecord.plans++;
+   return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth);
+ }
+ 
