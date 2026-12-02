@@ -300,9 +300,8 @@ colors, GIALLO FLY the default, the 911 TURBO 3.3 of 1986's in four Porsche colo
 ([below](#ferrari-gto-of-1984-the-fourth-stages-car)), the Nova of 1975's in eight GM colors, RED the default, its
 police car's in four, BLACK & WHITE the default ([below](#chevrolet-nova-of-1975-sources-versus-authored)), and the C4
 of 1984's in eight Chevrolet colors, RED the default ([below](#chevrolet-corvette-of-1984-sources-versus-authored);
-[Model solids](image-assets.md#model-solids)). The C4's set was the last drawn by [shape
-authoring](../tools/graphics/chase-turbo-shapes.ts), original provisional surface samples; none of the ledger's pictures
-is drawn by it now. No source photograph, ROM image or downloaded manual image is redistributed.
+[Model solids](image-assets.md#model-solids)). No source photograph, ROM image or downloaded manual image is
+redistributed.
 
 Each car has its own sound with its cylinder count and evenly spaced firing phases. Ferrari flat-plane banks alternate;
 the 928 S4 routes 1-3-7-2-6-5-4-8 by banks 1–4/5–8, while Chevy V8s route 1-8-4-3-6-5-7-2 by odd/even banks. Flat
@@ -317,16 +316,12 @@ The exhausts are written as the exhaust kernel reads them: one diameter and tube
 ## Reproduction and validation
 
 ```sh
-npm run chase-turbo-pictures -- all replace
-npm run chase-turbo-pictures -- review
 npm run chase-turbo-validation
 npm run measure -- generate
 npm test
 ```
 
-`review` redraws PNG sheets from admitted saved sprites without rebaking geometry. A single vehicle ID bakes
-only its set. `replace` is required to overwrite a saved set. The generated [PNG overview](chase-turbo-vehicles/overview.png)
-and [validation report](chase-turbo-vehicles/validation.md) are committed for direct review.
+The generated [validation report](chase-turbo-vehicles/validation.md) is committed for direct review.
 
 The validation observer uses the existing solver for fixed-duration acceleration, shifts, braking and restart;
 it does not create game reference times. Catalog-dependent non-series line-comparison products and engine
@@ -555,16 +550,14 @@ K takes the car chased in CHASE H.Q.'s fourth stage for the Ferrari GTO of 1984,
 claims the original says so. It is the existing `FERRARI_GTO_1984`, the 1984 European car with the 5MT (MF-7,
 [item 14](#evidence-actually-consulted)), not a vehicle added again; its driving and sound are unchanged.
 
-- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)), no longer drawn by
-  [shape authoring](../tools/graphics/chase-turbo-shapes.ts). The model was made to this ledger's dimensions (4,225 ×
-  1,850 × 1,150 mm, 2,450 mm wheelbase, 1,559 / 1,562 mm tracks); its overhangs, 1,021 and 754 mm, were not fitted nor
-  compared with a source. Its wheels are the tires' nominal size (225/50 VR16 and 255/50 VR16: 0.3157 and 0.3307 m),
-  while its driving keeps 0.305 and 0.319 m.
-- Its two colors (K, 2026-11-24) are ROSSO CORSA, the real car's red and the default, and H.Q. BLUE, the arcade
-  original's blue, not a factory color; the four game colors are gone ([item 18](#evidence-actually-consulted)).
-  Their base colors are the auditor's, provisional.
-- The outer tail lamps' amber is drawn grey, as every color that is neither paint, glass nor brake lamp; the grille's
-  horse is rough, as the model has it.
+- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)), no longer drawn by shape
+  authoring (removed in C4M-2). The model was made to this ledger's dimensions (4,225 × 1,850 × 1,150 mm, 2,450 mm
+  wheelbase, 1,559 / 1,562 mm tracks); its overhangs, 1,021 and 754 mm, were not fitted nor compared with a source. Its
+  wheels are the tires' nominal size (225/50 VR16 and 255/50 VR16: 0.3157 and 0.3307 m), while its driving keeps 0.305
+  and 0.319 m. - Its two colors (K, 2026-11-24) are ROSSO CORSA, the real car's red and the default, and H.Q. BLUE, the
+  arcade original's blue, not a factory color; the four game colors are gone ([item 18](#evidence-actually-consulted)).
+  Their base colors are the auditor's, provisional. - The outer tail lamps' amber is drawn grey, as every color that is
+  neither paint, glass nor brake lamp; the grille's horse is rough, as the model has it.
 
 ## Chevrolet Nova of 1975: sources versus authored
 

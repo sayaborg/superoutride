@@ -1119,8 +1119,10 @@ solids](image-assets.md#model-solids)).
   eight catalogue colors, RED the default; the definition's mass (1,510 kg), inertias, tyre radius (0.33 m), wheel
   inertias, brakes, redline (5,000 rpm, the curve's check failing at 5,200) and the curve's fifth point set again; the
   listing's colors; the engine loudness measured again; the ledger's values, CSVs and validation record.
-- C4M-2: the shape tools no picture uses any more removed (`chase-turbo-shapes.ts`, `chase-turbo-pictures.ts`, its
-  command, outputs and documents).
+- C4M-2: the shape tools no picture used any more removed: `tools/graphics/chase-turbo-shapes.ts`,
+  `tools/build/chase-turbo-pictures.ts` and its `chase-turbo-pictures` command, and their outputs in the ledger (the
+  C4's eight PNGs, `review.json`, `overview.png`, `turbo-outrun.png` and the validation report's picture review) and
+  their documents; `procedural-vehicle-solid.ts`, the ledger's validation and its scenarios stay.
 - The loudness measurement (`npm run measure -- generate`, which ran to its end here) runs its sound to −42.6 LUFS (was
   −42.57), not heard; the other 48 vehicles' entries are unchanged.
 - On the flat (the ledger's validation run) it reaches 100 km/h in 6.73 s (was 6.43) and holds fourth on the fuel cut

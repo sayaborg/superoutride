@@ -22,14 +22,4 @@ The C4 has only the four base gears represented: its overdrive limitation is doc
 
 Acceleration differs from period road tests because mass, curve shape, tires and drag are partly estimated and the game uses shared launch assistance and instantaneous shifts. Published 0–100 times were not used to tune hidden per-car multipliers.
 
-## Picture review
-
-The [complete overview](overview.png) and [Turbo OutRun additions](turbo-outrun.png) show eight sampled directions at native sprite scale. Each row is labelled with its runtime ID. The Porsche 959 of 1987, the 928 S4 of 1987, the F40 of 1988, the Turbo Esprit of 1984, the Countach 5000 QV of 1985, the 911 TURBO 3.3 of 1986, the GTO of 1984 and the two Novas of 1975 are not among them: their pictures are baked from K's models ([Model solids](../image-assets.md#model-solids)).
-
-| Vehicle          | Eight directions            | Colors and brake lamps                         | All 64 directions by LOD                                                                                                                                                                            |
-| ---------------- | --------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CORVETTE_C4_1984 | [PNG](corvette-c4-1984.png) | [PNG](corvette-c4-1984-palettes-and-lamps.png) | [0](corvette-c4-1984-lod0.png) / [1](corvette-c4-1984-lod1.png) / [2](corvette-c4-1984-lod2.png) / [3](corvette-c4-1984-lod3.png) / [4](corvette-c4-1984-lod4.png) / [5](corvette-c4-1984-lod5.png) |
-
-[Sprite review](review.json) records each saved sprite hash, yaw/bank dimensions and per-LOD transparency/lamp counts. The smallest LOD follows the existing baker and can omit a brake-lamp pixel. All larger rear-facing views use the reserved brake color; body recolors preserve windows, trim, lamps and wheels.
-
 Reproduction commands and source limitations are in the [owning ledger](../chase-turbo-vehicles.md).
