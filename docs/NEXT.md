@@ -2221,9 +2221,9 @@ Left by the stages that raised them, beside what follows:
   the same driver. Its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10): the TESTAROSSA's reference
   runs recover 9 to 16 times a road, and outrun-a's ends off the pavement past its GOAL, so its class has no clock
   until the driver is mended; then its product courses, its vehicles and the original's traffic. Its roads are laid
-  again later, with TOP SPEED's fewer roads (K, 2026-12-02): A and E as they are, B LLRL, C LEFT LRLR, C RIGHT RLRL and
-  D RRLR, so that its six roads run 18 fork pieces, the most six can, and each stage of the third row is run by two;
-  RENDEZVOUS IN OUTRUN's roads change with them.
+  again later, with TOP SPEED's fewer roads (K, 2026-12-02): A and E as they are, B RLLL, C LEFT LLRR, C RIGHT RRLL and
+  D LRRR, so that its six roads run 18 fork pieces, the most six can, each stage of the third row is run by two, and
+  no road changes sides more than once; RENDEZVOUS IN OUTRUN's roads change with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture
