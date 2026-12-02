@@ -2,7 +2,7 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "1d3ffe0d96bf0f482a9ab1b4a1eda2c385c309945acd9d49dc5848984cfef6d3",
-  "procedureSha256": "5b086e49d9347044fbf81457210da571860ccad67f112833de14d0f28fe2ebd5",
+  "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "911_TURBO_3_3_1986",
