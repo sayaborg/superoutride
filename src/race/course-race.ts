@@ -28,7 +28,12 @@ import {
 } from './present-vehicle.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import { createRivalPace } from './rival-pace.js';
-import { createPlannedDriverWorkspace, createVariablePlannedDriver, drivingDomainBefore } from './planned-driver.js';
+import {
+  createPlannedDriverWorkspace,
+  createVariablePlannedDriver,
+  drivingDomainBefore,
+  PLANNED_DRIVER,
+} from './planned-driver.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import { createStartPhase, type StartStatus } from './start-phase.js';
@@ -340,6 +345,7 @@ export function createCourseRace(options: {
     bodies,
     lapLength,
     takeLine,
+    sightAhead: PLANNED_DRIVER.lookahead,
   });
   // The race gates the player has crossed since GO, across laps: the player is in STAGE playerGates + 1.
   let playerGates = 0;
