@@ -148,7 +148,7 @@ The rules among vehicles read the following time and the stop gap
 
 A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping,
 the safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. The rules among vehicles are how it
-drives with the others: the gap to the vehicle ahead, passing and path offsets, yielding, giving room and merging. They
+drives with the others: the gap to the vehicle ahead, avoiding by path offsets, yielding, giving room and merging. They
 read a driver only through its terms (`DriverTerms`: its lookahead, the speed its plan allows before an end, and its
 steering path and reach), hand it the vehicle ahead as an end of its plan, and keep their values in one record,
 [`CONDUCT`](../src/race/lane-following.ts).
