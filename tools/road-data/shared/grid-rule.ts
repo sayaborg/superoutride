@@ -1,10 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import type { CourseGateDocument, CoursePosition, Lateral } from '../../../src/course/course-document.js';
-import { RUN_RULE_LIMITS } from '../../../src/course/run-rules.js';
-import { compileVehicleMechanicsDocument } from '../../../src/vehicle/definition-document.js';
+import { GRID_BODIES, RUN_RULE_LIMITS } from '../../../src/course/run-rules.js';
 import { laneCentre, micrometre } from './section-writing.js';
 import { GRID_FORMS } from './shared-constants.js';
-import { AuthoringError } from '../../authoring/authoring-error.js';
 
 /** A grid's kind: a car grid (`grid`) or a bike grid (`bikeGrid`). */
 export type GridKind = 'car' | 'bike';
@@ -51,44 +48,7 @@ export interface StartGrids extends GridStand {
   readonly laneWidth: number;
 }
 
-/**
- * The longest vehicle a grid makes room for, metres (K, 2026-11-25): longer ones, trucks and the like, run in traffic
- * and never stand on a grid, so they size no grid.
- */
-export const GRID_BODY_LENGTH_LIMIT = 5;
-
-/**
- * The largest body of each kind among the vehicle catalog's vehicles at most `GRID_BODY_LENGTH_LIMIT` long, metres
- * along and across.
- */
 type Body = { readonly length: number; readonly width: number };
-let bodies: Record<GridKind, Body> | undefined;
-function largestBodies(): Record<GridKind, Body> {
-  if (bodies) return bodies;
-  const content = new URL('../../../content/', import.meta.url);
-  const largest = { car: { length: 0, width: 0 }, bike: { length: 0, width: 0 } };
-  for (const file of readdirSync(new URL('vehicle-listings/', content))) {
-    const id = file.replace(/\.json$/, '');
-    const { form } = JSON.parse(readFileSync(new URL(`vehicle-listings/${file}`, content), 'utf8')) as {
-      form: GridKind;
-    };
-    const document = `vehicles/${file}`;
-    const mechanics = compileVehicleMechanicsDocument(
-      JSON.parse(readFileSync(new URL(document, content), 'utf8')),
-      id,
-      document,
-      null,
-    );
-    if (!mechanics.ok) throw new AuthoringError(mechanics.diagnostics);
-    const { overallLength, overallWidth } = mechanics.value.compiledVehicle;
-    if (overallLength > GRID_BODY_LENGTH_LIMIT) continue;
-    largest[form] = {
-      length: Math.max(largest[form].length, overallLength),
-      width: Math.max(largest[form].width, overallWidth),
-    };
-  }
-  return (bodies = largest);
-}
 
 /** A lateral moved `metres` right. */
 const shifted = (lateral: Lateral, metres: number): Lateral =>
@@ -117,12 +77,12 @@ function ordered(original: OriginalGrid): OriginalPlace[] {
 
 /**
  * The original's places of kind `kind` as a grid's (`ordered`), spread along the road from the front one by the least
- * factor that parts bodies of the kind's largest; none where two as far along would overlap or one leaves the course
- * limits (`limits`, metres left and right of the origin).
+ * factor that parts the kind's grid bodies (`GRID_BODIES`); none where two as far along would overlap or one leaves
+ * the course limits (`limits`, metres left and right of the origin).
  */
 function originalPlaces(kind: GridKind, original: OriginalGrid | undefined, limits: GridStand['limits']) {
   if (!original) return [];
-  const body = largestBodies()[kind];
+  const body = GRID_BODIES[kind];
   const places = ordered(original);
   const pairs = places.flatMap((p, i) =>
     places
@@ -142,15 +102,15 @@ function originalPlaces(kind: GridKind, original: OriginalGrid | undefined, limi
 /**
  * The stations of a start's grid of kind `kind` from the start line back, as many as a run's competitors: the
  * original's places of the kind (`originalPlaces`), at their laterals, on a circuit moved back, whole, to half the
- * kind's largest body before its line where nearer; then the general form's, behind them a row's spacing behind the
- * last, or from the start line where the original stands none of the kind (on a circuit half its largest body before
+ * kind's grid body before its line where nearer; then the general form's, behind them a row's spacing behind the
+ * last, or from the start line where the original stands none of the kind (on a circuit half its grid body before
  * it). The start line of a course that is not a circuit is the front of the original's places of either kind.
  */
 function gridStations(kind: GridKind, stand: GridStand) {
   const { origin } = stand;
   const fronts = Object.values(stand.originals).map((original) => ordered(original)[0]!.ahead);
   const line = stand.line ?? origin.s + Math.max(0, ...fronts);
-  const front = stand.line === undefined ? line : line - largestBodies()[kind].length / 2;
+  const front = stand.line === undefined ? line : line - GRID_BODIES[kind].length / 2;
   const places = originalPlaces(kind, stand.originals[kind], stand.limits);
   const back = places.length > 0 ? Math.min(0, front - (origin.s + places[0]!.ahead)) : 0;
   const originals = places.map((p) => ({ s: origin.s + p.ahead + back, lateral: shifted(origin.lateral, p.right) }));

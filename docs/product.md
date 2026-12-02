@@ -52,8 +52,8 @@ A series' only other setting is whether it appears without DEV, which is visibil
 belong to the player's SETTINGS alone; a class does not prescribe them.
 
 **FREE PLAY** is a series like any other, of six classes that name no course and no vehicle (K, 2026-11-19): any
-course offered, any vehicle, and a field and traffic of the player's own vehicle (§4). It has no world of its own and
-stands in the main world, without music. The courses its classes offer are those the other series run; with DEV,
+course offered, any vehicle that stands on a grid, and a field and traffic of the player's own vehicle (§4). It has
+no world of its own and stands in the main world, without music. The courses its classes offer are those the other series run; with DEV,
 every delivered course.
 
 LINEAR means one route without laps (not a straight road), and CIRCUIT a lapped course. Courses do not branch
@@ -141,8 +141,8 @@ starts from the first grid slot. What it competes on depends on the course:
   QUIT leads to RESULT, showing the completed laps and the best; a run ended before completing a lap has no result.
 - **LINEAR: the completion time** to the goal, as a run with a finish.
 
-**FREE PLAY**'s classes (K, 2026-11-19) run RACE on any course offered with any vehicle, the player choosing the
-course after the class:
+**FREE PLAY**'s classes (K, 2026-11-19) run RACE on any course offered with any vehicle that stands on a grid, the
+player choosing the course after the class:
 
 | Class           | Rivals                              | Traffic | Start                                     |
 | --------------- | ----------------------------------- | ------- | ----------------------------------------- |
@@ -237,7 +237,7 @@ of the series has the same; each class also has its time margin and whether it f
 TITLE: the main picture over the attract demo; PRESS START
 SELECT SERIES: the series, then FREE PLAY last
   a series:  in the series' world SELECT CLASS → SELECT COURSE → SELECT VEHICLE
-  FREE PLAY: in the main world SELECT CLASS → SELECT COURSE (every course offered) → SELECT VEHICLE (every vehicle)
+  FREE PLAY: in the main world SELECT CLASS → SELECT COURSE (every course offered) → SELECT VEHICLE (every vehicle on a grid)
 SETTINGS (PAUSE, from any row): one card of the settings; CONTROLS and CLEAR RECORDS each open a card of their own
 → PRE-RACE card (doubles as loading) → READY → RACE → RESULT
 RESULT: RETRY / CHANGE VEHICLE / SELECT / TITLE

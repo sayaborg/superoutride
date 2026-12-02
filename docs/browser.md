@@ -160,7 +160,8 @@ the changes outside them. The rows ([selection flow](../src/shell/selection-flow
   confirm; K, 2026-11-19) and SELECT VEHICLE (the class's vehicles). Choosing another class clears the chosen vehicle.
   FREE PLAY's world is the main world, and its classes are of any course and any vehicle (K, 2026-11-19): its SELECT
   COURSE shows every course offered in the [course index's](content-and-gameplay.md#course-index) order, as courses
-  apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle.
+  apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
+  [grid](original-road-data.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
   world, and BACK or PAUSE on it, or PAUSE on its CONTROLS or CLEAR RECORDS? row, returns to that row with its card
   and entry in focus as they were. It is one list card of the settings (below); CONTROLS opens a row of its one card,
@@ -629,13 +630,13 @@ URL request that cannot be built fails like an assembly.
 
 Run parameters are case-sensitive:
 
-| Parameter | Meaning                                                                                                         |
-| --------- | --------------------------------------------------------------------------------------------------------------- |
-| `series`  | Series ID; with `class`, names a run of that class                                                              |
-| `class`   | Class ID within `series`                                                                                        |
-| `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                  |
-| `course`  | Lowercase delivered course ID: a class of any course's; alone, FREE PLAY's SOLO on it (K, 2026-11-19)           |
-| `vehicle` | Exact catalog vehicle ID for a class of any vehicle, such as `TESTAROSSA`; absent, the first in selection order |
+| Parameter | Meaning                                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `series`  | Series ID; with `class`, names a run of that class                                                                                              |
+| `class`   | Class ID within `series`                                                                                                                        |
+| `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                  |
+| `course`  | Lowercase delivered course ID: a class of any course's; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                           |
+| `vehicle` | Exact catalog vehicle ID for a class of any vehicle, such as `TESTAROSSA`, one that stands on a grid; absent, the first such in selection order |
 
 RACE runs the named [class](content-and-gameplay.md#series-documents): the class's first vehicle (or `vehicle` in a
 class of any vehicle), its entries and laps and its course (or `course` in a class of any course), with its clock;

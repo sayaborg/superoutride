@@ -248,8 +248,8 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   for a course with a model, on its model and its lap's answer, each read where the conversion runs, so that changing
   one changes what `--check` compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
   horizon row and height, through the [grades' pieces](#profile-from-the-originals-screen), its distance behind the
-  player, through a course's entry, and its centre column, through the skies' facing); each form's largest body in the
-  vehicle catalog (`content/vehicles/`, through [the grid](#the-grid)); and the least radius a lane keeps
+  player, through a course's entry, and its centre column, through the skies' facing); each form's grid body
+  (`GRID_BODIES`, through [the grid](#the-grid)); and the least radius a lane keeps
   (`leastLaneRadius`, through the plans). The grades' pieces, solved once, record the camera they were solved for and
   what each was solved from, so a conversion stops where either differs rather than reading stale pieces. The models are
   K's course sources ([A lap on its model](#a-lap-on-its-model)); the laps' answers, solved once, record the SHA-256 of
@@ -1364,20 +1364,20 @@ start gate of both grids by it `startGate`, which every original's conversion us
 grid from the front, the rivals first and the player behind them; a RACE's entries take the slots its class gives
 them ([Run setup](content-and-gameplay.md#run-setup)).
 
-A kind's largest body, which the rules below make room for, is the largest among the catalog's vehicles of the kind at
-most 5 m long (`GRID_BODY_LENGTH_LIMIT`, K, 2026-11-25): longer vehicles, trucks and the like, run in traffic and never
-stand on a grid.
+A kind's grid body, which the rules below make room for, is a constant of the run rules (`GRID_BODIES`, K,
+2026-12-02): a car 6 m long and 2.15 m wide, a bike 2.4 × 0.9 m. It is not read from the vehicle catalog. A vehicle
+longer or wider than its kind's stands on no grid: it runs in traffic and stands parked, but no class runs it
+([Run setup](content-and-gameplay.md#run-setup)).
 
 1. **The start line.** On a circuit, its line: a grid's front slot stands where its original's front place does, but
-   never nearer the line than half its kind's largest body in the vehicle catalog (a car 4.996 × 2.15 m, a bike 2.38 ×
-   0.85 m), so that no body crosses the line at GO; an original's grid nearer moves back so far, whole, and the general
-   form's front slot stands so far before the line. On a course that is not a circuit, the front of the places its
+   never nearer the line than half its kind's grid body, so that no body crosses the line at GO; an original's grid
+   nearer moves back so far, whole, and the general form's front slot stands so far before the line. On a course that is not a circuit, the front of the places its
    original stands vehicles in at GO, of either kind, where a grid's front slot stands.
 2. **The original's grid**, where the original stands vehicles of the grid's kind at GO: their places front to back,
    its own vehicle's among them. Where its program lays them by a rule (POLE POSITION II's rows of two, FINAL LAP 2's
    slots by turns either side), the rule is laid on to a run's competitors, places as far along in the order it lays
    them. Otherwise the general form follows behind them, and of places as far along its own vehicle's is first and the
-   rest go from the left. Where a body of the kind's largest at any of them would overlap another's, the places spread
+   rest go from the left. Where the kind's grid body at any of them would overlap another's, the places spread
    along the road from the front one, each one's distance behind it multiplied by the least factor that parts them all;
    where two as far along would overlap, or one leaves the course limits, the grid is the general form alone.
 3. **The general form**, where the original stands none of the kind, or behind its places, on the original vehicle's

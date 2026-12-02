@@ -1,4 +1,4 @@
-import type { SeriesCatalog, SeriesClass } from '../content/series-catalog.js';
+import { standsOnGrid, type SeriesCatalog, type SeriesClass } from '../content/series-catalog.js';
 import type { MusicTrack } from '../audio/music-document.js';
 import type { RunRulesRequest } from '../race/run-configuration.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -81,9 +81,10 @@ export const URL_COURSE_CLASS = Object.freeze({ seriesId: 'free-play', classId: 
  * `session` names (`race` or `attack`; RACE when absent), and `course` the course of a class of any course; `course`
  * alone names a run of `URL_COURSE_CLASS` on it. A class without its series (or the reverse), a course for a class of
  * its own course or none for a class of any, TIME ATTACK of a class of any course or an unknown session is an error;
- * other parameters are other URL data and ignored. The vehicle is `vehicle` in a class of any vehicle, else the class's
- * first, with the player record's color and no music. Every value is admitted with the run
- * (`compileRunConfiguration`), like a request from the selection screens.
+ * other parameters are other URL data and ignored. The vehicle is `vehicle` in a class of any vehicle (the catalog's
+ * first that stands on a grid without it), else the class's first, with the player record's color and no music. Every
+ * value is admitted with the run (`classOnCourse`, `compileRunConfiguration`), like a request from the selection
+ * screens: in a class of any vehicle, a vehicle that stands on no grid is refused, as the selection never offers it.
  */
 export function readUrlRunRequest(
   params: URLSearchParams,
@@ -102,7 +103,7 @@ export function readUrlRunRequest(
   if (!named) throw new RangeError(`Unknown class ${classId} of series ${seriesId}`);
   if (session !== null && session !== 'race' && session !== 'attack') throw new RangeError('Unknown session');
   if (session === 'attack' && named.course === null) throw new RangeError('A class of any course has no TIME ATTACK');
-  const vehicleId = named.vehicles?.[0] ?? params.get('vehicle') ?? vehicles[0]!.compiledVehicle.id;
+  const vehicleId = named.vehicles?.[0] ?? params.get('vehicle') ?? vehicles.find(standsOnGrid)!.compiledVehicle.id;
   // An unknown vehicle has no defaults of its own; the run's admission rejects it.
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
   const request = Object.freeze({

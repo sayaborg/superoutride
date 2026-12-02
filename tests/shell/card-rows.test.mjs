@@ -6,7 +6,7 @@ import { loadCourseIndex } from '../../src/content/course-index.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog, standsOnGrid } from '../../src/content/series-catalog.js';
 import { loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadFrontEndSelection } from '../../src/content/front-end-selection.js';
@@ -153,7 +153,9 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
     courses.map((c) => c.name),
   );
   send('CONFIRM');
-  assert.equal(screen.row.cards.length, vehicles.length);
+  // Every vehicle that stands on a grid: the two trucks stand on none.
+  assert.equal(screen.row.cards.length, vehicles.filter(standsOnGrid).length);
+  assert.equal(vehicles.length - screen.row.cards.length, 2);
   assert.equal(screen.row.world, null);
   send('CONFIRM');
   assert.deepEqual(

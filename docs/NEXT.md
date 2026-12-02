@@ -407,13 +407,8 @@ Its 4.84 m run after the manifold is one tube
 ([Arcade car selections](chase-turbo-vehicles.md#ford-f-150-of-1975-sources-versus-authored),
 [Model solids](image-assets.md#model-solids)). The colors' choice and default were left to the stage auditor.
 
-- F150-1a: a grid makes room for the largest body among the vehicles at most 5 m long (K, 2026-11-25; [the
-  grid](original-road-data.md#the-grid)): the F-150 (5.476 m), which runs in traffic alone, sizes no grid, and no grid
-  changes.
-- Whether a vehicle over 5 m may be the player's own (K, 2026-11-25, pending): likely not; for now it stays as it is,
-  and nothing keeps it from being chosen. FREE PLAY's SELECT VEHICLE offers the F-150, and a FREE PLAY RACE + TRAFFIC
-  starts and runs with it as the player and its 11 rivals (TSUKUBA and FINAL LAP 2's JAPAN, 60 s each, no fault or
-  recovery), though the grid rule makes room for bodies of 5 m at most.
+- F150-1a: a grid makes room for each form's grid body, a constant since Stage GG (K, 2026-12-02; [the
+  grid](original-road-data.md#the-grid)): a car 6 × 2.15 m, within which the F-150 (5.476 m) stands on a grid.
 - F150-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `1944c926…`, on
   `codex/ford-f-150-1975-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - F150-2: OUT RUN's traffic takes the F-150 in the TOYOTA PICKUP's place, of the same weight and place in each of the
@@ -521,8 +516,8 @@ mirrored, until Stage CF repainted the sides), the wheels' discs grey, one yello
   (K).
 - The eight colors' base colors and names are provisional.
 - The windscreen keeps its wipers: 71 % of it lies within 3 mm of the flat face.
-- Whether a vehicle over 5 m may be the player's own (pending since Stage F150) holds for the F-700 too; nothing is
-  built for it in this stage.
+- The F-700 is longer and wider than a car's grid body: it stands on no grid, and no class runs it (K, 2026-12-02;
+  [Run setup](content-and-gameplay.md#run-setup)).
 - The pictures' spacing: 0.004 m for the F-150 and the F-700, 0.008 m for the others, until the baker chooses it when
   every set is baked again (K, Stage F150).
 
@@ -681,6 +676,7 @@ BORG logo and its grille one matte black; it then runs in no series (K plans it 
   for 90 s, with the Cargo as the player's car and so its 11 rivals', the field runs recover the player 4 times and the
   rivals 30 to 31 (seeds 0 and 1; traffic off as on); the Cargo alone, 1; the F-700 the same way, 0 and 1. As OUT RUN's
   and TURBO OUTRUN's traffic it drives its lanes. Not changed: no rule added, the definition as the stage gave it.
+  Since Stage GG neither stands on a grid, so no class runs either as the player's (K, 2026-12-02).
 - The Cargo's sound is a petrol six's, as the kernel writes every engine: no diesel combustion and no turbine (the
   kernel has no form for them). The loudness measurement runs it to −45.6 LUFS, not heard. Its last firing phase is 5/6
   as every six's (the stage brief wrote 0.8333333333333333, one bit under).

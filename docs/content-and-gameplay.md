@@ -1236,6 +1236,11 @@ vehicle, color and stage interval; one with an ahead appearance has no slot. The
 and TIME ATTACK alike, is its entry's when the class fixes colors, otherwise the player's chosen color (the
 player record's color for the vehicle when its sprite set declares it), otherwise the vehicle's default color. A
 class of any course or vehicle (FREE PLAY's) is first put on its course with the player's vehicle (`classOnCourse`).
+Only a vehicle that stands on a grid, no longer and no wider than its form's grid body (`GRID_BODIES`: a car
+6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](original-road-data.md#the-grid)), is a class's: series
+admission refuses a class whose candidates or entries name another (its traffic may), FREE PLAY's SELECT VEHICLE offers
+no other, and a run of a class of any vehicle in another (a URL's) is refused. The F-700 of 1980 and the Cargo CF6000
+of 1986 stand on no grid.
 TIME ATTACK resolves one of its class's vehicle candidates on the class's course; the player runs alone, without
 rivals, traffic or clock. On a LINEAR
 course it runs the class's laps to a finish; on a CIRCUIT it has no lap count (`lapCount` null): a run without

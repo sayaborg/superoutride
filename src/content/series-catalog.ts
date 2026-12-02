@@ -12,7 +12,13 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../core/admission.js';
-import { READY_SECONDS, RUN_RULE_LIMITS, TRAFFIC_PATHS, type TrafficSettings } from '../course/run-rules.js';
+import {
+  GRID_BODIES,
+  READY_SECONDS,
+  RUN_RULE_LIMITS,
+  TRAFFIC_PATHS,
+  type TrafficSettings,
+} from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
@@ -40,6 +46,26 @@ export function classTitleLines(title: string): readonly string[] {
   if (title.length <= CLASS_TITLE.columns) return [title];
   const space = title.lastIndexOf(' ', CLASS_TITLE.columns);
   return space > 0 ? [title.slice(0, space), title.slice(space + 1)] : [title];
+}
+
+/**
+ * Whether `vehicle` stands on a grid: no longer and no wider than its form's grid body (`GRID_BODIES`). Only such a
+ * vehicle is a class's candidate or entry, or the player's in a class of any vehicle; any vehicle runs in traffic.
+ */
+export function standsOnGrid(vehicle: CompiledVehicleDefinition): boolean {
+  const body = GRID_BODIES[vehicle.listing.form];
+  const { overallLength, overallWidth } = vehicle.compiledVehicle;
+  return overallLength <= body.length && overallWidth <= body.width;
+}
+
+/** A vehicle that stands on no grid is refused as a class's candidate or entry (`standsOnGrid`). */
+function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): void {
+  requireAdmission(
+    standsOnGrid(vehicle),
+    'invalid_value',
+    path,
+    `${vehicle.compiledVehicle.id} is larger than a ${vehicle.listing.form}'s grid body and stands on no grid`,
+  );
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
@@ -185,7 +211,8 @@ export interface SeriesCatalog {
  * Admit every series document against the delivered course IDs and the vehicle catalog: each document is named by
  * its `id`, its classes are unique by ID within it and run delivered courses (a course may be run by several classes
  * of several series), and each class's candidates are unique catalog
- * vehicles and its entries name catalog vehicles in colors of their sprite sets, with an entry for every candidate.
+ * vehicles and its entries name catalog vehicles in colors of their sprite sets, with an entry for every candidate;
+ * every vehicle a class names stands on a grid (`standsOnGrid`), its traffic's aside.
  */
 export function compileSeriesCatalog(
   sources: readonly DocumentSource[],
@@ -305,6 +332,7 @@ function readSeries(
                   itemAt,
                   `Unknown vehicle ${vehicle}`,
                 );
+                requireGridVehicle(vehicleOf(vehicle)!, itemAt);
                 return vehicle;
               },
               { min: 1 },
@@ -400,6 +428,7 @@ function readEntries(
         id = readString(record.vehicle, `${at}/vehicle`);
         const vehicle = vehicleOf(id);
         requireAdmission(vehicle !== undefined, 'unresolved_reference', `${at}/vehicle`, `Unknown vehicle ${id}`);
+        requireGridVehicle(vehicle!, `${at}/vehicle`);
         color = readString(record.color, `${at}/color`);
         requireAdmission(
           spriteSetHasColor(vehicle!.spriteSet, color),
@@ -628,7 +657,8 @@ function requireUnique(values: readonly string[], path: string, kind: string): v
  * The class on `course` with the player in `vehicleId`, a vehicle of the catalog `vehicles` (one of the class's
  * candidates, when it has them): a class of any course takes `course`, its laps cut to the course's lap maximum and its
  * grid entries to the slots its grid holds; a class of any vehicle takes the player's vehicle for its candidates, every
- * entry and its traffic. A class of its own course runs nothing else (a `RangeError`).
+ * entry and its traffic, a vehicle that stands on a grid (`standsOnGrid`). A class of its own course runs nothing else,
+ * and a class of any vehicle no vehicle standing on no grid (a `RangeError`).
  */
 export function classOnCourse(
   runClass: SeriesClass,
@@ -638,6 +668,9 @@ export function classOnCourse(
 ): CourseClass {
   if (runClass.course !== null && runClass.course !== course.id)
     throw new RangeError(`Class ${runClass.id} runs ${runClass.course}, not ${course.id}`);
+  const player = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
+  if (runClass.vehicles === null && player && !standsOnGrid(player))
+    throw new RangeError(`${vehicleId} stands on no grid, so a class of any vehicle cannot run it`);
   const vehicleOf = (id: string) => id ?? vehicleId;
   const entries = runClass.entries.map((entry) => Object.freeze({ ...entry, vehicle: vehicleOf(entry.vehicle!) }));
   const bike = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)?.listing.form === 'bike';

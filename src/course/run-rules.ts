@@ -19,6 +19,16 @@ export const RUN_RULE_LIMITS = Object.freeze({
 });
 
 /**
+ * The body a grid makes room for, by vehicle form, metres along and across (K, 2026-12-02): the courses' grids are laid
+ * for it, and a vehicle stands on a grid when it is no longer and no wider than its form's. A larger one, a truck, runs
+ * in traffic and stands parked alone.
+ */
+export const GRID_BODIES = Object.freeze({
+  car: Object.freeze({ length: 6, width: 2.15 }),
+  bike: Object.freeze({ length: 2.4, width: 0.9 }),
+});
+
+/**
  * The paths traffic drives (K, 2026-11-30): `lane`, the ordinary traffic keeping its lanes; `line`, the racing line, as
  * rivals do, never passing (the cars and riders the player laps).
  */

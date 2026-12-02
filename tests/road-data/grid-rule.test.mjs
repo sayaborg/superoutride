@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { GRID_BODIES } from '../../src/course/run-rules.ts';
 import { gridReach, ruleGrid } from '../../tools/road-data/shared/grid-rule.ts';
 
-/** The catalog's largest bodies' lengths, metres: a car's and a bike's. */
-const CAR = 4.996;
-const BIKE = 2.38;
+/** The grid bodies' lengths, metres: a car's and a bike's (K, 2026-12-02). */
+const CAR = GRID_BODIES.car.length;
+const BIKE = GRID_BODIES.bike.length;
 const close = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} is not ${b}`);
 const lanes = { lanes: ['a', 'b'], meet: 0, laneWidth: 4 };
 const limits = [10, 10];
 
-test("a circuit's grid stands from its line back: half the kind's largest body before it", () => {
+test("a circuit's grid stands from its line back: half the kind's grid body before it", () => {
   // The original's cars by a rule from the line: rows of two, 6 m apart, either side of P.
   const rule = (k) => ({ ahead: -6 * Math.floor(k / 2), right: k % 2 === 0 ? 2.5 : -2 });
   const stand = { origin: { s: 500, lateral: 0 }, originals: { car: { rule } }, line: 500, limits, ...lanes };
@@ -41,7 +42,7 @@ test("a circuit's grid stands from its line back: half the kind's largest body b
 });
 
 test("an original's places that would overlap spread from the front by the least factor", () => {
-  // Rows 3 m apart, a car's length 4.996: each row's distance behind the front grows by 4.996 / 3.
+  // Rows 3 m apart, a car's grid body 6 m long: each row's distance behind the front grows by 6 / 3.
   const rule = (k) => ({ ahead: -3 * Math.floor(k / 2), right: k % 2 === 0 ? 2.5 : -2 });
   const cars = ruleGrid('car', {
     origin: { s: 0, lateral: 0 },

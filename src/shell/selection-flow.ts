@@ -1,5 +1,5 @@
 import type { CourseIndex, CourseIndexEntry } from '../content/course-index.js';
-import type { CompiledSeries, SeriesCatalog, SeriesClass } from '../content/series-catalog.js';
+import { standsOnGrid, type CompiledSeries, type SeriesCatalog, type SeriesClass } from '../content/series-catalog.js';
 import type { FrontEndSelection, SelectableSeries } from '../content/front-end-selection.js';
 import { runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -79,11 +79,11 @@ export interface SelectionDevices {
  * The selection from TITLE to a run request ([product](../../docs/product.md#6-flow-and-screens)), its rows of cards on
  * one screen, one path from PRESS START (K, 2026-11-19): SELECT SERIES, whose last card is FREE PLAY, then in the
  * series' world SELECT CLASS (its classes' cards), SELECT COURSE (the class's course, to confirm, or for a class of any
- * course every offered course, apart from any series) and SELECT VEHICLE (the class's vehicles, or every vehicle). PAUSE
- * opens SETTINGS, one list card, from any row, standing in that row's world, and BACK or PAUSE returns to the row it was
- * opened from. Every row is shown, even with one card, and BACK returns to the row before. SELECT VEHICLE's CONFIRM
- * requests the class's RACE, which plays its course's first race track, if it has one (K, 2026-11-11). Each row starts
- * from the current choice, else the player record's latest, else its first.
+ * course every offered course, apart from any series) and SELECT VEHICLE (the class's vehicles, or every vehicle that
+ * stands on a grid). PAUSE opens SETTINGS, one list card, from any row, standing in that row's world, and BACK or PAUSE
+ * returns to the row it was opened from. Every row is shown, even with one card, and BACK returns to the row before.
+ * SELECT VEHICLE's CONFIRM requests the class's RACE, which plays its course's first race track, if it has one (K,
+ * 2026-11-11). Each row starts from the current choice, else the player record's latest, else its first.
  */
 export function createSelectionFlow(catalog: SelectionCatalog, devices: SelectionDevices) {
   const { courses, vehicles, player, dev, frontEnd } = catalog;
@@ -245,12 +245,12 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
     });
   };
 
-  // SELECT VEHICLE: the class's vehicles, or every vehicle in a class of any vehicle; UP and DOWN choose the color,
-  // except where the class fixes it.
+  // SELECT VEHICLE: the class's vehicles, or in a class of any vehicle every vehicle that stands on a grid; UP and DOWN
+  // choose the color, except where the class fixes it.
   const vehicleRow = (): CardRow => {
     const runClass = classChoice!;
     const course = runClass.course ?? courseId!;
-    const candidates = runClass.vehicles ? runClass.vehicles.map(vehicleOf) : vehicles;
+    const candidates = runClass.vehicles ? runClass.vehicles.map(vehicleOf) : vehicles.filter(standsOnGrid);
     const colorOf = (v: CompiledVehicleDefinition) =>
       runPlayerColor(runClass, v, colors.get(v.compiledVehicle.id) ?? recordedColor(player, v));
     return row({
