@@ -7,12 +7,12 @@
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 114.24145384888166,
+      "initialSeconds": 115.08249000689354,
       "after": [
-        ["DEVIL'S CANYON-CP", [119.72848403318943]],
-        ["ALPS-CP", [113.43902100602273]],
-        ["OLD CAPITAL-CP", [110.09691022705448]],
-        ["DESOLATION HILL-CP", [104.94553881048108]]
+        ["DEVIL'S CANYON-CP", [120.02898870084904]],
+        ["ALPS-CP", [114.33336564065317]],
+        ["OLD CAPITAL-CP", [112.72639377275533]],
+        ["DESOLATION HILL-CP", [104.71414469031856]]
       ]
     }
   ]

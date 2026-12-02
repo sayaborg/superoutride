@@ -49,7 +49,6 @@ test("a row's entry is its stripe's word at its record's stripes and its phase, 
   // Position 1000 + 7: its phase 1007 mod 510 = 497, the byte 6 + 497 to an even one, 502: word 251, 27.
   assert.equal(rowEntry(road, 1, record, 1007), (0x43 + (251 & 0x1f)) & 0x3f);
   assert.equal(rowEntry(road, 2, record, 1007 + 510), rowEntry(road, 1, record, 1007));
-  assert.throws(() => rowEntry(road, 1, { ...record, stripes: undefined }, 1007), /stripes/);
   road[0x1621] = 0xff;
   assert.throws(() => rowEntry(road, 1, record, 1007), /divu/);
 });

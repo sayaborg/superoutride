@@ -1,10 +1,10 @@
 /**
- * The skies of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#sky-baking), [BIG RUN
- * road data](../../../docs/big-run-road-data.md#its-skies)): its two tile planes over its road layer's sky rows, each
- * plane's scenes along the road a picture of columns of 16 × 16 tiles its program streams as it turns, colored by the
- * scene's palette; the back plane (plane 0) facing the sky; the sky's rows above the horizon the road layer's, a color
- * each. Each original's program holds its tables at its own addresses, and each table is found by the instruction that
- * reads it ([`BoardSkies`]).
+ * The skies of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#sky-baking), [CISCO
+ * HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): its two tile planes over its road layer's sky
+ * rows, each plane's scenes along the road a picture of columns of 16 × 16 tiles its program streams as it turns,
+ * colored by the scene's palette; the back plane (plane 0) facing the sky; the sky's rows above the horizon the road
+ * layer's, a color each. Each original's program holds its tables at its own addresses, and each table is found by the
+ * instruction that reads it ([`BoardSkies`]).
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,7 +1,7 @@
 /**
- * A palette word of JALECO's driving board (BIG RUN's and CISCO HEAT's, [BIG RUN road data](../../../docs/big-run-road-data.md#its-rom-set))
- * as this repository's color: RRRRGGGGBBBBRGBx, each channel's four high bits and then its low bit, put in RGB555's
- * places (red in bits 10–14, green 5–9, blue 0–4), so that nothing past it reads the board's order.
+ * A palette word of JALECO's driving board ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-board)) as
+ * this repository's color: RRRRGGGGBBBBRGBx, each channel's four high bits and then its low bit, put in RGB555's places
+ * (red in bits 10–14, green 5–9, blue 0–4), so that nothing past it reads the board's order.
  */
 export function rgb555Of(word: number): number {
   const red = ((word >> 11) & 0x1e) | ((word >> 3) & 1);

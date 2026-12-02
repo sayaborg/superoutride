@@ -7,8 +7,8 @@
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
-      "initialSeconds": 64.09044733245518,
-      "after": [["monaco-GOAL", [61.00481074769469, 60.922906339591265, 60.974396890811676]]]
+      "initialSeconds": 64.08332041476153,
+      "after": [["monaco-GOAL", [60.97770922755298, 60.905085744403465, 60.971505178479816]]]
     }
   ]
 }

@@ -7,13 +7,13 @@
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 19.06432521960527,
+      "initialSeconds": 19.062408302077724,
       "after": [
-        ["COCONUT BEACH-CP", [99.55907570116666]],
-        ["GATEWAY-CP", [142.62906395787348]],
-        ["ALPS-CP", [114.76801345680508]],
-        ["WHEAT FIELD-CP", [139.14394420502657]],
-        ["DESOLATION HILL-CP", [102.67957796947883]]
+        ["COCONUT BEACH-CP", [99.84673625945783]],
+        ["GATEWAY-CP", [143.46990953816012]],
+        ["ALPS-CP", [117.29767414087866]],
+        ["WHEAT FIELD-CP", [134.69373179039565]],
+        ["DESOLATION HILL-CP", [101.20657249770045]]
       ]
     }
   ]

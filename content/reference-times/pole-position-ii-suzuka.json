@@ -7,8 +7,8 @@
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
-      "initialSeconds": 113.65183429299073,
-      "after": [["suzuka-GOAL", [107.49953267176251, 107.52710296416936, 107.55935462263648]]]
+      "initialSeconds": 113.6335031618898,
+      "after": [["suzuka-GOAL", [107.48207360474699, 107.52936363409046, 107.54116866454808]]]
     }
   ]
 }

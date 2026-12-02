@@ -8,7 +8,10 @@ import { heldStretches, type HeldStretch, type RoadTablesAt } from '../jaleco/ro
 import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
 
-/** The interval of CISCO HEAT's tick: BIG RUN's, its main loop waiting for every second frame. */
+/**
+ * The interval of CISCO HEAT's tick ([its board](../../../docs/cisco-heat-road-data.md#its-board)): interrupt 4's, from
+ * which its main loop waits (M 0x44C, 0x800), given every second frame of 60 a second (MAME's description).
+ */
 export const TICK_SECONDS = 1 / 30;
 
 /** The table its speedometer reads a speed's digits from (M 0x3B00): three words an index. */
@@ -72,20 +75,12 @@ export function stageCheckpoint(main: Uint8Array, stage: number): number | null 
 
 /**
  * Where CISCO HEAT's road CPUs read their tables: a stage's four pointers from a table 16 bytes a stage (R1 0x1652 for
- * road 1, R2 0x1642 for road 2); a plan record 28 bytes, its stripes' word at +0x1A, a profile record 24; a turn of a
- * heading or a grade 65,536.
+ * road 1, R2 0x1642 for road 2).
  */
 export const CISCO_HEAT_TABLES: RoadTablesAt = Object.freeze({
   stages: STAGES,
   stageTables: Object.freeze([0x1652, 0x1642] as const),
-  planBytes: 28,
-  profileBytes: 24,
-  turnUnits: 0x10000,
-  stripesAt: 0x1a,
 });
-
-/** The main program's lists of the roads' records: 20 bytes each. */
-const HELD_BYTES = 20;
 
 /**
  * The stretches the main program holds the car on a road over in stage `stage` (M 0x220E to 0x2228, 0x5D84 to 0x5D96,
@@ -99,7 +94,7 @@ export function ciscoHeatHeld(main: Uint8Array, stage: number): readonly HeldStr
   instruction(main, 0x221e, [0xe940], 'a stage of 16 bytes (asl.w #4)');
   instruction(main, 0x5d92, [0x2d58, 0x0058, 0x2d50, 0x005c], "the roads' lists (+0x58, +0x5C)");
   instruction(main, 0x7718, [0x206e, 0x0058, 0x3028, 0x0008, 0x0800, 0x0001], "road 1's hold (btst #1)");
-  return heldStretches(main, 0x2210 + ((disp << 16) >> 16), HELD_BYTES, stage);
+  return heldStretches(main, 0x2210 + ((disp << 16) >> 16), stage);
 }
 
 /** A stage's turn at right angles: its marked record's start, positions, and its side. */

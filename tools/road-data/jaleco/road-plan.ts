@@ -1,8 +1,8 @@
 /**
  * The plan of JALECO's driving board's two roads ([Original road
- * data](../../../docs/original-road-data.md#plan-from-a-tables-arcs), [BIG RUN road
- * data](../../../docs/big-run-road-data.md#its-plan)): each road's table of arcs laid by the shared rule, road 2 P and
- * road 1 beside it from its own table.
+ * data](../../../docs/original-road-data.md#plan-from-a-tables-arcs), [CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-plan)): each road's table of arcs laid by the shared rule, road 2 P
+ * and road 1 beside it from its own table.
  */
 import {
   arcPlan,
@@ -13,17 +13,17 @@ import {
   type ArcRecord,
   type ArcTurn,
 } from '../shared/arc-plan.js';
-import { angleRadians, type RoadPlanRecord, type RoadTablesAt } from './road-tables.js';
+import { ANGLE_RADIANS, TURN_UNITS, type RoadPlanRecord } from './road-tables.js';
 
 /**
  * A plan record as the shared rule reads it, its heading left positive in a plane whose x runs along heading 0: the
  * table's heading turns right, its +6 lies a quarter turn to the right.
  */
-export const arcRecord = (tables: RoadTablesAt, r: RoadPlanRecord): ArcRecord => ({
+export const arcRecord = (r: RoadPlanRecord): ArcRecord => ({
   start: r.start,
   radius: r.radius,
   side: r.side,
-  heading: -r.heading * angleRadians(tables),
+  heading: -r.heading * ANGLE_RADIANS,
   x: r.x,
   y: -r.y,
 });
@@ -34,7 +34,6 @@ export const arcRecord = (tables: RoadTablesAt, r: RoadPlanRecord): ArcRecord =>
  * `leastLaneRadius`) at `metres` a position; and the streets that cross at a turn of P's (`streets`).
  */
 export function twoRoadPlan(
-  tables: RoadTablesAt,
   road1: readonly RoadPlanRecord[],
   road2: readonly RoadPlanRecord[],
   end: number,
@@ -42,7 +41,7 @@ export function twoRoadPlan(
   least: (from: number, to: number, side: 'left' | 'right') => number,
   limits: ArcPlanLimits,
 ) {
-  const [p, q] = [road2, road1].map((records) => records.map((r) => arcRecord(tables, r)));
+  const [p, q] = [road2, road1].map((records) => records.map(arcRecord));
   const pPlan = arcPlan(p!, end, metres, least, limits);
   const qPlan = arcPlan(q!, end, metres, least, limits, meetingsWithP(p!, q!, end));
   return {
@@ -72,16 +71,15 @@ export interface RightAngle {
 export function rightAngled(
   records: readonly RoadPlanRecord[],
   angles: readonly RightAngle[],
-  tables: RoadTablesAt,
 ): readonly RoadPlanRecord[] {
-  const units = tables.turnUnits;
+  const units = TURN_UNITS;
   let out = records;
   for (const angle of angles) {
     const k = out.findIndex((r) => r.start === angle.at);
     if (k < 1) throw new RangeError(`No record starts a right angle at ${angle.at}`);
     const by = ((angle.side === 'right' ? 1 : -1) * units * angle.degrees) / 360;
     const [px, py] = [out[k]!.x, out[k]!.y];
-    const [c, s] = [Math.cos(by * angleRadians(tables)), Math.sin(by * angleRadians(tables))];
+    const [c, s] = [Math.cos(by * ANGLE_RADIANS), Math.sin(by * ANGLE_RADIANS)];
     out = out.map((r, i) =>
       i < k
         ? r

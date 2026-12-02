@@ -3,8 +3,18 @@
 Research behind CISCO HEAT's road data that the specification does not hold: the programs' map, routines and what is
 open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cisco-heat-from-the-roms)'s and the rules
 [Original road data](../original-road-data.md)'s. M is the main 68000's program, R1 and R2 the first and the second road
-68000's; addresses are each program's. Read statically. Its board and its road CPUs' code are BIG RUN's ([BIG
-RUN](big-run.md)).
+68000's; addresses are each program's. Read statically; MAME's driver (commit 179cfab5) for the hardware alone.
+
+## Its board
+
+- **No encryption** on M, R1 or R2: their reset vectors and first instructions read plainly. The sound 68000's program
+  is encrypted by a Mega System 1 gate array (GS88000) and not read.
+- **The tick.** M's interrupt 4 (its vector at 0x70, M 0x44C) takes 1 from `$f0000`; the main loop (M 0x800) waits until
+  `$f0000` is no longer 0, sets it to 0 and runs a tick. MAME's description gives interrupt 4 on every second frame, at
+  line 240; when the board gives it is not read from the program.
+- **Open.** MAME's description shows 216 of the screen's rows (its rows 16 to 231), where the conversion takes 224 at
+  4:3; and it takes a tile word's palette entry from its bits 11 to 15 on CISCO HEAT's planes, where the skies read
+  bits 12 to 15 and take bit 11 as the tile's.
 
 ## Its camera
 
@@ -23,8 +33,7 @@ RUN](big-run.md)).
   frame (M 0x5E70, 0x63D2). 0xF0220 is the same for the yaw, from the list at +0x50 (12 B records, M 0x5E20).
 - **The pinhole.** Each road CPU's row loop (R1 0x2A66 to 0x2ACC) takes a depth a row for 92 rows (the `moveq #$5B` at
   0x2A72) from R1 0x3232 (R2 0x3236), with a row's scale from 0x32EA (R2 0x32EE): the depths are 374.54 × k ÷ (92.70 −
-  k) to within 0.57, a pinhole's; the scales fall by 165.5 a row from 16,384, as BIG RUN's do, not a pinhole's of the
-  same depths.
+  k) to within 0.57, a pinhole's; the scales fall by 165.5 a row from 16,384, not a pinhole's of the same depths.
 
 ## Its screen
 
@@ -49,7 +58,7 @@ RUN](big-run.md)).
   its y, written to the sprite's words 3 and 4. Its flags' bit 11 lays a picture between the two roads' rows (its height
   the rows' difference, M 0xE6FC); bit 15 moves it by M 0x28A84 (`$f060c`, `$f060e`); kind 0x6D is special (M 0xE2EE).
 - **The bottom edge.** CISCO HEAT's sprite chip takes a sprite's y as its bottom edge and draws its scaled rows up from
-  it; BIG RUN's takes it as its top edge. Its records' heights agree: 83 to 96 % of each stage's kind 0 lie at 0.
+  it (MAME's description). Its records' heights agree: 83 to 96 % of each stage's kind 0 lie at 0.
 - **Their hits.** M 0xE8AE on, for an object nearer than the car's position (`$f0612`) on the car's road (`$f3194`, M
   0xE83C to 0xE87E: road 1 where set): its descriptor's +8 (`$a4(a6)`) not 0, its sprite's y between 0x50 and 0x100,
   its +0 and +2 apart and its record's height 0 (M 0xE900); its columns +0 and +2 times its zoom (`$2(a5)`, bit 12
@@ -86,16 +95,16 @@ RUN](big-run.md)).
 
 ## Its roads
 
-- **Its tables read as BIG RUN's.** Laid by the shared plan within BIG RUN's limits (0.03°, 14 positions a record), road
-  2 lays in STAGES 1 to 4 (its heading within 0.014°, its position within 13.6 positions). Road 1's five departures
+- **Its tables.** Laid by the shared plan within its limits (0.03°, 14 positions a record), road 2 lays in STAGES 1
+  to 4 (its heading within 0.014°, its position within 13.6 positions). Road 1's five departures
   beyond them, the largest 6,025 positions in STAGE 4, are each where its record is road 2's again after it has headed
   away or run beside it, a jump back onto road 2 ([its plan](../cisco-heat-road-data.md#its-plan)); in STAGE 5 both
   roads' headings jump 20° at 351,908, after an arc of 65,000 positions, laid as a turn added to the arc's ([a jump
   beside an arc](../original-road-data.md#plan-from-a-tables-arcs)).
-- **Its 3D road.** Read as BIG RUN's (its grade's sine a position, a vertical arc's grade changing evenly to the next
-  record's), its heights depart from its records' by thousands of positions: each vertical arc's angle changes evenly
-  along it (a record of radius 10,000 from −36° to level over 6,283 positions, 10,000 × 0.628), where BIG RUN's model
-  changes its grade's sine evenly, near alike only at small grades; its heights need its arcs as they are, which keep
+- **Its 3D road.** Read as a grade's sine a position, a vertical arc's grade changing evenly to the next record's, its
+  heights depart from its records' by thousands of positions: each vertical arc's angle changes evenly along it (a
+  record of radius 10,000 from −36° to level over 6,283 positions, 10,000 × 0.628), where that model changes its
+  grade's sine evenly, near alike only at small grades; its heights need its arcs as they are, which keep
   within 1.5 positions of its records' heights record by record (`arcRoad`).
 - **Held stretches.** As the study found, and past each goal, both roads, stretches its last records hold (not
   courses').
@@ -150,5 +159,6 @@ RUN](big-run.md)).
   +0x18 its entry and +0x1A its stripes' table (from R1 0x1018E by `$c0084`, 0x19AC to 0x19DE).
 - **Its pictures.** Line 294: ground pen 0 beyond 408 units, sidewalk 1 to 312, kerbs 2 to 5 and 9 to 13 to 252, then
   pen 6 with lane lines of pen 8 at 0 and ±142 (12 units wide); 585 its left side clear to −312, 876 its right, 1,167
-  both; 1,749 a patterned road (pens 7 to 13); 2,040 a striped deck (pens 8 and 14). BIG RUN's paints take the run at
-  the centre as the surface, here a lane line: how CISCO HEAT's lines are painted is open (CS-3).
+  both; 1,749 a patterned road (pens 7 to 13); 2,040 a striped deck (pens 8 and 14). The run at a line's centre is a
+  lane line, so its surface is the pen its runs cover most ([its road
+  across](../cisco-heat-road-data.md#its-road-across)).

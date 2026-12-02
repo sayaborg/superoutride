@@ -1,8 +1,8 @@
 /**
- * The course tables of JALECO's driving board ([BIG RUN road data](../../../docs/big-run-road-data.md#its-course-tables)):
- * each stage's two roads, each a table of straights and arcs and a 3D road of straights and vertical arcs, held by the
- * road CPU that draws it, read where an original's road CPUs hold them (`RoadTablesAt`); each table found by the
- * instruction that reads it.
+ * The course tables of JALECO's driving board ([CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-course-tables)): each stage's two roads, each a table of straights
+ * and arcs and a 3D road of straights and vertical arcs, held by the road CPU that draws it, read where an original's
+ * road CPUs hold them (`RoadTablesAt`); each table found by the instruction that reads it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -16,17 +16,16 @@ export interface RoadTablesAt {
   readonly stages: number;
   /** Each road CPU's `lea` of its stage tables, [road 1's, road 2's]. */
   readonly stageTables: readonly [number, number];
-  /** A plan record's and a profile record's bytes. */
-  readonly planBytes: number;
-  readonly profileBytes: number;
-  /** A turn of a heading or a grade, its units. */
-  readonly turnUnits: number;
-  /** Where its plan records hold their stripes' word, where they hold one (CISCO HEAT's +0x1A). */
-  readonly stripesAt?: number;
 }
 
-/** Radians a unit of an original's heading or grade. */
-export const angleRadians = (tables: RoadTablesAt) => (2 * Math.PI) / tables.turnUnits;
+/** A plan record's and a profile record's bytes, and where a plan record holds its stripes' word. */
+const PLAN_BYTES = 28;
+const PROFILE_BYTES = 24;
+const STRIPES_AT = 0x1a;
+/** A turn of a heading or a grade: 65,536 units. */
+export const TURN_UNITS = 0x10000;
+/** Radians a unit of a heading or a grade. */
+export const ANGLE_RADIANS = (2 * Math.PI) / TURN_UNITS;
 
 /**
  * A plan record: where it starts (positions), its radius (0 a straight) and side, its heading and its position in the
@@ -37,20 +36,20 @@ export interface RoadPlanRecord {
   readonly radius: number;
   /** The side its arc turns to on the screen: right where its flag's top bit is set. */
   readonly side: 'left' | 'right';
-  /** Its heading, units of the original's turn, increasing to the right. */
+  /** Its heading, units of the board's turn (`TURN_UNITS`), increasing to the right. */
   readonly heading: number;
   /** Its position: the table's +0xA along heading 0, and its +6 along a quarter turn to the right. */
   readonly x: number;
   readonly y: number;
   readonly kind: number;
   readonly variant: number;
-  /** Its stripes' word, where its original's records hold one (`RoadTablesAt.stripesAt`). */
-  readonly stripes?: number;
+  /** Its stripes' word (+0x1A). */
+  readonly stripes: number;
 }
 
 /**
  * A profile record: where it starts, its vertical radius (0 a straight) and whether its grade rises along it (its flag's
- * top bit), its height and its grade where it starts (units of the original's turn, up positive).
+ * top bit), its height and its grade where it starts (units of the board's turn, up positive).
  */
 export interface RoadProfileRecord {
   readonly start: number;
@@ -97,10 +96,10 @@ function starts(program: Uint8Array, at: number, end: number) {
 }
 
 /**
- * Road `road`'s tables in stage `stage`, from `program`, its road CPU's, their records to the first
- * starting at `end` or later: a plan record's flag (+0), radius (+2), position (+6, +0xA), heading (+0xE), picture
- * (+0x16, +0x18) and, where the original's hold one, its stripes' word; a profile record's flag (+0), radius (+2),
- * height (+6) and grade (+0xE).
+ * Road `road`'s tables in stage `stage`, from `program`, its road CPU's, their records to the first starting at `end`
+ * or later: a plan record's flag (+0), radius (+2), position (+6, +0xA), heading (+0xE), picture (+0x16, +0x18) and
+ * stripes' word (+0x1A), 28 bytes a record; a profile record's flag (+0), radius (+2), height (+6) and grade (+0xE), 24
+ * bytes a record.
  */
 export function roadTables(
   program: Uint8Array,
@@ -120,7 +119,7 @@ export function roadTables(
   ];
   return {
     plan: starts(program, planStarts, end).map((start, k) => {
-      const r = plan + tables.planBytes * k;
+      const r = plan + PLAN_BYTES * k;
       return {
         start,
         radius: word(program, r + 2),
@@ -130,11 +129,11 @@ export function roadTables(
         y: long(program, r + 6) | 0,
         kind: word(program, r + 0x16),
         variant: word(program, r + 0x18),
-        ...(tables.stripesAt === undefined ? {} : { stripes: word(program, r + tables.stripesAt) }),
+        stripes: word(program, r + STRIPES_AT),
       };
     }),
     profile: starts(program, profileStarts, end).map((start, k) => {
-      const r = profile + tables.profileBytes * k;
+      const r = profile + PROFILE_BYTES * k;
       return {
         start,
         radius: word(program, r + 2),
@@ -155,19 +154,21 @@ export interface HeldStretch {
 
 /** A held record's flag: bit 1 of its flags at +8. */
 const HELD_FLAG = 2;
+/** A record of the main program's lists of the roads' records: 20 bytes. */
+const HELD_BYTES = 20;
 
 /**
  * The stretches the main program holds the car on a road over in stage `stage`, from its table at `table` of each stage's
- * lists of the roads' records (16 bytes a stage, road 1's at +8 and road 2's at +12, each record `bytes` long, its end at
+ * lists of the roads' records (16 bytes a stage, road 1's at +8 and road 2's at +12, 20 bytes a record, its end at
  * +4 and its flags at +8): a record whose flags' bit 1 is set holds the car on its road from the end of the record before
- * to its own end, joined where they follow one another; a list's first record ending at 0 lies before the road
- * (CISCO HEAT's), and the list ends at a record ending no later than the one before.
+ * to its own end, joined where they follow one another; a list's first record ending at 0 lies before the road,
+ * and the list ends at a record ending no later than the one before.
  */
-export function heldStretches(main: Uint8Array, table: number, bytes: number, stage: number): readonly HeldStretch[] {
+export function heldStretches(main: Uint8Array, table: number, stage: number): readonly HeldStretch[] {
   const out: HeldStretch[] = [];
   for (const road of [1, 2] as const) {
     let [at, from] = [long(main, table + 16 * stage + (road === 1 ? 8 : 12)), 0];
-    if (long(main, at + 4) === 0) at += bytes;
+    if (long(main, at + 4) === 0) at += HELD_BYTES;
     for (;;) {
       const end = long(main, at + 4);
       if (end <= from) break;
@@ -176,7 +177,7 @@ export function heldStretches(main: Uint8Array, table: number, bytes: number, st
         if (last && last.road === road && last.to === from) out[out.length - 1] = { ...last, to: end };
         else out.push({ road, from, to: end });
       }
-      [at, from] = [at + bytes, end];
+      [at, from] = [at + HELD_BYTES, end];
     }
   }
   return out.sort((a, b) => a.from - b.from);

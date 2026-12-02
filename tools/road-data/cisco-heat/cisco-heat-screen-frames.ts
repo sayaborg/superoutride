@@ -141,8 +141,8 @@ export function ciscoHeatRoadFrames(
 export const RUN_OUT = 2000;
 
 /**
- * A stage's end, as BIG RUN's: its goal, and on to the first record of either road past it (`cpus`, its road CPUs'
- * programs), at most `RUN_OUT` positions.
+ * A stage's end: its goal, and on to the first record of either road past it (`cpus`, its road CPUs' programs), at most
+ * `RUN_OUT` positions.
  */
 export function stageEnd(main: Uint8Array, cpus: readonly [Uint8Array, Uint8Array], stage: number): number {
   const goal = stageGoal(main, stage);
@@ -200,7 +200,7 @@ export function ciscoHeatStageRoads(
     const end = stageEnd(main, cpus, stage);
     return ([1, 2] as const).flatMap((road) => {
       const { profile } = roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, end + sight);
-      const arcs = arcRoad(CISCO_HEAT_TABLES, profile, end + sight);
+      const arcs = arcRoad(profile, end + sight);
       const cuts = stageParts(screen, arcs, end, metres);
       return cuts.slice(0, -1).map((from, k) => ({
         piece: `STAGE ${stage + 1} road ${road} part ${k + 1}`,

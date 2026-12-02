@@ -78,14 +78,14 @@ Each line is one area as it stands, with the document that owns it.
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
   ([Product courses](content-and-gameplay.md#product-courses),
   [Series documents](content-and-gameplay.md#series-documents)).
-- **Courses of the originals.** OUTRUN's twelve roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's,
-  POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s ten, TOP SPEED's seven, CONTINENTAL CIRCUS's eight and BIG
-  RUN's six courses are raised from the ROMs by the road data tool ([Original road data](original-road-data.md), [Courses of the
-  originals](#courses-of-the-originals)). Stage EX has put them on their road path P: their plans raised from the ROMs'
-  heading tables, their widths unrounded and joined by one monotone cubic, their material ended at the plan's clearance
-  and their ground at each original's own limit beside the road; OUTRUN's forks and goals are the original's, with
-  parting gates, and the lying pictures have no material. What remains is [Courses of the
-  originals](#courses-of-the-originals)' list.
+- **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
+  HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s ten,
+  TOP SPEED's seven, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road data
+  tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage EX
+  has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and joined
+  by one monotone cubic, their material ended at the plan's clearance and their ground at each original's own limit
+  beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the lying pictures have no
+  material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
   walls are looks alone), a grid longer than 16 slots (`startGridSlots` 32), movable objects (and
   their knocked pictures), and the `WET_ASPHALT`, `SHOULDER` and `SNOW` materials (`SNOW` for RALLY STAGE's WINTER) stay
@@ -981,8 +981,8 @@ stage. Its six roads, its series and its rivals, stages 1 to 4's and all four at
   fork), while its lanes d, e, f (or a, b, c) narrow to nothing beside the road taken (e ends 53 m in, f 35 m) and the
   course limits, the covered material's edges, close with them, so the picture beyond lies outside the limits, which
   push every vehicle back. A path needs the road not taken as course data, lanes or a branch Section along its picture
-  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own twelve roads included
-  (an exception for six roads is not wanted).
+  with ground to where it ends, written by OUTRUN's conversion for every fork piece, OUTRUN's own six roads included
+  (an exception for RENDEZVOUS's six is not wanted).
 - Stage 2's rival, the 911 Turbo 3.3, touches the course limit just after it joins on C RIGHT, D and E, coming in from
   the right (seed 7, no traffic; it does not recover). A rival taking the racing line where the roads close is up to
   15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).
@@ -1070,31 +1070,38 @@ touches (its brake lights flicker).
   blocks (the pass holds its side while the vehicle it passes is ahead), to a standing object on the line with no
   clearing side open, and to neither side of the vehicle ahead allowing more speed, mostly because that same vehicle
   stays ahead on either side's path. Traffic braked about three times a second, each onset 5 m (one plan cell) after
-  the last, while no vehicle ahead held its plan: the plan's speed now was the one node its cell's cornering speed did
-  not bound. Holding it so (AP's trial) took that to 0.04–0.3 a second.
+  the last, while no vehicle ahead held its plan: the plan's speed now was the one point of the plan the driver's speed
+  cap did not bound. AP's trial held it within its cell's cornering speed instead, which took that to 0.04–0.3 a
+  second but asked for a step of braking at every cell where a curve tightens; AP-1 holds it within the speed cap.
 - AP-1 (K, 2026-12-02): a driver's rules are two, the driving rule (how a vehicle drives by itself; `PLANNED_DRIVER`,
   alone in measured identity) and the rules among vehicles (following, passing and path offsets, yielding, giving room,
   merging; their values `CONDUCT`, without a version and in no measured identity), which read a driver only through
   its terms and hand it the vehicle ahead as an end of its plan ([Calibration](calibration.md#vehicle-settings),
-  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within its cell's cornering speed, as every
-  node does; `PLANNED_DRIVER.version` 10; the measured products made again once.
-  The racing lines came out as before, only their procedure identity new; reference times moved within +0.08 % on
-  runs without recovery (median of the 45: +0.077 s) and by up to a third on runs with recoveries (SUPER HANG-ON
-  AFRICA with the NSR500 of 1984, +104 s). Against AP's runs (seed 7, no clock, 300 s): traffic brakes 0.04–0.32 times a
-  second where no vehicle ahead holds its plan (from 0.3–3.6), with 1–9 % of the time on the brake (from 2–15 %);
-  rivals were held 9.4 % of the time on `section-1` (from 12.6 %) and the player's run driver 21.3 % (from 25.6 %);
-  RENDEZVOUS `a` runs as AP's trial did. Before it, the measurement tool keeps only what it measures (each worker
-  compiles its own courses; the plan's writes read plain values), since a full measurement exceeded about 13.7 GB;
-  it peaks at 12.7 GB, the allocator keeping what the compiled content freed.
+  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within the driver's speed cap, as every node
+  does; a cell's cornering speed bounds the node at its end (K, 2026-12-02). `PLANNED_DRIVER.version` 10; the measured
+  products made again once: every racing line and every reference time is that of main, only their procedure identity
+  new, and the engine loudness is unchanged. Against AP's runs (seed 7, no clock, 300 s): traffic brakes 0–0.21
+  times a second where no vehicle ahead holds its plan (from 0.3–3.6), with 1–9 % of the time on the brake (from
+  2–15 %); on `section-1` rivals were held 8.9 % of the time (from 12.6 %) and the player's run driver 21.3 % (from
+  25.6 %); on RENDEZVOUS `a` rivals 31 s (from 30 s) and the run driver 30 s (from 27 s). Before it, the measurement
+  tool keeps only what it measures (each worker compiles its own courses; the plan's writes read plain values), since a
+  full measurement exceeded about 13.7 GB; regenerating everything now peaks at 11.7 GB in 18 minutes, the allocator
+  keeping what the compiled content freed.
 - The driving rule is the vehicle's (K, 2026-12-02): a DRIFT TUNED vehicle is driven only by the drift driver, every
   other vehicle only by the planned driver; the player may choose either. A DRIFT TUNED vehicle runs in its drift
   series and also as one of the traffic of a racing-line series. DRIFT TUNED vehicles are kept out of every AI-driven
   measurement (racing line timing, reference runs), so `PLANNED_DRIVER` stays the one driving rule in measured identity.
   The vehicles' mark and the drift driver come in a later stage; the rules among vehicles apply to it unchanged.
-- Left for K: after AP-1, rivals' and the player's run driver's brake onsets still come 5 m apart (RENDEZVOUS `a`,
-  the run driver 0.82 a second, median 5.1 m). The cause is not looked into; the estimate is the plan's cells (the
-  pedals reading the node half a cell ahead, and the racing line's curvature taken cell by cell from chord
-  differences). K looks in DEV and decides.
+- Left for K after AP-1:
+  - In a curve that traffic takes slower than its speed cap, short brake touches may remain. In AP-1's two runs
+    traffic spent a few seconds in such curves and began 5 of its 259 brake onsets there (where no vehicle ahead held its
+    plan); where the other onsets (up to 0.21 a second) begin is not looked into.
+  - Rivals' and the player's run driver's brake onsets still come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a
+    second, median 5.1 m). The cause is not looked into; the estimate is the plan's cells (the pedals reading the node
+    half a cell ahead, and the racing line's curvature taken cell by cell from chord differences). K looks in DEV and
+    decides.
+  - Runs of one vehicle alone on SUPER HANG-ON's and TURBO OUTRUN's courses recover many times, on main too (SUPER
+    HANG-ON EUROPE with the NSR500 of 1984: 33 recoveries): the grades, which the stage that mends them takes on (K).
 - Next: one rule for clearing (passing, giving room and clearing standing objects as one), which K decides from AP's
   report and AP-1's answers. AP-1's two runs are its baseline.
 
@@ -1629,9 +1636,9 @@ waiting item below.
 None starts before K decides:
 
 1. **Another original's products**, when K starts that original, made as K and the auditor then decide. OUTRUN's
-   twelve courses hold the same stages in separate files (about 53 MB in all), so how stages are held is decided
-   first; check whether TURBO OUTRUN and the others do the same. An original whose ROM extract the editor shows has
-   its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
+   six courses hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS IN OUTRUN's six), so
+   how stages are held is decided first; check whether TURBO OUTRUN and the others do the same. An original whose ROM
+   extract the editor shows has its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
    An original's things at one distance are drawn in the order its conversion writes them, and the originals change
    only by their V (GR-5), so where a sign lies under a pole or building written after it (135 groups in TURBO
    OUTRUN, 1 in ENDURO RACER, not all wrong; OUTRUN's 16, a board without a body written before a solid one it overlaps
@@ -1793,19 +1800,19 @@ open decisions) are not kept.
 ## Stage CS — CISCO HEAT from the ROMs
 
 Stage CS raises JALECO's CISCO HEAT (1990) from its ROMs ([Raising an original from its
-ROMs](original-road-data.md#raising-an-original-from-its-roms)), after BIG RUN, whose studies read it with BIG RUN's.
+ROMs](original-road-data.md#raising-an-original-from-its-roms)).
 
-Its board and tables are [BIG RUN](big-run-road-data.md)'s, one layer reading both, its headings 65,536 a
-turn where BIG RUN's are 16,384, and its tick is BIG RUN's. MAME calls CISCO HEAT's pictures imperfect, so how it looks
-is compared with K's videos or a cabinet's records.
+Its board, tables and tick are [its chapter](cisco-heat-road-data.md)'s, the JALECO board's layer (`jaleco/`) reading
+them, its headings 65,536 a turn. MAME calls CISCO HEAT's pictures imperfect, so how it looks is compared with K's
+videos or a cabinet's records.
 
 K's decisions (2026-11-09):
 
 - **Its courses** are its five stages, one a course, as the [course texts](#course-names-and-descriptions) name them
-  (`cisco-heat-stage-1` to `cisco-heat-stage-5`); its two roads are BIG RUN's, the one that leaves at STAGE 5's end the
-  road not taken. In STAGE 5 they change their order across eight times, its first road on one side of its second where
-  they run side by side and on the other where they part widest, as BIG RUN's and its other stages' never do; [the lanes
-  over two roads](original-road-data.md#two-roads) take either order.
+  (`cisco-heat-stage-1` to `cisco-heat-stage-5`); its two roads are [its chapter](cisco-heat-road-data.md#its-plan)'s,
+  the one that leaves at STAGE 5's end the road not taken. In STAGE 5 they change their order across eight times, its
+  first road on one side of its second where they run side by side and on the other where they part widest, as its
+  other stages' never do; [the lanes over two roads](original-road-data.md#two-roads) take either order.
 - **Its heading's jumps** between straights (4° to 20°) are laid as turns by [the plan from a table's
   arcs](original-road-data.md#plan-from-a-tables-arcs), and where its first road jumps back onto its second at the end
   of their parting, a Section is cut.
@@ -1815,29 +1822,28 @@ K's decisions (2026-11-09):
   a camera that tilts with the road. Its 59 places steeper than −40°, in STAGES 1, 2, 3 and 5, show as crests the road
   falls away beyond and as climbs ahead, never as walls, as the study saw its road CPU draw them.
 - **Its scale along** is its program's: its car gains a position a tick for each whole unit of its speed, which its
-  speedometer shows times 1.75 km/h, so a position is 16.2 mm (1.75 / 108 m), 1.225 times BIG RUN's. Its program scales
-  the gain on an arc by the car's lateral and pushes on a car that falls behind; both are its handling, not its course,
-  and change no length.
-- **Its scale across** is its own car's, as BIG RUN's: the sedan, one of the two cars a player chooses from, as wide as
-  the Ford LTD Crown Victoria of 1990, 1.969 m, its chapter citing Edmunds. Its straight picture, 79 pixels wide, is
+  speedometer shows times 1.75 km/h, so a position is 16.2 mm (1.75 / 108 m). Its program scales the gain on an arc
+  by the car's lateral and pushes on a car that falls behind; both are its handling, not its course, and change no
+  length.
+- **Its scale across** is its own car's: the sedan, one of the two cars a player chooses from, as wide as the Ford LTD
+  Crown Victoria of 1990, 1.969 m, its chapter citing Edmunds. Its straight picture, 79 pixels wide, is
   drawn at its own size where its road shows 0.81 to 0.82 pixels a unit, so it is 97 units wide, as wide as the same car
   drawn as a rival near the camera, and a unit across is 20.3 mm, 1.25 times a unit along; K adjusts it at the end, as
   every original's scale across. The other car, of the Nissan 300ZX's kind, is 77 units wide.
 
 K decided (2026-11-12):
 
-- **Its two roads' heights** are taken as BIG RUN's are ([its conversion](big-run-road-data.md#its-conversion), K, 2026-11-11):
-  the course takes the heights of the road the original holds the car on, and where the two lie apart both are drawn at
-  the course's heights. Both roads' heights are read back from its screen by one rule, so that where one lies more than
+- **Its two roads' heights** ([its conversion](cisco-heat-road-data.md#its-conversion), K, 2026-11-11): the course
+  takes the heights of the road the original holds the car on, and where the two lie apart both are drawn at the
+  course's heights. Both roads' heights are read back from its screen by one rule, so that where one lies more than
   1 m below the other is taken between two readings alike.
 - **Its skies** turn with the road at one rate, as every course's do: its program shifts its planes only through a
   curve, by its speed and up to a limit, and back on a straight, so its sky is baked as one turning a fixed number of
   pixels a degree, the rate at which its planes shift through its curves at its default speed, its chapter giving how.
-- **One road layer.** The board takes no second road layer for now: its courses are raised on one road layer as BIG
-  RUN's are, its two roads where they lie apart drawn at the course's heights, and its courses' PR reports how far apart
-  in height its two roads lie where they part. A second road layer, which would draw them at their own heights and the
-  water BIG RUN's first road shows below its second over its rivers, would be a stage of its own, its courses and BIG
-  RUN's raised again then.
+- **One road layer.** The board takes no second road layer for now: its courses are raised on one road layer, its two
+  roads where they lie apart drawn at the course's heights, and its courses' PR reports how far apart in height its two
+  roads lie where they part. A second road layer, which would draw them at their own heights, would be a stage of its
+  own, its courses raised again then.
 - **STAGE 5's end.** Its course follows road 1 there, as its main program holds the car on it from 507,330 past its
   goal; road 2 is the road not taken from there, drawn clear to 515,706 and going on 16° right of road 1 from 556,330.
 - **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a
@@ -1873,7 +1879,7 @@ Defaults for K to confirm before the stage closes, each its PR's:
 - **Its skies' turn** (CS-2, CS-3f). Its planes slide through a curve at its highest top speed, 160 units a frame,
   while the car turns through its roads' sharpest common curves, 7,000 positions ([its
   skies](cisco-heat-road-data.md#its-skies)): 5.73 pixels a degree for the back and 11.84 for the front, its back
-  plane's pictures laid about 1.4 times narrower than the original draws them, as BIG RUN's 1.9; the radius its roads
+  plane's pictures laid about 1.4 times narrower than the original draws them; the radius its roads
   turn through longest, 40,000, would lay them 7.8 times narrower.
 - **A jump beside an arc** (CS-3g). [The plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)
   lays a heading's jump as a turn added to the records either side, straight or arc, over the fewest whole positions
@@ -1883,11 +1889,11 @@ Defaults for K to confirm before the stage closes, each its PR's:
 - **Its screen** (CS-3l). Its road CPU's rows as its program draws them from its tables ([its
   heights](cisco-heat-road-data.md#its-heights)), its nearest row on its screen's last, a frame every 64 positions of
   the car (about a metre), each stage's road read from its start to its end, its goal and on to the first record of
-  either road past it, at most 2,000 positions, as BIG RUN's, level before its start; in parts (CS-3n), cut at both ends
+  either road past it, at most 2,000 positions, level before its start; in parts (CS-3n), cut at both ends
   of each run of at least 200 m, its sight, whose screen shows no hill.
-- **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go, as BIG
-  RUN's keep its town's: four lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the
-  run at their centre is a lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
+- **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go: four
+  lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the run at their centre is a
+  lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
 - **Its colours** (CS-3m). A row's entry its word's bits 0 to 5, its bit 6 (the striped deck's variants) not read; each
   layer's palette as its stage loads it at its start, the changes its records make on along it not read; its sky's
   entries their first set, then their last from where its fade begins ([its
@@ -1906,12 +1912,12 @@ Defaults for K to confirm before the stage closes, each its PR's:
   program meets the car with it, between its descriptor's columns +0 and +2 within its picture's, the program's own
   meeting not read; descriptor 0x0FF0's hits and STAGE 4's barrier of 0x5484 and 0x5490, which would close
   the road, not laid.
-- **Its objects** (CS-4). Placed as BIG RUN's: a board a descriptor, scale and mirroring, in its stage's sprites'
+- **Its objects** (CS-4). A board a descriptor, scale and mirroring, in its stage's sprites'
   palette; at the course's height as their road is drawn, none past the road not taken; those of other kinds, which
   the program moves or picks, not placed ([its conversion](cisco-heat-road-data.md#its-conversion)).
 - **Each way's slide** (CS-2). A plane slides by its slide's whole pixels, a pixel more one way than the other (the
   front 15 and 16, the back 7 and 8): their mean.
-- **The steps along a scene** (CS-2). Not laid, as BIG RUN's: a sky lays its scene's own row offset.
+- **The steps along a scene** (CS-2). Not laid: a sky lays its scene's own row offset.
 
 The PRs, in order:
 
@@ -2033,7 +2039,7 @@ Requirements left from the second design audit, by when they are taken up:
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
 experience and time margins on real devices. The first product series is TSUKUBA CLUBMAN: the TSUKUBA circuit and its
-three classes ([Series](product.md#5-series)). ARCADE TRIBUTE's eleven series follow, one at a time in the order K
+three classes ([Series](product.md#5-series)). ARCADE TRIBUTE's ten series follow, one at a time in the order K
 decides, and the game's own series after them (K, 2026-11-05; [Series](product.md#5-series)). The following production
 and authoring goals are collected from the topic specifications; their order within this stage is not yet scheduled.
 
@@ -2134,12 +2140,12 @@ specifications follow [Era](product.md#era): one consistent model year, market a
 | FINAL LAP 2   | The reference game is of 1990; the tribute's cars are of 1989 or before ([Era](product.md#era)). The catalog has `FERRARI_640` (1989) and `MCLAREN_MP4_4` (1988).                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | CHASE H.Q.    | The 928 is the S4 of 1987, US, five-speed manual (K, 2026-11-20). The rival's car is the Turbo Esprit of 1984, UK, Type 82 (K, 2026-11-22). The car chased on the second stage is the Countach 5000 QV of 1985, Europe (K, 2026-11-23). The car chased in the third stage is the 911 Turbo 3.3 of 1986, Europe, 4MT, the existing definition (K, 2026-11-23). The car chased in the fourth stage is the GTO of 1984, Europe, 5MT, the existing definition (K, 2026-11-23). Starting point for the tribute: catching a stage's rival becomes passing it before the stage end, with no arrest ([Concept](product.md#1-concept)). |
 | CISCO HEAT    | Reference stages: Golden Gate Bridge → Fisherman's Wharf, Fisherman's Wharf → Union Square, Union Square → Moscone Center, Moscone Center → Twin Peaks, Twin Peaks → Treasure Island; internal forks are unverified. BROUGHAM TUNED starts from the 1989 Brougham. 300ZX candidate: 1989–early 1990 Z32 Twin Turbo, without mixing US and Japanese outputs or two-seat and 2+2 data. Ordinary road appearances, without police livery or lights; BROUGHAM TUNED is one explicit finished specification, used unchanged on every course.                                                                                        |
-| BIG RUN       | Reference route toward Dakar: Tunis, Tozeur, Tumu, Agadez, Bamako, Saint-Louis; the mapping to stages is unverified. A rally-raid 959 is a different vehicle from the road 959; 205 T16 is not the 205 GTI; PAJERO generation is open.                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### Courses of the originals
 
-OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP SPEED's,
-CONTINENTAL CIRCUS's and BIG RUN's courses are raised from their ROMs' road data ([Original road data](original-road-data.md));
+OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP
+SPEED's, CONTINENTAL CIRCUS's and CISCO HEAT's courses are raised from their ROMs' road data ([Original road
+data](original-road-data.md));
 RACING HERO is not made (K, 2026-10-22). Their time limits come from reference driving, as for every course.
 
 Left by the stages that raised them, beside what follows:
@@ -2158,7 +2164,10 @@ Left by the stages that raised them, beside what follows:
   recovers; EX-7's one-off drive found it, and it predates Stage EX. FREE PLAY's rivals on OUTRUN's courses drive with
   the same driver. Its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10): the TESTAROSSA's reference
   runs recover 9 to 16 times a road, and outrun-a's ends off the pavement past its GOAL, so its class has no clock
-  until the driver is mended; then its product courses, its vehicles and the original's traffic.
+  until the driver is mended; then its product courses, its vehicles and the original's traffic. Its roads are laid
+  again later, with TOP SPEED's fewer roads (K, 2026-12-02): A and E as they are, B LLRL, C LEFT LRLR, C RIGHT RLRL and
+  D RRLR, so that its six roads run 18 fork pieces, the most six can, and each stage of the third row is run by two;
+  RENDEZVOUS IN OUTRUN's roads change with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture
@@ -2231,15 +2240,6 @@ Left by the stages that raised them, beside what follows:
   grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. K adjusts its scale
   (2.15 m, its own car) and its grade limit (`GRADE_LIMIT`, its heights' factor 0.570) by driving in DEV, its courses
   with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
-- BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. Not
-  drawn as the original draws them ([its chapter](big-run-road-data.md#its-conversion)): the water its first road shows
-  below its second over its five rivers, where the course shows its sky's rows below the horizon, which a second road
-  layer would draw ([One road layer](#stage-cs--cisco-heat-from-the-roms)); a scene's steps up and down along it (21 of
-  its 26 scenes, 2 to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the
-  horizon, its ramp's first row's. Not read: the rows' priorities its roads' flags set, the program's own limit to the
-  car's lateral, and how the program meets its hits. Its objects of kinds other than 0, which the program moves or
-  picks, are not placed. K adjusts its scale (1.76 m, its own car, a unit across 20.7 mm) by driving in DEV, its
-  courses then raised again.
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course
@@ -2250,7 +2250,7 @@ As raised, the cars fly at most crests at the top speed (EX-G2: TURBO OUTRUN's 1
 researcher's solve, at a speed V that K decides course by course by driving (K, 2026-11-03); a course with no V yet keeps
 its profile as read, without the rule.
 
-- Kept to choose V: the crest trials (`content/originals/crest-trials/`, 29 files) and the DEV setting CREST SPEED.
+- Kept to choose V: the crest trials (`content/originals/crest-trials/`, one a course) and the DEV setting CREST SPEED.
 - The originals' canon may change only when a course's V goes in. Each comes, as K decides a course's V, in a small PR
   of its own: a table of course id to V (km/h) in one place, made when the first V is decided (not now); the conversion
   bounds the crests of the courses in the table alone, at their V; the original's version is raised and the course's

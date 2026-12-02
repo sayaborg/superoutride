@@ -7,12 +7,12 @@
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 110.08033893850515,
+      "initialSeconds": 111.17345472932222,
       "after": [
-        ["GATEWAY-CP", [141.11608487358325]],
-        ["ALPS-CP", [116.1165385248602]],
-        ["OLD CAPITAL-CP", [111.75430480439735]],
-        ["DEATH VALLEY-CP", [101.70069731739079]]
+        ["GATEWAY-CP", [140.58092351046787]],
+        ["ALPS-CP", [114.85530510698749]],
+        ["OLD CAPITAL-CP", [109.61898728340373]],
+        ["DEATH VALLEY-CP", [108.81504097284522]]
       ]
     }
   ]

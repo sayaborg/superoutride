@@ -1,0 +1,84 @@
+===== GHOST RIDERS section-1
+base = ap1b (distances, GOAL times): true
+AP-2 record = plain, every update: true (18000 updates)
+ rival: jam ap1b 398.8 s -> AP-2 349 s | prior 20.4 moving 67.4 blocked 261.2
+    blocked by standing:object driver outside margin, object off road: 92.1 s
+    blocked by rival:GPZ900R_A1: 43 s
+    blocked by rival:GSX1100SZ: 31.7 s
+    blocked by rival:VFR750R: 29 s
+    blocked by rival:GSX_R750_1985: 20.5 s
+    blocked by standing:object driver within margin, object off road: 15.3 s
+    blocked by traffic:CHEVROLET_NOVA_1975: 11.1 s
+    blocked by player:GSX_R750_1985: 6.7 s
+    blocked by traffic:FORD_F_150_1975: 4.1 s
+    blocked by traffic:911_TURBO_3_3_1986: 2.6 s
+    blocked by traffic:MORRIS_850_1960: 1.8 s
+    blocked by traffic:FORD_CARGO_CF_6000_1986: 1.2 s
+    blocked by traffic:JEEP_WRANGLER_1987: 1.2 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 0.9 s
+    candidates: listed in 38.89 % of 98613 plans; weighed median 2 max 18; sides closed: range 22122, taken 17883
+ player: jam ap1b 63.8 s -> AP-2 59.5 s (19.8 %) | prior 4.2 moving 19.2 blocked 36.1
+    blocked by standing:object driver outside margin, object off road: 16.2 s
+    blocked by rival:GSX_R750_1985: 8.2 s
+    blocked by rival:GPZ900R_A1: 3.7 s
+    blocked by rival:VFR750R: 2.4 s
+    blocked by traffic:FORD_F_150_1975: 1.6 s
+    blocked by traffic:FORD_CARGO_CF_6000_1986: 1.6 s
+    blocked by traffic:CHEVROLET_NOVA_1975: 0.8 s
+    blocked by standing:object driver within margin, object off road: 0.6 s
+    blocked by traffic:911_TURBO_3_3_1986: 0.5 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 0.2 s
+    blocked by rival:GSX1100SZ: 0.2 s
+    blocked by traffic:MORRIS_850_1960: 0 s
+    candidates: listed in 57.62 % of 6906 plans; weighed median 3 max 15; sides closed: range 2321, taken 1031
+ targets rival: base 61.8 changes, 4.56 back within 2 s a minute | AP-2 58.69 changes, 31.47 back within 2 s a minute
+ targets player: base 114 changes, 13.2 back within 2 s a minute | AP-2 88.6 changes, 17 back within 2 s a minute
+ pushed traffic: base 11 traffic vehicles > 1 m, farthest 3.82 m | AP-2 12 traffic vehicles > 1 m, farthest 3.86 m
+ update: base mean 12.419 p99 25.968 max 56.8 ms | AP-2 mean 11.819 p99 27.789 max 77.52 ms | ratio mean 0.952 p99 1.07
+ progress (ap1b -> AP-2):
+    player GSX_R750_1985: 8259.6 m -> 9432.1 m
+    rival GSX_R750_1985: GOAL 287.55 s -> 11145.3 m
+    rival GPZ900R_A1: GOAL 295.23 s -> GOAL 293.43 s
+    rival GSX1100SZ: 11108.1 m -> 10887 m
+    rival VFR750R: 9954.2 m -> 11180 m
+    rival GSX_R750_1985: 10288.3 m -> GOAL 273.33 s
+    rival GPZ900R_A1: 9186.6 m -> GOAL 297.82 s
+    rival GSX1100SZ: 11198.3 m -> GOAL 291.29 s
+    rival VFR750R: GOAL 298.18 s -> GOAL 293.3 s
+    rival GSX_R750_1985: 10143.5 m -> 11290.8 m
+    rival GPZ900R_A1: 10041.9 m -> GOAL 298.13 s
+    rival GSX1100SZ: GOAL 289.06 s -> GOAL 296.21 s
+    rival VFR750R: 11056.8 m -> 10834.6 m
+    rival GPZ900R_A1: GOAL 292.6 s -> 11072.3 m
+    rival GSX1100SZ: 11303.9 m -> GOAL 287.3 s
+    rival VFR750R: 8842.5 m -> 10376.9 m
+===== RENDEZVOUS a
+base = ap1b (distances, GOAL times): true
+AP-2 record = plain, every update: true (18000 updates)
+ rival: jam ap1b 30.9 s -> AP-2 25 s | prior 1.1 moving 12.2 blocked 11.6
+    blocked by standing:object driver outside margin, object off road: 7.7 s
+    blocked by traffic:MERCEDES_BENZ_240D_1977: 1.7 s
+    blocked by traffic:SUZUKI_SJ410_PICKUP_1983: 0.8 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 0.8 s
+    blocked by traffic:CORVETTE_C3_1970: 0.6 s
+    candidates: listed in 33.11 % of 6131 plans; weighed median 3 max 19; sides closed: range 737, taken 758
+ player: jam ap1b 30.1 s -> AP-2 31.9 s (10.6 %) | prior 4.2 moving 10.4 blocked 17.3
+    blocked by standing:object driver outside margin, object off road: 10.1 s
+    blocked by traffic:VOLKSWAGEN_BEETLE_1500_1968: 2.9 s
+    blocked by rival:911_TURBO_3_3_1986: 2.1 s
+    blocked by traffic:CORVETTE_C3_1970: 0.5 s
+    blocked by traffic:MORRIS_850_1960: 0.5 s
+    blocked by traffic:MERCEDES_BENZ_240D_1977: 0.4 s
+    blocked by traffic:BMW_325I_CONVERTIBLE_1987: 0.3 s
+    blocked by rival:TURBO_ESPRIT_1984: 0.2 s
+    blocked by traffic:SUZUKI_SJ410_PICKUP_1983: 0.2 s
+    blocked by traffic:R80_GS_PARIS_DAKAR: 0.1 s
+    candidates: listed in 52.84 % of 6578 plans; weighed median 3 max 16; sides closed: range 1801, taken 139
+ targets rival: base 49.59 changes, 3.23 back within 2 s a minute | AP-2 23.85 changes, 3.97 back within 2 s a minute
+ targets player: base 83.4 changes, 2.8 back within 2 s a minute | AP-2 70 changes, 22 back within 2 s a minute
+ pushed traffic: base 11 traffic vehicles > 1 m, farthest 4.29 m | AP-2 13 traffic vehicles > 1 m, farthest 9.17 m
+ update: base mean 2.369 p99 5.768 max 14.36 ms | AP-2 mean 2.253 p99 6.618 max 13.61 ms | ratio mean 0.951 p99 1.147
+ progress (ap1b -> AP-2):
+    player TESTAROSSA: 9339.2 m -> 9551.6 m
+    rival TURBO_ESPRIT_1984: 5244.1 m -> 5998.3 m
+    rival 911_TURBO_3_3_1986: 3561.3 m -> 4328.8 m

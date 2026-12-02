@@ -1,9 +1,9 @@
 /**
- * The JALECO board's objects' pictures as course images (BIG RUN's and CISCO HEAT's, [BIG RUN road
- * data](../../../docs/big-run-road-data.md#its-objects)):
- * each a sprite of the board's zoomed sprites in a palette entry, mirrored where its object asks, at its scales, pen 15
- * and pen 0 (its shadow, or a color no board keeps) transparent, none where it draws nothing else; by chosen lines and
- * the sprites' rules, its base point its bottom row's left edge, where its object's lateral and height put it.
+ * The JALECO board's objects' pictures as course images ([CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#its-objects)): each a sprite of the board's zoomed sprites in a palette
+ * entry, mirrored where its object asks, at its scales, pen 15 and pen 0 (its shadow, or a color no board keeps)
+ * transparent, none where it draws nothing else; by chosen lines and the sprites' rules, its base point its bottom
+ * row's left edge, where its object's lateral and height put it.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';

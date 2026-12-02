@@ -1,9 +1,9 @@
 /**
- * A course of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#two-roads), [BIG RUN road
- * data](../../../docs/big-run-road-data.md#its-conversion)): a stage from its start, laid on back for its grid, to its
- * end, laid by `road-layout` with road 2 as P and road 1 beside it from its own table, its lanes over both roads, its
- * pictures' strips, its limits and its skies' environments, each original giving its heights, pictures, skies and
- * objects.
+ * A course of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#two-roads), [CISCO HEAT
+ * road data](../../../docs/cisco-heat-road-data.md#its-conversion)): a stage from its start, laid on back for its grid,
+ * to its end, laid by `road-layout` with road 2 as P and road 1 beside it from its own table, its lanes over both
+ * roads, its pictures' strips, its limits and its skies' environments, each original giving its heights, pictures,
+ * skies and objects.
  */
 import type {
   CoursePosition,
@@ -31,7 +31,7 @@ import { knotsWithin, readingLines } from '../shared/slanted-lines.js';
 import type { DrivenLanes, lanesOverTwoRoads } from '../shared/two-roads.js';
 import { LINE_PIXELS, type PaintedRun } from './road-lines.js';
 import { rightAngled, twoRoadPlan, type RightAngle } from './road-plan.js';
-import type { HeldStretch, RoadNumber, RoadPlanRecord, RoadTables, RoadTablesAt } from './road-tables.js';
+import type { HeldStretch, RoadNumber, RoadPlanRecord, RoadTables } from './road-tables.js';
 
 /** How far the course reaches beyond the outermost road's centre on each side, units: a line's half. */
 export const LIMIT_UNITS = LINE_PIXELS / 2;
@@ -176,7 +176,6 @@ export interface BoardCourseContext {
 export interface BoardStage {
   readonly id: string;
   readonly name: string;
-  readonly tables: RoadTablesAt;
   readonly planLimits: ArcPlanLimits;
   /** Its two roads' tables to `end`, road 1's and road 2's. */
   readonly roads: readonly [RoadTables, RoadTables];
@@ -198,12 +197,6 @@ export interface BoardStage {
   heights(roads: BoardCourseRoads): BoardHeights;
   /** Positions where a Section is cut besides where the roads part and meet and a hold changes. */
   readonly cuts: readonly number[];
-  /**
-   * Whether a Section is cut where either road's picture changes too (BIG RUN's), its outermost bands its own; else at
-   * as few of its pictures' changes as keep each Section's strips within the course format's, its pictures changing
-   * within it, its outermost bands those at its middle.
-   */
-  readonly cutAtPictures: boolean;
   /** The positions a stripe's colors span. */
   readonly stripePeriod: number;
   /** The ground where nothing else gives one: beneath a clear run, between the roads and beyond the limits. */
@@ -244,9 +237,9 @@ export function layBoardCourse(stage: BoardStage) {
     return corner ? (radii.get(corner.at) ?? reach) : reach;
   };
   const planOf = (one: readonly RoadPlanRecord[], p: readonly RoadPlanRecord[]) =>
-    twoRoadPlan(stage.tables, one, p, end, metres, leastAt, stage.planLimits);
+    twoRoadPlan(one, p, end, metres, leastAt, stage.planLimits);
   // Its roads' records, each right angle turned by its degrees.
-  const tabled = stage.roads.map((r) => rightAngled(r.plan, stage.rightAngles, stage.tables)) as [
+  const tabled = stage.roads.map((r) => rightAngled(r.plan, stage.rightAngles)) as [
     readonly RoadPlanRecord[],
     readonly RoadPlanRecord[],
   ];
@@ -321,7 +314,7 @@ export function layBoardCourse(stage: BoardStage) {
   let plan = once;
   for (let pass = 0; ; pass++) {
     if (pass === PLAN_PASSES) throw contractUnmet(`${name}'s plan does not keep its turns' least radii`);
-    const next = twoRoadPlan(stage.tables, ...records, end, metres, insideOf(plan), stage.planLimits);
+    const next = twoRoadPlan(...records, end, metres, insideOf(plan), stage.planLimits);
     const keeps =
       JSON.stringify([next.p.elements, next.road1.elements]) === JSON.stringify([plan.p.elements, plan.road1.elements]);
     plan = next;
@@ -623,7 +616,6 @@ export function layBoardCourse(stage: BoardStage) {
   );
   const pictureChanges = [...changes(road1.plan), ...changes(road2.plan), ...streets.flatMap((t) => [t.from, t.to])];
   const sectionCuts = [
-    ...(stage.cutAtPictures ? pictureChanges : []),
     ...plan.beside.partings.flatMap((g) => [g.from, g.to]),
     ...held.flatMap((h) => [h.from, h.to]),
     ...stage.cuts,
@@ -635,9 +627,9 @@ export function layBoardCourse(stage: BoardStage) {
   ].filter((p) => p > 0 && p < end);
   // Where a Section's pictures' stretches are cut: its own cuts and every picture change, each once and in order, so
   // that the stretches follow one another.
-  const cutsAt = [
-    ...new Set(stage.cutAtPictures ? sectionCuts : [...sectionCuts, ...pictureChanges.filter((p) => p > 0 && p < end)]),
-  ].sort((a, b) => a - b);
+  const cutsAt = [...new Set([...sectionCuts, ...pictureChanges.filter((p) => p > 0 && p < end)])].sort(
+    (a, b) => a - b,
+  );
   // Whether road `road` is drawn at `p`, at the course's height however far apart the original holds the two (K,
   // 2026-11-13): the road not taken as far as its picture goes, every other road everywhere; but where two streets
   // cross, road 1 not within the crossing's turn, nor where a street is drawn and it lies with P, beneath road 2's
@@ -672,37 +664,35 @@ export function layBoardCourse(stage: BoardStage) {
   const runsOf = (road: RoadNumber, p: number) => stage.runsOf(original(road, p), pictureAt(road, p), p);
   // Where its pictures change within a Section, the Sections cut at as few of them as keep each one's strips within
   // the format's: a picture's stretch counts at most a strip a run and three more a color its stripe changes to.
-  if (!stage.cutAtPictures) {
-    const changesAt = [...new Set(pictureChanges.filter((p) => p > 0 && p < end))].sort((a, b) => a - b);
-    const bounds = [...new Set([0, ...sectionCuts, ...changesAt, end])].sort((a, b) => a - b);
-    const stripsOver = (a: number, b: number) => {
-      const at = (a + b) / 2;
-      return [
-        ...([1, 2] as const).filter((road) => drawn(road, at)).map((road) => runsOf(road, at)),
-        ...lined.filter((d) => d.from <= at && at <= d.to).map((d) => stage.runsOf(original(2, at), d.picture, at)),
-      ].reduce(
-        (sum, runs) =>
-          sum +
-          runs.reduce((n, { colors }) => {
-            let parts = 0;
-            for (let k = STRIPE_PART; k < colors.length; k += STRIPE_PART)
-              if (colors[k] !== colors[k - STRIPE_PART]) parts++;
-            return n + 1 + 3 * parts;
-          }, 2),
-        4,
-      );
-    };
-    let filled = 0;
-    for (let i = 0; i + 1 < bounds.length; i++) {
-      const [a, b] = [bounds[i]!, bounds[i + 1]!];
-      if (sectionCuts.includes(a)) filled = 0;
-      const strips = stripsOver(a, b);
-      if (filled + strips > SECTION_STRIPS && filled > 0 && changesAt.includes(a)) {
-        sectionCuts.push(a);
-        filled = 0;
-      }
-      filled += strips;
+  const changesAt = [...new Set(pictureChanges.filter((p) => p > 0 && p < end))].sort((a, b) => a - b);
+  const bounds = [...new Set([0, ...sectionCuts, ...changesAt, end])].sort((a, b) => a - b);
+  const stripsOver = (a: number, b: number) => {
+    const at = (a + b) / 2;
+    return [
+      ...([1, 2] as const).filter((road) => drawn(road, at)).map((road) => runsOf(road, at)),
+      ...lined.filter((d) => d.from <= at && at <= d.to).map((d) => stage.runsOf(original(2, at), d.picture, at)),
+    ].reduce(
+      (sum, runs) =>
+        sum +
+        runs.reduce((n, { colors }) => {
+          let parts = 0;
+          for (let k = STRIPE_PART; k < colors.length; k += STRIPE_PART)
+            if (colors[k] !== colors[k - STRIPE_PART]) parts++;
+          return n + 1 + 3 * parts;
+        }, 2),
+      4,
+    );
+  };
+  let filled = 0;
+  for (let i = 0; i + 1 < bounds.length; i++) {
+    const [a, b] = [bounds[i]!, bounds[i + 1]!];
+    if (sectionCuts.includes(a)) filled = 0;
+    const strips = stripsOver(a, b);
+    if (filled + strips > SECTION_STRIPS && filled > 0 && changesAt.includes(a)) {
+      sectionCuts.push(a);
+      filled = 0;
     }
+    filled += strips;
   }
   // Where two streets cross, the limits lie along the street the course is on, at knots within `LINE_TOLERANCE` of it.
   const crossingStops = crossings.flatMap((x) =>

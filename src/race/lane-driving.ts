@@ -31,7 +31,7 @@ import { presentTarget, type PresentVehicle } from './present-vehicle.js';
 import { apRecord } from './ap-record.js';
 
 /**
- * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, passing or
+ * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, avoiding or
  * following a slower vehicle, and the input that follows; and how fast an appearing vehicle enters. `observe` writes how
  * drivers see the present vehicles (`bodies`, which the race keeps current) and the standing objects ahead; `drive`
  * decides one driver's input from them and `appearanceSpeed` one appearance.
@@ -149,10 +149,10 @@ export function createLaneDriving(options: {
   const line = (s: number) => laneField.targetL(s, lineIntent);
   /*
    * A racing line driver's input: its plan along its path, which the vehicle ahead on it constrains, and the offset it
-   * heads for by the path offset rules. A new offset, at the offset resolution, or a change between the road's edge
-   * margin and the ground inside the course limits that holds it, blends from the path's offset here over the blend
-   * length; the driver's path is then a new function, since the driver caches by path, and its sighting heads for the
-   * new path at once.
+   * heads for by yielding, giving room and the avoiding rule. A new offset, at the offset resolution, or a change
+   * between the road's edge margin and the ground inside the course limits that holds it, blends from the path's offset
+   * here over the blend length, or the length to the station the rule asks it to be reached by; the driver's path is
+   * then a new function, since the driver caches by path, and its sighting heads for the new path at once.
    */
   const driveLine = (driven: PresentVehicle, offset: PathOffset, domain: DrivingDomain): DrivingInput => {
     const driving = driven.driving!;
@@ -168,7 +168,7 @@ export function createLaneDriving(options: {
       following.leader(intent, driven.sighting, sightings),
       true,
     );
-    apRecord.hook?.linePlan(driven, plan.free, plan.target, offset);
+    apRecord.hook?.linePlan(driven, plan.free, plan.target);
     const { resolution, blendSeconds, blendLeast } = CONDUCT;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,

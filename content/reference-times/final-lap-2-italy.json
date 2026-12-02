@@ -7,8 +7,8 @@
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
-      "initialSeconds": 80.76835685876361,
-      "after": [["italy-GOAL", [76.71141436043285, 76.65060656560291, 76.6730840113627]]]
+      "initialSeconds": 80.73163582567031,
+      "after": [["italy-GOAL", [76.67606165417124, 76.64711358973082, 76.65760885943715]]]
     }
   ]
 }

@@ -172,7 +172,7 @@ ARCADE TRIBUTE, a dash and the reference title, as ARCADE TRIBUTE - OUTRUN. Its 
 selection: one class for each course, in the reference game's order (K, 2026-10-31). A series' vehicles and rule values
 are written here when it is produced, in the order K decides.
 
-The reference games are these eleven. WEC LE MANS 24, among the twelve K chose (2026-11-05), is left out as the only one
+The reference games are these ten. WEC LE MANS 24, among the twelve K chose (2026-11-05), is left out as the only one
 whose cars are Group C sports prototypes (K, 2026-11-08); its circuit, the Circuit de la Sarthe, comes as a real course
 of its own ([C03](NEXT.md#selected-real-courses); K, 2026-11-09), not as that game. A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
@@ -189,19 +189,16 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–G                                                            |
 | ARCADE TRIBUTE - CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
 | ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 RIGHT, 2 LEFT, 3 LEFT, 4 LEFT, 5 LEFT                  |
-| ARCADE TRIBUTE - BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
 
-CONTINENTAL CIRCUS came out in Japan in 1988. OUTRUN's six SHORT roads are not in its tribute; they serve the game's own
-series (K, 2026-11-03). TOP SPEED's classes are its seven roads, TOP SPEED A to G ([its
+CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its seven roads, TOP SPEED A to G ([its
 courses](top-speed-road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7 Turbo II of 1987
 alone through the original's traffic, without its nitro ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's
 clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s classes are
 one a stage, on the road the stage's arrow names
 where the original fixes it (stage 1 right, stage 3 left) and on its left road where the original chooses at random
-(stages 2, 4 and 5); its other five courses serve the game's own series, as OUTRUN's SHORT roads do (K, 2026-11-05).
-BIG RUN's are its six stages ([its conversion](big-run-road-data.md#its-conversion); K, 2026-11-09).
+(stages 2, 4 and 5); its other five courses serve the game's own series (K, 2026-11-05).
 
 ### The game's own series
 

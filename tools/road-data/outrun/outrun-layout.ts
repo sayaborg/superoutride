@@ -35,14 +35,7 @@ import {
   joinedWidth,
   withEntry,
 } from './outrun-pieces.js';
-import {
-  LAST_ROW,
-  SHORT_ROW,
-  OUTRUN_ROAD,
-  type OutrunRoute,
-  ROAD_MATERIAL,
-  GROUND_MATERIAL,
-} from './outrun-constants.js';
+import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL } from './outrun-constants.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
@@ -96,7 +89,7 @@ export interface RoadSpan {
   readonly id: string;
   /** The lane its last Section's Link leaves by, toward the next span. */
   readonly leaves: string;
-  /** Where the road's GO is in it, if it is a SHORT road's start, whose road reaches back to the road's entry. */
+  /** Where the road's GO is in it, if it is a start from beyond the map, whose road reaches back to its entry. */
   readonly go?: number;
 }
 
@@ -478,7 +471,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   const { clock } = spans[0]!.span;
   const along = alongAt(clock);
   // The road's entry ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the camera's distance
-  // before GO, a SHORT road's its start's own road, a LONG road's straight at its start's width; and behind it, a
+  // before GO, a started road's its start's own road, COCONUT BEACH's a straight at its start's width; and behind it, a
   // straight as far as the grids reach behind GO, the camera's distance behind their last slots.
   const [first] = spans;
   const camera = options.cameraDistance / positionMetres(clock);
@@ -1231,21 +1224,16 @@ const goalLetter = (route: OutrunRoute) =>
   String.fromCharCode(0x41 + startOf(route).column + [...route.forks].filter((f) => f === 'R').length);
 
 /**
- * A road's name among `routes` (K, 2026-10-24): its set's `title` (OUTRUN), SHORT if it starts on the SHORT row, and its
- * goal's letter; where another road of `routes` from the same row reaches the same goal, the side it begins by, LEFT or
- * RIGHT: its first choice, its start's or a fork's, that differs from the other road's.
+ * A road's name among `routes` (K, 2026-10-24): its set's `title` (OUTRUN) and its goal's letter; where another road of
+ * `routes` from the same row reaches the same goal, the side it begins by, LEFT or RIGHT: its first choice, its start's
+ * or a fork's, that differs from the other road's.
  */
 export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[], title = 'OUTRUN'): string {
   const row = startOf(route).row;
   const twin = routes.find((r) => r !== route && startOf(r).row === row && goalLetter(r) === goalLetter(route));
   const choices = (r: OutrunRoute) => [r.start, ...r.forks];
   const side = twin && choices(route).find((c, k) => c !== choices(twin)[k]);
-  return [
-    title,
-    ...(row === SHORT_ROW ? ['SHORT'] : []),
-    goalLetter(route),
-    ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : []),
-  ].join(' ');
+  return [title, goalLetter(route), ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : [])].join(' ');
 }
 
 /** What a route's spans are made from. */
@@ -1307,10 +1295,10 @@ function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
 /**
  * A route's spans: its start if it has one, each stage of rows 1 to 4 and its fork piece's side taken, and the last
  * stage with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L)
- * has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A road with a start (a
- * SHORT road, K, 2026-10-24, and RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into its first stage from
- * beyond the map: a fork piece from w₀ = 0 as the other side takes it (L, into DESERT at the map's top, as R's), in its
- * first stage's colors and sky, its GO where the fork stretch's first curve ends.
+ * has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A road with a start
+ * (RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into its first stage from beyond the map: a fork piece
+ * from w₀ = 0 as the other side takes it (L as R's), in its first stage's colors and sky, its GO where the fork
+ * stretch's first curve ends.
  */
 export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] {
   const steps = routeSteps(route, inputs);

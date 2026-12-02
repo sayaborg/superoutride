@@ -7,8 +7,8 @@
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
-      "initialSeconds": 71.99086480800355,
-      "after": [["fuji-GOAL", [64.67359254706966, 64.6638081320647, 64.66859545379157]]]
+      "initialSeconds": 71.97607698165929,
+      "after": [["fuji-GOAL", [64.64949541520532, 64.64792660440335, 64.64655623616255]]]
     }
   ]
 }

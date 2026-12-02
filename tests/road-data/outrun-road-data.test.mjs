@@ -682,7 +682,7 @@ test("a stretch's end ends the point it was running, and objects find no slot pa
   assert.ok(crowded.dropped > 0);
 });
 
-test("OUTRUN's roads are named by their goal, C's two of each length by the side they begin by", () => {
+test("OUTRUN's roads are named by their goal, C's two by the side they begin by", () => {
   assert.deepEqual(
     OUTRUN_ROUTES.map((route) => [route.id, routeName(route, OUTRUN_ROUTES)]),
     [
@@ -692,12 +692,6 @@ test("OUTRUN's roads are named by their goal, C's two of each length by the side
       ['outrun-c-right', 'OUTRUN C RIGHT'],
       ['outrun-d', 'OUTRUN D'],
       ['outrun-e', 'OUTRUN E'],
-      ['outrun-short-a', 'OUTRUN SHORT A'],
-      ['outrun-short-b', 'OUTRUN SHORT B'],
-      ['outrun-short-c-left', 'OUTRUN SHORT C LEFT'],
-      ['outrun-short-c-right', 'OUTRUN SHORT C RIGHT'],
-      ['outrun-short-d', 'OUTRUN SHORT D'],
-      ['outrun-short-e', 'OUTRUN SHORT E'],
     ],
   );
   // RENDEZVOUS in OUTRUN's roads all start L: its C's two are told apart by their first fork.

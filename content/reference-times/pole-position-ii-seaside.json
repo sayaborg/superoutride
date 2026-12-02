@@ -7,8 +7,8 @@
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
-      "initialSeconds": 82.79426992266144,
-      "after": [["seaside-GOAL", [85.95928021053118, 85.78439660376225, 85.78424833439354]]]
+      "initialSeconds": 82.72020482808541,
+      "after": [["seaside-GOAL", [85.89351266839815, 85.70813314503224, 85.73784566819668]]]
     }
   ]
 }
