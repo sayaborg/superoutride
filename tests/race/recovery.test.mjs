@@ -23,7 +23,7 @@ import { advancePresentVehicle, createPresentVehicle } from '../../src/race/pres
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
-import { PATH_OFFSET } from '../../src/race/lane-following.js';
+import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldClass } from './field-class.mjs';
 
 const content = await readDeliveredContent();
@@ -695,9 +695,9 @@ test("a racing line driver's path clears a fixed object on it before anything ho
   // object; the ground runs 8 m farther).
   assert.ok(Math.min(...speeds(fixed.trace)) >= Math.min(...speeds(free.trace)) - 1e-9);
   const passed = fixed.trace.at(-1)[1] - free.trace.at(-1)[1];
-  const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2 + PATH_OFFSET.clearance;
+  const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2 + CONDUCT.clearance;
   assert.ok(passed <= -half, `passes ${passed} m beside it`);
-  const edgeMargin = -LANE + TESTAROSSA.compiledVehicle.footprint / 2 + PATH_OFFSET.edgeClearance;
+  const edgeMargin = -LANE + TESTAROSSA.compiledVehicle.footprint / 2 + CONDUCT.edgeClearance;
   assert.ok(free.native + passed < edgeMargin, `${free.native + passed} within the margin ${edgeMargin}`);
 });
 
