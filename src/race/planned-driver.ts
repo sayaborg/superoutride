@@ -18,7 +18,7 @@ import type { VehicleLimits } from '../vehicle/vehicle-limits.js';
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 9,
+  version: 10,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -627,7 +627,8 @@ function plannedUtilization(driver: PlannedDriver) {
 
 /**
  * The speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward pass
- * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now. It reaches its
+ * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now, which
+ * like every node's keep within the cornering speed of the cell they are in. It reaches its
  * stopping distance at its planning braking and `reachMargin` beyond, then twice as far up to the lookahead until its
  * speeds through the node the driver's input reads (`segmentAt` half a cell) settle (`settles`): they are the plan's
  * over the whole lookahead.
@@ -670,6 +671,12 @@ function plan(
     ws.constrained.set(ws.free);
     ws.plan.target = ws.plan.free;
   } else ws.plan.target = backwardPass(limits, ws, u, ws.constrained, terminal, 0, stop, ahead * ahead);
+  // The speed now, like every node's, within the cornering speed of the cell the vehicle is in.
+  if (ws.count > 0) {
+    const cornering = Math.sqrt(ws.cornering.squared[ws.segmentCells[1]!]!);
+    ws.plan.free = Math.min(ws.plan.free, cornering);
+    ws.plan.target = Math.min(ws.plan.target, cornering);
+  }
   return ws.plan;
 }
 
