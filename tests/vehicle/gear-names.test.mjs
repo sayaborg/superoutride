@@ -53,6 +53,15 @@ test('a listing names each of its vehicle’s gears by a segment character, or n
     assert.equal(rejected.diagnostics[0].path, pointer);
   }
 
+  // The lower-case o names a gear; the upper-case O, which a segment digit would draw as 0, does not.
+  const named = catalog({ gearNames: ['L', 'o'] });
+  assert.ok(named.ok);
+  assert.deepEqual(named.value.vehicles.find((v) => v.compiledVehicle.id === ID).listing.visuals.gearNames, ['L', 'o']);
+  const upper = catalog({ gearNames: ['L', 'O'] });
+  assert.equal(upper.ok, false);
+  assert.equal(upper.diagnostics[0].path, '/visuals/gearNames/1');
+  assert.equal(upper.diagnostics[0].code, 'invalid_value');
+
   // A DEV retune keeps the listing, so its gears stay as many as the listing names.
   const source = mechanics.find((file) => file.id === ID).value;
   assert.ok(retuneVehicleMechanics(m23, source, 'retune').ok);

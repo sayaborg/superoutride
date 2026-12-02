@@ -1137,6 +1137,19 @@ solids](image-assets.md#model-solids)).
   and black, the catalogue's printed chips for the others). The wheel inertias 2.7225 and 2.9403 are 25r² and 27r²
   unrounded, as the stage brief gave them; the ledger's convention rounds to 0.001.
 
+## Stage C4O — The Corvette C4 of 1984's fourth gear with overdrive
+
+K's decision of 2026-12-02: above the C4's four base gears (2.88 / 1.91 / 1.33 / 1.00) the 4+3's fourth gear with
+overdrive (0.67) is a fifth gear the driver chooses, named `o` through the listing's gear names. This is a game's choice:
+in the car the computer engages the overdrive when cruising, never at full throttle. The overdrives of second and third
+(1.28, 0.89) lie between the base gears and are not represented. The gear names add no mechanism of the C4's own; the
+segment digits gain one character, the lower-case `o` (segments c, d, e and g), since an upper-case O draws as 0.
+
+- C4O-1: the segment character `o` (`SEGMENT_CHARACTERS`, its glyph in the HUD design sources made by their rule, lit
+  as in 8 where c, d, e or g is and as in OFF elsewhere); the text tiles written again, `DIGIT_o_0`…`_5` inserted after
+  `DIGIT_G_5` and the tiles after them six later. No vehicle names a gear `o` yet.
+- C4O-2: the C4's fifth gear, 0.67, named `o` (`1 2 3 4 o`), and its ledger row, validation and documents.
+
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 
 K's decision of 2026-12-01: an original series, not an ARCADE TRIBUTE, GHOST RIDERS in TURBO OUTRUN (provisional; its
