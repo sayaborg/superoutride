@@ -1,18 +1,15 @@
 import { LINE, type DriverIntent } from './course-lane-field.js';
 import type { RouteFootprint } from './body-contacts.js';
 import {
-  canFollow,
   createSteeringPath,
-  PLANNED_DRIVER,
-  steeringLookahead,
   steeringPathLateral,
-  steeringPathReach,
-  traceSteeringPath,
-  type DriverLeader,
   type DrivingDomain,
+  type PlanEnd,
   type PlannedDriver,
+  type SteeringPath,
 } from './planned-driver.js';
 import { apRecord } from './ap-record.js';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
  * A present vehicle as drivers see it: its route footprint, speed (m/s), travel direction, the lateral it is heading
@@ -39,8 +36,21 @@ export function occupiesLane(l: number, target: number, centre: number, halfWidt
   return Math.abs(l - centre) < halfWidths || Math.abs(target - centre) < halfWidths;
 }
 
-/** The path offset rules' constants. */
-export const PATH_OFFSET = Object.freeze({
+/**
+ * The rules among vehicles' values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)): following,
+ * passing and the path offsets. Author values, which no measured product reads: they have no version and are no part of
+ * a measurement's identity ([Calibration](../../docs/calibration.md)).
+ */
+export const CONDUCT = Object.freeze({
+  /**
+   * Seconds: the following time. A driver keeps the vehicle ahead in its lane this many seconds of that vehicle's speed
+   * beyond `stopGap`, and a lane is free behind it to the rear vehicle's speed times this.
+   */
+  followSeconds: 1.5,
+  /** Metres: the footprint gap a driver leaves behind the vehicle ahead when both stand. */
+  stopGap: 2,
+  /** m/s: how much more speed another lane, or a passing offset, must allow before a driver that passes takes it. */
+  passingMargin: 0.15,
   /**
    * Metres: what an offset keeps beyond half the two widths from a vehicle it passes or gives room to, and beyond half
    * the driver's width from the road's edge.
@@ -109,7 +119,7 @@ export function createLaneFollowing(
   },
   window: Pick<DrivingDomain, 'end'>,
 ) {
-  const { followSeconds } = PLANNED_DRIVER;
+  const { followSeconds, stopGap } = CONDUCT;
   const probe: {
     lane: number;
     at: number;
@@ -130,6 +140,8 @@ export function createLaneFollowing(
   // Half their lengths plus the follower's speed times the following time.
   const followDistance = (follower: VehicleSighting, leader: VehicleSighting) =>
     (follower.length + leader.length) / 2 + follower.speed * followSeconds;
+  // The terms of the driver deciding: every vehicle whose way the rules judge has one.
+  const termsOf = (self: VehicleSighting) => self.driver!.terms;
   const free = (self: VehicleSighting, intent: DriverIntent, lane: number, sightings: readonly VehicleSighting[]) => {
     for (const other of sightings) {
       if (other === self || !inLane(self, intent, lane, other)) continue;
@@ -138,26 +150,15 @@ export function createLaneFollowing(
     }
     return true;
   };
-  // The leader record reused for the driver's plan, and the steering paths drivers judge their way by.
-  const leader = { s: 0, speed: 0, clearance: 0, escape: 0 };
+  // The end reused for the driver's plan behind the vehicle ahead, and the steering paths drivers judge their way by.
+  const leader = { s: 0, clearance: 0, gap: 0, speed: 0 };
   const path = createSteeringPath(),
     rest = createSteeringPath();
   // Trace `into`: the steering path of the driver `self` into `lane`, from its own lateral and travel direction at its
   // speed, or from rest in line with the road; the steering target holds within the resident Route.
-  const trace = (
-    into: ReturnType<typeof createSteeringPath>,
-    self: VehicleSighting,
-    intent: DriverIntent,
-    lane: number,
-    atRest: boolean,
-  ) =>
-    traceSteeringPath(
-      into,
-      self.s,
-      self.l,
-      atRest ? 0 : self.heading,
-      steeringLookahead(atRest ? 0 : self.speed),
-      (s) => centre(intent, lane, Math.min(s, window.end)),
+  const trace = (into: SteeringPath, self: VehicleSighting, intent: DriverIntent, lane: number, atRest: boolean) =>
+    termsOf(self).traceSteering(into, self.s, self.l, atRest ? 0 : self.heading, atRest ? 0 : self.speed, (s) =>
+      centre(intent, lane, Math.min(s, window.end)),
     );
   // Whether `traced` keeps nearer than half the two widths to `other` side to side anywhere over the stations where their
   // footprints overlap lengthwise; beyond the traced distance the path is the lane's centre.
@@ -200,7 +201,7 @@ export function createLaneFollowing(
       const length = Math.max(0, other.s - self.s - (self.length + other.length) / 2);
       for (const side of [-1, 1]) {
         const beside = other.l + side * clearanceOf(self, other);
-        traceSteeringPath(rest, self.s, self.l, 0, steeringLookahead(0), (s) =>
+        termsOf(self).traceSteering(rest, self.s, self.l, 0, 0, (s) =>
           pathOffsetAt({ from: self.l, to: beside, at: self.s, length }, s),
         );
         greatest = Math.max(greatest, clearFrom(beside) ?? 0);
@@ -228,7 +229,7 @@ export function createLaneFollowing(
   ): VehicleSighting | null => {
     // The steering path is traced once a vehicle within its reach needs it; beyond its reach it is the lane's centre,
     // which only a vehicle in the lane meets.
-    const reach = steeringPathReach(self.speed);
+    const reach = termsOf(self).steeringReach(self.speed);
     let traced = false;
     for (const other of sightings) {
       if (other === self || other.s <= self.s || !counts(other)) continue;
@@ -255,27 +256,30 @@ export function createLaneFollowing(
     intent: DriverIntent,
     lane: number,
     sightings: readonly VehicleSighting[],
-  ): DriverLeader | null => {
+  ): PlanEnd | null => {
     const nearest = nearestOnPath(self, intent, lane, sightings, every);
     aheadSighting = nearest;
     if (!nearest) return null;
+    // A vehicle ahead moving backward along the Route is planned for as a stopped one.
     leader.s = nearest.s;
-    leader.speed = nearest.speed;
+    leader.speed = Math.max(0, nearest.speed);
     leader.clearance = (self.length + nearest.length) / 2;
-    // The escape gap matters only where it could exceed the following gap: a steering path from rest settles within its
-    // reach.
-    leader.escape =
-      (self.driver?.passes || nearest.standing) &&
-      PLANNED_DRIVER.terminalClearance + Math.max(0, nearest.speed) * followSeconds < steeringPathReach(0)
+    // The gap: the stop gap plus the following gap, or the escape gap when that is more. The escape gap matters only
+    // where it could exceed the following gap: a steering path from rest settles within its reach.
+    const follow = stopGap + leader.speed * followSeconds;
+    leader.gap = Math.max(
+      follow,
+      (self.driver?.passes || nearest.standing) && follow < termsOf(self).steeringReach(0)
         ? escape(self, intent, lane, nearest)
-        : 0;
+        : 0,
+    );
     return leader;
   };
   /*
    * Whether every driven vehicle behind `self` in `lane` whose driver `counts` can stop for it: its plan, seeing `self`
    * ahead at its speed, would not ask more than its own speed.
    */
-  const stopping = { s: 0, speed: 0, clearance: 0, escape: 0 };
+  const stopping = { s: 0, clearance: 0, gap: 0, speed: 0 };
   const followersCanStop = (
     self: VehicleSighting,
     intent: DriverIntent,
@@ -292,9 +296,15 @@ export function createLaneFollowing(
         inLane(self, intent, lane, other)
       ) {
         stopping.s = self.s;
-        stopping.speed = self.speed;
+        stopping.speed = Math.max(0, self.speed);
         stopping.clearance = (self.length + other.length) / 2;
-        if (!canFollow(other.s, other.speed, other.driver.braking, stopping)) return false;
+        stopping.gap = stopGap + stopping.speed * followSeconds;
+        // One moving backward can stop.
+        const { terms } = other.driver;
+        if (!(
+          other.speed <= 0 || other.speed ** 2 <= terms.endSpeedSquared(other.driver, other.s, other.speed, stopping)
+        ))
+          return false;
       }
     return true;
   };
@@ -316,10 +326,10 @@ export function createLaneFollowing(
   const standing = (other: VehicleSighting) => other.standing;
   // What a path keeps from a vehicle or object it passes beside: half the two widths plus `clearance`.
   const clearanceOf = (self: VehicleSighting, other: VehicleSighting) =>
-    (self.width + other.width) / 2 + PATH_OFFSET.clearance;
+    (self.width + other.width) / 2 + CONDUCT.clearance;
   // Whether the driver's path at the candidate offset meets a standing object ahead within its lookahead.
   const meetsBody = (self: VehicleSighting, sightings: readonly VehicleSighting[]) =>
-    nearestOnPath(self, candidate, LINE, sightings, standing, self.s + PLANNED_DRIVER.lookahead) !== null;
+    nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead) !== null;
   // The target `offsetTarget` writes: the offset, whether it clears a fixed object, and then the route station by which
   // it must be reached: where the first object it clears begins, less half the driver's length.
   const target = { value: 0, clearing: false, by: Infinity };
@@ -342,17 +352,17 @@ export function createLaneFollowing(
       readonly ground: (s: number) => { readonly left: number; readonly right: number };
       readonly offset: PathOffset;
       readonly lapLength: number | null;
-      readonly speedBehind: (leader: DriverLeader | null) => number;
+      readonly speedBehind: (end: PlanEnd | null) => number;
     },
   ): Readonly<typeof target> => {
     target.value = rulesTarget(intent, self, sightings, options);
     target.clearing = false;
     target.by = Infinity;
     const { line, ground, lapLength } = options;
-    const { resolution } = PATH_OFFSET;
+    const { resolution } = CONDUCT;
     // The path the three rules ask for, within the road's edge margin: kept while it meets no standing object.
     candidate.value = target.value;
-    const met = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + PLANNED_DRIVER.lookahead);
+    const met = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead);
     if (met === null) return target;
     // Clearing: on each side, the least offset at the resolution, within the ground inside the course limits, whose
     // path passes every standing object it would meet by half the two widths plus `clearance`, the objects met in turn.
@@ -364,7 +374,7 @@ export function createLaneFollowing(
         if (side * (needed - value) <= 0) return null;
         value = side * Math.ceil((side * needed) / resolution - 1e-9) * resolution;
         candidate.value = value;
-        other = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + PLANNED_DRIVER.lookahead);
+        other = nearestOnPath(self, candidate, LINE, sightings, standing, self.s + termsOf(self).lookahead);
       }
       return value;
     };
@@ -380,7 +390,7 @@ export function createLaneFollowing(
         let ds = other.s - self.s;
         if (lapLength !== null) ds -= Math.round(ds / lapLength) * lapLength;
         const halfLengths = (self.length + other.length) / 2;
-        if (ds >= halfLengths || ds <= -(halfLengths + other.speed * PLANNED_DRIVER.followSeconds)) continue;
+        if (ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
         const halfWidths = (self.width + other.width) / 2;
         for (const l of [other.l, other.target])
           if (toward * (l - from) > 0 && toward * (l - to) < halfWidths) return true;
@@ -413,8 +423,7 @@ export function createLaneFollowing(
   ): number => {
     const { line, path, edges, offset, lapLength, speedBehind } = options;
     const { alongside } = offset;
-    const { passingMargin } = PLANNED_DRIVER;
-    const { edgeClearance } = PATH_OFFSET;
+    const { passingMargin, edgeClearance } = CONDUCT;
     const clearance = (other: VehicleSighting) => clearanceOf(self, other);
     // The lateral nearest `l` within the road's edge margin at station `s`.
     const within = (s: number, l: number) => {

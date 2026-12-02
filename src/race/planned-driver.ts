@@ -11,7 +11,6 @@ import { fullSteeringYawRate } from '../vehicle/physics/vehicle-physics.js';
 import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
 import { createSteeringRule, driverSteering } from '../vehicle/steering-rule.js';
 import type { VehicleLimits } from '../vehicle/vehicle-limits.js';
-import { apRecord } from './ap-record.js';
 
 /**
  * The planned driver's policy values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)). `version`
@@ -19,7 +18,7 @@ import { apRecord } from './ap-record.js';
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 9,
+  version: 10,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -54,14 +53,12 @@ export const PLANNED_DRIVER = Object.freeze({
   offPathLeast: 30,
   /** m/s: the least speed the path-following error's heading term and the steering inversion are read at. */
   minimumSteeringSpeed: 2,
-  /** Seconds of the driver's speed it plans to stop short of a terminal or behind the vehicle ahead, as a response. */
+  /** Seconds of the driver's speed it plans to stop short of a terminal or an end of its plan, as a response. */
   responseSeconds: 0.45,
-  /** Metres: the distance a driver leaves before a terminal, or behind the vehicle ahead, when it stops. */
+  /** Metres: the distance a driver leaves before a terminal when it stops. */
   terminalClearance: 2,
   /** m/s: a planned speed within this of standstill is a stop. */
   speedDeadzone: 0.15,
-  /** m/s: how much more speed another lane, or a passing offset, must allow before a driver that passes takes it. */
-  passingMargin: 0.15,
   /** Metres: the steering path's least distance ahead, which holds at low speed. */
   minimumLookahead: 8,
   /** Metres: the least distance to a steering path's target. */
@@ -70,11 +67,6 @@ export const PLANNED_DRIVER = Object.freeze({
   minimumCurvatureChord: 0.01,
   /** m/s: the least forward speed the travel direction is taken from. */
   travelYawMinimumSpeed: 0.1,
-  /**
-   * Seconds: the following time. A driver keeps the vehicle ahead in its lane this many seconds of that vehicle's speed
-   * beyond its response distance, and a lane is free behind it to the rear vehicle's speed times this.
-   */
-  followSeconds: 1.5,
   /** The step in which the plan reads a driver's utilization, so plans of nearby utilizations share their cache. */
   utilizationResolution: 0.01,
   /**
@@ -100,11 +92,49 @@ export const PLANNED_DRIVER = Object.freeze({
 const WHEEL_SLIP_PROTECTED = Object.freeze({ drive: true, brake: true });
 
 /**
+ * An end of a driver's plan, which the rules among vehicles hand it for the vehicle ahead: at most `speed` (m/s, not
+ * negative) once the vehicle is `clearance` (half the two lengths) and `gap` (the footprint gap it keeps) short of route
+ * station `s`, and its response distance before that. A terminal is an end at standstill.
+ */
+export interface PlanEnd {
+  readonly s: number;
+  readonly clearance: number;
+  readonly gap: number;
+  readonly speed: number;
+}
+
+/**
+ * What the rules among vehicles ([lane following](./lane-following.ts)) read of a driver's own driving rule, and all
+ * they read of it: how far ahead it plans, the speed its plan allows now before an end, and the steering path it takes
+ * to another lateral. A driver of another driving rule offers the same terms.
+ */
+export interface DriverTerms {
+  /** Metres: how far ahead the driver plans; the rules judge the road and vehicles within it. */
+  readonly lookahead: number;
+  /** The square of the speed `driver` at route station `s` moving at `speed` may plan now before `end`. */
+  endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number;
+  /**
+   * The steering path from route station `s` and lateral `l`, travelling at `heading` (rad) to the road at `speed`,
+   * toward the lateral `target` gives, written to `path`.
+   */
+  traceSteering(
+    path: SteeringPath,
+    s: number,
+    l: number,
+    heading: number,
+    speed: number,
+    target: (s: number) => number,
+  ): SteeringPath;
+  /** Metres: the farthest distance along the road a steering path traced at `speed` reaches. */
+  steeringReach(speed: number): number;
+}
+
+/**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
- * its utilization on level ground of unit grip, which other drivers' judgements read), whether it passes slower
- * vehicles (`passes`, by its path offsets; a driver that does not only follows them, though it still merges where its
- * lane ends), and the planned drivers' one steering rule (`PLANNED_DRIVER.steering`) on its vehicle. Its builder
- * decides the rest.
+ * its utilization on level ground of unit grip, which other drivers' judgements read through its terms), whether it
+ * passes slower vehicles (`passes`, by its path offsets; a driver that does not only follows them, though it still
+ * merges where its lane ends), the planned drivers' one steering rule (`PLANNED_DRIVER.steering`) on its vehicle, and
+ * the terms the rules among vehicles read of it. Its builder decides the rest.
  */
 export interface PlannedDriver {
   readonly model: VehicleModel;
@@ -114,6 +144,7 @@ export interface PlannedDriver {
   readonly braking: number;
   readonly passes: boolean;
   readonly steering: Readonly<DriverSteering>;
+  readonly terms: DriverTerms;
 }
 
 const planningBraking = (limits: VehicleLimits, utilization: number) =>
@@ -135,6 +166,7 @@ export function compilePlannedDriver(
     passes,
     // Planned drivers always drive with wheel slip protection, whatever the vehicle's own choice for the player.
     steering: driverSteering(PLANNED_DRIVER.steering, model, WHEEL_SLIP_PROTECTED),
+    terms: PLANNED_TERMS,
   });
 }
 
@@ -170,18 +202,6 @@ export interface DriverRoad {
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly surfaces: SurfaceMapReader;
-}
-
-/**
- * The vehicle ahead in the driver's lane: its route station, its speed (m/s), half the two lengths (m) and the least
- * footprint gap (m) the driver keeps behind it so that, at rest there, it can still steer around it into an adjacent
- * lane (`escape`; 0 when it would not).
- */
-export interface DriverLeader {
-  readonly s: number;
-  readonly speed: number;
-  readonly clearance: number;
-  readonly escape: number;
 }
 
 /** A driver's planning domain: the resident Route and any terminal it plans to stop short of. */
@@ -278,7 +298,7 @@ export function createPlannedDriverWorkspace(phase = 0) {
     differential: { y: 0, dYdS: 0 },
     pedals: { opening: 0, wheelTorquePerOpening: 0 },
     /**
-     * The latest plan: its speed now without the vehicle ahead (`free`) and with it (`target`), in m/s, and the route
+     * The latest plan: its speed now without its end (`free`) and with it (`target`), in m/s, and the route
      * station of its domain's terminal, where it stops (Infinity for none).
      */
     plan: { free: 0, target: 0, terminal: Infinity },
@@ -607,7 +627,8 @@ function plannedUtilization(driver: PlannedDriver) {
 
 /**
  * The speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward pass
- * from the terminal (free) and also from the vehicle ahead (target). Writes the plan's speeds now. It reaches its
+ * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now, which
+ * like every node's keep within the cornering speed of the cell they are in. It reaches its
  * stopping distance at its planning braking and `reachMargin` beyond, then twice as far up to the lookahead until its
  * speeds through the node the driver's input reads (`segmentAt` half a cell) settle (`settles`): they are the plan's
  * over the whole lookahead.
@@ -620,21 +641,17 @@ function plan(
   lane: Lane,
   ws: Workspace,
   domain: DrivingDomain,
-  leader: DriverLeader | null,
+  end: PlanEnd | null,
   offset: number,
   smooth: boolean,
 ) {
   const { limits } = driver;
   const u = plannedUtilization(driver);
-  const { terminalClearance, responseSeconds, followSeconds, lookahead, spacing, reachMargin } = PLANNED_DRIVER;
+  const { terminalClearance, responseSeconds, lookahead, spacing, reachMargin } = PLANNED_DRIVER;
   const response = speed * responseSeconds;
   const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - response;
-  // A vehicle ahead moving backward along the Route is planned for as a stopped one.
-  const ahead = leader === null ? 0 : Math.max(0, leader.speed);
-  const stop =
-    leader === null
-      ? Infinity
-      : leader.s - leader.clearance - Math.max(terminalClearance + ahead * followSeconds, leader.escape) - response;
+  const ahead = end === null ? 0 : end.speed;
+  const stop = end === null ? Infinity : end.s - end.clearance - end.gap - response;
   for (let reach = (speed * speed) / (2 * driver.braking) + reachMargin; ; reach = Math.min(lookahead, 2 * reach)) {
     const ended = readCells(road, s, speed, offset, lane, smooth, ws, domain, reach);
     readCornering(driver, u, ws, ws.cornering);
@@ -644,28 +661,28 @@ function plan(
       ended ||
       reach >= lookahead ||
       (settles(limits, ws, u, m, terminal, 0, Infinity, Infinity) &&
-        (leader === null || settles(limits, ws, u, m, terminal, 0, stop, ahead * ahead)))
+        (end === null || settles(limits, ws, u, m, terminal, 0, stop, ahead * ahead)))
     )
       break;
   }
   ws.plan.terminal = domain.terminal ?? Infinity;
   ws.plan.free = backwardPass(limits, ws, u, ws.free, terminal, 0, Infinity, Infinity);
-  if (leader === null) {
+  if (end === null) {
     ws.constrained.set(ws.free);
     ws.plan.target = ws.plan.free;
   } else ws.plan.target = backwardPass(limits, ws, u, ws.constrained, terminal, 0, stop, ahead * ahead);
-  // Stage AP trial only: the speed now held to the cornering speed of the cell the vehicle is in.
-  if (apRecord.brakeTrial && ws.count > 0) {
-    const cap = Math.sqrt(ws.cornering.squared[ws.segmentCells[1]!]!);
-    ws.plan.free = Math.min(ws.plan.free, cap);
-    ws.plan.target = Math.min(ws.plan.target, cap);
+  // The speed now, like every node's, within the cornering speed of the cell the vehicle is in.
+  if (ws.count > 0) {
+    const cornering = Math.sqrt(ws.cornering.squared[ws.segmentCells[1]!]!);
+    ws.plan.free = Math.min(ws.plan.free, cornering);
+    ws.plan.target = Math.min(ws.plan.target, cornering);
   }
   return ws.plan;
 }
 
 /**
- * The driver's plan now, at the vehicle's station and speed along `lane`, behind `leader` when one is given: its speed
- * now without and with the vehicle ahead (borrowed from the workspace). A
+ * The driver's plan now, at the vehicle's station and speed along `lane`, before `end` when one is given: its speed
+ * now without and with its end (borrowed from the workspace). A
  * `smooth` path (the racing line) is planned on its own curvature, any other on the road's at its lateral.
  */
 export function planDriving(
@@ -675,12 +692,12 @@ export function planDriving(
   lane: Lane,
   ws: Workspace,
   domain: DrivingDomain,
-  leader: DriverLeader | null,
+  end: PlanEnd | null,
   smooth = false,
 ): { readonly free: number; readonly target: number } {
   const { s, l } = car.course;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  return plan(road, s, speed, driver, lane, ws, domain, leader, l - lateralOf(lane, s), smooth);
+  return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth);
 }
 
 /**
@@ -754,7 +771,7 @@ export function plannedNode(
 }
 
 /**
- * The driver's planned speed at route station `s` along `lane`, behind `leader` when one is given: its plan from its
+ * The driver's planned speed at route station `s` along `lane`, before `end` when one is given: its plan from its
  * speed cap, which no faster speed changes.
  */
 export function plannedSpeed(
@@ -763,46 +780,20 @@ export function plannedSpeed(
   driver: PlannedDriver,
   lane: Lane,
   domain: DrivingDomain,
-  leader: DriverLeader | null = null,
+  end: PlanEnd | null = null,
   smooth = false,
 ): number {
   const ws = createPlannedDriverWorkspace();
-  return plan(road, s, driver.speedCap, driver, lane, ws, domain, leader, 0, smooth).target;
+  return plan(road, s, driver.speedCap, driver, lane, ws, domain, end, 0, smooth).target;
 }
 
 /**
- * The square of the speed a driver at station `s` moving at `speed` with planning braking `braking` may plan behind
- * `leader`: reached at its speed with a footprint gap kept beyond the response distance — the terminal clearance plus
- * the following gap, or the leader's escape gap when that is more — as from planning braking over the rest.
+ * The square of the speed `driver` at station `s` moving at `speed` may plan now before `end`: reached at its speed
+ * there, its response distance short of the end, as from planning braking over the rest.
  */
-function leaderBoundSquared(s: number, speed: number, braking: number, leader: DriverLeader): number {
-  const ahead = Math.max(0, leader.speed);
-  const gap = Math.max(PLANNED_DRIVER.terminalClearance + ahead * PLANNED_DRIVER.followSeconds, leader.escape);
-  const margin = Math.max(0, leader.s - s - leader.clearance - gap - speed * PLANNED_DRIVER.responseSeconds);
-  return ahead ** 2 + 2 * braking * margin;
-}
-
-/**
- * Whether a driver at station `s` moving at route speed `speed` with planning braking `braking` can stop for `leader`
- * ahead; one moving backward can.
- */
-export function canFollow(s: number, speed: number, braking: number, leader: DriverLeader): boolean {
-  return speed <= 0 || speed ** 2 <= leaderBoundSquared(s, speed, braking, leader);
-}
-
-/**
- * The speed the driver's current plan would allow in a lane whose vehicle ahead is `leader`: the plan without a vehicle
- * ahead (`free`), behind that lane's leader at its planning braking. Adjacent lanes differ little in the rest.
- */
-export function speedBehind(
-  car: VehicleDrivingRead,
-  driver: PlannedDriver,
-  free: number,
-  leader: DriverLeader | null,
-): number {
-  if (leader === null) return free;
-  const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  return Math.sqrt(Math.min(free ** 2, leaderBoundSquared(car.course.s, speed, driver.braking, leader)));
+function endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number {
+  const margin = Math.max(0, end.s - s - end.clearance - end.gap - speed * PLANNED_DRIVER.responseSeconds);
+  return end.speed ** 2 + 2 * driver.braking * margin;
 }
 
 /**
@@ -1044,6 +1035,7 @@ export function createSteeringPath() {
   const samples = STEERING_PATH_STEPS * STEERING_PATH_LOOKAHEADS + 1;
   return { count: 0, distances: new Float64Array(samples), laterals: new Float64Array(samples) };
 }
+export type SteeringPath = ReturnType<typeof createSteeringPath>;
 
 /**
  * The path a driver's steering takes into a lane from route station `s` and lateral `l`, travelling at `heading` (rad)
@@ -1103,3 +1095,18 @@ export function steeringLookahead(speed: number): number {
     Math.max(PLANNED_DRIVER.minimumLookahead, speed * PLANNED_DRIVER.responseSeconds),
   );
 }
+
+/** The planned drivers' terms, which the rules among vehicles read (`DriverTerms`). */
+const PLANNED_TERMS: DriverTerms = Object.freeze({
+  lookahead: PLANNED_DRIVER.lookahead,
+  endSpeedSquared,
+  traceSteering: (
+    path: SteeringPath,
+    s: number,
+    l: number,
+    heading: number,
+    speed: number,
+    target: (s: number) => number,
+  ) => traceSteeringPath(path, s, l, heading, steeringLookahead(speed), target),
+  steeringReach: steeringPathReach,
+});

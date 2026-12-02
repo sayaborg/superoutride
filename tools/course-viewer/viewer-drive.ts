@@ -6,14 +6,14 @@ import { createCourseRoute, routeSectionS, type RouteOccurrence } from '../../sr
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { createCourseLaneField, roomy } from '../../src/race/course-lane-field.js';
-import { PATH_OFFSET, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
+import { CONDUCT, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
 
 /**
  * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to its lane's
  * centre as the race carries a driver's lane along the Route (`createCourseLaneField`'s `carry` and `targetL`: across
  * each seam the lane continues), at each fork taking the first exit as the course map does; where its lane ends ahead
  * (narrower than the car, or a seam it does not continue across) it moves to the lane beside it that continues, as a
- * driver's path offset moves, by a cosine blend over `max(PATH_OFFSET.blendLeast, speed · PATH_OFFSET.blendSeconds)`.
+ * driver's path offset moves, by a cosine blend over `max(CONDUCT.blendLeast, speed · CONDUCT.blendSeconds)`.
  */
 
 /** Metres: the car's width; a lane narrower than it ends for it. */
@@ -96,7 +96,7 @@ export function createDrive(course: CompiledCourse) {
      * the Route has ended.
      */
     advance(car: Car, distance: number, speed: number): boolean {
-      const length = Math.max(PATH_OFFSET.blendLeast, speed * PATH_OFFSET.blendSeconds);
+      const length = Math.max(CONDUCT.blendLeast, speed * CONDUCT.blendSeconds);
       const next = car.s + distance;
       extend(next + length);
       const terminal = route.terminal;

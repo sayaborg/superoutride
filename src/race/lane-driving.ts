@@ -6,22 +6,21 @@ import { LINE, type createCourseLaneField } from './course-lane-field.js';
 import {
   drivingDomainBefore,
   heldDrivingInput,
-  PLANNED_DRIVER,
   planDriving,
   plannedDrivingInput,
   plannedSpeed,
   replanDue,
   routeSpeed,
-  speedBehind,
   travelYaw,
   type DriverRoad,
   type DrivingDomain,
+  type PlanEnd,
   type PlannedDriver,
 } from './planned-driver.js';
 import {
   createLaneFollowing,
+  CONDUCT,
   heldLateral,
-  PATH_OFFSET,
   pathOffsetAt,
   type LaneIntent,
   type PathOffset,
@@ -47,8 +46,10 @@ export function createLaneDriving(options: {
   readonly lapLength: number | null;
   /** Takes the racing line at station s from lateral l into `offset`, as a driver on the grid does. */
   readonly takeLine: (intent: LaneIntent, s: number, l: number, offset: PathOffset) => PathOffset;
+  /** Metres: how far beyond the foremost present vehicle drivers see standing objects, the farthest any driver plans. */
+  readonly sightAhead: number;
 }) {
-  const { road, window, laneField, roadsideObjects, bodies, lapLength, takeLine } = options;
+  const { road, window, laneField, roadsideObjects, bodies, lapLength, takeLine, sightAhead } = options;
   // Drivers follow and change lanes over the race's sightings of the present vehicles.
   const following = createLaneFollowing(laneField, window);
   const sightings: VehicleSighting[] = [];
@@ -64,7 +65,7 @@ export function createLaneDriving(options: {
   const laneDomain = { start: 0, end: 0, terminal: null as number | null };
   const probe: LaneIntent = { lane: 0, at: 0 };
   // Drivers see the present vehicles as they stand now, and the fixed standing objects as stopped vehicles from the
-  // rearmost present vehicle to the driver lookahead beyond the foremost one, or beyond station `through` when that is
+  // rearmost present vehicle to `sightAhead` beyond the foremost one, or beyond station `through` when that is
   // farther.
   const observe = (through = -Infinity) => {
     sightings.length = 0;
@@ -89,7 +90,7 @@ export function createLaneDriving(options: {
       frontS = Math.max(frontS, body.vehicle.course.s);
     }
     let sighted = 0;
-    roadsideObjects.sight(rearS, frontS + PLANNED_DRIVER.lookahead, (s, l, width, depth, fixed) => {
+    roadsideObjects.sight(rearS, frontS + sightAhead, (s, l, width, depth, fixed) => {
       if (!fixed) return;
       if (sighted === objectSightings.length)
         objectSightings.push({
@@ -132,6 +133,17 @@ export function createLaneDriving(options: {
     standing: false,
   };
   const appearanceDomain = { start: 0, end: 0, terminal: null as number | null };
+  /*
+   * The speed the driven vehicle's current plan would allow in a lane whose vehicle ahead gives `end`: the plan without a
+   * vehicle ahead (`free`), before that end. Adjacent lanes differ little in the rest.
+   */
+  const speedBefore = (driven: PresentVehicle, free: number, end: PlanEnd | null) => {
+    if (end === null) return free;
+    const { vehicle } = driven,
+      driver = driven.driving!.driver;
+    const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
+    return Math.sqrt(Math.min(free ** 2, driver.terms.endSpeedSquared(driver, vehicle.course.s, speed, end)));
+  };
   // The racing line, without an intent's offset.
   const lineIntent: LaneIntent = { lane: LINE, at: 0 };
   const line = (s: number) => laneField.targetL(s, lineIntent);
@@ -157,7 +169,7 @@ export function createLaneDriving(options: {
       true,
     );
     apRecord.hook?.linePlan(driven, plan.free, plan.target, offset);
-    const { resolution, blendSeconds, blendLeast } = PATH_OFFSET;
+    const { resolution, blendSeconds, blendLeast } = CONDUCT;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
       path: driving.target,
@@ -165,7 +177,7 @@ export function createLaneDriving(options: {
       ground: (station) => laneField.groundEdges(station),
       offset,
       lapLength,
-      speedBehind: (leader) => speedBehind(driven.vehicle, driver, plan.free, leader),
+      speedBehind: (end) => speedBefore(driven, plan.free, end),
     });
     const next = Math.round(target.value / resolution) * resolution;
     if (next !== offset.to || target.clearing !== offset.clearing) {
@@ -180,7 +192,7 @@ export function createLaneDriving(options: {
       // fixed object, or no farther out than the line where the line is.
       const own: LaneIntent = { lane: LINE, at: 0 };
       const edges = target.clearing ? laneField.groundEdges : laneField.roadEdges;
-      const margin = driven.sighting.width / 2 + PATH_OFFSET.edgeClearance;
+      const margin = driven.sighting.width / 2 + CONDUCT.edgeClearance;
       intent.offset = (station: number) => {
         const shift = pathOffsetAt(blend, station);
         if (shift === 0) return 0;
@@ -240,7 +252,7 @@ export function createLaneDriving(options: {
         apRecord.hook?.begin(driven);
         return driveLine(driven, driving.offset, domain);
       }
-      const ahead = s + PLANNED_DRIVER.lookahead;
+      const ahead = s + driver.terms.lookahead;
       // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
       // it, whichever comes first.
       const seamEnd = (lane: number) => {
@@ -302,7 +314,7 @@ export function createLaneDriving(options: {
     ): number | null {
       observe(s);
       const lane = (station: number) => laneField.targetL(station, intent);
-      const laneEnd = laneField.laneEnd(s, s + PLANNED_DRIVER.lookahead, intent)?.s ?? null;
+      const laneEnd = laneField.laneEnd(s, s + driver.terms.lookahead, intent)?.s ?? null;
       const domain = laneEnd === null ? window : drivingDomainBefore(window, laneEnd, appearanceDomain);
       Object.assign(appearing, {
         s,

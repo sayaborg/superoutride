@@ -39,6 +39,9 @@ import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256, measureEngineLoudn
  */
 export interface MeasureJob {
   readonly vehicleId: string;
+  /** The vehicle's identity and the reference run procedure's, which its saved entries carry. */
+  readonly vehicleSha256: string;
+  readonly procedureSha256: string;
   readonly courses: readonly string[];
   readonly racingLines: Readonly<Record<string, RacingLineDocument>>;
   readonly loudness: boolean;
@@ -46,7 +49,12 @@ export interface MeasureJob {
 
 export interface MeasureResult {
   readonly vehicleId: string;
-  readonly runs: readonly { readonly course: string; readonly run: ReturnType<typeof runCourseReference> }[];
+  /** Each course's reference run as its saved entry, with the run's recoveries. */
+  readonly runs: readonly {
+    readonly course: string;
+    readonly entry: SavedReferenceVehicle;
+    readonly recoveries: number;
+  }[];
   /** The engine loudness (LUFS) when the job measured it, else null. */
   readonly lufs: number | null;
 }
@@ -69,9 +77,12 @@ export interface MeasurementPlan {
   assemble(results: ReadonlyMap<string, MeasureResult>): { writes: MeasuredWrite[]; report: unknown[] };
 }
 
-/** Run one job on compiled content; `progress` hears each phase as it starts. */
+/**
+ * Run one job on compiled content, which holds at least the job's courses (`compileContent`'s `courses`); `progress`
+ * hears each phase as it starts.
+ */
 export function runMeasureJob(
-  content: CompiledContent,
+  content: Pick<CompiledContent, 'definitions' | 'courses' | 'audio'>,
   job: MeasureJob,
   progress: (phase: string) => void = () => {},
 ): MeasureResult {
@@ -82,9 +93,11 @@ export function runMeasureJob(
     progress(`reference runs on ${id}`);
     const course = content.courses.find((candidate) => candidate.id === id)!;
     const lines = requireLoaded(readRacingLines(course, job.racingLines[id]));
+    const run = runCourseReference(course, vehicle, catalog, course.rules.maxLaps, lines);
     return {
       course: id,
-      run: runCourseReference(course, vehicle, catalog, course.rules.maxLaps, lines),
+      entry: savedReferenceVehicle(course, job.vehicleId, job.vehicleSha256, job.procedureSha256, run),
+      recoveries: run.metrics.recoveries,
     };
   });
   if (job.loudness) progress('engine loudness');
@@ -251,6 +264,8 @@ export async function planMeasurement(
     if (dueCourses.length || loudness)
       jobs.push({
         vehicleId,
+        vehicleSha256: vehicles.get(vehicleId)!.sha256,
+        procedureSha256: referenceSha256,
         courses: dueCourses,
         racingLines: Object.fromEntries(dueCourses.map((id) => [id, lineDocuments.get(id)!])),
         loudness,
@@ -263,40 +278,76 @@ export async function planMeasurement(
   ]);
   const extra = [...savedNames].filter((path) => !owned.has(path)).sort();
 
-  const assemble = (results: ReadonlyMap<string, MeasureResult>) => {
+  // What the writes read, as plain values: the compiled content is released before the jobs run.
+  const assemble = assembler({
+    everything,
+    lines: staleLines.map(({ course, saved }) => ({ id: course.id, saved, next: lineDocuments.get(course.id)! })),
+    courses: courses.map(({ course, candidates, saved }) => ({
+      id: course.id,
+      buildSha256: course.identity.buildSha256,
+      candidates,
+      saved,
+      fresh: fresh.get(course.id)!,
+    })),
+    referenceSha256,
+    loudnessSources,
+    loudnessSha256,
+    savedLoudness,
+    freshLoudness,
+  });
+  return { jobs, racingLines: staleLines.map(({ course }) => course.id), extra, assemble };
+}
+
+/** The files a measurement's results save, from what its plan read, as plain values. */
+function assembler(plan: {
+  readonly everything: boolean;
+  readonly lines: readonly { readonly id: string; readonly saved: unknown; readonly next: RacingLineDocument }[];
+  readonly courses: readonly {
+    readonly id: string;
+    readonly buildSha256: string;
+    readonly candidates: readonly string[];
+    readonly saved: unknown;
+    readonly fresh: ReadonlyMap<string, SavedReferenceVehicle>;
+  }[];
+  readonly referenceSha256: string;
+  readonly loudnessSources: ReturnType<typeof engineLoudnessSources>;
+  readonly loudnessSha256: string;
+  readonly savedLoudness: unknown;
+  readonly freshLoudness: ReadonlyMap<string, number>;
+}) {
+  const { everything, referenceSha256, loudnessSources, loudnessSha256, savedLoudness, freshLoudness } = plan;
+  return (results: ReadonlyMap<string, MeasureResult>) => {
     const report: unknown[] = [];
     const writes: MeasuredWrite[] = [];
     // Racing lines, in course order.
-    for (const { course, saved } of staleLines) {
-      const next = lineDocuments.get(course.id)!;
-      report.push({ racingLines: course.id });
-      writes.push({ path: racingLinePath(course.id), text: formatSavedJson(next), previous: saved });
+    for (const { id, saved, next } of plan.lines) {
+      report.push({ racingLines: id });
+      writes.push({ path: racingLinePath(id), text: formatSavedJson(next), previous: saved });
     }
     // Reference times, each course's vehicles in catalog order.
-    for (const { course, candidates, saved } of courses) {
-      const entries = fresh.get(course.id)!;
+    for (const { id, buildSha256, candidates, saved, fresh: entries } of plan.courses) {
       let changed = everything || !entries.size;
       const vehiclesOut = candidates.map((vehicleId) => {
-        const run = results.get(vehicleId)?.runs.find((r) => r.course === course.id)?.run;
-        if (!run) return entries.get(vehicleId)!;
+        const measured = results.get(vehicleId)?.runs.find((r) => r.course === id);
+        if (!measured) return entries.get(vehicleId)!;
         changed = true;
-        const next = savedReferenceVehicle(course, vehicleId, vehicles.get(vehicleId)!.sha256, referenceSha256, run);
+        const next = measured.entry;
         const before = ((saved as Partial<SavedReferenceTimes> | null)?.vehicles ?? []).find(
           (v) => v.vehicleId === vehicleId,
         );
         // A run that recovered still measures; the report counts its recoveries.
-        const { recoveries } = run.metrics;
-        report.push({ course: course.id, vehicle: vehicleId, recoveries, ...timeChanges(before ?? null, next) });
+        const { recoveries } = measured;
+        report.push({ course: id, vehicle: vehicleId, recoveries, ...timeChanges(before ?? null, next) });
         return next;
       });
       if (!changed && (saved as SavedReferenceTimes).vehicles.length === candidates.length) continue;
       const file: SavedReferenceTimes = {
         ...REFERENCE_TIMES_FORMAT,
-        courseBuildSha256: course.identity.buildSha256,
+        courseBuildSha256: buildSha256,
         procedureSha256: referenceSha256,
         vehicles: vehiclesOut,
       };
-      writes.push({ path: referenceTimesPath(course.id), text: formatSavedJson(file), previous: saved });
+      writes.push({ path: referenceTimesPath(id), text: formatSavedJson(file), previous: saved });
     }
     // The engine loudness, every catalog vehicle in catalog order, written when any was measured.
     const measuredLoudness = [...results.values()].filter((result) => result.lufs !== null);
@@ -315,7 +366,6 @@ export async function planMeasurement(
     }
     return { writes, report };
   };
-  return { jobs, racingLines: staleLines.map(({ course }) => course.id), extra, assemble };
 }
 
 /** A saved entry's times after `gate`, read leniently since the saved file may be stale in any way. */

@@ -123,7 +123,9 @@ export type ContentCompilation = (
  * products: each course's racing lines and each series course's time budgets from the saved
  * measurements, which must be current.
  * Each stage receives earlier products directly and admits its documents as delivery does. With `measured: false` it
- * stops before the measured products, for tools that produce them or do not use them. An expected content error ends
+ * stops before the measured products, for tools that produce them or do not use them. With `courses`, a measurement
+ * job's selection, it compiles only those of the courses and stops after them: its content holds the stages before the
+ * courses and those courses, and no delivered file, course index, series or front end. An expected content error ends
  * compilation with its diagnostics and no product; other failures, store reads included, propagate.
  *
  * Each stage, and each course on its own, is keyed by the SHA-256 of what it reads: its documents' bytes and the keys
@@ -133,12 +135,20 @@ export type ContentCompilation = (
  */
 export async function compileContent(
   store: ContentStore,
-  { measured = true, previous }: { readonly measured?: boolean; readonly previous?: ContentCompilation } = {},
+  {
+    measured = true,
+    previous,
+    courses,
+  }: {
+    readonly measured?: boolean;
+    readonly previous?: ContentCompilation;
+    readonly courses?: readonly string[];
+  } = {},
 ): Promise<ContentCompilation> {
   const stages = new Map<string, { readonly key: string; readonly value: unknown }>();
   const done = () => Object.freeze(new Map(stages));
   try {
-    const value = await compile(store, measured, createStageRunner(previous?.stages, stages));
+    const value = await compile(store, measured, createStageRunner(previous?.stages, stages), courses ?? null);
     return Object.freeze({ ok: true as const, value, stages: done() });
   } catch (error) {
     if (error instanceof ContentLoadError)
@@ -182,7 +192,12 @@ function parseJson(bytes: Uint8Array, document: string): unknown {
 const deliveredFile = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>): DeliveredFile =>
   Object.freeze({ kind, id, bytes });
 
-async function compile(store: ContentStore, measured: boolean, stage: Stage): Promise<CompiledContent> {
+async function compile(
+  store: ContentStore,
+  measured: boolean,
+  stage: Stage,
+  only: readonly string[] | null,
+): Promise<CompiledContent> {
   // The files of a directory with an extension: each one's name, its path under `content/` and its bytes.
   const read = async (directory: string, extension = '.json') => {
     const files = [];
@@ -395,6 +410,7 @@ async function compile(store: ContentStore, measured: boolean, stage: Stage): Pr
   // its images are delivered only once the course compiles.
   const courses: { readonly key: string; readonly value: { compiled: CompiledCourse; files: DeliveredFile[] } }[] = [];
   for (const [id, file] of places.courses) {
+    if (only && !only.includes(id)) continue;
     const path = `content/${file}`,
       bytes = await store.read(file);
     const imageBytes = [];
@@ -439,6 +455,19 @@ async function compile(store: ContentStore, measured: boolean, stage: Stage): Pr
     );
   }
   const compiledCourses = courses.map((course) => course.value.compiled);
+  // A measurement job's selection stops here: it reads the definitions, the materials, the audio and its courses.
+  if (only)
+    return Object.freeze({
+      files: Object.freeze([]),
+      sprites: sprites.value.sprites,
+      materials: materials.value.catalog,
+      definitions: definitions.value.definitions,
+      audio: audio.value.settings,
+      courses: Object.freeze(compiledCourses),
+      unraisedCourseTexts: 0,
+      unpicturedSeries: 0,
+      seriesClasses: Object.freeze([]),
+    });
   const courseKeys = courses.map((course) => course.key);
   // The index takes each course's name and description from the course texts, which every course has an entry in, and
   // its race tracks from the course sounds naming it.
