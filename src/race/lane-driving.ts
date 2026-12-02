@@ -28,6 +28,7 @@ import {
 } from './lane-following.js';
 import type { createRoadsideObjects } from './object-contacts.js';
 import { presentTarget, type PresentVehicle } from './present-vehicle.js';
+import { apRecord } from './ap-record.js';
 
 /**
  * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, avoiding or
@@ -167,7 +168,9 @@ export function createLaneDriving(options: {
       following.leader(intent, driven.sighting, sightings),
       true,
     );
+    apRecord.hook?.linePlan(driven, plan.free, plan.target);
     const { resolution, blendSeconds, blendLeast } = CONDUCT;
+    const apStart = apRecord.timing ? performance.now() : 0;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
       path: driving.target,
@@ -177,6 +180,7 @@ export function createLaneDriving(options: {
       lapLength,
       speedBehind: (end) => speedBefore(driven, plan.free, end),
     });
+    if (apRecord.timing) apRecord.avoidMs += performance.now() - apStart;
     const next = Math.round(target.value / resolution) * resolution;
     if (next !== offset.to || target.clearing !== offset.clearing) {
       offset.from = intent.offset?.(s) ?? pathOffsetAt(offset, s);
@@ -200,6 +204,7 @@ export function createLaneDriving(options: {
       driving.target = (station: number) => laneField.targetL(station, intent);
       driven.sighting.target = driving.target(driven.sighting.s);
     }
+    apRecord.hook?.lineDone(driven);
     return plannedDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace, plan.target);
   };
   /*
@@ -245,7 +250,10 @@ export function createLaneDriving(options: {
       // Between its plans a driver drives its held plan, deciding nothing about other vehicles.
       if (!replanDue(driving.workspace, driving.target, s))
         return heldDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace);
-      if (driving.offset) return driveLine(driven, driving.offset, domain);
+      if (driving.offset) {
+        apRecord.hook?.begin(driven);
+        return driveLine(driven, driving.offset, domain);
+      }
       const ahead = s + driver.terms.lookahead;
       // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
       // it, whichever comes first.
