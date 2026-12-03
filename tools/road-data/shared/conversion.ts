@@ -11,6 +11,7 @@ import { planFidelity } from './heading-plan.js';
 import { profileOf, type Profile } from './road-profile.js';
 import { curved, laidProfile, type RoadHeights } from './vertical-curves.js';
 import type { RomSet } from './rom-set.js';
+import type { ReadAccount } from './read-account.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 
 /** Where a conversion's file lies in the repository: `path` under the originals' place (`courses/…`, `images/…`). */
@@ -69,11 +70,12 @@ function saved(document: CourseDocument, file: string) {
 
 /**
  * An original's conversion: from its ROM set alone, the files it raises (its courses, pictures and skies) and its
- * report. Reading the zips and writing or comparing the files are its command's.
+ * report, which holds its read account ([The read account](../../../docs/original-road-data.md#the-read-account)).
+ * Reading the zips and writing or comparing the files are its command's.
  */
 export type Conversion = (set: RomSet) => {
   readonly outputs: OriginalOutputs;
-  readonly report: Readonly<Record<string, unknown>>;
+  readonly report: Readonly<{ account: ReadAccount } & Record<string, unknown>>;
 };
 
 /** A value rounded to tenths, and to thousandths. */

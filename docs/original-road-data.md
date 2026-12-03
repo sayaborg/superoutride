@@ -53,7 +53,8 @@ holds and links the section here that states its rule; this is their one map.
     of the Section's start at its start; within 10 µm of its end the end; a stretch written only where its ends'
     stations stay apart as written, `apart`), and the checkpoints and the finish it holds, each after its start and up
     to its end (`sectionGates`)), a course's colors in stretches (`color-stretches`), and what a conversion makes, its
-    files by their paths in the originals' place and its report's parts (`conversion`);
+    files by their paths in the originals' place and its report's parts (`conversion`), its [read
+    account](#the-read-account) among them (`read-account`);
   - _K's_: the [shared constants](#shared-constants) (`shared-constants`) and K's table of looks (`sprite-table.json`).
 - **The CPUs** (`cpu/`), how a CPU's program is read, whatever its board: a 16-bit program's words and the halves it is
   interleaved from and a program from its pairs of ROMs (`program-words`), the instructions a 68000 routine can run, walked by their encodings
@@ -1467,6 +1468,43 @@ The local originals of the recordings are not raised by it: `outrun-sounds` writ
 ([Local originals](development.md#local-originals)). The dumps (`<original>-read`) are research's, not the courses'.
 Neither the research tools nor K's local kit (its harnesses and decrypting code) is needed to raise the courses.
 
+### The read account
+
+Each conversion's report holds its read account (`account`, `read-account`): for every table its original's display
+routines read, how many of its records the conversion placed and why it placed none of the rest, so that what the
+conversion does not yet read shows as a count, not on the screen. The display routines are those that build the sprite
+list, write the backgrounds and their scroll, load the palettes and write the road's colors; the tables are of five
+kinds:
+
+1. **Objects**: what stands beside the road (scenery, boards, gates, the start's, checkpoints' and goal's things).
+2. **Skies**: the background's pictures and their palettes.
+3. **Sky changes**: where along the road which background is shown.
+4. **Road colors**: the road's and ground's colors by road position (the road's colors, kerbs, the ground's material).
+5. **Passages**: what makes a tunnel, a bridge or an overpass begin and end.
+
+A row is one table: its name as its original's chapter calls it (`table`), where the program reads it as the chapter
+writes it (`read`), its records over the range the program reads for the courses raised (`records`: to a stage's end,
+to the table's end, as the chapter states), how many of them appear in the outputs (`placed`), and how many do not, for
+each reason (`notPlaced`). A record is counted as the program reads it: the pieces of a thing joined into one picture
+are each placed. `accountRow` makes a row and refuses, as the conversion's fault (an `Error`), one whose `records` is not
+`placed` and its `notPlaced` together, or one with a reason not among these six, which every original shares:
+
+| Reason       | The records                                                                   |
+| ------------ | ----------------------------------------------------------------------------- |
+| `off-course` | lie off the course: past a stage's end, on a road not taken, above the road   |
+| `moving`     | move, and are traffic's or rivals', not the course's                          |
+| `effect`     | are a screen effect the board makes and no course holds (a palette's cycling) |
+| `hud`        | are what the screen shows over the race: text, gauges                         |
+| `empty`      | are pictures that draw nothing                                                |
+| `unread`     | are read by the original and by no part of the conversion                     |
+
+A record no reason fits, that the original's program gives none for, is `unread`, as is every record of a table the
+conversion does not read at all. Each original's chapter names the tables its account holds, with where they are read,
+and the kinds its original has none of. CISCO HEAT's road colors are not yet in its account.
+
+`npm run road-data -- account` prints every original's account, a line a table, its original named; a line with records
+`unread` is not ok, so the command ends with a failure while any is.
+
 ## Raising an original from its ROMs
 
 The way OUTRUN, SUPER HANG-ON, TURBO OUTRUN, ENDURO RACER, POLE POSITION II, FINAL LAP 2, CHASE H.Q., TOP SPEED,
@@ -1612,7 +1650,14 @@ Besides what its conversion writes, a raised original holds these in the reposit
 - Write the document by the course format's types, every original's by one part (`course-writing`): a course is
   entered at its first Section, and each Link's id is its two Sections' ids joined by a hyphen.
 
-### 10. Identity and checks
+### 10. The read account
+
+- Follow each display routine (the sprite list's, the backgrounds' and their scroll's, the palettes' loading, the road
+  colors' writing) from its address and give every table it reads a row of the [read account](#the-read-account), a
+  table the conversion does not read with all its records `unread`. Name the tables and where they are read, and the
+  kinds the original has none of, in its chapter.
+
+### 11. Identity and checks
 
 - A course's identity is [Content and gameplay](content-and-gameplay.md#compiled-identity-and-project-publication)'s;
   the checks before handing over are [AGENTS](../AGENTS.md)'s and the [rules of the originals](#rules-of-the-originals)'

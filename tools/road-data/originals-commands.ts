@@ -2,7 +2,7 @@
  * Every original raised again from its ROM zips at once
  * ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)): each original's
  * conversion in one order, each reading its zips from its ROM directory, and the originals' place made exactly what
- * they write.
+ * they write; and every original's read account, a line a table.
  */
 import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
 import { namingSources } from './shared/conversion-errors.js';
@@ -98,5 +98,23 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
       measure: changed.length ? 'npm run measure -- generate' : null,
       ...(extraDiagnostics.length || stale.length ? { diagnostics: [...extraDiagnostics, ...tableDiagnostics] } : {}),
     };
+  }),
+  account: command({}, async function* () {
+    // Every original's read account, a line a table ([The read account](../../docs/original-road-data.md#the-read-account)):
+    // a table with records `unread` is not ok. A conversion that fails is reported and the rest still run.
+    for (const original of ORIGINALS) {
+      const { conversion, source } = original;
+      try {
+        const { set } = await readSource(source, new Map());
+        for (const row of conversion(set).report.account)
+          yield { ok: !row.notPlaced.unread, original: source.original, ...row };
+      } catch (error) {
+        yield {
+          ok: false,
+          original: source.original,
+          diagnostics: diagnosticsOf(namingSources(error, [source])),
+        };
+      }
+    }
   }),
 });
