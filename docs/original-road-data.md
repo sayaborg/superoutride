@@ -301,6 +301,8 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 
 | Constant                      | Value                                  | Why                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LANE_METRES`                 | 3.6 m                                  | a lane where an original's four-wheelers run in lanes ([4. Length and time](#4-length-and-time))                                                                                                                                                                                                    |
+| `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four such lanes: the road an original with no lane lines usually draws ([4. Length and time](#4-length-and-time))                                                                                                                                                                 |
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                                               |
 | `VERTICAL_RADII`              | crest 500 m, dip 50 m                  | K's least vertical radii (2026-12-02) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                                         |
 | `PASSAGES_APART`              | 200 m                                  | a road's cells this far apart along it are other passages: ENDURO RACER places no object on one ([its objects](enduro-racer-road-data.md#enduro-racers-objects))                                                                                                                                    |
@@ -1545,15 +1547,21 @@ Besides what its conversion writes, a raised original holds these in the reposit
 - Along the road the scale follows the [rules of the originals](#rules-of-the-originals): find the program's amounts
   that give it (the advance per tick against the displayed speed, or the clock against the camera's units a tick) and
   check them where possible (K's video, the clock against frames).
-- Across and up, the original's world often keeps no one scale, so the scale is K's, decided by driving (K, 2026-10-26):
-  a lane of 3.6 m in OUTRUN and TURBO OUTRUN, 4.3 m in SUPER HANG-ON and 3.8 m in ENDURO RACER, and 3.6 m in CHASE H.Q.
-  and TOP SPEED (K, 2026-11-05), a lane's width each original's own constant in its chapter and module. Up is 15/14 of
-  across where the original projects both alike (its 320 × 224 screen is shown at 4:3). For a new original, report the
-  alternatives with their costs (texel bounds, grid lengths, closure, how objects and the eye compare) for K to choose.
-- An original whose own car is a Formula One car has one scale across (K, 2026-11-04): its own car, at the depth the
-  original draws it on its road, is as wide as a Formula One car could be in the original's year, 2.15 m in 1983 and
-  in 1990, measured against the road at that depth; its chapter records the measurement and the lane it gives, which K
-  may round or adjust by driving. Up is the original's pixel aspect (POLE POSITION II's 6/7).
+- Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-03), in three forms:
+  - A four-wheeler's road with lane lines (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q. and CISCO HEAT): a lane of
+    3.6 m (`LANE_METRES`); CISCO HEAT's inner lane takes it with Stage CR's CR-3, its own car's scale until then
+    ([its chapter](cisco-heat-road-data.md)).
+  - A four-wheeler's road with no lane lines, a circuit (POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2): the
+    road the original usually draws, four such lanes, 14.4 m (`CIRCUIT_ROAD_METRES`); where its road narrows or widens
+    along the lap it does so as the original draws it. Its chapter names the road it measures. CONTINENTAL CIRCUS and
+    FINAL LAP 2 take it with Stage RW's RW-2 and RW-3; until then their own car at its depth is 2.15 m wide.
+  - A two-wheeler's original: its own lane, 4.3 m in SUPER HANG-ON and 3.8 m in ENDURO RACER (K, 2026-10-26).
+
+  What the original draws beside and on its road (gates, boards, kerbs, its road's lines) takes the same scale, so road
+  and things keep the original's proportions. A lane's width is each original's own constant in its chapter and module.
+  Up is the original's pixel aspect times across: 15/14 where it projects both alike on a 320 × 224 screen shown at
+  4:3, POLE POSITION II's 6/7 and FINAL LAP 2's 27/28. For a new original, report the alternatives with their costs
+  (texel bounds, grid lengths, closure, how objects and the eye compare) for K to choose.
 
 ### 5. Plan, profile, cross-section
 

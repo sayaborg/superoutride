@@ -3,8 +3,10 @@
  * ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-constants)).
  */
 
-/** The road's lane, metres (K, 2026-11-04): its own car, 2.15 m at its depth, makes it 5.46 m; K rounded it. */
-export const LANE = 5.5;
+import { CIRCUIT_ROAD_METRES } from '../shared/shared-constants.js';
+
+/** The road's lane, metres: its road between its edge lines, two lanes, is a circuit's road (K, 2026-12-03). */
+export const LANE = CIRCUIT_ROAD_METRES / 2;
 /** The road ROM's lateral steps a lane: the lanes lie between the edge lines, steps 8 to 31 and 32 to 55. */
 export const LANE_STEPS = 24;
 /**

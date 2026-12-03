@@ -3,6 +3,13 @@
  * ([Original road data](../../../docs/original-road-data.md#shared-constants)).
  */
 
+/** A lane where an original's four-wheelers run in lanes, metres (K, 2026-10-26 and 2026-11-05). */
+export const LANE_METRES = 3.6;
+/**
+ * A circuit's road, metres: the width a four-wheeler's original with no lane lines usually draws its road, four lanes
+ * (K, 2026-12-03).
+ */
+export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
 /**
  * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
  * steepest streets' grade.

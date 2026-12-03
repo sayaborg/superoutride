@@ -2103,6 +2103,22 @@ CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG'
 HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
 them again, once, with its heights' fix.
 
+## Stage RW — A circuit's road of 14.4 m
+
+K's decision (2026-12-03, final): a four-wheeler's original with no lane lines, a circuit (POLE POSITION II,
+CONTINENTAL CIRCUS and FINAL LAP 2), draws its usual road 14.4 m wide, four lanes of 3.6 m, and what it draws beside
+and on its road at the same scale; its own car's width (2.15 m) no longer sets its scale. Two-wheelers' originals keep
+theirs, for K to decide later ([4. Length and time](original-road-data.md#4-length-and-time)). One PR an original, each
+measured again with `npm run measure -- generate`:
+
+- **RW-2**, CONTINENTAL CIRCUS: its road from edge to edge (490 pixels at its own car's line) is a circuit's road in
+  place of `CAR_WIDTH / CAR_COLUMNS`; its heights' factor f is decided again course by course.
+- **RW-3**, FINAL LAP 2: USA's road between its edge lines' middles is a circuit's road; `roadPixelMetres` and its
+  objects' scale come from that one value.
+
+Until RW-2 and RW-3, CONTINENTAL CIRCUS and FINAL LAP 2 keep their own car's scale. `LANE_METRES` is in
+`shared-constants`; TOP SPEED's and CHASE H.Q.'s own 3.6 m are pointed at it by Stage CR's CR-3.
+
 ## Stage DT — DRIFT TUNED trial vehicles
 
 On hold (K, 2026-10-27), and it may be stopped. What is on main stays: each vehicle's tire and wheel slip protection,
@@ -2377,10 +2393,8 @@ Left by the stages that raised them, beside what follows:
   its product course, sounds and race music, the motion of what moves, the ending's text, and the product's pictures
   drawn again.
 - POLE POSITION II: its ARCADE TRIBUTE series runs its originals for now (below); its product courses, sounds and race
-  music, and the product's pictures drawn again. Its lane (5.5 m) is adjusted with every course's
-  lane at once, after all the courses are made (K, 2026-11-09), its courses with a model then solved again. K decides in
-  DEV the airship's and
-  plane's height (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not
+  music, and the product's pictures drawn again. Its road is a circuit's, 14.4 m (Stage RW; K, 2026-12-03). K decides
+  in DEV the airship's and plane's height (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not
   read ([Its craft](pole-position-ii-road-data.md#its-craft)).
 - FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
   product courses, sounds and race music, and the product's pictures drawn again. K adjusts its scale (2.15 m, its own
