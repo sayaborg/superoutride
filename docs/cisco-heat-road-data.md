@@ -108,7 +108,8 @@ shows no hill (no line seen more than a row from its level road's row), so that 
 part's grade is 0 at its ends; its two roads' parts are one where their 3D roads are, as in STAGES 1 to 3. So each
 stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its own. Each part's piece is laid whole
 from the part's start and cut only where its road ends, as OUTRUN's tables and ENDURO RACER's cycles are: its cells
-reach past the part's end, and where they reach into the next part's, the two pieces' grade changes add.
+reach past the part's end, and where they reach into the next part's, the two pieces' grade changes add. Its pieces
+stay as solved within ±25 %, a road within the grades' limit of ±30 % too; Stage SR solves them again (K, 2026-12-04).
 
 Its heights are not made from its tables by a formula (K, 2026-12-03), as three trials showed: each record's table
 height along its angle's sine times one factor a stage (f = min(its lens ratio, 2.03, 0.30 ÷ its steepest grade))

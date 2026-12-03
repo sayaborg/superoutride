@@ -36,7 +36,8 @@ how to start it in its own repository. [NEXT](NEXT.md#originals-with-a-sprite-ro
     colors agree, no fewer. One board as one element gives about 2,000 a lap (1,102 surface boards, 123 of 0x1F92, 517
     kerbs, 246 others).
   - Its course is a 3D point path, its plan and profile made from a point path: a closed lap, cut at its lowest point
-    for the [crests rule](original-road-data.md#crests) (`crestBoundLap`, which stays).
+    for the crests rule then (`crestBoundLap`), now the [vertical curves](original-road-data.md#vertical-curves)'
+    rule, whose lap is cut where the rule leaves it as it is (`verticalCurvesLap`).
 - Its ROM zip (`smgp.zip`) stays with K and is never committed.
 
 ## RACING HERO, removed earlier

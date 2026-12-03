@@ -18,7 +18,7 @@ const ROW_TILES = 256;
 const PICTURE_LANES = 3;
 /** The road's first line's row on the screen (MAME's description, the raster table's entry 0xAE) and its rows. */
 const ROAD_TOP = 160;
-const SCREEN_ROWS = 240;
+export const SCREEN_ROWS = 240;
 
 /**
  * The road at its nearest line: the right half's picture in steady driving (M 0x4190), a list of a pointer a tile row

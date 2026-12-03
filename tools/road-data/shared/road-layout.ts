@@ -20,7 +20,7 @@ import { computedValue } from '../../authoring/course-joints.js';
 import { contractUnmet } from './conversion-errors.js';
 import { courseDocument, link } from './course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
-import { laidProfile, type RoadHeights } from './crest-bound.js';
+import { laidProfile, type RoadHeights, type VerticalRadii } from './vertical-curves.js';
 import { ruleGrid, startGate, type StartGrids } from './grid-rule.js';
 import { groundToLimits, programLimitLines, type ProgramLimits } from './program-limits.js';
 import type { Band } from './road-surface.js';
@@ -78,8 +78,9 @@ export interface RoadLayout {
   readonly cuts: readonly number[];
   /** How near itself its road may come on a side, metres: one for all of it, or at station `u` on `side`. */
   readonly reach: number | ((u: number, side: 'left' | 'right') => number);
-  /** Its heights' changes of grade. */
+  /** Its heights' changes of grade, and the least radii its road bends at, or none where it takes no such rule. */
   readonly road: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
+  readonly radii: VerticalRadii | null;
   /** Its start's grids, which lie in its first Section, and its gates. */
   readonly grids: StartGrids;
   readonly checkpoints: readonly CourseGate[];
@@ -118,6 +119,7 @@ export function layRoad(options: RoadLayout): {
     cuts: starts.slice(1),
     length,
     lap: false,
+    radii: options.radii,
   };
   const write = (profile: Profile): CourseDocument => {
     const linkLanes: string[] = [];

@@ -198,9 +198,9 @@ straight before GO level.
   of focal length 2^(14 − 4 − 4) = 64 scanlines (`hillsFocalLength`), 6 positions behind, on a screen of 224, so a lens
   ratio of 64/224. By the [grades' rule](original-road-data.md#profile-from-the-originals-screen) the grade is f ×
   sine, one factor for the four courses: the lens ratio is 64/224 and the steepest grade the courses' profiles reach at
-  f = 1 (`steepestGrade`) 0.932012 (by table 2's (−3818, 1484), whose sine is 0.932069), so f = 0.268237, 0.939 of the
-  lens ratio. It depends on the positions and 4096 alone, not
-  on the lateral scale. K's researcher measured both ways on this game's screen: the sine fits best at 0.277 to 0.287
+  f = 1 (`steepestGrade`) 0.932012 (by table 2's (−3818, 1484), whose sine is 0.932069), so f = min(0.285714, 0.30 ÷
+  0.932012 = 0.321884) = 0.285714, the lens ratio, its steepest grade 26.6 %. It depends on the positions and 4096
+  alone, not on the lateral scale. K's researcher measured both ways on this game's screen: the sine fits best at 0.277 to 0.287
   times (1.13 to 1.27 rows), f within 0.04 to 0.08 rows of it.
 - **Resolution.** The vectors' heading resolution times f, 1.5 / 4096 × f ([plan from a heading
   table](original-road-data.md#plan-from-a-heading-table)); the profile's grade lies within it of the table's at every

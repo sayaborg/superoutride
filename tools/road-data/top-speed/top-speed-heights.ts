@@ -1,9 +1,10 @@
 /**
- * TOP SPEED's heights ([Original road data](../../../docs/original-road-data.md#profile-from-a-rise-table)): the
- * height its sub program gives a car, its records' grades added each record and risen through each record a step at a
- * time, as a rise table's grades, found by the instructions that read it, and its height unit's length.
+ * TOP SPEED's heights ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-heights)): the height its sub
+ * program gives a car, its records' grades added each record and risen through each record a step at a time, found by
+ * the instructions that read it, laid as it adds them, and its height unit's length and its eye's focal length.
  */
 import { instruction } from '../cpu/program-words.js';
+import type { Kink } from '../shared/road-profile.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
 import { POSITION_METRES } from './top-speed-road.js';
 
@@ -26,15 +27,31 @@ function unitsAGrade(sub: Uint8Array) {
   return 8;
 }
 
+/** Its eye's focal length, rows of its 240 (the study's), with which its pitch is read back (`HEIGHT_METRES`). */
+export const FOCAL_ROWS = 266;
+
+/** A unit of a record's grade as a grade: its height units a step over a step. */
+export const gradeUnit = (sub: Uint8Array) => (unitsAGrade(sub) * HEIGHT_METRES) / STEP_METRES;
+
 /**
- * The grades of a road whose records' grades are `grades` (their byte 1, signed), a grade a step through the steps of
- * every record: each step's rise its record's grade's.
+ * A road's heights as the sub program adds them (K, 2026-12-02): each record's grade (`grades`, their byte 1, signed,
+ * the road level before the first) held straight over its record, as each step of it rises alike, so that its grade
+ * changes where a record starts (`start(k)`, the k-th's station), a kink of no length.
  */
-export function stepGrades(sub: Uint8Array, grades: readonly number[]): number[] {
-  const scale = (unitsAGrade(sub) * HEIGHT_METRES) / STEP_METRES;
-  const steps = RECORD_UNITS / STEP_POSITIONS;
-  return grades.flatMap((g) => Array.from({ length: steps }, () => g * scale));
+export function recordKinks(sub: Uint8Array, grades: readonly number[], start: (k: number) => number): Kink[] {
+  const unit = gradeUnit(sub);
+  return grades.flatMap((g, k) => {
+    const change = (g - (grades[k - 1] ?? 0)) * unit;
+    return change === 0 ? [] : [{ at: start(k), change }];
+  });
 }
 
-/** A rise table's resolution for TOP SPEED: a grade's unit, its height units a step over a step. */
-export const gradeResolution = (sub: Uint8Array) => (unitsAGrade(sub) * HEIGHT_METRES) / STEP_METRES;
+/**
+ * The grades of a road whose records' grades are `grades` (their byte 1, signed), a grade a step through the steps of
+ * every record: each step's rise its record's grade's, as the program sums them.
+ */
+export function stepGrades(sub: Uint8Array, grades: readonly number[]): number[] {
+  const unit = gradeUnit(sub);
+  const steps = RECORD_UNITS / STEP_POSITIONS;
+  return grades.flatMap((g) => Array.from({ length: steps }, () => g * unit));
+}

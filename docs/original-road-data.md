@@ -301,14 +301,15 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 
 | Constant                      | Value                                  | Why                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GRADE_LIMIT`                 | ±0.25                                  | K's grade limit: no piece of the [grades' rule](#profile) is steeper                                                                                                                                                                                                                                |
+| `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                                               |
+| `VERTICAL_RADII`              | crest 500 m, dip 50 m                  | K's least vertical radii (2026-12-02) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                                         |
 | `PASSAGES_APART`              | 200 m                                  | a road's cells this far apart along it are other passages: ENDURO RACER places no object on one ([its objects](enduro-racer-road-data.md#enduro-racers-objects))                                                                                                                                    |
 | `GATE_ROOM`                   | 2 m                                    | a [Section's cut](#sections-cuts) keeps this far from a gate                                                                                                                                                                                                                                        |
 | `PASSAGE_STEP`                | 1 m                                    | where a road [comes near itself](#sections-cuts) is sampled this often, well within a lane's least radius                                                                                                                                                                                           |
 | `OPEN`                        | 0.5 m                                  | the ground between [two roads](#two-roads) no wider is their asphalt                                                                                                                                                                                                                                |
 | `GRID_FORMS`                  | cars 1 a row, 12 m; bikes 4 a row, 3 m | K's [general grids](#the-grid) (2026-10-25)                                                                                                                                                                                                                                                         |
 | `BEARING`                     | 0°                                     | a course's compass bearing at its entry: an original's ROMs hold no compass direction                                                                                                                                                                                                               |
-| `VECTOR_RESOLUTION`           | 1.5/4096 rad                           | a heading table's resolution: a unit and a half of its vectors' 4096, where the runs stop growing fewer ([plan from a heading table](#plan-from-a-heading-table))                                                                                                                                   |
+| `RUN_UNITS`, `VECTOR_UNIT`    | 1.5 units; 1/4096                      | a fitted table's runs hold its values within a unit and a half of its own units (K, 2026-12-02), where the vector tables' runs stop growing fewer; a vector table's unit, its vectors 4096 long ([plan from a heading table](#plan-from-a-heading-table), [rise table](#profile-from-a-rise-table)) |
 | `CELL_METRES`                 | 10 m                                   | the [grades' rule](#profile-from-the-originals-screen)'s cells, the whole number of the original's positions nearest it: 5 (10.01 m) OUTRUN's, 8 (9.48 m) ENDURO RACER's; the solve's fineness: the near half of OUTRUN's lines spans 4.78 positions (9.58 m), and ENDURO RACER's cycle is 32 cells |
 | `DISTANCE_STEP_ROWS`          | 1/5 row                                | the rule's distance steps on the reading camera's level road: the fineness at which this game's road bands are counted                                                                                                                                                                              |
 | `HILL_ROWS`                   | 1 row                                  | a hill frame, where the look is measured: the original's road more than this from its level road                                                                                                                                                                                                    |
@@ -420,19 +421,25 @@ cross-section the same, with no objects (K, 2026-11-05).
 
 A heading table, headings each at its position (a table's positions one apart, or as a course places them),
 becomes straights and arcs over its positions (`headingPlan`, `heading-plan`) by one constant, the table's resolution
-(K, 2026-10-23). A table of heading vectors about 4096 long, as the originals' road paths are, has a resolution of
-1.5 / 4096 radians (`VECTOR_RESOLUTION`), a unit and a half of the 4096, where the runs stop growing fewer: SUPER
+(K, 2026-10-23): a unit and a half of the table's own units (`RUN_UNITS`, the one rule of every table fitted, K,
+2026-12-02; [rise table](#profile-from-a-rise-table)). A table of heading vectors about 4096 long, as the originals'
+road paths are, has a unit of 1/4096 radian (`VECTOR_UNIT`) and so a resolution of 1.5 / 4096 radians
+(`VECTOR_RESOLUTION`), where the runs stop growing fewer: SUPER
 HANG-ON's AFRICA has 167 runs at one unit, 142 at 1.5 and 141 at 2, and ENDURO RACER 148, 132 and 128. The resolution
 the components' rounding alone gives (half a unit either way of each, √2/2 of a unit at 4096) more than doubles every
 original's runs (AFRICA 142 to 359, ENDURO RACER 132 to 554, TURBO OUTRUN 781 to 1470), for the tables vary beyond
 their components' rounding (K, 2026-10-24).
 
 - **Runs.** In the table's order, a run takes the next heading while some line holds every heading of it within the
-  resolution, and ends at the first it cannot take. Its line is its minimax one, the line whose largest departure is
-  least: of its headings' hull's edges' slopes, the one at which their spread is least, through the spread's middle;
-  one line for three headings or more. A run of two has the line through both, a run of one (only a table's last can
-  be one) the level line through it. A line that holds a run holds each part of it, so the run taken a heading at a
-  time is the longest, and the runs are the fewest any such rule makes.
+  resolution, and ends at the first it cannot take; whether a line holds them is decided on the table's own numbers
+  (`tableRuns`, as a rise table's), its unit a power of two scaling them exactly. Its line is its minimax one, the line
+  whose largest departure is least: of its headings' hull's edges' slopes, the one at which their spread is least,
+  through the spread's middle; one line for three headings or more. A run of two has the line through both, a run of
+  one (only a table's last can be one) the level line through it. A line that holds a run holds each part of it, so
+  the run taken a heading at a time is the longest, and the runs are the fewest any such rule makes. A line's value is
+  taken on the table's own numbers too, its middle and its slope's differences at one division (`runValue`), and each
+  turn is the difference of two values there times the unit; two values within the numbers' rounding, 10⁻¹² of the
+  table's largest (`tableRounding`), are one, so that no turn of rounding's size is laid, whatever the unit.
 - **Arcs.** A run is an arc over its positions at its line's rate, from its line's heading at its first position to
   its line's at its last, however little it turns (an arc's radius has no ceiling but being finite); a run whose line
   is level is a straight, and a run of one heading has no length.
@@ -642,19 +649,24 @@ lap holds its intervals exactly.
 ## The road's profile
 
 The road's heights: its grades read back from the original's screen, or a 3D road's rises times its factor; a course
-with a model's within its circuit's elevation; then its crests within the crests rule; then its mounds; then cut into
-Sections.
+with a model's within its circuit's elevation; then its vertical curves within their least radii; then its mounds; then
+cut into Sections.
 
 ### Profile from the original's screen
 
 An original's grades are the road its screen shows, read back through the camera that drew it at this game's focal
-length, within ±25 % (K's limit): one rule for every original (K, 2026-10-26).
+length, within ±30 % (K's limit, 2026-12-02, the real world's steepest streets'; it was 25 %): one rule for every
+original (K, 2026-10-26), every original's road within it, ENDURO RACER's and CISCO HEAT's too. A jump's ramp and a
+dip ([Profile](#profile)) are no grade of the road and lie outside it.
 
-- **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills) is what its screen read back
-  gives: its heights times one factor an original, f = min(its lens ratio, 0.25 ÷ its road's steepest grade), the lens
-  ratio its focal length over this game's, in screen heights. The road's form is kept and the limit kept by f: a camera
-  that tilts with the road, as SUPER HANG-ON's and this game's do, does not tell a long uniform grade on the screen, so
-  its screen read again within the limit would change the large form.
+- **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills, TOP SPEED's and CHASE
+  H.Q.'s records' grades) is what its screen read back gives: its heights times one factor an original, f = min(its
+  lens ratio, 0.30 ÷ its road's steepest grade), the lens ratio its focal length over this game's, in screen heights
+  (K, 2026-12-02: TOP SPEED's and CHASE H.Q.'s factor of 1 of 2026-11-05 is gone; up is still across, the height's
+  unit). The road's form is kept and the limit kept by f: a camera that tilts with the road, as SUPER HANG-ON's and
+  this game's do, does not tell a long uniform grade on the screen, so its screen read again within the limit would
+  change the large form. The factors are SUPER HANG-ON's 0.286 (its lens ratio), CONTINENTAL CIRCUS's 0.684 (its
+  limit), TOP SPEED's 0.998 (its limit) and CHASE H.Q.'s 0.496 (its lens ratio).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables, CISCO HEAT's height tables) is read back piece by
   piece: each piece the road whose screen lies nearest the original's, both ways, its grades within the limit (the form
@@ -664,6 +676,12 @@ length, within ±25 % (K's limit): one rule for every original (K, 2026-10-26).
   length; so does FINAL LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws
   through a camera that tilts with the road, pitched by its grade under the car, and is read through one that tilts
   alike at this game's focal length: its screen shows how the road bends ahead of the car, not a long uniform grade.
+
+OUTRUN's and TURBO OUTRUN's reading through this game's camera was checked against a level camera's (the stage
+auditor, 2026-12-02). Read again through a level camera, the 65 pieces fit the original's large hills better (table 33:
+22.8 rows from the original against 37.5). But seen through this game's camera, the road so read looks worse in all 65
+(a median of 4.7 rows more, and in 40 farther from the original than a level road). OUTRUN's screen is no camera's
+picture, so this game's look is what it is matched to.
 
 The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `PVI_ROWS`, `HILL_ROWS`,
 `CELL_METRES`, `DISTANCE_STEP_ROWS`, `ROW_STEPS`, `LOOK_PLACES`). It reads through this game's camera, 6 m behind and 2 m
@@ -676,7 +694,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   whose table it is (TURBO OUTRUN's tables are OUTRUN's), and a held one is one a speed.
   - _Cells_ of 5 positions from the piece's start.
   - _Stretch:_ from the camera's place when the table starts to the first cell border at or past the camera's place when
-    it ends. The grades at the cell borders within are free within ±0.25, 0 at its ends; outside it the road is level.
+    it ends. The grades at the cell borders within are free within ±0.30, 0 at its ends; outside it the road is level.
     Past the table's end the original's screen is level, so no grade lies beyond the camera's place then; what the
     original shows ahead before the table ends is not read.
   - _Frames:_ from the fewest cells that reach 200 m (20 cells, 200.3 m) before the stretch to its end: before them no
@@ -741,11 +759,11 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   - _Look:_ the root mean square of both ways' differences over the hill frames, divided by the original's rows counted
     and the w summed: rows of the original's 224.
 - **Solve.** The grades lie on the cell borders, linear within a cell (the heights quadratic). The stretch's grades
-  within ±0.25 that make the cost least are found from level by the two-metric projection method (Bertsekas 1982): a variable at a bound the
-  gradient pushes outward is held, the others step by the limited-memory quasi-Newton direction of the corrections
-  remembered, and the step is halved along the projection arc until the cost falls by Armijo's rule; the cost's
-  derivative taken with the hidden original's rows moving with the crest's step (the cost is not smooth where they are
-  hidden). The minimiser is the tool's own (`minimiseInBox`), written from the method's papers.
+  within ±0.30 that make the cost least are found from level by the two-metric projection method (Bertsekas 1982): a
+  variable at a bound the gradient pushes outward is held, the others step by the limited-memory quasi-Newton direction
+  of the corrections remembered, and the step is halved along the projection arc until the cost falls by Armijo's rule;
+  the cost's derivative taken with the hidden original's rows moving with the crest's step (the cost is not smooth where
+  they are hidden). The minimiser is the tool's own (`minimiseInBox`), written from the method's papers.
 - **PVIs.** At first every cell of the stretch is a vertical curve. One move at a time, solved again from the last
   answer (a joined border's grade from the mean of the two before, a border gone dropped), until one vertical curve is
   left, which is level (0 PVIs):
@@ -866,63 +884,65 @@ each original's top speed. Under kind 4's raised base a table may put the road's
 
 A rise table, grades each at its position (a table's positions one apart, or as a course places them), becomes vertical
 curves over its positions (`riseProfile`, `rise-profile`) as a heading table becomes arcs ([plan from a heading
-table](#plan-from-a-heading-table)), by one constant, the table's resolution, a grade:
+table](#plan-from-a-heading-table)), by the one rule of every table fitted: a unit and a half of the table's own units
+(`RUN_UNITS`, K, 2026-12-02). SUPER HANG-ON's heights (its vertical vectors' sines, a unit 1/4096) and CONTINENTAL
+CIRCUS's hills (its rises, a unit its height unit over a sample) are fitted so, and so are the plans read from vectors
+([plan from a heading table](#plan-from-a-heading-table)):
 
-- **Runs.** A heading table's runs ([plan from a heading table](#plan-from-a-heading-table), `headingRuns`), of its
-  grades: each the grades one line holds within the resolution, its line its minimax one.
+- **Runs.** A heading table's runs (`tableRuns`), of the table's own numbers: each the values one line holds within a
+  unit and a half, its line its minimax one. Whether a line holds them is decided on the table's own numbers, each
+  candidate line's slope its hull edge's own differences, the spread about it times the edge's run compared with three
+  times that run: exact where the numbers are integers (CONTINENTAL CIRCUS's) or a power of two's unit scales them
+  (the vectors'), so that no last digit of a float decides where a run ends.
 - **Curves.** A run is a vertical curve over its positions at its line's rate, to its line's grade at its last
   position; a run whose line is level is a tangent, and a run of one grade has no length.
 - **Joins.** Two runs are joined by a vertical curve over the step between them, to the next's line at its first
   position.
-- **Grades.** Each curve changes the grade from the one the profile has reached; the road is level before the table.
-- **Fixed points.** Where the road crosses itself, the table's height is kept at its passages (K, 2026-11-06): its
-  positions there, which its conversion gives from its plan, and its position 0 are fixed points, at each the curves'
-  height departing from the table's (`tableHeight`: its grades joined straight between their positions); the departure
-  is taken off straight between neighbouring fixed points, by changes of grade at them of no length, and held past the
-  last. A road crossing nowhere has position 0 alone, and its profile is the curves'. The height kept, its grades
-  joined straight, differs from an original program's sum, which adds a grade a step, by at most half a step's length
-  times the grade's difference there from position 0's; it is kept so, as the grade a mended stretch adds then stays
-  within a step, and the difference is not seen, as a road's passages where it crosses itself are not drawn to each
-  other and its vehicles do not meet there ([FINAL LAP 2's courses](final-lap-2-road-data.md#final-lap-2s-courses)).
+- **Grades.** Each curve changes the grade from the one the profile has reached, both taken on the table's own
+  numbers (`runValue`) and their difference times the unit, none within their rounding (`tableRounding`); the road is
+  level before the table.
 
-The rule promises the grade: at every position the profile's grade lies within the resolution of the table's, and
-within two resolutions where fixed points mend it, as each departure grows by at most the resolution a metre. It
-promises the height at the fixed points alone: elsewhere the minimax lines' departures leave it to drift by up to the
-resolution times the distance.
+The rule promises the grade: at every position the profile's grade lies within a unit and a half of the table's. It
+does not promise the height: the minimax lines' departures leave it to drift by up to that times the distance.
 
-### Crests
+### Vertical curves
 
-At a speed V no crest throws the car (K, 2026-11-02): a crest's curvature is at most g / V², its radius at least
-R = V² / g; dips are not bounded. Each original's road takes the rule whole, before its mounds are added and before it
-is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's and ENDURO RACER's stages joined,
-a closed road's lap), by one function (`crestBound`, `tools/road-data/shared/crest-bound`):
+An original's road bends up and down no tighter than its least radii (K, 2026-12-02, `VERTICAL_RADII`): a crest's
+500 m, on which a car at about 250 km/h is just weightless, and a dip's 50 m, the least round number above the seams
+the readings leave (TOP SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest dip, 26 m),
+so that the seams alone become curves and a dip's bottoming and its bounce stay. A car may still leave the road past a
+dip. ENDURO RACER's and CISCO HEAT's roads take no such rule. Each other original's road takes it whole, before its
+mounds are added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's
+stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/road-data/shared/vertical-curves`):
 
-- **Nearest.** Of the profiles whose grade falls no faster than 1/R a metre, the one nearest the road's in its grades
-  (the integral of the squared difference): the monotone regression of h(s) = g(s) + s/R, g the grade. A road whose
-  grade nowhere falls faster is kept as it is; a kink down is beyond any radius, a kink up is kept.
-- **Stretches.** Each crest sharper than R becomes one stretch [a, b] over which the grade falls straight at 1/R, the
-  road touching it at both ends in height and grade, the height at b the road's; crests near enough to share one are one
-  stretch, and nothing outside the stretches changes. A stretch's ends are where g(a) − g(b) − (b − a)/R = 0 and ∫ₐᵇ g
-  ds − (b − a)(g(a) + g(b))/2 = 0; h is straight between the road's breaks (its bends' ends and kinks), so pool-adjacent
-  violators on h at those, a kink within the road on both sides of its jump, and at a fine step find where the stretches
-  lie, and each is then solved exactly on h's pieces: the step is no part of the answer (halving it changes nothing by a
-  µm). The lowest point is found exactly too, at a bend's end, a kink or where a bend's grade passes 0.
-- **Ends.** A stretch reaching the road's start changes the grade there (a kink at 0); the road's end heights are
-  kept.
-- **Lap.** A closed road (a circuit's lap, `crestBoundLap`) is cut at its lowest point s_low (the first after the line where several are
-  equal), taken as one road and turned back. H(s) = ∫h = y(s) + s²/2R less a line is y(s) + (s − s_low)²/2R, least at
-  s_low, so H's lower convex hull touches it there and a stretch ends there: s_low does not move, and the lap still
-  closes in height and grade.
-- **Checks.** The conversion stops where a stretch's ends do not keep the road's heights to a µm or a crest sharper than
-  R is left, a kink down of a grade of 10⁻¹² or less being rounding's (a fixed point's mending), no crest.
+- **Nearest.** Of the profiles whose grade falls no faster than 1/500 a metre and rises no faster than 1/50, the one
+  nearest the road's in its grades (the integral of the squared difference): one answer, as the cost is strictly
+  convex. A road that keeps the radii is kept as it is; every kink is beyond any radius and is laid as a curve, but
+  a kink whose curve would be shorter than a profile's shortest (1 µm), rounding's, which stays.
+- **Chains.** Where the road bends tighter, the answer is chains of stretches, each a curve of one of the radii (the
+  grade falling straight at 1/500 or rising at 1/50), touching the road at the chain's ends in height and grade, each
+  stretch keeping the road's height at its ends (∫(laid − road) grade = 0 over it); outside the chains nothing changes.
+- **Solved exactly.** The answer on stations at most 0.5 m apart and about each kink within its curve is solved
+  exactly for them by dynamic programming on the cost's derivative; its runs of edges at a radius show where the chains
+  lie, and each chain is then solved on the road's own heights by Newton's method, to its stations' rounding (10⁻¹⁵
+  of the road's length). A chain that cannot be solved is parted at its joins, then joined with its nearer neighbour;
+  chains that meet are joined; a tight bend or kink no chain holds is given one. The step is no part of the answer (halving it moves the road by less than a µm).
+- **Ends.** A chain reaching the road's start chooses the grade there (a kink at 0); the road's end keeps its height.
+  Where a chain ends, its grade meets the road's to rounding, and no kink of rounding's size is laid there.
+- **Lap.** A closed road (a circuit's lap, `verticalCurvesLap`) is cut where the rule leaves the road as it is (the
+  middle of its longest such run, found on the lap laid three times and its middle one taken), taken as one road and
+  turned back, so that it still closes in height and grade; a lap the rule bends all round stops the conversion.
+- **Checks.** The conversion stops where the answer leaves a bend or kink tighter than the radii, where a chain's ends
+  or the road's end do not keep the road's height to a µm, and where the answer is not the nearest: along a crest's
+  stretch the laid road lies at or below the road, along a dip's at or above it (its conditions).
 
-No road takes the rule yet: every course is written with its profile as read
-([NEXT](NEXT.md#courses-of-the-originals)). Strips, pictures and walls stand on the profile and would move with it.
+Where a road crosses itself, its passages move with the rule (K, 2026-12-03): this game draws neither passage to the
+other, so how they lie one above the other is not asked.
 
 ### Profile
 
-A road's profile is its grades by the [grades' rule](#profile-from-the-originals-screen), its crests within the
-[crests rule](#crests) and its jumps and dips on them, in that order, then cut into Sections (`laidProfile`):
+A road's profile is its grades by the [grades' rule](#profile-from-the-originals-screen), within its [vertical
+curves](#vertical-curves)' radii, and its jumps and dips on them, in that order, then cut into Sections (`laidProfile`):
 
 - **Pieces placed.** OUTRUN's and TURBO OUTRUN's height points stand where the original's main CPU puts them on each
   span, in the road's order (each chapter's). Each stretch the original runs on without a stop runs its tables by one
@@ -951,7 +971,7 @@ A road's profile is its grades by the [grades' rule](#profile-from-the-originals
   where a face and a back meet; none is left out. On a dip's slopes the road's colors (its stripes, lines and edge
   bands, not the ground beside it) are changed in the conversion (`slopeColor`): a slope facing the camera (its far
   side) brightened halfway to white, one facing away (its near side) at the shadow's half brightness, a stripe cut where
-  a slope ends within it. On a hill a slope's grade adds to the profile's, so the steepest grade may pass 25 %.
+  a slope ends within it. On a hill a slope's grade adds to the profile's, so the steepest grade may pass 30 %.
 
 - **Knots.** Each stretch of constant curvature is a PVI at the intersection of the tangents at its ends, its station to
   1e-9 m (finer than a station's µm, so that both tangents' grades hold), its curve 2 µm shorter at each end so curves
@@ -961,7 +981,7 @@ A road's profile is its grades by the [grades' rule](#profile-from-the-originals
   Sections' heights and grades agree; a Section joined at both ends whose one stretch spans it has its knot where the
   tangents at its two cuts meet, on the first cut's tangent or, where its station's step as written would tip the
   second's grade beyond a seam's tolerance, on the second's, so both grades hold, and none where they meet beyond the
-  room its curve has, its grades differing by rounding alone (TOP SPEED's level runs joined across a fixed point).
+  room its curve has, its grades differing by rounding alone.
 
 COCONUT BEACH's profile against the original's is OUTRUN's ([COCONUT BEACH's
 profile](outrun-road-data.md#coconut-beachs-profile)).

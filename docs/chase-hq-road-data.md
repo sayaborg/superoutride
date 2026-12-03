@@ -54,24 +54,27 @@ curves look otherwise.
 ### Its heights
 
 The sub program adds height a step, its record's grade clamped to −10 to +16 and blended to the next record's over the
-record's second half (`stepGrades`, [research notes](research/chase-hq.md#heights)); the grades are a [rise
-table](original-road-data.md#profile-from-a-rise-table)'s at a grade unit's resolution, 3.43 %, from −34 % to +55 %.
-Where a course crosses itself (`crossings`: its line's steps 200 m or more apart that meet) its passages are fixed
-points, at which the table's height is kept (`tableHeight`); the kept height, its grades joined straight, departs from
-the program's sum of a grade a step by at most half a step times the grade's range, 0.34 m. Up to their goals the
-courses cross themselves 19 times: 14 as bridges, their passages 12.0 m or more apart in height, and 5 at one height
-within 1.69 m (stage 4 left at 802 and 2,790 m from the stage's start, and stage 5's at 191 and 1,404 m and at 380 and
-1,230 m on both its courses); stage 5 right's road laid on back crosses its road once more, at 2,423 m, the road laid on
-back no fixed point. A course's height departs from the table's by 4.2 m (stage 3 left) to 35.2 m (stage 2 right), its
-grade within 0.047 of the table's; where a run's line meets the resolution exactly, a resolution 10⁻¹² away lays stage 2
-right departing 29.8 or 30.5 m.
+record's second half (`stepGrades`, [research notes](research/chase-hq.md#heights)), a grade unit 3.43 %, from −34 %
+to +55 %. The heights are laid as it adds them (`heightChanges`, K, 2026-12-02), fitting nothing: each record's grade
+held straight over its first half and changed straight over its second by its change to the next record's (a vertical
+curve), as the blend table is one straight rise over the record's second half (checked from the ROM: each row's step
+after the middle a 16th of its change more). The laid height departs from the program's sum of a grade a step by at
+most half a step times a record's change, its sum along the road the first and last grades' difference. Its heights are
+a 3D road's ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)): times one
+factor, f = min(its lens ratio, its eye's focal length of 119 rows over its 240 (the research note) = 0.496, 0.30 ÷
+its steepest grade, 55 %) = 0.496. The [vertical curves](original-road-data.md#vertical-curves) then bend its
+joins and kinks. Up to their goals the courses cross themselves 19 times (`crossings`: its line's steps 200 m or more
+apart that meet): 14 as bridges and 5 at one height (stage 4 left at 802 and 2,790 m from the stage's start, and stage
+5's at 191 and 1,404 m and at 380 and 1,230 m on both its courses); stage 5 right's road laid on back crosses its road
+once more, at 2,423 m. Each crossing's report gives its passages' heights apart before the curves, the original's (its
+program's sum) times f, and how far the curves move each passage.
 
 At a crossing at one height the other passage is not drawn, as a course's passages are not drawn to each other:
 approaching stage 5 left's 1,230 m (its passage at 380 m crossing) and 1,404 m (its passage at 191 m crossing), and
 stage 4 left's 2,790 m (its passage at 802 m crossing, over a crest), only the road ahead shows, without flicker, and
 the car runs through, nothing of the other passage meeting it; seen in the driving harness, FREE PLAY, a car of the
-catalog's driven to its racing line. Its passages are 0.37 m apart in height at 191 and 1,404 m, 1.69 m at 380 and 1,230
-m and 1.55 m in stage 4 left; stage 5 right's road laid on back crosses its road 23.7 m below it. On stage 4 and 5's
+catalog's driven to its racing line. Its passages are 1.23 m apart in height at 191 and 1,404 m, 0.84 m at 380 and 1,230
+m and 0.51 m in stage 4 left; stage 5 right's road laid on back crosses its road 10.9 m below it. On stage 4 and 5's
 tight bends the driver's line reaches the limits beside the road, on the ground: K sees them in DEV.
 
 ### Its road across

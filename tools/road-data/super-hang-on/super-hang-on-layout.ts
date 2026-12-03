@@ -5,7 +5,7 @@
  * figures.
  */
 import type { PictureUse } from './super-hang-on-boards.js';
-import { WRITTEN_SLACK, VECTOR_RESOLUTION } from '../shared/shared-constants.js';
+import { WRITTEN_SLACK, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import {
@@ -21,7 +21,7 @@ import {
 } from '../shared/section-writing.js';
 import { gridReach, startGate, type GridStand, type StartGrids } from '../shared/grid-rule.js';
 import { bendOf, sectionProfile, type Profile } from '../shared/road-profile.js';
-import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
+import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { sectionYawOrigin, SKY_HORIZON } from '../shared/sky-baking.js';
 import { CoursePath } from '../shared/course-path.js';
 import { type drawScales, type GateBringOut, type GatePart, type readGateBringOuts } from './super-hang-on-sprites.js';
@@ -63,9 +63,12 @@ export interface SuperHangOnCourseInputs {
    */
   readonly sections: readonly Section[];
   readonly headings: readonly number[];
-  /** Its grade table, a grade at each course position, as its height tables give them, and the table's resolution. */
-  readonly grades: readonly number[];
-  readonly gradeResolution: number;
+  /**
+   * Its grade table, a sine at each course position as its height tables give them, in their vectors' units (4096 a
+   * whole), and a unit's grade.
+   */
+  readonly sines: readonly number[];
+  readonly gradeUnit: number;
   /**
    * A road position, metres; a section's positions; where a CHECK gate comes out inside a section; where the next
    * section's background, ground and road come in.
@@ -217,7 +220,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     }
     return { path, spans };
   };
-  const plan = headingPlan(evenly(inputs.headings), VECTOR_RESOLUTION, metres, () => reach);
+  const plan = headingPlan(evenly(inputs.headings), VECTOR_UNIT, metres, () => reach);
   const { path, spans } = lay(plan.elements);
   const stationOf = along;
   const end = path.length;
@@ -295,7 +298,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   if (placed.some((o) => o.s >= end)) throw contractUnmet("An object stands past the course's end");
 
   // The hills, by the profile from their rise table.
-  const hills = riseProfile(inputs.grades, inputs.gradeResolution, along);
+  const hills = riseProfile(inputs.sines, inputs.gradeUnit, along);
   // Each Section's plan as written, and its start: the lengths written before it, so seams agree exactly.
   const plans = spans.map((span) => writtenPlan(path, span));
   const origins = plans.reduce((o, plan) => [...o, o.at(-1)! + plan.reduce((sum, e) => sum + e.length, 0)], [0]);
@@ -306,6 +309,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     cuts: origins.slice(1, -1),
     length: end,
     lap: false,
+    radii: VERTICAL_RADII,
   };
   const canon = laidProfile(heights);
 

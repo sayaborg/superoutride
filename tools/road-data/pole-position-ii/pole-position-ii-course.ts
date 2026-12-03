@@ -7,7 +7,7 @@ import { instruction } from '../cpu/program-words.js';
 import { limitBodies } from '../shared/limit-bodies.js';
 import { curvePlan, curveRuns } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { roadPalette } from '../pole-position-hardware/colors.js';
 import { PIXEL_ASPECT, SCREEN_COLUMNS } from '../pole-position-hardware/display.js';
@@ -542,6 +542,7 @@ export function polePositionIICourses(set: RomSet) {
         bodies: limitBodies(limits, [...objects, ...placed], across.edge),
       },
       gantryFromLine: round3(placed.find((o) => o.kind === GANTRY)!.s - rows[0]!.from),
+      ...curveReport(laid.heights),
       ...report,
     };
   });

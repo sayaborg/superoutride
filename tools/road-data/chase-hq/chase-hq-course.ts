@@ -4,6 +4,7 @@
  * laid by `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, its skies
  * and its things in their Sections.
  */
+import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import type {
   CoursePosition,
   EnvironmentDocument,
@@ -16,12 +17,11 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
-import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { laneWidths } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
-import { riseProfile, tableHeight } from '../shared/rise-profile.js';
 import { layRoad } from '../shared/road-layout.js';
-import { bendOf, profileOf } from '../shared/road-profile.js';
+import { profileOf } from '../shared/road-profile.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -48,7 +48,10 @@ import {
 } from './chase-hq-backgrounds.js';
 import { chaseHqBands, chaseHqBoards, chaseHqKeptPieces } from './chase-hq-boards.js';
 import { CHASE_HQ_GOALS, TOP_SPEED } from './chase-hq-goals.js';
-import { gradeResolution, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
+import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
+import { SCREEN_ROWS } from '../taito/z-system-display.js';
+import { lensFactor, steepestGrade } from '../shared/screen-pieces.js';
+import { laidProfile } from '../shared/vertical-curves.js';
 import { coursePieces, RECORD_METRES } from './chase-hq-plan.js';
 import {
   drawnMask,
@@ -86,9 +89,9 @@ import {
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { passageSteps } from '../shared/passage-steps.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
-import { SECTION_RECORDS } from '../taito/course-records.js';
+import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 15;
+export const CHASE_HQ_CONVERSION_VERSION = 16;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -162,7 +165,6 @@ export function chaseHqCourses(set: RomSet) {
   const roads = readRoads(main);
   const picture = chaseHqRoadPicture(main, sub, set.data(CHASE_HQ_ROAD_ROM));
   const levels = chaseHqRoadLevels(sub);
-  const resolution = gradeResolution(main, sub);
   const tickMetres = TOP_SPEED * POSITION_METRES;
   const outputs = new OriginalOutputs();
   const skies = new Set<string>();
@@ -240,6 +242,22 @@ export function chaseHqCourses(set: RomSet) {
       },
     ];
   };
+  // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses reach as its sub
+  // program adds them (K, 2026-12-02).
+  const steepest = Math.max(
+    ...Array.from({ length: STAGES }, (_, stage) =>
+      SIDES.map((side) => {
+        const { bends, kinks } = heightChanges(
+          main,
+          sub,
+          courseRecords(stage, side).map((r) => r.record.grade),
+          (k) => k * RECORD_METRES,
+        );
+        return steepestGrade(profileOf(bends, [], kinks));
+      }),
+    ).flat(),
+  );
+  const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
   const courses = Array.from({ length: STAGES }, (_, stage) =>
     SIDES.map((side, sideIndex) => {
       const id = `chase-hq-${stage + 1}-${side}`;
@@ -319,20 +337,24 @@ export function chaseHqCourses(set: RomSet) {
       });
       const standing = [...things, ...passages].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
       const crossed = crossings(pieces, back + goal, STEP_METRES);
-      // Its heights: the sub program's grades a step, its passages and its start fixed points.
+      // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
+      // grade a step, which they are compared with.
+      const read = heightChanges(
+        main,
+        sub,
+        records.map((r) => r.grade),
+        (k) => back + k * RECORD_METRES,
+      );
+      const rises = {
+        bends: read.bends.map((b) => ({ ...b, curvature: factor * b.curvature })),
+        kinks: read.kinks.map((k) => ({ ...k, change: factor * k.change })),
+      };
       const grades = stepGrades(
         main,
         sub,
         [...records, records.at(-1)!].map((r) => r.grade),
-      );
+      ).map((g) => factor * g);
       const station = (p: number) => back + p * STEP_METRES;
-      const rise = riseProfile(
-        grades,
-        resolution,
-        station,
-        crossed.flat().map((s) => at(s) / STEP_METRES),
-      );
-      const profile = profileOf(rise.changes.map(bendOf), [], rise.kinks);
       // Its lanes, limits and ground.
       const masks = maskChanges(main, sub, records);
       const limitsCut = limitCuts(main, records);
@@ -800,7 +822,8 @@ export function chaseHqCourses(set: RomSet) {
         pieces,
         cuts,
         reach,
-        road: { bends: rise.changes.map(bendOf), kinks: rise.kinks },
+        road: rises,
+        radii: VERTICAL_RADII,
         grids: stand(back),
         checkpoints: [],
         finish: { id: `${id}-GOAL`, s: back + goal },
@@ -941,9 +964,15 @@ export function chaseHqCourses(set: RomSet) {
         },
       });
       outputs.course(id, laid.document);
+      // The road before its vertical curves, and as laid.
+      const original = profileOf(rises.bends, [], rises.kinks);
+      const profile = laidProfile(laid.heights);
       let departs = 0;
       for (let p = 0; p * STEP_METRES <= goal; p++)
-        departs = Math.max(departs, Math.abs(profile.height(station(p)) - tableHeight(grades, station, p)));
+        departs = Math.max(
+          departs,
+          Math.abs(original.height(station(p)) - stepHeight(grades, STEP_METRES, p * STEP_METRES)),
+        );
       return {
         course: `courses/${id}.course.json`,
         name,
@@ -952,14 +981,17 @@ export function chaseHqCourses(set: RomSet) {
         length: round3(length),
         goal,
         sections: laid.spans.length,
-        // Where it crosses itself, metres along it, and how far its second passage lies above its first.
+        // Where it crosses itself, metres along it; how far its second passage lies above its first before its vertical
+        // curves, and the original's own, times the factor; and how far the curves move each passage.
         crossings: crossed.map(([a, b]) => ({
           at: [round1(a), round1(b)],
-          apart: round3(profile.height(b) - profile.height(a)),
+          apart: round3(original.height(b) - original.height(a)),
+          moved: [a, b].map((s) => round3(profile.height(s) - original.height(s))),
+          original: round3(stepHeight(grades, STEP_METRES, at(b)) - stepHeight(grades, STEP_METRES, at(a))),
         })),
         // Where the original changes its lanes at once and the course over 12.3 m (K, 2026-11-08), metres.
         lanesAtOnce: masks.atOnce.map((s) => round1(s + back)),
-        heights: { departs: round3(departs), runs: rise.runs, gradeDeparture: round3(rise.departure) },
+        heights: { factor: round3(factor), departs: round3(departs), ...curveReport(laid.heights) },
         skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
         // Its tunnels' and its dirt road's stretches, metres, by their records; the road not taken's tunnels.
         tunnels: runsOf(records, darkRecord),

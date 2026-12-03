@@ -23,3 +23,14 @@ export function sectionRecords(p: Uint8Array, at: number): RawRecord[] {
 
 /** A section's next for the left and for the right, the two bytes at `at` in program `p`. */
 export const nextSections = (p: Uint8Array, at: number): readonly [number, number] => [u8(p, at), u8(p, at + 1)];
+
+/**
+ * A road's height `metres` along it as a sub program adds it, from 0 at its start: a grade a step (`grades`, each over a
+ * step `step` metres long), the steps before it whole and its own in part; the last grade held past them.
+ */
+export function stepHeight(grades: readonly number[], step: number, metres: number) {
+  let height = 0;
+  for (let i = 0; i * step < metres; i++)
+    height += (grades[Math.min(i, grades.length - 1)] ?? 0) * (Math.min(metres, (i + 1) * step) - i * step);
+  return height;
+}

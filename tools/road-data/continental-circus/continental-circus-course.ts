@@ -14,13 +14,14 @@ import { PASSAGE_STEP } from '../shared/shared-constants.js';
 import { passageSteps } from '../shared/passage-steps.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { bakeSky, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
 import { bendOf, profileOf, withinRise, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
+import { laidProfile } from '../shared/vertical-curves.js';
 import type { Band, Material, SurfacePart, SurfaceStrip } from '../shared/road-surface.js';
 import { arrangements, drawnIntervals, shownPieces, type FeatureEdge, type RoadPicture } from '../shared/two-roads.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
@@ -75,7 +76,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 12;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 13;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -124,11 +125,6 @@ export function continentalCircusModelLaps(set: RomSet): { course: string; input
  * on which the main program stops the time (M 0x1E7E).
  */
 const LAPS = 1;
-/**
- * The heights' resolution, units over a sample (`SAMPLE_POSITIONS`): a unit and a half, as SUPER HANG-ON's 3D road's is
- * a unit and a half of its vectors' 4096 (`VECTOR_RESOLUTION`): an estimate, not confirmed.
- */
-const RISE_RESOLUTION = 1.5;
 /** The road's material, its body, its lines and its edges' bands (K, 2026-11-09). */
 const ROAD: Material = 'ASPHALT';
 /**
@@ -225,9 +221,9 @@ function lapStations(table: readonly CurveInterval[], laid: readonly CurveInterv
  * table](../../../docs/original-road-data.md#profile-from-a-rise-table)), each grade at its station on the lap as laid,
  * its rise in metres (a unit `unit`, up) over its positions at the lap's mean position (`mean`, its length over its
  * positions), so that its grades are the clock's times one factor a lap ([Places and
- * patterns](../../../docs/original-road-data.md#places-and-patterns)), its resolution `RISE_RESOLUTION` units over a
- * sample so, and level again at its end, as the road is between queues; less its mean over its lap, so that the lap
- * closes in height. With its runs and the most its grade and its height depart from the tables'.
+ * patterns](../../../docs/original-road-data.md#places-and-patterns)), its runs fitted to its own numbers, its rises in
+ * units over a sample, and level again at its end, as the road is between queues; less its mean over its lap, so that
+ * the lap closes in height. With its runs and the most its grade and its height depart from the tables'.
  */
 function lapProfile(
   queues: readonly Rises[],
@@ -236,12 +232,14 @@ function lapProfile(
   unit: number,
   mean: number,
 ) {
-  const resolution = (RISE_RESOLUTION * unit) / (SAMPLE_POSITIONS * mean);
+  // A table's own numbers, its rises in units over a sample (`SAMPLE_POSITIONS`), a unit's grade so.
+  const gradeUnit = unit / (SAMPLE_POSITIONS * mean);
   const [bends, kinks]: [Bend[], Kink[]] = [[], []];
   const tables = queues.map((queue) => {
-    const grades = queue.grades.map((g) => (g * unit) / mean);
+    const own = queue.grades.map((g) => g * SAMPLE_POSITIONS);
+    const grades = own.map((v) => v * gradeUnit);
     const at = (i: number) => station(queue.positions[i]!);
-    const rise = riseProfile(grades, resolution, at);
+    const rise = riseProfile(own, gradeUnit, at);
     const queueBends = rise.changes.map(bendOf);
     const end = at(grades.length - 1);
     const left = profileOf(queueBends).grade(end);
@@ -499,7 +497,6 @@ export function continentalCircusCourses(set: RomSet) {
     const model = inputs.model;
     const within = withinRise(times(heights, factor), length, model.elevation);
     const road = within.road;
-    const profile = profileOf(road.bends, [], road.kinks);
     // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
     // a period takes, the rest the surface's Strips repeated at the period at the lap's mean position, from the race's
     // first lap's place of its line (K, 2026-11-10).
@@ -684,6 +681,7 @@ export function continentalCircusCourses(set: RomSet) {
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     const scaled = factor * within.factor;
+    const asLaid = laidProfile(course.heights);
     return {
       course: `courses/${id}.course.json`,
       name,
@@ -728,8 +726,10 @@ export function continentalCircusCourses(set: RomSet) {
       ],
       startFromLine: round3(-start),
       gridFromLine: [course.grid[0]!, course.grid.at(-1)!].map((slot) => round3(length - slot.s)),
+      // Its heights as laid, within its vertical curves.
       heights: {
-        ...heightsReport(profile, length),
+        ...heightsReport(asLaid, length),
+        ...curveReport(course.heights),
         runs: heights.runs,
         // The model's factor, and the most the grade and the height depart from the ROM's, as laid.
         factor: round3(within.factor),
@@ -740,7 +740,7 @@ export function continentalCircusCourses(set: RomSet) {
         // Where it crosses itself, its two passages' stations and heights.
         passages: crossings(pieces, length, PASSAGE_STEP).map((x) => ({
           at: x.map(round1),
-          heights: x.map((s) => round1(profile.height(s))),
+          heights: x.map((s) => round1(asLaid.height(s))),
         })),
       },
       ...report,

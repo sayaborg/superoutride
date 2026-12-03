@@ -82,11 +82,9 @@ Read with the research commands and `cpu-68000`; MAME's driver (commit 9c0b6db1)
   0x67/0x68 a 65536th (S 0x25EE to 0x2612), the scale's base 0x8000 as the study read it, not run; at a lane of 3.6 m
   over its slot's 0x4A0 laterals (M 0x8148) that is 6.58 mm, a grade unit 3.43 %, −34 % to +55 %. Rows nearer the
   horizon read 2.15 to 2.26.
-- Laid as a rise table at a grade unit's resolution, its passages where it crosses itself fixed points, a course's
-  height departs from the table's by 4.2 m (stage 3 left) to 35.2 m (stage 2 right) up to its goal, its grade within
-  0.047 of the table's. The grades are whole quarters of a grade unit, so a run's line often departs by the resolution
-  exactly: a resolution 10⁻¹² larger or smaller lays stage 2 right in 117 or 121 runs for its 119, departing 29.8 or
-  30.5 m.
+- Once laid as a rise table at a grade unit's resolution, its passages fixed points, a course's height departed from
+  the table's by 4.2 m (stage 3 left) to 35.2 m (stage 2 right), and a resolution 10⁻¹² away changed its runs (the
+  grades are whole quarters of a grade unit). Since Stage GG it is laid as its sub program adds it, fitting nothing.
 
 ## The road not taken
 

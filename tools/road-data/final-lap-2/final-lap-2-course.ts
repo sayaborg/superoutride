@@ -5,13 +5,14 @@
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import type { Band } from '../shared/road-surface.js';
 import { skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
 import { profileOf, withinRise, type Bend, type Profile } from '../shared/road-profile.js';
+import { laidProfile } from '../shared/vertical-curves.js';
 import { screenPieces, steepestGrade, type Piece } from '../shared/screen-pieces.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { finalLap2Inputs, readProjection } from './final-lap-2-screen-frames.js';
@@ -400,7 +401,6 @@ export function finalLap2Courses(set: RomSet) {
     const model = MODELS.has(c) ? courseModel(MODELS.get(c)!, `FINAL LAP 2 ${names[c]}`) : undefined;
     const within = model ? withinRise(laidHeights, length, model.elevation) : { road: laidHeights, factor: 1 };
     const road = within.road;
-    const profile = profileOf(road.bends, [], road.kinks);
     const columns = leftEdges(p, c, tiles, palette, across);
     const left = columns.map((column) => (column - across.centre) * metres);
     const right = across.edges[1].middle;
@@ -515,7 +515,8 @@ export function finalLap2Courses(set: RomSet) {
       })),
       gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       heights: {
-        ...heightsReport(profile, length),
+        ...heightsReport(laidProfile(laid.heights), length),
+        ...curveReport(laid.heights),
         // The grades' factors: the lap's (its length by the clock over its length as laid) and its model's.
         factors: { lap: round3(laidHeights.factor), model: model ? round3(within.factor) : null },
       },

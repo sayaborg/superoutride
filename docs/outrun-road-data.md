@@ -792,13 +792,13 @@ pieces (the looks rows of the original's 224 over their hill frames, both ways; 
 
 | Table at | Table | Kind | Look | Level road's look | Rise    | Steepest |
 | -------- | ----- | ---- | ---- | ----------------- | ------- | -------- |
-| 1        | 211   | 0    | 7.1  | 11.9              | +20.7 m | 21.0 %   |
-| 360      | 134   | 0    | 5.4  | 8.9               | −34.5 m | 25.0 %   |
-| 1044     | 213   | 0    | 6.5  | 13.2              | +16.6 m | 24.6 %   |
-| 1600     | 32    | 1    | 3.6  | 4.5               | +9.3 m  | 6.4 %    |
-| 1824     | 198   | 0    | 6.0  | 11.0              | +19.2 m | 17.8 %   |
+| 1        | 211   | 0    | 7.3  | 12.0              | +20.8 m | 22.1 %   |
+| 360      | 134   | 0    | 5.5  | 9.1               | −39.2 m | 30.0 %   |
+| 1044     | 213   | 0    | 7.2  | 13.5              | +27.4 m | 30.0 %   |
+| 1600     | 32    | 1    | 3.7  | 4.9               | +10.4 m | 7.2 %    |
+| 1824     | 198   | 0    | 6.0  | 11.0              | +20.2 m | 21.5 %   |
 
-Their rises sum to +31.4 m over the stage, which the road carries on into the fork.
+Their rises sum to +39.6 m over the stage, which the road carries on into the fork.
 
 ## Checks on `k1`
 

@@ -8,8 +8,8 @@ import { normalizeCoursePositions } from '../../authoring/course-joints.js';
 import type { Json } from '../../authoring/json-pointer.js';
 import { readCourseDocument, type CourseDocument } from '../../../src/course/course-document.js';
 import { planFidelity } from './heading-plan.js';
-import type { Profile } from './road-profile.js';
-import { laidProfile, type RoadHeights } from './crest-bound.js';
+import { profileOf, type Profile } from './road-profile.js';
+import { curved, laidProfile, type RoadHeights } from './vertical-curves.js';
 import type { RomSet } from './rom-set.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 
@@ -82,7 +82,8 @@ export const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 /**
  * A road's grades as the commands report them, sampled every metre to its end: its profile's heights' range and its
- * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), and the pieces' `overlaps`.
+ * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), the pieces' `overlaps`, and
+ * what its vertical curves do to it (`curveReport`).
  */
 export function gradeReport(
   heights: RoadHeights,
@@ -97,6 +98,30 @@ export function gradeReport(
     endHeight: round1(profile.height(heights.length)),
     steepest: { pieces: steepest(pieces), course: steepest(profile) },
     ...(overlaps ? { overlaps: { count: overlaps.count, metres: round1(overlaps.metres) } } : {}),
+    ...curveReport(heights),
+  };
+}
+
+/**
+ * What the vertical curves' rule ([Original road data](../../../docs/original-road-data.md#vertical-curves)) does to a
+ * road, sampled every metre to its end: the curves it lays, the most it moves the road, the share of its length it
+ * moves 0.5 m or more, and the steepest grade of the road it lays, before any jump or dip is added; none where its
+ * original's road takes no rule.
+ */
+export function curveReport(heights: RoadHeights) {
+  if (!heights.radii) return {};
+  const { crest, dip } = heights.radii;
+  const road = profileOf(heights.road.bends, [], heights.road.kinks);
+  const laid = curved(road, heights);
+  const stations = Array.from({ length: Math.floor(heights.length) + 1 }, (_, s) => s);
+  const moved = stations.map((s) => Math.abs(laid.height(s) - road.height(s)));
+  return {
+    curves: {
+      laid: laid === road ? 0 : laid.bends.filter((b) => b.curvature === -1 / crest || b.curvature === 1 / dip).length,
+      most: round1(Math.max(...moved)),
+      moved: round3(moved.filter((d) => d >= 0.5).length / stations.length),
+      steepest: round3(Math.max(...stations.map((s) => Math.abs(laid.grade(s))))),
+    },
   };
 }
 

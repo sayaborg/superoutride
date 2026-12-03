@@ -4,14 +4,14 @@
  * jumps' mounds, its Sections cut where its road comes near itself, each written with its
  * lanes, strips, objects, gates and sky.
  */
-import { VECTOR_RESOLUTION, WRITTEN_SLACK } from '../shared/shared-constants.js';
+import { VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import { halveRgb555 } from '../../../src/image/rgb555.js';
 import { bySlope, moundGrades, type Slope } from '../shared/jump-mound.js';
 import { bendOf, profileOf, sectionProfile, type Change, type Profile } from '../shared/road-profile.js';
-import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
+import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { roadCells } from '../shared/overpasses.js';
 import { sectionYawOrigin, SKY_HORIZON } from '../shared/sky-baking.js';
@@ -189,7 +189,7 @@ export function layCourse(inputs: CourseInputs) {
   const last = inputs.stages.length * inputs.stagePositions;
   // The road's lanes, a lane either side of P, keep the least radius the format lets them keep (`leastLaneRadius`).
   const reach = leastLaneRadius(inputs.lane);
-  const plan = headingPlan(evenly(inputs.headings), VECTOR_RESOLUTION, metres, () => reach);
+  const plan = headingPlan(evenly(inputs.headings), VECTOR_UNIT, metres, () => reach);
   const { path, spans } = laySections(laying, plan.elements, reach);
   const end = path.length;
   const { mounds, slopes, wetSpans } = jumpsAndFords(laying);
@@ -208,6 +208,8 @@ export function layCourse(inputs: CourseInputs) {
     cuts: origins.slice(1, -1),
     length: end,
     lap: false,
+    // ENDURO RACER's road takes no vertical curves (K, 2026-12-02): its bumps are its own.
+    radii: null,
   };
   const profile = laidProfile(heights);
   /** The course with `profile` its heights. */

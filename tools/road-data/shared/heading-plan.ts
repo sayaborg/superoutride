@@ -1,18 +1,35 @@
 /**
  * A heading table's plan ([Plan from a heading table](../../../docs/original-road-data.md#plan-from-a-heading-table)):
- * its runs, each the headings one line holds within the table's resolution, as arcs at their lines' rates, and turns
- * between them over the positions between them.
+ * its runs, each the headings one line holds within `RUN_UNITS` of the table's unit, as arcs at their lines' rates,
+ * and turns between them over the positions between them.
  */
 import { contractUnmet } from './conversion-errors.js';
+import { RUN_UNITS } from './shared-constants.js';
 
-/** A run of a table: its entries `from` to `to` and its line, its minimax one, `start` at `from`'s position. */
-export interface HeadingRun {
+/**
+ * A run of a table: its entries `from` to `to` and its line, its minimax one, in the table's own numbers: `rise` over
+ * `run` its slope, a hull edge's differences, and `middle` its value at `from`'s position times `run`.
+ */
+export interface TableRun {
   readonly from: number;
   readonly to: number;
-  readonly start: number;
-  /** Radians a position. */
-  readonly rate: number;
+  readonly rise: number;
+  readonly run: number;
+  readonly middle: number;
 }
+
+/**
+ * A run's line's value `x` positions past its first, in the table's own numbers: one division, so that lines meeting
+ * exactly in those numbers give one value.
+ */
+export const runValue = (r: TableRun, x: number) => (r.middle + r.rise * x) / r.run;
+
+/**
+ * The rounding of a table's own numbers `own` and of the lines through them, 10⁻¹² of the largest (a double holds
+ * about 16 digits, a line's value a few roundings of them): two values of a line closer than it are one, so that no turn
+ * or change of grade of rounding's size is laid, however a unit scales the table.
+ */
+export const tableRounding = (own: readonly number[]) => 1e-12 * Math.max(1, ...own.map(Math.abs));
 
 /** A plan element over positions `[from, to]`: a straight, or an arc turning `turn` radians (left positive). */
 export interface PlanElement {
@@ -61,23 +78,40 @@ class Hull {
     return new Hull(add(this.lower, 1), add(this.upper, -1));
   }
 
-  /** The points' vertical spread about the line of slope `rate`, and that line's middle value at x = 0. */
-  private spread(rate: number) {
-    const high = Math.max(...this.upper.map(([x, y]) => y - rate * x));
-    const low = Math.min(...this.lower.map(([x, y]) => y - rate * x));
-    return { width: high - low, middle: (high + low) / 2 };
+  /**
+   * The points' vertical spread about the line of slope `rise` over `run` (a hull edge's own differences), times `run`,
+   * and that line's middle value at x = 0 times `run`: in the points' own numbers, exact where they are integers.
+   */
+  private spread(rise: number, run: number) {
+    const high = Math.max(...this.upper.map(([x, y]) => y * run - rise * x));
+    const low = Math.min(...this.lower.map(([x, y]) => y * run - rise * x));
+    return { scaled: high - low, middle: (high + low) / 2 };
   }
 
-  line(): { width: number; rate: number; middle: number } {
-    const slopes = [this.lower, this.upper].flatMap((chain) =>
-      chain.slice(1).map((p, i) => (p[1] - chain[i]![1]) / (p[0] - chain[i]![0])),
+  /**
+   * Whether some line holds every point within `reach` of it: the least spread at most twice `reach`, compared on the
+   * points' own numbers.
+   */
+  holds(reach: number): boolean {
+    return this.slopes().some(([rise, run]) => this.spread(rise, run).scaled <= 2 * reach * run);
+  }
+
+  /** The hulls' edges' slopes as their differences, a level one's run 1; a point alone's the level slope. */
+  private slopes(): (readonly [number, number])[] {
+    const edges = [this.lower, this.upper].flatMap((chain) =>
+      chain.slice(1).map((p, i) => [p[1] - chain[i]![1], p[1] === chain[i]![1] ? 1 : p[0] - chain[i]![0]] as const),
     );
-    let best = { rate: 0, ...this.spread(0) };
-    for (const [k, rate] of slopes.entries()) {
-      const s = this.spread(rate);
-      if (k === 0 || s.width < best.width) best = { rate, ...s };
+    return edges.length ? edges : [[0, 1]];
+  }
+
+  /** The minimax line: its slope's differences and its middle value at x = 0 times its run. */
+  line(): { rise: number; run: number; middle: number } {
+    let best: { rise: number; run: number; scaled: number; middle: number } | null = null;
+    for (const [rise, run] of this.slopes()) {
+      const s = this.spread(rise, run);
+      if (!best || s.scaled * best.run < best.scaled * run) best = { rise, run, ...s };
     }
-    return best;
+    return { rise: best!.rise, run: best!.run, middle: best!.middle };
   }
 }
 
@@ -94,22 +128,23 @@ export const evenly = (headings: readonly number[]): HeadingTable => ({
 });
 
 /**
- * A table's runs in its order: a run takes the next heading while some line holds every heading of it within
- * `resolution` (radians), and ends at the first it cannot take; its line is its minimax one.
+ * A table's runs in its order, from its own numbers `own` at `positions` (its values over its unit): a run takes the
+ * next value while some line holds every value of it within `RUN_UNITS` of them, and ends at the first it cannot take;
+ * its line is its minimax one. The test is made on the table's own numbers, each line's slope its hull edge's
+ * differences, so that it is exact where they are integers (a power of two's unit scales them exactly).
  */
-export function headingRuns({ positions, headings }: HeadingTable, resolution: number): HeadingRun[] {
-  const runs: HeadingRun[] = [];
-  for (let from = 0; from < headings.length;) {
-    let hull = Hull.of([0, headings[from]!]);
+export function tableRuns(positions: readonly number[], own: readonly number[]): TableRun[] {
+  const runs: TableRun[] = [];
+  for (let from = 0; from < own.length;) {
+    let hull = Hull.of([0, own[from]!]);
     let to = from;
-    while (to + 1 < headings.length) {
-      const next = hull.with([positions[to + 1]! - positions[from]!, headings[to + 1]!]);
-      if (next.line().width > 2 * resolution) break;
+    while (to + 1 < own.length) {
+      const next = hull.with([positions[to + 1]! - positions[from]!, own[to + 1]!]);
+      if (!next.holds(RUN_UNITS)) break;
       hull = next;
       to++;
     }
-    const { rate, middle } = hull.line();
-    runs.push({ from, to, start: middle, rate });
+    runs.push({ from, to, ...hull.line() });
     from = to + 1;
   }
   return runs;
@@ -139,18 +174,22 @@ interface Join {
  */
 export function headingPlan(
   table: HeadingTable,
-  resolution: number,
+  unit: number,
   metres: number,
   least: (from: number, to: number, side: 'left' | 'right') => number,
 ) {
   const { positions } = table;
-  const runs = headingRuns(table, resolution);
-  const line = (r: number, x: number) => runs[r]!.start + runs[r]!.rate * (x - positions[runs[r]!.from]!);
+  const own = table.headings.map((h) => h / unit);
+  const runs = tableRuns(positions, own);
+  const rounding = tableRounding(own);
+  // A run's line at position `x`, in the table's own numbers; turns are their differences, times `unit`.
+  const line = (r: number, x: number) => runValue(runs[r]!, x - positions[runs[r]!.from]!);
   const last = positions.length - 1;
   const inside = (turn: number) => (turn > 0 ? 'left' : 'right');
   const sharp = (r: number) => {
     const [a, b] = [positions[runs[r]!.from]!, positions[runs[r]!.to]!];
-    return runs[r]!.rate !== 0 && Math.abs(runs[r]!.rate) * least(a, b, inside(runs[r]!.rate)) >= metres;
+    const rate = (runs[r]!.rise / runs[r]!.run) * unit;
+    return rate !== 0 && Math.abs(rate) * least(a, b, inside(rate)) >= metres;
   };
   if (sharp(0) || sharp(runs.length - 1))
     throw contractUnmet("A table's first or last run turns too sharply for its lanes");
@@ -168,13 +207,15 @@ export function headingPlan(
     let heading = line(0, positions[0]!);
     const elements: PlanElement[] = [];
     for (const e of ends) {
-      const turn = e.heading - heading;
+      // A turn of rounding's size is none, and the heading stays.
+      if (Math.abs(e.heading - heading) <= rounding) e.heading = heading;
+      const turn = (e.heading - heading) * unit;
       heading = e.heading;
       const before = elements.at(-1);
       if (turn === 0 && before?.turn === 0) elements[elements.length - 1] = { ...before, to: e.to };
       else elements.push({ from: e.from, to: e.to, turn });
     }
-    return { elements, unturned: line(run, positions[last]!) - heading };
+    return { elements, unturned: (line(run, positions[last]!) - heading) * unit };
   };
   // The turns between runs, a sharp run's taken into those either side of it.
   let joins: Join[] = [];
@@ -184,7 +225,7 @@ export function headingPlan(
     else joins.push({ a: runs[k - 1]!.to, b: runs[k]!.from, left: k - 1, right: k });
   }
   const span = (j: Join) => [positions[j.a]!, positions[j.b]!] as const;
-  const turnOf = (j: Join) => line(j.right, positions[j.b]!) - line(j.left, positions[j.a]!);
+  const turnOf = (j: Join) => (line(j.right, positions[j.b]!) - line(j.left, positions[j.a]!)) * unit;
   for (;;) {
     const keeps = joins.map(
       (j) => Math.abs(turnOf(j)) * least(...span(j), inside(turnOf(j))) < (span(j)[1] - span(j)[0]) * metres,
@@ -203,7 +244,7 @@ export function headingPlan(
   return {
     runs,
     ...laid(joins),
-    start: line(0, positions[0]!),
+    start: line(0, positions[0]!) * unit,
     widened: joins
       .filter((j) => j.b - j.a > 1 || j.right !== j.left + 1)
       .map((j) => ({ from: positions[j.a]!, to: positions[j.b]! })),

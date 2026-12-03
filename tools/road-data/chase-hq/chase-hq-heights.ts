@@ -1,11 +1,12 @@
 /**
- * CHASE H.Q.'s heights ([Original road data](../../../docs/original-road-data.md#profile-from-a-rise-table)): the
- * height its sub program adds a step of its road, each record's grade clamped, held over the record's first half and
- * blended to the next record's over its second, as a rise table's grades, each rule found by the instructions that read
- * it, and its height unit's length.
+ * CHASE H.Q.'s heights ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md#its-heights)): the height its sub
+ * program adds a step of its road, each record's grade clamped, held over the record's first half and blended to the
+ * next record's over its second, each rule found by the instructions that read it, laid as it adds them, and its height
+ * unit's length and its eye's focal length.
  */
 import { instruction, long, shiftCount } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
+import type { Bend, Kink } from '../shared/road-profile.js';
 import { lateralMetres, POSITION_METRES } from './chase-hq-road.js';
 
 /** The road positions a step, at which the sub program adds height (its window's 0x100-unit steps). */
@@ -36,17 +37,24 @@ function rules(sub: Uint8Array) {
   const row =
     2 ** shiftCount(instruction(sub, 0x1c2e, [null], 'a change of grade to its row (asl.w)')[0], 0xe140, 'row');
   const [high16, low16] = instruction(sub, 0x1c30, [0x4bf9, null, null], 'the blend table (lea)');
-  const blend = high16 * 0x10000 + low16;
+  const table = high16 * 0x10000 + low16;
   const up = shiftCount(instruction(sub, 0x1c38, [null], "the grade's rise (asl.w)")[0], 0xe140, 'rise');
   const down = shiftCount(instruction(sub, 0x1c3e, [null], "the grade's rise in 16.16 (asr.l)")[0], 0xe080, 'fall');
   if (row !== 4 * steps) throw romDiffers("The blend table's rows are not a record's steps");
+  const blend = (change: number, step: number) => (long(sub, table + row * change + 4 * step) | 0) / 65536;
+  // Each row one straight rise over the record's second half: the change's 16th more each step after its middle.
+  const half = steps / 2;
+  for (let change = -most; change <= most; change++)
+    for (let step = 0; step < steps; step++)
+      if (blend(change, step) !== ((2 ** (up - down) * change) / half) * Math.max(0, step - half))
+        throw romDiffers("The blend table is not one straight rise over a record's second half");
   return {
     steps,
     low: (low << 24) >> 24,
     high: (high << 24) >> 24,
     most,
     unitsAGrade: 2 ** (up - down),
-    blend: (change: number, step: number) => (long(sub, blend + row * change + 4 * step) | 0) / 65536,
+    blend,
   };
 }
 
@@ -69,6 +77,41 @@ export function stepGrades(main: Uint8Array, sub: Uint8Array, grades: readonly n
   });
 }
 
-/** A rise table's resolution for CHASE H.Q.: a grade's unit, its height units a step over a step. */
-export const gradeResolution = (main: Uint8Array, sub: Uint8Array) =>
+/** Its eye's focal length, rows of its 240: half its height, as its rows' depths hold (the research note). */
+export const FOCAL_ROWS = 119;
+
+/** A unit of a record's grade as a grade: its height units a step over a step. */
+export const gradeUnit = (main: Uint8Array, sub: Uint8Array) =>
   (rules(sub).unitsAGrade * heightMetres(main)) / STEP_METRES;
+
+/**
+ * A road's heights as the sub program adds them (K, 2026-12-02): each record's grade (`grades`, their byte 1, signed,
+ * the road level before the first) clamped, held straight over the record's first half and changed straight over its
+ * second by its change to the next record's, clamped as the program clamps it (a vertical curve); where a record's grade
+ * is not what the one before reached, a kink at its start (`start(k)`, the k-th's station). The last record holds its
+ * grade.
+ */
+export function heightChanges(
+  main: Uint8Array,
+  sub: Uint8Array,
+  grades: readonly number[],
+  start: (k: number) => number,
+): { bends: Bend[]; kinks: Kink[] } {
+  const r = rules(sub);
+  const unit = gradeUnit(main, sub);
+  const length = r.steps * STEP_METRES;
+  const clamp = (g: number) => Math.min(r.high, Math.max(r.low, g));
+  const bends: Bend[] = [],
+    kinks: Kink[] = [];
+  let reached = 0;
+  grades.forEach((g, k) => {
+    const grade = clamp(g);
+    if (grade !== reached) kinks.push({ at: start(k), change: (grade - reached) * unit });
+    const next = k + 1 < grades.length ? clamp(grades[k + 1]!) : grade;
+    const change = Math.min(r.most, Math.max(-r.most, next - grade));
+    if (change !== 0)
+      bends.push({ from: start(k) + length / 2, to: start(k) + length, curvature: (change * unit) / (length / 2) });
+    reached = grade + change;
+  });
+  return { bends, kinks };
+}

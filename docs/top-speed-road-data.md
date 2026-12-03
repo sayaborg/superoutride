@@ -83,11 +83,10 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   the camera's record staying the run's last. Their things are put out by the stage after the fifth and its section 0
   (S 0x67EE to 0x67F8, `stagePast`): the GOAL gate alone. Whether the original moves its camera past the goal after
   the run's end is not confirmed.
-- **Its heights.** Where a course crosses itself (`crossings`: its line's steps 200 m or more apart that meet) its
-  passages are fixed points of its rise table ([Its heights](#its-heights)). Up to their goals the courses cross
-  themselves 23 to 53 times, the road laid on back once more each and the road laid on past the goal twice in B and
-  once in C, D and G, 17 to 28 of them at one height within 0.96 m, the others 1.14 m or more apart. A course's height departs from the table's by 1.6 m (11.0 m in G), its grade within
-  0.039 of the table's.
+- **Its heights.** Laid as its sub program adds them ([Its heights](#its-heights)). Where a course crosses itself
+  (`crossings`: its line's steps 200 m or more apart that meet), its passages move with the vertical curves (K,
+  2026-12-03). Up to their goals the courses cross themselves 23 to 53 times, the road laid on back once more each and
+  the road laid on past the goal twice in B and once in C, D and G.
 - **Its skies and colors** change together ([Sky baking](original-road-data.md#sky-baking), `lookChanges`): from
   each record whose sky (its pictures or its color set) or road's and ground's colors in force differ from those before,
   over the longer of the bands' wipe where its pictures change, a column a tick over 0x2C columns (M 0x8E5C, 0x8EE0 to
@@ -195,12 +194,17 @@ wide about each lane's side within the lanes, the line at P its right half; its 
 
 ## Its heights
 
-A course's heights are a [rise table](original-road-data.md#profile-from-a-rise-table)'s (`top-speed-heights`): the sub
-program gives a car its record's base, each record before it adding its grade × 0x100 height units, and the record's
-grade × 8 at each step of 0x100 positions into it (S 0x5942 to 0x595E), with no limit on the grade and no blending
-between records. So each step's grade is its record's, 8 height units a step a unit of grade, a height unit 2.884 mm
-(the main program's pitch at M 0x75C8 read back through its eye, whose focal length is 266 pixels), a step 0.768 m:
-the rise table's resolution is 3.0 % a unit of grade.
+A course's heights are laid as its sub program adds them (`top-speed-heights`, K, 2026-12-02), fitting nothing: the
+sub program gives a car its record's base, each record before it adding its grade × 0x100 height units, and the
+record's grade × 8 at each step of 0x100 positions into it (S 0x5942 to 0x595E), with no limit on the grade and no
+blending between records. So each record's grade is held straight over its record and changes where the next starts,
+a kink of no length (`recordKinks`), 8 height units a step a unit of grade, a height unit 2.884 mm (the main program's
+pitch at M 0x75C8 read back through its eye, whose focal length is 266 rows of its 240), a step 0.768 m: 3.0 % a unit
+of grade. Its heights are a 3D road's ([Profile from the original's
+screen](original-road-data.md#profile-from-the-originals-screen)): times one factor, f = min(its lens ratio 266 ÷ 240,
+0.30 ÷ its courses' steepest grade, 10 units' 30.05 %) = 0.998. The [vertical curves](original-road-data.md#vertical-curves) then bend its records' ends. Where a course
+crosses itself (`crossings`) its report gives each crossing's passages' heights apart before the curves, the
+original's (the program's sum of a grade a step) times f, and how far the curves move each passage.
 
 ## Its skies
 

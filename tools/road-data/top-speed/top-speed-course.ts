@@ -4,25 +4,27 @@
  * plan, heights, lanes, limits, bands and materials as its programs give them, a checkpoint at each stage's end, its
  * skies in their Sections and its things; its road laid on past its goal as far as the original draws a thing from it.
  */
+import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import type { EnvironmentDocument, LaneDocument, Lateral } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
-import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { lensFactor } from '../shared/screen-pieces.js';
+import { laidProfile } from '../shared/vertical-curves.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { laneWidths } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
-import { riseProfile, tableHeight } from '../shared/rise-profile.js';
 import { layRoad } from '../shared/road-layout.js';
-import { bendOf, profileOf } from '../shared/road-profile.js';
+import { profileOf } from '../shared/road-profile.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
 import { bakeSky, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
-import { RECORD_UNITS } from '../taito/course-records.js';
+import { RECORD_UNITS, stepHeight } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import {
   colorSet,
@@ -36,7 +38,7 @@ import {
   topSpeedSky,
   wipeTicks,
 } from './top-speed-backgrounds.js';
-import { gradeResolution, STEP_METRES, STEP_POSITIONS, stepGrades } from './top-speed-heights.js';
+import { FOCAL_ROWS, gradeUnit, recordKinks, STEP_METRES, STEP_POSITIONS, stepGrades } from './top-speed-heights.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import {
   alternate,
@@ -56,6 +58,7 @@ import {
   hills,
   PENS,
   RASTER,
+  SCREEN_ROWS,
   stripeWords,
   topSpeedForkPicture,
   topSpeedRoadColors,
@@ -84,7 +87,7 @@ import {
   TOP_SPEED,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 20;
+export const TOP_SPEED_CONVERSION_VERSION = 21;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -159,7 +162,6 @@ export function topSpeedCourses(set: RomSet) {
   const edge = picture.edgeMetres;
   // The fork's pictures: the band at each half's P, and the gap's pixels at the nearest line.
   const fork = topSpeedForkPicture(main, tiles);
-  const resolution = gradeResolution(sub);
   const outputs = new OriginalOutputs();
   // Its things: each course's placements, their pictures drawn once for all its courses, a pixel the standing things'
   // size curve's at its full size.
@@ -344,6 +346,16 @@ export function topSpeedCourses(set: RomSet) {
   for (const b of bankBands.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
   const skies = new Set<string>();
+  // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses' records reach, the
+  // records past the goal with them (K, 2026-12-02).
+  const all = [
+    ...Array.from({ length: COURSES }, (_, c) => courseRecords(courseSections(stages, c)))
+      .flat()
+      .map((r) => r.record),
+    ...past,
+  ];
+  const steepest = gradeUnit(sub) * Math.max(...all.map((r) => Math.abs(r.grade)));
+  const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
   const courses = Array.from({ length: COURSES }, (_, course) => {
     const letter = 'ABCDEFG'[course]!;
     const id = `top-speed-${letter.toLowerCase()}`;
@@ -489,19 +501,18 @@ export function topSpeedCourses(set: RomSet) {
     ];
     const length = back + records.length * RECORD_METRES;
     const crossed = crossings(pieces, length, STEP_METRES);
-    // Its heights: the sub program's grades a step, its passages fixed points.
+    // Its heights: each record's grade held straight over it as the sub program adds it, times the factor; and the
+    // program's own sum of a grade a step, which they are compared with.
+    const kinks = recordKinks(
+      sub,
+      records.map((r) => r.record.grade),
+      (k) => back + k * RECORD_METRES,
+    ).map((k) => ({ ...k, change: factor * k.change }));
     const grades = stepGrades(
       sub,
-      [...records, records.at(-1)!].map((r) => r.record.grade),
-    );
+      records.map((r) => r.record.grade),
+    ).map((g) => factor * g);
     const station = (p: number) => back + p * STEP_METRES;
-    const rise = riseProfile(
-      grades,
-      resolution,
-      station,
-      crossed.flat().map((s) => at(s) / STEP_METRES),
-    );
-    const profile = profileOf(rise.changes.map(bendOf), [], rise.kinks);
     // Its lanes, limits and ground; a change's station on the heights' steps, so that the Sections' cuts are the
     // profile's breaks to the bit.
     const onStep = (s: number) => station(Math.round(s / STEP_METRES));
@@ -729,7 +740,8 @@ export function topSpeedCourses(set: RomSet) {
       pieces,
       cuts,
       reach,
-      road: { bends: rise.changes.map(bendOf), kinks: rise.kinks },
+      road: { bends: [], kinks },
+      radii: VERTICAL_RADII,
       grids: stand(back + go),
       checkpoints: Array.from({ length: STAGES - 1 }, (_, k) => ({
         id: `${id}-CP${k + 1}`,
@@ -989,9 +1001,12 @@ export function topSpeedCourses(set: RomSet) {
       },
     });
     outputs.course(id, laid.document);
+    // The road before its vertical curves, and as laid.
+    const road = profileOf([], [], kinks);
+    const profile = laidProfile(laid.heights);
     let departs = 0;
     for (let p = 0; p * STEP_METRES <= goal; p++)
-      departs = Math.max(departs, Math.abs(profile.height(station(p)) - tableHeight(grades, station, p)));
+      departs = Math.max(departs, Math.abs(road.height(station(p)) - stepHeight(grades, STEP_METRES, p * STEP_METRES)));
     return {
       course: `courses/${id}.course.json`,
       name,
@@ -1038,12 +1053,15 @@ export function topSpeedCourses(set: RomSet) {
         runs: flatRuns.filter((w) => !w.open).length,
         metres: round1(flatRuns.filter((w) => !w.open).reduce((sum, w) => sum + w.to - w.from, 0)),
       },
-      // Where it crosses itself, metres along it, and how far its second passage lies above its first.
+      // Where it crosses itself, metres along it; how far its second passage lies above its first before its vertical
+      // curves, and the original's own, times the factor; and how far the curves move each passage.
       crossings: crossed.map(([a, b]) => ({
         at: [round1(a), round1(b)],
-        apart: round3(profile.height(b) - profile.height(a)),
+        apart: round3(road.height(b) - road.height(a)),
+        moved: [a, b].map((s) => round3(profile.height(s) - road.height(s))),
+        original: round3(stepHeight(grades, STEP_METRES, at(b)) - stepHeight(grades, STEP_METRES, at(a))),
       })),
-      heights: { departs: round3(departs), runs: rise.runs, gradeDeparture: round3(rise.departure) },
+      heights: { factor: round3(factor), departs: round3(departs), ...curveReport(laid.heights) },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
       ground: groundSides.left.map(([s, m]) => [round1(s), m]),
     };

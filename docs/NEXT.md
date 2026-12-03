@@ -1496,8 +1496,8 @@ item. It runs alongside the other stages, with the EX auditor's terms (2026-10-2
   (`readZip`, `RomSet`, each original's `-rom` module, ENDURO RACER's `-sprites`) takes bytes and reaches no Node
   module, which the dependency check keeps; the sprite editor's ROM extract imports it. Conversion outputs no command
   writes are removed by the set of files the conversions write, so nothing of this stage's goes.
-- The crests rule applies to the original courses alone ([Courses of the originals](#courses-of-the-originals)). This
-  stage touches nothing of the originals' canon.
+- The vertical curves' rule applies to the original courses alone ([Courses of the
+  originals](#courses-of-the-originals)). This stage touches nothing of the originals' canon.
 - A PR that raises a format's version moves the documents people hold (TSUKUBA, and the product courses and pictures)
   in the same PR, as TR-1 did TSUKUBA; this is the main line's rule, and this stage does not write it again.
 - A PS PR that newly imports something of road data, or deletes a file that imports it, tells K. Nothing is added
@@ -2099,8 +2099,9 @@ Its work:
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, and its crossings at 45° are checked again.
 
-CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. Stage GG
-reviews the grades' limit (±30 %, K) for every original; CR-2 solves its pieces under the limit then on main.
+CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
+HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
+them again, once, with its heights' fix.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 
@@ -2415,18 +2416,17 @@ Left by the stages that raised them, beside what follows:
   bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
   lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
   grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. K adjusts its scale
-  (2.15 m, its own car) and its grade limit (`GRADE_LIMIT`, its heights' factor 0.570) by driving in DEV, its courses
+  (2.15 m, its own car) and its grade limit (`GRADE_LIMIT`, its heights' factor 0.684) by driving in DEV, its courses
   with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course
 raised from its original, and the light's direction and the shadow's density are decided then.
 
-As raised, the cars fly at most crests at the top speed (EX-G2: TURBO OUTRUN's 130 flights, the longest 180 m). The
-[crests rule](original-road-data.md#crests) (K, 2026-11-02) is laid on the road after the pieces, not in the
-researcher's solve. A speed V course by course (K, 2026-11-03), its trials and DEV's CREST SPEED are gone (K,
-2026-12-02): Stage GG's GG-4 lays a vertical curve's least radius on every original's road but ENDURO RACER's and
-CISCO HEAT's, a crest's 500 m and a dip's 50 m. Until then every course keeps its profile as read, without the rule.
+As read, the cars flew at most crests at the top speed (EX-G2: TURBO OUTRUN's 130 flights, the longest 180 m). Every
+original's road but ENDURO RACER's and CISCO HEAT's is now laid within the [vertical
+curves](original-road-data.md#vertical-curves)' least radii, a crest's 500 m and a dip's 50 m (K, 2026-12-02), after
+the pieces and before the mounds.
 
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 

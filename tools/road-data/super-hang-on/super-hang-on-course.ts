@@ -60,10 +60,10 @@ import { coloredColumns, paletteName } from '../shared/pixel-grid.js';
 import { BACK_WIDTH, PIXEL_ASPECT, SCREEN_ROWS, SHADOW_PEN } from '../sega-16/display.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { VECTOR_RESOLUTION } from '../shared/shared-constants.js';
+import { VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 47;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 48;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -229,7 +229,15 @@ export function superHangOnCourses(set: RomSet) {
   );
   const steepest = Math.max(
     ...sines.map((s) =>
-      steepestGrade(profileOf(riseProfile(s.grades, VECTOR_RESOLUTION, (q) => q * metres).changes.map(bendOf))),
+      steepestGrade(
+        profileOf(
+          riseProfile(
+            s.grades.map((g) => g / VECTOR_UNIT),
+            VECTOR_UNIT,
+            (q) => q * metres,
+          ).changes.map(bendOf),
+        ),
+      ),
     ),
   );
   const factor = lensFactor(hillsFocalLength(programs.sub), SCREEN_ROWS, steepest);
@@ -252,8 +260,8 @@ export function superHangOnCourses(set: RomSet) {
       slug: courseSlug(course.name),
       sections,
       headings,
-      grades: hills.grades.map((sine) => factor * sine),
-      gradeResolution: factor * VECTOR_RESOLUTION,
+      sines: hills.grades.map((sine) => sine / VECTOR_UNIT),
+      gradeUnit: factor * VECTOR_UNIT,
       metres,
       length: positions.length,
       middle: amounts.middle,

@@ -832,6 +832,8 @@ export function layBoardCourse(stage: BoardStage) {
     cuts: sectionCuts.filter((p) => p > Math.max(...grid.map((g) => g.position)) + GRID_CLEAR && p < goal).map(station),
     reach,
     road: { bends, kinks },
+    // CISCO HEAT's road takes no vertical curves (K, 2026-12-02).
+    radii: null,
     grids: stand(station(grid[0]!.position)),
     checkpoints: stage.checkpoint === null ? [] : [{ id: `${id}-CP1`, s: station(stage.checkpoint) }],
     finish: { id: `${id}-GOAL`, s: station(goal) },

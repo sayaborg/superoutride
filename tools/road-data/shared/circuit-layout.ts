@@ -3,10 +3,11 @@
  * as an original raised from a curve table lays it: cut into Sections, its profile, two lanes either side of P, its road
  * across in bands striped along it, its start line's rows, its boards, sky and gates.
  */
+import { VERTICAL_RADII } from './shared-constants.js';
 import type { CourseDocument, SectionDocument } from '../../../src/course/course-document.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
-import { laidProfile, type RoadHeights } from './crest-bound.js';
+import { laidProfile, type RoadHeights } from './vertical-curves.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import { contractUnmet } from './conversion-errors.js';
 import { ruleGrid, startGate, type GridPlace, type OriginalGrid, type StartGrids } from './grid-rule.js';
@@ -79,7 +80,10 @@ export function layCourse(options: {
   readonly grid: OriginalGrid;
   readonly sky: string;
   readonly profile?: Profile;
-  /** The road's heights before the crests rule ([Profile](../../../docs/original-road-data.md#profile)); level absent. */
+  /**
+   * The road's heights before the vertical curves' rule ([Profile](../../../docs/original-road-data.md#profile)); level
+   * absent.
+   */
   readonly road?: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
   /** The lap's mean interval, metres: its stripes' unit. */
   readonly interval: number;
@@ -191,6 +195,7 @@ export function layCourse(options: {
     cuts: starts.slice(1),
     length,
     lap: true,
+    radii: VERTICAL_RADII,
   };
   const write = (profile: Profile): CourseDocument => {
     const sections: SectionDocument[] = starts.map((from, i) => {

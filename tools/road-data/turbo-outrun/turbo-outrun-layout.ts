@@ -13,7 +13,7 @@ import { domainCuts, writtenPlan } from '../shared/section-writing.js';
 import { CoursePath } from '../shared/course-path.js';
 import { tableRuns } from '../out-run-hardware/hills.js';
 import { bendOf, profileOf, type Change } from '../shared/road-profile.js';
-import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
+import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { overlaps } from '../shared/screen-pieces.js';
 import { tableGrades } from '../out-run-hardware/table-grades.js';
 import { moundGrades, type Mound } from '../shared/jump-mound.js';
@@ -22,7 +22,7 @@ import { PATH_POSITIONS, type TurboOutrunStage } from './turbo-outrun-road.js';
 import { roadWidths, takenAt, type HeightTable, type WidthHeightPoint } from '../out-run-hardware/road-tables.js';
 import { monotoneCubic, writtenAt } from '../shared/monotone-cubic.js';
 import type { StageRun } from './turbo-outrun-scenery.js';
-import { VECTOR_RESOLUTION } from '../shared/shared-constants.js';
+import { VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { UNIT_METRES, ROAD_HALF } from '../out-run-hardware/constants.js';
 
 /** A stage on the course: where its position 0 lies on the course's positions, and the positions of its own it spans. */
@@ -157,7 +157,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
           .map((g) => laneReach(g, side)),
       ),
     );
-  const plan = headingPlan(table, VECTOR_RESOLUTION, metresAPosition, least);
+  const plan = headingPlan(table, VECTOR_UNIT, metresAPosition, least);
   const line = new CoursePath(
     [{ from: 0, to: go, turn: 0 }, ...plan.elements].map((s) => ({ length: metres(s.to - s.from), turn: s.turn })),
   );
@@ -233,6 +233,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     cuts: cuts.map(station),
     length: end,
     lap: false,
+    radii: VERTICAL_RADII,
   };
   const profile = laidProfile(heights);
 

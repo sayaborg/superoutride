@@ -6,7 +6,7 @@
  * road; each Section is written with its lanes, verges, strips (the roads' surfaces, lines and edges as the original
  * draws two roads), objects, gates and skies.
  */
-import { GATE_ROOM, VECTOR_RESOLUTION } from '../shared/shared-constants.js';
+import { GATE_ROOM, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -38,7 +38,7 @@ import {
 import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL } from './outrun-constants.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
-import { laidProfile, type RoadHeights } from '../shared/crest-bound.js';
+import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { tableRuns } from '../out-run-hardware/hills.js';
 import { overlaps } from '../shared/screen-pieces.js';
 import { tableGrades } from '../out-run-hardware/table-grades.js';
@@ -300,7 +300,7 @@ function laySpan(road: RoadSpan) {
           .map((p) => laneReach(span, p, side)),
       ),
     );
-  const plan = headingPlan(span.headings, VECTOR_RESOLUTION, metres, least);
+  const plan = headingPlan(span.headings, VECTOR_UNIT, metres, least);
   const line = new CoursePath(plan.elements.map((e) => ({ length: along(e.to - e.from), turn: e.turn })));
   // The least radius a side's lanes keep, `u` metres along P.
   const need = (u: number, side: 'left' | 'right') =>
@@ -448,6 +448,7 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
     cuts: cutStations,
     length: end,
     lap: false,
+    radii: VERTICAL_RADII,
   };
   return {
     end,

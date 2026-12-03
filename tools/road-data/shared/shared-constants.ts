@@ -3,8 +3,18 @@
  * ([Original road data](../../../docs/original-road-data.md#shared-constants)).
  */
 
-/** K's grade limit: no piece of the grades' rule is steeper. */
-export const GRADE_LIMIT = 0.25;
+/**
+ * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
+ * steepest streets' grade.
+ */
+export const GRADE_LIMIT = 0.3;
+/**
+ * The least radii an original's road bends up and down at, metres (K, 2026-12-02): a crest's 500 m, on which a car at
+ * about 250 km/h is just weightless; a dip's 50 m, the least round number above the seams the readings leave (TOP
+ * SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest dip, 26 m), so that the seams
+ * alone are curved and a dip's bottoming and its bounce stay.
+ */
+export const VERTICAL_RADII = Object.freeze({ crest: 500, dip: 50 });
 /** A road's cells at least this far apart along it are other passages (an object on one is on another passage), metres. */
 export const PASSAGES_APART = 200;
 /** A cut keeps this far from a gate, metres. */
@@ -25,11 +35,15 @@ export const GRID_FORMS = Object.freeze({ car: { row: 1, spacing: 12 }, bike: { 
 export const BEARING = 0;
 
 /**
- * A heading vector table's resolution, radians, as the originals' road paths hold their vectors about 4096 long: a unit
- * and a half of the 4096, where their runs stop growing fewer (SUPER HANG-ON's AFRICA has 167 runs at one unit, 142 at
- * 1.5 and 141 at 2; ENDURO RACER 148, 132 and 128).
+ * How far a table's run holds its values from its line, in the table's own units (K, 2026-12-02: one rule for every
+ * table fitted, a unit and a half): where the vector tables' runs stop growing fewer (SUPER HANG-ON's AFRICA has 167
+ * runs at one unit, 142 at 1.5 and 141 at 2; ENDURO RACER 148, 132 and 128).
  */
-export const VECTOR_RESOLUTION = 1.5 / 4096;
+export const RUN_UNITS = 1.5;
+/** A vector table's unit, radians or a grade: the originals' road paths hold their vectors 4096 long. */
+export const VECTOR_UNIT = 1 / 4096;
+/** A vector table's resolution, radians: its run's reach, `RUN_UNITS` of `VECTOR_UNIT`. */
+export const VECTOR_RESOLUTION = RUN_UNITS * VECTOR_UNIT;
 /** A cell: the whole number of the original's positions nearest this many metres (OUTRUN's 5, ENDURO RACER's 8). */
 export const CELL_METRES = 10;
 /** The read road's distance steps: this many of the original's rows apart on the reading camera's level road. */
