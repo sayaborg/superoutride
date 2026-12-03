@@ -82,12 +82,12 @@ Each line is one area as it stands, with the document that owns it.
   ([Product courses](content-and-gameplay.md#product-courses),
   [Series documents](content-and-gameplay.md#series-documents)).
 - **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
-  HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s ten,
-  TOP SPEED's seven, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road data
-  tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage EX
-  has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and joined
-  by one monotone cubic, their material ended at the plan's clearance and their ground at each original's own limit
-  beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the lying pictures have no
+  HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s
+  five, TOP SPEED's seven, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road
+  data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
+  EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
+  joined by one monotone cubic, their material ended at the plan's clearance and their ground at each original's own
+  limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the lying pictures have no
   material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
   walls are looks alone), a grid longer than 16 slots (`startGridSlots` 32), movable objects (and
@@ -1835,7 +1835,7 @@ The two CHASE H.Q. faults Stage TR's field runs found are on main (RC-4, a lane 
 recovery outside the coordinate domain; the auditor's additions and K's word, 2026-11-16), and so is RC-6, a seam's
 limit step closed across the road (K, 2026-11-16). For K in DEV: how a vehicle meets a step at CISCO HEAT 5
 (1,457.94 m) and 3 (2,274.12 m), where the road narrows from 72 m and 41 m to 10 m, and at CHASE H.Q. 2 left
-(1,758.46 m) and 1 left (3,453.77 m); where a step's wide side is no place for a wall, K decides that course's widths
+(1,758.46 m) and 1 right (3,453.77 m); where a step's wide side is no place for a wall, K decides that course's widths
 there later. A driver's path reads each station's own limits, so it steps in at a narrowing seam rather than easing
 in before it.
 

@@ -7,11 +7,12 @@ import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 
-// A lane that ends in a later Section than the driver's: CHASE H.Q. 2 right's lanes change in number from Section to
-// Section, so a lane's end names its merge lane in the ending Section's lanes, while the driver moves in its own.
+// A lane that ends in a later Section than the driver's: CHASE H.Q. 1 right's lanes change in number from Section to
+// Section, six narrowing to three before its goal, so a lane's end names its merge lane in the ending Section's lanes,
+// while the driver moves in its own.
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
-const course = await loadDeliveredCourse(content, 'chase-hq-2-right', materials);
+const course = await loadDeliveredCourse(content, 'chase-hq-1-right', materials);
 
 test("every lane's end names a lane to merge toward beside the driver's own lane, where the driver is", () => {
   const builder = createCourseRoute(course.entry);

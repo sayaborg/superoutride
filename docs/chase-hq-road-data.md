@@ -28,22 +28,22 @@ of even and odd bytes), the sub 68000's two, the TC0100SCN's tile ROM b52-29.27 
 
 ## CHASE H.Q.'s courses
 
-Ten courses, two to a stage, each its stage's approach road from its section 0 through its fork's branch, the left or
-the right as the cars' next sections name them, on to its chase road (`courseSections`), to the end of the record its
-goal lies in: 10,000 m beyond the stage's start on every course (`CHASE_HQ_GOAL`; K, 2026-12-03). It rounds where the
-original's time runs out, 9.75 to 10.03 km on every stage and either road: how far beyond its stage's start the
-criminal is, as the original counts it, when both of the player's times are spent, the first and the one that replaces
-it when the criminal is sighted, the player driving flat out without turbo ([research
-notes](research/chase-hq.md#the-goals)). On the left and the right road the run gave 9,757 and 9,767 m in stage 1,
-9,990 and 10,015 m in 2, 10,013 and 9,949 m in 3, 10,025 and 9,999 m in 4, and 9,990 and 9,853 m in 5. Each stage's
-class runs one side (`CHASE_HQ_SIDES`, RLLLR; K, 2026-12-02): the original's arrow where it names one, right in stage
-1 and left in 3, and K's choice where it falls at random, left in 2 and 4 and right in 5. Where its two roads meet,
-2.6 to 3.1 km beyond the stage's start, and where its chase road begins, 3.9 km, come before the goal, as do where the
-criminal is caught on the class's side, the player within its close band (0x300 units): 4,241 m beyond the stage's
-start in stage 1, 4,495 m in 2, 4,472 m in 3, 4,531 m in 4 and 4,538 m in 5. Each course is laid by
-`road-layout` ([A road laid out](original-road-data.md#a-road-laid-out)), its road laid on back 186 m straight before
-the stage's start for its grids and the camera behind them (`cameraDistance`), as TURBO OUTRUN's leg is: 19 to 33
-Sections a course, each 10,210 m.
+Five courses, one to a stage, each its stage's approach road from its section 0 through its fork's branch on its class's
+side, the left or the right as the cars' next sections name them, on to its chase road (`courseSections`), to the end of
+the record its goal lies in: 10,000 m beyond the stage's start on every course (`CHASE_HQ_GOAL`; K, 2026-12-03). It
+rounds where the original's time runs out, 9.75 to 10.03 km on every stage and either road: how far beyond its stage's
+start the criminal is, as the original counts it, when both of the player's times are spent, the first and the one that
+replaces it when the criminal is sighted, the player driving flat out without turbo ([research
+notes](research/chase-hq.md#the-goals)). On the left and the right road the run gave 9,757 and 9,767 m in stage 1, 9,990
+and 10,015 m in 2, 10,013 and 9,949 m in 3, 10,025 and 9,999 m in 4, and 9,990 and 9,853 m in 5. Each stage's course
+runs one side (`CHASE_HQ_SIDES`, RLLLR; K, 2026-12-02): the original's arrow where it names one, right in stage 1 and
+left in 3, and K's choice where it falls at random, left in 2 and 4 and right in 5. Where its two roads meet, 2.6 to 3.1
+km beyond the stage's start, and where its chase road begins, 3.9 km, come before the goal, as do where the criminal is
+caught on the class's side, the player within its close band (0x300 units): 4,241 m beyond the stage's start in stage 1,
+4,495 m in 2, 4,472 m in 3, 4,531 m in 4 and 4,538 m in 5. Each course is laid by `road-layout` ([A road laid
+out](original-road-data.md#a-road-laid-out)), its road laid on back 186 m straight before the stage's start for its
+grids and the camera behind them (`cameraDistance`), as TURBO OUTRUN's leg is: 19 to 33 Sections a course, each
+10,210 m.
 
 ### Its plan
 
@@ -66,14 +66,14 @@ most half a step times a record's change, its sum along the road the first and l
 a 3D road's ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)): times one
 factor, f = min(its lens ratio, its eye's focal length of 119 rows over its 240 (the research note) = 0.496, 0.30 ÷
 its steepest grade, 55 %) = 0.496. The [vertical curves](original-road-data.md#vertical-curves) then bend its
-joins and kinks. Up to their goals the courses cross themselves 19 times (`crossings`: its line's steps 200 m or more
-apart that meet): 14 as bridges and 5 at one height (stage 4 left at 802 and 2,790 m from the stage's start, and stage
-5's at 191 and 1,404 m and at 380 and 1,230 m on both its courses); stage 5 right's road laid on back crosses its road
-once more, at 2,423 m. Each crossing's report gives its passages' heights apart before the curves, the original's (its
+joins and kinks. Up to their goals the courses cross themselves 10 times (`crossings`: its line's steps 200 m or more
+apart that meet): 7 as bridges and 3 at one height (stage 4 left at 802 and 2,790 m from the stage's start, and stage 5
+right at 191 and 1,404 m and at 380 and 1,230 m); stage 5 right's road laid on back crosses its road once more, at
+2,423 m. Each crossing's report gives its passages' heights apart before the curves, the original's (its
 program's sum) times f, and how far the curves move each passage.
 
 At a crossing at one height the other passage is not drawn, as a course's passages are not drawn to each other:
-approaching stage 5 left's 1,230 m (its passage at 380 m crossing) and 1,404 m (its passage at 191 m crossing), and
+approaching stage 5 right's 1,230 m (its passage at 380 m crossing) and 1,404 m (its passage at 191 m crossing), and
 stage 4 left's 2,790 m (its passage at 802 m crossing, over a crest), only the road ahead shows, without flicker, and
 the car runs through, nothing of the other passage meeting it; seen in the driving harness, FREE PLAY, a car of the
 catalog's driven to its racing line. Its passages are 1.23 m apart in height at 191 and 1,404 m, 0.84 m at 380 and 1,230
@@ -109,16 +109,13 @@ material each side by its road palette's ground colors (`groundMaterial`; K, 202
 strongest channel, `SAND` elsewhere, no ground reading as `WATER`; the grey green (12, 14, 12) is `GRASS` by the rule (K
 sees it in DEV). Metres from each course's start, its road laid on back 186 m before the stage's:
 
-| Course              | Ground                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| STAGE 1 LEFT, RIGHT | GRASS, SAND from 1,537 m, GRASS from 3,184 m, SAND from 8,835 m, GRASS from 9,621 m |
-| STAGE 2 LEFT        | SAND, GRASS from 2,127 m, SAND from 4,117 m                                         |
-| STAGE 2 RIGHT       | SAND, GRASS from 1,906 m, SAND from 4,117 m                                         |
-| STAGE 3 LEFT, RIGHT | SAND, GRASS from 2,790 m                                                            |
-| STAGE 4 LEFT        | SAND, GRASS from 1,759 m, SAND from 2,668 m                                         |
-| STAGE 4 RIGHT       | SAND, GRASS from 1,759 m, SAND from 2,790 m                                         |
-| STAGE 5 LEFT        | SAND                                                                                |
-| STAGE 5 RIGHT       | SAND, GRASS from 2,373 m, SAND from 2,766 m                                         |
+| Course        | Ground                                                                              |
+| ------------- | ----------------------------------------------------------------------------------- |
+| STAGE 1 RIGHT | GRASS, SAND from 1,537 m, GRASS from 3,184 m, SAND from 8,835 m, GRASS from 9,621 m |
+| STAGE 2 LEFT  | SAND, GRASS from 2,127 m, SAND from 4,117 m                                         |
+| STAGE 3 LEFT  | SAND, GRASS from 2,790 m                                                            |
+| STAGE 4 LEFT  | SAND, GRASS from 1,759 m, SAND from 2,668 m                                         |
+| STAGE 5 RIGHT | SAND, GRASS from 2,373 m, SAND from 2,766 m                                         |
 
 Its road not taken is the fork's other branch as the sub program draws it (`roadNotTaken`, S 0x4DBA to 0x4E02): from the
 start of the record after the one that begins the fork, its own lanes by its own records' masks about its own P, which
@@ -141,8 +138,8 @@ its record's road's, and the ground between the two roads asphalt where it is no
 the course's edge band to the road not taken's lanes; beyond them its colors alone. Over the 12.3 m before the fork's
 record, where the course's lanes narrow (K, 2026-11-08), the road keeps the one picture the original draws until its
 mask changes, its body across its whole mask in metres and its material the road's to the limits, so that the road not
-taken begins where that picture's other side was and no ground shows between them. Where a fork lies in a tunnel (stage
-2 right), the road not taken lies wholly beyond its walls, its colors alone.
+taken begins where that picture's other side was and no ground shows between them. Where a fork lies in a tunnel, the
+road not taken lies wholly beyond its walls, its colors alone.
 
 Its road is striped by bank (`partedStrips`): a row's bank is its place on the road, eight a record from the stage's
 start, 3.07 m each (`bankPositions`, S 0x348C), written to the whole line and to both roads alike, so that its colors
@@ -169,8 +166,8 @@ between them (S 0x33B0) with no record's test, at once at both ends ([its object
 the screen (S 0x415C) so that its own tile's body line fills the whole view: one color across the road and the ground,
 its tile's base pen (the one most of it draws) in its bank's line (S 0x3BAC, 0x3BB4: bank 13, its body's line 3). Its
 tile's texture, four pens a few pixels each, and its bank's cycling through 13 to 15 as the car goes (S 0x3C50) are not
-drawn: unavoidable replacements, the dirt road one color still. A Section writes at most 181 Strips (stage 1 left),
-2,668 with its repeats expanded. Its things are [its objects](#chase-hqs-objects).
+drawn: unavoidable replacements, the dirt road one color still. A Section writes at most 167 Strips (stage 2 left),
+4,968 with its repeats expanded. Its things are [its objects](#chase-hqs-objects).
 
 ### Its skies
 
@@ -180,12 +177,12 @@ its turn, cut once behind the start's heading (K, 2026-11-08), the far band's co
 start. The original's 164 rows each way from the horizon are the sky's: the far band reaches 183 rows above it, and at
 this game's camera on level road 120 of the sky's rows show, the original's 61. A Section takes the sky its record's far
 set, background mode and scene give: mode 4 set 1, any other the stage's own set where the original picks one at random,
-0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 38 skies. Its sky, its road's colors and its
+0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 37 skies. Its sky, its road's colors and its
 ground's change together, at the start of each record whose far set, background mode, scene or road palette entry
 differs from the one before (`skyChanges`), over the longer of the ticks the scene's fade takes (20) and those the road
 palette's steps take (4 a step of its largest channel's change), at top speed without the turbo (1.48 m a tick), else at
-once: 4 to 12 changes a course after its start, 25 of the 78 longer than the scene's 29.6 m, the longest 118.5 m (stage
-4, at 2,668 m). Each is an environment knot, 14 of them of the same picture as the sky before, where the road's and the
+once: 4 to 12 changes a course after its start, 14 of the 41 longer than the scene's 29.6 m, the longest 118.5 m (stage
+4, at 2,668 m). Each is an environment knot, 9 of them of the same picture as the sky before, where the road's and the
 ground's colors alone change ([Image assets](image-assets.md#background-transitions)). Where a change begins before the
 one before it has ended, the two are one change, from where the original begins the first to where it has made the
 second ([Sky baking](original-road-data.md#sky-baking), `joinedChanges`): stage 1 right's at 3,110 m (94.8 m) and at
@@ -195,8 +192,7 @@ over it (`colorStretches`, `stretchColor`), each place's colors its stretch's wh
 The original's bands' scrolls go back to 0 where a record sets a background again; the sky here keeps facing as the road
 turns. The nearer bands are drawn, as the sky's rows, 1.96 times as tall as the original's rows, but 0.82 and 0.61 times
 as wide (1504 over 768 times 2.4 and 3.2): they show 2.4 and 3.2 times taller for their width than the original's, a
-replacement K sees in DEV. A course reads 5 to 9 skies, 3.8 to 8.7 MB; stage 2 right, the most, loads with its skies in
-0.35 to 0.44 s by the game's loader in Node, where OUTRUN's road A takes 2.9 to 3.3 s.
+replacement K sees in DEV. A course reads 5 to 9 skies, 4.0 to 8.2 MB, stage 2 left the most.
 
 ### Its start
 
@@ -226,19 +222,19 @@ Each course's things stand where its main program places them (`chase-hq-objects
   comes out 9 rows tall, its bottom 42 rows above the projection's farthest row, rises as the car nears, 128 rows tall
   at the screen's top, and is dropped about 20 m ahead (M 0x450DA); one a record, six at once cover the screen from its
   top down to 42 to 46 rows above that row at every moment, streaming up it as the car advances. Event 2's records are
-  28 to 32 in a row about where a stage's approach road meets its chase road, on both of its courses, and 30 more at
+  28 to 32 in a row about where a stage's approach road meets its chase road, and 30 more at
   stage 5's end: from the stage's start 3,907 to 4,595 m in stage 1, 3,440 to 4,226 m in stage 2, 4,029 to 4,717 m in
   stage 3, 3,513 to 4,300 m in stage 4, and 3,538 to 4,324 m and from 9,459 m on in stage 5. Each bank is laid as a band
   across the road ([Strips](original-road-data.md#strips); K, 2026-11-10) at its record's start, at P, with no body: its
   picture once and its outermost sprite's columns beyond each edge, keeping its ragged edges (`chasehq-681`, `-band`,
-  `-band-mirrored`), floating 10.27 m up, its height and its picture's 5 clear rows; 28 to 54 a course, 348 in all. A
+  `-band-mirrored`), floating 10.27 m up, its height and its picture's 5 clear rows; 28 to 55 a course, 175 in all. A
   board is drawn at its station's own distance, not at a, a replacement that cannot be avoided: far banks lie low over
   the horizon and small where the original's cover the upper screen. By the original's own projection a bank's bottom at
   its own distance lies 6, 9, 17, 32 and 57 rows above the farthest row at 0xC000, 0x8000, 0x4000, 0x2000 and 0x1000
   positions, where the composer draws it 42, 52, 89 and 135 rows above it and then past the screen's top; near the car
   both pass overhead. The original's banks keep the screen's middle however the road turns and take no hill, where the
   bands follow the road; the 32 rows it lifts them whatever their distance are not laid, and a band is as tall as its
-  distance draws it, not twice. A course stands 2,684 to 3,120 things of 45 to 84 kinds, 177 kinds in all; those placed
+  distance draws it, not twice. A course stands 2,822 to 3,120 things of 50 to 84 kinds; those placed
   before the road laid on back or past its end are left out.
 - **Pictures.** A kind's picture is its pieces at their full size ([research notes](research/chase-hq.md#things)), laid
   in the order its sprite list is drawn, from the last entry, so its first piece is over those after it. Each piece is
@@ -247,9 +243,9 @@ Each course's things stand where its main program places them (`chase-hq-objects
   pieces](original-road-data.md#things-of-several-pieces)). The original draws each placed thing as one unit, every
   piece at its point, so a kind is one picture already; none draws more than 15 colors. The dunes' pieces (kinds 0x640
   to 0x664), drawn at a zoom fixed across, are laid at the thing's full size. That the original's dunes change their
-  shape as they are drawn smaller is a replacement that cannot be avoided. A course reads 11.0 to 31.7 MB of its things'
-  pictures beside its skies: stage 3 right, the most, loads with them in 2.4 to 3.0 s by the game's loader in Node,
-  OUTRUN's road A in 2.9 to 3.3 s.
+  shape as they are drawn smaller is a replacement that cannot be avoided. A course reads 14.5 to 31.0 MB of its things'
+  pictures beside its skies, stage 3 left the most, and loads with them in 0.80 to 1.34 s by the game's loader in Node
+  (`loadDeliveredCourse`), OUTRUN's road A in 2.41 to 2.72 s.
 - **Size.** A thing's composer (M 0x45830) takes its row of the projection by its distance (from 0x54100, eight bytes
   each 16 positions; M 0x45868), its zoom (byte 0; M 0x4599C) and its factor across (its word at 4, a lateral's screen
   pixels × 65,536; M 0x45916). At zoom 0x7F a sprite's pixel is a screen pixel: at the nearest row with that zoom, 10.737
@@ -291,13 +287,14 @@ Each course's things stand where its main program places them (`chase-hq-objects
   each step is its pieces with no body, the tunnel's walls its course limits: 19 to 595 steps a course, 0.8 to 12.7 m
   apart. A Section holds at most `spritePlacements` sprites expanded, so in a long passage a Section is cut at a
   record's start where the sprites since the cut before would pass it: stage 2
-  left and stage 5 left gain a Section each.
+  left gains a Section.
 
 ## CHASE H.Q.'s conversion
 
-`chase-hq-course` writes the ten courses to `content/originals/courses/` (`chase-hq-1-left` to `chase-hq-5-right`),
-their 38 skies (`chase-hq-sky-<set>-<mode>-<scene>`) and their 189 things' pictures
-(`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 12).
+`chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1-right`, `chase-hq-2-left`,
+`chase-hq-3-left`, `chase-hq-4-left` and `chase-hq-5-right`), their 37 skies (`chase-hq-sky-<set>-<mode>-<scene>`) and
+their 181 things' pictures (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`; its conversion's
+version 18).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road

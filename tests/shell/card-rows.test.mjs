@@ -447,13 +447,13 @@ test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, an
     seriesId: 'free-play',
     classId: 'race',
     session: 'RACE',
-    courseId: 'chase-hq-1-left',
+    courseId: 'continental-circus-brazil',
     vehicleId: vehicles[0].compiledVehicle.id,
     color: null,
     track: null,
   };
   flow.select(free);
-  assert.equal(screen.row.cards[screen.index].name, courses.find((c) => c.id === 'chase-hq-1-left').name);
+  assert.equal(screen.row.cards[screen.index].name, courses.find((c) => c.id === 'continental-circus-brazil').name);
   send('BACK');
   assert.equal(names()[screen.index], 'RACE');
   // Without DEV, an original's course no series runs is not offered: its run leads to TITLE.
