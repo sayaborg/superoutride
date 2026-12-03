@@ -188,7 +188,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - FINAL LAP 2        | NAMCO, 1990    | `finalap2`      | JAPAN, MONACO, ITALY, USA                                      |
 | ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–G                                                            |
 | ARCADE TRIBUTE - CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
-| ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 RIGHT, 2 LEFT, 3 LEFT, 4 LEFT, 5 LEFT                  |
+| ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 RIGHT, 2 LEFT, 3 LEFT, 4 LEFT, 5 RIGHT                 |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
 
 CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its seven roads, TOP SPEED A to G ([its
@@ -196,9 +196,9 @@ courses](top-speed-road-data.md#its-course-tables)); its series is made (K, 2026
 alone through the original's traffic, without its nitro ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's
 clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s classes are
-one a stage, on the road the stage's arrow names
-where the original fixes it (stage 1 right, stage 3 left) and on its left road where the original chooses at random
-(stages 2, 4 and 5); its other five courses serve the game's own series (K, 2026-11-05).
+one a stage, on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's
+side where the original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km
+beyond its start (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05).
 
 ### The game's own series
 

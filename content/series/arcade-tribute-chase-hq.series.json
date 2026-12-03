@@ -272,9 +272,9 @@
       "fixedColors": true
     },
     {
-      "id": "stage-5-left",
-      "title": "CHASE H.Q. STAGE 5 LEFT",
-      "course": "chase-hq-5-left",
+      "id": "stage-5-right",
+      "title": "CHASE H.Q. STAGE 5 RIGHT",
+      "course": "chase-hq-5-right",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"

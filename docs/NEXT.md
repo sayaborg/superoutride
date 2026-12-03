@@ -2395,11 +2395,12 @@ Left by the stages that raised them, beside what follows:
   CHASE classes alone: a stage is won by passing its car before its end
   ([its courses](chase-hq-road-data.md#chase-hqs-courses)). Each class's seconds from the car's pass to GO are K's to
   set from Stage HQ's measurements (3 in every class for now); its traffic is the F-150 and the Nova of 1975 for now.
-  Stage HQ's runs (the player's standard driver, n = 3, with traffic): each car passes at 3.0 s and leads by 190 to
-  222 m at GO, at most by 597 to 1,855 m; it stops within 10 s of its pass on stages 2 to 5 (at 390 to 589 m), and
-  finishes 13.7 s (stage 5) to 43.0 s (stage 2) ahead; the player catches it only on stage 4, where it stopped. On
-  stage 1 two traffic vehicles stand where the road narrows from six lanes to three before the goal, and the player is
-  held behind them (without traffic it finishes 18.9 s behind). The cars recover 5 to 21 times a run.
+  Stage HQ's runs, measured again for Stage RS on its 10 km goals and stage 5 right (the player's standard driver, n =
+  3, with traffic, main of 2026-12-03): each car leads by 185 to 221 m at GO, at most by 2.6 to 4.8 km; it stops within
+  10 s of GO on stage 4 alone (at 381 m), and finishes 71 s (stage 5) to 134 s (stage 2) ahead; the player catches it
+  once, on stage 4, where it stopped. The player's driver keeps about 125 to 140 km/h where the car keeps about 200
+  (stage 1); on the courses before Stage RS it finished 86 to 160 s behind, and three runs held behind traffic had not
+  finished by 700 s. The cars recover 0 to 2 times a run.
   Not made: the original's clock and time extensions, turbo, the beacon and siren, and stopping the car by ramming. Not
   drawn as the original draws them: event 2's banks of cloud (kind 0x681), bands across the road at their records' own
   distances ([its objects](chase-hq-road-data.md#chase-hqs-objects)); drawing them as the original does, as though

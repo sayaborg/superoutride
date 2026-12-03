@@ -30,17 +30,20 @@ of even and odd bytes), the sub 68000's two, the TC0100SCN's tile ROM b52-29.27 
 
 Ten courses, two to a stage, each its stage's approach road from its section 0 through its fork's branch, the left or
 the right as the cars' next sections name them, on to its chase road (`courseSections`), to the end of the record its
-goal lies in: 9,767 m in stage 1, 9,990 m in 2 and 5, 10,013 m in 3 and 10,025 m in 4, the run's (K, 2026-11-07;
-`goal-ticks`), the same on both of a stage's courses. A stage's goal is where the original's time runs out: how far
-beyond its stage's start the criminal is, as the original counts it, when both of the player's times are spent, the
-first and the one that replaces it when the criminal is sighted, the player driving flat out without turbo on the road
-the stage's arrow names, the left where the arrow falls at random (K, 2026-11-07; [research
-notes](research/chase-hq.md#the-goals)). Where its two roads meet, where their tables become one again and the end of
-its approach road are no goals: all come before the criminal is caught, the player within its close band (0x300 units)
-4,241 m beyond the stage's start in stage 1, 4,495 m in 2, 4,472 m in 3, 4,531 m in 4 and 4,511 m in 5. Each is laid by
+goal lies in: 10,000 m beyond the stage's start on every course (`CHASE_HQ_GOAL`; K, 2026-12-03). It rounds where the
+original's time runs out, 9.75 to 10.03 km on every stage and either road: how far beyond its stage's start the
+criminal is, as the original counts it, when both of the player's times are spent, the first and the one that replaces
+it when the criminal is sighted, the player driving flat out without turbo (`goal-ticks`; [research
+notes](research/chase-hq.md#the-goals)). On the left and the right road the run gives 9,757 and 9,767 m in stage 1,
+9,990 and 10,015 m in 2, 10,013 and 9,949 m in 3, 10,025 and 9,999 m in 4, and 9,990 and 9,853 m in 5. Each stage's
+class runs one side (`CHASE_HQ_SIDES`, RLLLR; K, 2026-12-02): the original's arrow where it names one, right in stage
+1 and left in 3, and K's choice where it falls at random, left in 2 and 4 and right in 5. Where its two roads meet,
+2.6 to 3.1 km beyond the stage's start, and where its chase road begins, 3.9 km, come before the goal, as do where the
+criminal is caught on the class's side, the player within its close band (0x300 units): 4,241 m beyond the stage's
+start in stage 1, 4,495 m in 2, 4,472 m in 3, 4,531 m in 4 and 4,538 m in 5. Each course is laid by
 `road-layout` ([A road laid out](original-road-data.md#a-road-laid-out)), its road laid on back 186 m straight before
-the stage's start for its grids and the camera behind them (`cameraDistance`), as TURBO OUTRUN's leg is: 18 to 32
-Sections a course, 9,965 to 10,235 m.
+the stage's start for its grids and the camera behind them (`cameraDistance`), as TURBO OUTRUN's leg is: 19 to 33
+Sections a course, each 10,210 m.
 
 ### Its plan
 

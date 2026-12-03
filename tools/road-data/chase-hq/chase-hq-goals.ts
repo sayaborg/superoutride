@@ -1,15 +1,15 @@
 /**
  * CHASE H.Q.'s goals, run on its code ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)):
  * where the original's time runs out, the criminal's position when both of the player's times are spent, the player flat
- * out without turbo on the road the stage's arrow names. The main program's own routines run tick by tick on
- * `cpu-68000`: the player's speed and advance, the camera that streams the chase road, the criminal's speed and
+ * out without turbo on the road of its stage's side (`CHASE_HQ_SIDES`). The main program's own routines run tick by
+ * tick on `cpu-68000`: the player's speed and advance, the camera that streams the chase road, the criminal's speed and
  * advance, its sighting and the time; this module sets only the stage's start and the inputs.
  */
 import { Cpu68000 } from '../cpu/cpu-68000.js';
-import { POSITION_METRES } from './chase-hq-road.js';
+import { CHASE_HQ_SIDES, POSITION_METRES } from './chase-hq-road.js';
 
-/** The goals the run gives, metres from each stage's start, stages 1 to 5. */
-export const CHASE_HQ_GOALS: readonly number[] = Object.freeze([9767, 9990, 10013, 10025, 9990]);
+/** The goals the run gives, metres from each stage's start, stages 1 to 5, each on its stage's side. */
+export const CHASE_HQ_GOALS: readonly number[] = Object.freeze([9767, 9990, 10013, 10025, 9853]);
 /** The player's top speed flat out on level road, and the tick its speed last rises from a standing start. */
 export const TOP_SPEED = 494;
 export const TOP_SPEED_TICK = 1847;
@@ -83,13 +83,13 @@ const MOST_TICKS = 12000;
 
 /**
  * The goal of stage `stage` (0 to 4): the criminal's position, metres, when the second time runs out, the player on the
- * arrow's road, the right branch in stage 1 and the left in the others (path 0 where the arrow falls at random); with
- * where the player sights the criminal and where it catches it (metres). Within a tick the player's routines run before
- * the criminal's, which of the two the program's scheduler runs first being inferred.
+ * branch of its stage's side (`CHASE_HQ_SIDES`); with where the player sights the criminal and where it catches it
+ * (metres). Within a tick the player's routines run before the criminal's, which of the two the program's scheduler
+ * runs first being inferred.
  */
 export function goal(main: Uint8Array, stage: number) {
   const m = machine(main);
-  const lateral = stage === 0 ? RIGHT : LEFT;
+  const lateral = CHASE_HQ_SIDES[stage] === 'R' ? RIGHT : LEFT;
   // The stage's start as the program leaves it (0x7ACC, 0x4776): its approach's plan in the shared RAM, the switches
   // as the factory sets them (Medium, 60 s), the stage, the camera's distance, the player at its start.
   m.shared.set(main.subarray(0x20030 + stage * 0x1000, 0x20030 + (stage + 1) * 0x1000), 0x1000);

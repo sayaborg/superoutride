@@ -15,6 +15,16 @@ import { FRAMES_A_SECOND } from '../taito/z-system-display.js';
 export const ROADS = 10;
 export const SECTIONS = 16;
 export const STAGES = 5;
+/**
+ * Each stage's side at its fork, stage 1's first (K, 2026-12-02): the original's arrow where it names one (stage 1
+ * right, stage 3 left), K's choice where it falls at random (stages 2, 4 and 5).
+ */
+export const CHASE_HQ_SIDES = 'RLLLR';
+/**
+ * Every stage's goal, metres from its start (K, 2026-12-03): the original's time runs out 9.75 to 10.03 km beyond its
+ * stage's start on every stage and either road, which 10 km rounds.
+ */
+export const CHASE_HQ_GOAL = 10000;
 /** A road's records and a section's, bytes apart. */
 const ROAD_BYTES = 0x1000;
 const SECTION_BYTES = 0x100;

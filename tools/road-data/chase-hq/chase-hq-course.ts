@@ -47,7 +47,7 @@ import {
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
 import { chaseHqBands, chaseHqBoards, chaseHqKeptPieces } from './chase-hq-boards.js';
-import { CHASE_HQ_GOALS, TOP_SPEED } from './chase-hq-goals.js';
+import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
 import { lensFactor, steepestGrade } from '../shared/screen-pieces.js';
@@ -77,6 +77,7 @@ import {
   CHASE_HQ_ROAD_ROM,
 } from './chase-hq-rom.js';
 import {
+  CHASE_HQ_GOAL,
   courseSections,
   LANE_METRES,
   lateralMetres,
@@ -91,7 +92,7 @@ import { passageSteps } from '../shared/passage-steps.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 16;
+export const CHASE_HQ_CONVERSION_VERSION = 17;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -179,7 +180,7 @@ export function chaseHqCourses(set: RomSet) {
           index: section * SECTION_RECORDS + k,
         })),
       )
-      .slice(0, Math.floor(CHASE_HQ_GOALS[stage]! / RECORD_METRES) + 1);
+      .slice(0, Math.floor(CHASE_HQ_GOAL / RECORD_METRES) + 1);
   // The things each course's records place, and their kinds' pictures, a pixel at its full size by the projection.
   const place = chaseHqPlacements(main);
   const metresAcross = lateralMetres(main);
@@ -262,7 +263,7 @@ export function chaseHqCourses(set: RomSet) {
     SIDES.map((side, sideIndex) => {
       const id = `chase-hq-${stage + 1}-${side}`;
       const name = `STAGE ${stage + 1} ${side.toUpperCase()}`;
-      const goal = CHASE_HQ_GOALS[stage]!;
+      const goal = CHASE_HQ_GOAL;
       const sectioned = courseRecords(stage, side);
       const records = sectioned.map((r) => r.record);
       // The fork's other branch, the road not taken, its records beside the course's.
