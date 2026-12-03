@@ -1,6 +1,7 @@
 /**
  * The grades' rule's solve ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Solve and PVIs): a piece's grades on its cells' borders, free within `GRADE_LIMIT` over its stretch and 0 at its ends,
+ * Solve and PVIs): a piece's grades on its cells' borders, free within `GRADE_LIMIT` over its stretch and 0 at its ends
+ * (a lap's free at its start and the same at its end, an open piece's free at its end),
  * solved from level by the box minimiser (`minimiseInBox`); then its vertical curves taken away one move at a time to
  * one, solved again after each; the piece the fewest within half a row of the best look.
  */
@@ -89,11 +90,11 @@ const nonZero = (v: ArrayLike<number>) => {
 
 /**
  * The free grades of a chain of elements over `borders` + 1 borders: a straight ties its ends' grades into one group;
- * the groups holding the first and last borders are 0, or, `closed` (a lap), one group and free; the rest are the
- * unknowns, `columns` of them. `roots` names each knot's group, `column` each free group's unknown, and `map` gives every
+ * the groups holding the first and last borders are 0, or, `closed` (a lap), one group and free, or, `open` (a road that
+ * ends), the last free; the rest are the unknowns, `columns` of them. `roots` names each knot's group, `column` each free group's unknown, and `map` gives every
  * border's grade from the unknowns (`entries`, its entries that are not 0).
  */
-function structure(elements: readonly Element[], borders: number, closed = false) {
+function structure(elements: readonly Element[], borders: number, closed = false, open = false) {
   const knots = [elements[0]!.from, ...elements.map((e) => e.to)];
   const group = knots.map((_, i) => i);
   const find = (i: number): number => {
@@ -110,7 +111,7 @@ function structure(elements: readonly Element[], borders: number, closed = false
   });
   if (closed) join(0, knots.length - 1);
   const roots = knots.map((_, i) => find(i));
-  const fixed = new Set(closed ? [] : [roots[0]!, roots.at(-1)!]);
+  const fixed = new Set(closed ? [] : open ? [roots[0]!] : [roots[0]!, roots.at(-1)!]);
   const free = [...new Set(roots)].filter((r) => !fixed.has(r)).sort((a, b) => a - b);
   const column = new Map(free.map((r, c) => [r, c]));
   const map = Array.from({ length: borders + 1 }, () => new Float64Array(free.length));
@@ -285,9 +286,17 @@ const rounded = (look: number) => round(look, LOOK_PLACES);
 /**
  * A piece's way from every cell of its stretch [a, b) a vertical curve down to one: its grades on the measure's borders,
  * or, `repeats` given, on its stretch's own, repeated that many times along the measure's (the road level past them);
- * `closed` (a lap, repeated from its start), its grade at its start free and its end's the same.
+ * `closed` (a lap, repeated from its start), its grade at its start free and its end's the same; `open` (its road ends
+ * with it), its grade at its end free and held past it.
  */
-export function solvePiece(measure: Measure, a: number, b: number, repeats?: number, closed = false): Solved[] {
+export function solvePiece(
+  measure: Measure,
+  a: number,
+  b: number,
+  repeats?: number,
+  closed = false,
+  open = false,
+): Solved[] {
   const borders = repeats ? b : measure.edges;
   const tile: Tile = repeats
     ? (gc) =>
@@ -307,7 +316,7 @@ export function solvePiece(measure: Measure, a: number, b: number, repeats?: num
     ...Array.from({ length: b - a }, (_, j) => ({ from: a + j, to: a + j + 1, curve: true })),
     ...(b < borders ? [{ from: b, to: borders, curve: false }] : []),
   ];
-  let s = structure(elements, borders, closed);
+  let s = structure(elements, borders, closed, open);
   let v = solveUnknowns(measure, new Float64Array(s.columns), s.entries, tile, tileTransposed, FIRST_ITERATIONS);
   const way: Solved[] = [];
   for (;;) {
@@ -316,7 +325,7 @@ export function solvePiece(measure: Measure, a: number, b: number, repeats?: num
     way.push({ curves, look: rounded(measure.look(tile(grades))), grades, elements });
     if (curves <= 1) return way;
     elements = reduceOne(measure, elements, v, s, tile);
-    s = structure(elements, borders, closed);
+    s = structure(elements, borders, closed, open);
     v = solveUnknowns(measure, unknownsFrom(grades, s), s.entries, tile, tileTransposed, LATER_ITERATIONS);
   }
 }

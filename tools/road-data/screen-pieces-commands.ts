@@ -74,10 +74,14 @@ const MOVES = 1e-3;
 /** The written changes give back the piece's grades within this at every cell border. */
 const WRITTEN = 1e-7;
 
-/** A piece as the file writes it: its stretch, a lap's grade at its start, changes, looks, rise and steepest grade, %. */
+/**
+ * A piece as the file writes it: its stretch, a lap's grade at its start, whether its road ends with it, changes, looks,
+ * rise and steepest grade, %.
+ */
 export interface WrittenPiece {
   readonly stretch: number | null;
   readonly grade?: number;
+  readonly open?: boolean;
   readonly changes: readonly (readonly [number, number, number])[];
   readonly look: number | null;
   readonly levelLook: number | null;
@@ -91,7 +95,7 @@ export function solveWritten(frames: PieceFrames): WrittenPiece {
   if (measure.hillFrames === 0)
     return { stretch: null, changes: [], look: null, levelLook: null, rise: 0, steepest: 0 };
   const levelLook = round(measure.look(new Float64Array(measure.edges + 1)), LOOK_PLACES);
-  const { piece } = choosePiece(solvePiece(measure, frames.a, frames.b, frames.repeats, frames.closed));
+  const { piece } = choosePiece(solvePiece(measure, frames.a, frames.b, frames.repeats, frames.closed, frames.open));
   const { a, b, cell } = frames;
   const g = piece.grades;
   const start = frames.closed ? round(g[a]!, CHANGE_PLACES) : 0;
@@ -115,6 +119,7 @@ export function solveWritten(frames: PieceFrames): WrittenPiece {
   return {
     stretch: round((b - a) * cell, STATION_PLACES),
     ...(frames.closed ? { grade: start } : {}),
+    ...(frames.open ? { open: true } : {}),
     changes,
     look: piece.look,
     levelLook,
@@ -223,8 +228,8 @@ const ABOUT =
   "The pieces of the grades' rule (Original road data, Profile from the original's screen), solved from the ROM zips by " +
   "`npm run road-data -- screen-pieces`. Each piece is the changes of grade over its stretch, metres from the stretch's " +
   "start, as road-profile's Change [from, to, change]; the grade is 0 at both ends but on a lap, whose grade at its " +
-  "start and end is its `grade`. Looks are rows of the original's " +
-  "224, both ways, over the hill frames; levelLook the level road's.";
+  'start and end is its `grade`, and at the end of an `open` piece, whose road ends with it. Looks are rows of the ' +
+  "original's 224, both ways, over the hill frames; levelLook the level road's.";
 const OUTRUN_ABOUT =
   "OUTRUN's and TURBO OUTRUN's height tables (TURBO OUTRUN's are OUTRUN's 225), each run alone on a level road; a held " +
   "table (kinds 1 and 3) at a speed, km/h. A stretch starts at the camera's station when the car is where the table " +
@@ -235,9 +240,9 @@ const FINAL_LAP_2_ABOUT =
   'start; the grade is 0 there and at its end, a lap later.';
 const CISCO_HEAT_ABOUT =
   "CISCO HEAT's stages' roads in parts, each by its stage, road and part: its road CPU's rows over the part, read " +
-  "through its camera tilting with the road at this game's focal length. A road is cut at both ends of each run of at " +
-  "least 200 m of the car whose screen shows no hill; a stretch starts at the camera's station when the car is at its " +
-  "part's start, the grade 0 there and at its end.";
+  "through its camera tilting with the road, level under a record marked so, at this game's focal length. A road is cut " +
+  "at both ends of each run of at least 200 m of the car whose screen shows no hill; a stretch starts at the camera's " +
+  "station when the car is at its part's start, the grade 0 there and at its end but at its road's last part's, open.";
 const ENDURO_RACER_ABOUT =
   "ENDURO RACER's normal path's cycle (256 positions from P & 0xFF = 0) and each hill's stretch of whole cycles (from " +
   "the cycle start at or before the hill's start; its length in cycles), read through its level camera at this game's " +
@@ -393,7 +398,10 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const stageRoads = ciscoHeatStageRoads(ciscoMain, ciscoCpus, ciscoMetres).map((r): NextPiece => ({
         piece: r.piece,
         take: () => {
-          const head = { piece: r.piece, inputs: ciscoHeatInputs(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres) };
+          const head = {
+            piece: r.piece,
+            inputs: ciscoHeatInputs(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres, r.open),
+          };
           const same = solvedFrom.get(head.inputs);
           if (same) {
             const piece = { ...same, piece: r.piece };
@@ -403,7 +411,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             return piece;
           }
           if (!which.stage(r.stage + 1, r.piece)) return keptPiece('cisco-heat', r.piece);
-          const frames = ciscoHeatRoadFrames(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres);
+          const frames = ciscoHeatRoadFrames(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres, r.open);
           const piece = take(head, frames, kepts.get(`cisco-heat/${r.piece}`));
           solvedFrom.set(head.inputs, piece);
           return piece;

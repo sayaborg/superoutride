@@ -662,8 +662,9 @@ length, within ±25 % (K's limit): one rule for every original (K, 2026-10-26).
   512 lines on the screen, which no camera does, so they are read through this game's camera (a lens ratio of 1);
   ENDURO RACER draws through a level camera (its horizon does not move), and is read through it at this game's focal
   length; so does FINAL LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws
-  through a camera that tilts with the road, pitched by its grade under the car, and is read through one that tilts
-  alike at this game's focal length: its screen shows how the road bends ahead of the car, not a long uniform grade.
+  through a camera that tilts with the road, pitched by its grade under the car but level under a record marked so,
+  and is read through one that tilts alike, frame by frame, at this game's focal length: its screen shows how the road
+  bends ahead of the car, not a long uniform grade.
 
 The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `PVI_ROWS`, `HILL_ROWS`,
 `CELL_METRES`, `DISTANCE_STEP_ROWS`, `ROW_STEPS`, `LOOK_PLACES`). It reads through this game's camera, 6 m behind and 2 m
@@ -695,6 +696,9 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   round its second of three alike, its grade at its start free and at its end the same, its vertical curves found as
   every piece's from its start to its end.
 
+  CISCO HEAT's: each stage's road in parts, as [its heights](cisco-heat-road-data.md#its-heights) says. A road's last
+  part is open: its road ends with it, so its grade at its end is free, held past it.
+
   The tool lays each piece's frames (`outrunFrames`, `enduroRacerCycleFrames`, `enduroRacerHillFrames`,
   `finalLap2LapFrames`), its cell the whole number of positions nearest 10 m (`cellPositionsOf`), a road that closes the
   whole number of its positions nearest 10 m that divides its lap (`closedCellPositions`).
@@ -714,7 +718,8 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     height above the road at the bike ([ENDURO RACER's screen](enduro-racer-road-data.md#enduro-racers-screen)).
   - _FINAL LAP 2's_ at this game's focal length: level, at its pinhole, a line on its row by its height above the road
     at the position ([its heights](final-lap-2-road-data.md#its-heights)).
-  - _CISCO HEAT's_ at this game's focal length: tilting, where its pinhole lies, as its chapter gives it.
+  - _CISCO HEAT's_ at this game's focal length: tilting, where its pinhole lies, but level in a frame whose original
+    keeps its camera level (`ScreenFrames.levelCamera`), as its chapter gives it.
 - **Measure** (`screenMeasure`). Each frame, on the original's rows, each screen against its own level road, both ways:
   - _Row steps:_ the measure makes its choices (which whole row a line takes and whether it is seen, whether a frame
     shows a hill) on the original's exact values: its rows, whole steps of 1/8192 row (`ROW_STEPS`), and its lines'

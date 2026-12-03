@@ -2,7 +2,7 @@
  * The grades' rule ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)): a 3D
  * road's factor, and the pieces of a screen read back, read once from `screen-pieces.json`, which K's researcher
  * solved: each piece the changes of grade over its stretch, metres from the stretch's start, the grade 0 at both ends
- * (a lap's its own at its start, and the same at its end) and within `GRADE_LIMIT`.
+ * (a lap's its own at its start, and the same at its end; an open piece's free at its end) and within `GRADE_LIMIT`.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -13,8 +13,8 @@ import { GRADE_LIMIT } from './shared-constants.js';
 import type { Change, Profile } from './road-profile.js';
 
 /**
- * A piece: its stretch, metres, its grade at its start and end (a lap's; 0 otherwise), and the changes of grade over it,
- * stations from the stretch's start.
+ * A piece: its stretch, metres, its grade at its start and end (a lap's; 0 otherwise; an open piece's, whose road ends
+ * with it, at its start alone), and the changes of grade over it, stations from the stretch's start.
  */
 export interface Piece {
   readonly stretch: number;
@@ -52,10 +52,10 @@ const isNumber = (value: unknown): value is number => typeof value === 'number' 
 
 /**
  * A piece's changes at `path`, admitted: each `[from, to, change]` within `[0, stretch]`, `from` before `to`; their sum
- * 0, so that the grade ends as it starts (`start`); the grade, at the changes' ends where it is steepest, within
- * `GRADE_LIMIT`.
+ * 0, so that the grade ends as it starts (`start`), but on a piece `open` at its end; the grade, at the changes' ends
+ * where it is steepest, within `GRADE_LIMIT`.
  */
-function admitPiece(value: unknown, path: string, stretch: number, start: number): Change[] {
+function admitPiece(value: unknown, path: string, stretch: number, start: number, open: boolean): Change[] {
   requireInput(Array.isArray(value), path, "A piece's changes are an array");
   const changes = value.map((c: unknown, i) => {
     requireInput(
@@ -68,7 +68,7 @@ function admitPiece(value: unknown, path: string, stretch: number, start: number
     return Object.freeze({ from: from!, to: to!, change: change! });
   });
   requireInput(
-    Math.abs(changes.reduce((sum, c) => sum + c.change, 0)) <= SAME_IN_FILE,
+    open || Math.abs(changes.reduce((sum, c) => sum + c.change, 0)) <= SAME_IN_FILE,
     path,
     "A piece's grade ends as it starts",
   );
@@ -138,7 +138,8 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
         "A lap's grade at its start is a number",
       );
       const grade = (p.grade as number | undefined) ?? 0;
-      const changes = admitPiece(p.changes, `${path}/changes`, stretch, grade);
+      requireInput(p.open === undefined || p.open === true, `${path}/open`, 'An open piece is marked true');
+      const changes = admitPiece(p.changes, `${path}/changes`, stretch, grade, p.open === true);
       requireInput(stretch > 0 || (changes.length === 0 && grade === 0), path, 'A level piece has no changes');
       named.set(
         p.piece,

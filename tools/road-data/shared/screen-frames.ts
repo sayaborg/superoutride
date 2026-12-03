@@ -20,6 +20,8 @@ export interface PieceFrames {
   readonly repeats?: number;
   /** Whether it is a lap (its stretch its whole, repeated from its start): its grade at its start free, its end's the same. */
   readonly closed?: boolean;
+  /** Whether its road ends with it: its grade at its end free, held past it. */
+  readonly open?: boolean;
 }
 
 export const cellPositionsOf = (metres: number) => Math.round(CELL_METRES / metres);

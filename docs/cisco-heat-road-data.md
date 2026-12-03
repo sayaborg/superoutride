@@ -80,14 +80,16 @@ arcs and ends at a Section's cut. In STAGE 5 road 1 leaves P at 340,872 and neve
 
 ## Its 3D road
 
-A road's profile records (+0 its flag, the top bit rising; +2 its radius; +6 its height; +0xE its angle) are arcs as
-they are (`arcRoad`, `jaleco/road-heights`): a straight at its record's angle, a vertical arc's angle changing evenly
-along it by its length over its radius, each record from its own angle, so that where one starts at another angle than
-the one before ends at, the road kinks there (by up to 44°). Its angles pass 90° (STAGES 1, 2 and 5). Laid so from each
-stage's first record, its heights keep within 1.5 positions of the table's at each record but at one record of STAGE 2
-(606,891, 58 positions), and within 5 to 30 positions of them laid on (170 in STAGE 2). A profile whose grade's sine
-changed evenly along an arc would depart from these by thousands of positions; its heights are what its screen shows
-([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)), read from this road.
+A road's profile records (+0 its flag, the top bit rising; +2 its radius; +6 its height; +0xA its level run; +0xE its
+angle; +0x16, its top bit its level mark) are arcs as they are (`arcRoad`, `jaleco/road-heights`): a straight at its
+record's angle, a vertical arc's angle changing evenly along it by its length over its radius, each record from its own
+table's height, level run and angle as its road CPUs take them where it starts (R1 0x1FCA, 0x1FF6, 0x201C), so that
+where one starts at another angle than the one before ends at, the road kinks there (by up to 44°), and where at
+another height, it steps (`step`): by 1.5 positions at most but at one record of STAGE 2 (606,891, past its goal within
+its farthest row's sight: 58 positions, 0.94 m). Its angles pass 90° (STAGES 1, 2 and 5). Under a record marked level
+its road CPUs keep their camera level (`levelCamera`, [its level marks](#its-rows-run-on-its-code)). A profile whose
+grade's sine changed evenly along an arc would depart from these by thousands of positions; its heights are what its
+screen shows ([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)), read from this road.
 
 ## Its heights
 
@@ -98,14 +100,15 @@ by frame every 64 positions of the car. A row k + 1 up from the nearest (91 rows
 road's point at its depth ahead of the car, in the road's vertical plane its run level and its height (R1 0x1FA0, by its
 records' arcs as `arcRoad` lays them), less its point under the car (`$c0044`, `$c0040`, R1 0x1758); its height by the
 pitch's cosine less its run by its sine (R1 0x2120: `$c0052` and `$c0050`, the pitch the road's angle under the car, R1
-0x15EA), times the row's scale over 16,384 (its table 0xB8 bytes on, R1 0x216A), is how many whole rows above that row
-it shows. Its level road is each row where the road keeps its grade; its nearest row is its screen's last. The scales
-fall by 165.5 a row, a pinhole's of 99.0 rows, not its depths' of 92.70, so it draws a rise ahead about 7 % taller near
-the car than a pinhole would.
+0x15EA, but 0 under a record marked level, R1 0x2126), times the row's scale over 16,384 (its table 0xB8 bytes on, R1
+0x216A), is how many whole rows above that row it shows. Its level road is each row where the road keeps its grade;
+its nearest row is its screen's last. The scales fall by 165.5 a row, a pinhole's of 99.0 rows, not its depths' of
+92.70, so it draws a rise ahead about 7 % taller near the car than a pinhole would.
 
 A stage's road is cut into parts at both ends of each run of at least 200 m of the car, its sight, over which its screen
 shows no hill (no line seen more than a row from its level road's row), so that each such run is a level part and each
-part's grade is 0 at its ends; its two roads' parts are one where their 3D roads are, as in STAGES 1 to 3. So each
+part's grade is 0 at its ends, but its road's last part's at its end, where its road ends (an open piece); its two
+roads' parts are one where their 3D roads are, as in STAGES 1 to 3. So each
 stage's road is 4 to 13 parts, the longest 515 cells of 10 m, solved each on its own. Each part's piece is laid whole
 from the part's start and cut only where its road ends, as OUTRUN's tables and ENDURO RACER's cycles are: its cells
 reach past the part's end, and where they reach into the next part's, the two pieces' grade changes add.
@@ -188,17 +191,15 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
   covers the first wherever its pens are not 15, and the first road's far rows lie under the tile planes.
 - **What it confirms.** The layers' palettes as the main program loads them (M 0x2730 to 0x2752, M 0xED4A to 0xEDCC)
   are `stagePalettes`'s, and each nearest row's line and entry are `nearestLine`'s and `rowEntry`'s, in every stage.
-  The second road's rows it shows lie within a row of `rowsAt`'s in 55 to 85 % of them, a stage, the main's pitch,
-  yaw and horizon 0, and 4 rows or more from them in 9 to 38 %, chiefly its far rows (`row-ticks` names where).
+  The second road's rows it shows lie within a row of `rowsAt`'s in 91 to 97 % of them, a stage, the main's pitch,
+  yaw and horizon 0, and 4 rows or more from them in 0.3 % at most (STAGE 4's), 7 rows at most (`row-ticks` names
+  where).
 - **Its level marks.** A profile record whose +0x16 has its top bit set is one under which neither road CPU tilts its
   camera by the road's angle (R2 0x17D8 and R1 0x15DC: `tst.w $16(a5)`, `bmi`): its rows are raised by the road's
-  height ahead alone (R1 0x2126, `$c009a` set), its camera level. The second road's records so marked hold 20, 48, 74,
-  100 and 80 % of its positions in STAGES 1 to 5. `rowsAt` tilts its camera everywhere; with it level where the car's
-  record is marked, the second road's rows lie within a row of `rowsAt`'s in 91 to 97 % of them, a stage, and 4 rows
-  or more from them in 0.3 % at most, and the rest is the next item's.
-- **Its records' heights.** Where a profile record starts, its program takes the table's height (+6, R1 0x1FCA), where
-  `arcRoad` lays its arcs on from the first record's ([its 3D road](#its-3d-road)): so its road steps by their
-  difference there, by up to 0.4 m near STAGE 2's goal (its near rows 19 rows lower at 599,360).
+  height ahead alone (R1 0x2126, `$c009a` set), its camera level, as `rowsAt` raises them. The second road's records so
+  marked hold 20, 48, 74, 100 and 80 % of its positions in STAGES 1 to 5.
+- **Its records' heights.** Where a profile record starts, its program takes the table's height, level run and angle
+  (+6, +0xA, +0xE; R1 0x1FCA, 0x1FF6, 0x201C), as `arcRoad` lays them ([its 3D road](#its-3d-road)).
 
 ## Its camera
 
@@ -206,8 +207,9 @@ Each road CPU draws its road's 92 rows up from the nearest at depths from its ta
 R1 0x2A66), each added to the car's position: the depth of the row k above the nearest is a pinhole's, behind × k ÷
 (rows − k), every one within its rounding (`depthPinhole`): its nearest row 92.70 rows below the horizon, the eye 374.5
 positions behind it. Its screen is read by a camera at this game's focal length where that pinhole lies, tilting with
-the road (`cisco-heat-camera`, [Cameras](original-road-data.md#profile-from-the-originals-screen)): 6.07 m behind the
-car and 2.51 m above the road, at 16.2 mm a position.
+the road but level where its road CPUs' is, under a record marked level (`cisco-heat-camera`,
+[Cameras](original-road-data.md#profile-from-the-originals-screen)): 6.07 m behind the car and 2.51 m above the road,
+at 16.2 mm a position.
 
 ## Its skies
 

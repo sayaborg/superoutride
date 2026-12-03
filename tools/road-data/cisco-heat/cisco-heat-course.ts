@@ -250,7 +250,7 @@ export function ciscoHeatCourses(set: RomSet) {
   // Its heights read back from its screen, each stage's road in its parts.
   const screen = readCiscoHeatScreen(cpus[0]);
   const parts = ciscoHeatStageRoads(main, cpus, metres);
-  const readRoad = readRoads(parts, metres, (r) => ciscoHeatInputs(screen, r.arcs, r.from, r.to, metres));
+  const readRoad = readRoads(parts, metres, (r) => ciscoHeatInputs(screen, r.arcs, r.from, r.to, metres, r.open));
   const skies = new Set<string>();
   // Its objects of kind 0 to each stage's end, each a board of its descriptor's sprite at its record's scale and
   // mirroring, in its stage's sprites' palette; a sprite's pixel at its own size `pixel` units across, and a unit up a

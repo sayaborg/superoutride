@@ -42,6 +42,8 @@ export interface ScreenFrames {
   readonly screenRows: number;
   /** Each frame's weight in the cost; 1 where absent, 0 leaves a frame out. */
   readonly weights?: Float64Array;
+  /** The frames whose original keeps its camera level (CISCO HEAT's level marks): the reading camera level there too. */
+  readonly levelCamera?: readonly boolean[];
 }
 
 /** The camera that reads the road: its focal length in this game's rows, its eye and its distance behind the player. */
@@ -240,11 +242,12 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
   /** The grade at the player's station and its weights on the borders k and k + 1; the camera's pitch. */
   const pose = (g: Float64Array, p: number) => {
     const s = bases[p]!;
-    if (!(s > 0 && s < edges * cell)) return { k: 0, w0: 0, w1: 0, sin: 0, cos: 1, dth: camera.tilts ? -1 : 0 };
+    const tilts = camera.tilts && !frames.levelCamera?.[p];
+    if (!(s > 0 && s < edges * cell)) return { k: 0, w0: 0, w1: 0, sin: 0, cos: 1, dth: tilts ? -1 : 0 };
     const k = Math.min(Math.max(Math.floor(s / cell), 0), edges - 1);
     const t = Math.min(Math.max(s / cell - k, 0), 1);
     const grade = g[k]! * (1 - t) + g[k + 1]! * t;
-    if (!camera.tilts) return { k, w0: 1 - t, w1: t, sin: 0, cos: 1, dth: 0 };
+    if (!tilts) return { k, w0: 1 - t, w1: t, sin: 0, cos: 1, dth: 0 };
     const th = -Math.atan(grade);
     return { k, w0: 1 - t, w1: t, sin: Math.sin(th), cos: Math.cos(th), dth: -1 / (1 + grade * grade) };
   };

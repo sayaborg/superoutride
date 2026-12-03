@@ -33,11 +33,14 @@ export interface CiscoHeatScreen {
 
 /**
  * Its rows (R1 0x19F0 to 0x1B24): 91 rows up from the nearest (the `moveq` at 0x19F6), their depths from R1 0x3234
- * (the `lea` at 0x19F0, a word a row) and each row's scale 0xB8 bytes on (the `muls.w` at 0x216A).
+ * (the `lea` at 0x19F0, a word a row) and each row's scale 0xB8 bytes on (the `muls.w` at 0x216A); its camera pitched
+ * but under a profile record marked level (+0x16's top bit, the `tst.w` at 0x15DC; the flag tested at 0x2126).
  */
 export function readCiscoHeatScreen(road1: Uint8Array): CiscoHeatScreen {
   const [, table] = instruction(road1, 0x19f0, [0x47f9, null, null], "the rows' depths (lea.l)");
   instruction(road1, 0x19f6, [0x7e5a], 'its 91 rows (moveq)');
+  instruction(road1, 0x15dc, [0x4a6d, 0x0016, 0x6b00], "a profile record's level mark (tst.w $16(a5), bmi)");
+  instruction(road1, 0x2126, [0x4a79, 0x000c, 0x009a], 'its level camera (tst.w $c009a)');
   instruction(road1, 0x2136, [0xc3f9, 0x000c, 0x0052], "the height by the pitch's cosine (muls.w)");
   instruction(road1, 0x2142, [0xc5f9, 0x000c, 0x0050], "the run by the pitch's sine (muls.w)");
   const [scaleAt] = instruction(road1, 0x216a, [0xc5eb, null], "the row's scale (muls.w)");
@@ -56,7 +59,8 @@ export function readCiscoHeatScreen(road1: Uint8Array): CiscoHeatScreen {
  * from that row, to whole rows as the program shifts them.
  */
 export function rowsAt(screen: CiscoHeatScreen, road: ArcRoad, p: number): Float64Array {
-  const pitch = road.angle(p);
+  // Under a record marked level its road CPUs do not tilt their camera (R2 0x17D8, R1 0x15DC; R1 0x2126).
+  const pitch = road.levelCamera(p) ? 0 : road.angle(p);
   const [cos, sin] = [Math.round(Math.cos(pitch) * UNIT), Math.round(Math.sin(pitch) * UNIT)];
   const [run, height] = [road.run(p), road.height(p)];
   return Float64Array.from(screen.depths, (z, k) => {
@@ -68,7 +72,8 @@ export function rowsAt(screen: CiscoHeatScreen, road: ArcRoad, p: number): Float
 
 /**
  * What a part of a stage's road's piece is solved from, as its digest: its depths and scales, a position's metres, the
- * car's stretch over it, and the road's height, run and angle every frame from it as far as its rows see.
+ * car's stretch over it, whether its road ends with it, and the road's height, run, angle and level camera every frame
+ * from it as far as its rows see.
  */
 export function ciscoHeatInputs(
   screen: CiscoHeatScreen,
@@ -76,11 +81,17 @@ export function ciscoHeatInputs(
   from: number,
   to: number,
   metres: number,
+  open: boolean,
 ): string {
   const values: string[] = [];
   for (let p = from; p <= to + Math.max(...screen.depths); p += FRAME_POSITIONS)
-    values.push([road.height(p), road.run(p), road.angle(p)].map((v) => v.toFixed(6)).join(' '));
-  return piecesDigest({ depths: screen.depths, scales: screen.scales, metres, from, to, road: values });
+    values.push(
+      [
+        ...[road.height(p), road.run(p), road.angle(p)].map((v) => v.toFixed(6)),
+        road.levelCamera(p) ? 'level' : 'tilted',
+      ].join(' '),
+    );
+  return piecesDigest({ depths: screen.depths, scales: screen.scales, metres, from, to, open, road: values });
 }
 
 /** Its rows' lines on its screen with the car at `p`, near to far: their rows and their rows' indices. */
@@ -98,7 +109,8 @@ const showsHill = (screen: CiscoHeatScreen, road: ArcRoad, p: number) => {
 
 /**
  * A part of a stage's road as a piece, the car from `from` to `to` positions: its frames each `FRAME_POSITIONS` of the
- * car, the read road beginning `cellsBefore` cells before the part, level there, its stretch the part.
+ * car, each read through a level camera where its road CPUs keep theirs level, the read road beginning `cellsBefore`
+ * cells before the part, level there, its stretch the part, `open` where its road ends with it.
  */
 export function ciscoHeatRoadFrames(
   screen: CiscoHeatScreen,
@@ -106,6 +118,7 @@ export function ciscoHeatRoadFrames(
   from: number,
   to: number,
   metres: number,
+  open: boolean,
 ): PieceFrames {
   const cellPositions = cellPositionsOf(metres);
   const cell = cellPositions * metres;
@@ -126,6 +139,7 @@ export function ciscoHeatRoadFrames(
     lineDistances: shown.map((f) => Float64Array.from(f.lines, (k) => distances[k]!)),
     levelRows: shown.map((f) => Float64Array.from(f.lines, (k) => level[k]!)),
     screenRows: SCREEN_ROWS,
+    levelCamera: cars.map((p) => road.levelCamera(p)),
   };
   return {
     frames,
@@ -134,6 +148,7 @@ export function ciscoHeatRoadFrames(
     cellPositions,
     a: before / cellPositions,
     b: Math.ceil((before + to - from) / cellPositions),
+    ...(open ? { open } : {}),
   };
 }
 
@@ -153,13 +168,17 @@ export function stageEnd(main: Uint8Array, cpus: readonly [Uint8Array, Uint8Arra
   return Math.min(goal + RUN_OUT, ...after);
 }
 
-/** A part of a stage's road as its piece reads it: its name, the car's stretch over it and its road's 3D road. */
+/**
+ * A part of a stage's road as its piece reads it: its name, the car's stretch over it, whether its road ends with it (its
+ * last part, open: its grade at its end free) and its road's 3D road.
+ */
 export interface CiscoHeatStageRoad {
   readonly piece: string;
   readonly stage: number;
   readonly road: RoadNumber;
   readonly from: number;
   readonly to: number;
+  readonly open: boolean;
   readonly arcs: ArcRoad;
 }
 
@@ -208,6 +227,7 @@ export function ciscoHeatStageRoads(
         road,
         from,
         to: cuts[k + 1]!,
+        open: k + 2 === cuts.length,
         arcs,
       }));
     });
