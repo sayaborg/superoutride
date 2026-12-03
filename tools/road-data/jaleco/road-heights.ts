@@ -15,14 +15,17 @@ export interface ArcRoad {
   angle(s: number): number;
   /** How far it runs level to position `s`, positions: its angle's cosines along it, laid from its first record. */
   run(s: number): number;
-  /** The most its height departs from the table's where each record starts. */
-  readonly departure: number;
+  /** Whether its road CPUs keep their camera level at position `s` (its record's mark), not tilted by its angle. */
+  levelCamera(s: number): boolean;
+  /** The most its height steps where a record starts: its table's height there less the record before's arc's end. */
+  readonly step: number;
 }
 
 /**
  * A road's 3D road to `end` laid as its arcs are: a straight at its record's angle, a vertical arc's
  * angle changing evenly along it by its length over its radius, up where its record rises; each record from its own
- * angle, so that where one starts at another angle than the record before ends at, the road kinks there.
+ * angle, height and run as its table gives them (its road CPUs' point, R1 0x1FA0), so that where one starts at another
+ * angle than the record before ends at, the road kinks there, and where at another height, it steps.
  */
 export function arcRoad(records: readonly RoadProfileRecord[], end: number): ArcRoad {
   if (!records.length || records[0]!.start !== 0) throw contractUnmet("A road's 3D road does not start at 0");
@@ -33,16 +36,21 @@ export function arcRoad(records: readonly RoadProfileRecord[], end: number): Arc
     readonly run: number;
     readonly angle: number;
     readonly bend: number;
+    readonly levelCamera: boolean;
   }[] = [];
-  let [height, run] = [0, 0];
+  const [first] = records;
   records.forEach((r, i) => {
     const to = records[i + 1]?.start ?? end;
     if (!(to > r.start)) throw contractUnmet(`A profile record at ${r.start} has no length`);
-    const angle = r.grade * unit;
-    const piece = { from: r.start, height, run, angle, bend: r.radius ? (r.rising ? 1 : -1) / r.radius : 0 };
-    pieces.push(piece);
-    height = rise(piece, to - r.start) + height;
-    run = level(piece, to - r.start) + run;
+    // Each record from its table's height and run, as its road CPUs take them (R1 0x1FCA, 0x1FF6, 0x201C).
+    pieces.push({
+      from: r.start,
+      height: r.height - first!.height,
+      run: r.run - first!.run,
+      angle: r.grade * unit,
+      bend: r.radius ? (r.rising ? 1 : -1) / r.radius : 0,
+      levelCamera: r.levelCamera,
+    });
   });
   const pieceAt = (s: number) => {
     let lo = 0;
@@ -66,9 +74,13 @@ export function arcRoad(records: readonly RoadProfileRecord[], end: number): Arc
       const p = pieceAt(s);
       return p.run + level(p, s - p.from);
     },
+    levelCamera: (s: number) => pieceAt(s).levelCamera,
   };
-  const departure = Math.max(...records.map((r) => Math.abs(road.height(r.start) - (r.height - records[0]!.height))));
-  return { ...road, departure };
+  // How far each record's arc ends from the next record's table: the step its road takes there.
+  const steps = pieces
+    .slice(1)
+    .map((p, i) => Math.abs(p.height - (pieces[i]!.height + rise(pieces[i]!, p.from - pieces[i]!.from))));
+  return { ...road, step: Math.max(0, ...steps) };
 }
 
 /** A piece's level run over `d` positions from its start: its angle's cosine along a straight, along an arc its sines'. */

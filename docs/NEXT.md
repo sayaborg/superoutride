@@ -2066,10 +2066,6 @@ K's decisions (2026-12-02):
 
 K's decisions (2026-12-03), from CR-1's list of what differs:
 
-- **Fixed (CR-2)** as CR-1 proposed: its rails (kind 12) laid as its picture's runs are, no thin rail merged away; a
-  record whose variant is 0x3F or more (its rails' 0x3F, its crossings' 0x42 and 0x43, kind 14) takes its variant's
-  entry alone, its stripes not read (R1 0x243A, 0x26D2); where its two roads overlap, the second road's picture alone,
-  the first road's only where the second's is clear (pen 15).
 - **Kept:** its dashed lane lines (the original's), its corners at 45° (CS-12) and its horizon's row (its camera's).
 - **K's to look at:** what its clear pictures (kinds 6, 8 and 24) show, in DEV and the videos.
 - **Read (CR-2a):** its far rows leave `rowsAt`'s where the car's profile record is marked level (+0x16's top bit),
@@ -2086,12 +2082,12 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 
 Its work:
 
-- **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **CR-2c**, its heights (K, 2026-12-03), once Stage GG's GG-4 (its grades within ±30 %, `screen-pieces.json` written
-  again) is on main: its rows under its level marks (`rowsAt` and the reading's camera), each profile record from its
-  table's height where it starts, and its last part's grade free at the road's end; CISCO HEAT's pieces alone solved
-  again, every other original's unchanged; reported with each stage's heights, grades and rows' fit before and after,
-  and stopped there. The solving itself is one for every original and unchanged (no rule for the flattest road).
+- **CR-2c**, its heights (K, 2026-12-03), its code in its branch: its rows under its level marks (`rowsAt` and the
+  reading's camera), each profile record from its table's height where it starts, and its last part's grade free at
+  the road's end (an open piece). Once Stage GG's GG-4 (its grades within ±30 %, `screen-pieces.json` written again)
+  is on main, it is laid on it and CISCO HEAT's pieces alone are solved again, every other original's unchanged;
+  reported with each stage's heights, grades and rows' fit before and after, and stopped there. The solving itself is
+  one for every original and unchanged (no rule for the flattest road).
 - **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
   its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
   rounding turned it from −14.5 % to −25 %.

@@ -56,7 +56,11 @@ export interface RoadProfileRecord {
   readonly radius: number;
   readonly rising: boolean;
   readonly height: number;
+  /** Its level run where it starts (+0xA), positions. */
+  readonly run: number;
   readonly grade: number;
+  /** Whether its road CPUs keep their camera level under it, not tilted by the road's angle (+0x16's top bit). */
+  readonly levelCamera: boolean;
 }
 
 /** A stage's road: its plan's and its profile's records. */
@@ -98,8 +102,8 @@ function starts(program: Uint8Array, at: number, end: number) {
 /**
  * Road `road`'s tables in stage `stage`, from `program`, its road CPU's, their records to the first starting at `end`
  * or later: a plan record's flag (+0), radius (+2), position (+6, +0xA), heading (+0xE), picture (+0x16, +0x18) and
- * stripes' word (+0x1A), 28 bytes a record; a profile record's flag (+0), radius (+2), height (+6) and grade (+0xE), 24
- * bytes a record.
+ * stripes' word (+0x1A), 28 bytes a record; a profile record's flag (+0), radius (+2), height (+6), run (+0xA), grade
+ * (+0xE) and level camera's mark (+0x16's top bit), 24 bytes a record.
  */
 export function roadTables(
   program: Uint8Array,
@@ -139,7 +143,9 @@ export function roadTables(
         radius: word(program, r + 2),
         rising: (word(program, r) & 0x8000) !== 0,
         height: long(program, r + 6) | 0,
+        run: long(program, r + 0xa) | 0,
         grade: sword(program, r + 0xe),
+        levelCamera: (word(program, r + 0x16) & 0x8000) !== 0,
       };
     }),
   };
