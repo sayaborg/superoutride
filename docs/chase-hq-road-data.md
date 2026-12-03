@@ -289,6 +289,28 @@ Each course's things stand where its main program places them (`chase-hq-objects
   record's start where the sprites since the cut before would pass it: stage 2
   left gains a Section.
 
+## CHASE H.Q.'s read account
+
+Its report's [read account](original-road-data.md#the-read-account) holds a row a table, each summed over its five
+courses' records, from each stage's start to its goal's record's end:
+
+- **Its roads' things** (M 0x9170) and **its events' things** (M 0x92AA): each thing its records' road tables and events
+  place ([its objects](#chase-hqs-objects)), a piece of a tunnel's mouth, a gate or a bank as the thing it is one of;
+  placed where it stands on its course, `off-course` where it stands before its road laid on back or past its end.
+- **Its far bands** (M 0x60A4), **nearer bands** (M 0x6048) and **scenes' colors** (M 0xEA6): the far sets its courses'
+  backgrounds can take (set 1 in mode 4, sets 0 and 2 elsewhere), the background modes and the scenes their records
+  name; placed where one of its skies shows it ([Its skies](#its-skies)).
+- **Its sky changes** (M 0x5FA0): its courses' changes of far set, mode, scene or road palette (`skyChanges`), each
+  placed, a change joined to the one before it with it.
+- **Its road palette** (M 0xF20): the road palette entries its courses' records name; placed where a change's colors
+  are its, and `unread` where a change joined to the next is the only one that takes it.
+- **Its stages' edge colors** (M 0xE46), a record a stage, and **its dirt road** (S 0x4ED2) and **tunnels** (S 0x340C),
+  its courses' records of kind 6 and of event 3: each placed.
+- **Its gates' dark road** (M 0x45A30): its courses' gates' records (event 4), placed where its gate's middles stand on
+  its course.
+
+Its sky changes, road colors and passages are its records' own bytes; it has a table of every kind.
+
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies

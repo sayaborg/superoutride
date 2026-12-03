@@ -456,6 +456,30 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
 
 JAPAN places 61 objects and its underpass, MONACO 237, ITALY 117 and USA 63; 447 of them have bodies.
 
+## FINAL LAP 2's read account
+
+The conversion's report holds its [read account](original-road-data.md#the-read-account) (`final-lap-2-account`), a
+row a table summed over the four courses, each read where the master (M) or the slave (S) reads it:
+
+- **Objects (class 3)** (M 0xD778): each course's entries of class 3 from its table at 0x11900 to the place with its
+  bit 15 set ([its objects](#final-lap-2s-objects)), each placed as its kind's board; a kind whose picture shows
+  nothing (118, 119) is `empty`.
+- **The underpass (class 5)** (M 0xD778): the same lists' entries of class 5, each placed as the underpass's passage.
+- **Face 0's first tiles** (M 0x2EE0): the table at 0x2F3C, a word a course, each placed as its back layer ([its
+  skies](#its-skies)).
+- **The front's lists** (S 0x2030): each course's block's words from the end of its 16 offsets to its last list's
+  0xFFFF, each placed where K's arrangement takes it.
+- **The front's sections** (M 0x64E0): each course's words from the long at 0x157D2 + 4c to its 0, each the position
+  over 4 where the front's next section begins; the course's one sky takes none of them.
+- **The palette list, every set's** (M 0x374A): the list at 0x386C, a load each; placed, the loads of the road's
+  entries 0xF00 on and of the sprite colors the placed objects' pictures take.
+- **The palette lists, the race's** (M 0x374A): each course's list of set course + 4 from 0x37D4, a load each; placed,
+  the loads of face 0's and face 1's colors (the sky's) and, on the underpass's course, face 2's (its bank).
+- **The road's pictures** (S 0x1400): each course's 128 bytes of the table at 0x31C4, a group of 32 steps each, each
+  placed in its road's surface ([its road surface](#its-road-surface)).
+
+FINAL LAP 2 has no passages but its underpass.
+
 ## FINAL LAP 2's constants
 
 `final-lap-2-constants` holds:

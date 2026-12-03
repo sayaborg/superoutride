@@ -1500,7 +1500,7 @@ are each placed. `accountRow` makes a row and refuses, as the conversion's fault
 
 A record no reason fits, that the original's program gives none for, is `unread`, as is every record of a table the
 conversion does not read at all. Each original's chapter names the tables its account holds, with where they are read,
-and the kinds its original has none of. CISCO HEAT's road colors are not yet in its account.
+and the kinds its original has none of. CISCO HEAT's road colors and passages are not yet in its account.
 
 `npm run road-data -- account` prints every original's account, a line a table, its original named; a line with records
 `unread` is not ok, so the command ends with a failure while any is.

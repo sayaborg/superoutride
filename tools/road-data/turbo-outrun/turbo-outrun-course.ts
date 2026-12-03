@@ -71,6 +71,7 @@ import {
   type TurboOutrunStage,
 } from './turbo-outrun-road.js';
 import { turboOutrunObjects } from './turbo-outrun-scenery.js';
+import { turboOutrunAccount } from './turbo-outrun-account.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
@@ -151,7 +152,7 @@ export function turboOutrunCourses(set: RomSet) {
   const changeMetres = (((changeFrames / clock.frames) * kmh * clock.step) / 65536) * positionMetres(clock);
   const distances = lineDistances(programs, clock);
   const ahead = (line: number) => lineAhead(distances, line);
-  const { objects, runs } = turboOutrunObjects(programs.main, stages, {
+  const { objects, runs, reads } = turboOutrunObjects(programs.main, stages, {
     kmh,
     slots: constants.objectSlots.count,
     clock,
@@ -323,6 +324,13 @@ export function turboOutrunCourses(set: RomSet) {
     })),
     beyond,
     reach,
+    // What the legs' runs read, placed or not, and each stage's tables.
+    account: turboOutrunAccount(programs.main, {
+      stages,
+      legs: readLegOrder(programs.main),
+      reads,
+      belowGround: new Set(legs.flatMap((leg) => leg.placing.belowGround)),
+    }),
   };
 }
 
@@ -762,6 +770,7 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
       plan: built.plan.map((leg, k) => ({ course: courseId(k), ...leg })),
       unlayered: built.unlayered,
       skies: skies.length,
+      account: built.account,
     },
   };
 };

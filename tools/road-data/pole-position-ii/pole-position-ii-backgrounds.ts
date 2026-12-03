@@ -59,6 +59,28 @@ export function readPanorama(p: PolePositionII, course: number): Uint16Array {
 }
 
 /**
+ * The panorama's shapes as the second program's 0x02EE lays them (`readPanorama`'s walk of 0x589C to its 0): for each,
+ * whether it lays a tile on a row the screen shows (from `HIDDEN`), the rows above being the map's the screen never
+ * shows.
+ */
+export function panoramaShapes(p: PolePositionII): boolean[] {
+  const s = p.second;
+  const [shapes] = instruction(s, 0x02ee, [0x210b, null], "the panorama's shapes");
+  const shown: boolean[] = [];
+  for (let at = shapes!; s[at] !== 0;) {
+    let place = s[at]! * ROWS;
+    at += 2;
+    let shows = false;
+    for (let b = s[at++]!; b !== 0; b = s[at++]!) {
+      if (b & 0x80) shows ||= place++ % ROWS >= HIDDEN;
+      else place += b & 0x1f;
+    }
+    shown.push(shows);
+  }
+  return shown;
+}
+
+/**
  * A background tile word's pixels in the background's colors (RGB555): its tile its low byte with bit 14 its ninth
  * bit, its color its bits 8 to 13; a tile 2 bits a pixel, a row two bytes (the left four pixels' then the right's), a
  * pixel's high bit at its place in a byte's high nibble and its low bit in the low; the color's four entries of the

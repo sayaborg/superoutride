@@ -233,7 +233,39 @@ export interface GoalFigure {
  * lists from their own first ticks and, at the goals that set it, their byte 7. An 8-byte block is {u8 palette, u8 bit 7 x negative and bits 0–3 the frame's high
  * bits, word the frame's low bits, u8 x, s8 y, u8 depth, u8 bit 7 the list's last, bit 6 mirrored, bits 0–5 ticks}.
  */
-export function goalFigures(main: Uint8Array, g: number): GoalFigure[] {
+export const goalFigures = (main: Uint8Array, g: number): GoalFigure[] => goalScene(main, g).figures;
+
+/**
+ * How each object goal `g`'s scene sets up ends at its last tick ([the read
+ * account](../../../docs/original-road-data.md#the-read-account)): the car's door and inside (its first slot's) and the
+ * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown, or the shadow it
+ * casts then, stands (`placed`); one that ran and ended before it, the dust and smoke and their shadows, is the scene's
+ * `effect`; one that never runs in the scene the conversion has no reason for (`unread`).
+ */
+export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed' | 'effect' | 'unread')[] {
+  const { setUp, shown, ran } = goalScene(main, g);
+  return setUp.map((o) =>
+    o.slot === setUp[0]!.slot || (o.shadow !== undefined && isCarShadow(main, o))
+      ? 'moving'
+      : shown.has(o)
+        ? 'placed'
+        : ran.has(o)
+          ? 'effect'
+          : 'unread',
+  );
+}
+
+/** Whether shadow object `shadow` is the car's: its routine tests its number as the car's (`cmpi.b #car, $6(a5)`). */
+function isCarShadow(main: Uint8Array, shadow: SceneObject) {
+  const [car] = instruction(main, shadow.routine + 0x10, [0x0c2d, null, 0x0006, 0x6600, null], "a shadow's car test");
+  return shadow.id === (car! & 0xff);
+}
+
+/**
+ * Goal `g`'s scene run to its last tick: its figures then, its objects set up, those shown then (a shadow where its
+ * figure casts it) and those that ran in it (a shadow where its ticks lie within the scene).
+ */
+function goalScene(main: Uint8Array, g: number) {
   const clock = readSceneClock(main);
   const halves = readSecondHalves(main);
   const length = word(main, clock.lengths + 2 * g);
@@ -245,7 +277,12 @@ export function goalFigures(main: Uint8Array, g: number): GoalFigure[] {
     setUp.find(({ shadow, slot, offset }) => shadow !== undefined && slot === o.slot && offset === o.offset + 64);
   const objects = setUp
     .filter((o) => o.lists !== undefined && o.slot !== setUp[0]!.slot)
-    .map((o) => ({ ...o, ...lists(o.lists!), cast: shadowOf(o), byte7: 0, block: 0, left: 0 }));
+    .map((o) => ({ ...o, ...lists(o.lists!), cast: shadowOf(o), byte7: 0, block: 0, left: 0, setUp: o }));
+  const [shown, ran] = [new Set<SceneObject>(), new Set<SceneObject>()];
+  for (const o of setUp) {
+    const [first, last] = times(o.id);
+    if (o.shadow !== undefined && first <= last && first < length) ran.add(o);
+  }
   // The shadow a figure casts at `tick`: its shadow object's frame, at its scale against the figure's.
   const cast = (o: (typeof objects)[number], tick: number) => {
     if (o.cast === undefined) return {};
@@ -258,6 +295,7 @@ export function goalFigures(main: Uint8Array, g: number): GoalFigure[] {
     for (const o of objects) {
       const [first, last] = times(o.id);
       if (tick < first || tick > last) continue;
+      ran.add(o.setUp);
       if (tick === first) o.left = main[o.list + 7]! & 63;
       const second = halves.get(o.id);
       if (tick === last && second !== undefined) {
@@ -265,7 +303,9 @@ export function goalFigures(main: Uint8Array, g: number): GoalFigure[] {
         continue;
       }
       const b = o.list + 8 * o.block;
-      if (tick === length - 1)
+      if (tick === length - 1) {
+        shown.add(o.setUp);
+        if (o.cast !== undefined && cast(o, tick).cast !== undefined) shown.add(o.cast);
         figures.push({
           frame: ((main[b + 1]! & 15) << 16) | word(main, b + 2),
           palette: main[b]!,
@@ -278,12 +318,13 @@ export function goalFigures(main: Uint8Array, g: number): GoalFigure[] {
           ...cast(o, tick),
           shadows: (o.byte7 & 4) !== 0,
         });
+      }
       if (--o.left > 0) continue;
       if (main[b + 7]! & 0x80) Object.assign(o, { list: o.next, block: 0 });
       else o.block++;
       o.left = main[o.list + 8 * o.block + 7]! & 63;
     }
-  return figures;
+  return { figures, setUp, shown, ran };
 }
 
 /** How a figure shows its frame: as the sprite whose size list it starts, or as a frame of its own. */

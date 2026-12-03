@@ -325,8 +325,8 @@ so the conversion runs none tick by tick and the original has no `-ticks` module
 modules](original-road-data.md#an-originals-modules)): there is no speed to check them at.
 
 The course's objects stand at their road positions' stations, as the original's objects stand at their world
-positions; `enduro-racer-course` reports how many stand, how many have bodies, the pictures whose bodies the original's
-hit narrows and the objects left out:
+positions; `enduro-racer-course` reports how many stand, how many have bodies and the pictures whose bodies the
+original's hit narrows, and its [read account](#enduro-racers-read-account) the objects left out:
 
 - **Scenery.** Each of the scenery table's 1529 items stands at its position, x × 8 lateral units right of P (a scaled
   item of types 0x48–0x4E at the scaled types' x), lifted its height × 128/125 × 15/14 units, showing its type's size
@@ -400,6 +400,30 @@ K, 2026-11-06) keep their posts as pieces, and their banners and boards are one 
   posts after the band; the start's and the goal's band before their posts. Named `enduror-joined-<size set>` by its
   first drawn piece, a later arrangement of one name `-2` on; arrangements that draw the same pixels by the same pieces
   are one picture.
+
+## ENDURO RACER's read account
+
+The conversion's report holds its [read account](original-road-data.md#the-read-account) (`enduro-racer-account`), a
+row a table over the five stages:
+
+- **Scenery table** (M 0xCC22): its 1529 items. An item is placed where it stands, or a piece of a thing that stands
+  ([ENDURO RACER's objects](#enduro-racers-objects)); one left out on another passage's road is `off-course`.
+- **Start's templates** (M 0xCB5C): the five at 0xCA78, as the scenery's items.
+- **Jumps** (M 0xCE72): the jumps to the first at 0xFFFF, each placed where its ramp's slopes are laid.
+- **Front layers** (M 0xD316) and **back layers** (M 0xD38A): each stage's columns' table, a column's A and B each a
+  record; an A is placed in the sky, a B when it names one of the layer's A columns.
+- **Tile palettes** (M 0x1C36): palettes 0–5 and 8–127, each placed when a layer's tile word names it; one no layer
+  names is `unread`, what else draws with it not read.
+- **Skies** (M 0xD878) and **back layers' offsets** (M 0xD05E): a stage's ramp, colors and top, and its offset, placed
+  in its sky.
+- **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface, narrow and
+  middle bands' (words 0–5) and the ground's 0x7D1 and 0x7D3 (words 1 and 3) are placed in the strips; the rest are
+  `unread`.
+- **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
+- **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
+
+ENDURO RACER has no sky-change table (a stage's background comes in at its start, stage 3's at the hill the program
+names at 0xDE24) and no passages.
 
 ## ENDURO RACER's constants
 

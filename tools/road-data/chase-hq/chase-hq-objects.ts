@@ -27,7 +27,7 @@ const HITS = 0x06;
 const BOTH_SIDES = 0x06;
 /** A tunnel's and a gate's events, whose records place no thing of their table (their handlers leave M 0x7D2A set). */
 const TUNNEL = 3;
-const GATE = 4;
+export const GATE = 4;
 /** A tunnel's record's parameter: its walls (else its mouth), its left wall, its right wall, its mouth's second kinds. */
 const WALLS = 0x80;
 const LEFT_WALL = 0x04;
@@ -63,6 +63,8 @@ export interface ChaseHqPlacement {
   readonly hit: ChaseHqHit | null;
   readonly across?: 'gate' | 'mouth' | 'bank';
   readonly height?: number;
+  /** Placed by its record's road's table (M 0x9170), not by its record's event (M 0x92AA). */
+  readonly table?: true;
 }
 
 const s8 = (v: number) => (v << 24) >> 24;
@@ -303,6 +305,7 @@ export function chaseHqPlacements(main: Uint8Array) {
             ahead,
             lateral: (((w < 0 ? left : right) + w) & 0xffff) - p,
             hit: hitOf(kind, t.tableFlags),
+            table: true,
           });
     }
     return out;

@@ -14,7 +14,7 @@ const LANE = 0x4a0;
 /** The events: a tunnel's, a gantry's. */
 const TUNNEL = 3;
 const GANTRY = 6;
-const OVERPASS = 4;
+export const OVERPASS = 4;
 const WATER_RIGHT = 1;
 const WATER_LEFT = 2;
 /** A roadside thing's type that is flat on the ground, and the color sets water's codes run through (1 to 10). */
@@ -44,6 +44,8 @@ export interface TopSpeedPlacement {
   readonly flat?: boolean;
   /** A cloud bank: a band across the view, counted from the screen's top. */
   readonly bank?: true;
+  /** A roadside thing, by the record's byte 4 or 5 (S 0x6812), not by its event or its byte 7. */
+  readonly roadside?: true;
 }
 
 /** A section's records. */
@@ -235,6 +237,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
           });
       else place(code, byte >> 5, lateral, (index) => ({ middles: [0], half: box(index).half, ownSide: true }));
     }
+    out.splice(0, out.length, ...out.map((p) => ({ ...p, roadside: true as const })));
     // A tunnel's mouths, met by no car (its walls its limits), beside the outermost lanes' centres.
     if (record.event === TUNNEL && record.parameter && record.parameter < t.inside) {
       place(record.parameter, t.mouthPattern >> 3, leftmost(record.mask, t.mouthLeft), () => null);

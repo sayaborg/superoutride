@@ -135,13 +135,14 @@ export interface ScenerySpot {
  *   next item (the last's next the first) into the first free scenery object, none if all are taken;
  * - objects 12 to 19: each passes the bike `passing` positions on from where it came out, and stands there.
  * A section's points end with it: the cursor, past the next section's first points, waits for them. Objects still
- * coming when the course's last section ends stand where they pass, in the goal's positions.
+ * coming when the course's last section ends stand where they pass, in the goal's positions. Each point's run (`runs`)
+ * is whether it was taken and how many of the items it brought out stood.
  */
 export function courseScenery(
   main: Uint8Array,
   points: readonly (readonly SceneryPoint[])[],
   length: number,
-): { spots: ScenerySpot[]; dropped: number } {
+): CourseScenery {
   const { passing } = sceneryRules(main);
   return runCourseScenery(main, points, ({ objects, control, stand, nextSection, events, done }) => {
     // The travel from the course's start, and where the section's position 0 lies on it; an object counts by its travel
@@ -191,12 +192,25 @@ export interface CourseSceneryRun {
   readonly done: () => boolean;
 }
 
-/** A course's scenery spots and the items no free object took, as a `stepping` drives its run. */
+/** A scenery point's run: whether object 11 took it, and how many of the items it brought out stood. */
+export interface PointRun {
+  taken: boolean;
+  stood: number;
+}
+
+/** A course's scenery: its spots, the items no free object took, and each point's run, by section (`PointRun`). */
+export interface CourseScenery {
+  readonly spots: ScenerySpot[];
+  readonly dropped: number;
+  readonly runs: readonly (readonly PointRun[])[];
+}
+
+/** A course's scenery spots, the items no free object took and its points' runs, as a `stepping` drives its run. */
 export function runCourseScenery(
   main: Uint8Array,
   points: readonly (readonly SceneryPoint[])[],
   stepping: (run: CourseSceneryRun) => void,
-): { spots: ScenerySpot[]; dropped: number } {
+): CourseScenery {
   const rules = sceneryRules(main);
   const types = new Map<number, ReturnType<typeof readSceneryType>>();
   const typeOf = (t: number) => types.get(t) ?? types.set(t, readSceneryType(main, t)).get(t)!;
@@ -206,12 +220,18 @@ export function runCourseScenery(
   let [cursor, count, pattern, item, counter] = [0, 0, 0, 0, rules.start];
   let items: readonly SceneryItem[] = [];
   let dropped = 0;
+  // Each point's run, the point the items come from and, for each object, the point its item came from.
+  const runs = points.map((own) => own.map((): PointRun => ({ taken: false, stood: 0 })));
+  let current: PointRun | undefined;
+  const origins: (PointRun | undefined)[] = Array<undefined>(rules.slots).fill(undefined);
   // Object 11 at the section's position `at`: a point taken, then a step. Whether it did either.
   const control = (at: number, from: number) => {
     let acted = false;
     const own = points[section] ?? [];
     if (next < own.length && own[next]!.position <= at) {
       const point = own[next++]!;
+      current = runs[section]![next - 1]!;
+      current.taken = true;
       const type = typeOf(point.type);
       [cursor, count, pattern, item, items] = [point.position, point.count, type.pattern, 0, type.items];
       acted = true;
@@ -224,8 +244,10 @@ export function runCourseScenery(
       if (out) {
         if (item >= items.length) item = 0;
         const free = objects.indexOf(null);
-        if (free >= 0) objects[free] = { count: from, item: items[item]! };
-        else dropped++;
+        if (free >= 0) {
+          objects[free] = { count: from, item: items[item]! };
+          origins[free] = current;
+        } else dropped++;
         item++;
       }
       acted = true;
@@ -238,6 +260,8 @@ export function runCourseScenery(
     stand: (k, position) => {
       spots.push({ section, position, item: objects[k]!.item });
       objects[k] = null;
+      origins[k]!.stood++;
+      origins[k] = undefined;
     },
     nextSection: () => {
       [section, next] = [section + 1, 0];
@@ -251,5 +275,5 @@ export function runCourseScenery(
     },
     done: () => section === points.length && objects.every((o) => o === null),
   });
-  return { spots, dropped };
+  return { spots, dropped, runs };
 }

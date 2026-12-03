@@ -194,7 +194,7 @@ export function layCourse(inputs: CourseInputs) {
   const end = path.length;
   const { mounds, slopes, wetSpans } = jumpsAndFords(laying);
   const stretches = colorsAlong(laying, wetSpans, end);
-  const { placed, dropped, onRoad } = placeObjects(laying, path, end);
+  const { placed, leftOut, onRoad } = placeObjects(laying, path, end);
   const grades = screenGrades(laying, end);
   // Each Section's plan as written, and its start: the lengths written before it, so seams agree exactly.
   const written = spans.map((span) => writtenPlan(path, span));
@@ -254,7 +254,8 @@ export function layCourse(inputs: CourseInputs) {
     stationOf: along,
     placed,
     ground: inputs.limit - inputs.lane,
-    dropped,
+    /** The spots left out, by their places in `spots`. */
+    leftOut,
     onRoad,
   };
 }
@@ -334,16 +335,16 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
 /**
  * The objects: each at its position's station, its x right of P, but none
  * whose base point or body stands on another passage's road (to its edge bands' outer edges), which the original never
- * shows together.
+ * shows together; those left out by their places in `spots` (`leftOut`).
  */
 function placeObjects({ inputs, along }: Laying, path: CoursePath, end: number) {
   const { unit } = inputs;
   const edges = inputs.cross.edges * unit;
   const cells = roadCells(path, { from: 0, to: end, step: inputs.metres, sides: () => [edges, edges] });
   const placed: Placed[] = [];
-  const dropped: { position: number; x: number; what: string }[] = [];
+  const leftOut: number[] = [];
   const onRoad: { position: number; x: number; what: string }[] = [];
-  for (const spot of inputs.spots) {
+  for (const [k, spot] of inputs.spots.entries()) {
     const u = along(spot.position),
       fromP = spot.x * unit;
     const body = spot.parts?.length
@@ -355,7 +356,7 @@ function placeObjects({ inputs, along }: Laying, path: CoursePath, end: number) 
     const reach =
       typeof body === 'number' ? body / 2 : Math.max(0, ...(body ?? []).map((p) => Math.abs(p.across) + p.width / 2));
     if (cells.onOtherPassage(u, fromP, reach)) {
-      dropped.push({ position: spot.position, x: spot.x, what: spot.what });
+      leftOut.push(k);
       continue;
     }
     if (spot.hit && spot.onRoad) onRoad.push({ position: spot.position, x: spot.x, what: spot.what });
@@ -374,7 +375,7 @@ function placeObjects({ inputs, along }: Laying, path: CoursePath, end: number) 
     `/${COURSE_ID}`,
     "An object stands past the course's end",
   );
-  return { placed, dropped, onRoad };
+  return { placed, leftOut, onRoad };
 }
 
 /**

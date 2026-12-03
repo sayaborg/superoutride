@@ -52,6 +52,7 @@ import {
   roadsNotTaken,
   maskChanges,
   spanLimits,
+  tunnelRecord,
 } from './top-speed-road-across.js';
 import {
   fadeTicks,
@@ -66,7 +67,8 @@ import {
 } from './top-speed-road-picture.js';
 import { assembleTopSpeedMain, assembleTopSpeedSub, assembleTopSpeedTiles } from './top-speed-rom.js';
 import { topSpeedBands, topSpeedBoards, waterColors } from './top-speed-boards.js';
-import { branchRecords, stagePast, topSpeedPlacements, type TopSpeedHit } from './top-speed-objects.js';
+import { branchRecords, OVERPASS, stagePast, topSpeedPlacements, type TopSpeedHit } from './top-speed-objects.js';
+import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { assembleTopSpeedSprites, BIG_SPRITE } from './top-speed-sprites.js';
 import {
   FIXED_WIDTH,
@@ -218,17 +220,22 @@ export function topSpeedCourses(set: RomSet) {
   const branches = TOP_SPEED_ROUTES.map((route) =>
     roadsNotTaken(main, stages, courseSections(stages, route.forks), picture.pixelMetres, STEP_POSITIONS),
   );
-  const besideBranches = branches.map((roads, course) => {
+  const branchSpawned = branches.map((roads, course) => {
     const recs = courseRecords(courseSections(stages, TOP_SPEED_ROUTES[course]!.forks));
     return roads.map((n) =>
       stages[n.stage]!.sections[n.section]!.records.slice(0, branchRecords(sub)).flatMap((record, i) => {
         const camera = recs[n.from - SPAWN_AHEAD + i]!;
-        return place(record, n.stage, n.section, camera.section, colorSet(main, camera.stage, camera.section))
-          .map((p) => ({ ...picturedOf(p), record: i, at: i * RECORD_UNITS + p.ahead }))
-          .filter((p) => p.at <= n.steps * STEP_POSITIONS);
+        return place(record, n.stage, n.section, camera.section, colorSet(main, camera.stage, camera.section)).map(
+          (p) => ({ ...picturedOf(p), record: i, at: i * RECORD_UNITS + p.ahead }),
+        );
       }),
     );
   });
+  const onBranch = (n: (typeof branches)[number][number]) => (p: { readonly at: number }) =>
+    p.at <= n.steps * STEP_POSITIONS;
+  const besideBranches = branchSpawned.map((roads, course) =>
+    roads.map((things, j) => things.filter(onBranch(branches[course]![j]!))),
+  );
   const standingBeside = besideBranches.map((roads) =>
     roads.map((things) =>
       things.filter((p) => !p.water && p.described.curve === STANDING_CURVE && p.described.pieces.length),
@@ -354,6 +361,24 @@ export function topSpeedCourses(set: RomSet) {
   ];
   const steepest = gradeUnit(sub) * Math.max(...all.map((r) => Math.abs(r.grade)));
   const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
+  // What its read account counts, over its four courses: each thing its records put out, by its table, placed or
+  // why not; and the skies, colors, sky changes, tunnels and overpasses they read and show.
+  type Placed = NotPlacedReason | 'placed';
+  type Thing = (typeof spawned)[number][number] & ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>;
+  const tableOf = (p: Thing) => (p.roadside ? 'roadside' : p.bank ? 'banks' : 'events');
+  const counted = {
+    things: {
+      roadside: [] as Placed[],
+      events: [] as Placed[],
+      banks: [] as Placed[],
+    },
+    read: { pictures: new Set<string>(), sets: new Set<number>(), colors: new Set<string>() },
+    shown: { pictures: new Set<string>(), sets: new Set<number>(), colors: new Set<string>() },
+    changes: 0,
+    tunnels: 0,
+    overpasses: { records: 0, dark: 0 },
+  };
+  const countThing = (p: Thing, why: NotPlacedReason | 'placed') => counted.things[tableOf(p)].push(why);
   const courses = TOP_SPEED_ROUTES.map((route, course) => {
     const id = route.id;
     const name = `TOP SPEED ${id.at(-1)!.toUpperCase()}`;
@@ -588,6 +613,33 @@ export function topSpeedCourses(set: RomSet) {
       return [...runs.values()];
     });
     const things = [...ownThings, ...bankThings, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
+    // Its things as the read account counts them: its own road's placed where they stand on the course (a flat thing
+    // as the ground's Strips, a piece of no picture that hits as its gate's body, a bank as its band), one of no piece
+    // and no hit drawing nothing; those beside a road not taken placed where they lie on it as drawn, a piece of no
+    // picture drawing nothing there, as they have no body.
+    const onCourse = (s: number) => s >= 0 && s <= length;
+    for (const p of spawned[course]!.map(picturedOf)) {
+      const s = back + p.record * RECORD_METRES + p.ahead * POSITION_METRES;
+      const standing = p.described.curve === STANDING_CURVE && p.described.pieces.length;
+      const why = (shown: boolean) => (!shown ? 'unread' : onCourse(s) ? 'placed' : 'off-course');
+      if (p.water || p.flat) countThing(p, 'placed');
+      else if (p.bank) countThing(p, why(bankBands.has(p.index)));
+      else if (!p.described.pieces.length) countThing(p, p.hit ? why(true) : 'empty');
+      else countThing(p, why(!!standing));
+    }
+    notTaken.forEach((n, j) => {
+      const from = back + n.from * RECORD_METRES;
+      const end = from + n.steps * n.step;
+      for (const p of branchSpawned[course]![j]!) {
+        const standing = p.described.curve === STANDING_CURVE && p.described.pieces.length;
+        if (!onBranch(n)(p)) countThing(p, 'off-course');
+        else if (p.water || p.flat)
+          countThing(p, from + p.record * RECORD_METRES < end - 1e-6 ? 'placed' : 'off-course');
+        else if (p.bank) countThing(p, 'unread');
+        else if (!p.described.pieces.length) countThing(p, 'empty');
+        else countThing(p, standing ? 'placed' : 'unread');
+      }
+    });
     // Its tunnels, where their walls hold the car (`limitStretches`): its road and its sky dark there, at once at
     // their ends (an estimate, not confirmed: the dark is taken over the walls).
     // Under an overpass the road is dark too, from its near deck, whose line begins the dark road, to its far
@@ -663,6 +715,25 @@ export function topSpeedCourses(set: RomSet) {
           JSON.stringify(bakeSky(k.image, topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1)),
         );
       }
+    for (const c of recordSkies) {
+      counted.read.pictures.add(`horizon ${c.a}`).add(`clouds ${c.b}`);
+      counted.read.sets.add(c.set);
+    }
+    if (tunnels.length) counted.read.sets.add(0);
+    for (const k of skyKnots) {
+      counted.shown.pictures.add(`horizon ${k.state.a}`).add(`clouds ${k.state.b}`);
+      counted.shown.sets.add(inTunnel(k.s) ? 0 : k.state.sky);
+    }
+    const colorsOf = (c: { readonly set: number; readonly scene: number }) =>
+      [roadColors.surface(c.set, c.scene), ground(c.set, c.scene)].join();
+    looks.forEach((look, i) => {
+      if (i === 0 || !(look.holds || looks[i - 1]!.holds)) counted.read.colors.add(colorsOf(own(i)));
+    });
+    for (const c of joined.colors) counted.shown.colors.add(colorsOf(c));
+    counted.changes += records.filter((r, i) => skyChange(r.record.scene) && i + 1 < records.length).length;
+    counted.tunnels += records.filter((r) => tunnelRecord(r.record)).length;
+    counted.overpasses.records += records.filter((r) => r.record.event === OVERPASS).length;
+    counted.overpasses.dark += under.length;
     const path = new CoursePath(pieces);
     const yawOrigin = skyYawOrigin(SKY_MIDDLE, SKY_TURN);
     // Its colors' stretches, each place's: its change's colors, then where it is drawn as on a hill or dark.
@@ -1037,7 +1108,6 @@ export function topSpeedCourses(set: RomSet) {
         things: besideThings.length,
         water: besideFlats.flat().filter((w) => w.open).length,
         patches: besideFlats.flat().filter((w) => !w.open).length,
-        banks: besideBranches[course]!.flat().filter((p) => p.bank).length,
         reached,
         clear: round3(clear),
       },
@@ -1063,9 +1133,38 @@ export function topSpeedCourses(set: RomSet) {
       ground: groundSides.left.map(([s, m]) => [round1(s), m]),
     };
   });
+  // The read account: each table its display routines read, a row summed over the four courses.
+  const readShown = <T>(read: ReadonlySet<T>, shown: ReadonlySet<T>) =>
+    tally(read, (v) => (shown.has(v) ? 'placed' : 'unread'));
+  const account = readAccount([
+    accountRow({ table: 'roadside things', read: 'S 0x6812', ...tally(counted.things.roadside, (why) => why) }),
+    accountRow({ table: "events' things", read: 'S 0x69DE', ...tally(counted.things.events, (why) => why) }),
+    accountRow({ table: 'cloud banks', read: 'S 0x6BB0', ...tally(counted.things.banks, (why) => why) }),
+    accountRow({
+      table: "bands' pictures",
+      read: 'M 0x8E62',
+      ...readShown(counted.read.pictures, counted.shown.pictures),
+    }),
+    accountRow({ table: "bands' colors", read: 'M 0x86F4', ...readShown(counted.read.sets, counted.shown.sets) }),
+    accountRow({ table: 'sky changes', read: 'M 0x890C', records: counted.changes, placed: counted.changes }),
+    accountRow({
+      table: "road's and ground's colors",
+      read: 'M 0x47D6',
+      ...readShown(counted.read.colors, counted.shown.colors),
+    }),
+    accountRow({ table: 'tunnels', read: 'S 0x58F2', records: counted.tunnels, placed: counted.tunnels }),
+    accountRow({
+      table: "overpasses' dark road",
+      read: 'M 0x3A0C',
+      records: counted.overpasses.records,
+      placed: counted.overpasses.dark,
+      notPlaced: { unread: counted.overpasses.records - counted.overpasses.dark },
+    }),
+  ]);
   return {
     outputs,
     report: {
+      account,
       positionMetres: Number(POSITION_METRES.toPrecision(6)),
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,

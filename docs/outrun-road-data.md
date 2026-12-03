@@ -836,6 +836,39 @@ and are not committed.
   lines either side of the car stand `k1`'s median 136.0 px apart there, this game's lane 137.6 px at its 40 px/m.
 - **Start.** The start line's place is checked with the scenery, which places the start gantry.
 
+## OUTRUN's read account
+
+The conversion's report holds OUTRUN's [read account](original-road-data.md#the-read-account) (`outrun-account`),
+over the roads raised, a row a table:
+
+- **Scenery types' entries** (M 0x3CB2, the spawn). The scenery is counted by its types' entries, not its points: the
+  spawn reads an entry into each object it brings out, its drawing, sprite, palette and place, where a point names
+  only its type, a count and a road position. Its records are the entries the roads' runs bring out into a slot
+  ([Placing scenery](#placing-scenery): the stages' points to their length, the fork and goal stretches' points), each
+  once by its type and place, however many points and roads bring it out. One is placed where a road places it; off
+  the course where it only passes the car past its road's end or lies wholly below the ground; `unread` where its
+  drawing has no handler read ([Sprites](#sprites)).
+- **Start objects** (M 0x3B48), the records the word at 0x2B6E counts, and **the flag waver** (M 0x5E94), its one
+  object: each placed where it stands at the game's start, off the course as an entry is.
+- **The figures after the goals** (M 0x588A), each object its set-up makes at each goal raised ([The figures after the
+  goals](#the-figures-after-the-goals)), counted by object, not by its lists' blocks: placed where it is a figure the
+  scene's last tick shows or the shadow it casts then; `moving` for the car's door, inside and shadow (the shadow its
+  routine tests as the car's); `effect` for one that ran and ended before the last tick, the dust and smoke and their
+  shadows; `unread` for one that never runs in the scene.
+- **Backgrounds' layers** (M 0xD9C6), **sky ramps** (M 0x8D06) and **tile palettes** (M 0xDD94), each stage's layers'
+  entry, its ramp and its palettes with its patch ([Backgrounds](#backgrounds)), a record a stage, placed in its sky.
+- **The forks' stage changes** (M 0x8874), each side of each fork of rows 1 to 4: placed where a road raised takes it,
+  off the course (the road not taken) where none does.
+- **The fork's scroll targets** (M 0xDAA8), the words by road position at the table the `lea.l` at 0xDABC loads, to the
+  revs' table at 0x30C80: the conversion does not read them.
+- **Road colors** (M 0x91F8), each stage's centre line's, lane lines', edges' and surface's four words: the first two
+  of each color but the centre line's are placed; the next two where they repeat them, and the centre line's where
+  they are the surface's halves, in which the road is drawn; any other is `unread`.
+- **Grounds** (M 0x91F8), each stage's ground's 16 words: its 15th and 16th are placed, the 14 far horizon shades are
+  `unread`.
+
+OUTRUN has no passages.
+
 ## OUTRUN's constants
 
 OUTRUN's own constants and fixed rules are these (`outrun-constants`), the conversion's choices ([Rules](original-road-data.md#rules-of-the-originals)): what

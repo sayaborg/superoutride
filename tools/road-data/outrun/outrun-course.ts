@@ -10,7 +10,8 @@ import { outrunRoad, routeName, routeSpans } from './outrun-layout.js';
 import { CENTRE_INSIDE, checkRoadRom, readStartWidth } from './outrun-cross-section.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { micrometre } from '../shared/section-writing.js';
-import { roadObjects, type ObjectPlacement } from './outrun-scenery.js';
+import { roadObjects, type EntryRead, type ObjectPlacement, type ReadOutcome } from './outrun-scenery.js';
+import { outrunAccount } from './outrun-account.js';
 import { stageSky } from './outrun-backgrounds.js';
 import { bakeSky, SKY_HORIZON } from '../shared/sky-baking.js';
 import { lineAhead } from '../out-run-hardware/object-approach.js';
@@ -75,7 +76,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
     clock,
   };
   // What lies on the ground, its materials beneath it, and each board's width and reach across.
-  const { uses, skipped } = outrunSceneryUses(programs);
+  const { uses } = outrunSceneryUses(programs);
   const words = assembleSprites(set);
   const { colored, extents, lower } = boardShapes(programs.main, words, uses);
   const boardImage = boardNames(programs.main, uses);
@@ -92,6 +93,8 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   let finalName: ((name: string, shaded: boolean) => string) | undefined;
   const starts = startObjects(programs.main);
   const goalStop = readGoalStop(programs.main);
+  // What every road's run read, for the read account.
+  const [entries, startReads, goalsRaised] = [[] as EntryRead[], [] as ReadOutcome[][], new Set<number>()];
   // Every set's roads, OUTRUN's own first, each named among its set.
   const routes = OUTRUN_ROAD_SETS.flatMap(({ title, routes: set }) =>
     set.map((route) => ({ ...route, name: routeName(route, set, title) })),
@@ -112,12 +115,11 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       // A joined thing's picture as named, a board's as the uses that remain name it.
       pictureName: (o) => (joining.extents.has(o.image) ? o.image : finalName!(o.image, o.shades)),
       objects: (points, road) => {
-        const { placements, checkpoints, dropped, ended, start } = roadObjects(programs.main, points, {
-          ...road,
-          ahead,
-          starts,
-          clock,
-        });
+        const run = roadObjects(programs.main, points, { ...road, ahead, starts, clock });
+        const { placements, checkpoints, dropped, ended, start } = run;
+        entries.push(...run.entries);
+        startReads.push(run.startReads);
+        for (const goal of road.goals) goalsRaised.add(goal.number);
         // The figures after each goal, standing before where the camera stops.
         const figures = goalFigurePlacements(programs.main, road.goals, { ...road, ahead });
         // No car passes where the original stops it after a goal: what stands beyond has no body, as the figures.
@@ -198,21 +200,26 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       joined: joined.map((thing) => thing.report),
       plan: routes.map((route, k) => ({ route: route.id, ...plan[k]! })),
       unlayered: joining.unlayered(),
-      notConverted: Object.fromEntries([...skipped].map(([kind, n]) => [`kind ${kind}`, n])),
       skies: rows.flat().map(skyName),
+      account: outrunAccount(programs.main, {
+        stages: rows.flat().map((number) => stages.get(number)!),
+        rows,
+        entries,
+        startReads,
+        goals: goalsRaised,
+      }),
     },
   };
 };
 
 /**
  * Every way OUTRUN's scenery shows a sprite: its stages' points to their length, every point of its fork and goal
- * stretches, the figures after each goal and the objects at the start; and how many entries of each drawing are no
- * object.
+ * stretches, the figures after each goal and the objects at the start; an entry of a drawing no handler is read for
+ * shows none.
  */
 export function outrunSceneryUses(programs: OutrunPrograms) {
   const length = stageLength(programs.main);
   const uses: BoardUse[] = [];
-  const skipped = new Map<number, number>();
   const points = [
     ...readStages(programs.main)
       .flat()
@@ -224,10 +231,7 @@ export function outrunSceneryUses(programs: OutrunPrograms) {
   for (const type of types)
     for (const e of readSceneryType(programs.main, type).entries) {
       const shown = sceneryRoutine(programs.main, e.flags, e.y);
-      if (!shown) {
-        skipped.set(e.flags >> 4, (skipped.get(e.flags >> 4) ?? 0) + 1);
-        continue;
-      }
+      if (!shown) continue;
       uses.push(
         liftedUse(
           programs.main,
@@ -266,7 +270,7 @@ export function outrunSceneryUses(programs: OutrunPrograms) {
         o.y,
       ),
     );
-  return { uses, skipped };
+  return { uses };
 }
 
 /** A stage's name as it lies in its images' and Sections' names. */

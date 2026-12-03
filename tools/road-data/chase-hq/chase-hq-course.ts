@@ -67,7 +67,7 @@ import {
   darkRecord,
   dirtRecord,
 } from './chase-hq-road-across.js';
-import { chaseHqPlacements, type ChaseHqHit, type ChaseHqPlacement } from './chase-hq-objects.js';
+import { chaseHqPlacements, GATE, type ChaseHqHit, type ChaseHqPlacement } from './chase-hq-objects.js';
 import { chaseHqRoadLevels, chaseHqRoadPicture, type RoadColor } from './chase-hq-road-picture.js';
 import {
   assembleChaseHqMain,
@@ -90,6 +90,7 @@ import {
 } from './chase-hq-road.js';
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { passageSteps } from '../shared/passage-steps.js';
+import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
@@ -256,6 +257,22 @@ export function chaseHqCourses(set: RomSet) {
     }),
   );
   const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
+  // What its read account counts, over its five courses.
+  const counted = {
+    tableThings: [] as boolean[],
+    eventThings: [] as boolean[],
+    read: { sets: new Set<number>(), modes: new Set<number>(), scenes: new Set<number>(), palettes: new Set<number>() },
+    shown: {
+      sets: new Set<number>(),
+      modes: new Set<number>(),
+      scenes: new Set<number>(),
+      palettes: new Set<number>(),
+    },
+    changes: 0,
+    tunnels: 0,
+    dirt: 0,
+    gates: { records: 0, dark: 0 },
+  };
   const courses = Array.from({ length: STAGES }, (_, stage) => {
     const side = sideOf(stage);
     const id = `chase-hq-${stage + 1}`;
@@ -297,6 +314,11 @@ export function chaseHqCourses(set: RomSet) {
     const pieces = [{ length: back, turn: 0 }, ...coursePieces(main, records)];
     const length = back + records.length * RECORD_METRES;
     // Its things at their stations, in station order, those placed off the course left out.
+    const onCourse = (s: number) => s >= 0 && s <= length;
+    for (const thing of courseThings[stage]!)
+      (thing.table ? counted.tableThings : counted.eventThings).push(
+        onCourse(back + thing.record * RECORD_METRES + thing.ahead * POSITION_METRES),
+      );
     const things = courseThings[stage]!.map((thing) => {
       const lateral = thing.lateral * metresAcross;
       return {
@@ -309,7 +331,7 @@ export function chaseHqCourses(set: RomSet) {
         sprites: spritesOf(thing, lateral),
       };
     })
-      .filter((t) => t.s >= 0 && t.s <= length)
+      .filter((t) => onCourse(t.s))
       .sort((a, b) => a.s - b.s || a.lateral - b.lateral);
     // Its tunnels as passages ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
     // each entry mouth's face laid again at equal steps as far as its exit mouth, so fine that the eye sees nothing
@@ -412,6 +434,22 @@ export function chaseHqCourses(set: RomSet) {
       recordChanges,
       recordChanges.slice(1).map((c) => ({ at: c.record * RECORD_METRES + back, length: c.ticks * tickMetres })),
     );
+    for (const r of records) {
+      const mode = backgroundMode(main, r);
+      if (mode !== null) {
+        counted.read.modes.add(mode);
+        for (const set of mode === 4 ? [1] : [0, 2]) counted.read.sets.add(set);
+      }
+      counted.read.scenes.add(r.scene);
+      counted.read.palettes.add(r.palette);
+    }
+    for (const c of changes.colors) {
+      counted.shown.sets.add(c.set);
+      counted.shown.modes.add(c.mode);
+      counted.shown.scenes.add(c.scene);
+      counted.shown.palettes.add(c.palette);
+    }
+    counted.changes += recordChanges.length;
     const stretches = colorStretches(changes.colors, changes.changes, 0, length);
     const skyKnots = changes.colors.map((c, i) => ({
       s: i === 0 ? 0 : changes.changes[i - 1]!.at,
@@ -509,6 +547,10 @@ export function chaseHqCourses(set: RomSet) {
         return darkRecord(r) || gated ? 'dark' : 'lit';
       };
     const places = [placesOf(records, true), placesOf(other, false)];
+    counted.tunnels += records.filter(darkRecord).length;
+    counted.dirt += records.filter(dirtRecord).length;
+    counted.gates.records += records.filter((r) => r.event === GATE).length;
+    counted.gates.dark += gates.length;
     const placeEnds = [gates.flat(), []] as const;
     // A band's part: its edges, its body, the ground beyond, or a body line's pen.
     type Part = 'edge' | 'body' | 'ground' | number;
@@ -994,9 +1036,37 @@ export function chaseHqCourses(set: RomSet) {
       passageSteps: passages.length,
     };
   });
+  // The read account: each table its display routines read, a row summed over the five courses.
+  const shownOf = (read: ReadonlySet<number>, shown: ReadonlySet<number>) =>
+    tally(read, (v) => (shown.has(v) ? 'placed' : 'unread'));
+  const onCourse = (things: readonly boolean[]) => tally(things, (on) => (on ? 'placed' : 'off-course'));
+  const account = readAccount([
+    accountRow({ table: "roads' things", read: 'M 0x9170', ...onCourse(counted.tableThings) }),
+    accountRow({ table: "events' things", read: 'M 0x92AA', ...onCourse(counted.eventThings) }),
+    accountRow({ table: 'far bands', read: 'M 0x60A4', ...shownOf(counted.read.sets, counted.shown.sets) }),
+    accountRow({ table: 'nearer bands', read: 'M 0x6048', ...shownOf(counted.read.modes, counted.shown.modes) }),
+    accountRow({ table: "scenes' colors", read: 'M 0xEA6', ...shownOf(counted.read.scenes, counted.shown.scenes) }),
+    accountRow({ table: 'sky changes', read: 'M 0x5FA0', records: counted.changes, placed: counted.changes }),
+    accountRow({
+      table: 'road palette',
+      read: 'M 0xF20',
+      ...shownOf(counted.read.palettes, counted.shown.palettes),
+    }),
+    accountRow({ table: "stages' edge colors", read: 'M 0xE46', records: STAGES, placed: STAGES }),
+    accountRow({ table: 'dirt road', read: 'S 0x4ED2', records: counted.dirt, placed: counted.dirt }),
+    accountRow({ table: 'tunnels', read: 'S 0x340C', records: counted.tunnels, placed: counted.tunnels }),
+    accountRow({
+      table: "gates' dark road",
+      read: 'M 0x45A30',
+      records: counted.gates.records,
+      placed: counted.gates.dark,
+      notPlaced: { 'off-course': counted.gates.records - counted.gates.dark },
+    }),
+  ]);
   return {
     outputs,
     report: {
+      account,
       positionMetres: Number(POSITION_METRES.toPrecision(6)),
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,

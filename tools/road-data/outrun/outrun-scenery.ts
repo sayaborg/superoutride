@@ -96,6 +96,20 @@ export interface ObjectPlacement {
   readonly parts?: readonly { readonly across: number; readonly width: number }[];
 }
 
+/**
+ * How a record a road's run read ended ([the read account](../../../docs/original-road-data.md#the-read-account)): placed,
+ * passing the car past the road's end (`beyond`, also where the run ends before it passes), wholly below the ground
+ * (`below`), or of a drawing no handler is read for (`unconverted`).
+ */
+export type ReadOutcome = 'placed' | 'beyond' | 'below' | 'unconverted';
+
+/** A scenery type's entry brought out into a slot: its type, its entry (from 0) and how it ended. */
+export interface EntryRead {
+  readonly type: number;
+  readonly entry: number;
+  outcome: ReadOutcome;
+}
+
 /** The flag waver's slot, an object of its own outside the scenery's 79: the original's 95, counted from its 3. */
 const FLAG_WAVER_SLOT = 92;
 
@@ -188,9 +202,10 @@ export function runRoadObjects(
   placements: ObjectPlacement[];
   /** Where an object that grants the checkpoint's time passes the car. */
   checkpoints: number[];
-  notConverted: Map<number, number>;
-  /** Where each entry not converted stands, by its drawing. */
-  unconverted: { drawing: number; position: number }[];
+  /** Each scenery entry brought out into a slot, and how it ended. */
+  entries: EntryRead[];
+  /** How each of `starts` ended, in their order. */
+  startReads: ReadOutcome[];
   /** The objects brought out while every slot was taken, which the original never shows. */
   dropped: number;
   /** The objects the points a stretch's end ended had still to bring out (and how many of them solid). */
@@ -202,8 +217,8 @@ export function runRoadObjects(
   const startWidth = readStartWidth(main);
   const placements: ObjectPlacement[] = [];
   const checkpoints: number[] = [];
-  const notConverted = new Map<number, number>();
-  const unconverted: { drawing: number; position: number }[] = [];
+  const entries: EntryRead[] = [];
+  const startReads: ReadOutcome[] = options.starts.map(() => 'beyond');
   // The start's objects stand by the grid's road as COCONUT BEACH's by its left road, at the game's start's width.
   const startShift = options.startRoad + startWidth;
   const place = (
@@ -215,13 +230,13 @@ export function runRoadObjects(
     y: number,
     apart: boolean,
     start = false,
-  ) => {
+  ): ReadOutcome => {
     const pixelUnits = routinePixelUnits(main, use.routine);
     if (grantsTime(main, use.routine)) checkpoints.push(position);
-    if (position >= options.end) return;
+    if (position >= options.end) return 'beyond';
     const size = objectSize(main, use);
     // What lies wholly below the ground is never seen: not placed.
-    if (liesBelowGround(y, size.height * pixelUnits)) return;
+    if (liesBelowGround(y, size.height * pixelUnits)) return 'below';
     const width = size.width * pixelUnits;
     // Across from the roads' middle: an object is from the left road's centre, a right-side one from the right's
     // unless its routine keeps it by the left where the roads were apart; a cloud by the middle, whatever its x.
@@ -255,6 +270,7 @@ export function runRoadObjects(
       order,
       slot,
     });
+    return 'placed';
   };
 
   // What an object does when it passes the car.
@@ -274,7 +290,7 @@ export function runRoadObjects(
   const sorted = (line: number, slot: number) => [line * 1024 + slot, slot] as const;
   const ended = { objects: 0, solid: 0 };
   const start = { passing: 0, sized: 0 };
-  for (const o of options.starts) {
+  for (const [k, o] of options.starts.entries()) {
     const use = {
       sprite: o.sprite,
       ...(o.frame !== undefined ? { frame: o.frame } : {}),
@@ -296,7 +312,16 @@ export function runRoadObjects(
       ...(o.ownSlot ? { ownSlot: true } : {}),
       stands: (position) => {
         start[position <= sized ? 'passing' : 'sized']++;
-        place(use, `start ${o.line}`, order, Math.min(position, sized), o.x, o.y, (o.flags & 4) !== 0, true);
+        startReads[k] = place(
+          use,
+          `start ${o.line}`,
+          order,
+          Math.min(position, sized),
+          o.x,
+          o.y,
+          (o.flags & 4) !== 0,
+          true,
+        );
       },
     });
   }
@@ -375,13 +400,15 @@ export function runRoadObjects(
         held.add(slot);
         const order = sorted(depth >>> 8, slot);
         const apart = options.originalWidth(road) > rightFromLeftWidth;
+        const read: EntryRead = { type: running.point.type, entry: running.entry / 8, outcome: 'beyond' };
+        entries.push(read);
         live.push({
           depth,
           half: halved.has(drawing),
           slot,
           stands: shown
             ? (position) =>
-                place(
+                (read.outcome = place(
                   {
                     sprite: e.sprite,
                     mirrored: (e.flags & 1) !== 0,
@@ -395,11 +422,8 @@ export function runRoadObjects(
                   16 * e.x,
                   e.y,
                   apart,
-                )
-            : (position) => {
-                notConverted.set(drawing, (notConverted.get(drawing) ?? 0) + 1);
-                unconverted.push({ drawing, position });
-              },
+                ))
+            : () => (read.outcome = 'unconverted'),
         });
       }
       running.cursor++;
@@ -432,8 +456,8 @@ export function runRoadObjects(
     // Objects at one station written as the sprite list draws them, by their slots.
     placements: placements.sort((a, b) => a.position - b.position || a.slot - b.slot),
     checkpoints,
-    notConverted,
-    unconverted,
+    entries,
+    startReads,
     dropped,
     ended,
     start,

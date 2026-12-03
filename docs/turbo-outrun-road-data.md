@@ -414,6 +414,33 @@ TURBO OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
   above the road ([The programs' clock](original-road-data.md#the-programs-clock)), its item's x unused.
 - **Boards.** `toutrun-strip-<size list>` and `-mirrored`, by chosen lines as the other boards.
 
+## TURBO OUTRUN's read account
+
+The conversion's report holds TURBO OUTRUN's [read account](original-road-data.md#the-read-account)
+(`turbo-outrun-account`), over its four legs, a row a table:
+
+- **Scenery types' items** (M 0x5E6A, the spawn). The scenery is counted by its types' items, not its points: the spawn
+  reads an item into each object it brings out, its kind and place, where a point names only its type, a count and a
+  road position. Its records are the items the legs' runs bring out into an object ([Placing TURBO OUTRUN's
+  scenery](#placing-turbo-outruns-scenery): each stage's points to its end), each once by its type and place, however
+  many points bring it out. One is placed where it stands, a dip ([TURBO OUTRUN's courses](#turbo-outruns-courses))
+  among them; off the course where it only lies wholly below the road; `unread` where it never reaches the car's line.
+- **Start objects** (M 0xFE78), each leg's start list's items 0 to c ([TURBO OUTRUN's
+  programs](#turbo-outruns-programs)): placed where it stands, off the course as an item is; `unread` for the item
+  written over and one that never reaches the car's line.
+- **Start figures** (M 0x5446), each leg's records, each placed where it stands.
+- **Backgrounds** (M 0x1CDCA), **sky ramps** (M 0x15A10) and **tile palettes** (M 0x1D386), each stage's background
+  entry, its ramp and its palettes with its patches ([TURBO OUTRUN's backgrounds](#turbo-outruns-backgrounds)), a
+  record a stage, placed in its sky.
+- **Stage changes** (M 0x10832), each stage after a leg's first, placed where its sky and colors come in.
+- **Road colors** (M 0x1800), each stage's centre line's, lane lines', edges' and surface's four words: each color's
+  first two are placed, and its next two, road 1's, where they are road 0's; the centre line's are `empty`, the road
+  ROM's picture drawing no centre line; any other is `unread`.
+- **Grounds** (M 0x1800), each stage's ground's 16 words: its 15th and 16th are placed, the 14 far horizon shades are
+  `unread`.
+
+TURBO OUTRUN has no passages: its bridges and arches are scenery items.
+
 ## TURBO OUTRUN's constants
 
 TURBO OUTRUN's own constants and fixed rules, which its ROMs do not hold or hold only in its encrypted main program

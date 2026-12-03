@@ -55,6 +55,7 @@ import {
 import { shownGateParts, superHangOnJoining } from './super-hang-on-joined.js';
 import { floats } from '../shared/sprite-rules.js';
 import { superHangOnCourse } from './super-hang-on-layout.js';
+import { superHangOnAccount } from './super-hang-on-account.js';
 import { ENDING, LANE } from './super-hang-on-constants.js';
 import { coloredColumns, paletteName } from '../shared/pixel-grid.js';
 import { BACK_WIDTH, PIXEL_ASPECT, SCREEN_ROWS, SHADOW_PEN } from '../sega-16/display.js';
@@ -150,7 +151,7 @@ function courseGrades(sub: Uint8Array, sections: readonly Section[], length: num
   return { grades, passed };
 }
 
-/** The four courses' documents and reports, the pictures they show and their skies. */
+/** The four courses' documents and reports, the pictures they show, their skies and the read account. */
 export function superHangOnCourses(set: RomSet) {
   const programs = assembleSuperHangOnPrograms(set);
   const words = assembleSuperHangOnSprites(set);
@@ -308,6 +309,12 @@ export function superHangOnCourses(set: RomSet) {
       document: b.road.write(ground, named),
     },
   }));
+  const account = superHangOnAccount(
+    main,
+    courses.map(({ sections, scenery }, c) => ({ sections, scenery, goal: goal.scenery[c]! })),
+    gates,
+    bringOuts,
+  );
   // The top speed with the turbo as the display shows it.
   const topKmh = rules.turbo * displayKmh(main);
   return {
@@ -324,6 +331,7 @@ export function superHangOnCourses(set: RomSet) {
     ground,
     factor,
     topKmh,
+    account,
   };
 }
 
@@ -377,6 +385,7 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       joined: built.joined.map((thing) => thing.report),
       plan: built.planned,
       skies: skies.length,
+      account: built.account,
     },
   };
 };

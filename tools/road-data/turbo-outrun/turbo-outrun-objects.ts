@@ -91,7 +91,7 @@ export interface PlacingReport {
  * The objects on leg `leg`'s course: `objects` from the scenery model, each stage's from its course position
  * `start(stage)`, by the road width `width` (units, by course position), which their laterals follow, and the
  * original's (`originalWidth`, straight between its points), by which the roads are apart for one as it comes out;
- * with the leg's start figures and the runs' stops.
+ * with the leg's start figures and the runs' stops, and those of `objects` below the road (`belowGround`).
  */
 export function turboOutrunPlacements(
   main: Uint8Array,
@@ -106,10 +106,11 @@ export function turboOutrunPlacements(
     readonly ahead: (line: number) => number;
     readonly clock: ProgramClock;
   },
-): { placed: PlacedObject[]; report: PlacingReport } {
+): { placed: PlacedObject[]; report: PlacingReport; belowGround: StandingObject[] } {
   const { width } = inputs;
   const { rightFromLeftWidth } = readConstants(main);
   const placed: PlacedObject[] = [];
+  const belowGround: StandingObject[] = [];
   const start = { passing: 0, sized: 0 };
   const breakable: Record<string, number> = {};
   let strips = 0,
@@ -151,6 +152,7 @@ export function turboOutrunPlacements(
     // What lies wholly below the ground is never seen: not placed.
     if (liesBelowGround(height, readSizeList(main, sizes, 1)[0]!.height * pixel)) {
       below++;
+      belowGround.push(o);
       continue;
     }
     // Where it stands: a start object where it passes the car or where its line lies ahead of the car, the nearer; a
@@ -237,6 +239,7 @@ export function turboOutrunPlacements(
   }
   return {
     placed,
+    belowGround,
     report: {
       placed: placed.length,
       start,

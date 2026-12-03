@@ -485,6 +485,31 @@ road to 7.80 m below it and hit nothing its car can reach; the others hit from 8
 m). That the bands keep no width or period on the screen however near, as the original's do, is the replacement [the
 rule](original-road-data.md#strips) names.
 
+## Its read account
+
+Its report's [read account](original-road-data.md#the-read-account) (`continental-circus-account`) holds these
+tables, each a row summed over the eight courses:
+
+- **Things** (S 0xC112): the thing records (commands 2, 4 and 7) of each lap and those its stream holds before its
+  line, from its start to the record the loop names (S 0xC0D8), which the race's first lap alone reads. A station's
+  record is placed where its course lays its description there, alone, joined or a band ([Its bands](#its-bands)); a
+  description of no piece and no band is `empty`.
+- **Sky pictures** (M 0x7718): a course's three pictures at M 0xDE92, each placed as its sky's layer.
+- **Sky colors** (M 0x6E58): a course's three lines' dry colors, placed in its sky; their rain colors and lines 0's and
+  1's lightning's, which the palette task fades in while it rains (M 0x6F82, 0x71CA, 0x7156; research notes), `effect`,
+  none in BRAZIL, where the weather task never rains (S 0xD892).
+- **Banks along the road** (M 0x4E68): the 512 words at M 0x4EC4, each placed where its stripes read it.
+- **Road's colors** (M 0x6E4A): each course's groups its lines' words take, open road's, its zones' kinds', its pit
+  lanes' and BG0's fill's, each its 12 banks' colors, placed where its course reads them.
+- **Zones** (S 0xC28A): the zone records of each lap and before its line, placed where they lie in a zone its course
+  lays.
+- **Pit lanes** (S 0xC25E): the pit lane records of each lap and before its line, each placed as its pit lane.
+- **Zones' side pieces** (S 0x2F20): each zone as the handler keeps it whose kind has bit 15 set, its side face (S
+  0x2F28) or its side pieces (S 0x2FAA to 0x307A), placed where its course lays them as a band.
+
+A record before a line is read by no part of the conversion. Its passages are its things' (its ceilings, its tunnels'
+starts and ends) and its zones' side pieces. It has no sky changes: each course's sky is set once at the race's start.
+
 ## Its conversion
 
 `continental-circus-course` writes the eight courses to `content/originals/courses/` (`continental-circus-brazil` to

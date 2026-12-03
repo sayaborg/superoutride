@@ -82,6 +82,7 @@ import { courseModel } from '../shared/course-models.js';
 import { EXPLOSION_SCRIPT, polePositionIIExplosion } from './pole-position-ii-explosion.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
+import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
 export const POLE_POSITION_II_CONVERSION_VERSION = 20;
@@ -546,9 +547,18 @@ export function polePositionIICourses(set: RomSet) {
       ...report,
     };
   });
+  // The read account: the special objects are the race's objects besides the gantry and the flagman.
+  const account = polePositionIIAccount(p, {
+    boards: scenery,
+    boardPlaced: (place) => boardOf.has(boardName(pictures[place.kind]!)),
+    specials: COURSE_IDS.map((_, c) => readObjects(p, c).filter((o) => o.kind === PUDDLE || o.kind === ARCH)),
+    objectPlaced: (place) => (parts.get(place.kind)?.length ?? 0) > 0,
+    roadPalettes: palettes,
+  });
   return {
     outputs,
     report: {
+      account,
       names,
       speedFactor: factor,
       intervalMetres: round3(metres),

@@ -11,16 +11,17 @@ import { groundMaterial } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
+import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { micrometre } from '../shared/section-writing.js';
 import { bakeSky, sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
-import { boardScenes, boardSky, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
+import { boardScenes, boardSky, skyRamp, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
-import { ciscoHeatSkies, STAGES } from './cisco-heat-backgrounds.js';
+import { ciscoHeatSkies, sceneSteps, STAGES } from './cisco-heat-backgrounds.js';
 import {
   carUnits,
   ciscoHeatDescriptor,
@@ -106,6 +107,56 @@ const CITY: Material = 'ASPHALT';
 
 /** The speed a sky's fade is laid at, km/h: its ticks laid over the road a car covers at it. */
 const FADE_KMH = 200;
+
+/** A scene's record whose columns are this clears its plane, showing no picture (M 0xA2E6). */
+const NO_COLUMNS = 0xffffffff;
+
+/**
+ * Stage `stage`'s sky rows of its read account (end `end`): each plane's scenes, placed where they start before its end
+ * (none where they clear their plane); each plane's scenes' steps, placed where they leave their plane at its scene's
+ * own offset, as a sky lays it; its sky's sets, its first and its last placed; and where its fade begins.
+ */
+function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, stage: number, end: number) {
+  const name = nameOf(stage);
+  const scenes = ([0, 1] as const).map((plane) =>
+    accountRow({
+      table: `plane ${plane}'s scenes, ${name}`,
+      read: plane === 0 ? 'M 0xA600' : 'M 0xA1A6',
+      ...tally(boardScenes(main, board, plane, stage), (sc) =>
+        sc.start >= end ? 'off-course' : sc.from === NO_COLUMNS ? 'empty' : 'placed',
+      ),
+    }),
+  );
+  const steps = ([0, 1] as const).map((plane) =>
+    accountRow({
+      table: `plane ${plane}'s scenes' steps, ${name}`,
+      read: plane === 0 ? 'M 0xA804' : 'M 0xA3F8',
+      ...tally(
+        sceneSteps(main, board, plane, stage, end).flatMap((list) =>
+          list.map((step, k) => list.slice(0, k).reduce((rows, s) => rows + s.rows, 0) === 0 && step.rate === 0),
+        ),
+        (level) => (level ? 'placed' : 'unread'),
+      ),
+    }),
+  );
+  const fade = skyFade(main, stage);
+  const faded = fade.at < end;
+  const sets = accountRow({
+    table: `the sky's sets, ${name}`,
+    read: 'M 0xED9C',
+    records: LAST_SKY_SET + 1,
+    placed: faded ? 2 : 1,
+    notPlaced: faded ? { unread: LAST_SKY_SET - 1 } : { 'off-course': LAST_SKY_SET },
+  });
+  const change = accountRow({
+    table: `the sky's fade, ${name}`,
+    read: 'M 0xEFF6',
+    records: 1,
+    placed: faded ? 1 : 0,
+    notPlaced: { 'off-course': faded ? 0 : 1 },
+  });
+  return [...scenes, ...steps, sets, change];
+}
 
 const idOf = (stage: number) => `cisco-heat-stage-${stage + 1}`;
 const nameOf = (stage: number) => `STAGE ${stage + 1}`;
@@ -270,6 +321,11 @@ export function ciscoHeatCourses(set: RomSet) {
     };
   };
   const uses = boardUses();
+  // Its read account, a row a table: the sky's rows, then each stage's.
+  const ramp = skyRamp(programOf(2), board, stagePalettes(main, 0)[1]).rows.length;
+  const account: AccountRow[] = [
+    accountRow({ table: "the sky's rows", read: 'R2 0x1B80', records: ramp, placed: ramp }),
+  ];
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, cpus, stage);
     const colors = ciscoHeatSpritePalette(main, stage);
@@ -333,6 +389,8 @@ export function ciscoHeatCourses(set: RomSet) {
     }));
     // Where each corner's board and row stand, filled as its sprites are placed.
     const across: { at: number; boards: (number | null)[]; row: [number, number] }[] = [];
+    // Why each of its objects of kind 0 its sprites do not place is not placed.
+    const unplaced = new Map<CiscoHeatObject, NotPlacedReason>();
     const {
       laid,
       plan,
@@ -497,14 +555,26 @@ export function ciscoHeatCourses(set: RomSet) {
         });
         return objects[stage]!.plain.flatMap((o) => {
           const to = moved.get(o);
-          if (to === null) return [];
+          // On the street ahead of a corner, which the course does not take, where no place beyond its limit is.
+          if (to === null) {
+            unplaced.set(o, 'off-course');
+            return [];
+          }
           const p = to?.p ?? o.position;
           const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
-          if (!to && road === 1 && p >= leavesAt && p >= notTakenEnd) return [];
+          // Past the road not taken's end.
+          if (!to && road === 1 && p >= leavesAt && p >= notTakenEnd) {
+            unplaced.set(o, 'off-course');
+            return [];
+          }
           const place = ciscoHeatPlace(main, o, pixel);
           const lift = place.bottom * UP;
           const board = boards.get(boardOf(o).name);
-          if (!board) return [];
+          // A sprite of its shadow alone, which draws no board.
+          if (!board) {
+            unplaced.set(o, 'empty');
+            return [];
+          }
           // A hit within its picture's columns, as the course format holds a solid part; none for a descriptor whose
           // hit would close the road (`OPEN`) where it stands on it.
           const meets = (to || !OPEN.has(o.descriptor)) &&
@@ -529,6 +599,16 @@ export function ciscoHeatCourses(set: RomSet) {
       },
     });
     outputs.course(id, laid.document);
+    // Its read account: its objects, each of kind 0 placed but where its sprites leave it, those of the other kinds,
+    // which the program moves or picks, not read; and its skies.
+    const objectRow = accountRow({
+      table: `objects, ${name}`,
+      read: 'M 0xDDFE',
+      ...tally(objects[stage]!.all, (o) => (o.kind !== 0 ? 'unread' : (unplaced.get(o) ?? 'placed'))),
+    });
+    if (objectRow.placed !== placed.length)
+      throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
+    account.push(objectRow, ...skyAccount(main, board, stage, end));
     // Where its two roads part, how far apart in height their screens read them, metres.
     const apartOver = (from: number, to: number) => {
       let most = 0;
@@ -573,12 +653,11 @@ export function ciscoHeatCourses(set: RomSet) {
       // What stands across each such corner's street ahead: how far on its board stands, metres, and its row's objects
       // placed and not.
       across,
-      // Its objects: placed, their hits, those not placed (other kinds, above the course, past the road not taken), and
-      // where their pictures' bottom edges lie over their roads, metres: at 10, 50 and 90 %, and how many above 1 m.
+      // Its objects: placed, their hits, and where their pictures' bottom edges lie over their roads, metres: at 10, 50
+      // and 90 %, and how many above 1 m (those not placed are its account's).
       objects: {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
-        notPlaced: objects[stage]!.all.length - placed.length,
         bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * UP)),
       },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
@@ -592,6 +671,7 @@ export function ciscoHeatCourses(set: RomSet) {
       acrossMetres: Number(ACROSS.toPrecision(6)),
       skies: skies.size,
       courses,
+      account: readAccount(account),
     },
   };
 }

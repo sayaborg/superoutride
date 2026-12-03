@@ -182,8 +182,21 @@ function frontWords(p: FinalLap2, c: number) {
   const words = Array.from({ length: FRONT_ROWS.count }, (_, r) =>
     ids.map((column) => word(p.data, columns + 16 * column + 2 * r)),
   );
-  return { rows: words, register: register! };
+  // The block's lists' words, from the end of its offsets to the last list's end, and those the arrangement takes.
+  const listed = (end - block) / 2 - SECTIONS;
+  const taken = new Set(
+    pieces.flatMap(([section, first, last]) =>
+      Array.from({ length: last - first + 1 }, (_, i) => block + offsets[section]! + 2 * (first + i)),
+    ),
+  );
+  return { rows: words, register: register!, lists: { words: listed, taken: taken.size } };
 }
+
+/**
+ * Course c's front lists as the read account counts them: the words of its block's lists (the slave's 0x2030), and how
+ * many of them K's arrangement takes (`frontWords`).
+ */
+export const frontLists = (p: FinalLap2, c: number) => frontWords(p, c).lists;
 
 /**
  * Where the front's bottom row lies, rows below the horizon: the master's 0x65A6 sets face 1's y scroll 0xF0 less the

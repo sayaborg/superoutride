@@ -346,6 +346,28 @@ keep their legs and signal as pieces, and their corners and banner are one band 
   (`p045+p046`, `p045+p047`, `p045+p048`); 52 placements. A gate's pieces and band are written together at their
   middle across, in their objects' order, the band after the legs and the signal, as the original draws it over them.
 
+## SUPER HANG-ON's read account
+
+The conversion's report holds its [read account](original-road-data.md#the-read-account) (`super-hang-on-account`), a
+row a table summed over the four courses' sections, each record counted where the course table runs it:
+
+- **Scenery points** (M 0x6AF0, object 11): each section's points to their end. A point is placed when an item it
+  brings out stands ([Placing SUPER HANG-ON's scenery](#placing-super-hang-ons-scenery)); one object 11 never takes
+  lies past its section's last position (M 0x676E), `off-course`.
+- **The goal's scenery points** (M 0x6816, the longs at 0x1801A): each course's points to their end, placed as the
+  goal's crowd; a point whose type has no items is `empty`.
+- **Gates' parts** (M 0x6E48): the six templates at 0x7274, each placed when a gate shows it.
+- **Skies** (M 0x6900): each section's 32 sky words, placed as its sky's ramp.
+- **Backgrounds' palettes** (M 0x1DCC): each section's background's list entries. An entry is placed when a tile word
+  of its bands names its palette; one no shown tile names is `unread`, what else draws with it not read.
+- **Backgrounds' tile maps** (M 0x9CFA): each section's eight steps' parts, a part placed when it draws in a band
+  ([SUPER HANG-ON's backgrounds](#super-hang-ons-backgrounds)), `empty` when it draws only in rows not shown.
+- **Background numbers** (M 0x671E): each section's byte at 0x9EB4, placed as its sky's change.
+- **Road and ground colors** (M 0x6900): each section's four road pairs and its ground's, placed in its stretch.
+- **Stripes** (M 0x16EA): the 32 phases' tables, each placed in the stripes' rates.
+
+SUPER HANG-ON has no passages.
+
 ## SUPER HANG-ON's constants
 
 SUPER HANG-ON's own constants and fixed rules, which its ROMs do not hold, are these (`super-hang-on-constants`,

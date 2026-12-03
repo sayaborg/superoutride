@@ -380,6 +380,32 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   of its box. The GOAL gate's body is its left post's hit, 3.89 m about its point; its right post's box, from 11.09 m
   right of P, lies wholly beyond its picture too, 1.7 m past its last colored column, and adds none.
 
+## TOP SPEED's read account
+
+Its report's [read account](original-road-data.md#the-read-account) holds a row a table, each summed over its four
+courses' records, from GO to the records laid on past its goal, and the first records of each branch not taken whose
+things the original puts out (`branchRecords`):
+
+- **Its roadside things** (S 0x6812), **its events' things** (S 0x69DE: a tunnel's mouths and lamps, an overpass, water,
+  a gantry) and **its cloud banks** (S 0x6BB0): each thing its records put out ([Where it stands](#its-things)). Beside
+  its own road a thing is placed where it stands on its course (water and a ground patch as the ground's Strips, a gate's
+  right post as a part of the gate's body, a bank as its band), `off-course` past its end, and `empty` where its
+  descriptor has no piece and no hit. Beside a road not taken it is placed where it lies on the road as drawn
+  ([Beside a road not taken](#its-things)), `off-course` beyond it, `empty` where its descriptor has no piece, and
+  `unread` where it is a bank.
+- **Its bands' pictures** (M 0x8E62) and **bands' colors** (M 0x86F4): the horizon and cloud pictures and the color
+  sets its courses' records take, set 0 where a course has a tunnel; placed where one of its skies shows it ([Its
+  skies](#its-skies)).
+- **Its sky changes** (M 0x890C): its courses' change records, each placed.
+- **Its road's and ground's colors** (M 0x47D6): the surface and ground colors its records' color sets and fields
+  give, but on a change record and the one after it, which hold those before; placed where a change's colors are
+  theirs.
+- **Its tunnels** (S 0x58F2): its records of event 3, each placed as its walls and dark road.
+- **Its overpasses' dark road** (M 0x3A0C): its records of event 4, placed where a near and a far deck bound the dark
+  road.
+
+Its sky changes and passages are its records' own bytes; it has a table of every kind.
+
 ## TOP SPEED's conversion
 
 `top-speed-course` writes the four courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d`), their

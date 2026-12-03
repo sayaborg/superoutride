@@ -36,6 +36,7 @@ import {
   SKY_TURN,
 } from './continental-circus-backgrounds.js';
 import {
+  beforeItsLine,
   COMMAND,
   continentalCircusLap,
   curveTable,
@@ -50,6 +51,7 @@ import {
   type BandOf,
 } from './continental-circus-boards.js';
 import { assembleContinentalCircusSprites } from './continental-circus-sprites.js';
+import { continentalCircusAccount, type AccountCourse } from './continental-circus-account.js';
 import { BIG_SPRITE } from '../taito/z-sprites.js';
 import {
   continentalCircusThings,
@@ -379,7 +381,13 @@ export function continentalCircusCourses(set: RomSet) {
   ];
   const picture = continentalCircusRoadPicture(main, set.data(CONTINENTAL_CIRCUS_ROAD_ROM));
   const { halfMetres, pixelMetres } = picture;
-  const bank = stripeBank(main);
+  // The banks' table's words its stripes read, for its read account.
+  const bankTable = stripeBank(main);
+  const bankWords = new Set<number>();
+  const bank = (place: number) => {
+    bankWords.add((Math.floor(place) >> 2) & 0x1ff);
+    return bankTable(place);
+  };
   const attributes = zoneAttributes(main, sub);
   const fill = roadEntry(continentalCircusFill(main, tiles));
   // A lateral unit, metres: the road's half width over 0x40000 (`HALF_WIDTH_UNITS`); a height unit is UP of it, a row
@@ -456,7 +464,40 @@ export function continentalCircusCourses(set: RomSet) {
           band: bandOf(zoneFace.face, `contcirc-zone-${z.kind.toString(16)}`),
         })),
     ];
-    return { id, c, name, lap, laid, station, heights, inputs, zones, pits, things, fixed: { screenBands, passages } };
+    // Its account's records: each station's descriptions and those laid there, things or bands; its zones, each
+    // whether its side piece is laid; and the records before its line.
+    const laidAt = (at: number) => [
+      ...things.filter((t) => t.at === at).flatMap((t) => t.things.flat()),
+      ...[...screenBands, ...passages]
+        .filter((b) => b.at === at)
+        .flatMap((b) => b.band.described.map((d) => d.address)),
+    ];
+    const account = {
+      name,
+      records: lap.records,
+      before: beforeItsLine(sub, c),
+      stations: stations.map((t) => ({ addresses: t.addresses, laid: laidAt(t.at) })),
+      zones: lapZoneList.map((zone) => ({
+        zone,
+        side: screenBands.some((b) => b.band.described[0] === zoneFace.face && b.at === zone.to - zoneFace.nearer.by),
+      })),
+      pitLanes: pits.length,
+    };
+    return {
+      id,
+      c,
+      name,
+      lap,
+      laid,
+      station,
+      heights,
+      inputs,
+      zones,
+      pits,
+      things,
+      fixed: { screenBands, passages },
+      account,
+    };
   });
   const keyOf = (addresses: readonly number[]) => addresses.join('+');
   const boards = new Map(
@@ -491,6 +532,7 @@ export function continentalCircusCourses(set: RomSet) {
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
   const levels = pitLaneLevels(main, attributes.openWords);
   const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
+  const accountCourses: AccountCourse[] = [];
   const courses = laps.map(({ id, c, name, lap, laid, station, heights, inputs, zones, pits, things, fixed }) => {
     const { length, scale, report } = laid;
     const pieces = curvePlan(laid.intervals, scale);
@@ -500,7 +542,13 @@ export function continentalCircusCourses(set: RomSet) {
     // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
     // a period takes, the rest the surface's Strips repeated at the period at the lap's mean position, from the race's
     // first lap's place of its line (K, 2026-11-10).
-    const colors = continentalCircusRoadColors(main, c);
+    // The road's colors, and the groups of them it reads, for its read account.
+    const roadColors = continentalCircusRoadColors(main, c);
+    const groupsRead = new Set<number>();
+    const colors = (b: number, group: number, pen: number) => {
+      groupsRead.add(group);
+      return roadColors(b, group, pen);
+    };
     const mean = length / lap.length;
     const period = BANK_PERIOD * mean;
     const zero = -(lap.place % BANK_PERIOD) * mean;
@@ -595,7 +643,8 @@ export function continentalCircusCourses(set: RomSet) {
       ...pitStrips,
     ];
     const sky = `${id}-sky`;
-    outputs.file(`images/${sky}.json`, JSON.stringify(bakeSky(sky, continentalCircusSky(main, tiles, c), UP)));
+    const skyBands = continentalCircusSky(main, tiles, c);
+    outputs.file(`images/${sky}.json`, JSON.stringify(bakeSky(sky, skyBands, UP)));
     const limits = {
       left: [
         [0, -limit],
@@ -678,6 +727,18 @@ export function continentalCircusCourses(set: RomSet) {
       lines: pitLines,
     });
     outputs.course(id, course.document);
+    // The road's color groups its lines' words take: open road's, its zones' kinds', its pit lanes' and BG0's fill's.
+    const lineWords = [attributes.open, ...zones.map((z) => attributes.of(z.kind))];
+    accountCourses.push({
+      ...laps[c]!.account,
+      skyLayers: skyBands.layers.length,
+      groups: new Set([
+        ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
+        ...(pits.length ? roadBGroups : []),
+        fill.group,
+      ]),
+      groupsRead,
+    });
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     const scaled = factor * within.factor;
@@ -749,6 +810,7 @@ export function continentalCircusCourses(set: RomSet) {
   return {
     outputs,
     report: {
+      account: continentalCircusAccount(accountCourses, described, bankWords),
       laps: LAPS,
       lateralMetres: Number(lateral.toPrecision(5)),
       // Its things' pictures: how many, those joined of several descriptions, and the most body parts one has.

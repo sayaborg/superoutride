@@ -55,6 +55,7 @@ import { COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Sky, groundColor } from './final-lap-2-backgrounds.js';
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
+import { finalLap2Account } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
 export const FINAL_LAP_2_CONVERSION_VERSION = 22;
@@ -516,7 +517,6 @@ export function finalLap2Courses(set: RomSet) {
         // The grades' factors: the lap's (its length by the clock over its length as laid) and its model's.
         factors: { lap: round3(laidHeights.factor), model: model ? round3(within.factor) : null },
       },
-      unseen: read[c]!.length - scenery[c]!.length,
       ...(edges && {
         narrowest: {
           width: round3(right - left[narrowest]!),
@@ -528,9 +528,17 @@ export function finalLap2Courses(set: RomSet) {
       ...report,
     };
   });
+  // The read account: a class 3 object is placed where its kind's picture shows.
+  const account = finalLap2Account(p, {
+    scenery: read,
+    shows: (kind) => boardOf.has(kind),
+    underpasses,
+    underpassPlaced: underpassBoard !== undefined,
+  });
   return {
     outputs,
     report: {
+      account,
       names,
       unitMetres: Number(unit.toPrecision(6)),
       intervalMetres: round3(interval),

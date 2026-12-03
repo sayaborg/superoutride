@@ -73,6 +73,16 @@ export interface StageRun {
 }
 
 /**
+ * A record a leg's run read into an object ([the read account](../../../docs/original-road-data.md#the-read-account)): a
+ * scenery type's item (its type and place from 0) or a leg's start object (its leg and its place in the start list),
+ * and the object it stood as, or null where it never reached the car's line.
+ */
+export interface ItemRead {
+  readonly item: { readonly type: number; readonly index: number } | { readonly leg: number; readonly start: number };
+  stood: StandingObject | null;
+}
+
+/**
  * Each leg's objects with `slots` objects for scenery (108 the original's), from `stages[n]`'s scenery points, by its
  * ticks in the limit of a speed falling to 0 ([Original road data](../../../docs/original-road-data.md#time-made-into-position)):
  * the road position passes each place, and a unit of advance comes once a `phaseUnit` from the leg's GO; what the
@@ -96,7 +106,7 @@ export function turboOutrunObjects(
   main: Uint8Array,
   stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
-): { objects: StandingObject[]; runs: StageRun[] } {
+): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
   const tick = (options.kmh * options.clock.step) / 65536;
   const unit = phaseUnit(options.clock);
   return runLegs(main, stages, options, (leg) => {
@@ -165,9 +175,10 @@ export function runLegs(
   stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
   stepping: (leg: LegRun) => void,
-): { objects: StandingObject[]; runs: StageRun[] } {
+): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
   const objects: StandingObject[] = [];
   const runs: StageRun[] = [];
+  const reads: ItemRead[] = [];
   const kinds = new Map<number, ReturnType<typeof readKind>>();
   const kindOf = (kind: number) => kinds.get(kind) ?? kinds.set(kind, readKind(main, kind)).get(kind)!;
   const tick = (options.kmh * options.clock.step) / 65536;
@@ -179,10 +190,17 @@ export function runLegs(
       readonly line: number | null;
       readonly unit: string;
       stood: boolean;
+      readonly read: ItemRead;
     };
     const slots: (Live | null)[] = new Array<Live | null>(options.slots).fill(null);
-    readStartObjects(main, first / LEG_STAGES).shown.forEach((item, i) => {
+    const starts = readStartObjects(main, first / LEG_STAGES);
+    starts.shown.forEach((item, i) => {
       const line = (item.b6 << 8) | item.b7;
+      const read: ItemRead = {
+        item: { leg: first / LEG_STAGES, start: starts.hidden >= 0 && i >= starts.hidden ? i + 1 : i },
+        stood: null,
+      };
+      reads.push(read);
       slots[i] = {
         depth: line << 16,
         item,
@@ -190,6 +208,7 @@ export function runLegs(
         line,
         unit: `start ${line}`,
         stood: false,
+        read,
       };
     });
     let stage = first,
@@ -205,6 +224,7 @@ export function runLegs(
       remaining: number;
       pattern: number;
       index: number;
+      number: number;
       type: ReturnType<typeof readTurboOutrunSceneryType>;
     };
     let running = null as Running | null;
@@ -223,6 +243,7 @@ export function runLegs(
           remaining: point.count * type.items.length,
           pattern: type.pattern,
           index: 0,
+          number: point.type,
           type,
         };
         acted = true;
@@ -240,12 +261,15 @@ export function runLegs(
           }
           if (!out) continue;
           const item = running.type.items[running.index]!;
+          const index = running.index;
           running.remaining--;
           running.index = (running.index + 1) % running.type.items.length;
           tally().brought++;
           const free = slots.indexOf(null);
           if (free < 0) tally().dropped++;
-          else
+          else {
+            const read: ItemRead = { item: { type: running.number, index }, stood: null };
+            reads.push(read);
             slots[free] = {
               depth: item.flags & 2 ? ((item.b6 << 8) | item.b7) << 16 : 0x10000,
               item,
@@ -253,7 +277,9 @@ export function runLegs(
               line: null,
               unit: `tick ${ticks}`,
               stood: false,
+              read,
             };
+          }
         }
         running.cursor++;
         acted = true;
@@ -270,7 +296,7 @@ export function runLegs(
         o.depth = approached(main, APPROACH, o.depth, advance, routine === FAR_STRIP);
         if (!o.stood && o.depth >>> 16 >= CAR_LINE) {
           o.stood = true;
-          objects.push({
+          o.read.stood = {
             stage,
             position: road,
             item: o.item,
@@ -279,7 +305,8 @@ export function runLegs(
             unit: o.unit,
             slot: s,
             stoodLine: o.depth >>> 16,
-          });
+          };
+          objects.push(o.read.stood);
           if (routine === GATE_POST && o.line === null && !gated && !stopping) {
             gated = true;
             const stops = stage === last;
@@ -317,7 +344,7 @@ export function runLegs(
     });
     for (const run of legRuns) runs.push({ ...run, brought: 0, dropped: 0, ended: 0, ...tallies.get(run.stage) });
   }
-  return { objects, runs };
+  return { objects, runs, reads };
 }
 
 /**

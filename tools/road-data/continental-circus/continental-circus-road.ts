@@ -134,6 +134,24 @@ export function continentalCircusLap(sub: Uint8Array, course: number): Continent
   };
 }
 
+/**
+ * The records course `course`'s stream holds before its lap's line (0 to 7), which the stream task reads in the race's
+ * first lap alone: from its stream's start to the record the loop names, which the loop goes on after (S 0xC0D8), each
+ * at its running position from the stream's start.
+ */
+export function beforeItsLine(sub: Uint8Array, course: number): LapRecord[] {
+  const start = streamOf(sub, course);
+  let loop = start;
+  while (sword(sub, loop + 2) !== COMMAND.loop) loop += 8;
+  const records: LapRecord[] = [];
+  let at = 0;
+  for (let a = start; a <= long(sub, loop + 4); a += 8) {
+    at += word(sub, a);
+    records.push({ at, command: sword(sub, a + 2), argument: long(sub, a + 4) });
+  }
+  return records;
+}
+
 /** A curve record's value: its argument, a signed long (S 0xC0E8). */
 const curveValue = (r: LapRecord) => r.argument | 0;
 

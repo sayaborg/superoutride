@@ -361,6 +361,28 @@ baking](original-road-data.md#sky-baking) as its one layer:
   tile's), and below the horizon the ground's, the road picture's edge. It faces as at GO, its scroll 0 (the second
   program's 0x05AE): the screen's middle column, 128, at this game's camera's centre.
 
+## POLE POSITION II's read account
+
+The conversion's report holds its [read account](original-road-data.md#the-read-account) (`pole-position-ii-account`),
+a row a table summed over the four courses, each read where the second program (S) reads it:
+
+- **Boards** (S 0x0854): each course's 24 words from 0x5A7E + 0x30c ([its objects](#pole-position-iis-objects)), each
+  placed as the board its kind's picture makes.
+- **Special objects** (S 0x0800): each course's three from 0x5C08 + 9c ([its other objects](#its-other-objects)), each
+  placed as its puddle or arch.
+- **The panorama's columns** (S 0x023A): each course's 256 entries from 0x5000 + 256c, each placed as its column of
+  [its sky](#pole-position-iis-sky).
+- **The panorama's shapes** (S 0x02EE): 0x589C's shapes to its 0, the one list every course's panorama takes, each
+  placed where it lays a tile on a row the screen shows, `empty` where it lays none.
+- **Road palettes** (S 0x0398): each course's eight from 0x5BE0 + 8c, each placed as its band's colors in its cross
+  section.
+- **The start line's palettes** (S 0x03A6): each course's two from 0x5C00 + 2c, each placed where a start line's row
+  takes it.
+
+The gantry, the flagman and the craft are placed by the second program's instructions, from no table. The palettes'
+colors are its PROMs', which the hardware reads by the palettes' and tile words' colors. POLE POSITION II has no sky
+changes, its background one panorama a course, and no passages.
+
 ## POLE POSITION II's constants
 
 `pole-position-ii-constants` holds:

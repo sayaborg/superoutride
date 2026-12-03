@@ -9,6 +9,7 @@ import { readCourses, readSection, sectionPositions } from './super-hang-on-road
 import {
   DEPTH_STEPS,
   sceneryRules,
+  type CourseScenery,
   type ScenerySpot,
   courseScenery,
   runCourseScenery,
@@ -40,7 +41,7 @@ export function courseSceneryAtSpeed(
   points: readonly (readonly SceneryPoint[])[],
   length: number,
   speed: number,
-): { spots: ScenerySpot[]; dropped: number } {
+): CourseScenery {
   const rules = sceneryRules(main);
   const step = word(main, DEPTH_STEPS + 2 * speed);
   return runCourseScenery(main, points, ({ objects, control, stand, nextSection, done }) => {

@@ -49,6 +49,7 @@ import { CHECK_TYPE, GOAL_TYPE, JUMP, LANE, COURSE_ID } from './enduro-racer-con
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { layCourse, pair, skyName } from './enduro-racer-layout.js';
+import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
 export const ENDURO_RACER_CONVERSION_VERSION = 54;
@@ -96,7 +97,8 @@ export function enduroRacerCourse(set: RomSet) {
   if (starts.size !== 1) throw romDiffers("The start's templates do not stand at one position");
   const hit = hitWidth(programs);
   // The objects, their things of several pieces one picture each, the others' pictures named by the uses left.
-  const joining = enduroRacerJoining(main, words, enduroRacerObjects(programs, unit), {
+  const objects = enduroRacerObjects(programs, unit);
+  const joining = enduroRacerJoining(main, words, objects, {
     unit,
     pixelUnits: zoom.pixelUnits,
     metres,
@@ -166,6 +168,14 @@ export function enduroRacerCourse(set: RomSet) {
     name: skyName(s),
     document: bakeSky(skyName(s), stageSky(programs, planes, s, ground.left), PIXEL_ASPECT),
   }));
+  // The read account: each spot's objects, those left as they are and then each thing's pieces, as `spots` lists them.
+  const joined = new Set(joining.members.flat());
+  const spotObjects = [...objects.flatMap((_, k) => (joined.has(k) ? [] : [[k]])), ...joining.members];
+  const account = enduroRacerAccount(programs, run.count, {
+    leftOut: new Set(built.leftOut.flatMap((i) => spotObjects[i]!)),
+    slopes: built.slopes,
+    water: built.water.laid,
+  });
   return {
     ...built,
     cross,
@@ -185,6 +195,7 @@ export function enduroRacerCourse(set: RomSet) {
     hitWidth: hit * unit,
     topKmh: topKmh(programs),
     water: built.water,
+    account,
     // The jumps' shape, and how they join.
     jumps: {
       count: jumps.length,
@@ -264,7 +275,6 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       narrowed: built.pictures
         .filter((p) => p.colored > built.hitWidth && built.placed.some((o) => o.image === p.name && o.body))
         .map((p) => ({ name: p.name, colored: round3(p.colored) })),
-      onOtherPassages: built.dropped,
       onRoad: built.onRoad.length,
       onRoadByStage: Array.from(
         { length: built.run.count },
@@ -279,6 +289,7 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       unlayered: built.unlayered,
       lowered: built.loweredBy,
       skies: skies.length,
+      account: built.account,
     },
   };
 };

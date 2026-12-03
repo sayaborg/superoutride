@@ -385,3 +385,29 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
 - **Their hits.** The program meets the car with an object at height 0 on the car's road between its descriptor's
   columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its +0 is its +2
   (M 0xE8AE to 0xE964): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
+
+## Its read account
+
+Its report holds its [read account](original-road-data.md#the-read-account) (`account`, `cisco-heat-course`), the sky's
+rows' table once and then each table a stage reads, a row a stage (`STAGE n` in its name), its range from the stage's
+start to its end ([its conversion](#its-conversion)):
+
+- **The sky's rows** (R2 0x1B80): its 224 rows, each placed in every sky's ramp ([its skies](#its-skies)).
+- **Objects** (M 0xDDFE): the stage's records before its end ([its objects](#its-objects)). One of kind 0 is placed
+  where its sprite stands on the course; on the street ahead of a right angle where no place beyond the course's limit
+  is, or past the road not taken's end, `off-course`; a sprite of its shadow alone, `empty`. Those of the other kinds,
+  which the program moves or picks, are `unread`.
+- **Plane 0's scenes** (M 0xA600) and **plane 1's scenes** (M 0xA1A6): the scenes to the table's end, each placed where
+  it starts before the stage's end, `empty` where it clears its plane (its columns 0xFFFFFFFF), `off-course` past the
+  end.
+- **Plane 0's scenes' steps** (M 0xA804) and **plane 1's** (M 0xA3F8): a scene's steps from its +1A, 8 bytes each (its
+  start, rows and rate), its first and each one after starting before the next scene's start or the stage's end. A step
+  is placed where it leaves its plane at its scene's own offset, the steps before it moving it no rows and its rate 0,
+  as a sky lays it; the rest are `unread`.
+- **The sky's sets** (M 0xED9C, M 0xEF62): its first set and the eight its fade lays, the first and the last placed
+  ([its colours](#its-colours)), those between `unread`; all but the first `off-course` where the fade begins past the
+  end.
+- **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
+
+Its road colors and its passages are not yet in its account: what draws a deck's ceiling over its road is not yet
+found.

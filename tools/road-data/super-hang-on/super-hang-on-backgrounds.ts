@@ -53,14 +53,24 @@ export function backgroundPalettes(main: Uint8Array, number: number) {
   return { address, palettes: ram };
 }
 
+/** A part of a background's drawing: where it lies, its column and row, its size and its content's address. */
+export interface BackgroundPart {
+  readonly address: number;
+  readonly column: number;
+  readonly row: number;
+  readonly width: number;
+  readonly height: number;
+  readonly content: number;
+}
+
 /**
- * The tile map course `course`'s section `order` draws: its eight steps the longs at 0x9ED8 + 4 × (base + 8 × order + s),
- * base its course's byte at 0x9EA0; a step {word parts − 1, then parts {word column, word row, long content}}, a content
- * {word width − 1, word height − 1, then its tile words row by row}. Columns wrap at 256.
+ * The parts course `course`'s section `order` draws, in their order: its eight steps the longs at 0x9ED8 + 4 × (base +
+ * 8 × order + s), base its course's byte at 0x9EA0; a step {word parts − 1, then parts {word column, word row, long
+ * content}}, a content {word width − 1, word height − 1, then its tile words row by row}.
  */
-export function backgroundMap(main: Uint8Array, course: number, order: number): Uint16Array {
-  const map = new Uint16Array(MAP_COLUMNS * MAP_ROWS);
+export function backgroundParts(main: Uint8Array, course: number, order: number): BackgroundPart[] {
   const base = u8(main, STEP_BASES + course);
+  const list: BackgroundPart[] = [];
   for (let s = 0; s < STEPS_A_SECTION; s++) {
     const step = long(main, STEPS + 4 * (base + STEPS_A_SECTION * order + s));
     const parts = word(main, step) + 1;
@@ -68,13 +78,21 @@ export function backgroundMap(main: Uint8Array, course: number, order: number): 
       const a = step + 2 + 8 * i;
       const [column, row, content] = [word(main, a), word(main, a + 2), long(main, a + 4)];
       const [width, height] = [word(main, content) + 1, word(main, content + 2) + 1];
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++) {
-          if (row + y >= MAP_ROWS) throw romDiffers(`A background part at 0x${a.toString(16)} runs past row 31`);
-          map[(row + y) * MAP_COLUMNS + ((column + x) % MAP_COLUMNS)] = word(main, content + 4 + 2 * (y * width + x));
-        }
+      list.push({ address: a, column, row, width, height, content });
     }
   }
+  return list;
+}
+
+/** The tile map course `course`'s section `order` draws, its parts (`backgroundParts`) in order. Columns wrap at 256. */
+export function backgroundMap(main: Uint8Array, course: number, order: number): Uint16Array {
+  const map = new Uint16Array(MAP_COLUMNS * MAP_ROWS);
+  for (const { address: a, column, row, width, height, content } of backgroundParts(main, course, order))
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        if (row + y >= MAP_ROWS) throw romDiffers(`A background part at 0x${a.toString(16)} runs past row 31`);
+        map[(row + y) * MAP_COLUMNS + ((column + x) % MAP_COLUMNS)] = word(main, content + 4 + 2 * (y * width + x));
+      }
   return map;
 }
 
