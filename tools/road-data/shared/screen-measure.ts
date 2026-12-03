@@ -76,6 +76,9 @@ export interface Measure {
   look(g: Float64Array): number;
   /** JᵀJ of the differences by the borders' grades, the read road's weights held and hidden rows moving with the crest. */
   gaussNewton(g: Float64Array): Float64Array[];
+  /** CR-2d trial: the hill frames, and a frame's original rows against the read road's at its lines. */
+  readonly hill: Uint8Array;
+  screen(g: Float64Array, p: number): { D: number[]; original: number[]; read: number[]; level: number[]; hidden: boolean[]; at: number[] };
 }
 
 /** Sparse rows: the weights of each border's grade in a height difference. */
@@ -423,7 +426,23 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
 
   let hillFrames = 0;
   for (const h of hill) hillFrames += h;
-  return { cell, edges, hillFrames, cost, look, gaussNewton };
+  function screen(g: Float64Array, p: number) {
+    const at = pose(g, p);
+    frame(g, p, at);
+    const out = { D: [] as number[], original: [] as number[], read: [] as number[], level: [] as number[], hidden: [] as boolean[], at: [] as number[] };
+    for (let i = byFrame[p]!; i < byFrame[p + 1]!; i++) {
+      const s = samples[i]!;
+      const yo = rowAt(straightS[i]!, focalS[i]!, behindS[i]!, rowDot(lines, i, g), at.sin, at.cos);
+      out.D.push(s.D);
+      out.level.push(straightS[i]!);
+      out.original.push(straightS[i]! + s.difference);
+      out.read.push(Math.min(yo, env[s.step]!));
+      out.hidden.push(yo > env[s.step]!);
+      out.at.push(cameras[s.frame]! + s.D);
+    }
+    return out;
+  }
+  return { cell, edges, hillFrames, cost, look, gaussNewton, hill, screen };
 }
 
 /** The heights at the borders of grades `g` from 0: the trapezoids of each cell. */
