@@ -1,5 +1,5 @@
 /**
- * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/top-speed-road-data.md)): its seven courses, each its
+ * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/top-speed-road-data.md)): its four courses, each its
  * road from its start through its five stages to its goal, laid on back for its grid, laid by `road-layout` with its
  * plan, heights, lanes, limits, bands and materials as its programs give them, a checkpoint at each stage's end, its
  * skies in their Sections and its things; its road laid on past its goal as far as the original draws a thing from it.
@@ -87,7 +87,7 @@ import {
   TOP_SPEED,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 21;
+export const TOP_SPEED_CONVERSION_VERSION = 22;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;

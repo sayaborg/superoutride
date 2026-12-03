@@ -1131,7 +1131,7 @@ gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities 
 margin of 1.35; A has no clock for now, since its reference run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
 mended.
 
-ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to G, each one run
+ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to D, each one run
 without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE RED (`fixedColors`), from the grid's
 first slot (`own`), without rivals; the original's nitro is not made. Its traffic is of two groups (K, 2026-12-01). In
 the lanes, US vehicles alone, seven of equal weight: the Nova of 1975, the F-150 of 1975, the Wrangler of 1987, the LTD

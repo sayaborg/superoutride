@@ -1,7 +1,7 @@
 /**
  * TOP SPEED's course tables ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-course-tables)): its five
  * stages' sections, each its records and its next sections for the left and the right, and each path's goal section,
- * held by its sub program and found by the instructions that read them; its stages' paths and its seven courses; and
+ * held by its sub program and found by the instructions that read them; its stages' paths and its four courses; and
  * a road position's length.
  */
 import { instruction, u8 } from '../cpu/program-words.js';
@@ -18,8 +18,8 @@ const LAST_FIRST = 7;
 const STAGE_BYTES = 0x1000;
 const SECTION_BYTES = 0x100;
 const GOAL_INDICES = 8;
-/** Its courses, roads 0 to 6, TOP SPEED A to G (K, 2026-11-05). */
-export const COURSES = 7;
+/** Its courses, roads 0 to 3, TOP SPEED A to D (K, 2026-11-05 and 2026-12-03). */
+export const COURSES = 4;
 
 /** The frames a second of TOP SPEED's screen, as MAME's description has it, measured on the hardware. */
 export const FRAMES_A_SECOND = 60.0532;

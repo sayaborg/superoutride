@@ -54,15 +54,15 @@ records of 8 bytes a section, each section its next for the left and for the rig
   right (S 0x6812); byte 7 a thing in the middle, or a tunnel's walls' parameter (S 0x58F2). Byte 6 is read by neither
   program.
 - **The courses.** Road N takes in each stage the path N modulo the stage's count of paths, 210 roads from start to
-  goal, each N one road as no two of the counts share a factor; the courses are roads 0 to 6, which run every path of
-  every stage, TOP SPEED A to G by their paths in the fourth stage (K, 2026-11-05; `courseSections`).
+  goal, each N one road as no two of the counts share a factor; the courses are roads 0 to 3,
+  TOP SPEED A to D by their paths in the fourth stage (K, 2026-11-05; `courseSections`).
 - **The start.** The game stands the car 0xC000 positions (147.4 m) into section 0 facing back, drives it back toward
   the camera, turns it round and stands it at 0x260 (1.82 m), lane d (S 0x5344, 0x7C7E to 0x7D58, 0x7CF2), before the
   count to GO (S 0x7BE0).
 
 ## TOP SPEED's courses
 
-Seven courses, TOP SPEED A to G (`top-speed-a` to `top-speed-g`), each its road from its start through its five
+Four courses, TOP SPEED A to D (`top-speed-a` to `top-speed-d`), each its road from its start through its five
 stages' paths to its goal, the fifth stage's end (`courseSections`): 800 records, 19,654.8 m from GO. Each is laid by
 `road-layout` ([A road laid out](original-road-data.md#a-road-laid-out)), its road laid on back 186 m straight before
 its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q.'s are, and laid on past its goal
@@ -86,7 +86,7 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
 - **Its heights.** Laid as its sub program adds them ([Its heights](#its-heights)). Where a course crosses itself
   (`crossings`: its line's steps 200 m or more apart that meet), its passages move with the vertical curves (K,
   2026-12-03). Up to their goals the courses cross themselves 23 to 53 times, the road laid on back once more each and
-  the road laid on past the goal twice in B and once in C, D and G.
+  the road laid on past the goal twice in B and once in C and D.
 - **Its skies and colors** change together ([Sky baking](original-road-data.md#sky-baking), `lookChanges`): from
   each record whose sky (its pictures or its color set) or road's and ground's colors in force differ from those before,
   over the longer of the bands' wipe where its pictures change, a column a tick over 0x2C columns (M 0x8E5C, 0x8EE0 to
@@ -157,9 +157,8 @@ each record (128 − |c|) / 2 pixels of the band's 1,024 a turn, c its curve's c
 (`coursePieces`, `skyTurnPlan`). The main program's turn a frame is the class's complement to 0x8000 times the camera's
 advance over 2 (M 0x6156 to 0x6168), the band keeping 21 bits of its fraction (M 0x8A9E), and a record is 0x2000 of the
 advance ([research notes](research/top-speed.md#the-sky)). A positive class turns right: it moves the band left, as the
-scenery moves as the road turns right. The courses' classes run from 4 to 60, to 80 in E and 90 in G, their radii from
-64.6 m to 117.8 m, 166.9 m and 210.8 m. Each line's shift across in the road's picture is a replacement that cannot be
-avoided: the curves look otherwise.
+scenery moves as the road turns right. The courses' classes run from 4 to 60, their radii from 64.6 m to 117.8 m.
+Each line's shift across in the road's picture is a replacement that cannot be avoided: the curves look otherwise.
 
 ## Its road across
 
@@ -232,7 +231,7 @@ never set, so that it turns by its rows' scrolls alone: two bands of pictures ov
   table at M 0x8A2A), the horizon band always and the cloud band only in a tunnel, which the sub program's flags tell
   the main program as the run goes; a course takes the cloud band's change where its change record is a tunnel's (its
   event 3), as the records give it (`skyChanges`). Every change record but the
-  goal sections' lies in a tunnel; the goal sections' change the horizon band alone. Along the seven courses the sky
+  goal sections' lies in a tunnel; the goal sections' change the horizon band alone. Along the four courses the sky
   changes 15 to 17 times, of 27 skies.
 
 ## Its things
@@ -321,8 +320,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   pattern's offsets, its code 0xBF and the byte's low 5 bits and the camera's color set, with the bit that draws it
   under every other thing (S 0x6BB0 to 0x6BDE): the courses' byte 0x80 a bank every 0x1000 positions (12.3 m), each in
   its color set's colors (descriptors 132 to 141; the courses' 134, 138, 140 and 141), over the 23 records (565.1 m)
-  from the second stage's tenth record on every course and 6 to 46 records more in the fourth and fifth stages of all
-  but D: 80, 126, 58, 46, 74, 92 and 138 banks on A to G. A bank is tied to the road and is no part of the sky: four
+  from the second stage's tenth record on every course and 6 to 40 records more in the fourth and fifth stages of all
+  but D: 80, 126, 58 and 46 banks on A to D. A bank is tied to the road and is no part of the sky: four
   pieces of a fixed width side by side, 512 pixels across the screen about the road's place at its distance (S 0x166BA
   to 0x166CA, 0x16A30), from 0x8000 positions (98.3 m) ahead. A course lays each as a band across the road at its
   station, at P, with no body ([Strips](original-road-data.md#strips)): its picture its four pieces at the thing's
@@ -376,9 +375,9 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
 
 ## TOP SPEED's conversion
 
-`top-speed-course` writes the seven courses to `content/originals/courses/` (`top-speed-a` to `top-speed-g`), their
-32 skies (`top-speed-sky-<horizon>-<clouds>-<set>`, set 0 a tunnel's) and their things'
-pictures and bands (`topspeed-<index>`, `topspeed-<index>-across`) to `content/originals/images/` (`top-speed-course`; its conversion's version 17).
+`top-speed-course` writes the four courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d`), their
+30 skies (`top-speed-sky-<horizon>-<clouds>-<set>`, set 0 a tunnel's) and their things'
+pictures and bands (`topspeed-<index>`, `topspeed-<index>-across`) to `content/originals/images/` (`top-speed-course`; its conversion's version 22).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m
 (0x260) into its first section ([The start](#its-course-tables)); its plan by the turn the instructions give, its

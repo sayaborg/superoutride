@@ -83,7 +83,7 @@ Each line is one area as it stands, with the document that owns it.
   [Series documents](content-and-gameplay.md#series-documents)).
 - **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
   HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s
-  five, TOP SPEED's seven, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road
+  five, TOP SPEED's four, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road
   data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
   EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
   joined by one monotone cubic, their material ended at the plan's clearance and their ground at each original's own
@@ -735,7 +735,7 @@ solids](image-assets.md#model-solids)).
 
 - W123-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `832aa76f…`, on
   `codex/mercedes-benz-240d-1977-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- W123-2: OUT RUN's traffic, in each of its six classes, and TOP SPEED's, in each of its seven, take the 240D after
+- W123-2: OUT RUN's traffic, in each of its six classes, and TOP SPEED's, in each of its four, take the 240D after
   their vehicles, of weight 1; no measured product changes.
 - The loudness measurement runs its sound to −44.6 LUFS, not heard; the other 47 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process. Nothing of a diesel's own
@@ -765,7 +765,7 @@ solids](image-assets.md#model-solids)).
 - YJ-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `84aff113…`, on
   `codex/jeep-wrangler-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
 - YJ-2: TURBO OUTRUN's traffic, in each of its four classes, and ENDURO RACER's, in its one, take the Wrangler of 1987
-  in the 1995 Wrangler's place, of the same weight and place; TOP SPEED's, in each of its seven classes, takes it after
+  in the 1995 Wrangler's place, of the same weight and place; TOP SPEED's, in each of its four classes, takes it after
   its vehicles, of weight 1; no measured product changes.
 - YJ-3: the 1995 Wrangler removed, as the Mini 850 of 1964 in M850-3 (its definition, sound, listing, hand-drawn set,
   loudness entry, its place in the ledger's validation and scenario and its procedural shape), the ledger's generated
@@ -800,7 +800,7 @@ solids](image-assets.md#model-solids)).
 - SQ-1: the car added (definition, sound, listing, the set baked from K's model with two key colors, SHA-256
   `71c8ce50…`, on `codex/ford-ltd-country-squire-1979-glb-source`, never on main), the engine loudness measured again;
   no series runs it.
-- SQ-2: TOP SPEED's traffic, in each of its seven classes, and CHASE H.Q.'s, in each of its five, take the wagon after
+- SQ-2: TOP SPEED's traffic, in each of its four classes, and CHASE H.Q.'s, in each of its five, take the wagon after
   their vehicles, of weight 1 (the stage auditor's choice, not yet K's); no measured product changes.
 - The loudness measurement runs its sound to −44.9 LUFS, not heard; the other 48 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
@@ -835,7 +835,7 @@ made in this stage.
 
 - A70-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `21ba6b6e…`, on
   `codex/toyota-supra-turbo-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- A70-2: TOP SPEED's traffic, in each of its seven classes, takes the Supra after its vehicles, of weight 1 (the stage
+- A70-2: TOP SPEED's traffic, in each of its four classes, takes the Supra after its vehicles, of weight 1 (the stage
   auditor's choice); no measured product changes.
 - The loudness measurement runs its sound to −42.7 LUFS, not heard; the other 49 vehicles' entries are unchanged. The
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
@@ -866,7 +866,7 @@ solids](image-assets.md#model-solids)).
   `6d64b65f…`, on `codex/nissan-300zx-turbo-1984-glb-source` and `codex/nissan-300zx-turbo-police-1984-glb-source`,
   never on main), the police car's definition the 300ZX Turbo's, held equal by a test, its listing naming the 300ZX
   Turbo's sound; the engine loudness measured again; no series runs them.
-- ZT-2: TOP SPEED's traffic, in each of its seven classes, takes the 300ZX Turbo in the 2+2's place, of the same
+- ZT-2: TOP SPEED's traffic, in each of its four classes, takes the 300ZX Turbo in the 2+2's place, of the same
   weight; no measured product changes.
 - ZT-3: the 300ZX 2+2 and its police car removed (their definitions, sound, listings, recipes, baked sets, loudness
   entries, tests and documents; their model branches stay); the 300ZX Turbo and its police car take their selection

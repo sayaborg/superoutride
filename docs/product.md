@@ -186,12 +186,12 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - TURBO OUTRUN       | SEGA, 1989     | `toutrun`       | SECTION 1–4                                                    |
 | ARCADE TRIBUTE - POLE POSITION II   | NAMCO, 1983    | `polepos2`      | FUJI, TEST, SUZUKA, SEASIDE                                    |
 | ARCADE TRIBUTE - FINAL LAP 2        | NAMCO, 1990    | `finalap2`      | JAPAN, MONACO, ITALY, USA                                      |
-| ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–G                                                            |
+| ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–D                                                            |
 | ARCADE TRIBUTE - CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
 | ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
 
-CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its seven roads, TOP SPEED A to G ([its
+CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its four roads, TOP SPEED A to D ([its
 courses](top-speed-road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7 Turbo II of 1987
 alone through the original's traffic, without its nitro ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's
