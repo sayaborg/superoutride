@@ -57,9 +57,9 @@ export const HILL_ROWS = 1;
  */
 export const ROW_STEPS = 8192;
 export const ROW_STEP_SLACK = 1e-3;
-/** A piece is the fewest vertical curves within this many rows of the best look, the looks rounded to `LOOK_PLACES`. */
+/** A piece is the flattest road allowed whose look lies within this many rows of the best (L*, `LOOK_PLACES`). */
 export const PVI_ROWS = 0.5;
-/** The places a look is rounded to before the pieces are compared: thousandths of a row. */
+/** The places L* and the looks written are rounded to: thousandths of a row. */
 export const LOOK_PLACES = 3;
 /**
  * Two written micrometres, metres: two stations reckoned apart and each written to the micrometre lie within this when

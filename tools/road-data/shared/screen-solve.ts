@@ -367,3 +367,265 @@ function inverse(a: readonly Float64Array[]): Float64Array[] | null {
   }
   return inv;
 }
+
+/**
+ * The flattest road's solve's constants, each with its reason. A bound is met within `BOUND_TOLERANCE` of its unit (the
+ * look's a row, a bend's the grade a crest's radius turns through in a cell): far below the half row the look is held
+ * to and below what the file's grades, written to 1e-9, can show of a bend. The rounds end when every bound is met and
+ * the flatness changes by at most `SETTLED` of itself in a round; a bound's penalty grows `GROWTH` times where a round
+ * leaves its violation above a quarter of the round before's; after `ROUNDS` rounds a bound unmet stops the solve.
+ * The penalties start at `LOOK_PENALTY` and `BEND_PENALTY` times the start's flatness (at least 1) over their units'
+ * squares; the inner solves are the box minimiser's at `INNER`.
+ */
+const BOUND_TOLERANCE = 1e-4;
+const SETTLED = 1e-6;
+const GROWTH = 10;
+const ROUNDS = 60;
+const LOOK_PENALTY = 10;
+const BEND_PENALTY = 1e-4;
+const INNER = { iterations: 3000, evaluations: 6000, costTolerance: 1e-13, gradientTolerance: 1e-9, memory: 30 };
+
+/** A piece's stretch on its measure: as `PieceFrames` gives it. */
+export interface PieceShape {
+  readonly a: number;
+  readonly b: number;
+  readonly repeats?: number;
+  readonly closed?: boolean;
+  readonly open?: boolean;
+}
+
+/** How fast a road's grade may change, a metre: falling over a crest, rising through a dip. */
+export interface GradeRates {
+  readonly fall: number;
+  readonly rise: number;
+}
+
+/**
+ * A piece's unknowns: its grades on its stretch's borders that are free, each within `GRADE_LIMIT`. Its own borders are
+ * the measure's or, `repeats` given, its stretch's, laid that many times along the measure's, the road level past them.
+ * Its grade is 0 at its ends and outside them; a lap's (`closed`) is free at its start and its end's the same; an open
+ * piece's (its road ends with it) is free at its end and held past it. `toG` gives the measure's borders' grades,
+ * `toX` a gradient by them as the unknowns', `fromG` the unknowns from the measure's grades, and `own` the piece's
+ * stretch's grades.
+ */
+function unknowns(shape: PieceShape, edges: number) {
+  const { a, b, repeats, closed = false, open = false } = shape;
+  const borders = repeats ? b : edges;
+  // The piece's own border of each unknown, and the own borders holding it.
+  const first = closed ? a : a + 1;
+  const n = (open ? b : b - 1) - first + 1;
+  const ownOf = (g: Float64Array) => {
+    const o = new Float64Array(borders + 1);
+    for (let i = 0; i < n; i++) o[first + i] = g[i]!;
+    if (closed) o[b] = o[a]!;
+    if (open) for (let j = b + 1; j <= borders; j++) o[j] = o[b]!;
+    return o;
+  };
+  const tile = (o: Float64Array) =>
+    repeats
+      ? Float64Array.from({ length: edges + 1 }, (_, e) =>
+          e < repeats * b ? o[e % b]! : e === repeats * b ? o[b]! : 0,
+        )
+      : o;
+  const tileTransposed = (v: Float64Array) => {
+    if (!repeats) return v;
+    const o = new Float64Array(b + 1);
+    for (let e = 0; e <= Math.min(repeats * b, edges); e++) o[e < repeats * b ? e % b : b]! += v[e]!;
+    return o;
+  };
+  const toG = (x: Float64Array) => tile(ownOf(x));
+  const toX = (v: Float64Array) => {
+    const o = tileTransposed(v);
+    const x = new Float64Array(n);
+    for (let i = 0; i < n; i++) x[i] = o[first + i]!;
+    if (closed) x[0]! += o[b]!;
+    if (open) for (let j = b + 1; j <= borders; j++) x[n - 1]! += o[j]!;
+    return x;
+  };
+  const fromG = (g: Float64Array) =>
+    Float64Array.from({ length: n }, (_, i) => Math.min(GRADE_LIMIT, Math.max(-GRADE_LIMIT, g[first + i]!)));
+  const own = (g: Float64Array) => ownOf(fromG(g)).slice(a, b + 1);
+  return { n, toG, toX, fromG, own };
+}
+
+/** ∫ g² along a stretch's grades `o`, linear in each cell `cell` long, and its gradient by them. */
+function flatnessOf(o: Float64Array, cell: number) {
+  let q = 0;
+  const gradient = new Float64Array(o.length);
+  for (let j = 0; j + 1 < o.length; j++) {
+    const [u, v] = [o[j]!, o[j + 1]!];
+    q += (cell / 3) * (u * u + u * v + v * v);
+    gradient[j]! += (cell / 3) * (2 * u + v);
+    gradient[j + 1]! += (cell / 3) * (u + 2 * v);
+  }
+  return { q, gradient };
+}
+
+/**
+ * The bends' bounds on a stretch's grades, held by an augmented Lagrangian (Powell–Hestenes–Rockafellar): along each of
+ * its cells the grade falls by at most `fall` and rises by at most `rise` times the cell's length. Its multipliers and
+ * penalty are kept from round to round; `term` adds its value and gradient (by the stretch's grades), `update` gives
+ * the worst violation in its unit and moves the multipliers.
+ */
+function bendBounds(rates: GradeRates, cells: number, cell: number, scale: number) {
+  const unit = rates.fall * cell;
+  const [fall, rise] = [rates.fall * cell, rates.rise * cell];
+  const mu = new Float64Array(2 * cells);
+  let rho = (BEND_PENALTY * scale) / (unit * unit);
+  // The slack of bound k: the fall's on cell k / 2 (even k), the rise's (odd k).
+  const slack = (o: Float64Array, k: number) => {
+    const d = o[(k >> 1) + 1]! - o[k >> 1]!;
+    return k & 1 ? rise - d : fall + d;
+  };
+  const term = (o: Float64Array, gradient: Float64Array) => {
+    let q = 0;
+    for (let k = 0; k < mu.length; k++) {
+      const p = Math.max(0, mu[k]! - rho * slack(o, k));
+      q += (p * p - mu[k]! ** 2) / (2 * rho);
+      // d slack / d o: the fall's +1 at the cell's end, −1 at its start; the rise's the other way.
+      const sign = k & 1 ? 1 : -1;
+      gradient[(k >> 1) + 1]! += sign * p;
+      gradient[k >> 1]! -= sign * p;
+    }
+    return q;
+  };
+  const update = (o: Float64Array) => {
+    let worst = 0;
+    for (let k = 0; k < mu.length; k++) {
+      const s = slack(o, k);
+      worst = Math.max(worst, -s / unit);
+      mu[k] = Math.max(0, mu[k]! - rho * s);
+    }
+    return worst;
+  };
+  return { term, update, grow: () => (rho *= GROWTH) };
+}
+
+/** A solved piece by the flattest road's rule: its grades on the measure's borders, its look, and L*. */
+export interface Flattest {
+  readonly grades: Float64Array;
+  readonly look: number;
+  readonly best: number;
+}
+
+/**
+ * The best look within the allowed roads (the solve's first stage): the measure's whole cost least within the box, the
+ * piece's ends and, `rates` given, the bends' bounds, from level; its grades and its look.
+ */
+export function bestLook(measure: Measure, shape: PieceShape, rates?: GradeRates) {
+  const u = unknowns(shape, measure.edges);
+  const { a, b } = shape;
+  const cell = measure.cell;
+  const bends = rates
+    ? bendBounds(rates, b - a, cell, Math.max(measure.cost(u.toG(new Float64Array(u.n))).cost, 1))
+    : null;
+  let x: Float64Array = new Float64Array(u.n);
+  const inner = () =>
+    minimiseInBox(
+      (y) => {
+        const g = u.toG(y);
+        const { cost, gradient } = measure.cost(g);
+        const ownGradient = new Float64Array(b - a + 1);
+        const extra = bends ? bends.term(u.own(g), ownGradient) : 0;
+        const all = u.toX(gradient);
+        addOwn(all, ownGradient, u, shape, measure.edges);
+        return { cost: cost + extra, gradient: all };
+      },
+      x,
+      { ...INNER, lower: -GRADE_LIMIT, upper: GRADE_LIMIT },
+    );
+  x = inner();
+  if (bends) {
+    let last = Infinity;
+    for (let round = 0; ; round++) {
+      const violation = bends.update(u.own(u.toG(x)));
+      if (violation <= BOUND_TOLERANCE) break;
+      if (round + 1 >= ROUNDS)
+        throw new Error(`The best look's bends stay ${violation} of their unit past their bounds`);
+      if (violation > last / 4) bends.grow();
+      last = violation;
+      x = inner();
+    }
+  }
+  const grades = u.toG(x);
+  return { grades, look: measure.look(grades) };
+}
+
+/**
+ * A gradient by the stretch's own grades added to one by the unknowns: each own border [a, b] maps to its unknown (a
+ * lap's end to its start's, an open piece's end held past it adds nothing more within the stretch).
+ */
+function addOwn(
+  x: Float64Array,
+  ownGradient: Float64Array,
+  u: ReturnType<typeof unknowns>,
+  shape: PieceShape,
+  edges: number,
+) {
+  const { a, b } = shape;
+  const borders = shape.repeats ? b : edges;
+  const o = new Float64Array(borders + 1);
+  o.set(ownGradient, a);
+  // The unknowns' share of the own borders: toX without the tiling.
+  const first = shape.closed ? a : a + 1;
+  for (let i = 0; i < u.n; i++) x[i]! += o[first + i]!;
+  if (shape.closed) x[0]! += o[b]!;
+}
+
+/**
+ * The flattest road within half a row of the best look (the solve's second stage): ∫ g² along the stretch least with
+ * the look within `best` + `PVI_ROWS`, within the box, the piece's ends and, `rates` given, the bends' bounds, from
+ * `start` (the measure's borders' grades). The look's bound is held by an augmented Lagrangian on its squares, their
+ * rows' count held at the last round's road; each round solves the unknowns in the box, then moves the multipliers.
+ */
+export function flattestWithin(
+  measure: Measure,
+  shape: PieceShape,
+  best: number,
+  start: Float64Array,
+  rates?: GradeRates,
+): Float64Array {
+  const u = unknowns(shape, measure.edges);
+  const { a, b } = shape;
+  const cell = measure.cell;
+  const target = best + PVI_ROWS;
+  let x: Float64Array = u.fromG(start);
+  const scale = Math.max(flatnessOf(u.own(u.toG(x)), cell).q, 1);
+  const bends = rates ? bendBounds(rates, b - a, cell, scale) : null;
+  const count = (g: Float64Array) => measure.hillCost(g).cost / measure.look(g) ** 2;
+  let rows = count(u.toG(x));
+  let [mu, rho] = [0, LOOK_PENALTY * scale];
+  let [lastLook, lastBends, lastQ] = [Infinity, Infinity, NaN];
+  for (let round = 0; round < ROUNDS; round++) {
+    const bound = target * target * rows;
+    x = minimiseInBox(
+      (y) => {
+        const g = u.toG(y);
+        const o = u.own(g);
+        const { q, gradient: ownGradient } = flatnessOf(o, cell);
+        const extra = bends ? bends.term(o, ownGradient) : 0;
+        const { cost, gradient } = measure.hillCost(g);
+        const c = (bound - cost) / bound;
+        const p = Math.max(0, mu - rho * c);
+        const all = u.toX(Float64Array.from(gradient, (v) => (p * v) / bound));
+        addOwn(all, ownGradient, u, shape, measure.edges);
+        return { cost: q + (p * p - mu * mu) / (2 * rho) + extra, gradient: all };
+      },
+      x,
+      { ...INNER, lower: -GRADE_LIMIT, upper: GRADE_LIMIT },
+    );
+    const g = u.toG(x);
+    const look = measure.look(g);
+    mu = Math.max(0, mu - (rho * (bound - measure.hillCost(g).cost)) / bound);
+    const bendViolation = bends ? bends.update(u.own(g)) : 0;
+    const lookViolation = Math.max(0, look - target);
+    const q = flatnessOf(u.own(g), cell).q;
+    rows = count(g);
+    if (lookViolation <= BOUND_TOLERANCE && bendViolation <= BOUND_TOLERANCE && Math.abs(q - lastQ) <= SETTLED * q)
+      return g;
+    if (lookViolation > BOUND_TOLERANCE && lookViolation > lastLook / 4) rho *= GROWTH;
+    if (bends && bendViolation > BOUND_TOLERANCE && bendViolation > lastBends / 4) bends.grow();
+    [lastLook, lastBends, lastQ] = [lookViolation, bendViolation, q];
+  }
+  throw new Error(`The flattest road's bounds are not met within ${ROUNDS} rounds`);
+}

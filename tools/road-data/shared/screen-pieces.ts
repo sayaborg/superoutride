@@ -14,7 +14,8 @@ import type { Change, Profile } from './road-profile.js';
 
 /**
  * A piece: its stretch, metres, its grade at its start and end (a lap's; 0 otherwise; an open piece's, whose road ends
- * with it, at its start alone), and the changes of grade over it, stations from the stretch's start.
+ * with it, at its start alone), and the changes of grade over it, stations from the stretch's start: each cell's, its
+ * grade linear along it.
  */
 export interface Piece {
   readonly stretch: number;
@@ -45,38 +46,40 @@ export interface OriginalPieces {
   piece(name: string): (Piece & { readonly inputs: string; readonly cycles?: number }) | undefined;
 }
 
-/** Grades and stations nearer than this are one: the file writes stations to the micrometre and changes to 1e-9. */
+/** Grades nearer than this are one: the file writes grades to 1e-9. */
 const SAME_IN_FILE = 1e-8;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
 /**
- * A piece's changes at `path`, admitted: each `[from, to, change]` within `[0, stretch]`, `from` before `to`; their sum
- * 0, so that the grade ends as it starts (`start`), but on a piece `open` at its end; the grade, at the changes' ends
- * where it is steepest, within `GRADE_LIMIT`.
+ * A piece's grades on its cells' borders at `path`, admitted (`stretch` metres over them): within `GRADE_LIMIT`; 0 at its
+ * start but on a lap (`closed`), whose end's is its start's; 0 at its end but on a lap and on a piece `open` at its end.
+ * Its changes: each cell's change of grade, linear along it, where it changes.
  */
-function admitPiece(value: unknown, path: string, stretch: number, start: number, open: boolean): Change[] {
-  requireInput(Array.isArray(value), path, "A piece's changes are an array");
-  const changes = value.map((c: unknown, i) => {
-    requireInput(
-      Array.isArray(c) && c.length === 3 && c.every(isNumber),
-      `${path}/${i}`,
-      'A change is [from, to, change]',
-    );
-    const [from, to, change] = c as number[];
-    requireInput(0 <= from! && from! < to! && to! <= stretch, `${path}/${i}`, 'A change lies within its stretch');
-    return Object.freeze({ from: from!, to: to!, change: change! });
-  });
-  requireInput(
-    open || Math.abs(changes.reduce((sum, c) => sum + c.change, 0)) <= SAME_IN_FILE,
-    path,
-    "A piece's grade ends as it starts",
+function admitPiece(value: unknown, path: string, stretch: number, closed: boolean, open: boolean): Change[] {
+  requireInput(Array.isArray(value) && value.every(isNumber), path, "A piece's grades are numbers");
+  const grades = value as number[];
+  if (stretch === 0) {
+    requireInput(grades.length === 0, path, 'A level piece has no grades');
+    return [];
+  }
+  requireInput(grades.length >= 2, path, 'A piece has a grade at each end');
+  grades.forEach((g, i) =>
+    requireInput(Math.abs(g) <= GRADE_LIMIT + SAME_IN_FILE, `${path}/${i}`, `A piece's grade passes ±${GRADE_LIMIT}`),
   );
-  const grade = (s: number) =>
-    changes.reduce((g, c) => g + c.change * Math.min(1, Math.max(0, (s - c.from) / (c.to - c.from))), start);
-  for (const s of [0, ...changes.flatMap((c) => [c.from, c.to])])
-    requireInput(Math.abs(grade(s)) <= GRADE_LIMIT + SAME_IN_FILE, path, `A piece's grade passes ±${GRADE_LIMIT}`);
-  return changes;
+  const [first, last] = [grades[0]!, grades.at(-1)!];
+  requireInput(closed || first === 0, path, "A piece's grade starts at 0 but on a lap");
+  requireInput(
+    closed ? last === first : open || last === 0,
+    path,
+    "A piece's grade ends at 0, a lap's as it starts, but on a piece open at its end",
+  );
+  const cell = stretch / (grades.length - 1);
+  return grades
+    .slice(1)
+    .flatMap((g, j) =>
+      g === grades[j] ? [] : [Object.freeze({ from: j * cell, to: (j + 1) * cell, change: g - grades[j]! })],
+    );
 }
 
 /** A stretch at `path`: metres, positive. */
@@ -132,15 +135,11 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
       );
       // A piece whose screen shows no hill is level: no stretch, no changes.
       const stretch = p.stretch === null ? 0 : admitStretch(p.stretch, `${path}/stretch`);
-      requireInput(
-        p.grade === undefined || isNumber(p.grade),
-        `${path}/grade`,
-        "A lap's grade at its start is a number",
-      );
-      const grade = (p.grade as number | undefined) ?? 0;
+      requireInput(p.closed === undefined || p.closed === true, `${path}/closed`, 'A lap is marked true');
       requireInput(p.open === undefined || p.open === true, `${path}/open`, 'An open piece is marked true');
-      const changes = admitPiece(p.changes, `${path}/changes`, stretch, grade, p.open === true);
-      requireInput(stretch > 0 || (changes.length === 0 && grade === 0), path, 'A level piece has no changes');
+      requireInput(!(p.closed && p.open), path, 'A lap does not end');
+      const changes = admitPiece(p.grades, `${path}/grades`, stretch, p.closed === true, p.open === true);
+      const grade = p.closed ? (p.grades as number[])[0]! : 0;
       named.set(
         p.piece,
         Object.freeze({

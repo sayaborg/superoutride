@@ -2051,6 +2051,18 @@ The PRs, in order:
   [Courses of the originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
   product](product.md#arcade-tribute).
 
+## Stage SR — The flattest road a screen shows
+
+Stage SR reads every original's screen by one rule (K, 2026-12-03): of the roads this game allows, the flattest that
+looks as the original within half a row ([Profile from the original's
+screen](original-road-data.md#profile-from-the-originals-screen)). SR-1 laid it and CISCO HEAT's heights' fix (CR-2c)
+and solved every piece again.
+
+- **SR-2** removes what the rule before used alone: the vertical curves' reduction and choice (`reduceOne`,
+  `choosePiece`, `solvePiece` and their structure), its constants no longer read, its test and its words; the courses'
+  outputs and `screen-pieces.json` stay to the byte.
+- **K in DEV** drives the places whose heights moved most (SR-1's PR lists them).
+
 ## Stage CR — CISCO HEAT's road read again
 
 Stage CR reads CISCO HEAT's road across and its colours again against its road CPUs' own code (K, 2026-12-02): its
@@ -2082,22 +2094,15 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 
 Its work:
 
-- **CR-2c**, its heights (K, 2026-12-03), its code in its branch: its rows under its level marks (`rowsAt` and the
-  reading's camera), each profile record from its table's height where it starts, and its last part's grade free at
-  the road's end (an open piece). Once Stage GG's GG-4 (its grades within ±30 %, `screen-pieces.json` written again)
-  is on main, it is laid on it and CISCO HEAT's pieces alone are solved again, every other original's unchanged;
-  reported with each stage's heights, grades and rows' fit before and after, and stopped there. The solving itself is
-  one for every original and unchanged (no rule for the flattest road).
-- **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
-  its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
-  rounding turned it from −14.5 % to −25 %.
+- **Its heights** (CR-2c, K, 2026-12-03) are read again with Stage SR's rule: its rows under its level marks, each
+  profile record from its table's height where it starts, its last part's grade free at the road's end. A tilting
+  camera's uniform grade, which a row's rounding moved from −14.5 % to −25 % in STAGE 1's first part under the rule
+  before, now goes towards level: the flattest road takes no slope the screen does not show.
 - **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, and its crossings at 45° are checked again.
 
-CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
-HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
-them again, once, with its heights' fix.
+CR-3 changes CISCO HEAT's courses after Stage SR.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 

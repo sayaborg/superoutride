@@ -314,8 +314,8 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `DISTANCE_STEP_ROWS`          | 1/5 row                                | the rule's distance steps on the reading camera's level road: the fineness at which this game's road bands are counted                                                                                                                                                                              |
 | `HILL_ROWS`                   | 1 row                                  | a hill frame, where the look is measured: the original's road more than this from its level road                                                                                                                                                                                                    |
 | `ROW_STEPS`, `ROW_STEP_SLACK` | 1/8192 row; 1/1000 step                | the originals' rows are whole steps (OUTRUN's 16ths, ENDURO RACER's 8192ths), read on them; a row off them is no original's                                                                                                                                                                         |
-| `PVI_ROWS`                    | 0.5 row                                | a piece is the fewest PVIs within this of the best look: where the looks cannot be told apart, the simplest form                                                                                                                                                                                    |
-| `LOOK_PLACES`                 | 3                                      | a look is rounded to thousandths of a row before the pieces are compared                                                                                                                                                                                                                            |
+| `PVI_ROWS`                    | 0.5 row                                | a piece is the flattest road allowed whose look lies within this of the best (L*): where looks cannot be told apart, the flattest                                                                                                                                                                   |
+| `LOOK_PLACES`                 | 3                                      | L* and the looks written are rounded to thousandths of a row                                                                                                                                                                                                                                        |
 | `WRITTEN_SLACK`               | 2 µm                                   | two written micrometres: stations reckoned apart lie within it when they are one ([Sections' cuts](#sections-cuts))                                                                                                                                                                                 |
 | `END_SNAP`                    | 10 µm                                  | an offset this near a Section's end is written at its end                                                                                                                                                                                                                                           |
 
@@ -669,8 +669,8 @@ dip ([Profile](#profile)) are no grade of the road and lie outside it.
   limit), TOP SPEED's 0.998 (its limit) and CHASE H.Q.'s 0.496 (its lens ratio).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables, CISCO HEAT's height tables) is read back piece by
-  piece: each piece the road whose screen lies nearest the original's, both ways, its grades within the limit (the form
-  bending to it), with the fewest PVIs that match within half a row of the nearest. OUTRUN and TURBO OUTRUN bend their
+  piece: each piece, of the roads this game allows, the flattest that looks as the original within half a row (K,
+  2026-12-03; Solve and Rule below). OUTRUN and TURBO OUTRUN bend their
   512 lines on the screen, which no camera does, so they are read through this game's camera (a lens ratio of 1);
   ENDURO RACER draws through a level camera (its horizon does not move), and is read through it at this game's focal
   length; so does FINAL LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws
@@ -763,61 +763,76 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     road's by w; ENDURO RACER's cycle counts the middle cycle's frames.
   - _Look:_ the root mean square of both ways' differences over the hill frames, divided by the original's rows counted
     and the w summed: rows of the original's 224.
-- **Solve.** The grades lie on the cell borders, linear within a cell (the heights quadratic). The stretch's grades
-  within ±0.30 that make the cost least are found from level by the two-metric projection method (Bertsekas 1982): a
-  variable at a bound the gradient pushes outward is held, the others step by the limited-memory quasi-Newton direction
-  of the corrections remembered, and the step is halved along the projection arc until the cost falls by Armijo's rule;
-  the cost's derivative taken with the hidden original's rows moving with the crest's step (the cost is not smooth where
-  they are hidden). The minimiser is the tool's own (`minimiseInBox`), written from the method's papers.
-- **PVIs.** At first every cell of the stretch is a vertical curve. One move at a time, solved again from the last
-  answer (a joined border's grade from the mean of the two before, a border gone dropped), until one vertical curve is
-  left, which is level (0 PVIs):
-  - _Moves:_ a vertical curve made straight (its two ends' grades one), or two neighbouring vertical curves made one (the
-    middle border's grade on the line between the outer two's).
-  - _The move taken_ is the one of least linearised cost (L v)² / (L P Lᵀ): v the free grades, L the move's linear
-    condition (= 0), P = (JᵀJ + 10⁻⁹ tr(JᵀJ)/n I)⁻¹ with J the differences' Jacobian at the answer and n the free grades,
-    the read road's weights w held at their values and the hidden original's rows moving as for the derivative. A move
-    with L P Lᵀ at most 0 is not counted; where none is, the first vertical curve is made straight. Of equal values the
-    vertical curve nearer the stretch's start comes first, and for one vertical curve straight before joined; a later
-    move replaces an earlier only when strictly less.
-  - _The piece_ is, of the answers along the way, the one with the fewest vertical curves within 0.5 row of the best
-    look, the looks rounded to 0.001 row (half to even). A piece with no hill frame (a table whose screen keeps within
-    a row of the level road, table 0) is level.
-  - _The solves_ (`solvePiece`, `choosePiece`): the first from level at most 3000 iterations, each later one from the
-    last answer 300, each at most twice as many evaluations; one stops when an iteration lowers the cost by at most
-    10⁻¹³ of it or the projected derivative's largest part is at most 10⁻⁹; 30 corrections are remembered.
+- **Solve.** The grades lie on the cell borders, linear within a cell (the heights quadratic). The minimiser
+  (`minimiseInBox`, the tool's own, written from the method's papers) holds every grade within ±0.30 by the two-metric
+  projection method (Bertsekas 1982): a variable at a bound the gradient pushes outward is held, the others step by the
+  limited-memory quasi-Newton direction of the corrections remembered, and the step is halved along the projection arc
+  until the cost falls by Armijo's rule; the cost's derivative taken with the hidden original's rows moving with the
+  crest's step (the cost is not smooth where they are hidden).
+- **Rule** (K, 2026-12-03). A piece is, of the roads this game allows, the flattest that looks as the original within
+  half a row:
+  - _The roads allowed:_ its grades within `GRADE_LIMIT`, 0 at the stretch's ends (a lap's free at its start and its
+    end's the same, an open piece's free at its end and held past it), and along each cell falling by at most 1/500 and
+    rising by at most 1/50 a metre, the least vertical radii's rates (`VERTICAL_RADII`, a crest's 500 m and a dip's
+    50 m, [Vertical curves](#vertical-curves)). ENDURO RACER's and CISCO HEAT's roads take no vertical radii
+    (K, 2026-12-02): theirs are the grade limit and the ends alone.
+  - _Within half a row:_ its look at most L* + `PVI_ROWS` (0.5 row), L* the best look of the roads allowed: the look of
+    the road allowed whose cost is least, solved from level, rounded to 0.001 row (half to even, `LOOK_PLACES`).
+  - _The flattest:_ of those, the one whose ∫ g² along its stretch is least.
+
+  The two bounds (the look's and the bends') are held by an augmented Lagrangian (Powell–Hestenes–Rockafellar), the
+  look's on its squares, their rows' count held at the last round's road: each round solves the grades in the box from
+  the last, then moves the multipliers; a bound's penalty grows tenfold where a round leaves its violation above a
+  quarter of the last's. The rounds end when the look is within 10⁻⁴ row of its bound, each bend within 10⁻⁴ of a
+  crest's change in a cell of its bound, and ∫ g² changes by at most 10⁻⁶ of itself; after 60 rounds a bound unmet
+  stops the solve. Each round's solve and L*'s are at most 3000 iterations and 6000 evaluations, stopping when an
+  iteration lowers the cost by at most 10⁻¹³ of it or the projected derivative's largest part is at most 10⁻⁹; 30
+  corrections are remembered (`flattestWithin`, `bestLook`). A piece with no hill frame (a table whose screen keeps
+  within a row of the level road, table 0) is level.
+
+  Why (K, 2026-12-03): a camera that tilts with the road shows only how the grade ahead differs from the grade under
+  it, so reading a grade back from the screen magnifies small differences in what it reads. The rule before it, the
+  fewest vertical curves within half a row of the best look, counted how often the grade jumps: a row's rounding moved
+  its answer by 12.4 % in grade and 28 m in height (CISCO HEAT's STAGE 1, part 1), and its answer hung on its start and
+  its rounds. Of the rules tried (CR-2d and CR-2e), the least sum of the grade changes' squares adds slopes the screen
+  does not show, and their least total is heavy to solve; the flattest road takes no slope the screen does not show,
+  so a long uniform grade a tilting camera cannot see goes towards level (OUTRUN's table 103's descent of 52.5 m lies
+  nearly level). Without the vertical radii, the flattest road of OUTRUN's table 9 still depends on its start (a zigzag
+  in a crest's shadow); with them it is one from every start tried, within 0.016 % in grade and 2.4 cm in height.
+  CISCO HEAT's roads, without them, gave one road from two starts within 0.015 % and 3 mm.
+
+- **Two starts.** CISCO HEAT's pieces are each solved from two starts, level and the best look's road; where the two
+  roads differ by more than 0.1 % in grade or 5 cm in height along the stretch the solve stops, naming the piece
+  (`STARTS_GRADE`, `STARTS_HEIGHT`). `--starts` solves every piece chosen so.
 - **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses read
-  them: solving them all takes over two hours. `npm run road-data -- screen-pieces` solves them from the ROM zips and
+  them: solving them all takes SOLVE_TIME. `npm run road-data -- screen-pieces` solves them from the ROM zips and
   writes the file: every piece the courses run (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a
-  held one at its original's top speed, ENDURO RACER's cycle and hills, and FINAL LAP 2's laps), again as each piece is
-  solved, those not yet solved as kept, so that a solve stopped keeps the pieces it has solved, and it prints each
-  piece as it is solved, its cells and its seconds; with `--check` it
-  solves them again and
-  fails, naming each piece that differs and its largest height difference along its stretch; with `--sensitivity` it
-  solves each piece again from the original's rows moved by ±10⁻⁹ row and names those whose heights move by more than 1
-  mm or whose vertical curves change in number (`SHIFT`, `MOVES`): none does, the rows read on their steps (Measure).
-  The same ROMs give the same pieces, the file to the byte: one thread, every sum in a fixed order, the solves' limits
-  and the looks' rounding fixed (above). The file holds one shape for every original: each original's metres a
-  position and its pieces, each by its name (a table's `table <n>`, held `table <n> at <kmh> km/h`; ENDURO RACER's
-  `cycle` and `hill <k>`, with their whole cycles; FINAL LAP 2's by its course's name, with its grade at its start,
-  `grade`). It records what they were solved for and from: this game's camera's
-  focal length, horizon row and height (`piecesCamera`); each table's piece the SHA-256 of its table's kind and words,
-  its original's clock and line distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of
-  its screen's tables and its metres a position (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its
-  projection, its slope table and its metres a unit (`finalLap2Inputs`). `screenPieces` (`screen-pieces`) admits them
-  once, an original's pieces by its name: their shape, the camera as this game's, one entry an original and one piece a
-  name, each piece's changes within its stretch and summing to 0 (its grade ending as it starts, at 0 but on a lap),
-  and its grades within `GRADE_LIMIT`; and a conversion takes a piece only where its own ROMs give the same digest (`tableGrades`, ENDURO
-  RACER's course), so `originals --check` finds stale pieces without solving them. Where an original's tables, clock and
-  line distances are another's, the pieces solved from the other's serve it, checked from its own ROMs alone
-  ([TURBO OUTRUN's](turbo-outrun-road-data.md#turbo-outruns-sub-cpu)). The solve is not convex and the PVIs
-  are taken greedily one at a time, so a piece is this solve's answer, not every minimiser's. The canon is the pieces
-  the repository's tool writes, and it does not change silently: a PR that changes what the solve reads (this game's
-  camera's definition, the measure, the projection) runs `screen-pieces --check`, and where a piece changes it writes
-  the file again and reports the pieces changed and their height differences to K. On this game's camera's side the rows
-  are not on steps, and a few pieces lie near a tie between two answers: a shift of that camera's rows by ±10⁻⁹ row
-  moves tables 9 and 7 at 324 km/h and table 12 at 293 km/h by 2.1 to 2.5 m, and tables 65, 198, 26, 92 and 135 by 1.1
-  to 20 mm (K, 2026-10-27).
+  held one at its original's top speed, ENDURO RACER's cycle and hills, FINAL LAP 2's laps and CISCO HEAT's parts),
+  again as each piece is solved, those not yet solved as kept, so that a solve stopped keeps the pieces it has solved,
+  and it prints each piece as it is solved, its cells and its seconds; with `--check` it solves them again and fails,
+  naming each piece that differs and its largest height difference along its stretch; with `--sensitivity` it solves
+  each piece again from the original's rows moved by ±10⁻⁹ row and names those whose heights move by more than 1 mm
+  (`SHIFT`, `MOVES`). The same ROMs give the same pieces, the file to the byte: one thread, every sum in a fixed order,
+  the solves' limits and the looks' rounding fixed (above). The file holds one shape for every original: each
+  original's metres a position and its pieces, each by its name (a table's `table <n>`, held `table <n> at <kmh> km/h`;
+  ENDURO RACER's `cycle` and `hill <k>`, with their whole cycles; FINAL LAP 2's by its course's name, a lap, `closed`;
+  CISCO HEAT's `STAGE <s> road <r> part <p>`, its road's last `open`), each its grades on its cells' borders from its
+  stretch's start to its end (`grades`, to 10⁻⁹), its look, L* (`best`) and the level road's look. It records what
+  they were solved for and from: this game's camera's focal length, horizon row and height (`piecesCamera`); each
+  table's piece the SHA-256 of its table's kind and words, its original's clock and line distances and, held, its
+  speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its screen's tables and its metres a position
+  (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its metres a unit
+  (`finalLap2Inputs`); each of CISCO HEAT's the SHA-256 of its rows' depths and scales, its road under the part as far
+  as its rows see and whether it is open (`ciscoHeatInputs`). `screenPieces` (`screen-pieces`) admits them once, an
+  original's pieces by its name: their shape, the camera as this game's, one entry an original and one piece a name,
+  each piece's grades within `GRADE_LIMIT`, 0 at its start and end (a lap's ending as it starts, an open piece's free
+  at its end); a piece's changes are its cells', its grade linear along each. A conversion takes a piece only where its
+  own ROMs give the same digest (`tableGrades`, ENDURO RACER's course), so `originals --check` finds stale pieces
+  without solving them. Where an original's tables, clock and line distances are another's, the pieces solved from the
+  other's serve it, checked from its own ROMs alone ([TURBO OUTRUN's](turbo-outrun-road-data.md#turbo-outruns-sub-cpu)).
+  The canon is the pieces the repository's tool writes, and it does not change silently: a PR that changes what the
+  solve reads (this game's camera's definition, the measure, the projection) runs `screen-pieces --check`, and where a
+  piece changes it writes the file again and reports the pieces changed and their height differences to K.
 
 ### Hills
 

@@ -32,7 +32,7 @@ import {
   enduroRacerInputs,
 } from './enduro-racer/enduro-racer-screen-frames.js';
 import { heightsOf, screenMeasure } from './shared/screen-measure.js';
-import { choosePiece, round, solvePiece } from './shared/screen-solve.js';
+import { bestLook, flattestWithin, round, type GradeRates } from './shared/screen-solve.js';
 import {
   assembleTurboOutrunPrograms,
   type TurboOutrunPrograms,
@@ -45,7 +45,7 @@ import {
   TURBO_OUTRUN_HEIGHT_TABLES,
   turboOutrunCourseTables,
 } from './turbo-outrun/turbo-outrun-road.js';
-import { LOOK_PLACES } from './shared/shared-constants.js';
+import { LOOK_PLACES, VERTICAL_RADII } from './shared/shared-constants.js';
 import { assembleFinalLap2, FINAL_LAP_2_ROMS } from './final-lap-2/final-lap-2-rom.js';
 import { intervalMetres, LAP_UNITS, readNames, readSlopeTables } from './final-lap-2/final-lap-2-road.js';
 import { finalLap2Inputs, finalLap2LapFrames, readProjection } from './final-lap-2/final-lap-2-screen-frames.js';
@@ -59,69 +59,85 @@ import {
 } from './cisco-heat/cisco-heat-screen-frames.js';
 
 const FILE = 'tools/road-data/shared/screen-pieces.json';
-/** The file's places: stations to the micrometre, grade changes to 1e-9, heights to the millimetre, steepest to 0.01 %. */
+/** The file's places: stations to the micrometre, grades to 1e-9, heights to the millimetre, steepest to 0.01 %. */
 const STATION_PLACES = 6;
-const CHANGE_PLACES = 9;
+const GRADE_PLACES = 9;
 const RISE_PLACES = 3;
 const STEEPEST_PLACES = 2;
 /**
  * The sensitivity search's shift of the original's rows, rows: far below their sixteenths, far above the solve's
- * rounding. A piece whose heights then move by more than `MOVES` metres, or whose vertical curves change in number, is
- * reported.
+ * rounding. A piece whose heights then move by more than `MOVES` metres is reported.
  */
 const SHIFT = 1e-9;
 const MOVES = 1e-3;
-/** The written changes give back the piece's grades within this at every cell border. */
-const WRITTEN = 1e-7;
+/**
+ * Two starts' roads are one where their grades lie within `STARTS_GRADE` and their heights along the stretch within
+ * `STARTS_HEIGHT` metres of each other (K, 2026-12-03): a tenth of a percent, five centimetres.
+ */
+const STARTS_GRADE = 1e-3;
+const STARTS_HEIGHT = 0.05;
 
 /**
- * A piece as the file writes it: its stretch, a lap's grade at its start, whether its road ends with it, changes, looks,
- * rise and steepest grade, %.
+ * A piece as the file writes it: its stretch, whether it is a lap (`closed`) or its road ends with it (`open`), its
+ * grades on its cells' borders, its look and the best look (L*), the level road's look, its rise and steepest grade, %.
  */
 export interface WrittenPiece {
   readonly stretch: number | null;
-  readonly grade?: number;
+  readonly closed?: boolean;
   readonly open?: boolean;
-  readonly changes: readonly (readonly [number, number, number])[];
+  readonly grades: readonly number[];
   readonly look: number | null;
+  readonly best: number | null;
   readonly levelLook: number | null;
   readonly rise: number;
   readonly steepest: number;
 }
 
-/** A piece solved from its frames and written: level where its original's screen shows no hill. */
-export function solveWritten(frames: PieceFrames): WrittenPiece {
+/** How a piece is solved: its bends' rates (none for ENDURO RACER and CISCO HEAT), and whether from two starts. */
+export interface SolveRule {
+  readonly rates?: GradeRates;
+  readonly twoStarts: boolean;
+}
+
+/** The grade rates of the least vertical radii (`VERTICAL_RADII`): over a crest falling, through a dip rising. */
+export const VERTICAL_RATES: GradeRates = Object.freeze({
+  fall: 1 / VERTICAL_RADII.crest,
+  rise: 1 / VERTICAL_RADII.dip,
+});
+
+/**
+ * A piece solved from its frames by the flattest road's rule and written: level where its original's screen shows no
+ * hill. From two starts (level and the best look's road) the two roads must be one, or the solve stops naming `name`.
+ */
+export function solveWritten(frames: PieceFrames, rule: SolveRule, name: string): WrittenPiece {
   const measure = screenMeasure(frames.frames, frames.camera, frames.cell);
   if (measure.hillFrames === 0)
-    return { stretch: null, changes: [], look: null, levelLook: null, rise: 0, steepest: 0 };
-  const levelLook = round(measure.look(new Float64Array(measure.edges + 1)), LOOK_PLACES);
-  const { piece } = choosePiece(solvePiece(measure, frames.a, frames.b, frames.repeats, frames.closed, frames.open));
+    return { stretch: null, grades: [], look: null, best: null, levelLook: null, rise: 0, steepest: 0 };
+  const level = new Float64Array(measure.edges + 1);
+  const levelLook = round(measure.look(level), LOOK_PLACES);
+  const first = bestLook(measure, frames, rule.rates);
+  const best = round(first.look, LOOK_PLACES);
+  const g = flattestWithin(measure, frames, best, level, rule.rates);
   const { a, b, cell } = frames;
-  const g = piece.grades;
-  const start = frames.closed ? round(g[a]!, CHANGE_PLACES) : 0;
-  const changes = piece.elements
-    .filter((e) => e.curve)
-    .map(
-      (e) =>
-        [
-          round((e.from - a) * cell, STATION_PLACES),
-          round((e.to - a) * cell, STATION_PLACES),
-          round(g[e.to]! - g[e.from]!, CHANGE_PLACES),
-        ] as const,
-    );
-  for (let j = a; j <= b; j++) {
-    const x = (j - a) * cell;
-    const written = changes.reduce((s, [f, t, c]) => s + c * Math.min(1, Math.max(0, (x - f) / (t - f))), start);
-    if (Math.abs(written - g[j]!) > WRITTEN) throw contractUnmet(`A piece's written changes miss its grade at ${x} m`);
+  const stretch = g.slice(a, b + 1);
+  if (rule.twoStarts) {
+    const other = flattestWithin(measure, frames, best, first.grades, rule.rates).slice(a, b + 1);
+    const [h, k] = [heightsOf(stretch, cell), heightsOf(other, cell)];
+    const grade = Math.max(...stretch.map((v, j) => Math.abs(v - other[j]!)));
+    const height = Math.max(...h.map((v, j) => Math.abs(v - k[j]!)));
+    if (grade > STARTS_GRADE || height > STARTS_HEIGHT)
+      throw contractUnmet(
+        `${name}'s flattest roads from level and from its best look differ by ${grade} in grade and ${height} m`,
+      );
   }
-  const stretch = g.subarray(a, b + 1);
   const h = heightsOf(stretch, cell);
   return {
     stretch: round((b - a) * cell, STATION_PLACES),
-    ...(frames.closed ? { grade: start } : {}),
+    ...(frames.closed ? { closed: true } : {}),
     ...(frames.open ? { open: true } : {}),
-    changes,
-    look: piece.look,
+    grades: Array.from(stretch, (v) => round(v, GRADE_PLACES)),
+    look: round(measure.look(g), LOOK_PLACES),
+    best,
     levelLook,
     rise: round(h[h.length - 1]!, RISE_PLACES),
     steepest: round(100 * Math.max(...stretch.map(Math.abs)), STEEPEST_PLACES),
@@ -135,31 +151,26 @@ const shifted = (frames: PieceFrames, rows: number): PieceFrames => ({
 });
 
 /** Whether a piece solved again from its rows shifted either way by `SHIFT` moves: the most its heights move. */
-function sensitivity(frames: PieceFrames, piece: WrittenPiece): { moved: boolean; metres: number } {
-  let metres = 0,
-    moved = false;
-  for (const rows of [SHIFT, -SHIFT]) {
-    const again = solveWritten(shifted(frames, rows));
-    const by = heightDifference(again, piece);
-    metres = Math.max(metres, by);
-    moved ||= by > MOVES || again.changes.length !== piece.changes.length;
-  }
-  return { moved, metres: round(metres, 4) };
+function sensitivity(frames: PieceFrames, piece: WrittenPiece, rule: SolveRule, name: string) {
+  let metres = 0;
+  for (const rows of [SHIFT, -SHIFT])
+    metres = Math.max(metres, heightDifference(solveWritten(shifted(frames, rows), rule, name), piece));
+  return { moved: metres > MOVES, metres: round(metres, 4) };
 }
 
-/** Where two pieces' heights along their stretches differ most, metres: their grades integrated in steps of `STEP`. */
-const STEP = 0.05;
+/** How far a piece's heights lie from the one kept, metres: everywhere where none is kept or it is of other cells. */
+const differenceFrom = (piece: WrittenPiece, old: WrittenPiece | undefined) => {
+  const metres = old ? heightDifference(piece, old) : Infinity;
+  return Number.isFinite(metres) ? round(metres, 4) : Infinity;
+};
+
+/** Where two pieces' heights along their stretches differ most, metres; pieces of other cells (or none), everywhere. */
 function heightDifference(a: WrittenPiece, b: WrittenPiece): number {
-  const grade = (p: WrittenPiece, x: number) =>
-    p.changes.reduce((g, [f, t, c]) => g + c * Math.min(1, Math.max(0, (x - f) / (t - f))), p.grade ?? 0);
-  const length = Math.max(a.stretch ?? 0, b.stretch ?? 0);
-  let most = 0,
-    difference = 0;
-  for (let x = STEP; x <= length + STEP; x += STEP) {
-    difference += (STEP * (grade(a, x - STEP) + grade(a, x) - grade(b, x - STEP) - grade(b, x))) / 2;
-    most = Math.max(most, Math.abs(difference));
-  }
-  return most;
+  if (!a.grades || !b.grades || a.grades.length !== b.grades.length || a.stretch !== b.stretch) return Infinity;
+  if (!a.stretch) return 0;
+  const cell = a.stretch / (a.grades.length - 1);
+  const [h, k] = [heightsOf(Float64Array.from(a.grades), cell), heightsOf(Float64Array.from(b.grades), cell)];
+  return Math.max(...h.map((v, j) => Math.abs(v - k[j]!)));
 }
 
 /** A table to solve: its number, the speed it holds at (held tables), and the program and clock it runs by. */
@@ -299,6 +310,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       '--stage': 'value',
       '--piece': 'value',
       '--sensitivity': 'flag',
+      '--starts': 'flag',
       ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS, CISCO_HEAT_ROMS),
     },
     async function* (options) {
@@ -324,17 +336,27 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         requireInput(old, `/${FILE}`, `${name} has no piece kept`);
         return old;
       };
-      const take = (head: Omit<KeptPiece, keyof WrittenPiece>, frames: PieceFrames, old: KeptPiece | undefined) => {
+      // Each original's rule: the bends' rates but on ENDURO RACER's and CISCO HEAT's roads (K, 2026-12-02); CISCO HEAT's
+      // pieces, and with `--starts` every chosen one, solved from two starts.
+      const starts = options.has('--starts');
+      const bent: SolveRule = { rates: VERTICAL_RATES, twoStarts: starts };
+      const unbent: SolveRule = { twoStarts: starts };
+      const take = (
+        head: Omit<KeptPiece, keyof WrittenPiece>,
+        frames: PieceFrames,
+        old: KeptPiece | undefined,
+        rule: SolveRule,
+      ) => {
         const name = head.piece;
         const began = performance.now();
-        const piece: KeptPiece = { ...head, ...solveWritten(frames) };
+        const piece: KeptPiece = { ...head, ...solveWritten(frames, rule, name) };
         seconds[name] = round((performance.now() - began) / 1000, 1);
         cells[name] = frames.b - frames.a;
         solved.push(name);
         if (JSON.stringify(piece) !== JSON.stringify(old))
-          differ.push({ piece: name, metres: old ? round(heightDifference(piece, old), 4) : Infinity });
+          differ.push({ piece: name, metres: differenceFrom(piece, old) });
         if (search) {
-          const { moved: moves, metres } = sensitivity(frames, piece);
+          const { moved: moves, metres } = sensitivity(frames, piece, rule, name);
           if (moves) moved.push({ piece: name, metres });
         }
         return piece;
@@ -347,7 +369,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             if (!which.table(t.table, name, t.kmh)) return keptPiece('outrun', name);
             const inputs = tableInputs(t.tables(t.table), t.clock, t.distances, t.kmh);
             const frames = outrunFrames(t.tables, t.table, t.runAt, t.clock, t.distances);
-            return take({ piece: name, inputs }, frames, kepts.get(`outrun/${name}`));
+            return take({ piece: name, inputs }, frames, kepts.get(`outrun/${name}`), bent);
           },
         };
       });
@@ -361,6 +383,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
                 { piece: 'cycle', inputs, cycles: 1 },
                 enduroRacerCycleFrames(screen, metres),
                 kepts.get('enduro-racer/cycle'),
+                unbent,
               )
             : keptPiece('enduro-racer', 'cycle'),
       };
@@ -372,7 +395,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             if (!which.hill(i + 1, name)) return keptPiece('enduro-racer', name);
             const frames = enduroRacerHillFrames(screen, i + 1, metres, readStages(er).positions);
             const cycles = ((frames.b - frames.a) * frames.cellPositions) / CYCLE;
-            return take({ piece: name, inputs, cycles }, frames, kepts.get(`enduro-racer/${name}`));
+            return take({ piece: name, inputs, cycles }, frames, kepts.get(`enduro-racer/${name}`), unbent);
           },
         };
       });
@@ -385,7 +408,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           if (!which.course(name)) return keptPiece('final-lap-2', name);
           const lap = finalLap2LapFrames(projection, slopes[c]!, fl2Metres);
           const head = { piece: name, inputs: finalLap2Inputs(projection, slopes[c]!, fl2Metres), cycles: 1 };
-          return take(head, lap, kepts.get(`final-lap-2/${name}`));
+          return take(head, lap, kepts.get(`final-lap-2/${name}`), bent);
         },
       }));
       const ciscoMain = assembleCiscoHeatMain(cisco);
@@ -407,12 +430,12 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             const piece = { ...same, piece: r.piece };
             const old = kepts.get(`cisco-heat/${r.piece}`);
             if (JSON.stringify(piece) !== JSON.stringify(old))
-              differ.push({ piece: r.piece, metres: old ? round(heightDifference(piece, old), 4) : Infinity });
+              differ.push({ piece: r.piece, metres: differenceFrom(piece, old) });
             return piece;
           }
           if (!which.stage(r.stage + 1, r.piece)) return keptPiece('cisco-heat', r.piece);
           const frames = ciscoHeatRoadFrames(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres, r.open);
-          const piece = take(head, frames, kepts.get(`cisco-heat/${r.piece}`));
+          const piece = take(head, frames, kepts.get(`cisco-heat/${r.piece}`), { twoStarts: true });
           solvedFrom.set(head.inputs, piece);
           return piece;
         },

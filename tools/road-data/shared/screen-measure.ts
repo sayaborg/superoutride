@@ -72,6 +72,11 @@ export interface Measure {
   readonly hillFrames: number;
   /** The cost (the squares summed, both ways) and its derivative by every border's grade. */
   cost(g: Float64Array): { readonly cost: number; readonly gradient: Float64Array };
+  /**
+   * The look's squares: the cost over the hill frames alone, each of weight 1, so that the look is its root over their
+   * rows' count (the read road's rows weighed as the cost weighs them), and its derivative.
+   */
+  hillCost(g: Float64Array): { readonly cost: number; readonly gradient: Float64Array };
   /** The look: the rows of both ways' differences over the hill frames. */
   look(g: Float64Array): number;
   /** JᵀJ of the differences by the borders' grades, the read road's weights held and hidden rows moving with the crest. */
@@ -284,11 +289,13 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
   }
 
   const coef = new Float64Array(K);
-  function cost(g: Float64Array) {
+  /** The cost over the frames by their weights `by`: a frame of weight 0 adds nothing and is passed. */
+  function costBy(g: Float64Array, by: ArrayLike<number>) {
     const gradient = new Float64Array(edges + 1);
     let total = 0;
     for (let p = 0; p < V; p++) {
-      const vw = weights[p]!;
+      const vw = by[p]!;
+      if (vw === 0) continue;
       const at = pose(g, p);
       const { k: kb, w0, w1, dth, sin, cos } = at;
       frame(g, p, at);
@@ -423,7 +430,9 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
 
   let hillFrames = 0;
   for (const h of hill) hillFrames += h;
-  return { cell, edges, hillFrames, cost, look, gaussNewton };
+  const cost = (g: Float64Array) => costBy(g, weights);
+  const hillCost = (g: Float64Array) => costBy(g, hill);
+  return { cell, edges, hillFrames, cost, hillCost, look, gaussNewton };
 }
 
 /** The heights at the borders of grades `g` from 0: the trapezoids of each cell. */
