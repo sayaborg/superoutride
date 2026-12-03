@@ -2086,12 +2086,15 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 
 Its work:
 
-- **CR-2** fixes its rails, its fixed entries and its overlapping roads, as above, each checked by `row-ticks` and by
-  the pictures side by side again; only CISCO HEAT's output changes.
-- **CR-2c** reads, before any piece is solved again, which of the roads its screen shows alike its solving takes
-  where a camera tilting with the road shows no uniform grade, and where a rule taking the flattest of them would go;
-  K then decides its heights' fix (its rows under its level marks, each record from its table's height, STAGE 2's last
-  part's grade free at the road's end) and its pieces are solved again.
+- **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
+- **CR-2c**, its heights (K, 2026-12-03), once Stage GG's GG-4 (its grades within ±30 %, `screen-pieces.json` written
+  again) is on main: its rows under its level marks (`rowsAt` and the reading's camera), each profile record from its
+  table's height where it starts, and its last part's grade free at the road's end; CISCO HEAT's pieces alone solved
+  again, every other original's unchanged; reported with each stage's heights, grades and rows' fit before and after,
+  and stopped there. The solving itself is one for every original and unchanged (no rule for the flattest road).
+- **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
+  its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
+  rounding turned it from −14.5 % to −25 %.
 - **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, and its crossings at 45° are checked again.
