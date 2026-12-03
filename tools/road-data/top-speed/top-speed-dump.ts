@@ -12,7 +12,7 @@ import {
   TOP_SPEED_PROGRAM_ROMS,
   TOP_SPEED_SUB_ROMS,
 } from './top-speed-rom.js';
-import { COURSES, courseSections, readStages, stagePaths } from './top-speed-road.js';
+import { courseSections, readStages, stagePaths, TOP_SPEED_ROUTES } from './top-speed-road.js';
 
 export function topSpeedDump(set: RomSet) {
   const main = assembleTopSpeedMain(set);
@@ -24,10 +24,10 @@ export function topSpeedDump(set: RomSet) {
       goals: Object.fromEntries(stage.goals),
       paths: stagePaths(stage),
     })),
-    courses: Array.from({ length: COURSES }, (_, course) => {
-      const sections = courseSections(stages, course);
+    courses: TOP_SPEED_ROUTES.map((route) => {
+      const sections = courseSections(stages, route.forks);
       return {
-        course: 'ABCDEFG'[course]!,
+        course: route.id.at(-1)!.toUpperCase(),
         sections: sections.map((s) => ({ stage: s.stage, section: s.section })),
         skies: skyChanges(main, courseRecords(sections)),
       };

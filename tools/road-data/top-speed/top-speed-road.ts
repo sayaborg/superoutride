@@ -1,7 +1,7 @@
 /**
  * TOP SPEED's course tables ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-course-tables)): its five
  * stages' sections, each its records and its next sections for the left and the right, and each path's goal section,
- * held by its sub program and found by the instructions that read them; its stages' paths and its four courses; and
+ * held by its sub program and found by the instructions that read them; its stages' paths and its four roads; and
  * a road position's length.
  */
 import { instruction, u8 } from '../cpu/program-words.js';
@@ -18,8 +18,18 @@ const LAST_FIRST = 7;
 const STAGE_BYTES = 0x1000;
 const SECTION_BYTES = 0x100;
 const GOAL_INDICES = 8;
-/** Its courses, roads 0 to 3, TOP SPEED A to D (K, 2026-11-05 and 2026-12-03). */
-export const COURSES = 4;
+/**
+ * Its four roads, TOP SPEED A to D, each by its word (K, 2026-12-03): where a stage's road splits at the end of its
+ * k-th section, the side of the word's k-th letter. The first two letters run the 2 × 2 of a stage's first and second
+ * forks and the third keeps the second's side, so that no road changes sides after its first fork and the one section
+ * beyond a stage's last fork is run on one side alone, as CHASE H.Q.'s other side is.
+ */
+export const TOP_SPEED_ROUTES = Object.freeze([
+  { id: 'top-speed-a', forks: 'LLL' },
+  { id: 'top-speed-b', forks: 'LRR' },
+  { id: 'top-speed-c', forks: 'RLL' },
+  { id: 'top-speed-d', forks: 'RRR' },
+]);
 
 /** The frames a second of TOP SPEED's screen, as MAME's description has it, measured on the hardware. */
 export const FRAMES_A_SECOND = 60.0532;
@@ -150,13 +160,22 @@ export function stagePaths(stage: TopSpeedStage): readonly (readonly number[])[]
 }
 
 /**
- * Course `course`'s sections, stage by stage, each its stage, its section (`GOAL` its goal section) and its records:
- * road N takes in each stage the path N modulo the stage's count of paths (K, 2026-11-05).
+ * The sections of the road of word `forks` (`TOP_SPEED_ROUTES`), stage by stage, each its stage, its section (`GOAL` its
+ * goal section) and its records: in each stage from section 0, at the end of its k-th section the word's k-th letter's
+ * side where the road splits, else its one next section, to the last before the goal section.
  */
-export function courseSections(stages: readonly TopSpeedStage[], course: number) {
+export function courseSections(stages: readonly TopSpeedStage[], forks: string) {
   return stages.flatMap((stage, s) => {
-    const paths = stagePaths(stage);
-    const path = paths[course % paths.length]!;
+    const path = [0];
+    for (;;) {
+      if (path.length > SECTIONS) throw romDiffers(`Stage ${s + 1}'s road does not reach its goal section`);
+      const [left, right] = stage.sections[path.at(-1)!]!.next;
+      if (left === GOAL && right === GOAL) break;
+      const k = path.length - 1;
+      if (left !== right && !forks[k])
+        throw romDiffers(`Stage ${s + 1}'s road splits after section ${k}, past ${forks}`);
+      path.push(left === right || forks[k] === 'L' ? left : right);
+    }
     const goal = stage.goals.get(path.at(-1)!);
     if (!goal) throw romDiffers(`Stage ${s + 1}'s path ends at section ${path.at(-1)}, which takes no goal section`);
     return [

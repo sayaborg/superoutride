@@ -77,7 +77,6 @@ import {
   topSpeedThing,
 } from './top-speed-things.js';
 import {
-  COURSES,
   courseSections,
   LANE_METRES,
   POSITION_METRES,
@@ -85,9 +84,10 @@ import {
   recordsPastGoal,
   STAGES,
   TOP_SPEED,
+  TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 22;
+export const TOP_SPEED_CONVERSION_VERSION = 23;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -174,8 +174,8 @@ export function topSpeedCourses(set: RomSet) {
   const past = recordsPastGoal(sub).slice(0, thingSight(sub) / RECORD_UNITS);
   const pastThings = past.map((record) => ({ record, stage: stagePast(sub, STAGES - 1), section: 0 }));
   // Each course's placements, the camera's record five behind the one it spawns (its section and color set).
-  const spawned = Array.from({ length: COURSES }, (_, course) => {
-    const recs = [...courseRecords(courseSections(stages, course)), ...pastThings];
+  const spawned = TOP_SPEED_ROUTES.map((route) => {
+    const recs = [...courseRecords(courseSections(stages, route.forks)), ...pastThings];
     return recs.flatMap((r, i) => {
       const camera = recs[Math.max(0, i - SPAWN_AHEAD)]!;
       return place(r.record, r.stage, r.section, camera.section, colorSet(main, camera.stage, camera.section)).map(
@@ -215,11 +215,11 @@ export function topSpeedCourses(set: RomSet) {
   // Each course's roads not taken, each over its fork's 30.7 m from its branch's start, and the things the original
   // puts out on them: the branch's first records' (`branchRecords`), the camera then five records behind in the
   // fork's section; those that lie on the road as it is drawn, `at` positions from the branch's start.
-  const branches = Array.from({ length: COURSES }, (_, course) =>
-    roadsNotTaken(main, stages, courseSections(stages, course), picture.pixelMetres, STEP_POSITIONS),
+  const branches = TOP_SPEED_ROUTES.map((route) =>
+    roadsNotTaken(main, stages, courseSections(stages, route.forks), picture.pixelMetres, STEP_POSITIONS),
   );
   const besideBranches = branches.map((roads, course) => {
-    const recs = courseRecords(courseSections(stages, course));
+    const recs = courseRecords(courseSections(stages, TOP_SPEED_ROUTES[course]!.forks));
     return roads.map((n) =>
       stages[n.stage]!.sections[n.section]!.records.slice(0, branchRecords(sub)).flatMap((record, i) => {
         const camera = recs[n.from - SPAWN_AHEAD + i]!;
@@ -349,18 +349,15 @@ export function topSpeedCourses(set: RomSet) {
   // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses' records reach, the
   // records past the goal with them (K, 2026-12-02).
   const all = [
-    ...Array.from({ length: COURSES }, (_, c) => courseRecords(courseSections(stages, c)))
-      .flat()
-      .map((r) => r.record),
+    ...TOP_SPEED_ROUTES.flatMap((route) => courseRecords(courseSections(stages, route.forks))).map((r) => r.record),
     ...past,
   ];
   const steepest = gradeUnit(sub) * Math.max(...all.map((r) => Math.abs(r.grade)));
   const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
-  const courses = Array.from({ length: COURSES }, (_, course) => {
-    const letter = 'ABCDEFG'[course]!;
-    const id = `top-speed-${letter.toLowerCase()}`;
-    const name = `TOP SPEED ${letter}`;
-    const run = courseRecords(courseSections(stages, course));
+  const courses = TOP_SPEED_ROUTES.map((route, course) => {
+    const id = route.id;
+    const name = `TOP SPEED ${id.at(-1)!.toUpperCase()}`;
+    const run = courseRecords(courseSections(stages, route.forks));
     if (run.length !== STAGES * STAGE_RECORDS) throw contractUnmet(`${name} is not five stages of 160 records`);
     // Past its goal the camera's record stays its run's last, whose section and colors' field the road there is shown
     // in: the records past the goal with them.

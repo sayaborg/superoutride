@@ -115,17 +115,17 @@
     {
       "id": "top-speed-b",
       "name": "TOP SPEED B",
-      "description": "Five stages across America! Road B breaks right in the second stage, then takes the second road through every split after that."
+      "description": "Five stages across America! Road B keeps left at the first fork of each stage, then right at every fork after it."
     },
     {
       "id": "top-speed-c",
       "name": "TOP SPEED C",
-      "description": "Five stages across America! Road C keeps left in the second stage, then takes the third road through every split after that."
+      "description": "Five stages across America! Road C breaks right at the first fork of each stage, then left at every fork after it."
     },
     {
       "id": "top-speed-d",
       "name": "TOP SPEED D",
-      "description": "Five stages across America! Road D breaks right in the second stage, keeps left in the third, then takes the fourth road through the last two stages."
+      "description": "Five stages across America! Road D keeps right at every fork, from the starting line all the way to the goal."
     },
     {
       "id": "continental-circus-brazil",
