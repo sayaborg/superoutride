@@ -1,19 +1,13 @@
 /**
  * CONTINENTAL CIRCUS's road picture ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): its
- * road A at its own car's line, its body's lines and its edges' bands, and its scale across, its own car as wide there
- * as a Formula One car could be in 1987, each found by the instructions that read it.
+ * road A at its own car's line, its body's lines and its edges' bands, and its scale across, its road there from edge
+ * to edge a circuit's road, each found by the instructions that read it.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
+import { CIRCUIT_ROAD_METRES } from '../shared/shared-constants.js';
 import { edgePens, LINE_PIXELS, roadLines } from '../taito/tc0150rod.js';
 
-/** A Formula One car's widest in 1987, metres: its own car's width at its depth (K, 2026-11-05). */
-export const CAR_WIDTH = 2.15;
-/**
- * Its own car's colored columns seen from behind at the start, drawn at zoom 0x7F, a pixel a pixel: the sub program's
- * race record for a car not turning (S 0x4A78, its first, sprite 0x2E), columns 11 to 104 (research).
- */
-export const CAR_COLUMNS = 94;
 /** Up over across, a pixel's height over its width: the screen's (K, 2026-11-05). */
 export const UP = 15 / 14;
 /** The rows its screen shows: its 320 columns at 4:3, a pixel `UP` as tall as wide. */
@@ -75,8 +69,8 @@ function edgeBands(edge: Uint8Array, from: number, pixelMetres: number, side: 1 
  * The road at its own car's line (`CAR_DISTANCE`): the main program's tables give each line its distance and its half
  * width w in pixels, its road ROM tile the same w (M 0x4E06, 0x4E0A, 0x4E40, 0x4E96); its tile's body line between its
  * edges, its lines the pens other than the body's about its middle, and its edges' bands outward from them (`edgePens`).
- * A pixel there is `CAR_WIDTH` over `CAR_COLUMNS` metres, the car drawn at the road's own scale at its line (zoom 0x7F,
- * the things' scale by S 0x7316 there). Its road B, the pit lane, there (`pitLane`): half its half width, w shifted
+ * A pixel there is a circuit's road over its road's pixels from edge to edge, twice w (K, 2026-12-03); the things
+ * are drawn at the road's own scale at its line (zoom 0x7F, their scale by S 0x7316 there). Its road B, the pit lane, there (`pitLane`): half its half width, w shifted
  * right once (M 0x4E46), its tile w + 0x200 (M 0x4EAA); its tile's body line within that half width, its lines at
  * their share of it, and its edges' bands outward from it a pixel a pixel, as road A's.
  */
@@ -93,7 +87,7 @@ export function continentalCircusRoadPicture(main: Uint8Array, road: Uint8Array)
   const half = word(main, widths + 2 * line);
   if (Math.abs(half * CAR_DISTANCE - HALF_WIDTH_UNITS) > CAR_DISTANCE)
     throw romDiffers("The road's half width at its own car's line is not 0x40000 units over its distance");
-  const pixelMetres = CAR_WIDTH / CAR_COLUMNS;
+  const pixelMetres = CIRCUIT_ROAD_METRES / (2 * half);
   const halfMetres = half * pixelMetres;
   const { edge, body } = roadLines(road, half);
   const { pen: bodyPen, lines } = bodyLines(body, half, pixelMetres);

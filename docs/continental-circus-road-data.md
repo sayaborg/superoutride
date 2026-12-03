@@ -53,12 +53,12 @@ layout of the circuit the original drew (`MODELS`): BRAZIL Jacarepaguá as it wa
 from 1975 to 1985, FRANCE Dijon-Prenois's extended Grand Prix circuit, MONACO as it was from 1976 to 1985, GERMANY
 Hockenheim from 1970 to 1981, SPAIN Jarama from 1967 to 1979, MEXICO Long Beach from 1976 to 1981 and JAPAN Suzuka from
 1962 to 1983 (K, 2026-11-06). Its curve table is read from its line, each record an interval of its own length, its
-values negated, as the original's positive value bends the road right where a plan's turns left; its road 11.21 m wide,
-its lanes' least radius its two lanes'. The laps were solved by the procedure (`model-laps.json`,
-`continentalCircusModelLaps`): turn scales 0.84 to 1.11, MEXICO's 0.44; their points 3.5 (SPAIN) to 15.4 m (GERMANY)
-from their models' on average, 9.7 to 41.5 m at most, MEXICO's 34.4 m and 105.3 m, one of its corners 21.5 times its
-table's length, the procedure's answer, which K accepts as it is (K, 2026-11-10); none crossing itself but JAPAN, once,
-where its model does; their roads 28.0 m (MONACO) to 177.3 m (FRANCE) apart at least.
+values negated, as the original's positive value bends the road right where a plan's turns left; its road a circuit's,
+14.4 m wide ([Its scale across](#its-road-across)), its lanes' least radius its two lanes'. The laps were solved by the
+procedure (`model-laps.json`, `continentalCircusModelLaps`): turn scales 0.85 to 1.09, MEXICO's 0.80; their points 4.0
+(SPAIN) to 17.7 m (GERMANY) from their models' on average, 10.6 to 44.5 m at most, MEXICO's 46.2 m and 273.1 m, one of
+its corners 5.0 times its table's length, the procedure's answer, which K accepts as it is (K, 2026-11-10); none
+crossing itself but JAPAN, once, where its model does; their roads 33.5 m (MONACO) to 177.0 m (FRANCE) apart at least.
 
 ### Its heights
 
@@ -76,10 +76,11 @@ units a position (40.9 in MONACO and JAPAN).
 
 `continental-circus-course` raises the eight (`continental-circus-brazil` to `continental-circus-japan`), each named by
 its course's name (BRAZIL to JAPAN; the course format admits 21 characters a name, so CONTINENTAL CIRCUS BRAZIL is the
-course texts'), each its lap on its model laid by [a circuit laid out](original-road-data.md#a-circuit-laid-out) from its
-line: 3,291.1 m (MEXICO) to 6,789.1 m (GERMANY), 18 to 39 pieces, cut at its checkpoints, 2 Sections (3 in BRAZIL,
-AMERICA and JAPAN). A lap's position lies at its record's interval's place on the lap as laid ([Places and
-patterns](original-road-data.md#places-and-patterns)). Its things stand there ([Its things placed](#its-things-placed)).
+course texts'), each its lap on its model laid by [a circuit laid out](original-road-data.md#a-circuit-laid-out) from
+its line: 3,291.1 m (MEXICO) to 6,789.1 m (GERMANY), 18 to 39 pieces, cut at its checkpoints and, in MEXICO and JAPAN,
+where its road comes near itself, 2 Sections (3 in BRAZIL, AMERICA, MEXICO and JAPAN). A lap's position lies at its
+record's interval's place on the lap as laid ([Places and patterns](original-road-data.md#places-and-patterns)). Its
+things stand there ([Its things placed](#its-things-placed)).
 
 - **Its race.** One lap (`LAPS`): the lap's one thing of type 3 sets the goal flag (S 0x2B8A to 0x2BF8), on which the
   main program stops the time (M 0x1E7E). That thing stands where the car starts, 800 positions before the line; the
@@ -88,7 +89,7 @@ patterns](original-road-data.md#places-and-patterns)). Its things stand there ([
 - **Its start.** The race stands its own car at running position 0: the stream task sets the pinhole to 0x7BD4 (S
   0xC098), the car 0x42B ahead of it, and lays a record 0x7FFF past its running position (S 0xC0F0). The line's record
   lies at running position 800 in every course (`continentalCircusLap`'s start), so the car stands on its road's centre
-  800 positions before the line on the lap as laid, 1.48 m (MEXICO) to 3.38 m (JAPAN), alone; by [the
+  800 positions before the line on the lap as laid, 0.86 m (MEXICO) to 3.39 m (JAPAN), alone; by [the
   grid](original-road-data.md#the-grid) no nearer the line than 2.50 m (BRAZIL, MONACO, SPAIN and MEXICO moved back so),
   the general form behind it on lanes a and b, its bike grid the general form.
 - **Its heights.** Each queue of hills one after another is a rise table ([Profile from a rise
@@ -103,30 +104,30 @@ patterns](original-road-data.md#places-and-patterns)). Its things stand there ([
   or 1,408 to the next is twice its neighbours' in the ROM, 81.8 units a position (61.4 in the shapes of 512 samples,
   40.9 in the lower two of each other length), and is laid as the mean of its two neighbours' steps, 40.9 (30.7, 20.5):
   one sample, 0.148 m long, halved all eight courses' heights by the grades' rule. A unit up is 15/14 of a lateral unit
-  (`UP`), the road's half width over 0x40000: 22.90 µm. Then all eight times one factor, f = min(the lens ratio, 0.30 ÷
+  (`UP`), the road's half width over 0x40000: 29.43 µm. Then all eight times one factor, f = min(the lens ratio, 0.30 ÷
   the steepest grade) ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)):
-  its eye's focal length a position over a unit up, 202.0 rows, over its screen's 224 (`SCREEN_ROWS`, its 320 columns at
-  4:3), 0.902; SPAIN's grade at f = 1, 0.4386, the steepest, a step of 40.9 units a position, so f = 0.684. Then each
+  its eye's focal length a position over a unit up, 157.2 rows, over its screen's 224 (`SCREEN_ROWS`, its 320 columns at
+  4:3), 0.702; SPAIN's grade at f = 1, 0.564, the steepest, a step of 40.9 units a position, so f = 0.532. Then each
   within its model's elevation ([A course's model](original-road-data.md#rules-of-the-originals)). Each departs from its
   tables by at most 0.002 in grade and 0.02 m in height. The [vertical curves](original-road-data.md#vertical-curves)
   then bend its grade changes; the table gives the heights as laid.
 
 | Course  | Runs | Its model's factor | Steepest | Highest; lowest |
 | ------- | ---- | ------------------ | -------- | --------------- |
-| BRAZIL  | 671  | 0.094              | 2.3 %    | +2.6; −0.4 m    |
-| AMERICA | 390  | 1                  | 15.8 %   | +13.0; −0.3 m   |
-| FRANCE  | 345  | 1                  | 16.0 %   | +17.0; 0 m      |
-| MONACO  | 142  | 1                  | 13.7 %   | +21.2; −0.1 m   |
-| GERMANY | 178  | 0.250              | 2.8 %    | +3.8; −0.2 m    |
-| SPAIN   | 356  | 0.683              | 20.5 %   | +25.3; −0.7 m   |
-| MEXICO  | 415  | 0.324              | 7.2 %    | +5.9; −3.6 m    |
-| JAPAN   | 168  | 1                  | 7.2 %    | +32.6; −0.4 m   |
+| BRAZIL  | 671  | 0.095              | 2.3 %    | +2.6; −0.4 m    |
+| AMERICA | 390  | 1                  | 16.0 %   | +13.1; −0.3 m   |
+| FRANCE  | 345  | 1                  | 16.1 %   | +16.9; 0 m      |
+| MONACO  | 142  | 1                  | 13.7 %   | +21.9; −0.1 m   |
+| GERMANY | 178  | 0.192              | 2.2 %    | +3.7; −0.3 m    |
+| SPAIN   | 356  | 0.681              | 20.4 %   | +25.3; −0.7 m   |
+| MEXICO  | 415  | 0.418              | 9.4 %    | +3.2; −5.1 m    |
+| JAPAN   | 168  | 1                  | 7.2 %    | +32.4; −0.3 m   |
 
-JAPAN's two passages where it crosses itself (2,466.1 m and 4,962.4 m) lie at 13.9 m and 15.1 m.
+JAPAN's two passages where it crosses itself (2,468.8 m and 4,963.8 m) lie at 14.0 m and 15.0 m.
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
-  each 5.604 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band
-  of `ASPHALT` (K, 2026-11-09); beyond its edges' bands, 6.427 m from P, its ground, the color its edges' pixel 0 gives,
+  each 7.2 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band
+  of `ASPHALT` (K, 2026-11-09); beyond its edges' bands, 8.258 m from P, its ground, the color its edges' pixel 0 gives,
   as far as the course reaches, its material `groundMaterial`'s of that color to its limits: `GRASS` in BRAZIL, GERMANY
   and JAPAN, `SAND` in AMERICA, FRANCE, SPAIN and MEXICO, and in MONACO, whose bluish grey the rule makes `WATER`,
   `SAND`, no water lying beside its roads. Its edges take group 0's colors,
@@ -143,8 +144,10 @@ JAPAN's two passages where it crosses itself (2,466.1 m and 4,962.4 m) lie at 13
   road task holds the car's x within ±0x3C000 (S 0x2856 to 0x287A, the bound on its pit lanes' side widened by the
   pit lane's word, 0 on open road, which is not laid, as a pit lane is not driven), x moving the road's k-th line from the screen's bottom by (0x86 − k) × x / 0x10000 pixels (S 0x26A8
   to 0x26EC, 0x2770 to 0x279C), its own car's line the first past the 40 near lines (`carLimit`): 0x10000 of x is 94
-  pixels there, its own car's width, and its limits lie 352.5 pixels, 8.06 m, either side of P (that its car's line is
-  the first far line is read from the lines' counts, not confirmed).
+  pixels there, its own car's width, and its limits lie 352.5 pixels, 10.36 m, either side of P (that its car's line is
+  the first far line is read from the lines' counts, not confirmed). Where an arc's inside is too tight for them, the
+  format clips them at the plan's clearance: MONACO's c15 (11.43 m) its left one to 7.43 m and MEXICO's c2 (11.50 m) its
+  right one to 7.49 m, the least, and others in MONACO, SPAIN and MEXICO to 8.09 m to 9.87 m.
 - **Its sky.** Its own ([Its skies](#its-skies)), at its pixels' aspect, 15/14.
 
 ## Its road across
@@ -156,14 +159,15 @@ Its road A as the TC0150ROD draws it at its own car's line (`continental-circus-
   also its road ROM tile (the tables at M 0x53A6 and M 0xD1F0, read at M 0x4E06 to 0x4E96), their product 0x40000
   lateral units: at its own car's line, 0x42B positions ahead of the picture's pinhole (S 0x2C08), line 95, the half
   width is 245 pixels.
-- **Its scale across** is its own car's (K, 2026-11-05): drawn there at zoom 0x7F, the road's own scale at that line (the
+- **Its scale across** is a circuit's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-03): its
+  road between its edges there, its half width either side, 490 pixels, is a circuit's road, 14.4 m
+  (`CIRCUIT_ROAD_METRES`), so a pixel there is 29.4 mm. Drawn there at zoom 0x7F, the road's own scale at that line (the
   things' zoom by S 0x7316), the car seen from behind at the start is 94 colored columns wide (the sub program's race
-  record for a car not turning, S 0x4A78, sprite 0x2E; research), as wide as a Formula One car could be in 1987, 2.15 m
-  (`CAR_WIDTH`, `CAR_COLUMNS`): a pixel there is 22.9 mm, the road 11.21 m between its edges (the measurement taken
-  where the line crosses the car's rear wheels' axle; not confirmed against the original's screen).
-- **Its picture.** Tile 245's body line holds two lines of its pen 3, 0.18 m wide about ±1.90 m, three painted lanes;
-  each edge's line holds bands of pens 3, 2 and 1 outward from the half width, 0.09, 0.11 and 0.62 m, 0.82 m in all,
-  the ground beyond. Its three painted lanes are two lanes, each half the road, 5.60 m, its lines Strips (K,
+  record for a car not turning, S 0x4A78, sprite 0x2E; research), 2.76 m at this scale (the measurement taken where
+  the line crosses the car's rear wheels' axle; not confirmed against the original's screen).
+- **Its picture.** Tile 245's body line holds two lines of its pen 3, 0.24 m wide about ±2.44 m, three painted lanes;
+  each edge's line holds bands of pens 3, 2 and 1 outward from the half width, 0.12, 0.15 and 0.79 m, 1.06 m in all,
+  the ground beyond. Its three painted lanes are two lanes, each half the road, 7.2 m, its lines Strips (K,
   2026-11-05).
 
 ### Its road's colors
@@ -225,16 +229,16 @@ A zone (command 5, S 0xC28A) gives a line's parts other words over its stretch (
 
 | Course  | Its zones: kind, metres from the line (length)                         |
 | ------- | ---------------------------------------------------------------------- |
-| BRAZIL  | 7: 0 (0.18), 1,680.6 (0.21), 3,144.2 (0.24)                            |
-| AMERICA | 7: 0 (0.37), 1,017.5 (0.40), 2,878.6 (0.36)                            |
-| FRANCE  | 7: 0 (0.34), 1,436.9 (0.28)                                            |
-| MONACO  | 2: 0 (0.23), 1,872.2 (0.22); 0x8003, its tunnel: 1,507.4 (335.4)       |
-| GERMANY | 7: 0 (0.37), 2,792.1 (0.54)                                            |
-| SPAIN   | 7: 0 (0.21), 1,978.5 (0.20)                                            |
-| MEXICO  | 7: 0 (0.18), 1,449.9 (0.79)                                            |
-| JAPAN   | 2: 0 (0.41), 2,066.0 (0.56); 0x8007: 2,443.6 (41.5); 5: 4,862.9 (67.9) |
+| BRAZIL  | 7: 0 (0.18), 1,679.9 (0.22), 3,152.6 (0.24)                            |
+| AMERICA | 7: 0 (0.37), 1,025.7 (0.38), 2,880.5 (0.36)                            |
+| FRANCE  | 7: 0 (0.34), 1,434.4 (0.29)                                            |
+| MONACO  | 2: 0 (0.23), 1,888.6 (0.22); 0x8003, its tunnel: 1,509.4 (348.7)       |
+| GERMANY | 7: 0 (0.37), 2,785.5 (0.54)                                            |
+| SPAIN   | 7: 0 (0.21), 1,979.1 (0.20)                                            |
+| MEXICO  | 7: 0 (0.10), 1,641.3 (0.48)                                            |
+| JAPAN   | 2: 0 (0.41), 2,066.2 (0.56); 0x8007: 2,444.0 (42.3); 5: 4,867.6 (68.8) |
 
-Each lap's first, at 0, is its line; a line's 96 positions lie 0.18 to 0.79 m as laid, as its interval's place is laid.
+Each lap's first, at 0, is its line; a line's 96 positions lie 0.10 to 0.56 m as laid, as its interval's place is laid.
 
 ### Its pit lanes
 
@@ -253,15 +257,15 @@ damage to mend there (K, 2026-11-06) (`continental-circus-pit-lanes`):
   start) over 32, of 2,688, over the line's distance, 0 outside them (S 0x119DC to 0x11A34): lateral units, 0 to
   550,000. The main program writes road B's word 2 as road A's with that word and w / 2 added and its half width w / 2,
   w road A's half width there (M 0x4E40 to 0x4E56, 0x4E9A to 0x4EA6): its centre lies its half width and its profile
-  from road A's, under road A at its ends and 14.56 m from P at most, on the side whose word 2 is the greater, the left
+  from road A's, under road A at its ends and 18.71 m from P at most, on the side whose word 2 is the greater, the left
   by MAME's description, as the curves' sign is, which the laps on their models bear out, and the side on which the road
   task widens its car's bound (S 0x285C; not seen on a picture of the original). Its centre is a Boundary through every
   fourth sample at its first position, read straight between as its heights are (`KNOT_SAMPLES`: 673 knots, within the
   format's 1,024 a Boundary), departing from its samples read straight between by 0.8 mm at most; a lateral unit is the
   road's half width over 0x40000.
 - **Its picture.** Its tile w + 0x200 (M 0x4EAA) at its own car's line, its pixels at its half width's share: its
-  half width 2.80 m, its body pen 0 (a body draws its pen 0, MAME's description) with two lines of pen 2 from 0.648 to
-  0.713 of its half width (1.81 to 2.00 m) either side of its centre; its edges' bands road A's, outward from its
+  half width 3.60 m, its body pen 0 (a body draws its pen 0, MAME's description) with two lines of pen 2 from 0.648 to
+  0.713 of its half width (2.33 to 2.57 m) either side of its centre; its edges' bands road A's, outward from its
   half width.
 - **Its colors.** Its edges' words carry no attributes, B 0, and draw no ground beyond them; its body's 0x8800, B 1 (M
   0x4E60): each piece in its group's colors by its place as road A's, a place's colors over its stretch, at once at
@@ -342,7 +346,7 @@ Its pictures are read as follows (`continental-circus-sprites`, `continental-cir
   alternate between (S 0xC174 to 0xC180); command 7's second pairs are not read in a race (S 0xC21A).
 - **Its pieces at their full size.** A piece's zoom is its distance's line's (the bytes at S 0x20000, the words at S
   0x7316), 0x7F at its own car's line (`CAR_DISTANCE`) alone, where a lateral or a height over that distance is a
-  pixel, 22.9 mm. A thing of type 1 or above is its grid scaled on both axes, its top left piece's middle at its
+  pixel, 29.4 mm. A thing of type 1 or above is its grid scaled on both axes, its top left piece's middle at its
   lateral and height (half the zoom left and down, S 0x6C42 and 0x6B8C), its columns and rows the zoom and a pixel
   apart, a sprite's 128 pixels at its full size (S 0x6CBE, 0x6CCA); the half pixel by which the program's half of 0x7F
   falls short, and the chips' line offsets, are aside (not confirmed: MAME's offsets of 5 and −3 would draw each piece
@@ -367,15 +371,15 @@ Its pictures are read as follows (`continental-circus-sprites`, `continental-cir
   ([Its bands](#its-bands); `continentalCircusBoards`: `contcirc-<the description's address, five hex digits>`, and a joined thing
   `contcirc-joined-<the address of the description drawn first>`, `-2` and on from its second arrangement so named).
 
-Its laps place 3,920 descriptions (3,853 of command 2, 59 of command 4 within the pit lanes and 8 of command 7) at
-3,382 stations, 157 distinct: 142 of type 1, 7 side faces, 2 ceilings, 2 each of types 5 and 6 and one each of 2 and
-3, of 6 pieces at most; 92 hit within the car's limits, 2,700 placements. The 31 ceilings' and 7 side faces'
-placements are bands, and JAPAN's bridge's 4 descriptions with them ([Its bands](#its-bands)); one description (JAPAN's
-tunnel's end, 0x312AA) draws nothing. 27 things join 70 placements, 19 of two descriptions and 8 of four, the start
-gantry of 9 pieces the largest, each course's own banner over its line; so its laps draw 148 pictures, 130
-descriptions alone and 18 joined, of 22 colors at
-most, 7 of them past 15 (`joinedColors`). 72 of them lie 1 or 2 pixels (2 to 5 cm) clear of the ground, their sprites' lowest rows clear, and so
-float by [the rule's](original-road-data.md#pictures-from-the-extract) pixel; 22 float higher.
+Its laps place 3,920 descriptions (3,853 of command 2, 59 of command 4 within the pit lanes and 8 of command 7) at 3,382
+stations, 157 distinct: 142 of type 1, 7 side faces, 2 ceilings, 2 each of types 5 and 6 and one each of 2 and 3, of 6
+pieces at most; 92 hit within the car's limits, 2,700 placements. The 31 ceilings' and 7 side faces' placements are
+bands, and JAPAN's bridge's 4 descriptions with them ([Its bands](#its-bands)); one description (JAPAN's tunnel's end,
+0x312AA) draws nothing. 27 things join 70 placements, 19 of two descriptions and 8 of four, the start gantry of 9 pieces
+the largest, each course's own banner over its line; so its laps draw 148 pictures, 130 descriptions alone and 18
+joined, of 22 colors at most, 7 of them past 15 (`joinedColors`). 72 of them lie 1 or 2 pixels (3 to 6 cm) clear of the
+ground, their sprites' lowest rows clear, and so float by [the rule's](original-road-data.md#pictures-from-the-extract)
+pixel; 22 float higher.
 
 ### Its things placed
 
@@ -386,21 +390,21 @@ are [its bands](#its-bands), and the description that draws nothing (JAPAN's tun
   station on the lap as laid ([Places and patterns](original-road-data.md#places-and-patterns)), the station's
   things each one picture (`stationThings`, `continentalCircusBoards`): a description alone at its lateral and height,
   a joined thing at its first description's and the middle of its outer edges from that description's point as laid at
-  its full size. A lateral unit is the road's half width over 0x40000, 22.90 µm, right positive, and a unit of height
+  its full size. A lateral unit is the road's half width over 0x40000, 27.47 µm, right positive, and a unit of height
   15/14 of it, up negative, as its heights' (`UP`); its picture stands on the ground where a piece reaches it, else
   floats at its lowest colored row's height.
 - **Its pit lanes' things.** A record of command 4 lies within its lap's pit lanes ([Its pit lanes](#its-pit-lanes));
   the original puts its thing out only while the word 0x84590 is set (S 0xC27E), which the study reads as its car's
   damage (not confirmed). They are placed whatever that word (this game has no
-  damage, so the other reading places none). Each stands 19.6 m left of P, beyond the pit lane's edge, and hits nothing
+  damage, so the other reading places none). Each stands 25.1 m left of P, beyond the pit lane's edge, and hits nothing
   the car can reach, so it has no body.
 - **Its bodies.** A thing whose description hits its own car has a body ([Chosen
   lines](original-road-data.md#chosen-lines)): of each such description a part, the range of the car's centre it hits
   ([Its hit](#its-things)), which does not hold the car's width, at most that description's picture's colored columns
   (K, 2026-11-06), its middle from the picture's point. Every type but a ceiling hits so: a thing (1), a checkpoint (2),
   the goal (3) and a tunnel's start and end (5, 6), each then as a thing. None lies across the road: the checkpoint's
-  parts are its posts (4.47 to 6.24 m either side of P), the innermost of any, the goal's its three barrels on the right
-  (from 7.12 m), MONACO's tunnel's ends their mouths' left sides (from 5.84 m). Joined things have two parts at most.
+  parts are its posts (5.73 to 8.01 m either side of P), the innermost of any, the goal's its three barrels on the right
+  (from 9.14 m), MONACO's tunnel's ends their mouths' left sides (from 7.50 m). Joined things have two parts at most.
   A thing hit while its car's slow crash is under way (bit 2 of 0x83572) is drawn no more (S 0x2DA6 to 0x2DC2); every
   thing otherwise stands where it is hit, so each keeps its body as a fixed thing.
 - **Its checkpoints.** Each station holding a description of type 2 is a checkpoint gate at that station, its id the
@@ -414,14 +418,14 @@ are [its bands](#its-bands), and the description that draws nothing (JAPAN's tun
 
 | Course  | Descriptions placed | Pictures placed (distinct) | With a body | Checkpoints, metres from the line |
 | ------- | ------------------- | -------------------------- | ----------- | --------------------------------- |
-| BRAZIL  | 520                 | 513 (40)                   | 373         | 1,680.6, 3,144.2                  |
-| AMERICA | 528                 | 521 (41)                   | 379         | 1,017.5, 2,878.6                  |
-| FRANCE  | 737                 | 733 (33)                   | 427         | 1,436.9                           |
-| MONACO  | 415                 | 409 (48)                   | 387         | 1,872.2                           |
-| GERMANY | 369                 | 365 (46)                   | 214         | 2,792.1                           |
-| SPAIN   | 575                 | 569 (43)                   | 389         | 1,978.5                           |
-| MEXICO  | 370                 | 365 (39)                   | 262         | 1,449.9                           |
-| JAPAN   | 363                 | 359 (42)                   | 239         | 2,066.0                           |
+| BRAZIL  | 520                 | 513 (40)                   | 373         | 1,679.9, 3,152.6                  |
+| AMERICA | 528                 | 521 (41)                   | 379         | 1,025.7, 2,880.5                  |
+| FRANCE  | 737                 | 733 (33)                   | 427         | 1,434.4                           |
+| MONACO  | 415                 | 409 (48)                   | 387         | 1,888.6                           |
+| GERMANY | 369                 | 365 (46)                   | 214         | 2,785.5                           |
+| SPAIN   | 575                 | 569 (43)                   | 389         | 1,979.1                           |
+| MEXICO  | 370                 | 365 (39)                   | 262         | 1,641.3                           |
+| JAPAN   | 363                 | 359 (42)                   | 239         | 2,066.2                           |
 
 So its laps place 3,877 descriptions, 59 of them its pit lanes', as 3,834 pictures, 70 descriptions joined into 27
 things, of 148 pictures in all; 2,670 have a body, of 2,694 parts.
@@ -460,25 +464,26 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   right side face's outer column and its mirror. It is a passage ([Things of several
   pieces](original-road-data.md#things-of-several-pieces)): laid again at equal steps from its station to its tunnel's
   end's (type 6), so fine that the eye at the player's height sees nothing through them (`passageSteps`), its opening the
-  clear columns about its point on the ground (±5.86 m), the far edge the side faces the original draws there; its body
+  clear columns about its point on the ground (±7.52 m), the far edge the side faces the original draws there; its body
   on its first step alone, its side faces' hits (the stretch its tunnel's start
   and end bound, where its dark road, the zone, lies 0x258 positions later). The things under it (0x3126E, 0x3128C,
-  their lamps, 7.3 m either side of P) stand within its walls, beyond its opening, with their bodies.
+  their lamps, 9.4 m either side of P) stand within its walls, beyond its opening, with their bodies.
 
 | Course | Band                                      | Metres from the line |
 | ------ | ----------------------------------------- | -------------------- |
-| MONACO | ceiling 0x29C1E, its tunnel's mouth       | 1,507.0              |
-| MONACO | side face 0x29C44, its tunnel's mouth     | 1,507.0              |
-| MONACO | 30 ceilings 0x29C98, 11.2 m apart         | 1,518.6 to 1,842.9   |
-| MONACO | zone 0x8003's side face                   | 1,840.6              |
-| JAPAN  | its bridge, 12 steps 3.08 m apart         | 2,440.8 to 2,474.6   |
-| JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,477.7              |
-| JAPAN  | side faces 0x3132C, 0x3135E               | 4,938.3              |
+| MONACO | ceiling 0x29C1E, its tunnel's mouth       | 1,509.0              |
+| MONACO | side face 0x29C44, its tunnel's mouth     | 1,509.0              |
+| MONACO | 30 ceilings 0x29C98, 11.6 m apart         | 1,521.1 to 1,858.1   |
+| MONACO | zone 0x8003's side face                   | 1,855.8              |
+| JAPAN  | its bridge, 10 steps 3.76 m apart         | 2,441.1 to 2,475.0   |
+| JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,478.8              |
+| JAPAN  | side faces 0x3132C, 0x3135E               | 4,944.0              |
 
-The ceilings float 4.68 m up, from 8.76 m left of P. The side faces stand 6.57 m from P, the bridge's far edge's a
-pixel (0.04 m) lower, but JAPAN's on its crossing road (0x3132C, 0x3135E, flag bit 15), which reach from 0.2 m above the
-road to 6.07 m below it and hit nothing its car can reach; the others hit from 6.57 m, within the car's limits (8.06 m). That the bands keep no width or period on the screen however
-near, as the original's do, is the replacement [the rule](original-road-data.md#strips) names.
+The ceilings float 6.02 m up, from 11.25 m left of P. The side faces stand 8.44 m from P, the bridge's far edge's a
+pixel (0.05 m) lower, but JAPAN's on its crossing road (0x3132C, 0x3135E, flag bit 15), which reach from 0.2 m above the
+road to 7.80 m below it and hit nothing its car can reach; the others hit from 8.44 m, within the car's limits (10.36
+m). That the bands keep no width or period on the screen however near, as the original's do, is the replacement [the
+rule](original-road-data.md#strips) names.
 
 ## Its conversion
 

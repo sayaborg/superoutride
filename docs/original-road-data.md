@@ -667,7 +667,7 @@ dip ([Profile](#profile)) are no grade of the road and lie outside it.
   (K, 2026-12-02: TOP SPEED's and CHASE H.Q.'s factor of 1 of 2026-11-05 is gone; up is still across, the height's
   unit). The road's form is kept and the limit kept by f: a camera that tilts with the road, as SUPER HANG-ON's and
   this game's do, does not tell a long uniform grade on the screen, so its screen read again within the limit would
-  change the large form. The factors are SUPER HANG-ON's 0.286 (its lens ratio), CONTINENTAL CIRCUS's 0.684 (its
+  change the large form. The factors are SUPER HANG-ON's 0.286 (its lens ratio), CONTINENTAL CIRCUS's 0.532 (its
   limit), TOP SPEED's 0.998 (its limit) and CHASE H.Q.'s 0.496 (its lens ratio).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables, CISCO HEAT's height tables) is read back piece by
@@ -1553,8 +1553,8 @@ Besides what its conversion writes, a raised original holds these in the reposit
     ([its chapter](cisco-heat-road-data.md)).
   - A four-wheeler's road with no lane lines, a circuit (POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2): the
     road the original usually draws, four such lanes, 14.4 m (`CIRCUIT_ROAD_METRES`); where its road narrows or widens
-    along the lap it does so as the original draws it. Its chapter names the road it measures. CONTINENTAL CIRCUS and
-    FINAL LAP 2 take it with Stage RW's RW-2 and RW-3; until then their own car at its depth is 2.15 m wide.
+    along the lap it does so as the original draws it. Its chapter names the road it measures. FINAL LAP 2 takes it
+    with Stage RW's RW-3; until then its own car at its depth is 2.15 m wide.
   - A two-wheeler's original: its own lane, 4.3 m in SUPER HANG-ON and 3.8 m in ENDURO RACER (K, 2026-10-26).
 
   What the original draws beside and on its road (gates, boards, kerbs, its road's lines) takes the same scale, so road

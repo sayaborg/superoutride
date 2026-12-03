@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RW](#stage-rw--a-circuits-road-of-144-m)'s RW-2 and RW-3; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RW](#stage-rw--a-circuits-road-of-144-m)'s RW-3; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -2111,15 +2111,12 @@ and on its road at the same scale; its own car's width (2.15 m) no longer sets i
 theirs, for K to decide later ([4. Length and time](original-road-data.md#4-length-and-time)). One PR an original, each
 measured again with `npm run measure -- generate`:
 
-- **RW-2**, CONTINENTAL CIRCUS: its road from edge to edge (490 pixels at its own car's line) is a circuit's road in
-  place of `CAR_WIDTH / CAR_COLUMNS`; its heights' factor f is decided again course by course.
 - **RW-3**, FINAL LAP 2: USA's road between its edge lines' middles is a circuit's road; `roadPixelMetres` and its
   objects' scale come from that one value.
 
-Until RW-2 and RW-3, CONTINENTAL CIRCUS and FINAL LAP 2 keep their own car's scale. Stage SR changes FINAL LAP 2's
-heights as RW-3 changes its scale across: whichever reaches main later is brought up to the other, its courses raised
-and measured again. `LANE_METRES` is in
-`shared-constants`; TOP SPEED's and CHASE H.Q.'s own 3.6 m are pointed at it by Stage CR's CR-3.
+Until RW-3, FINAL LAP 2 keeps its own car's scale. Stage SR changes FINAL LAP 2's heights as RW-3 changes its scale
+across: whichever reaches main later is brought up to the other, its courses raised and measured again. `LANE_METRES` is
+in `shared-constants`; TOP SPEED's and CHASE H.Q.'s own 3.6 m are pointed at it by Stage CR's CR-3.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 
@@ -2431,9 +2428,9 @@ Left by the stages that raised them, beside what follows:
   the road, and its tile layers' bands over a zone's far lines where it draws no ground ([Its
   bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
   lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
-  grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. K adjusts its scale
-  (2.15 m, its own car) and its grade limit (`GRADE_LIMIT`, its heights' factor 0.684) by driving in DEV, its courses
-  with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
+  grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its road is a circuit's, 14.4 m
+  (Stage RW; K, 2026-12-03). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factor 0.532) by driving in DEV,
+  its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course
