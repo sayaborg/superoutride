@@ -2278,7 +2278,7 @@ K's decisions (2026-11-07 and 2026-11-08): every course has an official display 
 as data in `content/course-texts.json`, outside the course document, so that changing them changes no course identity,
 record or measured product. A name begins with its reference game's title and uses no mark but that title's own (POLE
 POSITION II's courses are written POLE POSITION II FUJI, as the title is written (K, 2026-11-09), CHASE H.Q.'s CHASE
-H.Q. STAGE 1 LEFT and so on), at most 40 characters. A description tells of the course alone, never of how a mode is played, true to the reference game's own
+H.Q. STAGE 1 and so on), at most 40 characters. A description tells of the course alone, never of how a mode is played, true to the reference game's own
 material and in natural English of the period; a real course's says which years' layout it is and what changed before
 and after. The file lists all 66 courses in the reference games' order, TSUKUBA last, those not yet raised among them: a
 stage that raises one uses its id and its entry, and a product course takes its original's entry. Descriptions are kept

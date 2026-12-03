@@ -183,28 +183,28 @@
       "description": "Suzuka as built in 1962 and raced until 1983, before any chicane: the first two corners as one long right, the esses, a single Degner, the old Spoon, then flat out through 130R."
     },
     {
-      "id": "chase-hq-1-right",
-      "name": "CHASE H.Q. STAGE 1 RIGHT",
+      "id": "chase-hq-1",
+      "name": "CHASE H.Q. STAGE 1",
       "description": "Tall towers, a highway tunnel and the open plains, bound for the suburbs. Right at the fork!"
     },
     {
-      "id": "chase-hq-2-left",
-      "name": "CHASE H.Q. STAGE 2 LEFT",
+      "id": "chase-hq-2",
+      "name": "CHASE H.Q. STAGE 2",
       "description": "Down the coast road and out into the wilds. Left at the fork!"
     },
     {
-      "id": "chase-hq-3-left",
-      "name": "CHASE H.Q. STAGE 3 LEFT",
+      "id": "chase-hq-3",
+      "name": "CHASE H.Q. STAGE 3",
       "description": "Neighborhood streets, then off the asphalt and onto the dirt, out toward the suburbs. Left at the fork!"
     },
     {
-      "id": "chase-hq-4-left",
-      "name": "CHASE H.Q. STAGE 4 LEFT",
+      "id": "chase-hq-4",
+      "name": "CHASE H.Q. STAGE 4",
       "description": "From the slums to the edge of town and out into the open desert. Left at the fork!"
     },
     {
-      "id": "chase-hq-5-right",
-      "name": "CHASE H.Q. STAGE 5 RIGHT",
+      "id": "chase-hq-5",
+      "name": "CHASE H.Q. STAGE 5",
       "description": "A village, a tunnel and a canyon, all the way out to the suburbs. Right at the fork!"
     },
     {

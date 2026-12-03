@@ -6,11 +6,11 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 
-// A recovery's lane runs on across the next seam (K, 2026-11-17). CHASE H.Q. 2 left narrows from six lanes to three at
+// A recovery's lane runs on across the next seam (K, 2026-11-17). CHASE H.Q. 2 narrows from six lanes to three at
 // 1,758.46 m: its right three lanes end before the seam.
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
-const course = await loadDeliveredCourse(content, 'chase-hq-2-left', materials);
+const course = await loadDeliveredCourse(content, 'chase-hq-2', materials);
 const WIDTH = 1.8;
 
 const builder = createCourseRoute(course.entry);

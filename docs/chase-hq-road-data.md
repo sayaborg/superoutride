@@ -109,13 +109,13 @@ material each side by its road palette's ground colors (`groundMaterial`; K, 202
 strongest channel, `SAND` elsewhere, no ground reading as `WATER`; the grey green (12, 14, 12) is `GRASS` by the rule (K
 sees it in DEV). Metres from each course's start, its road laid on back 186 m before the stage's:
 
-| Course        | Ground                                                                              |
-| ------------- | ----------------------------------------------------------------------------------- |
-| STAGE 1 RIGHT | GRASS, SAND from 1,537 m, GRASS from 3,184 m, SAND from 8,835 m, GRASS from 9,621 m |
-| STAGE 2 LEFT  | SAND, GRASS from 2,127 m, SAND from 4,117 m                                         |
-| STAGE 3 LEFT  | SAND, GRASS from 2,790 m                                                            |
-| STAGE 4 LEFT  | SAND, GRASS from 1,759 m, SAND from 2,668 m                                         |
-| STAGE 5 RIGHT | SAND, GRASS from 2,373 m, SAND from 2,766 m                                         |
+| Course  | Ground                                                                              |
+| ------- | ----------------------------------------------------------------------------------- |
+| STAGE 1 | GRASS, SAND from 1,537 m, GRASS from 3,184 m, SAND from 8,835 m, GRASS from 9,621 m |
+| STAGE 2 | SAND, GRASS from 2,127 m, SAND from 4,117 m                                         |
+| STAGE 3 | SAND, GRASS from 2,790 m                                                            |
+| STAGE 4 | SAND, GRASS from 1,759 m, SAND from 2,668 m                                         |
+| STAGE 5 | SAND, GRASS from 2,373 m, SAND from 2,766 m                                         |
 
 Its road not taken is the fork's other branch as the sub program draws it (`roadNotTaken`, S 0x4DBA to 0x4E02): from the
 start of the record after the one that begins the fork, its own lanes by its own records' masks about its own P, which
@@ -291,10 +291,9 @@ Each course's things stand where its main program places them (`chase-hq-objects
 
 ## CHASE H.Q.'s conversion
 
-`chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1-right`, `chase-hq-2-left`,
-`chase-hq-3-left`, `chase-hq-4-left` and `chase-hq-5-right`), their 37 skies (`chase-hq-sky-<set>-<mode>-<scene>`) and
-their 181 things' pictures (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`; its conversion's
-version 18).
+`chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
+(`chase-hq-sky-<set>-<mode>-<scene>`) and their 181 things' pictures (`chasehq-<kind>`) to `content/originals/images/`
+(`chase-hq-course`; its conversion's version 19).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road

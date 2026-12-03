@@ -93,7 +93,7 @@ import { passageSteps } from '../shared/passage-steps.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 18;
+export const CHASE_HQ_CONVERSION_VERSION = 19;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -258,8 +258,8 @@ export function chaseHqCourses(set: RomSet) {
   const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
   const courses = Array.from({ length: STAGES }, (_, stage) => {
     const side = sideOf(stage);
-    const id = `chase-hq-${stage + 1}-${side}`;
-    const name = `STAGE ${stage + 1} ${side.toUpperCase()}`;
+    const id = `chase-hq-${stage + 1}`;
+    const name = `STAGE ${stage + 1}`;
     const goal = CHASE_HQ_GOAL;
     const sectioned = courseRecords(stage, side);
     const records = sectioned.map((r) => r.record);

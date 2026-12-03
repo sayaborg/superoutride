@@ -12,9 +12,9 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "stage-1-right",
-      "title": "CHASE H.Q. STAGE 1 RIGHT",
-      "course": "chase-hq-1-right",
+      "id": "stage-1",
+      "title": "CHASE H.Q. STAGE 1",
+      "course": "chase-hq-1",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"
@@ -77,9 +77,9 @@
       "fixedColors": true
     },
     {
-      "id": "stage-2-left",
-      "title": "CHASE H.Q. STAGE 2 LEFT",
-      "course": "chase-hq-2-left",
+      "id": "stage-2",
+      "title": "CHASE H.Q. STAGE 2",
+      "course": "chase-hq-2",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"
@@ -142,9 +142,9 @@
       "fixedColors": true
     },
     {
-      "id": "stage-3-left",
-      "title": "CHASE H.Q. STAGE 3 LEFT",
-      "course": "chase-hq-3-left",
+      "id": "stage-3",
+      "title": "CHASE H.Q. STAGE 3",
+      "course": "chase-hq-3",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"
@@ -207,9 +207,9 @@
       "fixedColors": true
     },
     {
-      "id": "stage-4-left",
-      "title": "CHASE H.Q. STAGE 4 LEFT",
-      "course": "chase-hq-4-left",
+      "id": "stage-4",
+      "title": "CHASE H.Q. STAGE 4",
+      "course": "chase-hq-4",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"
@@ -272,9 +272,9 @@
       "fixedColors": true
     },
     {
-      "id": "stage-5-right",
-      "title": "CHASE H.Q. STAGE 5 RIGHT",
-      "course": "chase-hq-5-right",
+      "id": "stage-5",
+      "title": "CHASE H.Q. STAGE 5",
+      "course": "chase-hq-5",
       "laps": 1,
       "vehicles": [
         "PORSCHE_928_S4_1987"

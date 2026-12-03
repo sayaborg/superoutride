@@ -9,7 +9,7 @@ test("CHASE H.Q.'s fork shows no ground between its road narrowing and the road 
   // Each stage's course, on its side of the stages' R L L L R.
   for (const [s, letter] of [...'RLLLR'].entries()) {
     const side = letter === 'R' ? 'right' : 'left';
-    const id = `chase-hq-${s + 1}-${side}`;
+    const id = `chase-hq-${s + 1}`;
     const { sections } = course(id);
     const k = sections.findIndex((s) => (s.boundaries ?? []).some((b) => b.id.startsWith('not-taken')));
     assert.ok(k > 0, `${id} draws no road not taken`);
