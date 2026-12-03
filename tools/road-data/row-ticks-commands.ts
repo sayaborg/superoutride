@@ -5,7 +5,7 @@
  * its main loop calls) on `cpu-68000` tick by tick, the car at the original's top speed from a stage's start, and
  * compares what its program writes with what this tool reads of it: the layers' palettes its main program loads with
  * `stagePalettes`, its nearest row's line and entry with `nearestLine` and `rowEntry`, the second road's rows with
- * `rowsAt` and every row's entry with `rowEntry`; with `--draw` it draws the road layers at the places named as the
+ * `rowsAt` and every other row's entry with `drawnEntry`; with `--draw` it draws the road layers at the places named as the
  * board shows them. It writes nothing but those pictures, under `reference-media/cisco-heat/research/`.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -23,7 +23,7 @@ import { STAGES } from './cisco-heat/cisco-heat-backgrounds.js';
 import { readCiscoHeatScreen, rowsAt, stageEnd } from './cisco-heat/cisco-heat-screen-frames.js';
 import { depthPinhole, SCREEN_ROWS } from './cisco-heat/cisco-heat-camera.js';
 import { nearestLine } from './cisco-heat/cisco-heat-road-picture.js';
-import { rowEntry, stagePalettes, type LayerPalette } from './cisco-heat/cisco-heat-road-colours.js';
+import { drawnEntry, rowEntry, stagePalettes, type LayerPalette } from './cisco-heat/cisco-heat-road-colours.js';
 import { CISCO_HEAT_TABLES, speedometerKmh } from './cisco-heat/cisco-heat-road.js';
 import { rgb555Of } from './jaleco/palette.js';
 import {
@@ -360,7 +360,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
                 for (const e of f.entries) {
                   compared.entries++;
                   const at = p + e.depth;
-                  const entry = rowEntry(cpus[k]!, road, recordAt(road, at), at);
+                  const entry = drawnEntry(cpus[k]!, road, recordAt(road, at), at);
                   if (e.fixed) unread.fixedRows++;
                   if (e.depth >= DEPTH_WRAP) unread.farRows++;
                   if (e.entry !== entry)

@@ -49,6 +49,28 @@ export function rowEntry(program: Uint8Array, road: RoadNumber, record: RoadPlan
   return ((record.variant & 0xff) + stripe) & ENTRY_BITS;
 }
 
+/** The variant from which a row past the nearest takes its variant's entry alone (R1 0x243A, R2 0x243E: cmpi.w #$3F). */
+const FIXED_VARIANT = 0x3f;
+/** Where each road CPU reads it, beside its stripe's word (R1 0x2432, R2 0x2436), and between two rows' depths. */
+const FIXED_AT: Readonly<Record<RoadNumber, number>> = Object.freeze({ 1: 0x2432, 2: 0x2436 });
+
+/**
+ * A row's entry as road `road`'s CPU's program `program` draws its rows past the nearest (R1 0x2412 to 0x244A, a row
+ * alone; R1 0x26CE to 0x26E4, the rows between two depths): `rowEntry`'s, but where its record's variant's low byte is
+ * 0x3F or more, that byte's bits 0 to 5 alone, its stripes not read (kind 12's 0x3F, kind 14's 0x42 and 0x43). Its
+ * nearest row alone takes `rowEntry`'s whatever its variant.
+ */
+export function drawnEntry(program: Uint8Array, road: RoadNumber, record: RoadPlanRecord, position: number): number {
+  instruction(
+    program,
+    FIXED_AT[road],
+    [0x322a, 0x0018, 0x0241, 0x00ff, 0x0c41, FIXED_VARIANT, 0x6500, 0x0008, 0x0241, ENTRY_BITS, 0x4240],
+    "a row's fixed entry (cmpi.w #$3F, andi.w #$3F, clr.w d0)",
+  );
+  const variant = record.variant & 0xff;
+  return variant >= FIXED_VARIANT ? variant & ENTRY_BITS : rowEntry(program, road, record, position);
+}
+
 /** A road layer's palette: 64 entries of 16 pens, RGB555. */
 export type LayerPalette = readonly (readonly number[])[];
 const ENTRIES = 64;
