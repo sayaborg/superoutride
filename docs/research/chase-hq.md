@@ -217,7 +217,7 @@ Read with the research commands and `cpu-68000`; MAME's driver (commit 9c0b6db1)
 
 ## The goals
 
-- `goal-ticks` runs M's speed routines (0x84E8 to 0x8AB8), its advance (0x29C6), camera (0x7E70), the criminal's
+- The goals' run ran M's speed routines (0x84E8 to 0x8AB8), its advance (0x29C6), camera (0x7E70), the criminal's
   advance (0x4EEC) and routines (0x4E62, 0x4BF6 or 0x4C36 and 0x4CC6 on odd frames, 0x4A44) and the time (0x1ABE).
   The criminal starts 0x3FE80 units ahead (0x500C), keeps 0.8125 of the player's pace (0.84375 in stages 2 to 5) until
   the player passes 0x12A800 (0x50C8, medium), then its speed by its lead (0x4C44, 0x50D8); it is sighted within

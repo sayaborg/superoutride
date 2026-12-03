@@ -22,7 +22,7 @@ of even and odd bytes), the sub 68000's two, the TC0100SCN's tile ROM b52-29.27 
   original's fact. That no program overruns a frame is assumed.
 - **A position.** A unit of the speed shows 0xA6 / 256 km/h (M 0x876A) and gains a position a tick straight ahead (M
   0x8A76, 0x8AB8): a position is 3.0 mm (`POSITION_METRES`), a record of 0x2000 positions 24.57 m, a step of 0x100 0.768
-  m, one value `goal-ticks` and the conversion take.
+  m, one value the conversion takes.
 - **Across and up.** A lane is 3.6 m (K, 2026-11-05) over the mask's slot of 0x4A0 laterals (M 0x8148); up is across, a
   height unit 2.165 laterals, 6.58 mm, as the eye reads it back ([research notes](research/chase-hq.md#heights)).
 
@@ -33,8 +33,8 @@ the right as the cars' next sections name them, on to its chase road (`courseSec
 goal lies in: 10,000 m beyond the stage's start on every course (`CHASE_HQ_GOAL`; K, 2026-12-03). It rounds where the
 original's time runs out, 9.75 to 10.03 km on every stage and either road: how far beyond its stage's start the
 criminal is, as the original counts it, when both of the player's times are spent, the first and the one that replaces
-it when the criminal is sighted, the player driving flat out without turbo (`goal-ticks`; [research
-notes](research/chase-hq.md#the-goals)). On the left and the right road the run gives 9,757 and 9,767 m in stage 1,
+it when the criminal is sighted, the player driving flat out without turbo ([research
+notes](research/chase-hq.md#the-goals)). On the left and the right road the run gave 9,757 and 9,767 m in stage 1,
 9,990 and 10,015 m in 2, 10,013 and 9,949 m in 3, 10,025 and 9,999 m in 4, and 9,990 and 9,853 m in 5. Each stage's
 class runs one side (`CHASE_HQ_SIDES`, RLLLR; K, 2026-12-02): the original's arrow where it names one, right in stage
 1 and left in 3, and K's choice where it falls at random, left in 2 and 4 and right in 5. Where its two roads meet,

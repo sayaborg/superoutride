@@ -105,13 +105,13 @@ holds and links the section here that states its rule; this is their one map.
   (`chase-hq-road`), its heights (`chase-hq-heights`), its plan (`chase-hq-plan`), its road's picture at its nearest row
   (`chase-hq-road-picture`), its road across, its lanes, limits, bands and materials (`chase-hq-road-across`), its
   skies' bands and their changes (`chase-hq-backgrounds`), its conversion (`chase-hq-course`), its dump
-  (`chase-hq-dump`), its commands (`chase-hq-commands`) and its goals run on its code (`chase-hq-goals`). TOP SPEED's
-  (`top-speed/`) are its programs' and tile ROMs (`top-speed-rom`), its course tables, paths, courses and road position
-  (`top-speed-road`), its heights (`top-speed-heights`), its plan (`top-speed-plan`), its road across, its lanes, limits
-  and ground (`top-speed-road-across`), its road's picture at its nearest line (`top-speed-road-picture`), its skies'
-  bands, color sets and changes (`top-speed-backgrounds`), its sprites' tiles and map (`top-speed-sprites`), its things'
-  descriptors (`top-speed-things`), places and hits (`top-speed-objects`) and pictures (`top-speed-boards`), its
-  conversion (`top-speed-course`), its dump (`top-speed-dump`) and its commands (`top-speed-commands`). CONTINENTAL
+  (`chase-hq-dump`), its commands (`chase-hq-commands`) and its top speed run on its code (`chase-hq-goals`). TOP
+  SPEED's (`top-speed/`) are its programs' and tile ROMs (`top-speed-rom`), its course tables, paths, courses and road
+  position (`top-speed-road`), its heights (`top-speed-heights`), its plan (`top-speed-plan`), its road across, its
+  lanes, limits and ground (`top-speed-road-across`), its road's picture at its nearest line (`top-speed-road-picture`),
+  its skies' bands, color sets and changes (`top-speed-backgrounds`), its sprites' tiles and map (`top-speed-sprites`),
+  its things' descriptors (`top-speed-things`), places and hits (`top-speed-objects`) and pictures (`top-speed-boards`),
+  its conversion (`top-speed-course`), its dump (`top-speed-dump`) and its commands (`top-speed-commands`). CONTINENTAL
   CIRCUS's (`continental-circus/`) are its programs' and tile ROM (`continental-circus-rom`), its skies' bands
   (`continental-circus-backgrounds`), its courses' laps and clock (`continental-circus-road`), its road's picture and
   scale across and its car's limits (`continental-circus-road-picture`), its road's colors
@@ -196,15 +196,14 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   it reads and writes (a shared RAM, a chip's), a routine it calls for hardware it does not need (a sound) returning at
   once, to check a model or a value against it: `height-ticks`, the heights' procedure tick by tick, every table the
   courses name, at the original's top speed; `goal-ticks`, CHASE H.Q.'s speed routine tick by tick from a standing
-  start, its top speed and the tick it reaches it, and each stage's goal with its criminal's routines and its time run
-  beside it, against the values its conversion takes; `row-ticks`, CISCO HEAT's two road CPUs' frame tick by tick from
-  each stage's start at its top speed, the rows they write against what its readers take of them, and its road layers
-  drawn at the places named as its board shows them. No conversion runs an original's code, and nothing encrypted is
-  run. K has no MAME (K, 2026-11-05), so what a stage would see running is read statically, or run so where one CPU's
-  routine suffices: a study's runs by throwaway steps outside the repository, their outputs under
-  `reference-media/<original>/research/`, and a check a conversion's value needs by a research command (K, 2026-11-06).
-  Where two CPUs are needed together, K decides when it arises whether a research tool runs them or the chapter states
-  it as an assumption.
+  start, its top speed and the tick it reaches it, against the values its conversion takes; `row-ticks`, CISCO HEAT's
+  two road CPUs' frame tick by tick from each stage's start at its top speed, the rows they write against what its
+  readers take of them, and its road layers drawn at the places named as its board shows them. No conversion runs an
+  original's code, and nothing encrypted is run. K has no MAME (K, 2026-11-05), so what a stage would see running is
+  read statically, or run so where one CPU's routine suffices: a study's runs by throwaway steps outside the repository,
+  their outputs under `reference-media/<original>/research/`, and a check a conversion's value needs by a research
+  command (K, 2026-11-06). Where two CPUs are needed together, K decides when it arises whether a research tool runs
+  them or the chapter states it as an assumption.
 - **What is not linked or shown.** No link to a public place to download ROMs is written in the repository or a PR,
   and no picture setting the original's screen or its ROMs' pictures beside this game's one to one enters either (K may
   be given one privately).
