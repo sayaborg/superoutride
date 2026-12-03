@@ -40,7 +40,8 @@ data (from 0x200000).
 - The rear view, big sprites 0 and 1, is colored over 57 of its 64 columns (5 to 61): 90.7 road pixels.
 - USA's road picture's first row: sand to 31, a grey shoulder 32–48, the left edge line 49–62, the asphalt 63–640,
   shaded across, the right edge line 641–654, the dark face where the kerb begins 655–703, sand on: 578 pixels between the lines' inner edges,
-  592 between their middles. At 2.15 m the car makes the road 13.70 m between the inner edges.
+  592 between their middles. A circuit's road, 14.4 m between the middles, makes the road 14.06 m between the inner
+  edges and the car's 90.7 road pixels 2.20 m.
 
 ## The underpass
 

@@ -34,7 +34,7 @@ import {
   readRoadTiles,
   readSlopeTables,
 } from './final-lap-2-road.js';
-import { crossSection, leftEdges, pictureRows, roadPixelMetres } from './final-lap-2-cross-section.js';
+import { crossSection, leftEdges, pictureRows, scaleAcross } from './final-lap-2-cross-section.js';
 import { finalLap2Surface } from './final-lap-2-surface.js';
 import {
   hitHalfWidth,
@@ -51,7 +51,7 @@ import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { CAR_COLUMNS, CAR_WIDTH, COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
+import { COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Sky, groundColor } from './final-lap-2-backgrounds.js';
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
@@ -96,13 +96,8 @@ function courseAcross(p: FinalLap2, c: number, tiles: Uint8Array, palette: reado
 /** The courses with a model, each its id and what its lap on its model is solved from, for the solving command. */
 export function finalLap2ModelLaps(set: RomSet): { course: string; inputs: LapInputs }[] {
   const p = assembleFinalLap2(set);
-  const [tables, tiles, palette, metres, names] = [
-    readCurveTables(p),
-    readRoadTiles(p),
-    readRoadPalette(p),
-    roadPixelMetres(p),
-    readNames(p),
-  ];
+  const [tables, tiles, palette, names] = [readCurveTables(p), readRoadTiles(p), readRoadPalette(p), readNames(p)];
+  const metres = scaleAcross(p, tiles, palette).road;
   return [...MODELS.keys()].map((c) => ({
     course: COURSE_IDS[c]!,
     inputs: lapInputs(tables, c, courseAcross(p, c, tiles, palette, metres).width, names[c]!),
@@ -339,7 +334,8 @@ export function finalLap2Courses(set: RomSet) {
   const { unit, interval } = intervalMetres(p);
   const tiles = readRoadTiles(p);
   const palette = readRoadPalette(p);
-  const metres = roadPixelMetres(p);
+  const pixel = scaleAcross(p, tiles, palette);
+  const metres = pixel.road;
   const outputs = new OriginalOutputs();
   // The heights: each lap's piece of the grades' rule, solved from these ROMs' screen alone.
   const projection = readProjection(p);
@@ -356,7 +352,7 @@ export function finalLap2Courses(set: RomSet) {
     );
     return piece;
   };
-  // The objects: their places, pictures and bodies, a lateral and a sprite's pixel in metres (its own car's). A kind
+  // The objects: their places, pictures and bodies, a lateral and a sprite's pixel in metres (`scaleAcross`). A kind
   // whose picture shows nothing has no body either (at most its colored columns) and is not placed.
   const read = COURSE_IDS.map((_, c) => readScenery(p, c));
   // JAPAN's underpass (class 5), its walls solid beyond its opening either side.
@@ -365,7 +361,7 @@ export function finalLap2Courses(set: RomSet) {
   const allBoards = finalLap2Boards(
     p,
     read.flatMap((objects) => objects.map((o) => o.kind)),
-    CAR_WIDTH / CAR_COLUMNS,
+    pixel.object,
   );
   const boards = allBoards.filter((b) => b.colored > 0);
   for (const { image } of boards) outputs.file(image.path, image.bytes);
@@ -374,7 +370,7 @@ export function finalLap2Courses(set: RomSet) {
   const underpassCourses = underpasses.flatMap((u, c) => (u.length ? [c] : []));
   if (underpassCourses.length > 1) throw contractUnmet('More than one course has an underpass, its pictures one');
   const underpassBoard =
-    underpassCourses.length > 0 ? underpassBoards(p, underpassCourses[0]!, CAR_WIDTH / CAR_COLUMNS) : undefined;
+    underpassCourses.length > 0 ? underpassBoards(p, underpassCourses[0]!, pixel.object) : undefined;
   if (underpassBoard)
     for (const { image } of [underpassBoard, ...underpassBoard.bands]) outputs.file(image.path, image.bytes);
   const reachUnits = underpassReach(p);
@@ -414,8 +410,8 @@ export function finalLap2Courses(set: RomSet) {
       const [from, to] = [-1, 1].map((side) => station(o.step * STEP_UNITS + side * reachUnits.walls));
       const steps = passageSteps(
         underpassBoard!.source,
-        { x: underpassBoard!.layout.x, base: underpassBoard!.layout.y, half: opening / (CAR_WIDTH / CAR_COLUMNS) },
-        (CAR_WIDTH / CAR_COLUMNS) * PIXEL_ASPECT,
+        { x: underpassBoard!.layout.x, base: underpassBoard!.layout.y, half: opening / pixel.object },
+        pixel.object * PIXEL_ASPECT,
         to! - from!,
       );
       return { o, from: from!, to: to!, steps };

@@ -16,10 +16,6 @@ export const MODELS: ReadonlyMap<number, string> = new Map([
 ]);
 /** USA's course number: an oval raised from its own table (K, 2026-11-04). */
 export const USA = 3;
-/** A Formula One car's widest in 1990, metres: its own car's width at its depth (K, 2026-11-04). */
-export const CAR_WIDTH = 2.15;
-/** Its own car's colored columns seen from behind: big sprites 0 and 1, columns 5 to 61 (research). */
-export const CAR_COLUMNS = 57;
 /**
  * The back layer's tile rows as the master's 0x2E1E lays face 0: its picture's 18 rows from row 60 (60 to 63, then 0 to
  * 13), above the horizon, then the ground's 14 (14 to 27), one tile each, below it (K, 2026-11-04).

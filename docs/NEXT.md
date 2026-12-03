@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RW](#stage-rw--a-circuits-road-of-144-m)'s RW-3; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -2097,26 +2097,12 @@ Its work:
   rounding turned it from −14.5 % to −25 %.
 - **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
-  original that keeps it, and its crossings at 45° are checked again.
+  original that keeps it, `LANE_METRES` in `shared-constants`, to which TOP SPEED's and CHASE H.Q.'s own 3.6 m are
+  pointed too, and its crossings at 45° are checked again.
 
 CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
 HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
 them again, once, with its heights' fix.
-
-## Stage RW — A circuit's road of 14.4 m
-
-K's decision (2026-12-03, final): a four-wheeler's original with no lane lines, a circuit (POLE POSITION II,
-CONTINENTAL CIRCUS and FINAL LAP 2), draws its usual road 14.4 m wide, four lanes of 3.6 m, and what it draws beside
-and on its road at the same scale; its own car's width (2.15 m) no longer sets its scale. Two-wheelers' originals keep
-theirs, for K to decide later ([4. Length and time](original-road-data.md#4-length-and-time)). One PR an original, each
-measured again with `npm run measure -- generate`:
-
-- **RW-3**, FINAL LAP 2: USA's road between its edge lines' middles is a circuit's road; `roadPixelMetres` and its
-  objects' scale come from that one value.
-
-Until RW-3, FINAL LAP 2 keeps its own car's scale. Stage SR changes FINAL LAP 2's heights as RW-3 changes its scale
-across: whichever reaches main later is brought up to the other, its courses raised and measured again. `LANE_METRES` is
-in `shared-constants`; TOP SPEED's and CHASE H.Q.'s own 3.6 m are pointed at it by Stage CR's CR-3.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 
@@ -2396,8 +2382,8 @@ Left by the stages that raised them, beside what follows:
   in DEV the airship's and plane's height (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not
   read ([Its craft](pole-position-ii-road-data.md#its-craft)).
 - FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
-  product courses, sounds and race music, and the product's pictures drawn again. K adjusts its scale (2.15 m, its own
-  car) by driving in DEV, its courses with a model then solved again, and sees JAPAN's underpass in DEV ([FINAL LAP 2's
+  product courses, sounds and race music, and the product's pictures drawn again. Its road is a circuit's, 14.4 m (Stage
+  RW; K, 2026-12-03). K sees JAPAN's underpass in DEV ([FINAL LAP 2's
   objects](final-lap-2-road-data.md#final-lap-2s-objects)). Its cells stay as they are (K, 2026-11-10).
 - CHASE H.Q.: its ARCADE TRIBUTE series is made for now, provisional (Stage HQ; K, 2026-11-27 and 2026-11-28), of
   CHASE classes alone: a stage is won by passing its car before its end

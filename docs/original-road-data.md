@@ -1553,8 +1553,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
     ([its chapter](cisco-heat-road-data.md)).
   - A four-wheeler's road with no lane lines, a circuit (POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2): the
     road the original usually draws, four such lanes, 14.4 m (`CIRCUIT_ROAD_METRES`); where its road narrows or widens
-    along the lap it does so as the original draws it. Its chapter names the road it measures. FINAL LAP 2 takes it
-    with Stage RW's RW-3; until then its own car at its depth is 2.15 m wide.
+    along the lap it does so as the original draws it. Its chapter names the road it measures.
   - A two-wheeler's original: its own lane, 4.3 m in SUPER HANG-ON and 3.8 m in ENDURO RACER (K, 2026-10-26).
 
   What the original draws beside and on its road (gates, boards, kerbs, its road's lines) takes the same scale, so road

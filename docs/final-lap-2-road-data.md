@@ -83,7 +83,7 @@ Each table is found by the instructions that read it, checked word by word (`fin
 The road across is its picture's first row in its colors, a band each run of one color over the 704 columns the chip
 draws (`final-lap-2-cross-section`); P lies midway between its edge lines, the row's first two runs of its lightest
 color; the picture's ground, its first column's color, is `SAND`, the rest `ASPHALT`; its edges are the drawn columns',
-the nearer either side of P (8.36 m), where its colors end. Its two lanes, a and b, are half the road between its edge
+the nearer either side of P (8.56 m), where its colors end. Its two lanes, a and b, are half the road between its edge
 lines' middles.
 
 Its limits are its program's (the master's 0x6C1C, `limitsReader`): the player's car's x is held from its road's left
@@ -91,21 +91,21 @@ bound less 0x800 laterals to its right bound plus 0x600, the bounds (its 0x61B6)
 whose 16 blocks of four tiles are 0x400 laterals each: the left one −5,280 plus 0x400 for each empty block at the row's
 left end, the right one 10,304 less 0x400 for each at its right end. Its 0x6382 calls 0x61B6 (0x638C) and 0x6B18
 (0x63BC) with a0 its own car's record; its rivals' records take bounds too, but rivals only steer for their middle
-(0x6038, 0xC74A) and none is held. Every course's right limit is 9.95 m right of P; its left one 10.85 m left of P where
-the road is whole and, where it narrows, 3.0 m to 4.7 m outside its left edge line, moving a block (1.52 m) at a time,
-each move 32 steps or more from the next. The original moves it at once at a step's start, the car keeping its speed;
-the course's limits are the `outer-left` and `outer-right` Boundaries, each step's limit at its start and straight
-between, each move spread over the 16 steps before it (`LIMIT_MOVE_STEPS`, K, 2026-11-07): moved over one step, its line
-slants 41° to 66° and pushes a car running along it across the road (at about 40 m/s, to 47 m/s on JAPAN and 54 m/s on
-MONACO, against the right limit), where over 16 steps the car keeps its speed and is eased in. So a car on JAPAN's or
-USA's whole road goes 2.49 m farther left and 1.59 m farther right than the picture, and on a narrow road stops sooner
-on its left (JAPAN's and MONACO's narrowest, 4.78 m left of P):
+(0x6038, 0xC74A) and none is held. Every course's right limit is 10.19 m right of P; its left one 11.11 m left of P
+where the road is whole and, where it narrows, 3.1 m to 4.8 m outside its left edge line, moving a block (1.56 m) at a
+time, each move 32 steps or more from the next. The original moves it at once at a step's start, the car keeping its
+speed; the course's limits are the `outer-left` and `outer-right` Boundaries, each step's limit at its start and
+straight between, each move spread over the 16 steps before it (`LIMIT_MOVE_STEPS`, K, 2026-11-07): moved over one step,
+its line slants 42° to 67° and pushes a car running along it across the road (at about 40 m/s, to 47 m/s on JAPAN and 54
+m/s on MONACO, against the right limit), where over 16 steps the car keeps its speed and is eased in. So a car on
+JAPAN's or USA's whole road goes 2.55 m farther left and 1.62 m farther right than the picture, and on a narrow road
+stops sooner on its left (JAPAN's and MONACO's narrowest, 4.90 m left of P):
 
-| Course | −10.85 m          | −9.33 m       | −7.82 m           | −6.30 m           | −4.78 m         | Moves |
+| Course | −11.11 m          | −9.56 m       | −8.00 m           | −6.45 m           | −4.90 m         | Moves |
 | ------ | ----------------- | ------------- | ----------------- | ----------------- | --------------- | ----- |
-| JAPAN  | 280.1 m (160)     | 318.0 m (205) | 2,566.7 m (1,839) | 2,057.6 m (1,440) | 705.8 m (452)   | 14    |
-| MONACO | 153.5 m (160)     | 75.8 m (79)   | 829.1 m (937)     | 1,415.6 m (1,346) | 875.1 m (1,574) | 18    |
-| ITALY  | 1,060.0 m (640)   | 113.2 m (79)  | 2,073.1 m (1,583) | 2,520.0 m (1,794) | —               | 6     |
+| JAPAN  | 280.2 m (160)     | 318.0 m (205) | 2,566.7 m (1,839) | 2,057.4 m (1,440) | 705.9 m (452)   | 14    |
+| MONACO | 153.2 m (160)     | 75.6 m (79)   | 828.6 m (937)     | 1,413.6 m (1,346) | 878.0 m (1,574) | 18    |
+| ITALY  | 1,059.6 m (640)   | 113.4 m (79)  | 2,073.3 m (1,583) | 2,520.1 m (1,794) | —               | 6     |
 | USA    | 2,927.2 m (4,096) | —             | —                 | —                 | —               | 0     |
 
 (the left limit's values, each the lap's metres at it, its steps in brackets, as the steps lie on the lap as laid).
@@ -122,24 +122,24 @@ lie, the knots that lie straight between others within a micrometre dropped. Und
 edge, the others stay; the ground (`SAND`) reaches the limits: the outermost band left of P, the ground, keeps its
 colors to the picture's edge and its material ends at the left limit, inside the picture or beyond it, and right of P,
 where the picture is `ASPHALT` to its edge, the ground lies from the picture's edge to the right limit, material alone.
-The narrowest roads, 7.98 m (lanes of 3.99 m, the road's middle 3.04 m right of P): JAPAN's from 573 m to 941 m and from
-5,398 m to 5,569 m round its lap, MONACO's from 301 m to 696 m, from 1,203 m to 1,323 m and from 2,149 m to 2,326 m;
-ITALY's narrowest is 9.50 m (lanes of 4.75 m, its middle 2.28 m right of P), from 2,758 m to 5,192 m. USA's road keeps
-14.06 m.
+The narrowest roads, 8.17 m (lanes of 4.09 m, the road's middle 3.11 m right of P): JAPAN's from 574 m to 942 m and from
+5,398 m to 5,569 m round its lap, MONACO's from 301 m to 698 m, from 1,204 m to 1,325 m and from 2,148 m to 2,326 m;
+ITALY's narrowest is 9.73 m (lanes of 4.86 m, its middle 2.33 m right of P), from 2,757 m to 5,192 m. USA's road keeps
+14.4 m.
 
-Beyond its picture, either side out from its edges (8.36 m from P), the ground is one color, color alone, its material
+Beyond its picture, either side out from its edges (8.56 m from P), the ground is one color, color alone, its material
 the ground's as far as the limits reach (above): each course's back layer's last row's, the color its sky's ramp takes
 below the back layer (`groundColor`, K, 2026-11-05), JAPAN's 4675, MONACO's 14765, ITALY's 3618 and USA's 20868
 (RGB555). Its Strips are open outward, so the color reaches as far as the ground is drawn; the plan's clearance clips
 material, not color. Where the ground is drawn it hides the sky's gradient below the horizon (the back layer's ground),
 as K accepts; beyond the farthest ground drawn the sky still shows.
 
-Its scale across is its own car's (K, 2026-11-04): at its depth as wide as a Formula One car could be in 1990, 2.15 m
-(`CAR_WIDTH`). The slave makes a road line's zoom its depth over 16 (its 0x1666 and 0x1672), the line 0x87C2C0 over
-the depth less 0x15A, and scales an object by 0x1AF26 over the line + 0x15A (its 0x303E and 0x305E), a car's 32-pixel
-tiles a quarter of that apart (its 0x3078 and 0x2C90): a car's pixel is 1.591 road pixels at every depth, and its own
-car's `CAR_COLUMNS`, 57, are 90.7. A road pixel is 2.375 cm (`roadPixelMetres`); USA's road is 14.06 m between its
-edge lines' middles, a lane 7.03 m, and up is 27/28 of across.
+Its scale across is a circuit's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-03): USA's road
+between its edge lines' middles, 592 road pixels, is a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, `scaleAcross`).
+The slave makes a road line's zoom its depth over 16 (its 0x1666 and 0x1672), the line 0x87C2C0 over the depth less
+0x15A, and scales an object by 0x1AF26 over the line + 0x15A (its 0x303E and 0x305E), a car's 32-pixel tiles a quarter
+of that apart (its 0x3078 and 0x2C90): a car's pixel is 1.591 road pixels at every depth, and its own car's 57 colored
+columns are 90.7, 2.20 m at this scale. A road pixel is 2.432 cm, a lane 7.2 m, and up is 27/28 of across.
 
 ### Its road surface
 
@@ -161,8 +161,8 @@ pixel rows at its 16 units).
   table position to the next. Runs of one side, spacing and count whose first times lie within a spacing of each other
   are one repeat. The part left of P is drawn first.
 - **What it takes.** Every Section keeps within the format's limits with its patches, so no course leaves them out:
-  JAPAN's three take 1,476, 240 and 605 Strips of 2,048 (21,695, 4,652 and 8,020 pieces of 131,072), MONACO's two 320
-  and 1,414 (9,827 and 63,369), ITALY's two 673 and 271 (20,290 and 5,985), USA's two 300 and 394 (7,751 and 7,997).
+  JAPAN's three take 1,377, 229 and 528 Strips of 2,048 (22,121, 4,620 and 8,150 pieces of 131,072), MONACO's two 332
+  and 1,395 (9,952 and 63,334), ITALY's two 276 and 652 (6,849 and 18,369), USA's two 300 and 394 (7,751 and 7,997).
 - **Letters.** USA's road reads "namco" from 2,858.5 m to 2,865.7 m round its lap, 68 m before its line: 19 of its
   second Section's Strips. JAPAN's, MONACO's and ITALY's roads draw no letters.
 
@@ -182,19 +182,19 @@ oval of two right corners, which closes as it is (K, 2026-11-04); its turn scale
 round, of 21 pieces, its tightest arc 129.7 m, in 2 Sections.
 
 JAPAN, MONACO and ITALY are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width its
-road's between its edge lines at its line (14.06 m) and its lanes' least radius by its lane there. FINAL LAP 2's JAPAN
+road's between its edge lines at its line (14.4 m) and its lanes' least radius by its lane there. FINAL LAP 2's JAPAN
 may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-11-04). The laps as solved
 (`model-laps.json`), the turn scale 1 being where the table's turns' magnitudes sum to its model's:
 
 | Course | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model, same point; nearest (mean, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Solved in |
 | ------ | ------------------------------------- | -------- | ------------------------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | --------- |
-| JAPAN  | 0.836 (0.0003761 rad/m)               | −237.7 m | 1.166; 1.716                          | 11.2 m, 53.7 m; 8.3 m, 42.1 m                    | 1 (its model's); 14.2 m | −8.7 % (−23.5 % to +67.3 %)              | +1.1 % (−9.5 % to +21.0 %)                 | 22.2 m       | 167; 3           | 1,022 s   |
-| MONACO | 0.560 (0.0004317 rad/m)               | −156.9 m | 8.438; 5.708                          | 32.7 m, 122.3 m; 20.3 m, 97.5 m                  | 0; 14.2 m               | +18.8 % (−37.8 % to +58.7 %)             | −10.3 % (−66.4 % to +28.5 %)               | 25.7 m       | 100; 2           | 572 s     |
-| ITALY  | 0.680 (0.0002606 rad/m)               | −464.4 m | 0.764; 1.017                          | 8.3 m, 35.6 m; 7.2 m, 34.5 m                     | 0; 212.6 m              | +2.0 % (−40.9 % to +18.1 %)              | −0.1 % (−25.4 % to +20.0 %)                | 75.2 m       | 67; 2            | 256 s     |
+| JAPAN  | 0.836 (0.0003761 rad/m)               | −237.9 m | 1.137; 1.692                          | 11.3 m, 54.3 m; 8.4 m, 42.6 m                    | 1 (its model's); 14.5 m | −8.6 % (−23.5 % to +66.8 %)              | +1.1 % (−9.3 % to +21.0 %)                 | 22.2 m       | 167; 3           | 1,128 s   |
+| MONACO | 0.560 (0.0004317 rad/m)               | −157.0 m | 8.121; 5.639                          | 32.9 m, 121.9 m; 20.4 m, 97.9 m                  | 0; 14.5 m               | +18.4 % (−38.0 % to +58.4 %)             | −10.4 % (−66.1 % to +26.7 %)               | 25.7 m       | 100; 2           | 624 s     |
+| ITALY  | 0.678 (0.0002599 rad/m)               | −463.8 m | 0.734; 1.011                          | 8.4 m, 35.5 m; 7.3 m, 34.4 m                     | 0; 213.2 m              | +2.3 % (−40.7 % to +18.4 %)              | −0.2 % (−25.3 % to +20.0 %)                | 75.5 m       | 67; 2            | 288 s     |
 
 Distances are of the lap's intervals' ends; a length's change is its run's against its table's at the mean interval.
 The procedure's answer is the least sum of the two terms its grid and its stages reach, not the least of all laps.
-JAPAN crosses itself where its model does (at 2,563 m and 4,962 m, about 59° apart): the passage crossed
+JAPAN crosses itself where its model does (at 2,564 m and 4,962 m, about 59° apart): the passage crossed
 is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two passages do not touch,
 for vehicles meet by their stations along the route ([Body contact](content-and-gameplay.md#body-contact)).
 
@@ -343,11 +343,11 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   patterns](original-road-data.md#places-and-patterns)). Class 3 is scenery, which the slave's 0x27D0 draws; JAPAN's one
   entry of class 5 (step 1,664, lateral 2,500, kind 0) is the underpass the slave's 0x299A draws (below, K,
   2026-11-06).
-- **Laterals.** A lateral is 1.4803 mm beside P (`lateralMetres`): the slave's 0x3038 and 0x304E place an object's
+- **Laterals.** A lateral is 1.5158 mm beside P (`lateralMetres`): the slave's 0x3038 and 0x304E place an object's
   lateral over 16 times 0x158A6 / (line + 0x15A) over 256 times 0x452 / 0x2C0 screen pixels beside the road's centre,
   where a road pixel is 0x87C2C0 / 16 / 1024 / (line + 0x15A) of them, so 0.0623 road pixels at every line. A car's x is
   an object's lateral (the master's 0xD7FC sets an object's x from its lateral, and its 0x5CD0 takes every object's x
-  less the car's): the grid's cars stand ±0x7D0 laterals, 2.96 m, beside P.
+  less the car's): the grid's cars stand ±0x7D0 laterals, 3.03 m, beside P.
 - **Pictures.** A kind's picture is its near layout as the slave's 0x27D0 lays it: its entry in the table at 0x423C,
   its color the entry's first word's low four bits, its near layout at the entry's sixth byte; a layout's words its base
   point's x and y (pixels from its left and up from its bottom), its columns and rows, a word, then its sprites' words a
@@ -361,8 +361,8 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   placed, 48 draw 15 colors or fewer; the other 43 draw 16 to 47, and at most 16.6 % of a picture's pixels (kind 67's)
   take another color.
 - **Size.** The slave scales an object as it scales a car (its 0x303E and 0x305E): a sprite's pixel is its own car's,
-  `CAR_WIDTH` / `CAR_COLUMNS`, 3.77 cm, across and 27/28 of it up. Each picture is put on the texel grid by chosen lines
-  and the sprites' rules, with no shadow, its base point the layout's, standing on the ground ([Pictures from the
+  `scaleAcross`'s object pixel, 3.86 cm, across and 27/28 of it up. Each picture is put on the texel grid by chosen
+  lines and the sprites' rules, with no shadow, its base point the layout's, standing on the ground ([Pictures from the
   extract](original-road-data.md#pictures-from-the-extract)).
 - **Bodies.** The master's 0xD4C6 tests the player's car against a class 3 object of a kind below 0x78 as it passes
   (its 0xD4DE): half as wide as its near layout's columns × 256 laterals (its table at 0x12938), beside the car's own
@@ -370,7 +370,7 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   columns. Kinds 120 on have none: 120 (a sign over the road's side) and 127 (a tree) beside the road, and 121 to 126
   across it, at lateral 0 or (ITALY's 123 and 124) 2,500 laterals right, which the program never hits (K, 2026-11-05).
 - **What shows nothing.** Kinds 118 and 119 lay no sprite, yet the master tests them: with no colored columns they have
-  no body, and they are not placed. MONACO has 11, ITALY 9 and USA 14 of them, 4.9 m to 14.1 m beside P.
+  no body, and they are not placed. MONACO has 11, ITALY 9 and USA 14 of them, 5.0 m to 14.4 m beside P.
 
 - **The underpass** (K, 2026-11-06). The slave's object pass (0x2FBA on) calls each object's routine by its class from
   the words at 0x31A2, class 5 0x299A, with d2 its x and d3 its road line's row on the screen (larger higher), d5 its
@@ -381,12 +381,12 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   the middle, the sign (0xE20 on and 0xE50 on, color 0xA); beside the lower, 0xB2C twice at either end; the beam (0xE80,
   0xE84, 0xE88 twelve times, 0x4E84, 0x4E80); three rows of the walls, two sprites at either end (0xE8C on from the
   left, 0x4E8C on from the right); all but the sign in color 0xC. It stands at its step's curve table position, its
-  lateral 3.70 m right of P (2,500 laterals): on JAPAN at 2,466.0 m, 97 m before the crossing's first passage at
-  2,563 m. The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
+  lateral 3.79 m right of P (2,500 laterals): on JAPAN at 2,466.1 m, 98 m before the crossing's first passage at
+  2,564 m. The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
   object's each over 4 (`lsr.l #2`, `underpassReach`): within 0x64 of each other, 0x190 units (JAPAN's 2,458.5 to
-  2,473.6 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
-  object's (`underpassOpening`), so its walls are two body parts, from that, 8.29 m, out to its colored columns, 1.37 m
-  each; within 0x258, 0x960 units (2,420.6 to 2,517.4 m), it writes 0x80 to 0x460814, as the walls' hit writes
+  2,473.7 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
+  object's (`underpassOpening`), so its walls are two body parts, from that, 8.49 m, out to its colored columns, 1.40 m
+  each; within 0x258, 0x960 units (2,420.6 to 2,517.5 m), it writes 0x80 to 0x460814, as the walls' hit writes
   0x460812 (the sound's), clearing it beyond.
 
   **Its bank.** 0x299A also writes 4 to 0x10532A, the attributes' low word every object after it takes (their
@@ -423,27 +423,27 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   over it, as their priority puts them. That is the bank at its fullest; the original adds a row a frame, so a car
   closing faster sees a lower band (at 2 a frame, about 128 pixels, none above the beam). It draws 10 colors, the
   sprites': the sign white, its letters black and its mark red (color 0xA), the beam and walls bluish grays and the
-  0xB2C beside the sign green (color 0xC), the bank's green one of them; 19.3 m wide.
+  0xB2C beside the sign green (color 0xC), the bank's green one of them; 19.8 m wide.
 
   **Its band.** Beyond the sprites' edges the band, all of face 2's columns, reaches the screen's edges: a band fixed on
   the screen ([Strips](original-road-data.md#strips); K, 2026-11-06), boards extending sideways (`extend`) with no body,
-  `finalap2-1cee` right and `finalap2-1cee-mirrored` left, each 16 of its tile's columns (128 pixels, 4.83 m), laid on
+  `finalap2-1cee` right and `finalap2-1cee-mirrored` left, each 16 of its tile's columns (128 pixels, 4.95 m), laid on
   one texel grid with the picture and cut from it at the sprites' edges, so that their rows agree and each meets its
   edge: each stands where the picture does (its station and lateral, its base point the picture's, outside the band),
   its bottom row the picture's.
 
   **Its passage.** The picture and its band's two boards are one group, laid at equal steps from 0x190 units before its
-  place to 0x190 after (2,458.47 m to 2,473.61 m on the lap as laid), each with the walls: the steps so fine that the
+  place to 0x190 after (2,458.5 m to 2,473.7 m on the lap as laid), each with the walls: the steps so fine that the
   eye at the player's height (`CAMERA_DEFINITION`) sees nothing through them (`passageSteps`). Only the opening's top
   edge can show between two groups (beside it the band goes on beyond the walls): in each column of the opening above
   the eye, g its height above the eye, t the picture's colored rows above it and D the nearest depth at which it is on
   the screen (the near plane's, 2.5 m, or g × f ÷ the horizon's row), a step at most t × D ÷ g. The least is at the
-  opening's ends, beside the sign: g 2.00 m, t 2.04 m (the beam and the band), D 4.00 m, at most 4.07 m; so 4 steps of
+  opening's ends, beside the sign: g 2.10 m, t 2.09 m (the beam and the band), D 4.19 m, at most 4.17 m; so 4 steps of
   3.79 m, 5 groups. A board is drawn at its base point's depth, so the car's heading and lateral do not enter. The
-  course's limits there are −6.30 m and 9.95 m from P and the opening −4.59 m to 11.99 m: the right limit lies within
-  it, so no car reaches the right wall; a car on the left shoulder meets the left wall (−5.96 m to −4.59 m), as the
+  course's limits there are −6.45 m and 10.19 m from P and the opening −4.70 m to 12.28 m: the right limit lies within
+  it, so no car reaches the right wall; a car on the left shoulder meets the left wall (−6.10 m to −4.70 m), as the
   original's does, its walls' stretch within its limit, and pushes it back; between the left limit and the wall's outer
-  edge lie 0.34 m, narrower than a car, so none passes outside the walls.
+  edge lie 0.35 m, narrower than a car, so none passes outside the walls.
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
@@ -465,14 +465,12 @@ JAPAN places 61 objects and its underpass, MONACO 237, ITALY 117 and USA 63; 447
 | `COURSE_IDS`    | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
 | `USA`           | 3                                                 | USA, an oval raised from its own table (K, 2026-11-04)                                                                                                           |
 | `MODELS`        | 0, 1, 2                                           | JAPAN's, MONACO's and ITALY's models (K, 2026-11-04)                                                                                                             |
-| `CAR_WIDTH`     | 2.15 m                                            | a Formula One car's widest in 1990: its own car's width at its depth (K, 2026-11-04)                                                                             |
-| `CAR_COLUMNS`   | 57                                                | its own car's colored columns seen from behind, big sprites 0 and 1 (research)                                                                                   |
 | `BACK_ROWS`     | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
 | `BACK_REPEATS`  | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
 | `FRONT_ROWS`    | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |
 | `FRONT_COLUMNS` | 192                                               | the front's columns a turn, 1536 pixels, the back's: least scaled, not the original's own turn of its columns (USA's 334) (K, 2026-11-04)                        |
 
-How its own car makes the lane is in its [research notes](research/final-lap-2.md#scale-across).
+How wide its own car is at this scale is in its [research notes](research/final-lap-2.md#scale-across).
 
 ## FINAL LAP 2's dump
 

@@ -227,7 +227,7 @@ export function hitHalfWidth(p: FinalLap2, kind: number): number | null {
 /**
  * A lateral's metres beside the road's centre: the slave's 0x3038 places an object's lateral over 16 times
  * 0x158A6 / (line + 0x15A) over 256 times 0x452 / 0x2C0 screen pixels from the road's, where a road pixel is
- * 0x87C2C0 / 16 / 1024 / (line + 0x15A) of them (`roadPixelMetres`'s), at every line.
+ * 0x87C2C0 / 16 / 1024 / (line + 0x15A) of them (`scaleAcross`'s road pixel), at every line.
  */
 export function lateralMetres(p: FinalLap2, roadPixel: number): number {
   const [high, low] = instruction(
