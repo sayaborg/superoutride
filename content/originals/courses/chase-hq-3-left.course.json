@@ -46025,7 +46025,7 @@
         {
           "kind": "finish",
           "id": "chase-hq-3-left-GOAL",
-          "at": { "joint": "end", "offset": -11.423046 }
+          "at": { "joint": "end", "offset": -24.423046 }
         }
       ]
     }
