@@ -1,13 +1,13 @@
 {
   "format": "superoutride.course",
   "version": 61,
-  "name": "STAGE 4 LEFT",
-  "entry": "chase-hq-4-left-1",
+  "name": "STAGE 4",
+  "entry": "chase-hq-4-1",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
     {
-      "id": "chase-hq-4-left-1",
+      "id": "chase-hq-4-1",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 259.708993 },
         { "kind": "arc", "id": "c1", "length": 49.139329, "radius": 169.192934, "turn": "right" },
@@ -4209,7 +4209,7 @@
       ]
     },
     {
-      "id": "chase-hq-4-left-2",
+      "id": "chase-hq-4-2",
       "plan": [{ "kind": "straight", "id": "s0", "length": 85.993825 }],
       "profile": [
         {
@@ -4822,7 +4822,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-3",
+      "id": "chase-hq-4-3",
       "plan": [{ "kind": "straight", "id": "s0", "length": 12.284832 }],
       "profile": [
         {
@@ -5267,7 +5267,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-4",
+      "id": "chase-hq-4-4",
       "plan": [{ "kind": "arc", "id": "c0", "length": 24.569664, "radius": 93.849203, "turn": "left" }],
       "profile": [
         {
@@ -6744,7 +6744,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-5",
+      "id": "chase-hq-4-5",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 221.126979, "radius": 93.849205, "turn": "left" },
         { "kind": "arc", "id": "c1", "length": 24.569664, "radius": 226.65468, "turn": "left" },
@@ -17912,7 +17912,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-6",
+      "id": "chase-hq-4-6",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 24.569664 },
         { "kind": "arc", "id": "c1", "length": 49.139329, "radius": 112.795289, "turn": "left" }
@@ -18602,7 +18602,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-7",
+      "id": "chase-hq-4-7",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 24.569664, "radius": 112.795287, "turn": "left" },
         { "kind": "straight", "id": "s1", "length": 122.848322 },
@@ -19582,7 +19582,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-8",
+      "id": "chase-hq-4-8",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 24.569664, "radius": 75.079363, "turn": "right" },
         { "kind": "straight", "id": "s1", "length": 24.569665 },
@@ -22898,7 +22898,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-9",
+      "id": "chase-hq-4-9",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 73.708993, "radius": 150.158728, "turn": "right" },
         { "kind": "straight", "id": "s1", "length": 24.569664 },
@@ -23550,7 +23550,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-10",
+      "id": "chase-hq-4-10",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 24.569664, "radius": 282.651719, "turn": "left" },
         { "kind": "straight", "id": "s1", "length": 98.278658 }
@@ -24022,7 +24022,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-11",
+      "id": "chase-hq-4-11",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 73.708993 },
         { "kind": "arc", "id": "c1", "length": 24.569664, "radius": 93.849203, "turn": "left" }
@@ -24802,7 +24802,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-12",
+      "id": "chase-hq-4-12",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 24.569664, "radius": 93.849203, "turn": "left" },
         { "kind": "arc", "id": "c1", "length": 24.569665, "radius": 282.65173, "turn": "right" },
@@ -25753,7 +25753,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-13",
+      "id": "chase-hq-4-13",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 24.569664, "radius": 207.115483, "turn": "right" },
         { "kind": "arc", "id": "c1", "length": 24.569665, "radius": 169.192937, "turn": "right" },
@@ -27496,7 +27496,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-14",
+      "id": "chase-hq-4-14",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 98.278657, "radius": 150.158727, "turn": "left" },
         { "kind": "arc", "id": "c1", "length": 98.278658, "radius": 112.795289, "turn": "left" },
@@ -31785,7 +31785,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-15",
+      "id": "chase-hq-4-15",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 147.417986 },
         { "kind": "arc", "id": "c1", "length": 24.569664, "radius": 282.651719, "turn": "right" },
@@ -33880,7 +33880,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-16",
+      "id": "chase-hq-4-16",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 73.708993 },
         { "kind": "arc", "id": "c1", "length": 122.848322, "radius": 282.651723, "turn": "right" },
@@ -36859,7 +36859,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-17",
+      "id": "chase-hq-4-17",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 73.708993 },
         { "kind": "arc", "id": "c1", "length": 24.569664, "radius": 169.19293, "turn": "left" },
@@ -40639,7 +40639,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-18",
+      "id": "chase-hq-4-18",
       "plan": [
         { "kind": "arc", "id": "c0", "length": 98.278657, "radius": 169.192932, "turn": "left" },
         { "kind": "straight", "id": "s1", "length": 122.848322 },
@@ -42431,7 +42431,7 @@
       "gates": []
     },
     {
-      "id": "chase-hq-4-left-19",
+      "id": "chase-hq-4-19",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 147.417986 },
         { "kind": "arc", "id": "c1", "length": 122.848322, "radius": 150.158728, "turn": "left" },
@@ -44208,7 +44208,7 @@
       "gates": [
         {
           "kind": "finish",
-          "id": "chase-hq-4-left-GOAL",
+          "id": "chase-hq-4-GOAL",
           "at": { "joint": "end", "offset": -24.423045 }
         }
       ]
@@ -44216,94 +44216,94 @@
   ],
   "links": [
     {
-      "id": "chase-hq-4-left-1-chase-hq-4-left-2",
-      "from": { "section": "chase-hq-4-left-1", "lane": "c" },
-      "to": "chase-hq-4-left-2"
+      "id": "chase-hq-4-1-chase-hq-4-2",
+      "from": { "section": "chase-hq-4-1", "lane": "c" },
+      "to": "chase-hq-4-2"
     },
     {
-      "id": "chase-hq-4-left-2-chase-hq-4-left-3",
-      "from": { "section": "chase-hq-4-left-2", "lane": "c" },
-      "to": "chase-hq-4-left-3"
+      "id": "chase-hq-4-2-chase-hq-4-3",
+      "from": { "section": "chase-hq-4-2", "lane": "c" },
+      "to": "chase-hq-4-3"
     },
     {
-      "id": "chase-hq-4-left-3-chase-hq-4-left-4",
-      "from": { "section": "chase-hq-4-left-3", "lane": "c" },
-      "to": "chase-hq-4-left-4"
+      "id": "chase-hq-4-3-chase-hq-4-4",
+      "from": { "section": "chase-hq-4-3", "lane": "c" },
+      "to": "chase-hq-4-4"
     },
     {
-      "id": "chase-hq-4-left-4-chase-hq-4-left-5",
-      "from": { "section": "chase-hq-4-left-4", "lane": "c" },
-      "to": "chase-hq-4-left-5"
+      "id": "chase-hq-4-4-chase-hq-4-5",
+      "from": { "section": "chase-hq-4-4", "lane": "c" },
+      "to": "chase-hq-4-5"
     },
     {
-      "id": "chase-hq-4-left-5-chase-hq-4-left-6",
-      "from": { "section": "chase-hq-4-left-5", "lane": "c" },
-      "to": "chase-hq-4-left-6"
+      "id": "chase-hq-4-5-chase-hq-4-6",
+      "from": { "section": "chase-hq-4-5", "lane": "c" },
+      "to": "chase-hq-4-6"
     },
     {
-      "id": "chase-hq-4-left-6-chase-hq-4-left-7",
-      "from": { "section": "chase-hq-4-left-6", "lane": "c" },
-      "to": "chase-hq-4-left-7"
+      "id": "chase-hq-4-6-chase-hq-4-7",
+      "from": { "section": "chase-hq-4-6", "lane": "c" },
+      "to": "chase-hq-4-7"
     },
     {
-      "id": "chase-hq-4-left-7-chase-hq-4-left-8",
-      "from": { "section": "chase-hq-4-left-7", "lane": "c" },
-      "to": "chase-hq-4-left-8"
+      "id": "chase-hq-4-7-chase-hq-4-8",
+      "from": { "section": "chase-hq-4-7", "lane": "c" },
+      "to": "chase-hq-4-8"
     },
     {
-      "id": "chase-hq-4-left-8-chase-hq-4-left-9",
-      "from": { "section": "chase-hq-4-left-8", "lane": "c" },
-      "to": "chase-hq-4-left-9"
+      "id": "chase-hq-4-8-chase-hq-4-9",
+      "from": { "section": "chase-hq-4-8", "lane": "c" },
+      "to": "chase-hq-4-9"
     },
     {
-      "id": "chase-hq-4-left-9-chase-hq-4-left-10",
-      "from": { "section": "chase-hq-4-left-9", "lane": "c" },
-      "to": "chase-hq-4-left-10"
+      "id": "chase-hq-4-9-chase-hq-4-10",
+      "from": { "section": "chase-hq-4-9", "lane": "c" },
+      "to": "chase-hq-4-10"
     },
     {
-      "id": "chase-hq-4-left-10-chase-hq-4-left-11",
-      "from": { "section": "chase-hq-4-left-10", "lane": "c" },
-      "to": "chase-hq-4-left-11"
+      "id": "chase-hq-4-10-chase-hq-4-11",
+      "from": { "section": "chase-hq-4-10", "lane": "c" },
+      "to": "chase-hq-4-11"
     },
     {
-      "id": "chase-hq-4-left-11-chase-hq-4-left-12",
-      "from": { "section": "chase-hq-4-left-11", "lane": "c" },
-      "to": "chase-hq-4-left-12"
+      "id": "chase-hq-4-11-chase-hq-4-12",
+      "from": { "section": "chase-hq-4-11", "lane": "c" },
+      "to": "chase-hq-4-12"
     },
     {
-      "id": "chase-hq-4-left-12-chase-hq-4-left-13",
-      "from": { "section": "chase-hq-4-left-12", "lane": "c" },
-      "to": "chase-hq-4-left-13"
+      "id": "chase-hq-4-12-chase-hq-4-13",
+      "from": { "section": "chase-hq-4-12", "lane": "c" },
+      "to": "chase-hq-4-13"
     },
     {
-      "id": "chase-hq-4-left-13-chase-hq-4-left-14",
-      "from": { "section": "chase-hq-4-left-13", "lane": "c" },
-      "to": "chase-hq-4-left-14"
+      "id": "chase-hq-4-13-chase-hq-4-14",
+      "from": { "section": "chase-hq-4-13", "lane": "c" },
+      "to": "chase-hq-4-14"
     },
     {
-      "id": "chase-hq-4-left-14-chase-hq-4-left-15",
-      "from": { "section": "chase-hq-4-left-14", "lane": "c" },
-      "to": "chase-hq-4-left-15"
+      "id": "chase-hq-4-14-chase-hq-4-15",
+      "from": { "section": "chase-hq-4-14", "lane": "c" },
+      "to": "chase-hq-4-15"
     },
     {
-      "id": "chase-hq-4-left-15-chase-hq-4-left-16",
-      "from": { "section": "chase-hq-4-left-15", "lane": "c" },
-      "to": "chase-hq-4-left-16"
+      "id": "chase-hq-4-15-chase-hq-4-16",
+      "from": { "section": "chase-hq-4-15", "lane": "c" },
+      "to": "chase-hq-4-16"
     },
     {
-      "id": "chase-hq-4-left-16-chase-hq-4-left-17",
-      "from": { "section": "chase-hq-4-left-16", "lane": "c" },
-      "to": "chase-hq-4-left-17"
+      "id": "chase-hq-4-16-chase-hq-4-17",
+      "from": { "section": "chase-hq-4-16", "lane": "c" },
+      "to": "chase-hq-4-17"
     },
     {
-      "id": "chase-hq-4-left-17-chase-hq-4-left-18",
-      "from": { "section": "chase-hq-4-left-17", "lane": "c" },
-      "to": "chase-hq-4-left-18"
+      "id": "chase-hq-4-17-chase-hq-4-18",
+      "from": { "section": "chase-hq-4-17", "lane": "c" },
+      "to": "chase-hq-4-18"
     },
     {
-      "id": "chase-hq-4-left-18-chase-hq-4-left-19",
-      "from": { "section": "chase-hq-4-left-18", "lane": "c" },
-      "to": "chase-hq-4-left-19"
+      "id": "chase-hq-4-18-chase-hq-4-19",
+      "from": { "section": "chase-hq-4-18", "lane": "c" },
+      "to": "chase-hq-4-19"
     }
   ]
 }
