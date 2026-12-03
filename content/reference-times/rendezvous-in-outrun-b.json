@@ -1,19 +1,19 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "414dbe9c5e25948c288f8f81ee61c5a6233cf9ca76f570a2023162725227502f",
+  "courseBuildSha256": "e5dbbe56bfee19e2b59d83a5ab84cbc6380da090ada0dcca0f19822d0f0842d4",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 19.06236270134426,
+      "initialSeconds": 19.062408302077724,
       "after": [
-        ["COCONUT BEACH-CP", [99.93754033888473]],
-        ["GATEWAY-CP", [145.07747032186163]],
-        ["ALPS-CP", [116.02709703391906]],
-        ["OLD CAPITAL-CP", [105.3295962147813]],
-        ["DEATH VALLEY-CP", [106.77264062283041]]
+        ["COCONUT BEACH-CP", [86.29264482300839]],
+        ["GATEWAY-CP", [93.75577983697293]],
+        ["ALPS-CP", [96.30778666127335]],
+        ["OLD CAPITAL-CP", [93.82172720066853]],
+        ["DEATH VALLEY-CP", [71.02552380778218]]
       ]
     }
   ]
