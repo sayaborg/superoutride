@@ -4,6 +4,7 @@
  * its heights read back from its screen, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { requireInput } from '../../authoring/authoring-error.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
@@ -30,7 +31,7 @@ import {
   spritePixelUnits,
   type CiscoHeatObject,
 } from './cisco-heat-objects.js';
-import { LAST_SKY_SET, rowEntry, skyFade, stagePalettes, STRIPE_PERIOD } from './cisco-heat-road-colours.js';
+import { drawnEntry, LAST_SKY_SET, skyFade, stagePalettes, STRIPE_PERIOD } from './cisco-heat-road-colours.js';
 import { ciscoHeatLanePicture, ciscoHeatPaints, nearestLine } from './cisco-heat-road-picture.js';
 import {
   assembleCiscoHeatMain,
@@ -61,8 +62,11 @@ import {
  * refuses a road its bodies close): drawn, with no body (K's to confirm).
  */
 const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
+/** The most runs a road's picture lays with their stripes, half the format's active strips: past it, one color a run. */
+const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
+
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 5;
+export const CISCO_HEAT_CONVERSION_VERSION = 6;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -368,7 +372,7 @@ export function ciscoHeatCourses(set: RomSet) {
         const colored = runs.map((run) => {
           const colors = Array.from({ length: STRIPE_PERIOD }, (_, phase) => {
             if (run.pen === null) return null;
-            const color = palette[rowEntry(programOf(road), road, r, phase)]![run.pen];
+            const color = palette[drawnEntry(programOf(road), road, r, phase)]![run.pen];
             if (color === undefined)
               throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks at ${p}`);
             return color;
@@ -377,17 +381,32 @@ export function ciscoHeatCourses(set: RomSet) {
             run.pen === null ? null : one || run.paint === 'outside' ? groundMaterial(colors[0]!) : 'ASPHALT';
           return { run, colors, material };
         });
-        // Neighbouring runs of one paint are one, its colors and material its widest run's, so that the strips at a
-        // station keep within the course format's.
+        // Neighbouring runs of one paint and one color along the stripe, and one material, are one: its picture's runs
+        // laid as they are, its thin rails among them.
         const merged: { run: (typeof colored)[number]['run']; widest: (typeof colored)[number] }[] = [];
         for (const c of colored) {
           const last = merged.at(-1);
-          if (last && last.run.paint === c.run.paint && (last.run.pen === null) === (c.run.pen === null)) {
+          if (
+            last &&
+            last.run.paint === c.run.paint &&
+            (last.run.pen === null) === (c.run.pen === null) &&
+            last.widest.material === c.material &&
+            last.widest.colors.every((color, k) => color === c.colors[k])
+          ) {
             const wider = c.run.to - c.run.from > last.widest.run.to - last.widest.run.from;
             merged[merged.length - 1] = { run: { ...last.run, to: c.run.to }, widest: wider ? c : last.widest };
           } else merged.push({ run: c.run, widest: c });
         }
-        return merged.map(({ run, widest }) => ({ run, colors: widest.colors, material: widest.material }));
+        const laid = merged.map(({ run, widest }) => ({ run, colors: widest.colors, material: widest.material }));
+        // A picture of more runs than `PICTURE_RUNS` (its rails, kind 12) takes each run's most common color along its
+        // stripe alone, so that its runs keep within the format's active strips.
+        if (laid.length <= PICTURE_RUNS) return laid;
+        return laid.map(({ run, colors, material }) => {
+          const counts = new Map<number | null, number>();
+          for (const c of colors) counts.set(c, (counts.get(c) ?? 0) + 1);
+          const most = [...counts].sort((x, y) => y[1] - x[1])[0]![0];
+          return { run, colors: colors.map(() => most), material };
+        });
       },
       skies: ({ station, path, back }) => {
         const knots = skyChanges.map((p, i) => ({

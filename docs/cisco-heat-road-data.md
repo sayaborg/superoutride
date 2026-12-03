@@ -149,7 +149,9 @@ CPU's, road 2's the second's, alike but for their sky's fade.
   its plan record's stripes' word (+0x1A) plus its position's phase, the position modulo 510 (R1 0x161E, R2 0x160E), to
   an even byte, plus its record's variant's low byte (+0x18): its bits 0 to 5 (`rowEntry`). Its records' stripes' words
   are 0, 20,000, 40,000 and 60,000, each a table of a stripe's 255 words; road 1's rows take entries 1 to 28, road 2's 1
-  to 15 and 29 to 42, and the patterned road (kind 12) 43 to 55 and 63.
+  to 15 and 29 to 42, and the patterned road (kind 12) 43 to 55 and 63. Its rows past its nearest take the same, but a
+  record whose variant's low byte is 0x3F or more takes that byte's bits 0 to 5 alone, its stripes not read (R1 0x243A,
+  R2 0x243E; `drawnEntry`): kind 12's variant 0x3F entry 63, kind 14's 0x42 and 0x43 entries 2 and 3.
 - **Its palettes.** Each layer's 64 entries of 16 pens (0xBB800, 0xBC800) are the main program's palette (M 0x2730: from
   M 0x1A27C to both) with its stage's colors at its start (M 0xEDCE, `stagePalettes`): the first address of its list (M
   0xDC7E, a long a stage), 14 entries of 14 pens, made into entries 1 to 14 as they are, 15 to 28 with pens 9 to 13
@@ -316,10 +318,14 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 - **Its lanes** are its most common picture's ([its road across](#its-road-across)) over its two roads, each at its
   own centre ([two roads](original-road-data.md#two-roads)).
 - **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, road 2's over road 1's,
-  as MAME draws the second road layer over the first at one priority; a picture's neighbouring runs of one paint are
-  one, its colors and material its widest run's, so that the strips at a station keep within the course format's. Each
-  run's colors are its stripes' over 510 positions in its layer's palette as its stage loads it ([its
-  colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
+  as MAME draws the second road layer over the first at one priority, its pen 15 clear: road 1's runs are laid only
+  where road 2's picture is clear or does not reach, road 1's centre taken where each stretch of strips is middle. A
+  picture's neighbouring runs of one paint, one color along its stripe and one material are one, so that its runs are
+  laid as they are, its rails among them; a picture of more runs than half the format's active strips (kind 12's rails, 49) takes each run's most common color along its stripe alone. Along a crossing's line, and beside a street's half
+  drawn by a corner, a picture's neighbouring runs of one paint are one, its colors and material its widest run's, so
+  that the lines it is read from and the strips at a station keep within the format's. Each run's
+  colors are its rows' past the nearest over 510 positions (`drawnEntry`) in its layer's palette as its stage loads it
+  ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
   change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
 - **Its materials.** Its road `ASPHALT`; a one-line picture's and the ground beside the road by their colors
   (`groundMaterial`); under a clear run, between its roads and beyond its limits the city's `ASPHALT`.

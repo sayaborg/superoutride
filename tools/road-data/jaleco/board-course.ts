@@ -90,6 +90,22 @@ export interface ColoredRun {
   readonly material: Material | null;
 }
 
+/**
+ * A picture drawn along a crossing's line, its neighbouring runs of one paint one, their colors and material its widest
+ * run's: so that the lines it is read from keep within the format's Boundaries.
+ */
+function byPaint(runs: readonly ColoredRun[]): ColoredRun[] {
+  const out: { c: ColoredRun; widest: ColoredRun }[] = [];
+  for (const c of runs) {
+    const last = out.at(-1);
+    if (last && last.c.run.paint === c.run.paint && (last.c.run.pen === null) === (c.run.pen === null)) {
+      const wider = c.run.to - c.run.from > last.widest.run.to - last.widest.run.from;
+      out[out.length - 1] = { c: { ...last.c, run: { ...last.c.run, to: c.run.to } }, widest: wider ? c : last.widest };
+    } else out.push({ c, widest: c });
+  }
+  return out.map(({ c, widest }) => ({ run: c.run, colors: widest.colors, material: widest.material }));
+}
+
 /** A car's place on a stage's grid: its lateral (units across from its road's centre), its road and its position. */
 export interface BoardGridSlot {
   readonly lateral: number;
@@ -586,7 +602,10 @@ export function layBoardCourse(stage: BoardStage) {
   // The lines a picture drawn along a crossing's line over positions `[a, b]` is read from, and where its turn is cut so
   // that each of its Sections reads from no more than the format holds.
   const edgesOf = (d: (typeof lined)[number]) =>
-    stage.runsOf(original(2, d.from), d.picture, d.from).flatMap(({ run }) => [run.from * ACROSS, run.to * ACROSS]);
+    byPaint(stage.runsOf(original(2, d.from), d.picture, d.from)).flatMap(({ run }) => [
+      run.from * ACROSS,
+      run.to * ACROSS,
+    ]);
   const readingOver = (d: (typeof lined)[number], a: number, b: number) => {
     const within = (p: number) => Math.min(Math.max(p, a), b - 1e-9);
     const spans = Array.from({ length: INSIDE_SAMPLES + 1 }, (_, k) =>
@@ -670,7 +689,9 @@ export function layBoardCourse(stage: BoardStage) {
     const at = (a + b) / 2;
     return [
       ...([1, 2] as const).filter((road) => drawn(road, at)).map((road) => runsOf(road, at)),
-      ...lined.filter((d) => d.from <= at && at <= d.to).map((d) => stage.runsOf(original(2, at), d.picture, at)),
+      ...lined
+        .filter((d) => d.from <= at && at <= d.to)
+        .map((d) => byPaint(stage.runsOf(original(2, at), d.picture, at))),
     ].reduce(
       (sum, runs) =>
         sum +
@@ -899,12 +920,42 @@ export function layBoardCourse(stage: BoardStage) {
         const at = (Math.max(positionOf(a), 0) + positionOf(b)) / 2;
         // Road 2's clear runs first, road 1's picture over them, then road 2's own: where road 2 is clear the
         // picture beneath it shows, or none.
+        // The original's second road covers its first wherever its pen is not clear (MAME's description): the road
+        // beneath is laid only where the one over it is clear or does not reach, each road's runs from its own centre.
+        const centreOf = (road: RoadNumber) => (road === 2 ? 0 : shownIn(Math.max(0, at), positionOf(span.to)));
+        const shown = (road: RoadNumber, over: RoadNumber): readonly ColoredRun[] => {
+          const runs = runsOf(road, at);
+          if (road === over || !drawn(over, at)) return runs;
+          const shift = centreOf(over) - centreOf(road);
+          const covers = runsOf(over, at)
+            .filter(({ run }) => run.pen !== null)
+            .map(({ run }) => [run.from + shift, run.to + shift] as const);
+          return runs.flatMap((r) => {
+            const pieces: ColoredRun[] = [];
+            let from = r.run.from;
+            for (const [a0, b0] of covers) {
+              const [a1, b1] = [Math.max(a0, from), Math.min(b0, r.run.to)];
+              if (b1 <= a1) continue;
+              if (a1 > from) pieces.push({ ...r, run: { ...r.run, from, to: a1 } });
+              pieces.push({
+                run: { ...r.run, from: a1, to: b1, pen: null, paint: 'clear' },
+                colors: r.colors.map(() => null),
+                material: null,
+              });
+              from = b1;
+            }
+            if (from < r.run.to) pieces.push({ ...r, run: { ...r.run, from } });
+            return pieces;
+          });
+        };
         const layer = (road: RoadNumber, clear: boolean) => {
           if (!drawn(road, at)) return [];
           // The road not taken's picture has no material: the car never reaches it.
           const away = road === 1 && at >= leavesAt;
           const groundOf = (material: Material | null) => (away ? null : (material ?? stage.clearGround));
-          const runs = runsOf(road, at);
+          // Beside a street's half its neighbouring runs of one paint are one, so that both keep within the format's.
+          const own = shown(road, original(2, at) === 2 ? 2 : 1);
+          const runs = readings.some((d) => !d.course && d.from <= at && at <= d.to) ? byPaint(own) : own;
           const fromCentre = roadLateral;
           // Its inner runs of this layer that are painted: the most common of them across, its stripe and ground, is
           // laid beneath each stretch of them, and each over it only where it differs, so that a picture keeps within
@@ -988,9 +1039,9 @@ export function layBoardCourse(stage: BoardStage) {
         // the course does not take has no material.
         const streetLayer = (d: (typeof readings)[number], group: 'sides' | 'surface' | 'inner') => {
           const groundOf = (material: Material | null) => (d.course ? (material ?? stage.clearGround) : null);
-          const runs = stage
-            .runsOf(original(2, at), d.picture, at)
-            .filter(({ run, colors }) => run.pen !== null && colors[0] !== null);
+          const runs = byPaint(stage.runsOf(original(2, at), d.picture, at)).filter(
+            ({ run, colors }) => run.pen !== null && colors[0] !== null,
+          );
           const lines = runs.flatMap(({ run }, k) => (run.paint === 'line' ? [k] : []));
           const groupOf = (k: number) => {
             const { paint } = runs[k]!.run;
@@ -1113,7 +1164,7 @@ export function layBoardCourse(stage: BoardStage) {
         );
         // Within a crossing's turn, its street's picture along its line.
         const along = readings.find((d) => d.course && d.from <= mid && mid <= d.to);
-        const runs = along ? stage.runsOf(original(2, mid), along.picture, mid) : runsOf(road, mid);
+        const runs = along ? byPaint(stage.runsOf(original(2, mid), along.picture, mid)) : runsOf(road, mid);
         const { run, colors } = side < 0 ? runs[0]! : runs.at(-1)!;
         const centre = road === 1 ? lateral1.at(mid) : 0;
         const edge = along ? CROSSING_MARGIN : 1;
