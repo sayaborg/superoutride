@@ -40,13 +40,16 @@ export interface OutrunRoute {
   /** Each fork's side, left (L) or right (R), in order: `LAST_ROW` of them. */
   readonly forks: string;
 }
-/** The six roads to the goals, each by its forks' sides (K, 2026-10-24). */
+/**
+ * The six roads to the goals, each by its forks' sides (K, 2026-12-02): together they run 18 of the map's 20 fork
+ * pieces, the most six roads can, each stage of the third row is run by two, and no road changes sides more than once.
+ */
 export const OUTRUN_ROUTES: readonly OutrunRoute[] = Object.freeze([
   { id: 'outrun-a', forks: 'LLLL' },
-  { id: 'outrun-b', forks: 'LRLL' },
-  { id: 'outrun-c-left', forks: 'LRRL' },
-  { id: 'outrun-c-right', forks: 'RLLR' },
-  { id: 'outrun-d', forks: 'RLRR' },
+  { id: 'outrun-b', forks: 'RLLL' },
+  { id: 'outrun-c-left', forks: 'LLRR' },
+  { id: 'outrun-c-right', forks: 'RRLL' },
+  { id: 'outrun-d', forks: 'LRRR' },
   { id: 'outrun-e', forks: 'RRRR' },
 ]);
 /**

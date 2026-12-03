@@ -35,22 +35,22 @@
     {
       "id": "outrun-b",
       "name": "OUTRUN B",
-      "description": "Under Gateway's stone arches, through the flowers and windmills of the Alps, down the Old Capital's tree-lined main street, then into the red rock of Death Valley for GOAL B."
+      "description": "Right into Devil's Canyon, under the cliffs! Then left at every fork: the windmills of the Alps, the Old Capital's tree-lined main street, and the red rock of Death Valley for GOAL B."
     },
     {
       "id": "outrun-c-left",
       "name": "OUTRUN C LEFT",
-      "description": "Gateway's stone arches, the windmills of the Alps, then a crooked lane through the golden Wheat Field to the crumbling ruins of Desolation Hill. GOAL C, the left way round!"
+      "description": "Under Gateway's stone arches and across the Desert, then right through the Old Capital's stone streets to the crumbling ruins of Desolation Hill. GOAL C, the left way round!"
     },
     {
       "id": "outrun-c-right",
       "name": "OUTRUN C RIGHT",
-      "description": "Right into Devil's Canyon, under the cliffs! Then over the Alps and through the Old Capital's stone streets to the ruins of Desolation Hill. GOAL C, the right way round!"
+      "description": "Right into Devil's Canyon and up the misty slopes of Cloudy Mountain, then left through the golden Wheat Field to the ruins of Desolation Hill. GOAL C, the right way round!"
     },
     {
       "id": "outrun-d",
       "name": "OUTRUN D",
-      "description": "Devil's Canyon, the Alps, the golden Wheat Field, then the wide-open Autobahn: fast bends all the way to GOAL D. Flat out!"
+      "description": "Under Gateway's stone arches, then right at every fork: the Alps, the golden Wheat Field, then the wide-open Autobahn, fast bends all the way to GOAL D. Flat out!"
     },
     {
       "id": "outrun-e",
@@ -65,22 +65,22 @@
     {
       "id": "rendezvous-in-outrun-b",
       "name": "RENDEZVOUS IN OUTRUN B",
-      "description": "Join Coconut Beach from a road of your own, then on through Gateway, the Alps and the Old Capital into the red rock of Death Valley for GOAL B. Another road joins yours at every stage."
+      "description": "Join Coconut Beach from a road of your own, then Devil's Canyon, the Alps and the Old Capital into the red rock of Death Valley for GOAL B. Another road joins yours at every stage."
     },
     {
       "id": "rendezvous-in-outrun-c-left",
       "name": "RENDEZVOUS IN OUTRUN C LEFT",
-      "description": "Join Coconut Beach from a road of your own, then Gateway, the Alps and the golden Wheat Field to the ruins of Desolation Hill: GOAL C, the left way round. Another road joins at every stage."
+      "description": "Join Coconut Beach from a road of your own, then Gateway, the Desert and the Old Capital to the ruins of Desolation Hill: GOAL C, the left way round. Another road joins at every stage."
     },
     {
       "id": "rendezvous-in-outrun-c-right",
       "name": "RENDEZVOUS IN OUTRUN C RIGHT",
-      "description": "Join Coconut Beach from a road of your own, then Devil's Canyon, the Alps and the Old Capital to the ruins of Desolation Hill: GOAL C, the right way round. Another road joins at every stage."
+      "description": "Join Coconut Beach from a road of your own, then Devil's Canyon, Cloudy Mountain and the Wheat Field to Desolation Hill: GOAL C, the right way round. Another road joins at every stage."
     },
     {
       "id": "rendezvous-in-outrun-d",
       "name": "RENDEZVOUS IN OUTRUN D",
-      "description": "Join Coconut Beach from a road of your own, then Devil's Canyon, the Alps and the Wheat Field onto the wide-open Autobahn for GOAL D. Another road joins yours at every stage."
+      "description": "Join Coconut Beach from a road of your own, then Gateway, the Alps and the Wheat Field onto the wide-open Autobahn for GOAL D. Another road joins yours at every stage."
     },
     {
       "id": "rendezvous-in-outrun-e",

@@ -235,8 +235,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-left-2",
-            "lane": "h"
+            "section": "coconut-beach-right-2",
+            "lane": "k"
           }
         },
         {
@@ -249,8 +249,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "gateway-right-2",
-            "lane": "k"
+            "section": "devils-canyon-left-2",
+            "lane": "h"
           }
         },
         {
@@ -433,8 +433,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "gateway-right-2",
-            "lane": "k"
+            "section": "gateway-left-2",
+            "lane": "h"
           }
         },
         {
@@ -447,7 +447,7 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "alps-right-2",
+            "section": "desert-right-2",
             "lane": "k"
           }
         },
@@ -461,8 +461,8 @@
           "slot": null,
           "ahead": {
             "distance": 76,
-            "section": "wheat-field-left-2",
-            "lane": "h"
+            "section": "old-capital-right-2",
+            "lane": "k"
           }
         },
         {
@@ -475,8 +475,8 @@
           "slot": null,
           "ahead": {
             "distance": 64,
-            "section": "wheat-field-left-2",
-            "lane": "h"
+            "section": "old-capital-right-2",
+            "lane": "k"
           }
         },
         {
@@ -489,8 +489,8 @@
           "slot": null,
           "ahead": {
             "distance": 52,
-            "section": "wheat-field-left-2",
-            "lane": "h"
+            "section": "old-capital-right-2",
+            "lane": "k"
           }
         },
         {
@@ -503,8 +503,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "wheat-field-left-2",
-            "lane": "h"
+            "section": "old-capital-right-2",
+            "lane": "k"
           }
         }
       ],
@@ -617,8 +617,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "devils-canyon-left-2",
-            "lane": "h"
+            "section": "devils-canyon-right-2",
+            "lane": "k"
           }
         },
         {
@@ -631,7 +631,7 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "alps-left-2",
+            "section": "cloudy-mountain-left-2",
             "lane": "h"
           }
         },
@@ -645,8 +645,8 @@
           "slot": null,
           "ahead": {
             "distance": 76,
-            "section": "old-capital-right-2",
-            "lane": "k"
+            "section": "wheat-field-left-2",
+            "lane": "h"
           }
         },
         {
@@ -659,8 +659,8 @@
           "slot": null,
           "ahead": {
             "distance": 64,
-            "section": "old-capital-right-2",
-            "lane": "k"
+            "section": "wheat-field-left-2",
+            "lane": "h"
           }
         },
         {
@@ -673,8 +673,8 @@
           "slot": null,
           "ahead": {
             "distance": 52,
-            "section": "old-capital-right-2",
-            "lane": "k"
+            "section": "wheat-field-left-2",
+            "lane": "h"
           }
         },
         {
@@ -687,8 +687,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "old-capital-right-2",
-            "lane": "k"
+            "section": "wheat-field-left-2",
+            "lane": "h"
           }
         }
       ],
@@ -787,8 +787,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-right-2",
-            "lane": "k"
+            "section": "coconut-beach-left-2",
+            "lane": "h"
           }
         },
         {
@@ -801,8 +801,8 @@
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "devils-canyon-left-2",
-            "lane": "h"
+            "section": "gateway-right-2",
+            "lane": "k"
           }
         },
         {

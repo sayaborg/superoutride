@@ -1024,7 +1024,8 @@ made
 - RV-5's report, K to decide the fix: with traffic the player's run driver reaches GAME OVER at the first fork, its
   clock running out in COCONUT BEACH's fork piece (about 4.8 to 5.5 km, 163.5 to 171.3 s), on OUTRUN's roads too. Over
   seeds 1 to 10 on B to E (A has no clock), headless from GO to 260 s on main of 2026-12-02 (`ee00237`, traffic at
-  most 32 at once; before AP-1's driving changes, so to be measured again): OUTRUN 9 of 40, RENDEZVOUS IN OUTRUN without its rivals 19 of 40, with them 34 of 40; every one but four (at
+  most 32 at once; before AP-1's driving changes and on the roads before Stage RS laid B to D again, so to be measured
+  again): OUTRUN 9 of 40, RENDEZVOUS IN OUTRUN without its rivals 19 of 40, with them 34 of 40; every one but four (at
   GATEWAY) in COCONUT BEACH's fork piece. The clock is not tighter: at the gate closing COCONUT BEACH a RENDEZVOUS road
   has 41.6 to 43.6 s over its reference run, OUTRUN's 38.9 to 40.3 s. The player loses more time there: to that gate,
   in the runs that reach it, median 34.0 s (without rivals) and 36.4 s (with) over the reference against OUTRUN's
@@ -1035,8 +1036,11 @@ made
   OUTRUN's none. A RENDEZVOUS player reaches it after the start piece's 544 m more of run-up, at up to 60 m/s (48 to
   60 in the runs that hit it), where OUTRUN's, about 900 m from a standing start, comes at 25 to 52. The rivals add
   their contacts with the player in COCONUT BEACH (0.5 a run) and the rest of the difference.
-- Stage 2's rival, the 911 Turbo 3.3, touches the course limit just after it joins on C RIGHT, D and E, coming in from
-  the right (seed 7, no traffic; it does not recover). A rival taking the racing line where the roads close is up to
+- Stage 2's rival, the 911 Turbo 3.3, which touched the course limit just after it joined on the roads before Stage
+  RS, touches it on none of B to E (seed 7, no traffic, main of 2026-12-03 with Stage RS's roads). Only stage 5's GTO
+  is pushed by a limit, on C LEFT for 0.1 s in DESOLATION HILL; the rivals recover there instead: stage 1's Esprit in
+  COCONUT BEACH on B, C RIGHT and E (about 81 s after it joins), stage 3's Countach in DESERT on C LEFT and in CLOUDY
+  MOUNTAIN on C RIGHT, and on D stage 5's 911 Turbo three times in AUTOBAHN. A rival taking the racing line where the roads close is up to
   15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).
 - Provisional, K to set in DEV: the name; `ahead.distance`, 40 m; stage 5's order, the first met foremost (76, 64, 52
   and 40 m); the motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the
@@ -2329,9 +2333,12 @@ RACING HERO is not made (K, 2026-10-22). Their time limits come from reference d
 
 Left by the stages that raised them, beside what follows:
 
-- Every original: the objects that fly or break when hit are made movable together once every original is raised,
-  TURBO OUTRUN's (its collision classes 3 and 11 to 17) and CHASE H.Q.'s dustbins and their like among them; until then
-  they stand with no body (K, 2026-11-09).
+- Every original, K's plan (2026-12-03): the objects that fly or break when hit, TURBO OUTRUN's (its collision
+  classes 3 and 11 to 17) and CHASE H.Q.'s dustbins and their like among them, are made together with the sprites'
+  extraction looked at again; until then they stand with no body. Shadows become one there: the originals' own (those
+  in a picture and the shadow pictures an original draws apart) go, every shadow is made by one rule, and a sprite
+  holds its thing alone. After that, every course's fork has a row of barriers across its road not taken's entrance;
+  RENDEZVOUS IN OUTRUN's rivals go into the road not taken (RV-3), so how they meet the barriers is K's to decide then.
 - Every original: what a vehicle passing over a lying picture shows, of the same kind as a movable object's knocked
   picture and never a material, is not decided (K, 2026-10-25): OUTRUN's drawings 1 (grass), 3 (sea and lakes) and 13
   (patches) set the road's surface effect for 12 frames while the car is on them, which draws a spray at the car and
@@ -2342,11 +2349,10 @@ Left by the stages that raised them, beside what follows:
   planner's driver overturns near COCONUT BEACH's fork, outrun-a's at about tick 6710, and outrun-e's is blocked and
   recovers; EX-7's one-off drive found it, and it predates Stage EX. FREE PLAY's rivals on OUTRUN's courses drive with
   the same driver. Its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10): the TESTAROSSA's reference
-  runs recover 9 to 16 times a road, and outrun-a's ends off the pavement past its GOAL, so its class has no clock
-  until the driver is mended; then its product courses, its vehicles and the original's traffic. Its roads are laid
-  again later, with TOP SPEED's fewer roads (K, 2026-12-02): A and E as they are, B RLLL, C LEFT LLRR, C RIGHT RRLL and
-  D LRRR, so that its six roads run 18 fork pieces, the most six can, each stage of the third row is run by two, and
-  no road changes sides more than once; RENDEZVOUS IN OUTRUN's roads change with them.
+  runs recover 0 to 5 times a road (none on A, B and E; measured again for Stage RS on main of 2026-12-03), and
+  outrun-a's ends off the pavement past its GOAL, so its class has no clock until the driver is mended; then its
+  product courses, its vehicles and the original's traffic. Its six roads run 18 of the map's 20 fork pieces (K,
+  2026-12-02; [its roads](outrun-road-data.md#outruns-roads)), and RENDEZVOUS IN OUTRUN's with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture

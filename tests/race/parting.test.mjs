@@ -9,16 +9,16 @@ const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 
 test("the next parting's side shows from the gate before it to where the roads part, and none without one", async () => {
-  // OUTRUN B takes its forks L, R, L, L; each stage after a fork has a checkpoint.
+  // OUTRUN B takes its forks R, L, L, L; each stage after a fork has a checkpoint.
   const course = await loadDeliveredCourse(content, 'outrun-b', materials);
   const { gates } = course;
   const partings = gates.intervals.flatMap((i) => i.partings.map((p) => ({ section: i.section, ...p })));
   assert.deepEqual(
     partings.map((p) => p.side),
-    ['left', 'right', 'left', 'left'],
+    ['right', 'left', 'left', 'left'],
   );
   // From the start, the first fork's side; past each parting, none until the next stage's checkpoint.
-  assert.equal(nextParting(gates, course.entry, 0), 'left');
+  assert.equal(nextParting(gates, course.entry, 0), 'right');
   const [first, second] = partings;
   assert.equal(nextParting(gates, first.section, first.at.s + 1), null);
   const checkpoint = gates.intervals.flatMap((i) => i.checkpoints)[0];

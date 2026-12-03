@@ -707,3 +707,37 @@ test("OUTRUN's roads are named by their goal, C's two by the side they begin by"
     ],
   );
 });
+
+test("OUTRUN's six roads run 18 of its 20 fork pieces, two through each stage of the third row", () => {
+  // The original's map, each row's stages from the left: a fork's left leads to the next row's stage at the same
+  // place, its right to the one after it.
+  const map = [
+    ['COCONUT BEACH'],
+    ['GATEWAY', "DEVIL'S CANYON"],
+    ['DESERT', 'ALPS', 'CLOUDY MOUNTAIN'],
+    ['WILDERNESS', 'OLD CAPITAL', 'WHEAT FIELD', 'SEASIDE TOWN'],
+  ];
+  const run = new Set();
+  const third = new Map();
+  for (const { forks } of OUTRUN_ROUTES) {
+    let column = 0;
+    [...forks].forEach((side, row) => {
+      run.add(`${map[row][column]} ${side}`);
+      if (side === 'R') column++;
+      if (row === 1) third.set(map[2][column], (third.get(map[2][column]) ?? 0) + 1);
+    });
+    // No road changes sides more than once.
+    assert.ok([...forks].filter((side, k) => k > 0 && side !== forks[k - 1]).length <= 1, forks);
+  }
+  const all = map.flatMap((row) => row.flatMap((stage) => [`${stage} L`, `${stage} R`]));
+  assert.equal(all.length, 20);
+  assert.equal(run.size, 18);
+  assert.deepEqual(
+    all.filter((fork) => !run.has(fork)),
+    ['WILDERNESS R', 'SEASIDE TOWN L'],
+  );
+  assert.deepEqual(
+    map[2].map((stage) => third.get(stage)),
+    [2, 2, 2],
+  );
+});
