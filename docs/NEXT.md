@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RW](#stage-rw--a-circuits-road-of-144-m)'s RW-2 and RW-3; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -2116,7 +2116,9 @@ measured again with `npm run measure -- generate`:
 - **RW-3**, FINAL LAP 2: USA's road between its edge lines' middles is a circuit's road; `roadPixelMetres` and its
   objects' scale come from that one value.
 
-Until RW-2 and RW-3, CONTINENTAL CIRCUS and FINAL LAP 2 keep their own car's scale. `LANE_METRES` is in
+Until RW-2 and RW-3, CONTINENTAL CIRCUS and FINAL LAP 2 keep their own car's scale. Stage SR changes FINAL LAP 2's
+heights as RW-3 changes its scale across: whichever reaches main later is brought up to the other, its courses raised
+and measured again. `LANE_METRES` is in
 `shared-constants`; TOP SPEED's and CHASE H.Q.'s own 3.6 m are pointed at it by Stage CR's CR-3.
 
 ## Stage DT — DRIFT TUNED trial vehicles
