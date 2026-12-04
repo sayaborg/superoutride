@@ -1,7 +1,8 @@
 /**
  * OUTRUN's heights' procedure as its sub program runs it ([Original road data](../../../docs/original-road-data.md#hills)),
- * in its own integers: each tick the tables' state (S 0x1B12 to 0x1EFE) and the window it builds, the road's 512 line
- * words (S 0x1F00 to 0x2208); TURBO OUTRUN's sub program holds the same procedure 0xB4 lower. A table run is driven in
+ * in its own integers: each tick the tables' state (S 0x1B12 to 0x1EFE), the window it builds, the road's 512 line
+ * words (S 0x1F00 to 0x2208), and the window smoothed (S 0x13B8 to 0x14AE); TURBO OUTRUN's sub program holds the same
+ * procedure 0xB4 lower. A table run is driven in
  * the limit of a speed falling to 0, its holds at the original's top speed ([Time made into position](../../../docs/original-road-data.md#time-made-into-position)).
  * Addresses are OUTRUN's.
  */
@@ -190,9 +191,14 @@ function tick(s: State, advance: number, counts: Counts, tables: (n: number) => 
   }
 }
 
-/** The window's line words, nearest first, ÷ 16 rows above the bottom row (S 0x1F00); the table's end found there. */
+/**
+ * The window's line words, nearest first, ÷ 16 rows above the bottom row (S 0x1F00); the table's end found there. Its
+ * smoothing's list ($1400, `smooth`): 0x1FF first (S 0x1F8A), then, where a segment's slope is not the one before's
+ * (S 0x2034), the count 0x200 less each segment before's lines but one; kind 4's none (S 0x21D2).
+ */
 function window(s: State, counts: Counts): Int16Array {
   const words = new Int16Array(512);
+  const list = [DONE];
   let line = 0,
     sum = 0;
   const lay = (slope: number, lines: number) => {
@@ -226,6 +232,7 @@ function window(s: State, counts: Counts): Int16Array {
   let slope = level + (s.kind === 2 ? fade : 0);
   for (let k = 0; k < SEGMENTS; k++) {
     if (k > 0) {
+      const before = slope;
       if (slid) {
         slope += s.memory[at++]! * 16;
         if (k === 1) {
@@ -233,19 +240,70 @@ function window(s: State, counts: Counts): Int16Array {
           if (slope !== level) s.direction = slope > level ? 1 : -1;
         }
       } else if (s.kind !== 2) slope += fade;
+      if (slope !== before) list.push(512 - line + k);
     }
     slope = Math.min(slope, SLOPE_LIMIT);
     lay(slope, lengths[k]!);
   }
   if (s.memory[at] === END) finish(s);
-  return words;
+  return smooth(words, list);
 }
 
-/** The level road's line words at base `base`: every line's slope the base × 16. */
+/** The high word of a word times 0x5555 (`muls.w`, `swap`): a third, floored. */
+const third = (v: number) => Math.floor((word(v) * 0x5555) / 65536);
+/** A long divided by a word (`divs.w`), its quotient toward 0, checked to fit a word. */
+function divs(n: number, d: number): number {
+  const q = Math.trunc(n / d);
+  if (q < -0x8000 || q > 0x7fff) throw romDiffers('The smoothing divides past a word');
+  return q;
+}
+
+/**
+ * The window smoothed (S 0x13B8): about each index of its list in turn, counted from the window's far end (line 511 less
+ * it, nearest first), the lines within an eighth of it, held within the window (S 0x13D2), drawn again as four straight
+ * runs through five of them, the three inner ones thirds of their neighbours' (S 0x1426 to 0x1444); an index whose span's
+ * quarter is 2 lines or less left as it is.
+ */
+export function smooth(words: Int16Array, list: readonly number[]): Int16Array {
+  const out = Int16Array.from(words);
+  const at = (i: number) => out[511 - i]!;
+  for (let line of list) {
+    let half = line >> 3;
+    const over = word(half + line - DONE);
+    if (over > 0) {
+      half = word(2 * half - over) >> 1;
+      line = DONE - half;
+    }
+    const quarter = half >> 1;
+    if (quarter <= 2) continue;
+    const from = line - half;
+    const [w0, w1, w2, w3, w4] = [from, line - quarter, line, line + quarter, line + half].map(at) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    const m2 = third(w0 + w2 + w4);
+    const m1 = third(w1 + w0 + m2);
+    const m3 = third(w3 + w4 + m2);
+    const steps = [w0 - m1, m1 - m2, m2 - m3, m3 - w4].map((d) => divs(word(word(d) * 4), quarter));
+    let v = word(w0 * 4);
+    let i = from;
+    for (const step of steps)
+      for (let n = 0; n < quarter; n++) {
+        out[511 - i++] = v >> 2;
+        v = word(v - step);
+      }
+  }
+  return out;
+}
+
+/** The level road's line words at base `base`: every line's slope the base × 16, smoothed as the window is. */
 export function levelWords(base: number): Int16Array {
   const words = new Int16Array(512);
   for (let n = 0; n < 512; n++) words[n] = word(Math.floor((base * 16 * (n + 1) * 16) / 65536));
-  return words;
+  return smooth(words, [DONE]);
 }
 
 /** A table done: the next starts the next tick, the point's table no longer pending. */
@@ -279,7 +337,10 @@ export function level(base: number): State {
   };
 }
 
-/** One tick of the procedure as the sub program's main loop runs it (S 0x1050, 0x1054): the state, then the window. */
+/**
+ * One tick of the procedure as the sub program's main loop runs it (S 0x1050 to 0x1058): the state, then the window,
+ * smoothed.
+ */
 export function procedureTick(
   s: State,
   advance: number,

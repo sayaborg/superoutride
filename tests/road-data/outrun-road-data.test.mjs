@@ -333,23 +333,29 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
 test("the hills' kinds 1 to 3 as the original's windows, each segment's slope held at one row a line", async () => {
   const { roadTop, rowsAlong, tableRuns, SLOPE_LIMIT } =
     await import('../../tools/road-data/out-run-hardware/hills.ts');
+  const { smooth } = await import('../../tools/road-data/out-run-hardware/height-procedure.ts');
   const positions = Array.from({ length: 1600 }, (_, i) => i / 4);
   const along = (table) =>
     rowsAlong([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, table]]), positions, () => 293, CLOCK);
   const run = (table) =>
     tableRuns([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, table]]), () => 293, CLOCK)[0];
   // A window's rows from its seven segments' slopes (16.16 rows a line), nearest first: each line's word the slopes
-  // summed × 16 ÷ 65536, its row 223 − the word ÷ 16. At the share 0x100 the segments are 255, 128, 64, 32, 16, 8 and 9.
+  // summed × 16 ÷ 65536, the words smoothed about 0x1FF and each segment whose slope is not the one before it (0x200
+  // less the lines before it plus its number), its row 223 − the word ÷ 16. At the share 0x100 the segments are 255,
+  // 128, 64, 32, 16, 8 and 9.
   const rowsOf = (slopes, lengths = [255, 128, 64, 32, 16, 8, 9]) => {
-    const rows = [];
-    let sum = 0;
+    const words = new Int16Array(512);
+    const list = [0x1ff];
+    let sum = 0,
+      line = 0;
     slopes.forEach((slope, k) => {
+      if (k > 0 && slope !== slopes[k - 1]) list.push(512 - line + k);
       for (let n = 0; n < lengths[k]; n++) {
         sum += slope;
-        rows.push(223 - Math.floor((sum * 16) / 65536) / 16);
+        words[line++] = Math.floor((sum * 16) / 65536);
       }
     });
-    return rows;
+    return Array.from(smooth(words, list), (w) => 223 - w / 16);
   };
   const level = rowsOf(Array(7).fill(16 * CLOCK.heights.level));
   // Kind 3: its first six entries slid in, each its share run to 255 over 4 whatever its step, as a kind 0 table of

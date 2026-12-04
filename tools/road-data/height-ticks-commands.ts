@@ -53,6 +53,7 @@ interface Original {
   readonly sub: Uint8Array;
   readonly tick: number;
   readonly window: number;
+  readonly smoothing: number;
   readonly tables: (n: number) => HeightTable;
   readonly clock: ProgramClock;
   readonly kmh: number;
@@ -78,6 +79,7 @@ function compare(o: Original, table: number, kmh: number) {
     }
     cpu.call(o.tick);
     cpu.call(o.window);
+    cpu.call(o.smoothing);
     const words = procedureTick(s, gain, o.clock.heights, o.tables);
     const buffer = WINDOW + cpu.ramRead(0x3c, 2);
     for (let k = 0; k < words.length; k++) {
@@ -104,6 +106,7 @@ export const HEIGHT_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           sub: outrun.sub,
           tick: 0x1b12,
           window: 0x1f00,
+          smoothing: 0x13b8,
           tables: (n) => readHeightTable(outrun.sub, n, OUTRUN_HEIGHT_TABLES),
           clock: readClock(outrun),
           kmh: readTopKmh(outrun),
@@ -114,6 +117,7 @@ export const HEIGHT_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           sub: turbo.sub,
           tick: 0x1a5e,
           window: 0x1e4c,
+          smoothing: 0x1304,
           tables: (n) => readHeightTable(turbo.sub, n, TURBO_OUTRUN_HEIGHT_TABLES),
           clock: readTurboClock(turbo),
           kmh: readConstants(turbo.main).topSpeed,
