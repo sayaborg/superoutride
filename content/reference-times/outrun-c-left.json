@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "b8867351a2c1cc989cf19fa1379fbdbb97ad54facd9ca9d655e8b04e758679b2",
+  "courseBuildSha256": "863357628adc76dc692711bfa118366a6d978c1efa89d6680b14a2db757b4bc6",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -10,9 +10,9 @@
       "initialSeconds": 96.21830668938158,
       "after": [
         ["GATEWAY-CP", [91.75597987018556]],
-        ["DESERT-CP", [92.05776817945491]],
-        ["OLD CAPITAL-CP", [95.68841754270494]],
-        ["DESOLATION HILL-CP", [83.90888440761461]]
+        ["DESERT-CP", [92.05776817945429]],
+        ["OLD CAPITAL-CP", [95.68841754270477]],
+        ["DESOLATION HILL-CP", [83.90888440761535]]
       ]
     }
   ]
