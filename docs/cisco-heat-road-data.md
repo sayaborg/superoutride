@@ -193,7 +193,7 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
   The second road's rows it shows lie within a row of `rowsAt`'s in 55 to 85 % of them, a stage, the main's pitch,
   yaw and horizon 0, and 4 rows or more from them in 9 to 38 %, chiefly its far rows (`row-ticks` names where).
 - **Its level marks.** A profile record whose +0x16 has its top bit set is one under which neither road CPU tilts its
-  camera by the road's angle (R2 0x17D8 and R1 0x15DC: `tst.w $16(a5)`, `bmi`): its rows are raised by the road's
+  camera by the road's angle (R2 0x17D8 and R1 0x17E8: `tst.w $16(a5)`, `bmi`): its rows are raised by the road's
   height ahead alone (R1 0x2126, `$c009a` set), its camera level. The second road's records so marked hold 20, 48, 74,
   100 and 80 % of its positions in STAGES 1 to 5. `rowsAt` tilts its camera everywhere; with it level where the car's
   record is marked, the second road's rows lie within a row of `rowsAt`'s in 91 to 97 % of them, a stage, and 4 rows

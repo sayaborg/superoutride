@@ -433,7 +433,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
 
 /**
  * The second road's profile records' level marks in stage `stage`, from its road CPU's program `program`: a record whose
- * +0x16 has its top bit set (R2 0x17D8, R1 0x15DC: `tst.w $16(a5)`, `bmi`) is one under which neither road CPU tilts its
+ * +0x16 has its top bit set (R2 0x17D8, R1 0x17E8: `tst.w $16(a5)`, `bmi`) is one under which neither road CPU tilts its
  * camera by the road's angle, its rows raised by the road's height ahead alone (R1 0x2126: `$c009a` set).
  */
 function levelMarks(program: Uint8Array, stage: number) {

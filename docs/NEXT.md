@@ -2129,9 +2129,8 @@ Its work:
 - **CR-4** reads its screen again (K, 2026-12-04; CR-2c's code is 06544b32 on `claude/blissful-davinci-6yi3uw`): its
   rows under its level marks (`rowsAt` and the reading's camera), each profile record from its table's height where it
   starts, and its last part's grade free at the road's end, held past it (an open piece); and what the stage auditor
-  found (2026-12-04): its chapter and its code pair R2 0x17D8 with R1 0x15DC, but R1's own test of the level mark is at
-  R1 0x17E8, and R1 0x15DC decides only whether $C0078 is cleared; the main CPU's pitch $C00C0 (M 0xF0222), which R1
-  0x15EA takes from the road's ($C005C − $C00C0), is left out of `rowsAt` and of row-ticks' run of its code.
+  found (2026-12-04): the main CPU's pitch $C00C0 (M 0xF0222), which R1 0x15EA takes from the road's
+  ($C005C − $C00C0), is left out of `rowsAt` and of row-ticks' run of its code.
 - **Its heights, after CR-4** (K decides then): its pieces by Stage SR's rule, L* from three starts and the flattest
   road checked from two; its least vertical radii half the others' (K, 2026-12-04, taken out of Stage SR), a crest's
   250 m (a car at about 178 km/h just weightless on it) and a dip's 25 m (a descent at the grade limit back to level

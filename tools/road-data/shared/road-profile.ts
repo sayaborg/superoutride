@@ -236,7 +236,7 @@ export function sectionProfile(
     const room = micrometre(2 * Math.min(s - from, from + size - s) - 2 * CURVE_GAP);
     // On the start's tangent; but on the end's at its station as written where that station's step would tip the
     // end's grade beyond a seam's tolerance, as it does a knot very near the end.
-    const onStart = knots[0]!.y + profile.grade(from) * (s - from);
+    const onStart = knots[0]!.y + profile.grade(from) * computedValue(s - from);
     const after = computedValue(size) - computedValue(s - from);
     const tipped = Math.abs((knots[2]!.y - onStart) / after - profile.grade(to)) > COURSE_LINK_RECIPE.gradeTolerance;
     knots[1] = {
