@@ -131,15 +131,17 @@ lanes, 14.4 m, and its lanes' least radius 11.21 m. POLE POSITION II never says 
 differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn
 scale 1 being where the table's turns' magnitudes sum to its model's:
 
-| Course  | Turn scale (a value's curvature at 1) | Start   | Terms (distances' mean; changes' sum) | From its model, same point; nearest (mean, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Solved in |
-| ------- | ------------------------------------- | ------- | ------------------------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | --------- |
-| FUJI    | 0.836 (0.0002101 rad/m)               | +7.3 m  | 20.470; 1.842                         | 46.7 m, 149.0 m; 36.8 m, 128.3 m                 | 0; 85.0 m               | +13.5 % (−27.2 % to +36.9 %)             | −15.5 % (−38.2 % to +68.6 %)               | 59.5 m       | 93; 2            | 27 s      |
-| SUZUKA  | 0.826 (0.0003864 rad/m)               | +79.4 m | 2.044; 4.213                          | 15.3 m, 54.3 m; 12.2 m, 51.4 m                   | 1 (its model's); 14.5 m | +11.1 % (−41.1 % to +96.8 %)             | −1.1 % (−28.2 % to +62.0 %)                | 23.1 m       | 145; 3           | 175 s     |
-| SEASIDE | 0.850 (0.0006394 rad/m)               | −57.4 m | 3.215; 3.379                          | 20.9 m, 88.3 m; 15.1 m, 71.2 m                   | 0; 14.5 m               | −10.5 % (−42.8 % to +80.0 %)             | −2.9 % (−36.0 % to +36.6 %)                | 14.0 m       | 154; 3           | 159 s     |
+| Course  | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums                                      | Solved in |
+| ------- | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | ----------------------------------------------------- | --------- |
+| FUJI    | 0.832 (0.0002101 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                   | 32 s      |
+| SUZUKA  | 0.777 (0.0003864 rad/m)               | +50.8 m  | 1.003; 1.728                          | 60.1 m, 153.7 m                         | 1 (its model's); 14.4 m | +3.8 % (−29.2 % to +53.2 %)              | +0.7 % (−25.8 % to +17.2 %)                | 24.6 m       | 145; 3           | 2.731; not closed; 8.202, crossing itself three times | 742 s     |
+| SEASIDE | 0.729 (0.0006394 rad/m)               | −104.8 m | 0.715; 1.303                          | 50.7 m, 139.5 m                         | 0; 14.4 m               | +0.7 % (−32.6 % to +49.1 %)              | 0.0 % (−15.0 % to +10.7 %)                 | 16.3 m       | 154; 3           | 2.018, 2.018, 2.018                                   | 84 s      |
 
-Distances are of the lap's intervals' ends; a length's change is its run's against its table's at the mean interval.
-The procedure's answer is the least sum of the two terms its grid and its stages reach, not the least of all laps.
-SUZUKA crosses itself at one height where its model does (at 2,324 m and 4,857 m from its line, about 69° apart): the
+Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
+change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
+three starts reach that meets the rule, its starts' sums in order of their departures; SUZUKA's two other starts, whose
+turn scales fell far below its lap's, reach no lap that meets it. SUZUKA crosses itself at one height where its model
+does (at 2,441 m and 4,824 m from its line, about 98° apart): the
 passage crossed is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two
 passages do not touch, for vehicles meet by their stations along the route ([Body
 contact](content-and-gameplay.md#body-contact)).

@@ -530,7 +530,7 @@ its records draw (`arcPlan`, `arc-plan`) (K, 2026-11-09):
 
 A course with a model ([A course's model](#rules-of-the-originals); POLE POSITION II's FUJI, SUZUKA and SEASIDE, FINAL
 LAP 2's JAPAN, MONACO and ITALY and CONTINENTAL CIRCUS's eight) is laid as the lap on its model (`model-lap`), by K's
-rule (2026-11-04):
+rule (2026-11-04, changed 2026-12-04):
 
 - **Runs.** Its curve table is read round as a loop, its runs as [Plan from a curve table](#plan-from-a-curve-table)'s.
   An interval's curvature is the course's turn scale times its value over the lap's mean interval (its model's length
@@ -540,47 +540,60 @@ rule (2026-11-04):
   what lies within a run, the start line too, keeps its share of it.
 - **Closed.** Its heading and place close exactly at its model's length, and it turns as many times as its model (once;
   a figure of eight none).
-- **Apart.** Where its model's road keeps off itself, so does the lap, by its original's road width (two lanes): of
-  every two of the lap's intervals' ends whose model points as far along lie a road width apart or more, the model
-  between them longer than the half circle on them, the lap's points lie a road width apart or more (K, 2026-11-08:
-  their distance, no longer along the model points' difference, as an original may leave out a corner of its model:
-  FINAL LAP 2's MONACO has no Loews hairpin, and its lap runs straight across beneath the model's). It crosses itself
-  only where its model does: as many times (POLE POSITION II's SUZUKA and FINAL LAP 2's JAPAN once).
-- **Nearest.** Of such laps it is the one whose two terms' sum is least: the mean of its intervals' ends' squared
-  distances from their model's points as far along from its start, in road widths, and the sum of its runs' squared
-  factors in doublings, so that each of its corners and straights, by which its boards stand, counts on its own: one run
-  doubled or halved weighs as the whole lap a road width off its model (K, 2026-11-04). Its turn scale, and where its
-  start lies on its model (metres from the model's start line), are solved with its factors; no turn scale makes its
-  tightest arc tighter than its lanes' least radius (`leastLaneRadius`).
+- **Itself.** The lap's road lies on itself only where it runs on and where it crosses: of the pairs of its points
+  nearer than its original's road width, each is reached, through pairs as near, from a point and itself or from a
+  crossing. It crosses itself as many times as its model (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN and
+  CONTINENTAL CIRCUS's JAPAN once, the others none). Its model's points do not enter it: where an original leaves out a
+  corner of its model (FINAL LAP 2's MONACO has no Loews hairpin), its lap may run where its model does not.
+- **Nearest.** Of such laps it is the one whose two terms' sum is least: the mean along the lap of its points' squared
+  distances from its model's points as far along from its start, in units of 60 m, the lap laid where that mean is
+  least (turned and moved, not mirrored); and the sum of its runs' squared factors in doublings: one run doubled or
+  halved weighs as the whole lap 60 m off its model (K, 2026-12-04). Its turn scale, and where its start lies on its
+  model (metres from the model's start line), are solved with its factors; no turn scale makes its tightest arc tighter
+  than its lanes' least radius (`leastLaneRadius`).
 - **Plan.** Its plan is the curve table's plan at its runs' lengths and its turn scale ([Plan from a curve
   table](#plan-from-a-curve-table)); intervals of one run and one value are one arc, so the lap stays closed.
 
-The procedure solves it (`solveLap`), deterministic, its sums in one order and its iterations and stops fixed: its
-answer is the procedure's, not the least of all laps. At each turn scale of a grid, 0.15 to 2 by 0.05, then twice about
-the closed lap of least sum so far, whether it meets the rule or not, by a fifth of the step over two steps either side,
-whose tightest arc keeps the least radius, the lap is solved from the table's lengths and its start at its model's start
-line: its intervals' ends' headings fitted to its model's as far along, its turning and length closed and its start
-free; then the distances at the changes' weights 64, 16, 4, 2 and 1 in turn, the start held at the headings' until the
-weight 2, the closure met exactly by each step; then the separations, four rounds at stiffnesses 3, 10, 30 and 100, each
-holding the lap's points apart, a hundredth of a road width beyond it, of the pairs the lap then holds within three road
-widths. Each stage
-is Levenberg's and Marquardt's damped least squares on the residuals' analytic derivatives (`least-squares`), each step
-meeting the closure's linearization and brought back onto it by Newton's steps; the runs' factors are moved least, at
-last, so that the lap closes exactly. Of the turn scales whose lap meets the rule, the least sum is the answer (of equal
-ones the earliest). A lap may meet the rule only between the grid's turn scales, so the rounds refine about the lap that
-closes nearest, not only about one that meets it. The answers are solved on the repository's Node (24): on another, the
-last digits of its arithmetic may lead the procedure to another lap (POLE POSITION II's SEASIDE takes another on Node
-22), so the answers are kept and checked, not solved again.
+Why so (K, 2026-12-04): what matters is the drive, the original's corners as its player meets them, more than the plan
+seen from above matching the model's. A place is the road's turning summed twice along it, so a place held hard to its
+model bends the corners far; in units of a road width the sum was mostly the distances' (POLE POSITION II's FUJI's 20.5
+of 22.3). The road width is left to the road on itself alone: a width changed for driving changes no course whose road
+keeps off itself.
 
-**The answers kept.** Solving takes minutes a course, so the conversion does not solve: the answers are the repository's
-(`tools/road-data/shared/model-laps.json`), each course's turn scale, start and runs' factors with the SHA-256 of what
-it was solved from: its curve table's bytes, its model's geometry, its road width, its lanes' least radius and the
-procedure's numbers (`lapDigest`), so that an answer solved by another rule or procedure is stale. A conversion takes a
-course's answer only where its own inputs and the procedure give that digest, and otherwise stops, naming the command
-that solves it again (`model-laps`, [Development](development.md#road-data-commands)); it checks each time that the
-answer closes, keeps apart and crosses as the rule says, which is quick. So `originals --check` finds a stale answer
-without solving; `model-laps --check` solves every lap again and compares the answers byte for byte. Where K changes an
-original's road width, its courses with a model are solved again and their answers replaced.
+The procedure solves it (`solveLap`), deterministic, its sums in one order and its rounds and stops fixed. A lap has
+more than one valley, so it is solved from fixed starts, and its answer is the least of the valleys they reach that
+meets the rule. At each of 12 places alike round its model, the lap's start is put there and its headings fitted to its
+model's as far along, their departures' mean taken out (`starts`): the mean along the lap of their squared departures
+least, its runs' factors within a half and a double, its turn scale from the one at which its table turns as its model
+does (1 where its model turns none), its start within an eighth of its model's length of its place, its turning and
+length closed, its place not. Of those, the three of least departure that differ (some run by more than 0.02 doublings,
+or their starts more than 20 m apart) are each solved to the least sum (`solveFrom`): its distances measured at the
+middles of its intervals' pieces, as few alike as are no longer than 10 m at its table's length, each weighted by its
+length, its turn and shift solved with it; in rounds, its end's miss of its start closed a round by 15 m or a sixteenth
+of the miss, the more, and by half as much in turn, at most six times, where the lap would no longer keep off itself so
+closed; the rounds ending where its miss is closed and the sum moves by less than 10⁻⁸ of itself three rounds in a row,
+or after 200. While solved it is seen along chords of at most 2 m: each island of its pairs of chords within two road
+widths that no pair as near reaches from where it runs on or crosses is kept by its nearest pair a 500th beyond its road
+width, and where it crosses itself more often than its model, each two crossings of two stretches within 100 chords of
+each other bound a lens whose deepest point is held beyond its road width outside it; once its road keeps off itself, a
+step is taken only where it still does. Each round is Levenberg's and Marquardt's damped least squares on the residuals'
+analytic derivatives (`least-squares`), each step meeting the closure's linearization and the kept pairs' and lenses'
+(an active set) and brought back onto the closure by Newton's steps; a turn scale below 0.1 or beyond the greatest the
+lanes' least radius allows, or a factor or start beyond its fit's bounds, is held at the bound and the round solved
+again; the runs' factors are moved least, at last, so that the lap closes exactly. The rule is checked along chords of
+at most 2 m at the road width itself. Each chapter gives each course's starts' sums.
+
+**The answers kept.** Solving takes one to 13 minutes a course, so the conversion does not solve: the answers are the
+repository's (`tools/road-data/shared/model-laps.json`), each course's turn scale, start and runs' factors with the
+SHA-256 of what it was solved from: its curve table's bytes, its model's geometry, its road width, its lanes' least
+radius and the procedure's numbers, the distance's unit among them (`lapDigest`), so that an answer solved by another
+rule or procedure is stale. A conversion takes a course's answer only where its own inputs and the procedure give that
+digest, and otherwise stops, naming the command that solves it again (`model-laps`,
+[Development](development.md#road-data-commands)); it checks each time that the answer closes, keeps off itself and
+crosses as the rule says, which is quick. So `originals --check` finds a stale answer without solving; `model-laps
+--check` solves every lap again and compares the answers byte for byte, on Node 24, by which they are solved: another
+Node's mathematics may reach the same lap some centimetres apart where a pair of its passages is held at its road width.
+Where K changes an original's road width, its courses with a model are solved again and their answers replaced.
 
 **The models.** The models are K's course sources (2026-11-08, `tools/road-data/shared/course-sources/`, read by
 `course-models`), saved as K gave them: their notes (`COURSES.md`) and a layout a file (`tracks/<id>.json`, schema 3.0),

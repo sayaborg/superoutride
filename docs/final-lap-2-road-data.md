@@ -185,15 +185,17 @@ road's between its edge lines at its line (14.4 m) and its lanes' least radius b
 may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-11-04). The laps as solved
 (`model-laps.json`), the turn scale 1 being where the table's turns' magnitudes sum to its model's:
 
-| Course | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model, same point; nearest (mean, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Solved in |
-| ------ | ------------------------------------- | -------- | ------------------------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | --------- |
-| JAPAN  | 0.836 (0.0003761 rad/m)               | −237.9 m | 1.137; 1.692                          | 11.3 m, 54.3 m; 8.4 m, 42.6 m                    | 1 (its model's); 14.5 m | −8.6 % (−23.5 % to +66.8 %)              | +1.1 % (−9.3 % to +21.0 %)                 | 22.2 m       | 167; 3           | 1,128 s   |
-| MONACO | 0.560 (0.0004317 rad/m)               | −157.0 m | 8.121; 5.639                          | 32.9 m, 121.9 m; 20.4 m, 97.9 m                  | 0; 14.5 m               | +18.4 % (−38.0 % to +58.4 %)             | −10.4 % (−66.1 % to +26.7 %)               | 25.7 m       | 100; 2           | 624 s     |
-| ITALY  | 0.678 (0.0002599 rad/m)               | −463.8 m | 0.734; 1.011                          | 8.4 m, 35.5 m; 7.3 m, 34.4 m                     | 0; 213.2 m              | +2.3 % (−40.7 % to +18.4 %)              | −0.2 % (−25.3 % to +20.0 %)                | 75.5 m       | 67; 2            | 288 s     |
+| Course | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums              | Solved in |
+| ------ | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | ----------------------------- | --------- |
+| JAPAN  | 0.812 (0.0003761 rad/m)               | −240.9 m | 0.244; 0.758                          | 29.6 m, 67.5 m                          | 1 (its model's); 14.4 m | −0.7 % (−20.3 % to +42.7 %)              | −0.7 % (−4.8 % to +19.9 %)                 | 22.8 m       | 167; 3           | 1.002; not closed; not closed | 83 s      |
+| MONACO | 0.783 (0.0004317 rad/m)               | −212.0 m | 0.782; 1.553                          | 53.0 m, 137.6 m                         | 0; 14.4 m               | −5.3 % (−19.2 % to +49.6 %)              | −0.7 % (−29.1 % to +35.4 %)                | 18.4 m       | 100; 3           | 2.931, 2.335, 2.931           | 164 s     |
+| ITALY  | 0.655 (0.0002599 rad/m)               | −458.7 m | 0.105; 0.765                          | 19.5 m, 47.2 m                          | 0; 333.6 m              | +4.2 % (−37.3 % to +16.3 %)              | −0.8 % (−12.8 % to +20.8 %)                | 78.1 m       | 67; 2            | 0.870, 0.870, 0.870           | 100 s     |
 
-Distances are of the lap's intervals' ends; a length's change is its run's against its table's at the mean interval.
-The procedure's answer is the least sum of the two terms its grid and its stages reach, not the least of all laps.
-JAPAN crosses itself where its model does (at 2,564 m and 4,962 m, about 59° apart): the passage crossed
+Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
+change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
+three starts reach that meets the rule, its starts' sums in order of their departures; JAPAN's two other starts, whose
+turn scales fell to the least the procedure solves, reach no lap that closes. JAPAN crosses itself where its model does
+(at 2,644 m and 4,993 m, about 115° apart): the passage crossed
 is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two passages do not touch,
 for vehicles meet by their stations along the route ([Body contact](content-and-gameplay.md#body-contact)).
 

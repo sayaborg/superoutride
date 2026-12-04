@@ -2,7 +2,7 @@
  * The laps on their models solved from the ROM zips ([Original road data](../../docs/original-road-data.md#a-lap-on-its-model),
  * The answers kept): `model-laps` solves every course with a model and writes `model-laps.json`, or with `--check`
  * compares what it solves with the file and writes nothing; `--course` solves one course alone. Each course takes
- * minutes.
+ * one to 13 minutes.
  */
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
@@ -22,7 +22,8 @@ const FILE = 'tools/road-data/shared/model-laps.json';
 const ABOUT =
   'The laps on their models (Original road data, A lap on its model), solved from the ROM zips by ' +
   '`npm run road-data -- model-laps`. Each is a course with a model: its model, the SHA-256 of what it was solved from ' +
-  "(its curve table, its model, its road width, its lanes' least radius and the procedure's numbers), its turn scale, " +
+  "(its curve table, its model, its road width, its lanes' least radius and the procedure's numbers, the distance's " +
+  'unit of 60 m among them), its turn scale, ' +
   'where its start lies on its model ' +
   "(metres from the model's start line) and its runs' factors in doublings, its runs read round its table from the " +
   'first that its start does not part.';
@@ -59,13 +60,21 @@ export const MODEL_LAPS_COMMANDS: RoadDataCommands = Object.freeze({
           continue;
         }
         const started = performance.now();
-        const best = solveLap(inputs);
+        const { best, starts } = solveLap(inputs);
         const seconds = Math.round((performance.now() - started) / 1000);
-        requireInput(best, `/${course}`, `${course}'s lap meets its rule at no turn scale of the procedure's`);
+        requireInput(best, `/${course}`, `${course}'s lap meets its rule from none of the procedure's starts`);
         const lap: KeptLap = { course, model: inputs.model.id, inputs: lapDigest(inputs), ...best.answer };
         if (JSON.stringify(lap) !== JSON.stringify(keptBy.get(course))) differ.push(course);
         solved.push(lap);
-        yield { ok: true, course, seconds, turnScale: lap.turnScale, start: lap.start, sum: best.measure.sum };
+        yield {
+          ok: true,
+          course,
+          seconds,
+          turnScale: lap.turnScale,
+          start: lap.start,
+          sum: best.measure.sum,
+          starts: starts.map(({ measure }) => ({ sum: measure.sum, meets: measure.meets })),
+        };
       }
       const file: LapsFile = { about: ABOUT, laps: solved };
       if (check) requireInput(differ.length === 0, `/${FILE}`, `${differ.join(', ')} differ from the laps kept`);

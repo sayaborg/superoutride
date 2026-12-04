@@ -1,7 +1,7 @@
 /**
  * A lap on its model ([Original road data](../../../docs/original-road-data.md#a-lap-on-its-model)): a curve table's
  * lap, each run's intervals one factor longer or shorter and its corners at the course's turn scale, closed nearest its
- * model; how such a lap is laid on its model and measured, and the procedure that solves it.
+ * model; how such a lap is laid, laid on its model and measured, and the procedure that solves it.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -11,6 +11,8 @@ import { round1, round3 } from './conversion.js';
 import { curveRuns, type CurveInterval, type CurveRun } from './curve-plan.js';
 import type { CourseModel } from './course-models.js';
 import {
+  ACTIVE_CHANGES,
+  BROKEN,
   CEILING,
   constrainedLeastSquares,
   DAMPING,
@@ -19,6 +21,7 @@ import {
   GROW,
   RESTORED,
   RESTORES,
+  restore,
   solveLinear,
   type Linearized,
 } from './least-squares.js';
@@ -46,9 +49,101 @@ export interface LapAnswer {
   readonly factors: readonly number[];
 }
 
+/** The distance term's unit, metres: one run doubled or halved weighs as the whole lap this far off (K, 2026-12-04). */
+const UNIT = 60;
+/** How closed a lap must be: its heading, radians, and its position and length, metres. */
+const CLOSED_HEADING = 1e-9;
+const CLOSED_PLACE = 1e-6;
+/** The distance term's points: the middles of an interval's pieces, as few alike as no longer at its table's length. */
+const PIECE = 10;
+/** The lap's road is seen on itself along chords no longer than this, metres. */
+const CHORD = 2;
+/** Chords whose directions' sine is no more than this are taken as parallel. */
+const PARALLEL = 1e-9;
+/** Pairs of chords whose distances lie within this of each other's, metres, are reached together. */
+const TIE = 1e-3;
 /**
- * The SHA-256 of what a lap is solved from: its table's values and lengths, its model's geometry, its road's width and least radius,
- * and the procedure's numbers (`PROCEDURE`), so that an answer solved by another rule or procedure is stale.
+ * The starts: where the lap's start lies, `STARTS` places alike round its model, each fitted with its runs' doublings
+ * within `START_FACTORS` and its start within its model's length over `START_REACH` of its place; the `TAKEN` of least
+ * departure that differ, two differing where some run's doublings differ by more than `DISTINCT.factor` or their starts
+ * lie farther apart than `DISTINCT.start` metres.
+ */
+const STARTS = 12;
+const START_FACTORS = [-1, 1] as const;
+const START_REACH = 8;
+const TAKEN = 3;
+const DISTINCT = { factor: 0.02, start: 20 } as const;
+/**
+ * While a lap is solved, each island of its pairs of chords within `REACH` road widths, not reached through pairs as
+ * near from where it runs on or crosses, is kept by its nearest pair a share `MARGIN` beyond its road width, and a step
+ * is taken only where the lap keeps off itself, a lap whose end misses its start by no more than `REACH` road widths
+ * seen closed by a chord across the miss. It is solved in rounds, its end's miss of its start (which its start's fit
+ * leaves) closed by `CLOSE` metres a round or its share `CLOSE_SHARE`, the more, until the miss is closed and the sum
+ * moves by less than `CALM.share` of itself `CALM.rounds` rounds in a row, or for `CALM.most`.
+ */
+const REACH = 2;
+const MARGIN = 2e-3;
+/**
+ * Where the lap crosses itself more times than its model, each two of its crossings within `LENS` chords of each other
+ * along both stretches bound a lens, the first stretch's point deepest within it held on its outer side, beyond the
+ * road width, of the second's chords from `LENS_ASIDE` before the lens to as many after.
+ */
+const LENS = 100;
+const LENS_ASIDE = 5;
+const CLOSE = 15;
+const CLOSE_SHARE = 1 / 16;
+/**
+ * A round's closing that would leave the lap on itself is halved, at most this many times, else the round closes none.
+ */
+const CLOSE_HALVINGS = 6;
+const CALM = { share: 1e-8, rounds: 3, most: 200 } as const;
+/** The least turn scale solved. */
+const SCALE_LEAST = 0.1;
+/** A start's fit's steps at most, a round's, and the share of the cost a step must lower it by. */
+const SOLVER = { start: 500, round: 100, costTolerance: 1e-12 } as const;
+/** The last closing's Newton's steps, and how near 0 its closure is brought, in units of `UNIT`. */
+const CLOSE_ROUNDS = 8;
+const CLOSED_EXACT = 1e-12;
+/** The report's least distance of the lap from itself is sought this far at most, metres. */
+const FARTHEST = 2000;
+
+/**
+ * The procedure's numbers, every one an answer depends on beside its inputs, and its rule; the answers' digest holds
+ * them.
+ */
+const PROCEDURE = {
+  rule: "K 2026-12-04: distances along the lap laid where least, in 60 m, and changes; itself by the lap's alone",
+  UNIT,
+  CLOSED_HEADING,
+  CLOSED_PLACE,
+  PIECE,
+  CHORD,
+  PARALLEL,
+  TIE,
+  STARTS,
+  START_FACTORS,
+  START_REACH,
+  TAKEN,
+  DISTINCT,
+  REACH,
+  MARGIN,
+  LENS,
+  LENS_ASIDE,
+  CLOSE,
+  CLOSE_SHARE,
+  CLOSE_HALVINGS,
+  CALM,
+  SCALE_LEAST,
+  SOLVER,
+  CLOSE_ROUNDS,
+  CLOSED_EXACT,
+  leastSquares: { DAMPING, GROW, FALL, FLOOR, CEILING, RESTORED, RESTORES, ACTIVE_CHANGES, BROKEN },
+};
+
+/**
+ * The SHA-256 of what a lap is solved from: its table's values and lengths, its model's geometry, its road's width and
+ * least radius, and the procedure's numbers (`PROCEDURE`), so that an answer solved by another rule or procedure is
+ * stale.
  */
 export function lapDigest(inputs: LapInputs): string {
   return createHash('sha256')
@@ -65,98 +160,250 @@ export function lapDigest(inputs: LapInputs): string {
     .digest('hex');
 }
 
-/** How closed a lap must be: its heading, radians, and its position and length, metres. */
-const CLOSED_HEADING = 1e-9;
-const CLOSED_PLACE = 1e-6;
-/** The weights of the runs' changes of length, heaviest first; the start is solved from the weight `FREE_START` on. */
-const WEIGHTS = [64, 16, 4, 2, 1] as const;
-const FREE_START = 2;
-/** The margin the separations keep while a lap is solved, road widths, and their stiffness each round. */
-const MARGIN = 1e-2;
-const SEPARATION_STIFF = [3, 10, 30, 100] as const;
-/** A pair of ends is held apart in a round where the lap holds them within this many road widths. */
-const NEAR = 3;
-/**
- * The turn scale's grid and its rounds of refining, each a fifth of the last's step over two of its steps, about the
- * closed lap of least sum so far.
- */
-const SCALE_GRID = { from: 0.15, to: 2, step: 0.05 } as const;
-const REFINE_ROUNDS = 2;
-const SOLVER = { iterations: 200, costTolerance: 1e-12 } as const;
-/** The crossings' polylines: no chord longer than this, metres. */
-const CHORD = 2;
-/** The last closing's Newton's steps, and how near 0 its closure is brought, road widths. */
-const CLOSE_ROUNDS = 8;
-const CLOSED_EXACT = 1e-12;
-/** Each refining round's step, a share of the last's, and its steps either side of its centre. */
-const REFINE = { share: 5, steps: 10 } as const;
-/** The grid's slack at its last turn scale. */
-const GRID_SLACK = 1e-9;
-
-/**
- * The procedure's numbers, every one an answer depends on beside its inputs, and the two terms it weighs; the answers'
- * digest holds them.
- */
-const PROCEDURE = {
-  terms: 'distances mean + changes sum',
-  apart: "the lap's points' distance",
-  CLOSED_HEADING,
-  CLOSED_PLACE,
-  WEIGHTS,
-  FREE_START,
-  MARGIN,
-  SEPARATION_STIFF,
-  NEAR,
-  SCALE_GRID,
-  REFINE_ROUNDS,
-  REFINE,
-  refineAbout: 'the closed lap of least sum',
-  GRID_SLACK,
-  SOLVER,
-  CHORD,
-  CLOSE_ROUNDS,
-  CLOSED_EXACT,
-  leastSquares: { DAMPING, GROW, FALL, FLOOR, CEILING, RESTORED, RESTORES },
-};
-
-/** An end's derivatives by one variable: its place, distance along and heading. */
-interface Derivative {
-  readonly x: Float64Array;
-  readonly y: Float64Array;
-  readonly s: Float64Array;
-  readonly h: Float64Array;
+/** Points within the lap's intervals: each one's interval and its share of the interval's length from its start. */
+interface Pieces {
+  readonly interval: Int32Array;
+  readonly share: Float64Array;
 }
 
-/** A lap laid: its intervals' ends (the first its start), their distances along it and headings, and their derivatives. */
-interface Laid {
+/** Points laid: their places, headings and distances along; with derivatives, theirs by each variable, point-major. */
+interface Poses {
   readonly x: Float64Array;
   readonly y: Float64Array;
-  readonly s: Float64Array;
   readonly h: Float64Array;
-  /** By each variable, the runs' doublings then the start. */
-  readonly d?: readonly Derivative[];
+  readonly s: Float64Array;
+  readonly d?: {
+    readonly x: Float64Array;
+    readonly y: Float64Array;
+    readonly h: Float64Array;
+    readonly s: Float64Array;
+  };
 }
 
-/** A pair of the lap's ends held apart, the earlier and the later. */
-interface Pair {
+/** ∫₀ᵘ e^{iκs} ds and ∫₀ᵘ s e^{iκs} ds, by their series where κu is small. */
+function along(u: number, k: number) {
+  const z = k * u;
+  if (Math.abs(z) < 0.5) {
+    // L = u Σ (iz)^m / (m+1)!, J = u² Σ (iz)^m / (m! (m+2)).
+    let [lx, ly, jx, jy] = [0, 0, 0, 0];
+    let [px, py] = [1, 0];
+    for (let m = 0; m < 16; m++) {
+      lx += px / (m + 1);
+      ly += py / (m + 1);
+      jx += px / (m + 2);
+      jy += py / (m + 2);
+      [px, py] = [(-py * z) / (m + 1), (px * z) / (m + 1)];
+    }
+    return { lx: u * lx, ly: u * ly, jx: u * u * jx, jy: u * u * jy };
+  }
+  const [c, s] = [Math.cos(z), Math.sin(z)];
+  return { lx: s / k, ly: (1 - c) / k, jx: (u * s) / k + (c - 1) / (k * k), jy: (-u * c) / k + s / (k * k) };
+}
+
+/**
+ * The nearest points of two chords, a to b and c to d: their distance and the shares along each, 0 where they cross.
+ */
+function chordsApart(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): { d: number; s: number; t: number } {
+  const [ux, uy, vx, vy] = [bx - ax, by - ay, dx - cx, dy - cy];
+  const cross = ux * vy - uy * vx;
+  // Chords all but parallel cross nowhere their ends do not tell.
+  if (Math.abs(cross) > PARALLEL * Math.hypot(ux, uy) * Math.hypot(vx, vy)) {
+    const [wx, wy] = [cx - ax, cy - ay];
+    const s = (wx * vy - wy * vx) / cross;
+    const t = (wx * uy - wy * ux) / cross;
+    if (s >= 0 && s <= 1 && t >= 0 && t <= 1) return { d: 0, s, t };
+  }
+  // Chords that do not meet are nearest at an end of one.
+  let best = { d: Infinity, s: 0, t: 0 };
+  let t = onto(ax, ay, cx, cy, vx, vy);
+  if (distanceOnto < best.d) best = { d: distanceOnto, s: 0, t };
+  t = onto(bx, by, cx, cy, vx, vy);
+  if (distanceOnto < best.d) best = { d: distanceOnto, s: 1, t };
+  t = onto(cx, cy, ax, ay, ux, uy);
+  if (distanceOnto < best.d) best = { d: distanceOnto, s: t, t: 0 };
+  t = onto(dx, dy, ax, ay, ux, uy);
+  if (distanceOnto < best.d) best = { d: distanceOnto, s: t, t: 1 };
+  return best;
+}
+
+/** The distance `onto` last found. */
+let distanceOnto = 0;
+
+/** The share along the chord from o by e nearest p; its distance in `distanceOnto`. */
+function onto(px: number, py: number, ox: number, oy: number, ex: number, ey: number): number {
+  const length = ex * ex + ey * ey;
+  const share = length > 0 ? Math.max(0, Math.min(1, ((px - ox) * ex + (py - oy) * ey) / length)) : 0;
+  distanceOnto = Math.hypot(px - ox - share * ex, py - oy - share * ey);
+  return share;
+}
+
+/** A pair of chords of a closed polyline, the earlier and the later, and their distance. */
+interface Cell {
   readonly i: number;
   readonly j: number;
+  readonly d: number;
 }
 
-/** A stage's problem: its turn scale, its weight of the changes, and what it holds. */
+/**
+ * The pairs of a closed polyline's chords within `reach` of each other, and how each is reached. A pair of a chord and
+ * itself or the next is where the road runs on; a pair of chords that cross, where it crosses, if it crosses no more
+ * than `crossings` times; each other pair is reached, through pairs as near, from such a pair or not. Its figures: how
+ * many times the polyline crosses; whether every pair nearer than `width` is reached so; the pairs within `reach` that
+ * are not, all pairs within it taken; the least distance at which some pair is not (`Infinity`, none within `reach`);
+ * where `width` is less than `reach`, the nearest pair of each island as it is found, taken in order of distance; and
+ * the pairs of chords that cross.
+ * An `open` polyline (a lap not yet closed) has no chord from its last point to its first, its ends beside each other.
+ */
+function onItself(x: Float64Array, y: Float64Array, width: number, reach: number, crossings: number, open = false) {
+  const n = x.length;
+  // The buckets are as wide as the reach and the longest chord but the last, which closes the polyline as far as an
+  // unclosed lap's end lies from its start, and is measured against every other.
+  let longest = 0;
+  for (let k = 0; k + 1 < n; k++) longest = Math.max(longest, Math.hypot(x[k + 1]! - x[k]!, y[k + 1]! - y[k]!));
+  const size = reach + longest;
+  const gx = new Int32Array(n);
+  const gy = new Int32Array(n);
+  const grid = new Map<number, number[]>();
+  for (let k = 0; k + 1 < n; k++) {
+    gx[k] = Math.floor((x[k]! + x[k + 1]!) / 2 / size);
+    gy[k] = Math.floor((y[k]! + y[k + 1]!) / 2 / size);
+    const key = gx[k]! * 1e7 + gy[k]!;
+    const list = grid.get(key);
+    if (list) list.push(k);
+    else grid.set(key, [k]);
+  }
+  // The pairs, row by row: each chord's with the later chords within reach, the row's start in `rows`.
+  const [ci, cj, cd] = [[] as number[], [] as number[], [] as number[]];
+  const rows = new Int32Array(n + 1);
+  let crossed = 0;
+  // An open polyline's ends lie beside each other across its miss, its chords two apart there beside.
+  const beside = open
+    ? (i: number, j: number) => j - i <= 1 || i + (n - 2 - j) <= 1
+    : (i: number, j: number) => j - i <= 1 || (i === 0 && j === n - 1);
+  const pair = (i: number, j: number) => {
+    const [i1, j1] = [i + 1, (j + 1) % n];
+    const { d } = chordsApart(x[i]!, y[i]!, x[i1]!, y[i1]!, x[j]!, y[j]!, x[j1]!, y[j1]!);
+    if (d >= reach) return;
+    ci.push(i);
+    cj.push(j);
+    cd.push(d);
+    if (d === 0 && !beside(i, j)) crossed++;
+  };
+  for (let i = 0; i + 1 < n; i++) {
+    rows[i] = ci.length;
+    for (let ox = -1; ox <= 1; ox++)
+      for (let oy = -1; oy <= 1; oy++)
+        for (const j of grid.get((gx[i]! + ox) * 1e7 + gy[i]! + oy) ?? []) if (j > i) pair(i, j);
+    if (!open) pair(i, n - 1);
+  }
+  rows[n - 1] = rows[n] = ci.length;
+  const count = ci.length;
+  const at = (a: number, b: number) => {
+    const [i, j] = a < b ? [a, b] : [b, a];
+    for (let k = rows[i]!; k < rows[i + 1]!; k++) if (cj[k] === j) return k;
+    return -1;
+  };
+  const crossingsReach = crossed <= crossings;
+  const parent = Int32Array.from({ length: count }, (_, k) => k);
+  const seeded = new Uint8Array(count);
+  const done = new Uint8Array(count);
+  const find = (k: number) => {
+    let r = k;
+    while (parent[r] !== r) r = parent[r]!;
+    while (parent[k] !== r) {
+      const next = parent[k]!;
+      parent[k] = r;
+      k = next;
+    }
+    return r;
+  };
+  // How many components no pair where the road runs on or crosses reaches.
+  let alone = 0;
+  const join = (a: number, b: number) => {
+    const [ra, rb] = [find(a), find(b)];
+    if (ra === rb) return;
+    const both = seeded[ra]! | seeded[rb]!;
+    alone -= 1 - seeded[ra]! + (1 - seeded[rb]!) - (1 - both);
+    const [lo, hi] = ra < rb ? [ra, rb] : [rb, ra];
+    parent[hi] = lo;
+    seeded[lo] = both;
+  };
+  // The pairs each nearest in a component not reached when it was found, each the nearest pair of an island.
+  const births: Cell[] = [];
+  const add = (k: number) => {
+    const [i, j] = [ci[k]!, cj[k]!];
+    let joined = false;
+    done[k] = 1;
+    seeded[k] = beside(i, j) || (cd[k] === 0 && crossingsReach) ? 1 : 0;
+    alone += 1 - seeded[k]!;
+    for (let di = -1; di <= 1; di++)
+      for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const [a, b] = [(i + di + n) % n, (j + dj + n) % n];
+        if (a === b) continue;
+        const other = at(a, b);
+        if (other >= 0 && done[other]) {
+          join(k, other);
+          joined = true;
+        }
+      }
+    if (!joined && !seeded[k]) births.push({ i, j, d: cd[k]! });
+  };
+  let meets: boolean | undefined;
+  let island = Infinity;
+  if (width >= reach) {
+    // All pairs at once: which components are reached at the reach.
+    for (let k = 0; k < count; k++) add(k);
+  } else {
+    // Each pair in order of distance, those within `TIE` of the first of a batch together.
+    const order = Array.from({ length: count }, (_, k) => k).sort((a, b) => cd[a]! - cd[b]! || a - b);
+    for (let p = 0; p < count;) {
+      const level = cd[order[p]!]!;
+      if (meets === undefined && level >= width) meets = alone === 0;
+      let q = p;
+      for (; q < count; q++) {
+        const d = cd[order[q]!]!;
+        if (d > level + TIE || (level < width && d >= width)) break;
+        add(order[q]!);
+      }
+      if (alone > 0 && island === Infinity) island = level;
+      p = q;
+    }
+  }
+  const apart: Cell[] = [];
+  for (let k = 0; k < count; k++) if (!seeded[find(k)]) apart.push({ i: ci[k]!, j: cj[k]!, d: cd[k]! });
+  const crossing: [number, number][] = [];
+  for (let k = 0; k < count; k++) if (cd[k] === 0 && !beside(ci[k]!, cj[k]!)) crossing.push([ci[k]!, cj[k]!]);
+  return { crossed, meets: meets ?? alone === 0, apart, island, births, crossing };
+}
+
+/** The variables' places after the runs' doublings: the turn scale, the start, and the stage's own. */
+const enum At {
+  Scale = 0,
+  Start = 1,
+  /** Headings: their departures' mean. Distances: the lap's turn, then its shift along x and y. */
+  Own = 2,
+}
+
+/**
+ * A stage's problem: the headings fitted or the distances; whether the lap keeps off itself; where its end is to lie
+ * from its start, metres (else on it); and its variables held.
+ */
 interface Stage {
-  readonly scale: number;
-  readonly weight: number;
-  /** The start held there, else free. */
-  readonly held?: number;
-  /** The headings fitted, else the places. */
-  readonly headings?: boolean;
-  readonly pairs?: readonly Pair[];
-  readonly stiff?: number;
+  readonly headings: boolean;
+  readonly itself?: boolean;
+  readonly gap?: readonly [number, number];
+  readonly held: ReadonlyMap<number, number>;
 }
-
-const arrays = (n: number) =>
-  [0, 0, 0, 0].map(() => new Float64Array(n)) as [Float64Array, Float64Array, Float64Array, Float64Array];
 
 /** A curve table's lap on its model: its runs, a value's curvature at turn scale 1, and its laying. */
 class ModelLap {
@@ -164,12 +411,21 @@ class ModelLap {
   /** Each interval's run. */
   readonly runOf: Int32Array;
   readonly n: number;
+  /** How many runs. */
+  readonly R: number;
   /** Each interval's own length, its original's units (1 where its table's intervals are alike). */
   readonly own: Float64Array;
   /** The lap's mean interval: its model's length over its table's, metres a unit of its own length. */
   readonly mean: number;
   /** A value's curvature at turn scale 1, a metre: the table's turns' sum of magnitudes at its mean is its model's. */
   readonly unit: number;
+  /** The greatest turn scale whose tightest arc keeps its lanes' least radius. */
+  readonly most: number;
+  /** The distance term's points and each one's share of its interval's length. */
+  readonly pieces: Pieces;
+  readonly weights: Float64Array;
+  /** How many times its model crosses itself. */
+  readonly crossings: number;
   constructor(readonly inputs: LapInputs) {
     const { values, lengths, model } = inputs;
     this.n = values.length;
@@ -178,12 +434,36 @@ class ModelLap {
     this.own = Float64Array.from(lengths ?? values.map(() => 1));
     this.mean = model.length / this.own.reduce((sum, l) => sum + l, 0);
     this.runs = curveRuns(values);
+    this.R = this.runs.length;
     this.runOf = new Int32Array(this.n);
     this.runs.forEach((run, k) => {
       for (let j = 0; j < run.count; j++) this.runOf[(run.from + j) % this.n] = k;
     });
     const modelTurn = model.path.elements.reduce((sum, e) => sum + Math.abs(e.turn), 0);
     this.unit = modelTurn / values.reduce((sum, v, i) => sum + Math.abs(v) * this.own[i]!, 0) / this.mean;
+    let most = 1 / (this.unit * Math.max(...values.map(Math.abs)) * inputs.leastLaneRadius);
+    while (this.tightest(most) < inputs.leastLaneRadius) most *= 1 - Number.EPSILON;
+    this.most = most;
+    const counts = Array.from(this.own, (l) => Math.max(1, Math.ceil((this.mean * l) / PIECE)));
+    this.pieces = ModelLap.shares(counts, (m, k) => (k + 0.5) / m);
+    this.weights = Float64Array.from(this.pieces.interval, (i) => 1 / counts[i]!);
+    const steps = Math.ceil(model.length / CHORD);
+    const points = Array.from({ length: steps }, (_, k) => model.path.pose((k * model.length) / steps));
+    const [mx, my] = [Float64Array.from(points, (p) => p.x), Float64Array.from(points, (p) => p.y)];
+    this.crossings = onItself(mx, my, 0, Number.MIN_VALUE, Infinity).crossed;
+  }
+
+  /** Points `counts[i]` an interval, the k-th at `share(count, k)` of its length. */
+  static shares(counts: readonly number[], share: (count: number, k: number) => number): Pieces {
+    const interval: number[] = [];
+    const shares: number[] = [];
+    counts.forEach((m, i) => {
+      for (let k = 0; k < m; k++) {
+        interval.push(i);
+        shares.push(share(m, k));
+      }
+    });
+    return { interval: Int32Array.from(interval), share: Float64Array.from(shares) };
   }
 
   /** The tightest radius at turn scale `scale`, whatever the runs' lengths. */
@@ -191,16 +471,26 @@ class ModelLap {
     return 1 / (scale * this.unit * Math.max(...this.inputs.values.map(Math.abs)));
   }
 
-  /** The intervals as laid at `answer`: their values and lengths, and the curve plan's scale, radians a value a metre. */
+  /** The intervals' lengths at the runs' doublings `a`, metres. */
+  lengths(a: ArrayLike<number>): Float64Array {
+    return Float64Array.from(this.own, (l, i) => this.mean * l * 2 ** a[this.runOf[i]!]!);
+  }
+
+  /**
+   * The intervals as laid at `answer`: their values and lengths, and the curve plan's scale, radians a value a metre.
+   */
   intervals(answer: LapAnswer): { intervals: CurveInterval[]; scale: number } {
-    const factors = answer.factors.map((a) => 2 ** a);
+    const lengths = this.lengths(answer.factors);
     return {
-      intervals: this.inputs.values.map((value, i) => ({
-        value,
-        length: this.mean * this.own[i]! * factors[this.runOf[i]!]!,
-      })),
+      intervals: this.inputs.values.map((value, i) => ({ value, length: lengths[i]! })),
       scale: answer.turnScale * this.unit,
     };
+  }
+
+  /** The ends of the lap's chords at the runs' doublings `a`: each interval in as few alike as are no longer. */
+  chords(a: ArrayLike<number>): Pieces {
+    const counts = Array.from(this.lengths(a), (l) => Math.max(1, Math.ceil(l / CHORD)));
+    return ModelLap.shares(counts, (m, k) => k / m);
   }
 
   /** The model `u` metres from its start line, counted on round its loop: its point, heading and curvature. */
@@ -221,247 +511,481 @@ class ModelLap {
   }
 
   /**
-   * The lap laid at `p` (its runs' doublings, then where its start lies on its model) at turn scale `scale`, from its
-   * start on its model's heading there; with `derivatives`, the ends' derivatives by each of `p`.
+   * The lap at the runs' doublings `a` and turn scale `scale`, laid from the origin heading along x: its intervals'
+   * ends and the points `pieces` name; with `derivatives`, theirs by each doubling and the turn scale.
    */
-  lay(p: ArrayLike<number>, scale: number, derivatives = false): Laid {
-    const { n, mean } = this;
-    const runs = this.runs.length;
+  lay(a: ArrayLike<number>, scale: number, pieces: Pieces | undefined, derivatives: boolean) {
+    const { n, R } = this;
+    const D = R + 1;
     const values = this.inputs.values;
-    const start = this.model(p[runs]!);
-    const [x, y, s, h] = arrays(n + 1);
-    [x[0], y[0], h[0]] = [start.x, start.y, start.heading];
-    const d = derivatives
-      ? Array.from({ length: runs + 1 }, () => {
-          const [dx, dy, ds, dh] = arrays(n + 1);
-          return { x: dx, y: dy, s: ds, h: dh };
-        })
-      : undefined;
-    // Each run's sums over its intervals before an end: ℓ e^{iθ} at their ends, ℓκ, ℓκ P at their ends, and ℓ.
-    const sums = Array.from({ length: d ? runs : 0 }, () => new Float64Array(6));
-    for (let i = 0; i < n; i++) {
+    const lengths = this.lengths(a);
+    const make = (count: number): Poses => {
+      const f = (size: number) => new Float64Array(size);
+      return {
+        x: f(count),
+        y: f(count),
+        h: f(count),
+        s: f(count),
+        ...(derivatives ? { d: { x: f(count * D), y: f(count * D), h: f(count * D), s: f(count * D) } } : {}),
+      };
+    };
+    // The point `share` of interval i's length along it into `into` at k, from its start, `ends`' i-th.
+    const place = (ends: Poses, i: number, share: number, into: Poses, k: number) => {
       const r = this.runOf[i]!;
-      const length = mean * this.own[i]! * 2 ** p[r]!;
-      const curvature = scale * this.unit * values[i]!;
-      const half = (curvature * length) / 2;
-      const chord = Math.abs(half) < 1e-9 ? length : (length * Math.sin(half)) / half;
-      x[i + 1] = x[i]! + chord * Math.cos(h[i]! + half);
-      y[i + 1] = y[i]! + chord * Math.sin(h[i]! + half);
-      s[i + 1] = s[i]! + length;
-      h[i + 1] = h[i]! + 2 * half;
-      if (!d) continue;
-      const sum = sums[r]!;
-      sum[0] = sum[0]! + length * Math.cos(h[i + 1]!);
-      sum[1] = sum[1]! + length * Math.sin(h[i + 1]!);
-      sum[2] = sum[2]! + length * curvature;
-      sum[3] = sum[3]! + length * curvature * x[i + 1]!;
-      sum[4] = sum[4]! + length * curvature * y[i + 1]!;
-      sum[5] = sum[5]! + length;
-      // ∂P/∂ℓ_j = e^{iθ_{j+1}} + iκ_j (P − P_{j+1}), and ∂ℓ_j/∂a = ℓ_j ln 2.
-      for (let q = 0; q < runs; q++) {
-        const [ax, ay, b, cx, cy, l] = sums[q]!;
-        const dq = d[q]!;
-        dq.x[i + 1] = Math.LN2 * (ax! - (y[i + 1]! * b! - cy!));
-        dq.y[i + 1] = Math.LN2 * (ay! + (x[i + 1]! * b! - cx!));
-        dq.s[i + 1] = Math.LN2 * l!;
-        dq.h[i + 1] = Math.LN2 * b!;
+      const l = lengths[i]!;
+      const c = this.unit * values[i]!;
+      const kappa = scale * c;
+      const u = share * l;
+      const { lx, ly, jx, jy } = along(u, kappa);
+      const h = ends.h[i]!;
+      const [cos, sin] = [Math.cos(h), Math.sin(h)];
+      into.x[k] = ends.x[i]! + cos * lx - sin * ly;
+      into.y[k] = ends.y[i]! + sin * lx + cos * ly;
+      into.h[k] = h + kappa * u;
+      into.s[k] = ends.s[i]! + u;
+      const d = into.d;
+      if (!d) return;
+      const e = ends.d!;
+      const [px, py] = [into.x[k]! - ends.x[i]!, into.y[k]! - ends.y[i]!];
+      const [tx, ty] = [Math.cos(into.h[k]!), Math.sin(into.h[k]!)];
+      // e^{ih} i J: the place's derivative by the curvature.
+      const [kx, ky] = [-cos * jy - sin * jx, -sin * jy + cos * jx];
+      for (let q = 0; q < D; q++) {
+        const [from, to] = [i * D + q, k * D + q];
+        const du = q === r ? Math.LN2 * u : 0;
+        const dk = q === R ? c : 0;
+        const dh = e.h[from]!;
+        d.x[to] = e.x[from]! - dh * py + tx * du + kx * dk;
+        d.y[to] = e.y[from]! + dh * px + ty * du + ky * dk;
+        d.h[to] = dh + kappa * du + u * dk;
+        d.s[to] = e.s[from]! + du;
       }
-    }
-    if (d) {
-      // The start moved along its model: the lap moved with it and turned by its model's heading about it.
-      const ds = d[runs]!;
-      const [c, sn, k] = [Math.cos(start.heading), Math.sin(start.heading), start.curvature];
-      for (let i = 0; i <= n; i++) {
-        ds.x[i] = c - k * (y[i]! - start.y);
-        ds.y[i] = sn + k * (x[i]! - start.x);
-        ds.h[i] = k;
-      }
-    }
-    return { x, y, s, h, ...(d ? { d } : {}) };
+    };
+    const ends = make(n + 1);
+    for (let i = 0; i < n; i++) place(ends, i, 1, ends, i + 1);
+    const points = pieces ? make(pieces.interval.length) : undefined;
+    if (pieces && points)
+      for (let k = 0; k < pieces.interval.length; k++) place(ends, pieces.interval[k]!, pieces.share[k]!, points, k);
+    return { ends, points, lengths };
   }
 
   /**
-   * What the lap must meet exactly, road widths: its turning its model's and its length its model's, and with `place`
-   * its end at its start; and their derivatives where it was laid with them.
+   * What the lap must meet exactly, in units of `UNIT`: its turning its model's and its length its model's, and with
+   * `place` its end at its start; and their derivatives by each doubling and the turn scale where laid with them.
    */
-  closure(laid: Laid, place = true): { values: Float64Array; columns?: Float64Array[] } {
-    const { n } = this;
-    const { roadWidth: width, model } = this.inputs;
-    const turn = model.length / (2 * Math.PI * width);
+  closure(ends: Poses, place: boolean): { values: Float64Array; columns?: Float64Array[] } {
+    const { n, R } = this;
+    const { model } = this.inputs;
+    const turn = model.length / (2 * Math.PI * UNIT);
     const count = place ? 4 : 2;
     const values = Float64Array.from(
       [
-        (laid.h[n]! - laid.h[0]! - 2 * Math.PI * model.turns) * turn,
-        (laid.s[n]! - model.length) / width,
-        (laid.x[n]! - laid.x[0]!) / width,
-        (laid.y[n]! - laid.y[0]!) / width,
+        (ends.h[n]! - 2 * Math.PI * model.turns) * turn,
+        (ends.s[n]! - model.length) / UNIT,
+        ends.x[n]! / UNIT,
+        ends.y[n]! / UNIT,
       ].slice(0, count),
     );
-    const columns = laid.d?.map((dk) =>
-      Float64Array.from(
-        [
-          (dk.h[n]! - dk.h[0]!) * turn,
-          dk.s[n]! / width,
-          (dk.x[n]! - dk.x[0]!) / width,
-          (dk.y[n]! - dk.y[0]!) / width,
-        ].slice(0, count),
-      ),
-    );
+    const d = ends.d;
+    const columns = d
+      ? Array.from({ length: R + 1 }, (_, q) => {
+          const at = n * (R + 1) + q;
+          return Float64Array.from(
+            [d.h[at]! * turn, d.s[at]! / UNIT, d.x[at]! / UNIT, d.y[at]! / UNIT].slice(0, count),
+          );
+        })
+      : undefined;
     return { values, ...(columns ? { columns } : {}) };
   }
 
   /**
-   * A stage's problem: with `headings`, the ends' headings' departures from their model's as far along (a radian as a
-   * road's width) with the lap's turning and length closed; else the ends' distances from their model's points as far
-   * along, road widths, the distances `pairs` wanted between the lap's points at the stiffness `stiff`, and the whole
-   * closure; and the runs' doublings at the weight. Its variables are the runs' doublings and, where it is free, the
-   * start.
+   * A stage's residuals and closure over all its variables. With `headings`, the points' headings' departures from
+   * their model's as far along, less their mean (a variable), each weighted by its share of the lap, the lap's turning
+   * and length closed. Else the points' distances from their model's as far along, the lap turned and shifted (three
+   * variables), in units of `UNIT`, each weighted by its share of the lap; and the runs' doublings; the whole closure;
+   * and with `itself`, what keeps it off itself.
    */
   problem(stage: Stage) {
-    const { n } = this;
-    const runs = this.runs.length;
-    const { roadWidth: width } = this.inputs;
-    const { scale, weight, held, headings = false, pairs = [], stiff = 0 } = stage;
-    const free = held === undefined ? runs + 1 : runs;
-    const p = (x: Float64Array) => (held === undefined ? x : Float64Array.from([...x, held]));
-    const each = 1 / Math.sqrt(n);
-    const w = Math.sqrt(weight);
-    const fits = headings ? n : 2 * n;
-    const residuals: Linearized = (x, jacobian) => {
-      const q = p(x);
-      const laid = this.lay(q, scale, jacobian);
-      const size = fits + runs + pairs.length;
+    const { R } = this;
+    const D = R + 1;
+    const count = R + 2 + (stage.headings ? 1 : 3);
+    const length = this.inputs.model.length;
+    const width = this.inputs.roadWidth;
+    const { interval } = this.pieces;
+    const points = interval.length;
+    const residuals: Linearized = (v, jacobian) => {
+      const a = v.subarray(0, R);
+      const scale = v[R + At.Scale]!;
+      const start = v[R + At.Start]!;
+      const laid = this.lay(a, scale, this.pieces, jacobian);
+      const p = laid.points!;
+      const size = stage.headings ? points : 2 * points + R;
       const values = new Float64Array(size);
-      const columns = jacobian ? Array.from({ length: free }, () => new Float64Array(size)) : undefined;
-      for (let i = 1; i <= n; i++) {
-        const t = this.model(q[runs]! + laid.s[i]!);
-        if (headings) {
-          values[i - 1] = (laid.h[i]! - t.heading) * each;
-          columns?.forEach((col, k) => {
-            const dk = laid.d![k]!;
-            col[i - 1] = (dk.h[i]! - t.curvature * (dk.s[i]! + (k === runs ? 1 : 0))) * each;
-          });
+      const columns = jacobian ? Array.from({ length: count }, () => new Float64Array(size)) : undefined;
+      const [cos, sin] = stage.headings ? [1, 0] : [Math.cos(v[R + At.Own]!), Math.sin(v[R + At.Own]!)];
+      for (let k = 0; k < points; k++) {
+        const i = interval[k]!;
+        const r = this.runOf[i]!;
+        // A point's weight is its piece's length, its share of the lap; its derivative by its run's doubling, ln 2 / 2.
+        const g = Math.sqrt((this.weights[k]! * laid.lengths[i]!) / length);
+        const m = this.model(start + p.s[k]!);
+        if (stage.headings) {
+          const value = g * (p.h[k]! - m.heading - v[R + At.Own]!);
+          values[k] = value;
+          if (!columns) continue;
+          for (let q = 0; q < D; q++)
+            columns[q]![k] =
+              g * (p.d!.h[k * D + q]! - m.curvature * p.d!.s[k * D + q]!) + (q === r ? 0.5 * Math.LN2 * value : 0);
+          columns[R + At.Start]![k] = -g * m.curvature;
+          columns[R + At.Own]![k] = -g;
           continue;
         }
-        const e = each / width;
-        values[2 * i - 2] = (laid.x[i]! - t.x) * e;
-        values[2 * i - 1] = (laid.y[i]! - t.y) * e;
-        const [c, sn] = [Math.cos(t.heading), Math.sin(t.heading)];
-        columns?.forEach((col, k) => {
-          const dk = laid.d![k]!;
-          const along = dk.s[i]! + (k === runs ? 1 : 0);
-          col[2 * i - 2] = (dk.x[i]! - c * along) * e;
-          col[2 * i - 1] = (dk.y[i]! - sn * along) * e;
-        });
+        const e = g / UNIT;
+        const [qx, qy] = [cos * p.x[k]! - sin * p.y[k]!, sin * p.x[k]! + cos * p.y[k]!];
+        const [vx, vy] = [e * (qx + v[R + At.Own + 1]! - m.x), e * (qy + v[R + At.Own + 2]! - m.y)];
+        values[2 * k] = vx;
+        values[2 * k + 1] = vy;
+        if (!columns) continue;
+        const [mx, my] = [Math.cos(m.heading), Math.sin(m.heading)];
+        for (let q = 0; q < D; q++) {
+          const [dx, dy, ds] = [p.d!.x[k * D + q]!, p.d!.y[k * D + q]!, p.d!.s[k * D + q]!];
+          const w = q === r ? 0.5 * Math.LN2 : 0;
+          columns[q]![2 * k] = e * (cos * dx - sin * dy - mx * ds) + w * vx;
+          columns[q]![2 * k + 1] = e * (sin * dx + cos * dy - my * ds) + w * vy;
+        }
+        columns[R + At.Start]![2 * k] = -e * mx;
+        columns[R + At.Start]![2 * k + 1] = -e * my;
+        columns[R + At.Own]![2 * k] = -e * qy;
+        columns[R + At.Own]![2 * k + 1] = e * qx;
+        columns[R + At.Own + 1]![2 * k] = e;
+        columns[R + At.Own + 2]![2 * k + 1] = e;
       }
-      for (let k = 0; k < runs; k++) {
-        values[fits + k] = w * q[k]!;
-        if (columns) columns[k]![fits + k] = w;
-      }
-      pairs.forEach(({ i, j }, m) => {
-        const [dx, dy] = [laid.x[i]! - laid.x[j]!, laid.y[i]! - laid.y[j]!];
-        const apart = Math.hypot(dx, dy);
-        const want = width * (1 + MARGIN) - apart;
-        if (want <= 0) return;
-        // The distance's derivative is along the points' difference; where they meet, any direction.
-        const [ux, uy] = apart > 0 ? [dx / apart, dy / apart] : [1, 0];
-        values[fits + runs + m] = (stiff * want) / width;
-        columns?.forEach((col, k) => {
-          const dk = laid.d![k]!;
-          col[fits + runs + m] = (-stiff * ((dk.x[i]! - dk.x[j]!) * ux + (dk.y[i]! - dk.y[j]!) * uy)) / width;
-        });
-      });
+      if (!stage.headings)
+        for (let q = 0; q < R; q++) {
+          values[2 * points + q] = a[q]!;
+          if (columns) columns[q]![2 * points + q] = 1;
+        }
       return { values, ...(columns ? { columns } : {}) };
     };
-    const constraints: Linearized = (x, jacobian) => {
-      const c = this.closure(this.lay(p(x), scale, jacobian), !headings);
-      return { values: c.values, ...(c.columns ? { columns: c.columns.slice(0, free) } : {}) };
-    };
-    return { residuals, constraints, x0: (q: Float64Array) => q.slice(0, free), p };
-  }
-
-  /** One stage solved from `p`: its variables solved, a held start kept. */
-  stage(p: Float64Array, stage: Stage): Float64Array {
-    const problem = this.problem(stage);
-    return problem.p(constrainedLeastSquares(problem.residuals, problem.constraints, problem.x0(p), SOLVER));
-  }
-
-  /**
-   * The pairs of the lap's ends whose model points keep apart: at least a road's width apart, the model between them
-   * longer than the half circle on them; with `near`, those alone whose lap points lie within it.
-   */
-  apartPairs(laid: Laid, start: number, near = Infinity): Pair[] {
-    const { n } = this;
-    const { roadWidth: width, model } = this.inputs;
-    const t = Array.from(laid.s, (s) => this.model(start + s));
-    const pairs: Pair[] = [];
-    for (let i = 1; i <= n; i++)
-      for (let j = i + 1; j <= n; j++) {
-        const [dx, dy] = [t[i]!.x - t[j]!.x, t[i]!.y - t[j]!.y];
-        const d = Math.hypot(dx, dy);
-        const gap = Math.abs(laid.s[j]! - laid.s[i]!);
-        if (d < width || Math.min(gap, model.length - gap) <= (Math.PI * d) / 2) continue;
-        if (Math.hypot(laid.x[i]! - laid.x[j]!, laid.y[i]! - laid.y[j]!) >= near) continue;
-        pairs.push({ i, j });
+    const constraints: Linearized = (v, jacobian) => {
+      const { ends } = this.lay(v.subarray(0, R), v[R + At.Scale]!, undefined, jacobian);
+      const c = this.closure(ends, !stage.headings);
+      if (stage.gap) {
+        c.values[2] = c.values[2]! - stage.gap[0] / UNIT;
+        c.values[3] = c.values[3]! - stage.gap[1] / UNIT;
       }
-    return pairs;
+      const columns = c.columns
+        ? Array.from({ length: count }, (_, q) => (q < D ? c.columns![q]! : new Float64Array(c.values.length)))
+        : undefined;
+      return { values: c.values, ...(columns ? { columns } : {}) };
+    };
+    // Each island's nearest pair of chords a share `MARGIN` beyond the road width, in road widths; and whether the lap
+    // keeps off itself, its chords' crossings no more than its model's.
+    const chordsAt = (v: Float64Array, derivatives: boolean) => {
+      const a = v.subarray(0, R);
+      return this.lay(a, v[R + At.Scale]!, this.chords(a), derivatives).points!;
+    };
+    // A lap whose end misses its start by more than the reach is open; one nearer is seen closed by a chord.
+    const open = (at: Poses) => Math.hypot(at.x.at(-1)! - at.x[0]!, at.y.at(-1)! - at.y[0]!) > REACH * width;
+    const inequalities: Linearized = (v, jacobian) => {
+      const at = chordsAt(v, jacobian);
+      const nv = at.x.length;
+      const { births, crossed, crossing } = onItself(at.x, at.y, 0, REACH * width, this.crossings, open(at));
+      const kept = births.filter((b) => b.d > 0);
+      const lenses = crossed > this.crossings ? this.lenses(at, crossing) : [];
+      const values = Float64Array.from(
+        [...kept.map((b) => b.d), ...lenses.map((l) => l.depth)],
+        (d) => (d - width * (1 + MARGIN)) / width,
+      );
+      if (!jacobian) return { values };
+      const columns = Array.from({ length: count }, () => new Float64Array(values.length));
+      const dd = at.d!;
+      lenses.forEach(({ k, j, share, sign, nx, ny }, l) => {
+        const j1 = (j + 1) % nv;
+        const moved = (m: number, q: number) => dd.x[m * D + q]! * nx + dd.y[m * D + q]! * ny;
+        for (let q = 0; q < D; q++)
+          columns[q]![kept.length + l] =
+            (sign * (moved(k, q) - (1 - share) * moved(j, q) - share * moved(j1, q))) / width;
+      });
+      kept.forEach(({ i, j }, m) => {
+        const [i1, j1] = [(i + 1) % nv, (j + 1) % nv];
+        const near = chordsApart(at.x[i]!, at.y[i]!, at.x[i1]!, at.y[i1]!, at.x[j]!, at.y[j]!, at.x[j1]!, at.y[j1]!);
+        // The distance's derivative is along the nearest points' difference.
+        const ux = (at.x[i]! + near.s * (at.x[i1]! - at.x[i]!) - at.x[j]! - near.t * (at.x[j1]! - at.x[j]!)) / near.d;
+        const uy = (at.y[i]! + near.s * (at.y[i1]! - at.y[i]!) - at.y[j]! - near.t * (at.y[j1]! - at.y[j]!)) / near.d;
+        const moved = (k: number, share: number, q: number) => share * (dd.x[k * D + q]! * ux + dd.y[k * D + q]! * uy);
+        for (let q = 0; q < D; q++)
+          columns[q]![m] =
+            (moved(i, 1 - near.s, q) + moved(i1, near.s, q) - moved(j, 1 - near.t, q) - moved(j1, near.t, q)) / width;
+      });
+      return { values, columns };
+    };
+    const feasible = (v: Float64Array) => {
+      // A step whose lengths ran far off its model's keeps nothing.
+      const lengths = this.lengths(v.subarray(0, R));
+      if (!(lengths.reduce((sum, l) => sum + l, 0) <= 2 * length)) return false;
+      const at = chordsAt(v, false);
+      return onItself(at.x, at.y, width, width, this.crossings, open(at)).apart.length === 0;
+    };
+    return { residuals, constraints, count, keeps: stage.itself ? { inequalities, feasible } : undefined };
   }
 
   /**
-   * The two terms: the mean of the ends' squared distances from their model points, road widths, and the sum of the
-   * runs' squared doublings, each run counting on its own.
+   * One stage solved from `v`, its held variables kept: a variable that ends beyond its bounds (the turn scale's
+   * greatest, and `bounds`' own) is held at the bound it passed and the stage solved again, until none does.
    */
-  terms(p: ArrayLike<number>, scale: number) {
-    const runs = this.runs.length;
-    const laid = this.lay(p, scale);
-    let distance = 0;
-    for (let i = 1; i <= this.n; i++) {
-      const t = this.model(p[runs]! + laid.s[i]!);
-      distance += ((laid.x[i]! - t.x) ** 2 + (laid.y[i]! - t.y) ** 2) / this.inputs.roadWidth ** 2;
+  stage(v: Float64Array, stage: Stage, bounds: ReadonlyMap<number, readonly [number, number]> = new Map()) {
+    const limits = new Map(bounds);
+    const scale = this.R + At.Scale;
+    const [lo, hi] = limits.get(scale) ?? [-Infinity, Infinity];
+    limits.set(scale, [Math.max(SCALE_LEAST, lo), Math.min(this.most, hi)]);
+    let held = new Map(stage.held);
+    let solved = this.solveHeld(v, stage);
+    for (let round = 0; round < solved.length; round++) {
+      const passed = [...limits].filter(([k, [lo, hi]]) => !held.has(k) && (solved[k]! < lo || solved[k]! > hi));
+      if (!passed.length) break;
+      const at = Float64Array.from(solved);
+      held = new Map(held);
+      for (const [k, [lo, hi]] of passed) held.set(k, (at[k] = Math.min(hi, Math.max(lo, at[k]!))));
+      solved = this.solveHeld(at, { ...stage, held });
     }
-    let change = 0;
-    for (let k = 0; k < runs; k++) change += p[k]! ** 2;
-    return { distance: distance / this.n, change };
+    return solved;
+  }
+
+  /** One stage solved from `v` with its held variables kept. */
+  private solveHeld(v: Float64Array, stage: Stage): Float64Array {
+    const { residuals, constraints, count, keeps } = this.problem(stage);
+    const free = Array.from({ length: count }, (_, k) => k).filter((k) => !stage.held.has(k));
+    const full = (x: Float64Array) => {
+      const out = Float64Array.from(v);
+      free.forEach((k, m) => (out[k] = x[m]!));
+      stage.held.forEach((value, k) => (out[k] = value));
+      return out;
+    };
+    const restrict =
+      (f: Linearized): Linearized =>
+      (x, jacobian) => {
+        const r = f(full(x), jacobian);
+        return { values: r.values, ...(r.columns ? { columns: free.map((k) => r.columns![k]!) } : {}) };
+      };
+    const x0 = Float64Array.from(free, (k) => v[k]!);
+    const iterations = stage.headings ? SOLVER.start : SOLVER.round;
+    const options = { iterations, costTolerance: SOLVER.costTolerance };
+    const restricted = keeps && {
+      inequalities: restrict(keeps.inequalities),
+      feasible: (x: Float64Array) => keeps.feasible(full(x)),
+    };
+    return full(constrainedLeastSquares(restrict(residuals), restrict(constraints), x0, options, restricted));
+  }
+
+  /**
+   * The lenses of the chords `at`, each two of its crossings `crossing` of one stretch of the lap with another within
+   * `LENS` chords of each other along both: the point of the first stretch between them deepest on the side of the
+   * second its stretch lies on outside them, how far on the side it should lie it lies (its depth, negative within),
+   * the chord of the second it is nearest, the share along it, the side, and the chord's unit normal.
+   */
+  lenses(at: Poses, crossing: readonly (readonly [number, number])[]) {
+    const nv = at.x.length;
+    const lenses: { k: number; j: number; share: number; sign: number; nx: number; ny: number; depth: number }[] = [];
+    // The signed distance of point k from the chords from..to of the other stretch, nearest first.
+    const side = (k: number, from: number, to: number) => {
+      let best = { d: Infinity, j: from, share: 0, signed: 0, nx: 0, ny: 0 };
+      for (let j = Math.max(0, from); j <= Math.min(nv - 2, to); j++) {
+        const [ax, ay, bx, by] = [at.x[j]!, at.y[j]!, at.x[j + 1]!, at.y[j + 1]!];
+        const share = onto(at.x[k]!, at.y[k]!, ax, ay, bx - ax, by - ay);
+        if (distanceOnto < best.d) {
+          const length = Math.hypot(bx - ax, by - ay) || 1;
+          const [nx, ny] = [-(by - ay) / length, (bx - ax) / length];
+          const signed = (at.x[k]! - ax) * nx + (at.y[k]! - ay) * ny;
+          best = { d: distanceOnto, j, share, signed, nx, ny };
+        }
+      }
+      return best;
+    };
+    const used = new Set<number>();
+    crossing.forEach(([i, j], a) => {
+      if (used.has(a)) return;
+      // Its partner: the nearest other crossing of the same two stretches.
+      let partner = -1;
+      let gap = Infinity;
+      crossing.forEach(([p, q], b) => {
+        if (b === a || used.has(b) || Math.abs(p - i) > LENS || Math.abs(q - j) > LENS) return;
+        if (Math.abs(p - i) + Math.abs(q - j) < gap) [partner, gap] = [b, Math.abs(p - i) + Math.abs(q - j)];
+      });
+      if (partner < 0) return;
+      used.add(a).add(partner);
+      const [p, q] = crossing[partner]!;
+      const [lo, hi] = [Math.min(i, p), Math.max(i, p)];
+      const [from, to] = [Math.min(j, q) - LENS_ASIDE, Math.max(j, q) + LENS_ASIDE];
+      const outside = side(lo, from, to).signed;
+      const sign = outside < 0 ? -1 : 1;
+      let deepest: (ReturnType<typeof side> & { k: number }) | undefined;
+      for (let k = lo + 1; k <= hi; k++) {
+        const s = side(k, from, to);
+        if (!deepest || sign * s.signed < sign * deepest.signed) deepest = { ...s, k };
+      }
+      if (deepest)
+        lenses.push({
+          k: deepest.k,
+          j: deepest.j,
+          share: deepest.share,
+          sign,
+          nx: deepest.nx,
+          ny: deepest.ny,
+          depth: sign * deepest.signed,
+        });
+    });
+    return lenses;
+  }
+
+  /** The lap laid where its distances from its model are least: its turn and shift, and those distances. */
+  laidOnModel(answer: LapAnswer) {
+    const { points, lengths } = this.lay(answer.factors, answer.turnScale, this.pieces, false);
+    const p = points!;
+    const count = this.pieces.interval.length;
+    const w = Float64Array.from(this.pieces.interval, (i, k) => this.weights[k]! * lengths[i]!);
+    const m = Array.from(p.s, (s) => this.model(answer.start + s));
+    let [total, px, py, mx, my] = [0, 0, 0, 0, 0];
+    for (let k = 0; k < count; k++) {
+      total += w[k]!;
+      px += w[k]! * p.x[k]!;
+      py += w[k]! * p.y[k]!;
+      mx += w[k]! * m[k]!.x;
+      my += w[k]! * m[k]!.y;
+    }
+    [px, py, mx, my] = [px / total, py / total, mx / total, my / total];
+    // The turn that brings the lap's points nearest the model's: the argument of Σ w (m − m̄) conj(p − p̄).
+    let [re, im] = [0, 0];
+    for (let k = 0; k < count; k++) {
+      const [ax, ay, cx, cy] = [p.x[k]! - px, p.y[k]! - py, m[k]!.x - mx, m[k]!.y - my];
+      re += w[k]! * (cx * ax + cy * ay);
+      im += w[k]! * (cy * ax - cx * ay);
+    }
+    const turn = Math.atan2(im, re);
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const shift = [mx - (cos * px - sin * py), my - (sin * px + cos * py)] as const;
+    const distances = Array.from({ length: count }, (_, k) =>
+      Math.hypot(
+        cos * p.x[k]! - sin * p.y[k]! + shift[0] - m[k]!.x,
+        sin * p.x[k]! + cos * p.y[k]! + shift[1] - m[k]!.y,
+      ),
+    );
+    const mean = distances.reduce((sum, d, k) => sum + w[k]! * d * d, 0) / total;
+    return { turn, shift, distances, mean };
+  }
+
+  /** The two terms: the distances' mean, in units of `UNIT` squared, and the runs' squared doublings' sum. */
+  terms(answer: LapAnswer) {
+    return {
+      distance: this.laidOnModel(answer).mean / UNIT ** 2,
+      change: answer.factors.reduce((sum, a) => sum + a * a, 0),
+    };
   }
 
   /** The runs' doublings moved least so that the lap closes exactly: Newton's steps on the closure, least in norm. */
-  close(p: Float64Array, scale: number): Float64Array {
-    const runs = this.runs.length;
-    let q = Float64Array.from(p);
+  close(v: Float64Array): Float64Array {
+    const { R } = this;
+    let q: Float64Array = Float64Array.from(v);
     for (let round = 0; round < CLOSE_ROUNDS; round++) {
-      const c = this.closure(this.lay(q, scale, true));
-      if (c.values.every((v) => Math.abs(v) <= CLOSED_EXACT)) break;
-      const rows = [0, 1, 2, 3].map((m) => Float64Array.from({ length: runs }, (_, k) => c.columns![k]![m]!));
-      const normal = rows.map((a) => Float64Array.from(rows, (b) => a.reduce((sum, v, k) => sum + v * b[k]!, 0)));
+      const c = this.closure(this.lay(q.subarray(0, R), q[R + At.Scale]!, undefined, true).ends, true);
+      if (c.values.every((x) => Math.abs(x) <= CLOSED_EXACT)) break;
+      const rows = [0, 1, 2, 3].map((m) => Float64Array.from({ length: R }, (_, k) => c.columns![k]![m]!));
+      const normal = rows.map((a) => Float64Array.from(rows, (b) => a.reduce((sum, x, k) => sum + x * b[k]!, 0)));
       const y = solveLinear(normal, c.values);
       if (!y) break;
-      q = Float64Array.from(q, (v, k) => (k < runs ? v - rows.reduce((sum, row, m) => sum + row[k]! * y[m]!, 0) : v));
+      q = Float64Array.from(q, (x, k) => (k < R ? x - rows.reduce((sum, row, m) => sum + row[k]! * y[m]!, 0) : x));
     }
     return q;
   }
 
-  /**
-   * The lap solved at turn scale `scale`: from the table's lengths and its start at its model's line, the headings first,
-   * the start free, then the distances at each weight in turn, the start held until `FREE_START`, then the separations
-   * round by round, chosen again each round; closed exactly at last.
-   */
-  solveAt(scale: number): LapAnswer {
-    const runs = this.runs.length;
-    let p: Float64Array = new Float64Array(runs + 1);
-    p = this.stage(p, { scale, weight: WEIGHTS[0], headings: true });
-    for (const weight of WEIGHTS)
-      p = this.stage(p, { scale, weight, ...(weight > FREE_START ? { held: p[runs]! } : {}) });
-    for (const stiff of SEPARATION_STIFF) {
-      const pairs = this.apartPairs(this.lay(p, scale), p[runs]!, NEAR * this.inputs.roadWidth);
-      p = this.stage(p, { scale, weight: 1, pairs, stiff });
-    }
-    p = this.close(p, scale);
+  /** The answer of the variables `v`: its start counted on its model from its start line. */
+  answer(v: Float64Array): LapAnswer {
+    const { R } = this;
     const length = this.inputs.model.length;
     return {
-      turnScale: scale,
-      start: ((p[runs]! % length) + length) % length,
-      factors: Array.from(p.subarray(0, runs)),
+      turnScale: v[R + At.Scale]!,
+      start: ((v[R + At.Start]! % length) + length) % length,
+      factors: Array.from(v.subarray(0, R)),
     };
+  }
+
+  /**
+   * The starts: at each of `STARTS` places round its model, the lap's headings fitted to its model's from its table's
+   * lengths and the turn scale at which it turns as its model does, its turning and length closed; with their
+   * departures' means, least first.
+   */
+  starts(): { v: Float64Array; departure: number }[] {
+    const { R } = this;
+    const { model } = this.inputs;
+    const values = this.inputs.values;
+    const turning = values.reduce((sum, value, i) => sum + this.unit * value * this.mean * this.own[i]!, 0);
+    const scale = Math.min(model.turns === 0 ? 1 : Math.abs((2 * Math.PI * model.turns) / turning), this.most);
+    const stage = { headings: true, held: new Map<number, number>() };
+    const { residuals } = this.problem(stage);
+    const fitted = Array.from({ length: STARTS }, (_, k) => {
+      const v = new Float64Array(R + 3);
+      v[R + At.Scale] = scale;
+      v[R + At.Start] = (k * model.length) / STARTS;
+      // The departures' mean from 0: each point's departure at its weight, its residual times its weight's root.
+      const departures = residuals(v, false).values;
+      v[R + At.Own] = departures.reduce(
+        (sum, r, m) =>
+          sum + r * Math.sqrt((this.weights[m]! * this.mean * this.own[this.pieces.interval[m]!]!) / model.length),
+        0,
+      );
+      const bounds = new Map<number, readonly [number, number]>(
+        Array.from({ length: R }, (_, q) => [q, START_FACTORS] as const),
+      );
+      const reach = model.length / START_REACH;
+      bounds.set(R + At.Start, [v[R + At.Start]! - reach, v[R + At.Start]! + reach]);
+      const solved = this.stage(v, stage, bounds);
+      const departure = residuals(solved, false).values.reduce((sum, r) => sum + r * r, 0);
+      return { v: solved, departure };
+    });
+    return fitted.sort((a, b) => a.departure - b.departure);
+  }
+
+  /**
+   * The lap solved from a start: laid where its distances are least, the distances' and changes' sum keeping off
+   * itself, in rounds that close it; closed exactly at last.
+   */
+  solveFrom(start: Float64Array): LapAnswer {
+    const { R, n } = this;
+    const laid = this.laidOnModel(this.answer(start));
+    let v: Float64Array = new Float64Array(R + 5);
+    v.set(start.subarray(0, R + 2));
+    v[R + At.Own] = laid.turn;
+    v[R + At.Own + 1] = laid.shift[0];
+    v[R + At.Own + 2] = laid.shift[1];
+    let [last, calm] = [Infinity, 0];
+    for (let round = 0; round < CALM.most; round++) {
+      // The end's miss of the start, closed a round by `CLOSE` metres or its share `CLOSE_SHARE`, the more, and by half
+      // as much in turn where a lap that keeps off itself would not once closed so far.
+      const { ends } = this.lay(v.subarray(0, R), v[R + At.Scale]!, undefined, false);
+      const miss = Math.hypot(ends.x[n]!, ends.y[n]!);
+      const kept = this.problem({ headings: false, itself: true, held: new Map() }).keeps!.feasible(v);
+      let keep = miss > 0 ? 1 : 0;
+      let gap: readonly [number, number] = [ends.x[n]!, ends.y[n]!];
+      for (let halving = 0; halving <= CLOSE_HALVINGS && miss > 0; halving++) {
+        const share = Math.max(0, 1 - Math.max(CLOSE / miss, CLOSE_SHARE) / 2 ** halving);
+        const at: readonly [number, number] = [share * ends.x[n]!, share * ends.y[n]!];
+        const { constraints, keeps } = this.problem({ headings: false, itself: true, gap: at, held: new Map() });
+        const closed = kept ? restore(constraints, v, keeps) : undefined;
+        if (kept && !(closed && keeps!.feasible(closed))) continue;
+        [keep, gap] = [share, at];
+        break;
+      }
+      const before = v;
+      v = this.stage(v, { headings: false, itself: true, gap, held: new Map() });
+      // A round that moves nothing ends the rounds: the next would move nothing either.
+      if (v.every((x, k) => x === before[k])) break;
+      const { distance, change } = this.terms(this.answer(v));
+      const sum = distance + change;
+      calm = keep === 0 && Math.abs(last - sum) < CALM.share * Math.max(1, sum) ? calm + 1 : 0;
+      last = sum;
+      if (calm >= CALM.rounds) break;
+    }
+    return this.answer(this.close(v));
   }
 }
 
@@ -471,22 +995,19 @@ export interface LapMeasure {
   readonly closure: readonly number[];
   readonly crossings: number;
   readonly modelCrossings: number;
+  /** Whether its road lies within its road width of itself only where it runs on and where it crosses. */
+  readonly itself: boolean;
+  /** The least distance at which it lies from itself but where it runs on and crosses, metres. */
   readonly leastApart: number;
   readonly tightest: number;
-  /** Its two terms: its distances' mean, road widths squared, and its changes' sum, doublings squared. */
+  /** Its two terms: its distances' mean, in units of 60 m squared, and its changes' sum, doublings squared. */
   readonly terms: { readonly distance: number; readonly change: number };
   readonly sum: number;
   readonly meets: boolean;
-  /** The ends' distances from their model's points as far along and from its nearest, metres: their mean and most. */
-  readonly distances?: { readonly same: Spread; readonly nearest: Spread };
+  /** Its points' distances from their model's as far along, the lap laid where their mean is least, metres. */
+  readonly distances?: { readonly root: number; readonly most: number };
   /** The runs' changes of length, corners' and straights', shares of their table's: median, most and least. */
   readonly changes?: { readonly corners: Changes; readonly straights: Changes };
-}
-
-/** A mean and a most. */
-export interface Spread {
-  readonly mean: number;
-  readonly most: number;
 }
 
 /** A median, a most and a least. */
@@ -496,11 +1017,6 @@ export interface Changes {
   readonly least: number;
 }
 
-const spread = (values: readonly number[]): Spread => ({
-  mean: values.reduce((sum, v) => sum + v, 0) / values.length,
-  most: Math.max(...values),
-});
-
 function changesOf(values: readonly number[]): Changes {
   const sorted = [...values].sort((a, b) => a - b);
   const half = sorted.length >> 1;
@@ -508,117 +1024,58 @@ function changesOf(values: readonly number[]): Changes {
   return { median, most: sorted.at(-1)!, least: sorted[0]! };
 }
 
-/** The distance from (x, y) to the segment from a to b. */
-function segmentDistance(x: number, y: number, a: { x: number; y: number }, b: { x: number; y: number }) {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
-}
-
-/** The segments of a closed polyline that cross another not beside it, counted once a pair. */
-function crossings(points: readonly { x: number; y: number }[]): number {
-  const n = points.length;
-  const cell = 4 * CHORD;
-  const grid = new Map<string, number[]>();
-  const key = (cx: number, cy: number) => `${cx},${cy}`;
-  const middle = (k: number) => {
-    const [a, b] = [points[k]!, points[(k + 1) % n]!];
-    return [Math.floor((a.x + b.x) / 2 / cell), Math.floor((a.y + b.y) / 2 / cell)] as const;
-  };
-  for (let k = 0; k < n; k++) {
-    const [cx, cy] = middle(k);
-    const list = grid.get(key(cx, cy));
-    if (list) list.push(k);
-    else grid.set(key(cx, cy), [k]);
-  }
-  const side = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }) =>
-    Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
-  let count = 0;
-  for (let k = 0; k < n; k++) {
-    const [a, b] = [points[k]!, points[(k + 1) % n]!];
-    const [cx, cy] = middle(k);
-    for (let gx = cx - 1; gx <= cx + 1; gx++)
-      for (let gy = cy - 1; gy <= cy + 1; gy++)
-        for (const m of grid.get(key(gx, gy)) ?? []) {
-          if (m <= k + 1 || (k === 0 && m === n - 1)) continue;
-          const [c, d] = [points[m]!, points[(m + 1) % n]!];
-          if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) count++;
-        }
-  }
-  return count;
-}
-
 function measureLap(lap: ModelLap, answer: LapAnswer): LapMeasure {
-  const { inputs } = lap;
-  const p = [...answer.factors, answer.start];
-  const laid = lap.lay(p, answer.turnScale);
-  const n = lap.n;
+  const { inputs, n } = lap;
+  const { ends } = lap.lay(answer.factors, answer.turnScale, undefined, false);
   const closure = [
-    laid.h[n]! - laid.h[0]! - 2 * Math.PI * inputs.model.turns,
-    laid.s[n]! - inputs.model.length,
-    laid.x[n]! - laid.x[0]!,
-    laid.y[n]! - laid.y[0]!,
+    ends.h[n]! - 2 * Math.PI * inputs.model.turns,
+    ends.s[n]! - inputs.model.length,
+    ends.x[n]!,
+    ends.y[n]!,
   ];
   const closed =
     closure.every(Number.isFinite) &&
     Math.abs(closure[0]!) <= CLOSED_HEADING &&
     closure.slice(1).every((v) => Math.abs(v) <= CLOSED_PLACE);
-  const terms = lap.terms(p, answer.turnScale);
+  const laid = lap.laidOnModel(answer);
+  const terms = { distance: laid.mean / UNIT ** 2, change: answer.factors.reduce((sum, a) => sum + a * a, 0) };
   const tightest = lap.tightest(answer.turnScale);
+  const modelCrossings = lap.crossings;
   // A lap that does not close is measured no further.
   if (!closed)
-    return { closure, crossings: NaN, modelCrossings: NaN, leastApart: NaN, tightest, terms, sum: NaN, meets: false };
-  // The least distance of the lap's points over many pairs, by a loop: a spread of them all overflows the stack.
-  const leastApart = lap
-    .apartPairs(laid, answer.start)
-    .reduce(
-      (least, { i, j }) => Math.min(least, Math.hypot(laid.x[i]! - laid.x[j]!, laid.y[i]! - laid.y[j]!)),
-      Infinity,
-    );
-  const { intervals, scale } = lap.intervals(answer);
-  // The lap's points along it from its start, at most `CHORD` apart.
-  const points: { x: number; y: number }[] = [];
-  intervals.forEach(({ value, length }, i) => {
-    const steps = Math.ceil(length / CHORD);
-    for (let k = 0; k < steps; k++) {
-      const u = (k * length) / steps;
-      const half = (value * scale * u) / 2;
-      const chord = Math.abs(half) < 1e-9 ? u : (u * Math.sin(half)) / half;
-      points.push({
-        x: laid.x[i]! + chord * Math.cos(laid.h[i]! + half),
-        y: laid.y[i]! + chord * Math.sin(laid.h[i]! + half),
-      });
-    }
-  });
-  const length = inputs.model.length;
-  const steps = Math.ceil(length / CHORD);
-  // The model's points, at most `CHORD` apart.
-  const modelPoints = Array.from({ length: steps }, (_, k) => lap.model((k * length) / steps));
-  const modelCrossings = crossings(modelPoints);
-  const lapCrossings = crossings(points);
-  const same: number[] = [];
-  const nearest: number[] = [];
-  for (let i = 1; i <= n; i++) {
-    const t = lap.model(answer.start + laid.s[i]!);
-    same.push(Math.hypot(laid.x[i]! - t.x, laid.y[i]! - t.y));
-    let least = Infinity;
-    for (let k = 0; k < steps; k++)
-      least = Math.min(least, segmentDistance(laid.x[i]!, laid.y[i]!, modelPoints[k]!, modelPoints[(k + 1) % steps]!));
-    nearest.push(least);
+    return {
+      closure,
+      crossings: NaN,
+      modelCrossings,
+      itself: false,
+      leastApart: NaN,
+      tightest,
+      terms,
+      sum: NaN,
+      meets: false,
+    };
+  const { points } = lap.lay(answer.factors, answer.turnScale, lap.chords(answer.factors), false);
+  const width = inputs.roadWidth;
+  let reach = 2 * width;
+  let seen = onItself(points!.x, points!.y, width, reach, modelCrossings);
+  const { meets: itself, crossed } = seen;
+  while (seen.island === Infinity && reach < FARTHEST) {
+    reach = Math.min(FARTHEST, reach * 4);
+    seen = onItself(points!.x, points!.y, width, reach, modelCrossings);
   }
   const shares = (sign: boolean) =>
     lap.runs.flatMap((run, k) => ((run.sign !== 0) === sign ? [2 ** answer.factors[k]! - 1] : []));
-  const meets = lapCrossings === modelCrossings && leastApart >= inputs.roadWidth && tightest >= inputs.leastLaneRadius;
   return {
     closure,
-    crossings: lapCrossings,
+    crossings: crossed,
     modelCrossings,
-    leastApart,
+    itself,
+    leastApart: seen.island,
     tightest,
     terms,
     sum: terms.distance + terms.change,
-    meets,
-    distances: { same: spread(same), nearest: spread(nearest) },
+    meets: crossed === modelCrossings && itself && tightest >= inputs.leastLaneRadius,
+    distances: { root: Math.sqrt(laid.mean), most: Math.max(...laid.distances) },
     changes: { corners: changesOf(shares(true)), straights: changesOf(shares(false)) },
   };
 }
@@ -630,33 +1087,45 @@ export function lapOnModel(inputs: LapInputs, answer: LapAnswer) {
   return { ...lap.intervals(answer), measure: measureLap(lap, answer) };
 }
 
+/** A start solved from: its headings' departures' mean, radians squared, and the lap it reached and its measure. */
+export interface LapStart {
+  readonly departure: number;
+  readonly answer: LapAnswer;
+  readonly measure: LapMeasure;
+}
+
 /**
- * The lap of `inputs` solved by the procedure: at each turn scale of a fixed grid, then of its rounds of refining about
- * the closed lap of least sum so far, whether it meets the rule or not, whose tightest arc keeps its lanes' least
- * radius, the lap solved at it; of those that meet the rule, the one whose two terms' sum is least, its distances' mean
- * and its changes' sum (of equal ones the earliest). The answer is the procedure's, not the least of all.
+ * The lap of `inputs` solved by the procedure: from the `TAKEN` starts of least departure in heading that differ, each
+ * solved to its least sum; of those that meet the rule, the one whose two terms' sum is least (of equal ones the
+ * earliest). With every start solved from.
  */
-export function solveLap(inputs: LapInputs): { answer: LapAnswer; measure: LapMeasure } | undefined {
+export function solveLap(inputs: LapInputs): {
+  readonly best: { readonly answer: LapAnswer; readonly measure: LapMeasure } | undefined;
+  readonly starts: readonly LapStart[];
+} {
   const lap = new ModelLap(inputs);
-  let best: { answer: LapAnswer; measure: LapMeasure } | undefined;
-  // The closed lap of least sum so far, the rounds' centre: a lap closed has a sum, one not closed none.
-  let nearest: { scale: number; sum: number } | undefined;
-  const tryScale = (scale: number) => {
-    if (lap.tightest(scale) < inputs.leastLaneRadius) return;
-    const answer = lap.solveAt(scale);
-    const measure = measureLap(lap, answer);
-    if (Number.isFinite(measure.sum) && (!nearest || measure.sum < nearest.sum)) nearest = { scale, sum: measure.sum };
-    if (measure.meets && (!best || measure.sum < best.measure.sum)) best = { answer, measure };
-  };
-  const { from, to } = SCALE_GRID;
-  let step: number = SCALE_GRID.step;
-  for (let k = 0; from + k * step <= to + GRID_SLACK; k++) tryScale(from + k * step);
-  for (let round = 0; round < REFINE_ROUNDS && nearest; round++) {
-    const centre = nearest.scale;
-    step /= REFINE.share;
-    for (let k = -REFINE.steps; k <= REFINE.steps; k++) if (k !== 0) tryScale(centre + k * step);
+  const { R } = lap;
+  const length = inputs.model.length;
+  const taken: { v: Float64Array; departure: number }[] = [];
+  for (const fitted of lap.starts()) {
+    const differs = (o: Float64Array) => {
+      const gap = Math.abs(fitted.v[R + At.Start]! - o[R + At.Start]!) % length;
+      return (
+        Math.min(gap, length - gap) > DISTINCT.start ||
+        fitted.v.subarray(0, R).some((a, k) => Math.abs(a - o[k]!) > DISTINCT.factor)
+      );
+    };
+    if (taken.every((t) => differs(t.v))) taken.push(fitted);
+    if (taken.length === TAKEN) break;
   }
-  return best;
+  const starts = taken.map(({ v, departure }) => {
+    const answer = lap.solveFrom(v);
+    return { departure, answer, measure: measureLap(lap, answer) };
+  });
+  let best: { answer: LapAnswer; measure: LapMeasure } | undefined;
+  for (const { answer, measure } of starts)
+    if (measure.meets && (!best || measure.sum < best.measure.sum)) best = { answer, measure };
+  return { best, starts };
 }
 
 /**
@@ -744,12 +1213,10 @@ export function courseOnModel(course: string, name: string, inputs: LapInputs) {
     turnScale: round3(answer.turnScale),
     start: round1(answer.start > inputs.model.length / 2 ? answer.start - inputs.model.length : answer.start),
     terms: { distance: round3(measure.terms.distance), change: round3(measure.terms.change) },
-    distances: {
-      same: { mean: round1(measure.distances!.same.mean), most: round1(measure.distances!.same.most) },
-      nearest: { mean: round1(measure.distances!.nearest.mean), most: round1(measure.distances!.nearest.most) },
-    },
+    distances: { root: round1(measure.distances!.root), most: round1(measure.distances!.most) },
     crossings: measure.crossings,
     leastApart: round1(measure.leastApart),
+    tightest: round1(measure.tightest),
     changes: Object.fromEntries(
       Object.entries(measure.changes!).map(([kind, v]) => [
         kind,

@@ -55,10 +55,15 @@ Hockenheim from 1970 to 1981, SPAIN Jarama from 1967 to 1979, MEXICO Long Beach 
 1962 to 1983 (K, 2026-11-06). Its curve table is read from its line, each record an interval of its own length, its
 values negated, as the original's positive value bends the road right where a plan's turns left; its road a circuit's,
 14.4 m wide ([Its scale across](#its-road-across)), its lanes' least radius its two lanes'. The laps were solved by the
-procedure (`model-laps.json`, `continentalCircusModelLaps`): turn scales 0.85 to 1.09, MEXICO's 0.80; their points 4.0
-(SPAIN) to 17.7 m (GERMANY) from their models' on average, 10.6 to 44.5 m at most, MEXICO's 46.2 m and 273.1 m, one of
-its corners 5.0 times its table's length, the procedure's answer, which K accepts as it is (K, 2026-11-10); none
-crossing itself but JAPAN, once, where its model does; their roads 33.5 m (MONACO) to 177.0 m (FRANCE) apart at least.
+procedure (`model-laps.json`, `continentalCircusModelLaps`), each the least of the valleys its three starts reach that
+meets the rule: turn scales 0.72 (MEXICO) to 1.11 (MONACO, whose tightest arc is its lanes' least radius); their sums
+0.156 (SPAIN) to 1.192 (MEXICO), their points 11.3 m (SPAIN) to 45.1 m (GERMANY) from their models' in root mean square
+and 23.7 m to 117.6 m at most; their runs 0.73 (GERMANY) to 1.45 (MEXICO) times their tables' lengths; none crossing
+itself but JAPAN, once, where its model does (at 2,429 m and 5,009 m, about 125° apart); their roads 14.4 m (BRAZIL) to
+151.7 m (FRANCE) apart at least. Their starts' sums, in order of their departures: BRAZIL 0.943, 0.943, 0.943; AMERICA
+0.497, 6.042, 8.972; FRANCE 0.302, 7.521, 8.014; MONACO 0.570, 1.552, 0.570; GERMANY 1.066, 1.066, 1.066; SPAIN 0.156,
+7.594 crossing itself twice, 0.156; MEXICO 1.192, 1.192, 5.038; JAPAN 0.646, 0.646, 14.112; each solved in 62 s
+(AMERICA) to 354 s (JAPAN).
 
 ### Its heights
 
