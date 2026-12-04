@@ -116,7 +116,7 @@ cuts](original-road-data.md#sections-cuts)). Its start gate stands in the Sectio
 grid](original-road-data.md#the-grid): the car grid the rule of the grid at GO laid on to a run's competitors, eight
 rows, each car at its place's curve table position and lateral as an object's, a row's first 3.48 m right of P and its
 second 2.61 m left, the whole 3 m back from the line, half a car's grid body; TEST's and SEASIDE's rows, nearer, spread
-to a car's grid body, 6 m, so the sixteenth stands 67.0 m (FUJI), 45 m (TEST), 62.5 m (SUZUKA) and 45 m (SEASIDE)
+to a car's grid body, 6 m, so the sixteenth stands 67.2 m (FUJI), 45 m (TEST), 64.5 m (SUZUKA) and 45 m (SEASIDE)
 before the line; the bike grid the general form from 1.2 m before it. Its sky is [its background](#pole-position-iis-sky). Its boards are [its objects](#pole-position-iis-objects).
 
 TEST's plan is its curve table's by the [plan from a curve table](original-road-data.md#plan-from-a-curve-table): an
@@ -133,9 +133,9 @@ scale 1 being where the table's turns' magnitudes sum to its model's:
 
 | Course  | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums                                      | Solved in |
 | ------- | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | ----------------------------------------------------- | --------- |
-| FUJI    | 0.832 (0.0002101 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                   | 32 s      |
-| SUZUKA  | 0.777 (0.0003864 rad/m)               | +50.8 m  | 1.003; 1.728                          | 60.1 m, 153.7 m                         | 1 (its model's); 14.4 m | +3.8 % (−29.2 % to +53.2 %)              | +0.7 % (−25.8 % to +17.2 %)                | 24.6 m       | 145; 3           | 2.731; not closed; 8.202, crossing itself three times | 742 s     |
-| SEASIDE | 0.729 (0.0006394 rad/m)               | −104.8 m | 0.715; 1.303                          | 50.7 m, 139.5 m                         | 0; 14.4 m               | +0.7 % (−32.6 % to +49.1 %)              | 0.0 % (−15.0 % to +10.7 %)                 | 16.3 m       | 154; 3           | 2.018, 2.018, 2.018                                   | 84 s      |
+| FUJI    | 0.832 (0.0002092 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                   | 32 s      |
+| SUZUKA  | 0.777 (0.0003632 rad/m)               | +50.8 m  | 1.003; 1.728                          | 60.1 m, 153.7 m                         | 1 (its model's); 14.4 m | +3.8 % (−29.2 % to +53.2 %)              | +0.7 % (−25.8 % to +17.2 %)                | 24.6 m       | 145; 3           | 2.731; not closed; 8.202, crossing itself three times | 742 s     |
+| SEASIDE | 0.729 (0.0005484 rad/m)               | −104.8 m | 0.715; 1.303                          | 50.7 m, 139.5 m                         | 0; 14.4 m               | +0.7 % (−32.6 % to +49.1 %)              | 0.0 % (−15.0 % to +10.7 %)                 | 16.3 m       | 154; 3           | 2.018, 2.018, 2.018                                   | 84 s      |
 
 Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
 change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
@@ -197,8 +197,8 @@ Each course has 24 boards beside its road (`pole-position-ii-scenery`, `pole-pos
   8.16 m. Its body's inner edge lies 9.32 m or 9.85 m from P, within the limits, and a car's body meets it there (the
   original's car's middle meets it 4.08 m from the board's middle, 8.68 m or 9.85 m from P).
 
-How near each course's boards come to each other, their bases' least distance: FUJI 31.1 m, TEST 54.5 m, SUZUKA 59.1 m
-and SEASIDE 36.5 m.
+How near each course's boards come to each other, their bases' least distance: FUJI 31.2 m, TEST 54.5 m, SUZUKA 55.9 m
+and SEASIDE 30.8 m.
 
 ### Its other objects
 
@@ -300,8 +300,8 @@ Before the race the airship or the plane flies its banner over the road (`readCr
   as the original keeps it fixed on its screen rather than on its road. Its colored middle lies over P and its lowest
   colored pixel the original's eye + (`CRAFT_HEIGHT` − the eye) × `CRAFT_SCALE` above the road, 12.7 m.
 
-FUJI's and SUZUKA's airship and TEST's and SEASIDE's plane stand 52.9 m to 53.6 m into their laps, 55.9 m to 56.6 m
-ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.7 m from this game's camera behind it at GO,
+FUJI's and SUZUKA's airship and TEST's and SEASIDE's plane stand 52.9 m to 53.4 m into their laps, 55.9 m to 56.4 m
+ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.5 m from this game's camera behind it at GO,
 10.7 m above it and 3.5 m left of its facing.
 
 ### Its explosion

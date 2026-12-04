@@ -101,12 +101,12 @@ m/s on MONACO, against the right limit), where over 16 steps the car keeps its s
 JAPAN's or USA's whole road goes 2.55 m farther left and 1.62 m farther right than the picture, and on a narrow road
 stops sooner on its left (JAPAN's and MONACO's narrowest, 4.90 m left of P):
 
-| Course | −11.11 m          | −9.56 m       | −8.00 m           | −6.45 m           | −4.90 m         | Moves |
-| ------ | ----------------- | ------------- | ----------------- | ----------------- | --------------- | ----- |
-| JAPAN  | 280.2 m (160)     | 318.0 m (205) | 2,566.7 m (1,839) | 2,057.4 m (1,440) | 705.9 m (452)   | 14    |
-| MONACO | 153.2 m (160)     | 75.6 m (79)   | 828.6 m (937)     | 1,413.6 m (1,346) | 878.0 m (1,574) | 18    |
-| ITALY  | 1,059.6 m (640)   | 113.4 m (79)  | 2,073.3 m (1,583) | 2,520.1 m (1,794) | —               | 6     |
-| USA    | 2,927.2 m (4,096) | —             | —                 | —                 | —               | 0     |
+| Course | −11.11 m          | −9.56 m       | −8.00 m           | −6.45 m           | −4.90 m           | Moves |
+| ------ | ----------------- | ------------- | ----------------- | ----------------- | ----------------- | ----- |
+| JAPAN  | 277.7 m (160)     | 319.4 m (205) | 2,546.3 m (1,839) | 2,060.3 m (1,440) | 724.6 m (452)     | 14    |
+| MONACO | 123.8 m (160)     | 61.1 m (79)   | 745.7 m (937)     | 1,131.1 m (1,346) | 1,287.3 m (1,574) | 18    |
+| ITALY  | 1,068.8 m (640)   | 115.8 m (79)  | 2,080.1 m (1,583) | 2,501.7 m (1,794) | —                 | 6     |
+| USA    | 2,927.2 m (4,096) | —             | —                 | —                 | —                 | 0     |
 
 (the left limit's values, each the lap's metres at it, its steps in brackets, as the steps lie on the lap as laid).
 
@@ -187,9 +187,9 @@ may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-1
 
 | Course | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums              | Solved in |
 | ------ | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | ----------------------------- | --------- |
-| JAPAN  | 0.812 (0.0003761 rad/m)               | −240.9 m | 0.244; 0.758                          | 29.6 m, 67.5 m                          | 1 (its model's); 14.4 m | −0.7 % (−20.3 % to +42.7 %)              | −0.7 % (−4.8 % to +19.9 %)                 | 22.8 m       | 167; 3           | 1.002; not closed; not closed | 83 s      |
-| MONACO | 0.783 (0.0004317 rad/m)               | −212.0 m | 0.782; 1.553                          | 53.0 m, 137.6 m                         | 0; 14.4 m               | −5.3 % (−19.2 % to +49.6 %)              | −0.7 % (−29.1 % to +35.4 %)                | 18.4 m       | 100; 3           | 2.931, 2.335, 2.931           | 164 s     |
-| ITALY  | 0.655 (0.0002599 rad/m)               | −458.7 m | 0.105; 0.765                          | 19.5 m, 47.2 m                          | 0; 333.6 m              | +4.2 % (−37.3 % to +16.3 %)              | −0.8 % (−12.8 % to +20.8 %)                | 78.1 m       | 67; 2            | 0.870, 0.870, 0.870           | 100 s     |
+| JAPAN  | 0.812 (0.0003654 rad/m)               | −240.9 m | 0.244; 0.758                          | 29.6 m, 67.5 m                          | 1 (its model's); 14.4 m | −0.7 % (−20.3 % to +42.7 %)              | −0.7 % (−4.8 % to +19.9 %)                 | 22.8 m       | 167; 3           | 1.002; not closed; not closed | 83 s      |
+| MONACO | 0.783 (0.0006037 rad/m)               | −212.0 m | 0.782; 1.553                          | 53.0 m, 137.6 m                         | 0; 14.4 m               | −5.3 % (−19.2 % to +49.6 %)              | −0.7 % (−29.1 % to +35.4 %)                | 18.4 m       | 100; 3           | 2.931, 2.335, 2.931           | 164 s     |
+| ITALY  | 0.655 (0.0002511 rad/m)               | −458.7 m | 0.105; 0.765                          | 19.5 m, 47.2 m                          | 0; 333.6 m              | +4.2 % (−37.3 % to +16.3 %)              | −0.8 % (−12.8 % to +20.8 %)                | 78.1 m       | 67; 2            | 0.870, 0.870, 0.870           | 100 s     |
 
 Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
 change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
@@ -314,7 +314,7 @@ each, red, green and blue, each word's high byte the color's eight bits.
 - **A turn of columns.** The lap as laid turns, an interval of value v and length l, v × the course's scale × l
   radians. The front's columns a turn are the lap's index advance over its turn, a whole turn's, rounded: JAPAN's lap,
   a figure eight, turns none, and its columns a turn are its values' advance over their turns each taken whole, as its
-  lap is raised. JAPAN 145, MONACO 185, ITALY 239 and USA 334. A sky's front is a turn of columns, columns × 8 pixels
+  lap is raised. JAPAN 144, MONACO 185, ITALY 239 and USA 334. A sky's front is a turn of columns, columns × 8 pixels
   wide, laid at its own scale as every band.
 - **A section's picture.** The master's 0x64E0 reads, from the long at 0x157D2 + 4c to its 0, the positions over 4 at
   which each of the course's sections begins, section 0 at the line. A section's front is a turn of columns centred on
@@ -332,7 +332,7 @@ each, red, green and blue, each word's high byte the color's eight bits.
 
 | Course | Columns a turn | Front's scale | Sections | Skies | Index range on the lap |
 | ------ | -------------- | ------------- | -------- | ----- | ---------------------- |
-| JAPAN  | 145            | 1.297         | 13       | 13    | −38 to 120             |
+| JAPAN  | 144            | 1.306         | 13       | 13    | −38 to 120             |
 | MONACO | 185            | 1.016         | 9        | 9     | 21 to 223              |
 | ITALY  | 239            | 0.787         | 5        | 5     | 38 to 277              |
 | USA    | 334            | 0.563         | 2        | 1     | 38 to 372              |
@@ -386,12 +386,12 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   the middle, the sign (0xE20 on and 0xE50 on, color 0xA); beside the lower, 0xB2C twice at either end; the beam (0xE80,
   0xE84, 0xE88 twelve times, 0x4E84, 0x4E80); three rows of the walls, two sprites at either end (0xE8C on from the
   left, 0x4E8C on from the right); all but the sign in color 0xC. It stands at its step's curve table position, its
-  lateral 3.79 m right of P (2,500 laterals): on JAPAN at 2,466.1 m, 98 m before the crossing's first passage at
-  2,564 m. The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
-  object's each over 4 (`lsr.l #2`, `underpassReach`): within 0x64 of each other, 0x190 units (JAPAN's 2,458.5 to
-  2,473.7 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
+  lateral 3.79 m right of P (2,500 laterals): on JAPAN at 2,492.5 m, 152 m before the crossing's first passage at
+  2,644 m. The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
+  object's each over 4 (`lsr.l #2`, `underpassReach`): within 0x64 of each other, 0x190 units (JAPAN's 2,484.3 to
+  2,500.8 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
   object's (`underpassOpening`), so its walls are two body parts, from that, 8.49 m, out to its colored columns, 1.40 m
-  each; within 0x258, 0x960 units (2,420.6 to 2,517.5 m), it writes 0x80 to 0x460814, as the walls' hit writes
+  each; within 0x258, 0x960 units (2,443.1 to 2,544.2 m), it writes 0x80 to 0x460814, as the walls' hit writes
   0x460812 (the sound's), clearing it beyond.
 
   **Its bank.** 0x299A also writes 4 to 0x10532A, the attributes' low word every object after it takes (their
@@ -438,13 +438,13 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   its bottom row the picture's.
 
   **Its passage.** The picture and its band's two boards are one group, laid at equal steps from 0x190 units before its
-  place to 0x190 after (2,458.5 m to 2,473.7 m on the lap as laid), each with the walls: the steps so fine that the
+  place to 0x190 after (2,484.3 m to 2,500.8 m on the lap as laid), each with the walls: the steps so fine that the
   eye at the player's height (`CAMERA_DEFINITION`) sees nothing through them (`passageSteps`). Only the opening's top
   edge can show between two groups (beside it the band goes on beyond the walls): in each column of the opening above
   the eye, g its height above the eye, t the picture's colored rows above it and D the nearest depth at which it is on
   the screen (the near plane's, 2.5 m, or g × f ÷ the horizon's row), a step at most t × D ÷ g. The least is at the
   opening's ends, beside the sign: g 2.10 m, t 2.09 m (the beam and the band), D 4.19 m, at most 4.17 m; so 4 steps of
-  3.79 m, 5 groups. A board is drawn at its base point's depth, so the car's heading and lateral do not enter. The
+  4.12 m, 5 groups. A board is drawn at its base point's depth, so the car's heading and lateral do not enter. The
   course's limits there are −6.45 m and 10.19 m from P and the opening −4.70 m to 12.28 m: the right limit lies within
   it, so no car reaches the right wall; a car on the left shoulder meets the left wall (−6.10 m to −4.70 m), as the
   original's does, its walls' stretch within its limit, and pushes it back; between the left limit and the wall's outer
@@ -476,8 +476,8 @@ row a table summed over the four courses, each read where the master (M) or the 
   0xFFFF, each placed where a section's sky takes it ([its skies](#its-skies)) or where its column's tiles repeat, a
   turn on or back, a column a sky takes (USA's 40 at either end of its one list); `off-course`, a column no section's
   screen shows on the lap, from its index's least less the left edge's 41 columns to its most (MONACO's 52 and ITALY's
-  12, past their lists' last sections' reach); `unread`, JAPAN's 13 columns section 9's screen shows at its left edge
-  near its least index (−35), 73 to 61 columns before its list, which its sky's turn of 145 columns has no room for: a
+  12, past their lists' last sections' reach); `unread`, JAPAN's 14 columns section 9's screen shows at its left edge
+  near its least index (−35), 74 to 61 columns before its list, which its sky's turn of 144 columns has no room for: a
   front wider than a turn needs a rule of its own (`frontWords`).
 - **The front's sections** (M 0x64E0): each course's words from the long at 0x157D2 + 4c to its 0, each the position
   over 4 where the front's next section begins, each placed as a change of its course's sky.
