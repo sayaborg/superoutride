@@ -1,10 +1,9 @@
 /**
  * TOP SPEED's skies ([Original road data](../../../docs/original-road-data.md#sky-baking), [TOP SPEED road
  * data](../../../docs/top-speed-road-data.md#its-skies)): the bands the second PC080SN's bottom layer draws above the
- * horizon, each a picture of 128 columns of tiles, 1,024 pixels: the horizon band (band A), which faces the sky and turns
- * a turn of its pixels, and the cloud band (band B) over it, one strip or three, each turning at its share of band A's
- * turn; each colored by its band's palette line in a color set, over the cloud band's pen 1; each table found by the
- * instruction that reads it.
+ * horizon, each a picture of 128 columns of tiles, 1,024 pixels: the horizon band (band A), which faces the sky, and the
+ * cloud band (band B) over it, one strip or three; each colored by its band's palette line in a color set, over the
+ * cloud band's pen 1; each table found by the instruction that reads it.
  */
 import type { ColorStretch } from '../shared/color-stretches.js';
 import { instruction, word } from '../cpu/program-words.js';
@@ -17,7 +16,7 @@ import type { TopSpeedRecord } from './top-speed-road.js';
 /** A record's event a tunnel. */
 const TUNNEL = 3;
 
-/** A tile's pixels across and down, a picture's columns and the horizon band's pixels a turn. */
+/** A tile's pixels across and down, a picture's columns and its pixels: the horizon band's a turn of the original's road. */
 const TILE = 8;
 export const SKY_COLUMNS = 128;
 export const SKY_TURN = SKY_COLUMNS * TILE;
@@ -29,21 +28,8 @@ const PENS = 16;
  * middle 160 pixels in: 432. Every band faces it where it is loaded, at a stage's start and wherever it changes.
  */
 export const SKY_MIDDLE = 32 * TILE + 16 + 160;
-/** The horizon band's pixel behind the facing, where a cloud strip turning other than a turn has its seam. */
-export const SKY_SEAM = SKY_MIDDLE + SKY_TURN / 2;
-/**
- * The cloud band's strips: whole (a picture of odd index), or three of 6, 4 and 3 rows (an even index); each its share
- * of the horizon band's turn, its accumulator's fraction bits against the horizon band's 21 and the top strip's input a
- * quarter more (M 0x8A6A to 0x8B66).
- */
-const CLOUDS = Object.freeze({
-  whole: [{ rows: 13, share: 1 / 2 }],
-  split: [
-    { rows: 6, share: 3 / 4 },
-    { rows: 4, share: 1 / 2 },
-    { rows: 3, share: 1 / 4 },
-  ],
-});
+/** The cloud band's strips' rows: whole (a picture of odd index), or three of 6, 4 and 3 rows (an even index). */
+const CLOUDS = Object.freeze({ whole: [13], split: [6, 4, 3] });
 /** The horizon band's last row against the road's first line: two lines below it in steady driving (M 0x76B6, 0x777A). */
 const HORIZON_BOTTOM = 1;
 
@@ -98,8 +84,8 @@ const descriptor = (main: Uint8Array, at: number) => ({
 
 /**
  * The sky of horizon picture `a`, cloud picture `b` (0 to 3 each) and color set `set` (1 to 10), tiles from graphics
- * `gfx`: the cloud band's strips and the horizon band, one opaque layer, the horizon band facing, each strip's seam
- * behind the facing's; the cloud band's pen 1, the flat sky, above them.
+ * `gfx`: the cloud band's strips and the horizon band, one opaque layer, the horizon band facing, each band's
+ * `SKY_MIDDLE` at the middle; the cloud band's pen 1, the flat sky, above them.
  */
 export function topSpeedSky(main: Uint8Array, gfx: Uint8Array, a: number, b: number, set: number): SkyBands {
   const t = tables(main);
@@ -131,18 +117,18 @@ export function topSpeedSky(main: Uint8Array, gfx: Uint8Array, a: number, b: num
     width: SKY_TURN,
     pixels: strip(horizon.source, horizon.rows, 0, horizon.rows, horizonColors),
     bottom: HORIZON_BOTTOM,
+    middle: SKY_MIDDLE,
   };
   const strips = b % 2 ? CLOUDS.whole : CLOUDS.split;
   let below = HORIZON_BOTTOM - horizon.rows * TILE;
   let first = clouds[0]!.rows;
-  const cloudBands = [...strips].reverse().map(({ rows, share }) => {
+  const cloudBands = [...strips].reverse().map((rows) => {
     first -= rows;
     const band: SkyBand = {
       width: SKY_TURN,
       pixels: strip(clouds[0]!.source, clouds[0]!.rows, first, rows, cloudColors),
       bottom: below,
-      turn: SKY_TURN * share,
-      overlap: SKY_MIDDLE * (1 - 1 / share),
+      middle: SKY_MIDDLE,
     };
     below -= rows * TILE;
     return band;
@@ -151,7 +137,6 @@ export function topSpeedSky(main: Uint8Array, gfx: Uint8Array, a: number, b: num
   return {
     layers: [...cloudBands.reverse(), horizonBand],
     facing: cloudBands.length,
-    seam: SKY_SEAM,
     ramp: { rows: [cloudColors[1]!], below: cloudColors[1]! },
   };
 }

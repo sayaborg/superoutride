@@ -7,8 +7,7 @@ import { readFileSync } from 'node:fs';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { bakeSky, TRANSPARENT, type SkyLayer } from '../shared/sky-baking.js';
-import { PIXEL_ASPECT } from '../namco-system-2/display.js';
+import { TRANSPARENT, type SkyBands, type SkyLayer } from '../shared/sky-baking.js';
 import { HIDDEN, LAYER_TILE, layerColors, layerTilePixels } from '../namco-system-2/tiles.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { inData, long, readPaletteLoad } from './final-lap-2-road.js';
@@ -18,7 +17,7 @@ import { BACK_REPEATS, BACK_ROWS, COURSE_IDS, FRONT_COLUMNS, FRONT_ROWS } from '
 const MAP_TILES = 64;
 const MAP_ROW_BYTES = 2 * MAP_TILES;
 const MAP_PIXELS = MAP_TILES * LAYER_TILE;
-/** The back layer's pixels a turn: its picture's `BACK_REPEATS` times. */
+/** The back layer's pixels: its picture's `BACK_REPEATS` times. */
 export const BACK_WIDTH = MAP_PIXELS * BACK_REPEATS;
 /** A section's list among a block's first 16 words; a list's end. */
 const SECTIONS = 16;
@@ -253,11 +252,11 @@ export function groundColor(p: FinalLap2, c: number): number {
 }
 
 /**
- * Course c's sky `name`: its back layer, face 0's picture and ground three times a turn, its bottom row the ground's
- * last; its front, face 1's band in K's arrangement's 192 columns a turn, its pixel 0 over the back's; over the
+ * Course c's sky bands: its back layer, face 0's picture and ground three times a turn, its bottom row the ground's
+ * last; its front, face 1's band in K's arrangement's 192 columns, its pixel 0 at the middle as the back's; over the
  * picture's top row's color above it and below the back layer its last row's.
  */
-export function finalLap2Sky(p: FinalLap2, c: number, name: string) {
+export function finalLap2Sky(p: FinalLap2, c: number): SkyBands {
   const back = backWords(p, c);
   const front = frontWords(p, c);
   const backTile = layerPixels(p, back.rows, layerPalette(p, c, back.register));
@@ -280,5 +279,12 @@ export function finalLap2Sky(p: FinalLap2, c: number, name: string) {
     rows: [rowColor(backPixels, backWidth, 0, "The picture's top row")],
     below: groundColor(p, c),
   };
-  return bakeSky(name, { layers: [backLayer, { ...frontLayer, overlap: 0 }], facing: 0, ramp }, PIXEL_ASPECT);
+  return {
+    layers: [
+      { ...backLayer, middle: 0 },
+      { ...frontLayer, middle: 0 },
+    ],
+    facing: 0,
+    ramp,
+  };
 }

@@ -172,10 +172,10 @@ drawn: unavoidable replacements, the dirt road one color still. A Section writes
 ### Its skies
 
 Each course's skies are its tile layers' three bands ([research notes](research/chase-hq.md#the-sky)), baked by [Sky
-baking](original-road-data.md#sky-baking) at a turn of the far band's 768 pixels, the nearer bands at 2.4 and 3.2 times
-its turn, cut once behind the start's heading (K, 2026-11-08), the far band's column 175 where the road vanishes at the
-start. The original's 164 rows each way from the horizon are the sky's: the far band reaches 183 rows above it, and at
-this game's camera on level road 120 of the sky's rows show, the original's 61. A Section takes the sky its record's far
+baking](original-road-data.md#sky-baking): each band 768 pixels, two copies a turn, at 0.979 its size across and down,
+its column 175 at the screen's middle where the road vanishes at the start, the far band's read and the nearer bands'
+taken as the far band's (their scrolls 0 there, as the far band's; not read). The far band faces the sky. At this
+game's camera on level road 120 of the sky's rows show, the original's 123. A Section takes the sky its record's far
 set, background mode and scene give: mode 4 set 1, any other the stage's own set where the original picks one at random,
 0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 37 skies. Its sky, its road's colors and its
 ground's change together, at the start of each record whose far set, background mode, scene or road palette entry
@@ -190,9 +190,7 @@ second ([Sky baking](original-road-data.md#sky-baking), `joinedChanges`): stage 
 the second, the set between not shown. The road's bands and the ground beyond them take each change's colors in pairs
 over it (`colorStretches`, `stretchColor`), each place's colors its stretch's whatever the Section's or the bands' cuts.
 The original's bands' scrolls go back to 0 where a record sets a background again; the sky here keeps facing as the road
-turns. The nearer bands are drawn, as the sky's rows, 1.96 times as tall as the original's rows, but 0.82 and 0.61 times
-as wide (1504 over 768 times 2.4 and 3.2): they show 2.4 and 3.2 times taller for their width than the original's, a
-replacement K sees in DEV. A course reads 5 to 9 skies, 4.0 to 8.2 MB, stage 2 left the most.
+turns. The nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies, 4.0 to 8.2 MB, stage 2 left the most.
 
 ### Its start
 

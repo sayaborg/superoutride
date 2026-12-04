@@ -9,7 +9,7 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { moundHeight } from '../shared/jump-mound.js';
 import { enduroRacerInputs } from './enduro-racer-screen-frames.js';
-import { bakeSky, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { backgroundScroll, stageSky } from './enduro-racer-backgrounds.js';
 import { pathHeadings } from '../shared/heading-plan.js';
 import {
@@ -52,7 +52,7 @@ import { layCourse, pair, skyName } from './enduro-racer-layout.js';
 import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const ENDURO_RACER_CONVERSION_VERSION = 54;
+export const ENDURO_RACER_CONVERSION_VERSION = 55;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {
@@ -82,7 +82,7 @@ export function enduroRacerCourse(set: RomSet) {
   if (water.some((w) => w.frame !== 0)) throw romDiffers('A ford is not of frame 0');
   const skyChanges = [run.positions, readStage3Background(programs), 3 * run.positions, 4 * run.positions];
   const camera = cameraDistance(CAMERA_DEFINITION);
-  const yawOrigin = skyYawOrigin(backgroundScroll(programs).middle, BACK_WIDTH);
+  const yawOrigin = skyYawOrigin(backgroundScroll(programs).middle, bandTurn(BACK_WIDTH));
   const stages = Array.from({ length: run.count }, (_, s) => {
     const road = readRoadColors(programs, s),
       ground = readGroundColors(main, s);
@@ -164,9 +164,10 @@ export function enduroRacerCourse(set: RomSet) {
   });
   // Each stage's sky, baked from its background over its ground's color (stage 5's the sea).
   const planes = assembleEnduroRacerTiles(set);
+  const skyBands = new SkyBandsReport();
   const skies = stages.map(({ ground }, s) => ({
     name: skyName(s),
-    document: bakeSky(skyName(s), stageSky(programs, planes, s, ground.left), PIXEL_ASPECT),
+    document: skyBands.bake(skyName(s), stageSky(programs, planes, s, ground.left), PIXEL_ASPECT),
   }));
   // The read account: each spot's objects, those left as they are and then each thing's pieces, as `spots` lists them.
   const joined = new Set(joining.members.flat());
@@ -192,6 +193,7 @@ export function enduroRacerCourse(set: RomSet) {
     unlayered: joining.unlayered,
     loweredBy,
     skies,
+    skyBands: skyBands.bands,
     hitWidth: hit * unit,
     topKmh: topKmh(programs),
     water: built.water,
@@ -289,6 +291,7 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       unlayered: built.unlayered,
       lowered: built.loweredBy,
       skies: skies.length,
+      skyBands: built.skyBands,
       account: built.account,
     },
   };

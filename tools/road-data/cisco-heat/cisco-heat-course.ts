@@ -14,10 +14,10 @@ import type { RomSet } from '../shared/rom-set.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { micrometre } from '../shared/section-writing.js';
-import { bakeSky, sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
-import { boardScenes, boardSky, skyRamp, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
+import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
@@ -67,7 +67,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 6;
+export const CISCO_HEAT_CONVERSION_VERSION = 7;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -295,7 +295,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const CAR_UNITS = carUnits(main, sedanFrames(main), (tile, x, y) => spritePen(sprites, tile, x, y));
   const ACROSS = CAR_METRES / CAR_UNITS;
   const outputs = new OriginalOutputs();
-  const board = ciscoHeatSkies(main);
+  const board = ciscoHeatSkies();
   // Its most common picture's lanes, which its two roads keep wherever they go.
   const lanes = lanesOverTwoRoads(ciscoHeatLanePicture(programOf(2), rom));
   // Its heights read back from its screen, each stage's road in its parts.
@@ -303,6 +303,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const parts = ciscoHeatStageRoads(main, cpus, metres);
   const readRoad = readRoads(parts, metres, (r) => ciscoHeatInputs(screen, r.arcs, r.from, r.to, metres));
   const skies = new Set<string>();
+  const skyBands = new SkyBandsReport();
   // Its objects of kind 0 to each stage's end, each a board of its descriptor's sprite at its record's scale and
   // mirroring, in its stage's sprites' palette; a sprite's pixel at its own size `pixel` units across, and a unit up a
   // screen pixel's height over its width of a unit across, as its pictures are drawn.
@@ -480,16 +481,23 @@ export function ciscoHeatCourses(set: RomSet) {
             outputs.file(
               `images/${k.image}.json`,
               JSON.stringify(
-                bakeSky(k.image, boardSky(main, board, tiles, programOf(2), palette, k.back, k.front), PIXEL_ASPECT),
+                skyBands.bake(
+                  k.image,
+                  boardSky(main, board, tiles, programOf(2), palette, k.back, k.front),
+                  PIXEL_ASPECT,
+                ),
               ),
             );
           }
-        // Each sky's yaw: its back plane faces its middle column where its scene loads, turning at its one rate.
+        // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
+        // scene loads, turning its pixels a turn (`bandTurn`).
         const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
         const yawOf = (k: BoardSkyKnot, s: number) => {
           const knot = k as (typeof knots)[number];
           const loaded = knot.back ? headingAt(knot.back.start) : 0;
-          const origin = skyYawOrigin(SKY_MIDDLE + (board.turn[0] / 360) * loaded, board.turn[0]);
+          const facing = [knot.back, knot.front].map((scene) => scene && sceneWidth(scene)).find((w) => !!w);
+          const turn = facing ? bandTurn(facing) : SKY_WIDTH;
+          const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
           return micrometre(
             sectionYawOrigin(origin, ((path.pose(s).heading - path.pose(back).heading) * 180) / Math.PI),
           );
@@ -670,6 +678,7 @@ export function ciscoHeatCourses(set: RomSet) {
       carUnits: round1(CAR_UNITS),
       acrossMetres: Number(ACROSS.toPrecision(6)),
       skies: skies.size,
+      skyBands: skyBands.bands,
       courses,
       account: readAccount(account),
     },

@@ -2006,11 +2006,9 @@ Defaults for K to confirm before the stage closes, each its PR's:
 - **Its camera's pitch** (CS-1). Its road CPUs pitch the camera by the held road's angle under the car, and its main
   program adds a pitch where a record of its first road's list gives one, gone within 16 frames
   ([research](research/cisco-heat.md#its-camera)); its screen is read at the road's angle alone.
-- **Its skies' turn** (CS-2, CS-3f). Its planes slide through a curve at its highest top speed, 160 units a frame,
-  while the car turns through its roads' sharpest common curves, 7,000 positions ([its
-  skies](cisco-heat-road-data.md#its-skies)): 5.73 pixels a degree for the back and 11.84 for the front, its back
-  plane's pictures laid about 1.4 times narrower than the original draws them; the radius its roads
-  turn through longest, 40,000, would lay them 7.8 times narrower.
+- **Its skies' scale** (CS-2, CS-3f, replaced by SB). Each of its planes' pictures is laid at its own scale, the
+  whole number of copies a turn nearest its size ([Sky baking](original-road-data.md#sky-baking)); the radius its
+  planes once turned through is gone.
 - **A jump beside an arc** (CS-3g). [The plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)
   lays a heading's jump as a turn added to the records either side, straight or arc, over the fewest whole positions
   alike either side at which the curvature they add up to keeps the lanes' least radius; a jump between straights is

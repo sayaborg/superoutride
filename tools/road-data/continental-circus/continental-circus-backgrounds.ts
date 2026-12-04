@@ -8,7 +8,7 @@
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { SCREEN_ROWS } from './continental-circus-road-picture.js';
-import { copiesATurn, type SkyBand, type SkyBands } from '../shared/sky-baking.js';
+import { bandTurn, type SkyBand, type SkyBands } from '../shared/sky-baking.js';
 import { xrgb555Of } from '../taito/palette.js';
 import { bottomLayer, TILE, tilePen, TRANSPARENT_PEN } from '../taito/tc0100scn.js';
 
@@ -27,11 +27,8 @@ export const CONTINENTAL_CIRCUS_COURSES = Object.freeze([
 /** A picture's columns, and the pixels its band repeats over: the setup writes it at columns 0 and 32 of its tilemap. */
 export const PICTURE_COLUMNS = 32;
 export const PICTURE_WIDTH = PICTURE_COLUMNS * TILE;
-/**
- * A layer's turn (K, 2026-11-10): the original holds none, so the whole number of its pictures nearest the sky's
- * width, 6 of 256 pixels, 1536, every layer's alike.
- */
-export const SKY_TURN = copiesATurn(PICTURE_WIDTH) * PICTURE_WIDTH;
+/** A band's pixels a turn of the sky: its pictures' (`bandTurn`), 6 of 256 pixels. */
+export const SKY_TURN = bandTurn(PICTURE_WIDTH);
 /**
  * Every layer's column at the camera's centre at the start's heading, the line's: its column 0 (an estimate: where the
  * road vanishes on the original's screen at the start is not read).
@@ -156,7 +153,7 @@ function pixels(
 /**
  * The sky of course `course` (0 to 7, BRAZIL to JAPAN), tiles from graphics `gfx`, in its dry colors: its layers in the
  * order the chip draws them, BG1's upper picture, the clouds, and its lower picture, its bottom layer, then BG0's band
- * over them; each its whole picture, a turn `SKY_TURN`, its column 0 over the others' (K, 2026-11-10). Where no band
+ * over them; each its whole picture, its column `SKY_MIDDLE` at the middle. Where no band
  * lies, above and below, the clear tile's color in line 0, as the cleared tilemap shows.
  */
 export function continentalCircusSky(main: Uint8Array, gfx: Uint8Array, course: number): SkyBands {
@@ -175,7 +172,7 @@ export function continentalCircusSky(main: Uint8Array, gfx: Uint8Array, course: 
       width: PICTURE_WIDTH,
       pixels: pixels(gfx, codes, colors(p.line), 0, last, layer === 'bg1'),
       bottom: rowBelow[layer](p.row * TILE + last),
-      turn: SKY_TURN,
+      middle: SKY_MIDDLE,
     };
   };
   const clear = colors(0)[tilePen(gfx, 0, 0, 0)]!;

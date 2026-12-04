@@ -11,7 +11,7 @@ import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '.
 import type { RomSet } from '../shared/rom-set.js';
 import { roadPalette } from '../pole-position-hardware/colors.js';
 import { PIXEL_ASPECT, SCREEN_COLUMNS } from '../pole-position-hardware/display.js';
-import { skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { PANORAMA_COLUMNS, polePositionIISky } from './pole-position-ii-backgrounds.js';
 import { assemblePolePositionII, type PolePositionII } from './pole-position-ii-rom.js';
@@ -85,7 +85,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 20;
+export const POLE_POSITION_II_CONVERSION_VERSION = 21;
 
 /**
  * TEST's lap with its two long straights made `TEST_STRAIGHT` intervals each (K, 2026-11-04), the intervals added or
@@ -133,7 +133,7 @@ function testLap(values: readonly number[]) {
  */
 function skyFacing(p: PolePositionII) {
   instruction(p.second, 0x05ae, [0x8d08, 0xa101, 0x5d00, 0x8180, 0x6f00, 0xc000], "the background's scroll at GO");
-  return skyYawOrigin(SCREEN_COLUMNS / 2, PANORAMA_COLUMNS * 8);
+  return skyYawOrigin(SCREEN_COLUMNS / 2, bandTurn(PANORAMA_COLUMNS * 8));
 }
 
 /**
@@ -362,6 +362,7 @@ export function polePositionIICourses(set: RomSet) {
   const palettes = readRoadPalettes(p);
   const startLine = readStartLine(p);
   const outputs = new OriginalOutputs();
+  const skyBands = new SkyBandsReport();
   // The boards: their places, pictures and reach, a lateral unit and a source pixel in metres by the road's steps.
   const scenery = readScenery(p);
   const pictures = readBoardPictures(p);
@@ -479,7 +480,10 @@ export function polePositionIICourses(set: RomSet) {
     });
     const sky = `${id}-sky`;
     // The ground beyond the road is its picture's edge, step 0, in the course's first palette.
-    outputs.file(`images/${sky}.json`, JSON.stringify(polePositionIISky(p, c, sky, palette(palettes[c]![0]!)[0]!)));
+    outputs.file(
+      `images/${sky}.json`,
+      JSON.stringify(skyBands.bake(sky, polePositionIISky(p, c, palette(palettes[c]![0]!)[0]!), PIXEL_ASPECT)),
+    );
     const limits = {
       left: [
         [0, -carLimit],
@@ -559,6 +563,7 @@ export function polePositionIICourses(set: RomSet) {
     outputs,
     report: {
       account,
+      skyBands: skyBands.bands,
       names,
       speedFactor: factor,
       intervalMetres: round3(metres),

@@ -1300,53 +1300,65 @@ it is the material around it, the road's Strips alone deciding it (K, 2026-10-25
 
 ### Sky baking
 
-Each original's background becomes one published sky the same way (`bakeSky`). The original's own module gives, from
-its ROMs:
+Each original's background becomes one published sky the same way (`bakeSky`): one picture 1504 pixels wide that turns
+with the car's heading, a turn of it 359.04° at this game's 240 pixels a radian (so it drifts about 4 pixels a turn),
+its horizon between rows 319 and 320. The original's own module gives, from its ROMs:
 
-- **Layers.** Its layers in the order the original draws them, the first drawn first (Sega's and FINAL LAP 2's back,
-  then front; POLE POSITION II's panorama alone), each its pixels a turn (Sega's back's 1536 and front's 2048; FINAL LAP
-  2's 1536 each; POLE POSITION II's 2048), its picture's width or, where the original turns it at another rate, more or
-  less than one picture, in RGB555 or transparent, with its bottom row's place: how many rows below the horizon (0 the
-  first row below it); and the layer that faces the sky (`facing`; Sega's and FINAL LAP 2's back), whose turn is the
-  sky's and whose rows set the sky's. An original that holds no turn, its background moving by the road's curve alone,
-  turns each picture in the whole number of copies nearest its own size: round(1504 ÷ the picture's width) copies a
-  turn (`copiesATurn`; CONTINENTAL CIRCUS's 6 of 256 pixels, 1536), every layer alike, with the car's heading.
-- **Overlap.** For each other layer, the facing layer's pixel its pixel 0 lies over, as the original has it, a whole
-  pixel or not: its pixel f lies over the facing layer's f × (the facing's turn ÷ its turn) + overlap (Sega's front
-  0.75f, FINAL LAP 2's f with its overlap 0), rounded only where the sky is laid (step 2). A layer whose turn is no
-  whole number of its pictures is laid round from the facing layer's pixel the original's chapter names (`seam`), its
-  picture cut once there.
+- **Bands.** Its bands in the order the original draws them, the first drawn first (Sega's and FINAL LAP 2's back, then
+  front; POLE POSITION II's panorama alone; none where it shows only its ramp), each its picture, its width and its
+  pixels in RGB555 or transparent; its bottom row's place, how many rows below the horizon (0 the first row below it);
+  and its middle, its column the original shows at the screen's middle at its heading 0, from the original's own
+  readings. A plane the original shows no picture on is no band. One band faces the sky (`facing`): its middle sets the
+  sky's yaw origin.
 - **Ramp.** The sky's color in each row up from the horizon, the last also every row above, and the color below the
   horizon.
 
+Every band is laid at one scale across and down, its own (`bandScale`): its copies a turn are the whole number n ≥ 1
+whose scale, 1504 ÷ (n × its width), lies nearest its picture's own size, the least |log scale|, the more copies where
+two lie as near (`bandCopies`); its pixels a turn are n × its width (`bandTurn`). Each conversion's report lists its
+bands' widths, copies and scales (`skyBands`):
+
+| Original                                          | Band               | Width | Copies | Scale |
+| ------------------------------------------------- | ------------------ | ----: | -----: | ----: |
+| OUTRUN, TURBO OUTRUN, SUPER HANG-ON, ENDURO RACER | back               |  1536 |      1 | 0.979 |
+| OUTRUN, TURBO OUTRUN, SUPER HANG-ON, ENDURO RACER | front              |  2048 |      1 | 0.734 |
+| POLE POSITION II                                  | panorama           |  2048 |      1 | 0.734 |
+| FINAL LAP 2                                       | back and front     |  1536 |      1 | 0.979 |
+| CHASE H.Q.                                        | all three          |   768 |      2 | 0.979 |
+| TOP SPEED                                         | horizon and clouds |  1024 |      2 | 0.734 |
+| CONTINENTAL CIRCUS                                | all three          |   256 |      6 | 0.979 |
+| CISCO HEAT                                        | by its scene       |   512 |      3 | 0.979 |
+| CISCO HEAT                                        | by its scene       |   704 |      2 | 1.068 |
+| CISCO HEAT                                        | by its scene       |   768 |      2 | 0.979 |
+| CISCO HEAT                                        | by its scene       |   912 |      2 | 0.825 |
+| CISCO HEAT                                        | by its scene       |  1024 |      2 | 0.734 |
+| CISCO HEAT                                        | by its scene       |  1280 |      1 | 1.175 |
+| CISCO HEAT                                        | by its scene       |  1408 |      1 | 1.068 |
+| CISCO HEAT                                        | by its scene       |  1536 |      1 | 0.979 |
+
 The sky is laid in four steps, by [chosen lines](#chosen-lines), no colors mixed:
 
-1. **Columns.** Each layer's columns, its turn, are chosen to 1504: at this game's 240 pixels a radian that is 359.04°,
-   so the sky drifts about 4 pixels a turn.
-2. **Layers.** In the original's rows, the ramp, then each layer over it in its order, each by its bottom row; a layer's
-   chosen column j over the facing layer's chosen column j + overlap × 1504 / the facing's turn rounded (modulo 1504),
-   as its pixel f lies over the facing's f × (the facing's turn ÷ its turn) + overlap; one laid round from its seam,
-   from the facing layer's chosen column there.
-3. **Rows.** The original's rows each way from the horizon (Sega's 305, CHASE H.Q.'s 164) are chosen to 320 at its pixel
-   aspect times 1504 over its facing layer's turn a row (Sega's 15/14 × 1504/1536, CHASE H.Q.'s 1504/768), the horizon
-   between rows 319 and 320: as many as the nearest whole number gives 320 of, one more where they give fewer, the 320
-   nearest the horizon kept.
+1. **Columns.** A band's copies, side by side, are chosen to the sky's 1504 columns, its middle laid at the facing
+   band's middle's column (its middle × its scale), so that the bands lie against one another as their middles place
+   them. The copies wrap round the turn; an edge that does not wrap shows as the original shows it.
+2. **Rows.** A band's rows each way from the horizon are chosen to 320 at its scale times the original's pixel aspect a
+   row (Sega's 15/14), its bottom row's place below the horizon scaled alike; the ramp's rows at the pixel aspect alone:
+   as many as the nearest whole number gives 320 of, one more where they give fewer, the 320 nearest the horizon kept.
+3. **Bands.** The ramp, then each band over it in its order; a band's transparent pixels, and every row above a band
+   its scale shrinks, show what lies under it.
 4. **Tiles.** The pixels are drawn as a tile picture as the skies command draws one (each 8 × 8 tile its 15 most
    used RGB555 colors, every other pixel the nearest kept in linear light, no dithering).
 
-The skies face as the original's backgrounds by the facing layer: its pixel x is the sky's x × its turn / 1504, whatever
-its columns chosen. Where a chapter names the facing layer's column at which the road vanishes at the original's
-heading 0, the sky's yaw origin shows that column at this game's camera's centre (`skyYawOrigin`). A Section's is the
-course's plus the road's turn from the course's start to its start, continued from Section to Section so that the sky
-never jumps at a border, and taken by the sky's period, 1504 / 240 rad, only where it would leave the format's ±360°
-(`sectionYawOrigin`, every original's). FINAL LAP 2's sky faces by its front's arrangement, its back's clouds facing
-nothing ([its skies](final-lap-2-road-data.md#its-skies)).
+The skies face as the original's backgrounds by the facing band: the sky's yaw origin shows its middle, of its pixels a
+turn, at this game's camera's centre (`skyYawOrigin`). A Section's is the course's plus the road's turn from the
+course's start to its start, continued from Section to Section so that the sky never jumps at a border, and taken by
+the sky's period, 1504 / 240 rad, only where it would leave the format's ±360° (`sectionYawOrigin`, every original's).
 
 The Out Run hardware shows a tile layer's pixel `LAYER_MIDDLE` − its scroll at the screen's middle column, a larger
 scroll moving the picture right: the hardware's display offset, which no program holds (the hardware's, K's reading
 of SUPER HANG-ON's front layer at its heading 0, its pixel 1880 at its scroll 8). The back layer's 1536 pixels
-are the map's last. An original on the hardware takes its back layer's column at heading 0 and its overlap from its
-program's scrolls there by these (`layerMiddles`; SUPER HANG-ON's, TURBO OUTRUN's and OUTRUN's chapters). OUTRUN's and
+are the map's last. An original on the hardware takes each layer's middle from its program's scrolls at its heading 0
+by these (`layerMiddles`; SUPER HANG-ON's, TURBO OUTRUN's and OUTRUN's chapters). OUTRUN's and
 TURBO OUTRUN's programs lay their layers alike, and one module reads and lays them (`out-run-hardware/backgrounds`): a layer's
 pages of 64 × 32 tiles from its data, its rows from the bottom up, a row of tile words or runs, a row not written tile
 word 0x0020; the last page leftmost; a tile word's tile its bits 0–12 and its palette its bits 6–12. Their sub CPUs' road code is the same bytes, and it

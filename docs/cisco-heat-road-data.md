@@ -230,24 +230,17 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   picture.
 - **Their pictures** are 32 to 96 columns (512 to 1,536 pixels). The program writes a scene's first 18 columns as it
   loads it and the column moving in each time its plane turns 16 pixels (M 0xA3C0 to 0xA3F6, 0xA524, 0xA58A), so a
-  picture is its columns in turn, round. Plane 0 faces the sky. Each plane is loaded with its scroll 8 (M 0xA246,
-  0xA644), its pixel 136 at the screen's middle column (`SKY_MIDDLE`), and the front's overlap is the one at which both
-  face it; the seam lies half a turn of the back from it (`skySeam`).
-- **Their turn.** The program does not turn a plane with the road's heading: it slides each plane only through a curve
+  picture is its columns in turn, round, a band of its width ([Sky baking](original-road-data.md#sky-baking)); a plane
+  whose record shows no picture is no band. Plane 0 faces the sky where it shows a picture, else plane 1. Each plane is
+  loaded with its scroll 8 (M 0xA246, 0xA644), its pixel 136 at the screen's middle column (`SKY_MIDDLE`), each band's
+  middle.
+- **Their slide.** The program does not turn a plane with the road's heading: it slides each plane only through a curve
   and back on a straight (M 0xA454). Through a curve it moves a slide toward a limit of the car's speed by a rate of it
   (its table at M 0xA9B2, 8 bytes an index, the rate and then the limit, 16.16 pixels a frame; the index twice the
   speed's whole units, at most 220), its sign the curve's side (`$f0330`); on a straight it moves it back to 0 at the
   same rate. Each frame it scrolls the front plane by the slide's whole pixels and the back by half of them (M 0xA39C,
-  0xA7B4). Its skies are baked as turning at one rate (K, 2026-11-12), the one at which its planes slide through its
-  curves at its top speed: at its highest, 160 units a frame (the `move.l` at M 0x31B8, of four by gear and car) the
-  index is 220's, the limit 15.86 pixels, reached in 7 frames, the front 15 one way and 16 the other and the back 7 and
-  8, each taken at their mean, while the car turns 160 ÷ R radians a frame through a curve of R positions. So a plane
-  turns its pixels a frame × R ÷ 160 a radian, R 7,000 positions (`TURN_RADIUS`, K, 2026-11-12), its roads' sharpest
-  common curves', a twelfth of both roads' curves' length: 5.73 pixels a degree for the back (2,062 a turn) and 11.84
-  for the front (4,261), each laid round from its seam ([Sky baking](original-road-data.md#sky-baking)). As this game
-  turns its sky with the car's heading, the radius sets only how narrow its pictures are laid, not how fast its sky
-  moves on the screen: at 7,000 the back plane's about 1.4 times narrower than the original draws them; at its
-  longest curves', 40,000, they would be 7.8 times.
+  0xA7B4). As this game turns its sky with the car's heading, its skies do not read the slide: each band is laid at its
+  own scale ([Sky baking](original-road-data.md#sky-baking)).
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (its shared word 0x500, M 0xA1EE), so that a picture's bottom row lies its scene's offset below the horizon less
   the screen's 240 rows, whatever the road's rows. Along a scene the program
@@ -338,8 +331,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   92 to 96 positions, where its road shows 0.809 to 0.815 pixels a unit; so it is 97.3 units, 1.969 m, and a unit
   across is 20.2 mm. The other car's is 63 columns, 77.6 units.
 - **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its fade
-  begins, laid over its 96 ticks at 200 km/h; a sky's yaw is its back plane facing its middle column where its scene
-  loads, turning at its one rate ([its skies](#its-skies)).
+  begins, laid over its 96 ticks at 200 km/h; a sky's yaw is its facing band's middle column where its scene
+  loads, of its band's pixels a turn ([its skies](#its-skies)).
 - **Its objects** of kind 0 stand where their records put them, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a

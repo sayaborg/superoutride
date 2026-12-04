@@ -5,9 +5,9 @@
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { bakeSky } from '../shared/sky-baking.js';
+import type { SkyBands } from '../shared/sky-baking.js';
 import { paletteColor } from '../pole-position-hardware/colors.js';
-import { PIXEL_ASPECT } from '../pole-position-hardware/display.js';
+import { SCREEN_COLUMNS } from '../pole-position-hardware/display.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
 import { BACKGROUND_BOTTOM } from './pole-position-ii-constants.js';
 
@@ -103,10 +103,10 @@ function tilePixels(p: PolePositionII, word: number): number[] {
 }
 
 /**
- * Course `course`'s sky: its panorama the back layer, one a turn (its 2048 pixels), its rows the screen shows, its bottom
+ * Course `course`'s sky bands: its panorama the one band (its 2048 pixels), its rows the screen shows, its bottom
  * `BACKGROUND_BOTTOM` rows below the horizon; over its top row's one color, the ramp, and `ground` below the horizon.
  */
-export function polePositionIISky(p: PolePositionII, course: number, name: string, ground: number) {
+export function polePositionIISky(p: PolePositionII, course: number, ground: number): SkyBands {
   const map = readPanorama(p, course);
   const width = PANORAMA_COLUMNS * TILE;
   const height = (ROWS - HIDDEN) * TILE;
@@ -119,9 +119,9 @@ export function polePositionIISky(p: PolePositionII, course: number, name: strin
     }
   const top = new Set(pixels.subarray(0, width));
   if (top.size !== 1) throw romDiffers(`Course ${course}'s background's top row is not one color`);
-  return bakeSky(
-    name,
-    { layers: [{ width, pixels, bottom: BACKGROUND_BOTTOM }], facing: 0, ramp: { rows: [...top], below: ground } },
-    PIXEL_ASPECT,
-  );
+  return {
+    layers: [{ width, pixels, bottom: BACKGROUND_BOTTOM, middle: SCREEN_COLUMNS / 2 }],
+    facing: 0,
+    ramp: { rows: [...top], below: ground },
+  };
 }

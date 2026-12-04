@@ -303,20 +303,19 @@ each course its own, set once at the race's start and not changed along it (`con
   lie, 1/64 of the rate a row from its bottom row up, in strips whose bounds a course's table gives (S 0x2652): one row
   each in SPAIN, else 3 to 6 strips, from 1 to 2.5 times the bottom strip's turn. The lower picture turns 1.375 times as
   fast as the clouds' bottom strip and BG0's band 1.625 times. These rates are not laid (K, 2026-11-10): the sky turns
-  exactly with the car's heading, every layer alike, and only its pictures' size is the original's. Each picture is a
-  layer, the clouds' not cut into strips, and turns once in 6 pictures, 1,536 pixels (`SKY_TURN`), the whole number
-  nearest its own size ([Sky baking](original-road-data.md#sky-baking)), chosen to the sky's 1,504 columns, the ratio of
-  Sega's back; its rows at its pixels' aspect × 1504/1536, 305 each way from the horizon.
+  exactly with the car's heading, every band alike. Each picture is a band, the clouds' not cut into strips, 256
+  pixels, six copies a turn (1,536 pixels, `SKY_TURN`) at 0.979 its size across and down
+  ([Sky baking](original-road-data.md#sky-baking)), its rows also at its pixels' aspect.
 - **Their rows.** On level road the road's first line lies at BG1's row 142 and BG0's row 140 (M 0x52E6, 0x5316, the
   road from the TC0150ROD's line 116, which is not confirmed): the clouds' 96 rows from 142 to 47 rows above it, the
   lower picture from 46 above it to 33 rows below it and BG0's band from 36 above it to 3 below. Where no band lies,
   above the clouds too, the cleared tile's color in line 0.
 - **Their colors.** A course's three lines from its 16 bytes at M 0xC5A0 (M 0x6E4A to 0x6ED6), its dry colors; the
   rain's and the lightning's, which the original fades in at random times, are not drawn.
-- **Their facing.** The layers overlap as at a race's start, every layer's column 0 at the camera's centre at the
-  start's heading, the line's (`SKY_MIDDLE`; an estimate, not confirmed: where the road vanishes on the original's
+- **Their facing.** Every band's middle, its column at the screen's middle at the start's heading, the line's, is its
+  column 0 (`SKY_MIDDLE`; an estimate, not confirmed: where the road vanishes on the original's
   screen at the start is not read, nor BG0's scroll at a race's start, which a run of both programs to a race's start
-  would confirm). A turn of whole pictures has no seam of its own; a picture's last column does not continue into its
+  would confirm). A turn of whole pictures wraps; a picture's last column does not continue into its
   first as read (the clouds' differ in 32 to 71 of their 96 rows, neighbouring columns in 80 at most), so each layer
   shows its picture's edge every 256 pixels, six a turn, one at the camera's centre at the start. The original's screen
   shows that edge too: its tilemap holds a picture's copies side by side, at columns 0 and 32, and repeats after its 512

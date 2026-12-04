@@ -18,7 +18,7 @@ import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '.
 import { layCourse } from '../shared/circuit-layout.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
-import { bakeSky, skyYawOrigin } from '../shared/sky-baking.js';
+import { SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
 import { bendOf, profileOf, withinRise, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -78,7 +78,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 13;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 14;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -396,6 +396,7 @@ export function continentalCircusCourses(set: RomSet) {
   const unit = lateral * UP;
   const limit = carLimit(sub) * pixelMetres;
   const outputs = new OriginalOutputs();
+  const skyBands = new SkyBandsReport();
   // Its things: each lap's stations' descriptions, each joined thing one picture, drawn once for all its courses, a
   // pixel its own car's line's at its full size; its side faces and ceilings are bands, not among them.
   const sprites = assembleContinentalCircusSprites(set);
@@ -643,8 +644,8 @@ export function continentalCircusCourses(set: RomSet) {
       ...pitStrips,
     ];
     const sky = `${id}-sky`;
-    const skyBands = continentalCircusSky(main, tiles, c);
-    outputs.file(`images/${sky}.json`, JSON.stringify(bakeSky(sky, skyBands, UP)));
+    const skyLayers = continentalCircusSky(main, tiles, c);
+    outputs.file(`images/${sky}.json`, JSON.stringify(skyBands.bake(sky, skyLayers, UP)));
     const limits = {
       left: [
         [0, -limit],
@@ -731,7 +732,7 @@ export function continentalCircusCourses(set: RomSet) {
     const lineWords = [attributes.open, ...zones.map((z) => attributes.of(z.kind))];
     accountCourses.push({
       ...laps[c]!.account,
-      skyLayers: skyBands.layers.length,
+      skyLayers: skyLayers.layers.length,
       groups: new Set([
         ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
         ...(pits.length ? roadBGroups : []),
@@ -811,6 +812,7 @@ export function continentalCircusCourses(set: RomSet) {
     outputs,
     report: {
       account: continentalCircusAccount(accountCourses, described, bankWords),
+      skyBands: skyBands.bands,
       laps: LAPS,
       lateralMetres: Number(lateral.toPrecision(5)),
       // Its things' pictures: how many, those joined of several descriptions, and the most body parts one has.

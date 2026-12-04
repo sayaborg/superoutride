@@ -46,7 +46,6 @@ const SKIES = Object.freeze({
   scenes: [0x9274, 0x8e20],
   sizes: [0x92f6, 0x8ec8],
   planeRam: [0x9c000, 0x94000],
-  turn: [2880, 4320],
   rows: 0xeb8,
 });
 
@@ -91,7 +90,7 @@ test("a scene's picture is its columns side by side, its bottom row its offset b
   const tiles = new Uint8Array(32 * 8);
   tiles[4 * 32] = 0x3f; // tile 1's top-left pixel pen 3, the next pen 15 (not drawn)
   const [scene] = boardScenes(main, SKIES, 1, 0);
-  const picture = scenePicture(main, SKIES, tiles, scene);
+  const picture = scenePicture(main, tiles, scene);
   assert.equal(picture.width, 32);
   assert.equal(picture.pixels.length, 32 * 15 * 16);
   // Row 14's first pixel row, column 0: pen 3 in entry 0, then pen 15 transparent.
@@ -100,13 +99,13 @@ test("a scene's picture is its columns side by side, its bottom row its offset b
   assert.equal(picture.pixels[at + 1], TRANSPARENT);
   assert.equal(picture.pixels[0], TRANSPARENT); // above its first row
   assert.equal(picture.bottom, 15 * 16 - -32 - 240);
-  assert.equal(picture.turn, SKIES.turn[1]);
+  assert.equal(picture.middle, SKY_MIDDLE);
   // A tile taking an entry the scene loads none of is refused.
   const none = program({ entries: 0 });
-  assert.throws(() => scenePicture(none, SKIES, tiles, boardScenes(none, SKIES, 1, 0)[0]), /entry 0 it loads none of/);
+  assert.throws(() => scenePicture(none, tiles, boardScenes(none, SKIES, 1, 0)[0]), /entry 0 it loads none of/);
 });
 
-test("the sky's ramp is the road layer's rows, a line's band one pen of its entry; the back plane faces", () => {
+test("the sky's ramp is the road layer's rows, a line's band one pen of its entry; a plane with no scene no band", () => {
   const main = program();
   // A road layer's palette: entry 25's pens 0 and 5.
   const palette = Array.from({ length: 64 }, () => new Array(16).fill(0));
@@ -126,8 +125,7 @@ test("the sky's ramp is the road layer's rows, a line's band one pen of its entr
   assert.throws(() => skyRamp(road, SKIES, palette), /no single color/);
   put(0x5000, [0, 0, 25]);
   const sky = boardSky(main, SKIES, [new Uint8Array(1024), new Uint8Array(1024)], road, palette, undefined, undefined);
-  assert.equal(sky.facing, 0);
-  assert.equal(sky.layers[1].overlap, SKY_MIDDLE - (SKY_MIDDLE * SKIES.turn[0]) / SKIES.turn[1]);
+  assert.deepEqual([sky.facing, sky.layers.length], [0, 0]);
 });
 
 test("a line's runs are its pens' from its centre, its surface's runs, the lines between and its ends' ground or clear", () => {

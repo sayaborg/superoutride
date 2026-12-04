@@ -103,8 +103,8 @@ export function stageSky(
 
   return {
     layers: [
-      layer(long(main, entry + 6), BACK_PAGES, main[entry + 1]!),
-      { ...layer(long(main, entry + 2), FRONT_PAGES, main[entry]!), overlap: BACKGROUND_SCROLL.overlap },
+      { ...layer(long(main, entry + 6), BACK_PAGES, main[entry + 1]!), middle: BACKGROUND_SCROLL.middle },
+      { ...layer(long(main, entry + 2), FRONT_PAGES, main[entry]!), middle: BACKGROUND_SCROLL.front },
     ],
     facing: 0,
     ramp: rampRows(Array.from({ length: RAMP_WORDS }, (_, k) => paletteRgb555(word(main, ramp + 2 * k)))),

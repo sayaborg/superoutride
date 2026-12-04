@@ -26,8 +26,6 @@ export interface BoardSkies {
   readonly sizes: readonly [number, number];
   /** Each plane's tile words' RAM, as the main program addresses it. */
   readonly planeRam: readonly [number, number];
-  /** The pixels each plane turns a turn. */
-  readonly turn: readonly [number, number];
   /** The road CPU program's `lea` of the sky's rows. */
   readonly rows: number;
 }
@@ -37,8 +35,6 @@ export interface BoardSkies {
  * first, its horizontal scroll 8, the screen 256 pixels wide: 8 + 128. Every plane faces it where it is loaded.
  */
 export const SKY_MIDDLE = 8 + 128;
-/** The back plane's pixel behind the facing, where a plane turning no whole number of its pictures has its seam. */
-export const skySeam = (board: BoardSkies) => SKY_MIDDLE + board.turn[0] / 2;
 /**
  * The screen's first row below the horizon less a scene's row offset: a plane's pixel row Y shows at screen row
  * Y − (y + h), the road's h rows above its last line (239) at the horizon, so a scene's bottom pixel row lies
@@ -102,25 +98,25 @@ export function boardScenes(main: Uint8Array, board: BoardSkies, plane: Plane, s
 
 /** A record's columns where its scene clears its plane, each column tile 0 (CISCO HEAT's M 0xA2E6). */
 const NO_COLUMNS = 0xffffffff;
-/** A plane showing no picture. */
-const noScene = (board: BoardSkies, plane: Plane): SkyBand => ({
-  width: 1,
-  pixels: new Int32Array([TRANSPARENT]),
-  bottom: 0,
-  turn: board.turn[plane],
-});
 
-/**
- * A scene's picture as the sky lays it, none where its columns are 0xFFFFFFFF: its tile columns side by side, its rows from the plane's first, the tiles' pens
- * in their palette entries' RGB555 (`TRANSPARENT` at pen 15 and above its first row), its bottom row's place below the
- * horizon, and its plane's turn.
- */
-export function scenePicture(main: Uint8Array, board: BoardSkies, tiles: Uint8Array, scene: BoardScene): SkyBand {
-  if (scene.from === NO_COLUMNS) return noScene(board, scene.plane);
+/** A scene's picture's width, pixels: its tile columns'; none where its columns are 0xFFFFFFFF. */
+export function sceneWidth(scene: BoardScene): number | null {
+  if (scene.from === NO_COLUMNS) return null;
   const columns = (scene.to - scene.from) / scene.stride + 1;
   if (!Number.isInteger(columns)) throw romDiffers(`A scene's columns at 0x${scene.from.toString(16)} are not whole`);
+  return columns * TILE;
+}
+
+/**
+ * A scene's picture as the sky lays it, none where its columns are 0xFFFFFFFF: its tile columns side by side, its rows
+ * from the plane's first, the tiles' pens in their palette entries' RGB555 (`TRANSPARENT` at pen 15 and above its first
+ * row), its bottom row's place below the horizon, and `SKY_MIDDLE` at the middle.
+ */
+export function scenePicture(main: Uint8Array, tiles: Uint8Array, scene: BoardScene): SkyBand | null {
+  const width = sceneWidth(scene);
+  if (width === null) return null;
+  const columns = width / TILE;
   const height = (scene.top + scene.rows) * TILE;
-  const width = columns * TILE;
   const pixels = new Int32Array(width * height).fill(TRANSPARENT);
   const palettes = Array.from({ length: scene.entries }, (_, e) => paletteEntry(main, scene.palette, e));
   for (let c = 0; c < columns; c++) {
@@ -136,7 +132,7 @@ export function scenePicture(main: Uint8Array, board: BoardSkies, tiles: Uint8Ar
         }
     }
   }
-  return { width, pixels, bottom: height - scene.y - BELOW, turn: board.turn[scene.plane] };
+  return { width, pixels, bottom: height - scene.y - BELOW, middle: SKY_MIDDLE };
 }
 
 /** The road layer's rows above the horizon, from a road CPU's table of them: a line, scroll, entry. */
@@ -168,10 +164,9 @@ export function skyRamp(
 }
 
 /**
- * The sky of the back plane's scene `back` and the front plane's `front` (either absent where its plane shows none), over
- * the ramp in the road layer's palette `palette`: the back plane facing, the front's pixel f over the back's f × (the
- * back's turn ÷ the front's) + the overlap at which both face `SKY_MIDDLE`, as the program loads them; each laid round
- * from the back plane's seam (`skySeam`).
+ * The sky of the back plane's scene `back` and the front plane's `front` (either absent where its plane shows none, and
+ * no band where it shows no picture), over the ramp in the road layer's palette `palette`: the back plane facing where
+ * it shows one, else the front; both facing `SKY_MIDDLE`, as the program loads them.
  */
 export function boardSky(
   main: Uint8Array,
@@ -183,12 +178,8 @@ export function boardSky(
   front: BoardScene | undefined,
 ): SkyBands {
   const ramp = skyRamp(road, board, palette);
-  const layers = [
-    back ? scenePicture(main, board, tiles[0], back) : noScene(board, 0),
-    {
-      ...(front ? scenePicture(main, board, tiles[1], front) : noScene(board, 1)),
-      overlap: SKY_MIDDLE - (SKY_MIDDLE * board.turn[0]) / board.turn[1],
-    },
-  ];
-  return { layers, facing: 0, seam: skySeam(board), ramp };
+  const layers = [back && scenePicture(main, tiles[0], back), front && scenePicture(main, tiles[1], front)].filter(
+    (band): band is SkyBand => !!band,
+  );
+  return { layers, facing: 0, ramp };
 }

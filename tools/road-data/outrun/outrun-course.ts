@@ -13,7 +13,7 @@ import { micrometre } from '../shared/section-writing.js';
 import { roadObjects, type EntryRead, type ObjectPlacement, type ReadOutcome } from './outrun-scenery.js';
 import { outrunAccount } from './outrun-account.js';
 import { stageSky } from './outrun-backgrounds.js';
-import { bakeSky, SKY_HORIZON } from '../shared/sky-baking.js';
+import { SKY_HORIZON, SkyBandsReport } from '../shared/sky-baking.js';
 import { lineAhead } from '../out-run-hardware/object-approach.js';
 import { figureUse, goalFigurePlacements, goalFigures, readGoalStop } from './outrun-goal-figures.js';
 import {
@@ -39,7 +39,7 @@ import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { UNIT_METRES } from '../out-run-hardware/constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 88;
+export const CONVERSION_VERSION = 89;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {
@@ -184,9 +184,10 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   for (const thing of joined) outputs.file(thing.image.path, thing.image.bytes);
   for (const piece of joining.pieces()) outputs.piece(piece);
   // Each stage's sky, baked from its background.
+  const skyBands = new SkyBandsReport();
   for (const number of rows.flat()) {
     const name = skyName(number);
-    const text = JSON.stringify(bakeSky(name, stageSky(programs.main, tiles, stages.get(number)!), PIXEL_ASPECT));
+    const text = JSON.stringify(skyBands.bake(name, stageSky(programs.main, tiles, stages.get(number)!), PIXEL_ASPECT));
     outputs.file(`images/${name}.json`, text);
   }
   return {
@@ -201,6 +202,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       plan: routes.map((route, k) => ({ route: route.id, ...plan[k]! })),
       unlayered: joining.unlayered(),
       skies: rows.flat().map(skyName),
+      skyBands: skyBands.bands,
       account: outrunAccount(programs.main, {
         stages: rows.flat().map((number) => stages.get(number)!),
         rows,

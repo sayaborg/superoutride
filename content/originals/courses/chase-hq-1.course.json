@@ -1110,7 +1110,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-0", "horizonY": 320, "yawOrigin": 315.43515 },
+          "background": { "image": "chase-hq-sky-0-3-0", "horizonY": 320, "yawOrigin": 356.342944 },
           "transition": 0
         }
       ],
@@ -6732,19 +6732,19 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-0", "horizonY": 320, "yawOrigin": 315.43515 },
+          "background": { "image": "chase-hq-sky-0-3-0", "horizonY": 320, "yawOrigin": 356.342944 },
           "transition": 0
         },
         {
           "at": { "joint": "s15", "offset": 24.569664 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 315.43515 },
+          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 356.342944 },
           "transition": 35.558831
         },
         {
           "at": { "joint": "c25", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 315.43515 },
+          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 356.342944 },
           "transition": 59.264718
         }
       ],
@@ -7170,7 +7170,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 280.806244 },
+          "background": { "image": "chase-hq-sky-0-3-1", "horizonY": 320, "yawOrigin": 321.714038 },
           "transition": 0
         }
       ],
@@ -11797,7 +11797,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 280.806244 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 321.714038 },
           "transition": 29.632359
         }
       ],
@@ -15924,7 +15924,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 232.700775 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 273.608569 },
           "transition": 0
         }
       ],
@@ -16666,13 +16666,13 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 193.911713 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 234.819506 },
           "transition": 0
         },
         {
           "at": { "joint": "s1", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 193.911713 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 234.819506 },
           "transition": 82.970605
         }
       ],
@@ -17213,7 +17213,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 184.536713 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 225.444506 },
           "transition": 0
         }
       ],
@@ -20376,7 +20376,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 192.212494 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 233.120288 },
           "transition": 0
         }
       ],
@@ -20632,7 +20632,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 0
         }
       ],
@@ -21118,7 +21118,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 0
         }
       ],
@@ -21649,7 +21649,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 0
         }
       ],
@@ -22474,13 +22474,13 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-2", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 0
         },
         {
           "at": { "joint": "s0", "offset": 24.569664 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 121.120767
         }
       ],
@@ -23143,7 +23143,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 284.907806 },
+          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 325.8156 },
           "transition": 0
         }
       ],
@@ -25164,13 +25164,13 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 272.427338 },
+          "background": { "image": "chase-hq-sky-0-3-3", "horizonY": 320, "yawOrigin": 313.335131 },
           "transition": 0
         },
         {
           "at": { "joint": "c3", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-4", "horizonY": 320, "yawOrigin": 272.427338 },
+          "background": { "image": "chase-hq-sky-0-3-4", "horizonY": 320, "yawOrigin": 313.335131 },
           "transition": 29.632359
         }
       ],
@@ -27535,13 +27535,13 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-3-4", "horizonY": 320, "yawOrigin": 256.724213 },
+          "background": { "image": "chase-hq-sky-0-3-4", "horizonY": 320, "yawOrigin": 297.632006 },
           "transition": 0
         },
         {
           "at": { "joint": "s1", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-4", "horizonY": 320, "yawOrigin": 256.724213 },
+          "background": { "image": "chase-hq-sky-0-1-4", "horizonY": 320, "yawOrigin": 297.632006 },
           "transition": 0
         }
       ],
@@ -28718,7 +28718,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-4", "horizonY": 320, "yawOrigin": 246.880463 },
+          "background": { "image": "chase-hq-sky-0-1-4", "horizonY": 320, "yawOrigin": 287.788256 },
           "transition": 0
         }
       ],
@@ -36868,19 +36868,19 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-5", "horizonY": 320, "yawOrigin": 246.880463 },
+          "background": { "image": "chase-hq-sky-0-1-5", "horizonY": 320, "yawOrigin": 287.788256 },
           "transition": 29.632359
         },
         {
           "at": { "joint": "s14", "offset": 98.278657 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-6", "horizonY": 320, "yawOrigin": 246.880463 },
+          "background": { "image": "chase-hq-sky-0-1-6", "horizonY": 320, "yawOrigin": 287.788256 },
           "transition": 29.632359
         },
         {
           "at": { "joint": "c24", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 246.880463 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 287.788256 },
           "transition": 29.632359
         }
       ],
@@ -37582,7 +37582,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -38481,7 +38481,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -38990,7 +38990,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -39683,7 +39683,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -40314,7 +40314,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -41229,7 +41229,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 293.931244 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 334.839038 },
           "transition": 0
         }
       ],
@@ -41998,7 +41998,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 282.505463 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 323.413256 },
           "transition": 0
         }
       ],
@@ -43641,7 +43641,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 282.505463 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 323.413256 },
           "transition": 0
         }
       ],
@@ -44276,7 +44276,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 283.970306 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 324.8781 },
           "transition": 0
         }
       ],
@@ -49744,19 +49744,19 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 283.970306 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 324.8781 },
           "transition": 0
         },
         {
           "at": { "joint": "s23", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 283.970306 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 324.8781 },
           "transition": 23.705887
         },
         {
           "at": { "joint": "c32", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 283.970306 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 324.8781 },
           "transition": 23.705887
         }
       ],
@@ -50675,7 +50675,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 251.040619 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 291.948413 },
           "transition": 0
         }
       ],
@@ -51570,7 +51570,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 218.989838 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 259.897631 },
           "transition": 0
         }
       ],
@@ -52207,7 +52207,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
-          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 159.107025 },
+          "background": { "image": "chase-hq-sky-0-1-7", "horizonY": 320, "yawOrigin": 200.014819 },
           "transition": 0
         }
       ],

@@ -289,17 +289,17 @@ green and blue, each word's high byte the color's eight bits.
   gradient; rows 28 to 43 the last of them; rows 44 to 59 the blank tile 0x7F. The picture's 144 rows lie above the
   horizon and the ground's below it: the picture's last row is the last above the horizon, the gradient beginning on the
   next, where every course's front scenery also ends. Rows 60 to 63 and 0 to 27, 256 rows (`BACK_ROWS`), are laid three
-  times a turn (`BACK_REPEATS`), 1536 columns, the picture's column 0 the sky's pixel 0 (the clouds repeat every 512
-  pixels and nothing faces by them), its bottom row 111 rows below the horizon.
+  times (`BACK_REPEATS`), a band of 1536 pixels, one copy a turn at 0.979 its size, its middle its column 0 (the clouds
+  repeat every 512 pixels and nothing faces by them), its bottom row 111 rows below the horizon.
 - **The front layer.** Face 1's band, its rows 8 to 15 (`FRONT_ROWS`): the slave's 0x2030 writes a column's 8 tile
   words, from data 0x212000 + 16 × its id, a word a row. The faces' y scrolls follow the road's horizon row (the slave's
   0x21A2 keeps its address in $40901C; the master's 0x65A6 sets face 1's y to 0xF0 less that row and face 0's one more,
   MONACO's face 1 sixteen more than the others'), so with the two faces' display offsets the same the band's top lies 97
   rows below the picture's top (MONACO's 81). The scenery then ends on the first row below the horizon on every course:
   JAPAN's, ITALY's and USA's on the band's row 47, MONACO's city on its row 63, its band raised 16 for it; this is why
-  the offsets are taken to be the same. The front's bottom row lies 16 rows below the horizon (MONACO's 0). Its turn is
-  192 of the original's columns (`FRONT_COLUMNS`), 1536 pixels, the back's, its pixel 0 over the back's: the least
-  scaling, not the original's own turn of its columns (USA's would be 0.56). Its columns are the arrangement's.
+  the offsets are taken to be the same. The front's bottom row lies 16 rows below the horizon (MONACO's 0). It is 192
+  of the original's columns (`FRONT_COLUMNS`), a band of 1536 pixels, one copy a turn at 0.979 its size, its middle its
+  pixel 0, as the back's. Its columns are the arrangement's.
 - **The ramp.** Above the picture, its top row's color every row; below the back layer, its last row's.
 - **Facing.** The sky's pixel 0 lies at the line's heading and its pixels run rightward as the road turns right; each
   course's sky yaw origin shows it at the camera's centre at the course's start, the line (`skyYawOrigin(0, 1536)`,

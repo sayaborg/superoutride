@@ -42,7 +42,7 @@ import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { tableRuns } from '../out-run-hardware/hills.js';
 import { overlaps } from '../shared/screen-pieces.js';
 import { tableGrades } from '../out-run-hardware/table-grades.js';
-import { sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
 import {
@@ -1131,7 +1131,7 @@ function sectionSkies(frame: SectionFrame) {
   const heading = l.world.heading + l.line.pose(alongAt(span.clock)(from)).heading;
   const yawOrigin = micrometre(
     sectionYawOrigin(
-      skyYawOrigin(BACKGROUND_SCROLL.middle, BACK_WIDTH),
+      skyYawOrigin(BACKGROUND_SCROLL.middle, bandTurn(BACK_WIDTH)),
       ((heading - section.courseStart) * 180) / Math.PI,
     ),
   );

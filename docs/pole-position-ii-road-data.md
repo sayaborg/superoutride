@@ -342,7 +342,7 @@ fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
 ## POLE POSITION II's sky
 
 Each course's sky is its background's panorama (`pole-position-ii-backgrounds`), laid by [Sky
-baking](original-road-data.md#sky-baking) as its one layer:
+baking](original-road-data.md#sky-baking) as its one band:
 
 - **Its panorama.** The background's tile map is 64 columns of 16 rows of 8-pixel tiles, scrolled by the high word
   of $8180 (written to 0xC000), which gains the curve times the speed each frame (the first program's 0x1CF6); the second
@@ -355,11 +355,11 @@ baking](original-road-data.md#sky-baking) as its one layer:
   2 bits a pixel, a row two bytes (the left four pixels' and the right's), a pixel's high bit in a byte's high nibble and
   its low bit in the low; its four pens are the background PROM's four entries of its color, each the palette's color.
   The screen shows the map's rows 2 to 15, its last row `BACKGROUND_BOTTOM` rows below the horizon.
-- **Laid.** Its panorama is the back layer, once a turn: the original scrolls about twice that a turn, its curves' sum
+- **Laid.** Its panorama is the one band, one copy a turn at 0.734 its size across and down: the original scrolls about twice that a turn, its curves' sum
   twice over, but one picture turns by the camera's angle alone ([Rules of the
   originals](original-road-data.md#rules-of-the-originals), One hardware). Its ramp is its top row's one color (the sky
   tile's), and below the horizon the ground's, the road picture's edge. It faces as at GO, its scroll 0 (the second
-  program's 0x05AE): the screen's middle column, 128, at this game's camera's centre.
+  program's 0x05AE): its middle the screen's middle column, 128, at this game's camera's centre.
 
 ## POLE POSITION II's read account
 

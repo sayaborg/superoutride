@@ -98,8 +98,8 @@ what this chapter says of its code was found. Both CPUs are 68000s; the main CPU
   entry's offset − 1 rows below the horizon (the offset is 10: their last 10 rows lie under the road). At the road's
   heading h the front scrolls F = −h and the back ⌊3 (F & 0x7FF) / 4⌋ (M 0x1D0EE to 0x1D14A, encrypted, read from the
   program decrypted locally), both 0 at heading 0, so by the layers' middles ([Sky
-  baking](original-road-data.md#sky-baking)) the screen's middle shows the front's pixel 1888 and the back's 1376, and
-  the front's pixel f lies over the back's 0.75f − 40. The ramp is the stage's sky ramp, laid as the hardware's road
+  baking](original-road-data.md#sky-baking)) the screen's middle shows the front's pixel 1888 and the back's 1376, each
+  band's middle. The ramp is the stage's sky ramp, laid as the hardware's road
   code lays it ([Sky baking](original-road-data.md#sky-baking), `rampRows`), the sub CPU's line list OUTRUN's bytes at
   0x1264.
 

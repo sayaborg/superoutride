@@ -1,9 +1,9 @@
 /**
  * CHASE H.Q.'s skies ([Original road data](../../../docs/original-road-data.md#sky-baking)): the bands its two tile
  * layers draw above the horizon, each 96 columns of tiles, 768 pixels: the far band (BG1's upper 18 rows), which faces
- * the sky and turns a turn of its 768 pixels, and the nearer bands (BG1's lower 6 rows and BG0's), which turn 2.4 and
- * 3.2 times as fast; each colored by its palette line in the scene's colors; and where along a course its set, mode and
- * scene change and over what length, each found by the instructions that read it.
+ * the sky, and the nearer bands (BG1's lower 6 rows and BG0's); each colored by its palette line in the scene's colors;
+ * and where along a course its set, mode and scene change and over what length, each found by the instructions that
+ * read it.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -12,20 +12,16 @@ import { rgb555Of } from '../taito/palette.js';
 import { bottomLayer, TILE, tilePen, TRANSPARENT_PEN } from '../taito/tc0100scn.js';
 import type { ChaseHqRecord } from './chase-hq-road.js';
 
-/** A band's columns, and the far band's pixels a turn. */
+/** A band's columns, and its pixels: the far band's a turn of the original's road (`coursePieces`). */
 export const SKY_COLUMNS = 96;
 export const SKY_TURN = SKY_COLUMNS * TILE;
-/**
- * The nearer bands' turns over the far band's: their turn tables' 384/g and 512/g over its 160/g (K, 2026-11-08), BG1's
- * lower rows by the first and BG0's by the second, the two swapped in mode 4 (0x62E4).
- */
-export const NEARER_TURNS = Object.freeze({ lower: 2.4, near: 3.2 });
 /** Where a band's bottom row lies against the horizon on level road, the first row below it 0: BG1's row r at r − 183. */
 const rowBelow = (row: number) => row - 183;
-/** The far band's pixel at the screen's middle at the stage's start, heading 0, where the road vanishes (column 175). */
+/**
+ * Every band's pixel at the screen's middle at the stage's start, heading 0, where the road vanishes (column 175), each
+ * band's scroll 0 there.
+ */
 export const SKY_MIDDLE = 175;
-/** The far band's pixel behind the start's heading, where a nearer band's turn has its seam (K, 2026-11-08). */
-export const SKY_SEAM = SKY_MIDDLE + SKY_TURN / 2;
 
 const long = (high: number, low: number) => high * 0x10000 + low;
 
@@ -127,7 +123,7 @@ function bandPixels(
 /**
  * The sky of far set `set`, background mode `mode` and scene `scene`, tiles from graphics `gfx`: its layers in the
  * order the chip draws them (BG1's far band and lower rows, its bottom layer, then BG0's band over them), the far band
- * facing, each nearer band's seam behind the start's heading; black (the palette's entry 0) where no band lies.
+ * facing, each band's `SKY_MIDDLE` at the middle; black (the palette's entry 0) where no band lies.
  */
 export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode: number, scene: number): SkyBands {
   const t = tables(main);
@@ -138,21 +134,15 @@ export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode:
     return Array.from({ length: 16 }, (_, k) => rgb555Of(word(main, at + 2 * k)));
   };
   const [far, lower, near] = [t.far(set, mode), t.lower(mode), t.near(mode)];
-  const turns = mode === 4 ? { lower: NEARER_TURNS.near, near: NEARER_TURNS.lower } : NEARER_TURNS;
-  const band = (rows: readonly BandRow[], opaque: boolean, bottomRow: number, turn?: number): SkyBand => ({
+  const band = (rows: readonly BandRow[], opaque: boolean, bottomRow: number): SkyBand => ({
     width: SKY_TURN,
     pixels: bandPixels(main, gfx, rows, colorsOf, opaque),
     bottom: rowBelow(bottomRow),
-    ...(turn === undefined ? {} : { turn: SKY_TURN * turn, overlap: 0 }),
+    middle: SKY_MIDDLE,
   });
   return {
-    layers: [
-      band(far, true, far.length * TILE - 1),
-      band(lower, true, 191, turns.lower),
-      band(near, false, 191, turns.near),
-    ],
+    layers: [band(far, true, far.length * TILE - 1), band(lower, true, 191), band(near, false, 191)],
     facing: 0,
-    seam: SKY_SEAM,
     ramp: { rows: [t.black], below: t.black },
   };
 }

@@ -42,7 +42,7 @@ import {
   assembleTurboOutrunSprites,
   assembleTurboOutrunTiles,
 } from './turbo-outrun-rom.js';
-import { bakeSky, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { stageBands } from './turbo-outrun-backgrounds.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
@@ -86,7 +86,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 63;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 64;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -168,7 +168,7 @@ export function turboOutrunCourses(set: RomSet) {
     ]),
   );
   const camera = cameraDistance(CAMERA_DEFINITION);
-  const yawBase = skyYawOrigin(BACKGROUND_SCROLL.middle, BACK_WIDTH);
+  const yawBase = skyYawOrigin(BACKGROUND_SCROLL.middle, bandTurn(BACK_WIDTH));
   // SAND reaches the car's lateral limit: as OUTRUN's 0xC2B0, the program's 0x16266 holds the car's x (0x260050) within
   // the word it adds at 0x16274 of its road's centre, that far beyond the road's outer lane edge.
   const beyond = micrometre((word(programs.main, LATERAL_LIMIT) - CENTRE_INSIDE) * UNIT_METRES);
@@ -308,6 +308,7 @@ export function turboOutrunCourses(set: RomSet) {
       dip: { ...DIP, ...layout.mounds },
     };
   });
+  const skyBands = new SkyBandsReport();
   return {
     courses,
     runs,
@@ -320,8 +321,13 @@ export function turboOutrunCourses(set: RomSet) {
     // Each stage's sky, baked from its background.
     skies: stages.map((stage, n) => ({
       name: skyName(stage.name),
-      document: bakeSky(skyName(stage.name), stageBands(programs.main, planes, n, stage.sky.ramp.rgb555), PIXEL_ASPECT),
+      document: skyBands.bake(
+        skyName(stage.name),
+        stageBands(programs.main, planes, n, stage.sky.ramp.rgb555),
+        PIXEL_ASPECT,
+      ),
     })),
+    skyBands: skyBands.bands,
     beyond,
     reach,
     // What the legs' runs read, placed or not, and each stage's tables.
@@ -770,6 +776,7 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
       plan: built.plan.map((leg, k) => ({ course: courseId(k), ...leg })),
       unlayered: built.unlayered,
       skies: skies.length,
+      skyBands: built.skyBands,
       account: built.account,
     },
   };

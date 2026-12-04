@@ -23,7 +23,7 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
-import { bakeSky, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
 import { RECORD_UNITS, stepHeight } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import {
@@ -89,7 +89,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 23;
+export const TOP_SPEED_CONVERSION_VERSION = 24;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -353,6 +353,7 @@ export function topSpeedCourses(set: RomSet) {
   for (const b of bankBands.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
   const skies = new Set<string>();
+  const skyBands = new SkyBandsReport();
   // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses' records reach, the
   // records past the goal with them (K, 2026-12-02).
   const all = [
@@ -712,7 +713,9 @@ export function topSpeedCourses(set: RomSet) {
         const sky = k.state;
         outputs.file(
           `images/${k.image}.json`,
-          JSON.stringify(bakeSky(k.image, topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1)),
+          JSON.stringify(
+            skyBands.bake(k.image, topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1),
+          ),
         );
       }
     for (const c of recordSkies) {
@@ -735,7 +738,7 @@ export function topSpeedCourses(set: RomSet) {
     counted.overpasses.records += records.filter((r) => r.record.event === OVERPASS).length;
     counted.overpasses.dark += under.length;
     const path = new CoursePath(pieces);
-    const yawOrigin = skyYawOrigin(SKY_MIDDLE, SKY_TURN);
+    const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
     // Its colors' stretches, each place's: its change's colors, then where it is drawn as on a hill or dark.
     const onHills = hills(
       main,
@@ -1168,6 +1171,7 @@ export function topSpeedCourses(set: RomSet) {
       positionMetres: Number(POSITION_METRES.toPrecision(6)),
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,
+      skyBands: skyBands.bands,
       courses,
     },
   };

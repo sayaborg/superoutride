@@ -26,7 +26,7 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
-import { bakeSky, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
 import {
@@ -94,7 +94,7 @@ import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 19;
+export const CHASE_HQ_CONVERSION_VERSION = 20;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -171,6 +171,7 @@ export function chaseHqCourses(set: RomSet) {
   const tickMetres = TOP_SPEED * POSITION_METRES;
   const outputs = new OriginalOutputs();
   const skies = new Set<string>();
+  const skyBands = new SkyBandsReport();
   // Each course's records to the end of its goal's, each with its road's index and its place in that road.
   const courseRecords = (stage: number, side: 'left' | 'right') =>
     courseSections(roads, stage, side)
@@ -462,11 +463,11 @@ export function chaseHqCourses(set: RomSet) {
         skies.add(k.image);
         outputs.file(
           `images/${k.image}.json`,
-          JSON.stringify(bakeSky(k.image, chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1)),
+          JSON.stringify(skyBands.bake(k.image, chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1)),
         );
       }
     const path = new CoursePath(pieces);
-    const yawOrigin = skyYawOrigin(SKY_MIDDLE, SKY_TURN);
+    const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
     // A color of the road's in a set (a change's road palette entry).
     const color = (c: RoadColor, set: SkyChange) => {
       if ('stage' in c) return picture.stageColors(stage)[c.stage]!;
@@ -1070,6 +1071,7 @@ export function chaseHqCourses(set: RomSet) {
       positionMetres: Number(POSITION_METRES.toPrecision(6)),
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,
+      skyBands: skyBands.bands,
       // The things' pictures: how many, and the most colors one drew.
       things: {
         pictures: boards.length,

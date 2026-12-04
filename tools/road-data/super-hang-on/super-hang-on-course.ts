@@ -15,7 +15,7 @@ import {
   superHangOnRoadRom,
 } from './super-hang-on-rom.js';
 import { backgroundScroll, sectionBands } from './super-hang-on-backgrounds.js';
-import { bakeSky, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import {
   readCourses,
   readGoal,
@@ -64,7 +64,7 @@ import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion }
 import { VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 48;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 49;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -156,6 +156,7 @@ export function superHangOnCourses(set: RomSet) {
   const programs = assembleSuperHangOnPrograms(set);
   const words = assembleSuperHangOnSprites(set);
   const planes = assembleSuperHangOnTiles(set);
+  const skyBands = new SkyBandsReport();
   const { main } = programs;
   const positions = sectionPositions(main);
   const rules = sceneryRules(main);
@@ -169,7 +170,7 @@ export function superHangOnCourses(set: RomSet) {
   const goal = readGoal(programs);
   const gates = readGateParts(main);
   const bringOuts = readGateBringOuts(main);
-  const yawOrigin = skyYawOrigin(backgroundScroll(main).middle, BACK_WIDTH);
+  const yawOrigin = skyYawOrigin(backgroundScroll(main).middle, bandTurn(BACK_WIDTH));
   const ending = endingPlaces(main, rules, positions.finish);
   const uses: PictureUse[] = [];
   const coloredWidths = new Map<string, number>();
@@ -294,7 +295,10 @@ export function superHangOnCourses(set: RomSet) {
     });
     const skies = sections.map((section, order) => {
       const name = skyName(course.name, order);
-      return { name, document: bakeSky(name, sectionBands(main, planes, c, order, section.sky.rgb555), PIXEL_ASPECT) };
+      return {
+        name,
+        document: skyBands.bake(name, sectionBands(main, planes, c, order, section.sky.rgb555), PIXEL_ASPECT),
+      };
     });
     return [{ course, dropped, road, skies, passed: hills.passed }];
   });
@@ -331,6 +335,7 @@ export function superHangOnCourses(set: RomSet) {
     ground,
     factor,
     topKmh,
+    skyBands: skyBands.bands,
     account,
   };
 }
@@ -385,6 +390,7 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       joined: built.joined.map((thing) => thing.report),
       plan: built.planned,
       skies: skies.length,
+      skyBands: built.skyBands,
       account: built.account,
     },
   };

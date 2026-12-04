@@ -9,7 +9,7 @@ import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '.
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import type { Band } from '../shared/road-surface.js';
-import { skyYawOrigin } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
 import { profileOf, withinRise, type Bend, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -58,7 +58,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 22;
+export const FINAL_LAP_2_CONVERSION_VERSION = 23;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -338,6 +338,7 @@ export function finalLap2Courses(set: RomSet) {
   const pixel = scaleAcross(p, tiles, palette);
   const metres = pixel.road;
   const outputs = new OriginalOutputs();
+  const skyBands = new SkyBandsReport();
   // The heights: each lap's piece of the grades' rule, solved from these ROMs' screen alone.
   const projection = readProjection(p);
   const slopes = readSlopeTables(p);
@@ -449,7 +450,7 @@ export function finalLap2Courses(set: RomSet) {
       ),
     ];
     const sky = `${id}-sky`;
-    outputs.file(`images/${sky}.json`, JSON.stringify(finalLap2Sky(p, c, sky)));
+    outputs.file(`images/${sky}.json`, JSON.stringify(skyBands.bake(sky, finalLap2Sky(p, c), PIXEL_ASPECT)));
     const laid = layCourse({
       id: names[c]!.toLowerCase(),
       name: names[c]!,
@@ -473,7 +474,7 @@ export function finalLap2Courses(set: RomSet) {
       interval,
       startLine: [],
       // The skies' pixel 0, the line's heading, at the camera's centre at the course's start.
-      skyYawOrigin: skyYawOrigin(0, BACK_WIDTH),
+      skyYawOrigin: skyYawOrigin(0, bandTurn(BACK_WIDTH)),
       objects,
       limits,
       lane,
@@ -539,6 +540,7 @@ export function finalLap2Courses(set: RomSet) {
     outputs,
     report: {
       account,
+      skyBands: skyBands.bands,
       names,
       unitMetres: Number(unit.toPrecision(6)),
       intervalMetres: round3(interval),

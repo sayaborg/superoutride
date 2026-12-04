@@ -193,7 +193,10 @@ export function sectionBands(
     return { width, pixels, bottom: 0 } satisfies SkyLayer;
   };
   return {
-    layers: [band(bands.back), { ...band(bands.front), overlap: backgroundScroll(main).overlap }],
+    layers: [
+      { ...band(bands.back), middle: backgroundScroll(main).middle },
+      { ...band(bands.front), middle: backgroundScroll(main).front },
+    ],
     facing: 0,
     ramp: {
       rows: Array.from({ length: sky.length * rampRows }, (_, i) => sky[sky.length - 1 - Math.floor(i / rampRows)]!),

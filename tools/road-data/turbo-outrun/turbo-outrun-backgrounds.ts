@@ -94,8 +94,8 @@ export function stageBands(
     });
   return {
     layers: [
-      layer(background.back.tiles, BACK_PAGES),
-      { ...layer(background.front.tiles, FRONT_PAGES), overlap: BACKGROUND_SCROLL.overlap },
+      { ...layer(background.back.tiles, BACK_PAGES), middle: BACKGROUND_SCROLL.middle },
+      { ...layer(background.front.tiles, FRONT_PAGES), middle: BACKGROUND_SCROLL.front },
     ],
     facing: 0,
     ramp: rampRows(ramp),

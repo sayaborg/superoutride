@@ -491,7 +491,7 @@ baking](original-road-data.md#sky-baking)) out of the tile ROMs as its program p
 - **Placement.** At the road's heading h the front scrolls F = −h and the back ⌊3 (F & 0x7FF) / 4⌋, no offset added
   (M 0xDB26 to 0xDB82, the code of TURBO OUTRUN's), both 0 where a stage's scroll starts, at its GO; so by the layers'
   middles ([Sky baking](original-road-data.md#sky-baking)) the screen's middle shows the front's pixel 1888 and the
-  back's 1376, and the front's pixel f lies over the back's 0.75f − 40. Both stand with their bottom `offset` rows (10
+  back's 1376, each band's middle. Both stand with their bottom `offset` rows (10
   on every stage) below the road's top, so their bottom row's place is offset − 1.
 - **Sky.** The stage block's first word numbers its ramp, the long at 0x17590 + 4 × it: 64 palette words, laid as the
   hardware's road code lays them ([Sky baking](original-road-data.md#sky-baking), `rampRows`; its line list at sub

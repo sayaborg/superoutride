@@ -106,8 +106,7 @@ const RAMP_ROWS = 48;
 /**
  * The layers at a stage's start, the same for every stage: both scrolls start at 0x64 (`move.w #$64, $6(a5)` and
  * `move.w #$64, $a(a5)` at M 0xD4B0 and 0xD4C0), the back's then taking three quarters of the front's turn; at the
- * screen's middle, where the road vanishes, the back layer's pixel `middle`, the front's pixel f over the back's 0.75f +
- * `overlap` (`layerMiddles`).
+ * screen's middle, where the road vanishes, the back layer's pixel `middle` and the front's `front` (`layerMiddles`).
  */
 export function backgroundScroll({ mainInstructions }: EnduroRacerPrograms) {
   const [front] = instruction(mainInstructions, 0xd4b0, [0x3b7c, null, 0x0006], "the front layer's first scroll");
@@ -161,8 +160,8 @@ export function stageSky(
   if (color !== sky.rgb555.length - 1) throw romDiffers(`Stage ${stage + 1}'s ramp does not reach its last color`);
   return {
     layers: [
-      layer('back', -readBackOffset(main, stage)),
-      { ...layer('front', 0), overlap: backgroundScroll(programs).overlap },
+      { ...layer('back', -readBackOffset(main, stage)), middle: backgroundScroll(programs).middle },
+      { ...layer('front', 0), middle: backgroundScroll(programs).front },
     ],
     facing: 0,
     ramp: { rows: [...rows, sky.top.rgb555], below },
