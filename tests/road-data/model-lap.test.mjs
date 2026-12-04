@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CoursePath } from '../../tools/road-data/shared/course-path.ts';
 import { curvePlan, curveRuns } from '../../tools/road-data/shared/curve-plan.ts';
+import { constrainedLeastSquares } from '../../tools/road-data/shared/least-squares.ts';
 import { lapOnModel, solveLap } from '../../tools/road-data/shared/model-lap.ts';
 
 /** A model laid from pieces, each a length and a turn (left positive), as a layout's would be. */
@@ -63,6 +64,8 @@ test('a curve record of its own length is laid as one interval of that length', 
 function assertMeets(inputs, crossings) {
   const { best, starts } = solveLap(inputs);
   assert.ok(best);
+  // Its answer is a start's that is solved, not one its limits cut.
+  assert.ok(starts.some((s) => s.solved && s.answer === best.answer));
   const { measure } = best;
   assert.ok(measure.meets);
   assert.ok(Math.abs(measure.closure[0]) <= 1e-9 && measure.closure.slice(1).every((v) => Math.abs(v) <= 1e-6));
@@ -87,4 +90,19 @@ test('a lap solved on its model closes, keeps off itself, crosses as its model, 
 
 test('a lap on a model that crosses itself crosses itself as often', () => {
   assertMeets(crossing, 1);
+});
+
+test('a solve its limit ends is no answer', () => {
+  // Rosenbrock's valley: two steps leave it on the way, as many as it needs end it at its least.
+  const residuals = (x, jacobian) => ({
+    values: Float64Array.of(10 * (x[1] - x[0] * x[0]), 1 - x[0]),
+    ...(jacobian ? { columns: [Float64Array.of(-20 * x[0], -1), Float64Array.of(10, 0)] } : {}),
+  });
+  const none = () => ({ values: new Float64Array(0), columns: [new Float64Array(0), new Float64Array(0)] });
+  const from = Float64Array.of(-1.2, 1);
+  const cut = constrainedLeastSquares(residuals, none, from, { iterations: 2, costTolerance: 1e-15 });
+  assert.equal(cut.limited, true);
+  const whole = constrainedLeastSquares(residuals, none, from, { iterations: 200, costTolerance: 1e-15 });
+  assert.equal(whole.limited, false);
+  assert.ok(Math.abs(whole.x[0] - 1) < 1e-6 && Math.abs(whole.x[1] - 1) < 1e-6);
 });

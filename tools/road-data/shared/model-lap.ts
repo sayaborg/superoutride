@@ -24,6 +24,7 @@ import {
   restore,
   solveLinear,
   type Linearized,
+  type Solved,
 } from './least-squares.js';
 
 /**
@@ -112,7 +113,7 @@ const FARTHEST = 2000;
  * them.
  */
 const PROCEDURE = {
-  rule: "K 2026-12-04: distances along the lap laid where least, in 60 m, and changes; itself by the lap's alone",
+  rule: "K 2026-12-04: distances along the lap laid where least, in 60 m, and changes; itself by the lap's alone; a solve its limit ends gives no answer",
   UNIT,
   CLOSED_HEADING,
   CLOSED_PLACE,
@@ -403,6 +404,13 @@ interface Stage {
   readonly itself?: boolean;
   readonly gap?: readonly [number, number];
   readonly held: ReadonlyMap<number, number>;
+}
+
+/** A stage solved: where it ends, its steps, and whether its last solve's limit ended it. */
+interface Stepped {
+  readonly v: Float64Array;
+  readonly steps: number;
+  readonly limited: boolean;
 }
 
 /** A curve table's lap on its model: its runs, a value's curvature at turn scale 1, and its laying. */
@@ -734,26 +742,29 @@ class ModelLap {
    * One stage solved from `v`, its held variables kept: a variable that ends beyond its bounds (the turn scale's
    * greatest, and `bounds`' own) is held at the bound it passed and the stage solved again, until none does.
    */
-  stage(v: Float64Array, stage: Stage, bounds: ReadonlyMap<number, readonly [number, number]> = new Map()) {
+  stage(v: Float64Array, stage: Stage, bounds: ReadonlyMap<number, readonly [number, number]> = new Map()): Stepped {
     const limits = new Map(bounds);
     const scale = this.R + At.Scale;
     const [lo, hi] = limits.get(scale) ?? [-Infinity, Infinity];
     limits.set(scale, [Math.max(SCALE_LEAST, lo), Math.min(this.most, hi)]);
     let held = new Map(stage.held);
     let solved = this.solveHeld(v, stage);
-    for (let round = 0; round < solved.length; round++) {
-      const passed = [...limits].filter(([k, [lo, hi]]) => !held.has(k) && (solved[k]! < lo || solved[k]! > hi));
+    let steps = solved.steps;
+    for (let round = 0; round < solved.x.length; round++) {
+      const x = solved.x;
+      const passed = [...limits].filter(([k, [lo, hi]]) => !held.has(k) && (x[k]! < lo || x[k]! > hi));
       if (!passed.length) break;
-      const at = Float64Array.from(solved);
+      const at = Float64Array.from(x);
       held = new Map(held);
       for (const [k, [lo, hi]] of passed) held.set(k, (at[k] = Math.min(hi, Math.max(lo, at[k]!))));
       solved = this.solveHeld(at, { ...stage, held });
+      steps += solved.steps;
     }
-    return solved;
+    return { v: solved.x, steps, limited: solved.limited };
   }
 
   /** One stage solved from `v` with its held variables kept. */
-  private solveHeld(v: Float64Array, stage: Stage): Float64Array {
+  private solveHeld(v: Float64Array, stage: Stage): Solved {
     const { residuals, constraints, count, keeps } = this.problem(stage);
     const free = Array.from({ length: count }, (_, k) => k).filter((k) => !stage.held.has(k));
     const full = (x: Float64Array) => {
@@ -775,7 +786,8 @@ class ModelLap {
       inequalities: restrict(keeps.inequalities),
       feasible: (x: Float64Array) => keeps.feasible(full(x)),
     };
-    return full(constrainedLeastSquares(restrict(residuals), restrict(constraints), x0, options, restricted));
+    const solved = constrainedLeastSquares(restrict(residuals), restrict(constraints), x0, options, restricted);
+    return { ...solved, x: full(solved.x) };
   }
 
   /**
@@ -914,7 +926,7 @@ class ModelLap {
    * lengths and the turn scale at which it turns as its model does, its turning and length closed; with their
    * departures' means, least first.
    */
-  starts(): { v: Float64Array; departure: number }[] {
+  starts(): { v: Float64Array; departure: number; steps: number; limited: boolean }[] {
     const { R } = this;
     const { model } = this.inputs;
     const values = this.inputs.values;
@@ -939,8 +951,8 @@ class ModelLap {
       const reach = model.length / START_REACH;
       bounds.set(R + At.Start, [v[R + At.Start]! - reach, v[R + At.Start]! + reach]);
       const solved = this.stage(v, stage, bounds);
-      const departure = residuals(solved, false).values.reduce((sum, r) => sum + r * r, 0);
-      return { v: solved, departure };
+      const departure = residuals(solved.v, false).values.reduce((sum, r) => sum + r * r, 0);
+      return { v: solved.v, departure, steps: solved.steps, limited: solved.limited };
     });
     return fitted.sort((a, b) => a.departure - b.departure);
   }
@@ -949,7 +961,7 @@ class ModelLap {
    * The lap solved from a start: laid where its distances are least, the distances' and changes' sum keeping off
    * itself, in rounds that close it; closed exactly at last.
    */
-  solveFrom(start: Float64Array): LapAnswer {
+  solveFrom(start: Float64Array): { answer: LapAnswer; rounds: number; steps: number; limited: boolean } {
     const { R, n } = this;
     const laid = this.laidOnModel(this.answer(start));
     let v: Float64Array = new Float64Array(R + 5);
@@ -958,6 +970,7 @@ class ModelLap {
     v[R + At.Own + 1] = laid.shift[0];
     v[R + At.Own + 2] = laid.shift[1];
     let [last, calm] = [Infinity, 0];
+    let [rounds, steps, limited] = [0, 0, true];
     for (let round = 0; round < CALM.most; round++) {
       // The end's miss of the start, closed a round by `CLOSE` metres or its share `CLOSE_SHARE`, the more, and by half
       // as much in turn where a lap that keeps off itself would not once closed so far.
@@ -976,16 +989,22 @@ class ModelLap {
         break;
       }
       const before = v;
-      v = this.stage(v, { headings: false, itself: true, gap, held: new Map() });
-      // A round that moves nothing ends the rounds: the next would move nothing either.
-      if (v.every((x, k) => x === before[k])) break;
+      const solved = this.stage(v, { headings: false, itself: true, gap, held: new Map() });
+      v = solved.v;
+      [rounds, steps] = [round + 1, steps + solved.steps];
+      // A round that moves nothing ends the rounds: the next would move nothing either. The rounds end so, or calm,
+      // only where the round's own solve ended before its limit.
+      const moved = !v.every((x, k) => x === before[k]);
       const { distance, change } = this.terms(this.answer(v));
       const sum = distance + change;
       calm = keep === 0 && Math.abs(last - sum) < CALM.share * Math.max(1, sum) ? calm + 1 : 0;
       last = sum;
-      if (calm >= CALM.rounds) break;
+      if ((!moved || calm >= CALM.rounds) && !solved.limited) {
+        limited = false;
+        break;
+      }
     }
-    return this.answer(this.close(v));
+    return { answer: this.answer(this.close(v)), rounds, steps, limited };
   }
 }
 
@@ -1087,17 +1106,26 @@ export function lapOnModel(inputs: LapInputs, answer: LapAnswer) {
   return { ...lap.intervals(answer), measure: measureLap(lap, answer) };
 }
 
-/** A start solved from: its headings' departures' mean, radians squared, and the lap it reached and its measure. */
+/**
+ * A start solved from: its headings' departures' mean, radians squared, its fit's steps and whether their limit ended
+ * it; the lap it reached and its measure, its rounds and their steps, and whether it is solved: its fit ended before
+ * its limit, and its rounds ended, calm or moving nothing, before theirs, by a round whose own solve ended before its
+ * limit. A start not solved gives no answer.
+ */
 export interface LapStart {
   readonly departure: number;
+  readonly fit: { readonly steps: number; readonly limited: boolean };
   readonly answer: LapAnswer;
   readonly measure: LapMeasure;
+  readonly rounds: number;
+  readonly steps: number;
+  readonly solved: boolean;
 }
 
 /**
  * The lap of `inputs` solved by the procedure: from the `TAKEN` starts of least departure in heading that differ, each
- * solved to its least sum; of those that meet the rule, the one whose two terms' sum is least (of equal ones the
- * earliest). With every start solved from.
+ * solved to its least sum; of those solved that meet the rule, the one whose two terms' sum is least (of equal ones
+ * the earliest). With every start solved from.
  */
 export function solveLap(inputs: LapInputs): {
   readonly best: { readonly answer: LapAnswer; readonly measure: LapMeasure } | undefined;
@@ -1106,7 +1134,7 @@ export function solveLap(inputs: LapInputs): {
   const lap = new ModelLap(inputs);
   const { R } = lap;
   const length = inputs.model.length;
-  const taken: { v: Float64Array; departure: number }[] = [];
+  const taken: ReturnType<ModelLap['starts']> = [];
   for (const fitted of lap.starts()) {
     const differs = (o: Float64Array) => {
       const gap = Math.abs(fitted.v[R + At.Start]! - o[R + At.Start]!) % length;
@@ -1118,13 +1146,21 @@ export function solveLap(inputs: LapInputs): {
     if (taken.every((t) => differs(t.v))) taken.push(fitted);
     if (taken.length === TAKEN) break;
   }
-  const starts = taken.map(({ v, departure }) => {
-    const answer = lap.solveFrom(v);
-    return { departure, answer, measure: measureLap(lap, answer) };
+  const starts: LapStart[] = taken.map(({ v, departure, steps, limited }) => {
+    const solved = lap.solveFrom(v);
+    return {
+      departure,
+      fit: { steps, limited },
+      answer: solved.answer,
+      measure: measureLap(lap, solved.answer),
+      rounds: solved.rounds,
+      steps: solved.steps,
+      solved: !limited && !solved.limited,
+    };
   });
   let best: { answer: LapAnswer; measure: LapMeasure } | undefined;
-  for (const { answer, measure } of starts)
-    if (measure.meets && (!best || measure.sum < best.measure.sum)) best = { answer, measure };
+  for (const { answer, measure, solved } of starts)
+    if (solved && measure.meets && (!best || measure.sum < best.measure.sum)) best = { answer, measure };
   return { best, starts };
 }
 

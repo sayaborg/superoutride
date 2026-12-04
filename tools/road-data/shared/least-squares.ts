@@ -167,9 +167,18 @@ function activeStep(
   return delta;
 }
 
+/** A solve's end: where it ends, its iterations, and whether its iterations' limit ended it rather than its own stop. */
+export interface Solved {
+  readonly x: Float64Array;
+  readonly steps: number;
+  readonly limited: boolean;
+}
+
 /**
  * The x near `x0` least in half the squares of `residuals` where `constraints` are 0: damped Gauss–Newton steps each
- * meeting the constraints' linearization, each brought back onto them by `restore` before its cost is weighed.
+ * meeting the constraints' linearization, each brought back onto them by `restore` before its cost is weighed. It ends
+ * where a step lowers the cost by at most its tolerance's share or no step lowers it; a solve that runs its iterations
+ * out is limited, its x no answer.
  */
 export function constrainedLeastSquares(
   residuals: Linearized,
@@ -177,7 +186,7 @@ export function constrainedLeastSquares(
   x0: Float64Array,
   options: LeastSquaresOptions,
   keeps?: Keeps,
-): Float64Array {
+): Solved {
   const n = x0.length;
   let x = restore(constraints, x0, keeps) ?? Float64Array.from(x0);
   let cost = halfSquares(residuals(x, false).values);
@@ -217,11 +226,11 @@ export function constrainedLeastSquares(
         [x, cost, taken] = [next, nextCost, true];
         feasible ||= keeps?.feasible(x) ?? false;
         damping = Math.max(damping * FALL, FLOOR);
-        if (fell <= options.costTolerance * cost) return x;
+        if (fell <= options.costTolerance * cost) return { x, steps: iteration + 1, limited: false };
       } else damping *= GROW;
     }
-    if (!taken) return x;
+    if (!taken) return { x, steps: iteration + 1, limited: false };
   }
   void n;
-  return x;
+  return { x, steps: options.iterations, limited: true };
 }

@@ -73,7 +73,14 @@ export const MODEL_LAPS_COMMANDS: RoadDataCommands = Object.freeze({
           turnScale: lap.turnScale,
           start: lap.start,
           sum: best.measure.sum,
-          starts: starts.map(({ measure }) => ({ sum: measure.sum, meets: measure.meets })),
+          starts: starts.map(({ measure, solved, rounds, steps, fit }) => ({
+            sum: measure.sum,
+            meets: measure.meets,
+            solved,
+            rounds,
+            steps,
+            fitSteps: fit.steps,
+          })),
         };
       }
       const file: LapsFile = { about: ABOUT, laps: solved };

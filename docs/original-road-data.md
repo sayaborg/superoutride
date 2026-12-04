@@ -572,16 +572,19 @@ middles of its intervals' pieces, as few alike as are no longer than 10 m at its
 length, its turn and shift solved with it; in rounds, its end's miss of its start closed a round by 15 m or a sixteenth
 of the miss, the more, and by half as much in turn, at most six times, where the lap would no longer keep off itself so
 closed; the rounds ending where its miss is closed and the sum moves by less than 10⁻⁸ of itself three rounds in a row,
-or after 200. While solved it is seen along chords of at most 2 m: each island of its pairs of chords within two road
-widths that no pair as near reaches from where it runs on or crosses is kept by its nearest pair a 500th beyond its road
-width, and where it crosses itself more often than its model, each two crossings of two stretches within 100 chords of
-each other bound a lens whose deepest point is held beyond its road width outside it; once its road keeps off itself, a
-step is taken only where it still does. Each round is Levenberg's and Marquardt's damped least squares on the residuals'
-analytic derivatives (`least-squares`), each step meeting the closure's linearization and the kept pairs' and lenses'
-(an active set) and brought back onto the closure by Newton's steps; a turn scale below 0.1 or beyond the greatest the
-lanes' least radius allows, or a factor or start beyond its fit's bounds, is held at the bound and the round solved
-again; the runs' factors are moved least, at last, so that the lap closes exactly. The rule is checked along chords of
-at most 2 m at the road width itself. Each chapter gives each course's starts' sums.
+or where a round moves nothing, by a round whose own steps end before their 100. A start whose rounds run out their 200,
+or whose heading fit runs out its 500 steps, is not solved and gives no answer: a value its limit leaves is never taken
+(K, 2026-12-04); `model-laps` prints each start's rounds and steps and whether it is solved. While solved it is seen
+along chords of at most 2 m: each island of its pairs of chords within two road widths that no pair as near reaches from
+where it runs on or crosses is kept by its nearest pair a 500th beyond its road width, and where it crosses itself more
+often than its model, each two crossings of two stretches within 100 chords of each other bound a lens whose deepest
+point is held beyond its road width outside it; once its road keeps off itself, a step is taken only where it still
+does. Each round is Levenberg's and Marquardt's damped least squares, at most 100 steps, on the residuals' analytic
+derivatives (`least-squares`), each step meeting the closure's linearization and the kept pairs' and lenses' (an active
+set) and brought back onto the closure by Newton's steps; a turn scale below 0.1 or beyond the greatest the lanes' least
+radius allows, or a factor or start beyond its fit's bounds, is held at the bound and the round solved again; the runs'
+factors are moved least, at last, so that the lap closes exactly. The rule is checked along chords of at most 2 m at the
+road width itself. Each chapter gives each course's starts' sums.
 
 **The answers kept.** Solving takes one to 13 minutes a course, so the conversion does not solve: the answers are the
 repository's (`tools/road-data/shared/model-laps.json`), each course's turn scale, start and runs' factors with the
