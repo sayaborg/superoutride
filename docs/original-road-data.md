@@ -720,6 +720,12 @@ race, S 0x6EE), the bottom row 0xE5 (`move.l #$E5,d1`, S 0x768), and the 16 slop
 word shifted down by 6 at M 0xDA88) summed and shifted down by 6 (S 0x740–0x75A), each segment's lines spanning 165 ×
 its word ÷ their sum rows. A grade uniform along the screen is spread as level is, so it does not show: of its level
 camera (above), its horizon held fixed is what its program gives, and its camera level the reading's choice.
+Run on the 68000 (S 0x6E6, 270 screens: the level road, 256 of its path's and every hill's), the first segment starts
+at row 64 and the last ends at rows 227 to 231 on every screen, within 1.9 rows of this reading's segment ends; two
+things differ: the line count (d4) is not reset at a segment's end, so lines drift within a segment (at most 5 rows),
+and where words are negative the road is drawn above row 64 (to row 18, on hill screens only). Read as the original
+places it, stretched between its farthest and nearest lines' level rows, the pieces look farther from it (hill 4: 19.4
+to 33.7 rows) and, seen by this game's camera, worse in all 8; the reading stays as it is (K, 2026-12-04).
 
 The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `PVI_ROWS`, `HILL_ROWS`,
 `CELL_METRES`, `DISTANCE_STEP_ROWS`, `ROW_STEPS`, `LOOK_PLACES`). It reads through this game's camera, 6 m behind and 2 m

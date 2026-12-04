@@ -2074,6 +2074,10 @@ looks as the original within half a row of the road that looks nearest ([Profile
 screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
 
 - **K in DEV** drives the places whose heights moved most (SR-1's PR lists them).
+- **One measure for L\* and the bound** (SR-3, K 2026-12-04: kept as it is). Tried locally: L\* as the least look of the
+  roads allowed, by the hill frames' look (A) or every frame's (B). A stops short of the least on OUTRUN's table 134
+  (5.825 rows from every start, its cost's best road 5.800); B solved every piece, but whether it reaches the least
+  from that road is not checked.
 - **Tests outside the type check** (not now): the `.mjs` tests are not type checked, so a changed export's shape is
   found only when they run (SR-1's `VERTICAL_RADII` table).
 
