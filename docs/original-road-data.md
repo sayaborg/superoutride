@@ -734,9 +734,10 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
 (`RENDER_FAR_DEPTH_METERS`): the product's, not the rule's.
 
 - **Pieces.** OUTRUN's and TURBO OUTRUN's: one a height table the courses run (kinds 0 to 3), the table run alone on the
-  level road (its level base, [Hills](#hills)) as `tableRuns` runs it, a held shape (kinds 1 to 3) at the original's top
-  speed (its chapter's). A table run at one speed is one piece wherever it runs; a piece not held serves every original
-  whose table it is (TURBO OUTRUN's tables are OUTRUN's), and a held one is one a speed.
+  level road (its level base, [Hills](#hills)) as `tableRuns` runs it, its screen the window smoothed, a held shape
+  (kinds 1 to 3) at the original's top speed (its chapter's). A table run at one speed is one piece wherever it runs; a
+  piece not held serves every original whose table it is (TURBO OUTRUN's tables are OUTRUN's), and a held one is one a
+  speed.
   - _Cells_ of 5 positions from the piece's start.
   - _Stretch:_ from the camera's place when the table starts to the first cell border at or past the camera's place when
     it ends. The grades at the cell borders within are free within ±0.30, 0 at its ends; outside it the road is level.
@@ -919,9 +920,10 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
 (`move.w #$df, d0`, S 0x1174 in both). The horizon's row the main program reads for the sky is counted from the row below,
 0xE0 less a line's word ÷ 16 (S 0x14BA–0x14BE; TURBO OUTRUN's S 0x1406–0x140A).
 
-- **The procedure.** Each tick the sub program advances the running table's state (S 0x1B12 to 0x1EFE) and builds the
-  window, the road's 512 line words (S 0x1F00 to 0x2208); TURBO OUTRUN's sub program holds the same procedure 0xB4 lower
-  (S 0x1A5E). `procedureTick` is that tick, its words the original's line for line.
+- **The procedure.** Each tick the sub program advances the running table's state (S 0x1B12 to 0x1EFE), builds the
+  window, the road's 512 line words (S 0x1F00 to 0x2208), and smooths it (S 0x13B8 to 0x14AE), its main loop calling
+  each in turn (S 0x1050 to 0x1058); TURBO OUTRUN's sub program holds the same procedure 0xB4 lower (S 0x1A5E, its
+  smoothing S 0x1304). `procedureTick` is that tick, its words the original's line for line, as the screen shows them.
 - **The window.** The lines form seven segments, near to far: s0 = 0x1FF − the split and s1 = the split ÷ 2, the split
   0x100 + the share, then the rest halved in turn, each half its floor (S 0x1F22). Segment 0's slope is the base × 16,
   kind 2's plus its fade (an entry × the share >> 4, S 0x1F9C); each further one is its predecessor's plus an increment:
@@ -932,6 +934,16 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
   16 ÷ 65536, its row 223 − the word ÷ 16; the road's top is the least row. The screen is 224 rows (0 to 223); a line on
   row 224 or below is not seen. Lines 0 to 510 are read: line 511 lies, by the lines' distances, at the horizon,
   infinitely far.
+- **The smoothing.** The window lists where it bends at $1400, each an index counted from its far end (line 511 less
+  it): 0x1FF first (S 0x1F8A), then at each segment whose slope is not its predecessor's, 0x200 less the lines laid
+  before it plus the segments before it (S 0x2034; each segment counts its lines less one, S 0x205C), the list ended by
+  0 (S 0x2176); kind 4 lists none (S 0x21D2). The smoothing (S 0x13B8; TURBO OUTRUN's S 0x1304, byte for byte the same)
+  takes each index i in turn: h = i ÷ 8 lines either side, made shorter where i + h passes 0x1FF (S 0x13CA to 0x13E4),
+  and q = h ÷ 2, an index whose q is 2 or less left as it is; its five words at i − h, i − q, i, i + q and i + h; the
+  middle one the third of the outer two and itself, each of its neighbours the third of its outer word, the middle one
+  and itself (`muls.w #$5555`, `swap`, S 0x1426 to 0x1444); and the 4q words from i − h drawn again as four straight runs
+  through the five, each step in quarters of a word (S 0x1446 to 0x14A6). Each index is smoothed on the window as the
+  ones before it left it. The level road is smoothed too, its list 0x1FF alone.
 - **A line's distance** (`readLineDistances`). The stripes give each line's distance: the sub program copies the row of
   its phase (the phase word's low five bits) of the stripe table at S 0x109EE to the road each tick (S 0x1ACA; TURBO
   OUTRUN's, identical, S 0x1A16), 32 phases of a word for each line, a word whose low byte is 0xFF drawing the line's
@@ -970,9 +982,9 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
 
 Kinds 0 and 1 are checked on OUTRUN's `k1` ([Checks on `k1`](outrun-road-data.md#checks-on-k1)). The procedure is
 checked against the original's own code run tick by tick (`height-ticks`, [Road data
-commands](development.md#road-data-commands)): every tick's 512 line words equal, for every table the courses name at
-each original's top speed. Under kind 4's raised base a table may put the road's top at or above the screen's top
-([OUTRUN's](outrun-road-data.md#dump)).
+commands](development.md#road-data-commands)): every tick's 512 line words equal once smoothed, for every table the
+courses name at each original's top speed. Under kind 4's raised base a table may put the road's top at or above the
+screen's top ([OUTRUN's](outrun-road-data.md#dump)).
 
 ### Profile from a rise table
 

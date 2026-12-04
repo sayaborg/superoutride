@@ -2070,11 +2070,11 @@ The PRs, in order:
 ## Stage SR — The flattest road a screen shows
 
 Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest within
-its width of the road that looks nearest the original, OUTRUN's and TURBO OUTRUN's the original's row step, 1/16 row
-(K, 2026-12-04), the others' half a row ([Profile from the original's
-screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
+its width of the road that looks nearest the original, OUTRUN's and TURBO OUTRUN's the original's row step, 1/16 row (K,
+2026-12-04), read from the screen their window smoothed shows (K, 2026-12-05), the others' half a row ([Profile from the
+original's screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
 
-- **K in DEV** drives the places whose heights moved most (SR-6's PR lists them).
+- **K in DEV** drives the places whose heights moved most (SR-6's and SR-8's PRs list them).
 - **ENDURO RACER's and FINAL LAP 2's width** (K decides whether it follows their row steps): ENDURO RACER's program
   holds its segments' ends in 128ths of a row (S 0x6E6), its lines read linear between them; FINAL LAP 2's lays each
   line on a whole row (its slave's 0x21A8).
@@ -2095,9 +2095,9 @@ Not decided (K, 2026-12-04), OUTRUN's:
   chapter](outrun-road-data.md#sub-cpu) and the rule read the raised base as level.
 - **The car's picture.** Its nose up, level or down picture follows the window's rise from its 16th to its 24th line
   before the car (M 0x9E4E: word 488 less word 496; under 0x12 down, 0x12 level, 0x13 or more up, M 0x9EC6), so
-  under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. Not read: what
-  the smoothing at S 0x13B8 does to the window's lines, and the other way (M 0x9DD8–0x9E4A) taken where $60B18 is
-  not 0.
+  under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. The smoothing
+  (S 0x13B8) moves those words too: run on every table the courses name at the top speed, it changes the picture on 514
+  of 6,892 ticks. Not read: the other way (M 0x9DD8–0x9E4A) taken where $60B18 is not 0.
 
 ## Stage CR — CISCO HEAT's road read again
 
