@@ -2059,9 +2059,6 @@ Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads 
 looks as the original within half a row of the road that looks nearest ([Profile from the original's
 screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
 
-- **SR-2** removes what the rule before used alone: the vertical curves' reduction and choice (`reduceOne`,
-  `choosePiece`, `solvePiece` and their structure), its constants no longer read and its words; the courses' outputs
-  and `screen-pieces.json` stay to the byte. CISCO HEAT's pieces keep the rule before's answers until Stage CR.
 - **K in DEV** drives the places whose heights moved most (SR-1's PR lists them).
 - **Tests outside the type check** (not now): the `.mjs` tests are not type checked, so a changed export's shape is
   found only when they run (SR-1's `VERTICAL_RADII` table).

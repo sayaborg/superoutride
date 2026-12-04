@@ -2,7 +2,7 @@
  * The grades' rule's measure ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
  * Cameras and Measure): a read road, its grades on cell borders linear within a cell, seen by the reading camera on the
  * original's rows, against the original's screen frame by frame, both ways, each screen against its own level road. The
- * cost, its derivative, the look and the differences' Gauss–Newton matrix.
+ * cost, its derivative and the look.
  */
 import { romDiffers } from './conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
@@ -78,8 +78,6 @@ export interface Measure {
   lookAbove(g: Float64Array, rows: number): { readonly cost: number; readonly gradient: Float64Array };
   /** The look: the rows of both ways' differences over the hill frames. */
   look(g: Float64Array): number;
-  /** JᵀJ of the differences by the borders' grades, the read road's weights held and hidden rows moving with the crest. */
-  gaussNewton(g: Float64Array): Float64Array[];
 }
 
 /** Sparse rows: the weights of each border's grade in a height difference. */
@@ -373,68 +371,11 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
     return Math.sqrt(sqHill / nHill);
   }
 
-  function gaussNewton(g: Float64Array): Float64Array[] {
-    const H = Array.from({ length: edges + 1 }, () => new Float64Array(edges + 1));
-    const add = (cols: number[], vals: number[]) => {
-      for (let a = 0; a < cols.length; a++)
-        for (let b = 0; b < cols.length; b++) H[cols[a]!]![cols[b]!]! += vals[a]! * vals[b]!;
-    };
-    const sq = new Float64Array(K);
-    for (let p = 0; p < V; p++) {
-      const vw = weights[p]!;
-      const at = pose(g, p);
-      const { k: kb, w0, w1, dth, sin, cos } = at;
-      frame(g, p, at);
-      sq.fill(0);
-      for (let k = 1; k < K; k++) sq[k] = Math.max(0, env[k - 1]! - y[k]!) * vw;
-      const visible: boolean[] = [];
-      const dhs: number[] = [];
-      for (let i = byFrame[p]!; i < byFrame[p + 1]!; i++) {
-        const s = samples[i]!;
-        dhs.push(rowDot(lines, i, g));
-        const shown = rowAt(straightS[i]!, focalS[i]!, behindS[i]!, dhs.at(-1)!, sin, cos) <= env[s.step]!;
-        visible.push(shown);
-        // A hidden original row moves with the crest's step.
-        if (!shown) sq[arg[s.step]!]! += vw;
-      }
-      const row = (a: number, b: number, rows: Rows, r: number, scale: number): [number[], number[]] => {
-        const cols: number[] = [],
-          vals: number[] = [];
-        const put = (c: number, v: number) => {
-          const at = cols.indexOf(c);
-          if (at >= 0) vals[at]! += v;
-          else {
-            cols.push(c);
-            vals.push(v);
-          }
-        };
-        put(kb, scale * a * dth * w0);
-        if (kb + 1 <= edges) put(kb + 1, scale * a * dth * w1);
-        for (let q = rows.start[r]!; q < rows.start[r + 1]!; q++) put(rows.column[q]!, scale * b * rows.weight[q]!);
-        return [cols, vals];
-      };
-      for (let k = 0; k < K; k++) {
-        if (!(sq[k]! > 0)) continue;
-        const da = rowA(focalK[k]!, behindK[k]!, dh[k]!, sin, cos),
-          db = rowB(slopeK[k]!, cos);
-        add(...row(da, db, grid, p * K + k, Math.sqrt(sq[k]!)));
-      }
-      visible.forEach((shown, n) => {
-        if (!shown) return;
-        const i = byFrame[p]! + n;
-        const da = rowA(focalS[i]!, behindS[i]!, dhs[n]!, sin, cos),
-          db = rowB(slopeS[i]!, cos);
-        add(...row(da, db, lines, i, Math.sqrt(vw)));
-      });
-    }
-    return H;
-  }
-
   let hillFrames = 0;
   for (const h of hill) hillFrames += h;
   const cost = (g: Float64Array) => costBy(g, weights);
   const lookAbove = (g: Float64Array, rows: number) => costBy(g, hill, rows * rows);
-  return { cell, edges, hillFrames, cost, lookAbove, look, gaussNewton };
+  return { cell, edges, hillFrames, cost, lookAbove, look };
 }
 
 /** The heights at the borders of grades `g` from 0: the trapezoids of each cell. */
