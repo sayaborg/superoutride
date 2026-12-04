@@ -295,10 +295,8 @@ export function superHangOnCourses(set: RomSet) {
     });
     const skies = sections.map((section, order) => {
       const name = skyName(course.name, order);
-      return {
-        name,
-        document: skyBands.bake(name, sectionBands(main, planes, c, order, section.sky.rgb555), PIXEL_ASPECT),
-      };
+      skyBands.lay(name, () => sectionBands(main, planes, c, order, section.sky.rgb555), PIXEL_ASPECT);
+      return name;
     });
     return [{ course, dropped, road, skies, passed: hills.passed }];
   });
@@ -335,7 +333,7 @@ export function superHangOnCourses(set: RomSet) {
     ground,
     factor,
     topKmh,
-    skyBands: skyBands.bands,
+    skyBands,
     account,
   };
 }
@@ -370,12 +368,9 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
   // Each gate's things of several pieces, one picture each from the ROMs' pixels.
   for (const { image } of built.joined) outputs.file(image.path, image.bytes);
   for (const piece of built.joinedPieces) outputs.piece(piece);
-  // Each section's sky, baked from its background; course images are saved as their exact compact bytes.
+  // Each section's sky, baked from its background over the courses.
   const skies = built.built.flatMap(({ skies }) => skies);
-  for (const { name, document } of skies) {
-    const text = JSON.stringify(document);
-    outputs.file(`images/${name}.json`, text);
-  }
+  built.skyBands.write(outputs);
   return {
     outputs,
     report: {
@@ -390,7 +385,8 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       joined: built.joined.map((thing) => thing.report),
       plan: built.planned,
       skies: skies.length,
-      skyBands: built.skyBands,
+      skyBands: built.skyBands.bands,
+      skyBelow: built.skyBands.below,
       account: built.account,
     },
   };

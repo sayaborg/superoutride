@@ -1400,8 +1400,8 @@ its horizon between rows 319 and 320. The original's own module gives, from its 
   and its middle, its column the original shows at the screen's middle at its heading 0, from the original's own
   readings. A plane the original shows no picture on is no band. One band faces the sky (`facing`): its middle sets the
   sky's yaw origin.
-- **Ramp.** The sky's color in each row up from the horizon, the last also every row above, and the color below the
-  horizon.
+- **Ramp.** The sky's color in each row up from the horizon, the last also every row above. The color below the horizon
+  is not the original's: [the color below a sky's horizon](#the-color-below-a-skys-horizon) gives it.
 
 Every band is laid at one scale across and down, its own (`bandScale`): its copies a turn are the whole number n ≥ 1
 whose scale, 1504 ÷ (n × its width), lies nearest its picture's own size, the least |log scale|, the more copies where
@@ -1439,6 +1439,27 @@ The sky is laid in four steps, by [chosen lines](#chosen-lines), no colors mixed
 4. **Tiles.** The pixels are drawn as a tile picture as the skies command draws one (each 8 × 8 tile its 15 most
    used RGB555 colors, every other pixel the nearest kept in linear light, no dithering).
 
+### The color below a sky's horizon
+
+Below its horizon, where no band lies, a sky is the farthest ground's color where it first shows (K, 2026-12-04; what
+lies below the horizon K draws later, 2026-11-02). A conversion lays its skies and writes them once its courses are
+written (`SkyBandsReport`, `skyGrounds`, `skyBelow`), giving no color of its own:
+
+- **Where it first shows.** The first environment whose background is the picture, in the conversion's courses in the
+  order it writes them, each's Sections in their written order; its station there.
+- **The farthest ground.** On each side, the last Strip over that station open to that side (its `left` or `right`
+  null): its color, its farthest where it has colors by distance ([the far ground's colors](#the-far-grounds-colors)),
+  in a change of sky the one it changes to. A transparent Strip, or one leaving the color as it is, has none. Where no
+  Strip is open to a side, the color the course gives for its ground beyond its Strips (POLE POSITION II's, its
+  picture's edge).
+- **The color.** The left's; the right's where the left has none; where neither has, the ramp's row nearest the
+  horizon, the sky going on below it where the original shows its background in place of the ground.
+- A picture shown again over another farthest ground keeps its first's, and no picture is added. The tunnel's inside,
+  one color, is not a sky picture and lies outside the rule.
+
+Each conversion's report gives what it found (`skyBelow`): the first showings whose sides differ (course, Section and
+station), those with no ground either side, and the pictures shown again over another ground.
+
 The skies face as the original's backgrounds by the facing band: the sky's yaw origin shows its middle, of its pixels a
 turn, at this game's camera's centre (`skyYawOrigin`). A Section's is the course's plus the road's turn from the
 course's start to its start, continued from Section to Section so that the sky never jumps at a border, and taken by
@@ -1454,7 +1475,8 @@ pages of 64 × 32 tiles from its data, its rows from the bottom up, a row of til
 word 0x0020; the last page leftmost; a tile word's tile its bits 0–12 and its palette its bits 6–12. Their sub CPUs' road code is the same bytes, and it
 lays the sky's ramp (`rampRows`; each sub program's line list its chapter's): above the
 road's top the road layer's solid color 0x800 + k, k from 1 two rows each to 62, then 63 every row above; color 0 only
-where the road's top lies above the row it reaches, so below the horizon.
+where the road's top lies above the row it reaches, so below the horizon, which the sky does not take: below it is the
+[farthest ground's color](#the-color-below-a-skys-horizon).
 
 A stage's change, its sky and its road's and ground's colors, runs over the stretch of road over which the original
 changes them (K, 2026-10-29): from where the original begins changing its sky, road or ground to where it has changed

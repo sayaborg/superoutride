@@ -461,14 +461,10 @@ export function chaseHqCourses(set: RomSet) {
       transition: i === 0 ? 0 : changes.changes[i - 1]!.length,
       sky: c,
     }));
-    for (const k of skyKnots)
-      if (!skies.has(k.image)) {
-        skies.add(k.image);
-        outputs.file(
-          `images/${k.image}.json`,
-          JSON.stringify(skyBands.bake(k.image, chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1)),
-        );
-      }
+    for (const k of skyKnots) {
+      skies.add(k.image);
+      skyBands.lay(k.image, () => chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1);
+    }
     const path = new CoursePath(pieces);
     const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
     // A color of the road's in a set (a change's road palette entry).
@@ -1040,6 +1036,7 @@ export function chaseHqCourses(set: RomSet) {
       passageSteps: passages.length,
     };
   });
+  skyBands.write(outputs);
   // The read account: each table its display routines read, a row summed over the five courses.
   const shownOf = (read: ReadonlySet<number>, shown: ReadonlySet<number>) =>
     tally(read, (v) => (shown.has(v) ? 'placed' : 'unread'));
@@ -1078,6 +1075,7 @@ export function chaseHqCourses(set: RomSet) {
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       // The things' pictures: how many, and the most colors one drew.
       things: {
         pictures: boards.length,

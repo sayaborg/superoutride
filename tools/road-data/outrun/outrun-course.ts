@@ -185,13 +185,11 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const joined = joining.pictures();
   for (const thing of joined) outputs.file(thing.image.path, thing.image.bytes);
   for (const piece of joining.pieces()) outputs.piece(piece);
-  // Each stage's sky, baked from its background.
+  // Each stage's sky, baked from its background over the courses.
   const skyBands = new SkyBandsReport();
-  for (const number of rows.flat()) {
-    const name = skyName(number);
-    const text = JSON.stringify(skyBands.bake(name, stageSky(programs.main, tiles, stages.get(number)!), PIXEL_ASPECT));
-    outputs.file(`images/${name}.json`, text);
-  }
+  for (const number of rows.flat())
+    skyBands.lay(skyName(number), () => stageSky(programs.main, tiles, stages.get(number)!), PIXEL_ASPECT);
+  skyBands.write(outputs);
   return {
     outputs,
     report: {
@@ -205,6 +203,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       unlayered: joining.unlayered(),
       skies: rows.flat().map(skyName),
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       account: outrunAccount(programs.main, {
         stages: rows.flat().map((number) => stages.get(number)!),
         far: new Set(farColors(programs, clock).map((c) => c.index)),

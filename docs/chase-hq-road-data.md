@@ -174,8 +174,9 @@ drawn: unavoidable replacements, the dirt road one color still. A Section writes
 Each course's skies are its tile layers' three bands ([research notes](research/chase-hq.md#the-sky)), baked by [Sky
 baking](original-road-data.md#sky-baking): each band 768 pixels, two copies a turn, at 0.979 its size across and down,
 its column 175 at the screen's middle where the road vanishes at the start, the far band's read and the nearer bands'
-taken as the far band's (their scrolls 0 there, as the far band's; not read). The far band faces the sky. At this
-game's camera on level road 120 of the sky's rows show, the original's 123. A Section takes the sky its record's far
+taken as the far band's (their scrolls 0 there, as the far band's; not read). The far band faces the sky. Where no band lies, black, the
+palette's entry 0, above the horizon, and the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon)
+below it. At this game's camera on level road 120 of the sky's rows show, the original's 123. A Section takes the sky its record's far
 set, background mode and scene give: mode 4 set 1, any other the stage's own set where the original picks one at random,
 0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 37 skies. Its sky, its road's colors and its
 ground's change together, at the start of each record whose far set, background mode, scene or road palette entry

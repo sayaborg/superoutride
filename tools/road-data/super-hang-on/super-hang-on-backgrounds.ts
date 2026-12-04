@@ -160,8 +160,7 @@ export function readRampRows(main: Uint8Array) {
  * Course `course`'s section `order` as a sky bakes it ([Sky baking](../../../docs/original-road-data.md#sky-baking)), from
  * the tile ROMs' `planes` and the section's 32 sky colors `sky` (RGB555): the front and back bands of its tile map, a
  * tile word's tile its bits 0–11 and its palette bits 5–11, a pixel 0 transparent and any other its palette's word,
- * each band's bottom row the road's first (the first below the horizon); the ramp word 31 up to word 0, two rows each,
- * and word 31 below.
+ * each band's bottom row the road's first (the first below the horizon); the ramp word 31 up to word 0, two rows each.
  */
 export function sectionBands(
   main: Uint8Array,
@@ -200,7 +199,6 @@ export function sectionBands(
     facing: 0,
     ramp: {
       rows: Array.from({ length: sky.length * rampRows }, (_, i) => sky[sky.length - 1 - Math.floor(i / rampRows)]!),
-      below: sky[sky.length - 1]!,
     },
   };
 }

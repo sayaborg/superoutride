@@ -284,7 +284,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   backgrounds](#enduro-racers-backgrounds)), each column's tiles in its palettes, both layers' bottom row the first
   below the horizon but stage 5's back layer's, 4 rows lower (where it rests after rising; its rise is not made); the
   each layer's middle its column where the road vanishes (`backgroundScroll`, below); the ramp's 48
-  rows by its bits and the top color above; below the horizon the ground's color left of P (stage 5's the sea). Stage 5's sea
+  rows by its bits and the top color above; below the horizon the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon). Stage 5's sea
   glitter stands at its first step, the palette as loaded, and the ground's rows where the stripes change are not drawn.
   A Section starts with the sky in force there; stage 2's, 4's and 5's come in at their start and stage 3's at position
   4068, where its background does, each by a change at once (`transition` 0), as the original changes it at once ([Sky

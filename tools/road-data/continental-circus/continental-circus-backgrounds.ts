@@ -154,7 +154,7 @@ function pixels(
  * The sky of course `course` (0 to 7, BRAZIL to JAPAN), tiles from graphics `gfx`, in its dry colors: its layers in the
  * order the chip draws them, BG1's upper picture, the clouds, and its lower picture, its bottom layer, then BG0's band
  * over them; each its whole picture, its column `SKY_MIDDLE` at the middle. Where no band
- * lies, above and below, the clear tile's color in line 0, as the cleared tilemap shows.
+ * lies above the horizon, the clear tile's color in line 0, as the cleared tilemap shows.
  */
 export function continentalCircusSky(main: Uint8Array, gfx: Uint8Array, course: number): SkyBands {
   const t = tables(main);
@@ -179,6 +179,6 @@ export function continentalCircusSky(main: Uint8Array, gfx: Uint8Array, course: 
   return {
     layers: [band(upper, 'bg1'), band(lower, 'bg1'), band(near, 'bg0')],
     facing: 0,
-    ramp: { rows: [clear], below: clear },
+    ramp: { rows: [clear] },
   };
 }

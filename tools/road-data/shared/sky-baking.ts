@@ -9,6 +9,7 @@ import { SKY_TILE_ROWS } from '../../../src/course/compiler/course-appearance.js
 import { drawScreenPicture } from '../../graphics/screen-pictures.js';
 import { chosenGrid } from './pixel-grid.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
+import { skyBelow, skyGrounds, type SkyGround, type SkyGroundCourse } from './sky-ground.js';
 
 /** A layer's pixel that shows nothing. */
 export const TRANSPARENT = -1;
@@ -85,11 +86,8 @@ export interface SkyBand extends SkyLayer {
 export interface SkyBands {
   readonly layers: readonly SkyBand[];
   readonly facing: number;
-  /**
-   * The ramp: RGB555 of each row up from the horizon (0 the row just above it), the last for every row above, and the
-   * color below the horizon.
-   */
-  readonly ramp: { readonly rows: readonly number[]; readonly below: number };
+  /** The ramp: RGB555 of each row up from the horizon (0 the row just above it), the last for every row above. */
+  readonly ramp: { readonly rows: readonly number[] };
 }
 
 /**
@@ -117,10 +115,11 @@ function skyRows(down: number, width: number, row: (r: number) => ArrayLike<numb
 /**
  * Sky `name` laid from `bands` by chosen lines ([Sky baking](../../../docs/original-road-data.md#sky-baking)): each
  * band its copies a turn (`bandCopies`) chosen to the sky's 1504 columns and its rows each way from the horizon at its
- * scale (`bandScale`) times its pixels' `aspect`, its `middle` over the facing band's; the ramp's rows at `aspect` alone;
- * the ramp, then each band over it in its order; drawn as a tile picture as the skies command draws one.
+ * scale (`bandScale`) times its pixels' `aspect`, its `middle` over the facing band's; the ramp's rows at `aspect` alone,
+ * `below` every row below the horizon; the ramp, then each band over it in its order; drawn as a tile picture as the
+ * skies command draws one.
  */
-export function bakeSky(name: string, bands: SkyBands, aspect: number): TilePictureDocument {
+export function bakeSky(name: string, bands: SkyBands, aspect: number, below: number): TilePictureDocument {
   const { layers, ramp } = bands;
   const wrap = (x: number) => ((x % SKY_WIDTH) + SKY_WIDTH) % SKY_WIDTH;
   const facing = layers[bands.facing];
@@ -147,7 +146,7 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number): TilePict
     const rows = skyRows(scale * aspect, turn, bandRow);
     return { layer, height, column: (x: number) => columns[wrap(x - shift)]! % layer.width, rows };
   });
-  const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : ramp.below);
+  const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : below);
   const rampRows = skyRows(aspect, 1, (r) => [rampColor(r)]);
   const pixels = new Uint32Array(SKY_WIDTH * SKY_HEIGHT);
   for (let y = 0; y < SKY_HEIGHT; y++) {
@@ -170,14 +169,38 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number): TilePict
   );
 }
 
-/** What a conversion's report says of its skies' bands: each picture's width, its copies a turn and its scale. */
+/**
+ * What a conversion's report says of its skies: each band picture's width, its copies a turn and its scale; and of the
+ * colors below their horizons ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)),
+ * the skies whose first showing's sides differ, those over no ground there, and those shown again over another ground.
+ */
 export class SkyBandsReport {
   readonly #widths = new Set<number>();
+  readonly #laid = new Map<string, { readonly bands: SkyBands; readonly aspect: number }>();
+  #below: { sidesDiffer: SkyGround[]; noGround: number; reshown: number } | null = null;
 
-  /** Sky `name` laid from `bands` (`bakeSky`), its bands' widths kept for the report. */
-  bake(name: string, bands: SkyBands, aspect: number): TilePictureDocument {
-    for (const layer of bands.layers) this.#widths.add(layer.width);
-    return bakeSky(name, bands, aspect);
+  /** Sky `name` laid from `bands` once `write` knows where it shows; a name laid again is the same sky. */
+  lay(name: string, bands: () => SkyBands, aspect: number) {
+    if (!this.#laid.has(name)) this.#laid.set(name, { bands: bands(), aspect });
+  }
+
+  /**
+   * Each laid sky baked (`bakeSky`) into `outputs` as `images/<name>.json`, its color below the horizon its farthest ground's
+   * where it first shows over `outputs`' courses (`skyGrounds`, `skyBelow`); a sky laid that no course shows is an error.
+   */
+  write(outputs: { readonly courses: readonly SkyGroundCourse[]; file(place: string, bytes: string): void }) {
+    const { first, reshown } = skyGrounds(outputs.courses);
+    const below = { sidesDiffer: [] as SkyGround[], noGround: 0, reshown: reshown.size };
+    for (const [name, { bands, aspect }] of this.#laid) {
+      const ground = first.get(name);
+      if (!ground) throw new Error(`No course shows sky ${name}`);
+      if (ground.left !== null && ground.right !== null && ground.left !== ground.right) below.sidesDiffer.push(ground);
+      if (ground.left === null && ground.right === null) below.noGround++;
+      for (const layer of bands.layers) this.#widths.add(layer.width);
+      const sky = bakeSky(name, bands, aspect, skyBelow(ground, bands.ramp.rows[0]!));
+      outputs.file(`images/${name}.json`, JSON.stringify(sky));
+    }
+    this.#below = below;
   }
 
   /** Each width a band was laid at, in order, with its copies a turn and its scale to the thousandth. */
@@ -189,5 +212,17 @@ export class SkyBandsReport {
         copies: bandCopies(width),
         scale: Math.round(bandScale(width) * 1000) / 1000,
       }));
+  }
+
+  /** What `write` found of the colors below the skies' horizons; null before it. */
+  get below() {
+    const b = this.#below;
+    return (
+      b && {
+        sidesDiffer: b.sidesDiffer.map((g) => ({ course: g.course, section: g.section, s: Math.round(g.s * 10) / 10 })),
+        noGround: b.noGround,
+        reshown: b.reshown,
+      }
+    );
   }
 }

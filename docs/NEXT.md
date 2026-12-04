@@ -2478,6 +2478,8 @@ made again; then the walls' feature removed, replaced by rows of boards.
   come); the ground is not extended to the horizon. The picture's rows are the screen's rows, shifted up and down by
   the pitch alone, not projected by their angle. A course's introduction and the like may swing the camera's pitch
   down a long way.
+- Decided (K, 2026-12-04): until then, below the horizon a sky picture is the farthest ground's color where it first
+  shows ([The color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
 - K decides: the picture's height (720 rows, 90 tiles, proposed) and how it is made (a distant-view editor, or by hand
   in a thread with small commands).
 

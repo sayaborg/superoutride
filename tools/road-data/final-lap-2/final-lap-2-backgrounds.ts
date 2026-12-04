@@ -231,8 +231,8 @@ function rowColor(pixels: Int32Array, width: number, row: number, what: string):
 }
 
 /**
- * Course c's ground's color: its back layer's last row's, one color, which its sky's ramp takes below the back layer
- * and its ground beyond the road's picture takes (K, 2026-11-05).
+ * Course c's ground's color: its back layer's last row's, one color, which its ground beyond the road's picture takes
+ * (K, 2026-11-05).
  */
 export function groundColor(p: FinalLap2, c: number): number {
   const back = backWords(p, c);
@@ -244,7 +244,7 @@ export function groundColor(p: FinalLap2, c: number): number {
  * Course c's sky bands with its front's `columns` (their ids' addresses, `finalLap2Front`, a column none where none),
  * `middle` the front's pixel the screen's middle shows at the line's heading: its back layer, face 0's picture and
  * ground three times a turn, its bottom row the ground's last, its middle 0; its front over it; over the picture's top
- * row's color above them and below the back layer its last row's.
+ * row's color above them.
  */
 export function finalLap2Sky(
   p: FinalLap2,
@@ -270,10 +270,7 @@ export function finalLap2Sky(
     pixels: layerPixels(p, front.words(columns), layerPalette(p, c, front.register)),
     bottom: frontBottom(p, c),
   };
-  const ramp = {
-    rows: [rowColor(backPixels, backWidth, 0, "The picture's top row")],
-    below: groundColor(p, c),
-  };
+  const ramp = { rows: [rowColor(backPixels, backWidth, 0, "The picture's top row")] };
   return {
     layers: [
       { ...backLayer, middle: 0 },

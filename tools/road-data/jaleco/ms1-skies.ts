@@ -143,8 +143,7 @@ const BAND = 256;
 /**
  * The sky's ramp in a road layer's palette `palette` (its entries' pens, RGB555, as a stage loads them): each row up
  * from the horizon the road layer's color there, its line (0 to 3) four bands of 256 pixels, each one pen of its entry
- * (the line's bands its pens 4 × line to 4 × line + 3), its scroll choosing the band; the color below the horizon its
- * first row's.
+ * (the line's bands its pens 4 × line to 4 × line + 3), its scroll choosing the band.
  */
 export function skyRamp(
   road: Uint8Array,
@@ -160,7 +159,7 @@ export function skyRamp(
     if (color === undefined) throw romDiffers(`The sky's row ${k} takes a pen its palette lacks`);
     return color;
   });
-  return { rows, below: rows[0]! };
+  return { rows };
 }
 
 /**

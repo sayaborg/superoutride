@@ -222,7 +222,7 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   layer's palette: one color a row. The second road CPU takes each row up from the horizon from its table of them (R2
   0x1B80, the first's 0x1B7C the same; a line, a scroll and an entry a row, 224 rows): a pen two rows each, entry 57 to
   62, then entry 62's pen 13 every row above. The colors are the sky's entries as the stage loads them ([its
-  colours](#its-colours)). The color below the horizon is its first row's.
+  colours](#its-colours)). Below the horizon is the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon).
 - **The scenes.** Each plane's scenes, stage by stage, are its table's records (plane 0's from M 0xA600, 40 bytes a
   record, its size at 0xA62E; plane 1's from 0xA1A6, 38 bytes, 0xA230): a record's start along the road, its picture's
   tile columns (a ring from +4 to +16, +A bytes a column, +C + 1 tile words each), the plane's tile row they go to (+E,

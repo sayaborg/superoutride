@@ -332,15 +332,12 @@ export function turboOutrunCourses(set: RomSet) {
     plan,
     unlayered: joining.unlayered(),
     // Each stage's sky, baked from its background.
-    skies: stages.map((stage, n) => ({
-      name: skyName(stage.name),
-      document: skyBands.bake(
-        skyName(stage.name),
-        stageBands(programs.main, planes, n, stage.sky.ramp.rgb555),
-        PIXEL_ASPECT,
-      ),
-    })),
-    skyBands: skyBands.bands,
+    skies: stages.map((stage, n) => {
+      const name = skyName(stage.name);
+      skyBands.lay(name, () => stageBands(programs.main, planes, n, stage.sky.ramp.rgb555), PIXEL_ASPECT);
+      return name;
+    }),
+    skyBands,
     beyond,
     reach,
     // What the legs' runs read, placed or not, and each stage's tables.
@@ -740,12 +737,9 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
   // The things of several pieces, one picture each from the ROMs' pixels.
   for (const { image } of built.joined) outputs.file(image.path, image.bytes);
   for (const piece of built.joinedPieces) outputs.piece(piece);
-  // Each stage's sky, baked from its background; course images are saved as their exact compact bytes.
+  // Each stage's sky, baked from its background over the courses.
   const { skies } = built;
-  for (const { name, document } of skies) {
-    const text = JSON.stringify(document);
-    outputs.file(`images/${name}.json`, text);
-  }
+  built.skyBands.write(outputs);
   const degrees = (radians: number) => round1((radians * 180) / Math.PI);
   return {
     outputs,
@@ -793,7 +787,8 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
       plan: built.plan.map((leg, k) => ({ course: courseId(k), ...leg })),
       unlayered: built.unlayered,
       skies: skies.length,
-      skyBands: built.skyBands,
+      skyBands: built.skyBands.bands,
+      skyBelow: built.skyBands.below,
       account: built.account,
     },
   };

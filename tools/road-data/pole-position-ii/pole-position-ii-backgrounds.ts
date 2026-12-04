@@ -104,9 +104,9 @@ function tilePixels(p: PolePositionII, word: number): number[] {
 
 /**
  * Course `course`'s sky bands: its panorama the one band (its 2048 pixels), its rows the screen shows, its bottom
- * `BACKGROUND_BOTTOM` rows below the horizon; over its top row's one color, the ramp, and `ground` below the horizon.
+ * `BACKGROUND_BOTTOM` rows below the horizon; over its top row's one color, the ramp.
  */
-export function polePositionIISky(p: PolePositionII, course: number, ground: number): SkyBands {
+export function polePositionIISky(p: PolePositionII, course: number): SkyBands {
   const map = readPanorama(p, course);
   const width = PANORAMA_COLUMNS * TILE;
   const height = (ROWS - HIDDEN) * TILE;
@@ -122,6 +122,6 @@ export function polePositionIISky(p: PolePositionII, course: number, ground: num
   return {
     layers: [{ width, pixels, bottom: BACKGROUND_BOTTOM, middle: SCREEN_COLUMNS / 2 }],
     facing: 0,
-    ramp: { rows: [...top], below: ground },
+    ramp: { rows: [...top] },
   };
 }

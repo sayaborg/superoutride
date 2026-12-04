@@ -502,21 +502,15 @@ export function ciscoHeatCourses(set: RomSet) {
           { s: 0, transition: 0, ...joined.colors[0]! },
           ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
         ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image);
-        for (const k of knots)
-          if (!skies.has(k.image)) {
-            skies.add(k.image);
-            const palette = palettes[k.set === 0 ? 0 : 1][1];
-            outputs.file(
-              `images/${k.image}.json`,
-              JSON.stringify(
-                skyBands.bake(
-                  k.image,
-                  boardSky(main, board, tiles, programOf(2), palette, k.back?.scene, k.front?.scene),
-                  PIXEL_ASPECT,
-                ),
-              ),
-            );
-          }
+        for (const k of knots) {
+          skies.add(k.image);
+          const palette = palettes[k.set === 0 ? 0 : 1][1];
+          skyBands.lay(
+            k.image,
+            () => boardSky(main, board, tiles, programOf(2), palette, k.back?.scene, k.front?.scene),
+            PIXEL_ASPECT,
+          );
+        }
         // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
         // scene loads, turning its pixels a turn (`bandTurn`).
         const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
@@ -699,6 +693,7 @@ export function ciscoHeatCourses(set: RomSet) {
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
     };
   });
+  skyBands.write(outputs);
   return {
     outputs,
     report: {
@@ -707,6 +702,7 @@ export function ciscoHeatCourses(set: RomSet) {
       acrossMetres: Number(ACROSS.toPrecision(6)),
       skies: skies.size,
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       courses,
       account: readAccount(account),
     },

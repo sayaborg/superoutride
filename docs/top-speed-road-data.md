@@ -221,7 +221,8 @@ never set, so that it turns by its rows' scrolls alone: two bands of pictures ov
   band's palette line its descriptor's (the table at M 0x90AE, read through M 0x8E62: 16 bytes an entry, the picture,
   its place, its attribute and its rows). The horizon band (band A, pictures 0 to 3) is 4 rows high, the city's (3) 8;
   the cloud band (band B, pictures 0 to 3) is 13 rows over it, one strip where its picture's index is odd, else three of
-  6, 4 and 3 rows. Above them the layer holds a tile all of pen 1 in the cloud band's line: the sky's flat color.
+  6, 4 and 3 rows. Above them the layer holds a tile all of pen 1 in the cloud band's line: the sky's flat color. Below the
+  horizon is the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon).
 - **Their turns.** The horizon band turns by 128 less the curve's class as the car goes (M 0x6116 to 0x6178), a turn of
   its 1,024 pixels, and faces the sky. A cloud strip turns at its share of the horizon band's (M 0x8A6A to 0x8B66): a
   whole cloud band 1/2, three strips 3/4, 1/2 and 1/4 from the top; the sky turns them all with the horizon band, as

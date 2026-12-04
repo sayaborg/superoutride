@@ -123,7 +123,7 @@ function bandPixels(
 /**
  * The sky of far set `set`, background mode `mode` and scene `scene`, tiles from graphics `gfx`: its layers in the
  * order the chip draws them (BG1's far band and lower rows, its bottom layer, then BG0's band over them), the far band
- * facing, each band's `SKY_MIDDLE` at the middle; black (the palette's entry 0) where no band lies.
+ * facing, each band's `SKY_MIDDLE` at the middle; black (the palette's entry 0) where no band lies above the horizon.
  */
 export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode: number, scene: number): SkyBands {
   const t = tables(main);
@@ -143,7 +143,7 @@ export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode:
   return {
     layers: [band(far, true, far.length * TILE - 1), band(lower, true, 191), band(near, false, 191)],
     facing: 0,
-    ramp: { rows: [t.black], below: t.black },
+    ramp: { rows: [t.black] },
   };
 }
 

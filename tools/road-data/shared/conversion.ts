@@ -13,6 +13,7 @@ import { curved, laidProfile, type RoadHeights } from './vertical-curves.js';
 import type { RomSet } from './rom-set.js';
 import type { ReadAccount } from './read-account.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
+import type { SkyGroundCourse } from './sky-ground.js';
 
 /** Where a conversion's file lies in the repository: `path` under the originals' place (`courses/…`, `images/…`). */
 export const originalFile = (path: string) => `content/${ORIGINALS_PLACE}/${path}`;
@@ -21,6 +22,7 @@ export const originalFile = (path: string) => `content/${ORIGINALS_PLACE}/${path
 export class OriginalOutputs {
   readonly #files = new Map<string, Uint8Array>();
   readonly #pieces = new Set<string>();
+  readonly #courses: SkyGroundCourse[] = [];
 
   /** The pictures drawn as pieces of a joined one, by name, which K's table may judge as drawn. */
   get pieces(): readonly string[] {
@@ -52,12 +54,19 @@ export class OriginalOutputs {
 
   /**
    * A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it;
-   * its path in the originals' place.
+   * its path in the originals' place. Where no Strip of it reaches out to a side, `ground` is the color its ground
+   * shows there, for its skies ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)).
    */
-  course(id: string, document: CourseDocument): string {
+  course(id: string, document: CourseDocument, ground?: number): string {
     const place = `courses/${id}.course.json`;
     this.file(place, saved(document, originalFile(place)));
+    this.#courses.push({ name: id, document, ...(ground === undefined ? {} : { ground }) });
     return place;
+  }
+
+  /** The course documents, in the order they were added. */
+  get courses(): readonly SkyGroundCourse[] {
+    return this.#courses;
   }
 }
 

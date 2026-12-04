@@ -162,13 +162,13 @@ export function enduroRacerCourse(set: RomSet) {
     colored: (image) => colored.get(image)!,
     width: (image) => width.get(image)!,
   });
-  // Each stage's sky, baked from its background over its ground's color (stage 5's the sea).
+  // Each stage's sky, baked from its background over the course.
   const planes = assembleEnduroRacerTiles(set);
   const skyBands = new SkyBandsReport();
-  const skies = stages.map(({ ground }, s) => ({
-    name: skyName(s),
-    document: skyBands.bake(skyName(s), stageSky(programs, planes, s, ground.left), PIXEL_ASPECT),
-  }));
+  const skies = stages.map((_, s) => {
+    skyBands.lay(skyName(s), () => stageSky(programs, planes, s), PIXEL_ASPECT);
+    return skyName(s);
+  });
   // The read account: each spot's objects, those left as they are and then each thing's pieces, as `spots` lists them.
   const joined = new Set(joining.members.flat());
   const spotObjects = [...objects.flatMap((_, k) => (joined.has(k) ? [] : [[k]])), ...joining.members];
@@ -193,7 +193,7 @@ export function enduroRacerCourse(set: RomSet) {
     unlayered: joining.unlayered,
     loweredBy,
     skies,
-    skyBands: skyBands.bands,
+    skyBands,
     hitWidth: hit * unit,
     topKmh: topKmh(programs),
     water: built.water,
@@ -229,12 +229,9 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
   // The things of several pieces, one picture each from the ROMs' pixels.
   for (const { image } of built.joined) outputs.file(image.path, image.bytes);
   for (const piece of built.joinedPieces) outputs.piece(piece);
-  // Each stage's sky, baked from its background; course images are saved as their exact compact bytes.
+  // Each stage's sky, baked from its background over the course.
   const { skies } = built;
-  for (const { name, document } of skies) {
-    const text = JSON.stringify(document);
-    outputs.file(`images/${name}.json`, text);
-  }
+  built.skyBands.write(outputs);
   const degrees = (radians: number) => round1((radians * 180) / Math.PI);
   const arcs = built.path.elements.filter((e) => e.turn !== 0);
   const radius = (e: (typeof arcs)[number]) => e.length / Math.abs(e.turn);
@@ -291,7 +288,8 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       unlayered: built.unlayered,
       lowered: built.loweredBy,
       skies: skies.length,
-      skyBands: built.skyBands,
+      skyBands: built.skyBands.bands,
+      skyBelow: built.skyBands.below,
       account: built.account,
     },
   };

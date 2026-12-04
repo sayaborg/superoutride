@@ -480,11 +480,7 @@ export function polePositionIICourses(set: RomSet) {
       return { from: station(at), to: station(at + startLine.row), bands: crossSection([palette(two[turn]!)]).bands };
     });
     const sky = `${id}-sky`;
-    // The ground beyond the road is its picture's edge, step 0, in the course's first palette.
-    outputs.file(
-      `images/${sky}.json`,
-      JSON.stringify(skyBands.bake(sky, polePositionIISky(p, c, palette(palettes[c]![0]!)[0]!), PIXEL_ASPECT)),
-    );
+    skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     const limits = {
       left: [
         [0, -carLimit],
@@ -519,7 +515,8 @@ export function polePositionIICourses(set: RomSet) {
       lane: LANE,
       leastLaneRadius,
     });
-    outputs.course(id, laid.document);
+    // The ground beyond the road's Strips is its picture's edge, step 0, in the course's first palette.
+    outputs.course(id, laid.document, palette(palettes[c]![0]!)[0]!);
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     if (tightest < leastLaneRadius) throw contractUnmet(`${names[c]}'s tightest arc is tighter than its lanes keep`);
@@ -561,11 +558,13 @@ export function polePositionIICourses(set: RomSet) {
     objectPlaced: (place) => (parts.get(place.kind)?.length ?? 0) > 0,
     roadPalettes: palettes,
   });
+  skyBands.write(outputs);
   return {
     outputs,
     report: {
       account,
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       names,
       speedFactor: factor,
       intervalMetres: round3(metres),

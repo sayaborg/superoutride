@@ -128,8 +128,7 @@ ITALY's narrowest is 9.73 m (lanes of 4.86 m, its middle 2.33 m right of P), fro
 14.4 m.
 
 Beyond its picture, either side out from its edges (8.56 m from P), the ground is one color, color alone, its material
-the ground's as far as the limits reach (above): each course's back layer's last row's, the color its sky's ramp takes
-below the back layer (`groundColor`, K, 2026-11-05), JAPAN's 4675, MONACO's 14765, ITALY's 3618 and USA's 20868
+the ground's as far as the limits reach (above): each course's back layer's last row's (`groundColor`, K, 2026-11-05), JAPAN's 4675, MONACO's 14765, ITALY's 3618 and USA's 20868
 (RGB555). Its Strips are open outward, so the color reaches as far as the ground is drawn; the plan's clearance clips
 material, not color. Where the ground is drawn it hides the sky's gradient below the horizon (the back layer's ground),
 as K accepts; beyond the farthest ground drawn the sky still shows.
@@ -324,7 +323,8 @@ each, red, green and blue, each word's high byte the color's eight bits.
   stretch along which the heading turns as far as the screen's 36 columns of the front, or until the next section
   begins; the change back to section 0's sky at the line is one too. Changes that overlap are joined
   (`joinedChanges`, [Sky baking](original-road-data.md#sky-baking)).
-- **The ramp.** Above the picture, its top row's color every row; below the back layer, its last row's.
+- **The ramp.** Above the picture, its top row's color every row; below the back layer, the [farthest ground's
+  color](original-road-data.md#the-color-below-a-skys-horizon).
 - **Facing.** A sky's back layer's pixel 0 lies at the line's heading and its pixels run rightward as the road turns
   right; each course's sky yaw origin shows it at the camera's centre at the course's start, the line.
 

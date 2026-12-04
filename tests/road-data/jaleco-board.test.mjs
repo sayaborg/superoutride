@@ -120,7 +120,6 @@ test("the sky's ramp is the road layer's rows, a line's band one pen of its entr
   const ramp = skyRamp(road, SKIES, palette);
   assert.equal(ramp.rows.length, 224);
   assert.deepEqual([ramp.rows[0], ramp.rows[1]], [(0 << 10) | (0 << 5) | 30, (0 << 10) | (30 << 5) | 0]);
-  assert.equal(ramp.below, ramp.rows[0]);
   put(0x5000, [4, 0, 25]);
   assert.throws(() => skyRamp(road, SKIES, palette), /no single color/);
   put(0x5000, [0, 0, 25]);

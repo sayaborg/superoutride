@@ -148,7 +148,7 @@ in screen order:
   middle shows the front's pixel 1880 and the back band's 1370 (the map's 1882, the band from its pixel 512), each
   band's middle (`backgroundScroll`).
 - **Ramp.** The section's 32 sky words, word 31 the two rows just above the horizon, word 30 the next two, up to word 0,
-  which also fills every row above; word 31 below the horizon. The main CPU copies the road layer's 64 line colors
+  which also fills every row above; below the horizon the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon). The main CPU copies the road layer's 64 line colors
   above the horizon to the sub CPU (0x8568, from 0x87C0: 0x8D0 to 0x8EF, each twice), which lays them up from the
   horizon and fills the rows above with 0x8D0 (S 0x14BA to 0x151A; `readRampRows`).
 

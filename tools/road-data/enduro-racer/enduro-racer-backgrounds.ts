@@ -115,18 +115,13 @@ export function backgroundScroll({ mainInstructions }: EnduroRacerPrograms) {
 }
 
 /**
- * Stage s's sky as `sky-baking` takes it, from the tile ROMs' bit planes `planes` and the ground's color `below`: each
+ * Stage s's sky as `sky-baking` takes it, from the tile ROMs' bit planes `planes`: each
  * layer's columns in the order of their address, a tile word's tile its bits 0–11 and its palette its bits 5–11 (pixel
  * 0 transparent), both layers' bottom row the first below the horizon but for the back layer's offset (stage 5's 4
  * rows lower); the ramp's colors by its bits, a 1 at the row up from the horizon where the next color begins, and the
  * top color above.
  */
-export function stageSky(
-  programs: EnduroRacerPrograms,
-  planes: readonly Uint8Array[],
-  stage: number,
-  below: number,
-): SkyBands {
+export function stageSky(programs: EnduroRacerPrograms, planes: readonly Uint8Array[], stage: number): SkyBands {
   const { main } = programs;
   const palettes = new Map([...readTilePalettes(main)].map(([p, words]) => [p, words.map(paletteRgb555)]));
   const layer = (which: 'front' | 'back', bottom: number): SkyLayer => {
@@ -164,6 +159,6 @@ export function stageSky(
       { ...layer('front', 0), middle: backgroundScroll(programs).front },
     ],
     facing: 0,
-    ramp: { rows: [...rows, sky.top.rgb555], below },
+    ramp: { rows: [...rows, sky.top.rgb555] },
   };
 }

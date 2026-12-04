@@ -137,7 +137,7 @@ export function topSpeedSky(main: Uint8Array, gfx: Uint8Array, a: number, b: num
   return {
     layers: [...cloudBands.reverse(), horizonBand],
     facing: cloudBands.length,
-    ramp: { rows: [cloudColors[1]!], below: cloudColors[1]! },
+    ramp: { rows: [cloudColors[1]!] },
   };
 }
 

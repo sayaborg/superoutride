@@ -92,7 +92,8 @@ is 0.35 mm and the limits lie 11.60 m either side of P, 2.30 m beyond the pictur
 tight for them, the format clips them at the plan's clearance (SEASIDE's c5, 13.97 m, its right one to 9.96 m). The
 ground (`GRASS`) reaches them: the kerbs, the outermost bands, keep their colors to the picture's edges, and `GRASS`
 lies from their inner sides, 8.10 m from P, to the limits, beyond the picture material alone; there the ground is the
-picture's edge's color, step 0's in the course's first palette, the sky's below the horizon. The first program slows
+picture's edge's color, step 0's in the course's first palette, which the course gives its skies as its ground's
+([the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)). The first program slows
 the car off the road (0x22EE, [its research notes](research/pole-position-ii.md#road-and-position)); here the grass's
 material does.
 
@@ -358,7 +359,7 @@ baking](original-road-data.md#sky-baking) as its one band:
 - **Laid.** Its panorama is the one band, one copy a turn at 0.734 its size across and down: the original scrolls about twice that a turn, its curves' sum
   twice over, but one picture turns by the camera's angle alone ([Rules of the
   originals](original-road-data.md#rules-of-the-originals), One hardware). Its ramp is its top row's one color (the sky
-  tile's), and below the horizon the ground's, the road picture's edge. It faces as at GO, its scroll 0 (the second
+  tile's), and below the horizon the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon), the road picture's edge. It faces as at GO, its scroll 0 (the second
   program's 0x05AE): its middle the screen's middle column, 128, at this game's camera's centre.
 
 ## POLE POSITION II's read account

@@ -36,7 +36,8 @@ export const RAMP_WORDS = 64;
  * A sky ramp (`RAMP_WORDS` RGB555 words) as a sky bakes it, as the sub CPU's road code lays its colors (OUTRUN's line list
  * at sub 0x1318 to 0x13B6, TURBO OUTRUN's the same bytes at 0x1264): above the road's top each row the road layer's
  * solid color 0x800 + k, k from 1, two rows each to 62, then 63 every row above (`move.w d7, -(a0)` twice, `addq.w #1,
- * d7`, at most `#$3F`); 0 (0x800) only where the road's top lies above the row it reaches, so below it.
+ * d7`, at most `#$3F`); 0 (0x800) only where the road's top lies above the row it reaches, so below it, which the
+ * sky does not take ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)).
  */
 export function rampRows(ramp: readonly number[]): SkyBands['ramp'] {
   if (ramp.length !== RAMP_WORDS) throw romDiffers(`A sky ramp is ${RAMP_WORDS} words`);
@@ -45,7 +46,6 @@ export function rampRows(ramp: readonly number[]): SkyBands['ramp'] {
       { length: 2 * (RAMP_WORDS - 2) + 1 },
       (_, u) => ramp[Math.min(RAMP_WORDS - 1, Math.floor(u / 2) + 1)]!,
     ),
-    below: ramp[0]!,
   };
 }
 

@@ -308,8 +308,9 @@ each course its own, set once at the race's start and not changed along it (`con
   ([Sky baking](original-road-data.md#sky-baking)), its rows also at its pixels' aspect.
 - **Their rows.** On level road the road's first line lies at BG1's row 142 and BG0's row 140 (M 0x52E6, 0x5316, the
   road from the TC0150ROD's line 116, which is not confirmed): the clouds' 96 rows from 142 to 47 rows above it, the
-  lower picture from 46 above it to 33 rows below it and BG0's band from 36 above it to 3 below. Where no band lies,
-  above the clouds too, the cleared tile's color in line 0.
+  lower picture from 46 above it to 33 rows below it and BG0's band from 36 above it to 3 below. Where no band lies
+  above the horizon, above the clouds too, the cleared tile's color in line 0; below it the [farthest ground's
+  color](original-road-data.md#the-color-below-a-skys-horizon).
 - **Their colors.** A course's three lines from its 16 bytes at M 0xC5A0 (M 0x6E4A to 0x6ED6), its dry colors; the
   rain's and the lightning's, which the original fades in at random times, are not drawn.
 - **Their facing.** Every band's middle, its column at the screen's middle at the start's heading, the line's, is its

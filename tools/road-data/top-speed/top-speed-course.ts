@@ -707,17 +707,11 @@ export function topSpeedCourses(set: RomSet) {
       .sort((x, y) => x.s - y.s)
       .map((k) => ({ ...k, image: skyImage(k.state, k.s) }))
       .filter((k, i, all) => i === 0 || k.transition > 0 || k.image !== all[i - 1]!.image);
-    for (const k of skyKnots)
-      if (!skies.has(k.image)) {
-        skies.add(k.image);
-        const sky = k.state;
-        outputs.file(
-          `images/${k.image}.json`,
-          JSON.stringify(
-            skyBands.bake(k.image, topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1),
-          ),
-        );
-      }
+    for (const k of skyKnots) {
+      skies.add(k.image);
+      const sky = k.state;
+      skyBands.lay(k.image, () => topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1);
+    }
     for (const c of recordSkies) {
       counted.read.pictures.add(`horizon ${c.a}`).add(`clouds ${c.b}`);
       counted.read.sets.add(c.set);
@@ -1139,6 +1133,7 @@ export function topSpeedCourses(set: RomSet) {
   // The read account: each table its display routines read, a row summed over the four courses.
   const readShown = <T>(read: ReadonlySet<T>, shown: ReadonlySet<T>) =>
     tally(read, (v) => (shown.has(v) ? 'placed' : 'unread'));
+  skyBands.write(outputs);
   const account = readAccount([
     accountRow({ table: 'roadside things', read: 'S 0x6812', ...tally(counted.things.roadside, (why) => why) }),
     accountRow({ table: "events' things", read: 'S 0x69DE', ...tally(counted.things.events, (why) => why) }),
@@ -1172,6 +1167,7 @@ export function topSpeedCourses(set: RomSet) {
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       courses,
     },
   };

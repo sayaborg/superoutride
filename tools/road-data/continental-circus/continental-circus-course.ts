@@ -645,7 +645,7 @@ export function continentalCircusCourses(set: RomSet) {
     ];
     const sky = `${id}-sky`;
     const skyLayers = continentalCircusSky(main, tiles, c);
-    outputs.file(`images/${sky}.json`, JSON.stringify(skyBands.bake(sky, skyLayers, UP)));
+    skyBands.lay(sky, () => skyLayers, UP);
     const limits = {
       left: [
         [0, -limit],
@@ -818,11 +818,13 @@ export function continentalCircusCourses(set: RomSet) {
       ...report,
     };
   });
+  skyBands.write(outputs);
   return {
     outputs,
     report: {
       account: continentalCircusAccount(accountCourses, described, bankWords),
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       laps: LAPS,
       lateralMetres: Number(lateral.toPrecision(5)),
       // Its things' pictures: how many, those joined of several descriptions, and the most body parts one has.

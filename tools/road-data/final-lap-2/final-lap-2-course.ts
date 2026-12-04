@@ -463,8 +463,7 @@ export function finalLap2Courses(set: RomSet) {
       if (!images.has(key)) {
         const name = `${id}-sky-${f.section}`;
         images.set(key, name);
-        const bands = finalLap2Sky(p, c, front, f.columns, f.middle);
-        outputs.file(`images/${name}.json`, JSON.stringify(skyBands.bake(name, bands, PIXEL_ASPECT)));
+        skyBands.lay(name, () => finalLap2Sky(p, c, front, f.columns, f.middle), PIXEL_ASPECT);
       }
       return images.get(key)!;
     });
@@ -589,11 +588,13 @@ export function finalLap2Courses(set: RomSet) {
     underpassPlaced: underpassBoard !== undefined,
     fronts,
   });
+  skyBands.write(outputs);
   return {
     outputs,
     report: {
       account,
       skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
       names,
       unitMetres: Number(unit.toPrecision(6)),
       intervalMetres: round3(interval),
