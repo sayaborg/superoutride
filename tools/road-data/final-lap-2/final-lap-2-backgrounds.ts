@@ -179,6 +179,8 @@ export function frontMotion(p: FinalLap2) {
     columnsAValue: (INTERVAL_UNITS * share!) / 4 / 512 / pixels!,
     /** The index less the column whose middle the screen's middle shows, by the edges' columns' middles. */
     middle: (left! - 1) / 2,
+    /** The columns the screen's left edge lies left of the index. */
+    left: left!,
     /** The index where the lap's section 0 begins. */
     line: line!,
   };

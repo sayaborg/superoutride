@@ -192,10 +192,14 @@ export interface CourseSceneryRun {
   readonly done: () => boolean;
 }
 
-/** A scenery point's run: whether object 11 took it, and how many of the items it brought out stood. */
+/**
+ * A scenery point's run: whether object 11 took it, how many of the items it brought out stood, and how many it brought
+ * out with no object free, which the original drops.
+ */
 export interface PointRun {
   taken: boolean;
   stood: number;
+  dropped: number;
 }
 
 /** A course's scenery: its spots, the items no free object took, and each point's run, by section (`PointRun`). */
@@ -221,7 +225,7 @@ export function runCourseScenery(
   let items: readonly SceneryItem[] = [];
   let dropped = 0;
   // Each point's run, the point the items come from and, for each object, the point its item came from.
-  const runs = points.map((own) => own.map((): PointRun => ({ taken: false, stood: 0 })));
+  const runs = points.map((own) => own.map((): PointRun => ({ taken: false, stood: 0, dropped: 0 })));
   let current: PointRun | undefined;
   const origins: (PointRun | undefined)[] = Array<undefined>(rules.slots).fill(undefined);
   // Object 11 at the section's position `at`: a point taken, then a step. Whether it did either.
@@ -247,7 +251,10 @@ export function runCourseScenery(
         if (free >= 0) {
           objects[free] = { count: from, item: items[item]! };
           origins[free] = current;
-        } else dropped++;
+        } else {
+          dropped++;
+          if (current) current.dropped++;
+        }
         item++;
       }
       acted = true;

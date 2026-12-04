@@ -21,7 +21,7 @@ const FIRST_PALETTES = 0xaac8;
 const FIRST_PALETTE_COUNT = 6;
 const PALETTE_SOURCES = 0xab28;
 const PALETTE_WORDS = 0xaba0;
-const SOURCED_PALETTES = { from: 8, to: 127 } as const;
+export const SOURCED_PALETTES = { from: 8, to: 127 } as const;
 const SKY_TOPS = 0xd900;
 const RAMPS = 0xd8dc;
 /** The ramp's colors are pixels 1–14 of sprite palette 0x3C + stage. */

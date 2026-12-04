@@ -3,7 +3,7 @@
  * each table its display routines read, over the four courses, how many records the conversion placed.
  */
 import { instruction } from '../cpu/program-words.js';
-import { accountRow, readAccount, tally } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { paletteAddress } from '../namco-system-2/display.js';
 import { layerColors } from '../namco-system-2/tiles.js';
 import { COURSE_IDS } from './final-lap-2-constants.js';
@@ -23,12 +23,11 @@ export interface AccountCourses {
   readonly underpasses: readonly (readonly Scenery[])[];
   readonly underpassPlaced: boolean;
   /**
-   * Each course's front (`finalLap2Front`): its lists' words, the addresses its sections' skies take, and its sections'
-   * changes, each laid where its section begins.
+   * Each course's front (`finalLap2Front`): its lists' words as its sections' skies take them (`frontWords`), and its
+   * sections' changes, each laid where its section begins.
    */
   readonly fronts: readonly {
-    readonly listed: number;
-    readonly taken: ReadonlySet<number>;
+    readonly words: ReturnType<typeof tally>;
     readonly changes: number;
   }[];
 }
@@ -43,11 +42,34 @@ function paletteLoads(p: FinalLap2, list: number): number[] {
   return loads;
 }
 
-/** Of `loads`, each one the first to `entries`' places (`readPaletteLoad` takes the first) placed, the rest unread. */
-const loadsTaken = (loads: readonly number[], entries: readonly number[]) => {
+/**
+ * Of `loads`, each one the first to `entries`' places (`readPaletteLoad` takes the first) placed, the rest for the
+ * reason `rest` gives their destination.
+ */
+const loadsTaken = (
+  loads: readonly number[],
+  entries: readonly number[],
+  rest: (address: number) => NotPlacedReason,
+) => {
   const taken = new Set(entries.map((entry) => loads.indexOf(paletteAddress(entry))));
-  return tally(loads.keys(), (k) => (taken.has(k) ? 'placed' : 'unread'));
+  return tally(loads.keys(), (k) => (taken.has(k) ? 'placed' : rest(loads[k]!)));
 };
+
+/** The text faces' (4 and 5) color registers, 0x420038 and 0x42003A. */
+const TEXT_FACE_COLORS = [0x38, 0x3a];
+
+/**
+ * The colors the master ever sets the text faces to: each `move.w #n` to their registers, and 0 for each `clr.w`.
+ */
+function textFaceColors(p: FinalLap2) {
+  const colors = new Set<number>();
+  const w = (a: number) => (p.master[a]! << 8) | p.master[a + 1]!;
+  for (let a = 0; a + 8 <= p.master.length; a += 2) {
+    if (w(a) === 0x33fc && w(a + 4) === 0x0042 && TEXT_FACE_COLORS.includes(w(a + 6))) colors.add(w(a + 2));
+    if (w(a) === 0x4279 && w(a + 2) === 0x0042 && TEXT_FACE_COLORS.includes(w(a + 4))) colors.add(0);
+  }
+  return colors;
+}
 
 /**
  * FINAL LAP 2's account over its four courses: the objects (class 3) and the underpass (class 5), the back layer's
@@ -79,21 +101,36 @@ export function finalLap2Account(p: FinalLap2, courses: AccountCourses) {
       ),
     ),
   );
-  const common = loadsTaken(paletteLoads(p, long(p.master, 0x37d4)), [0xf00, ...[...spriteColors].map((c) => 256 * c)]);
-  const courseLoads = c4.map((c) =>
-    loadsTaken(paletteLoads(p, long(p.master, 0x37d4 + 8 * (c + set!) + 4)), [
-      layerColors(back!),
-      layerColors(front!),
-      ...(courses.underpasses[c]!.length && courses.underpassPlaced ? [layerColors(bank!)] : []),
-    ]),
+  // The sprite colors no object takes are the cars' (the slave's 0x2C6C and 0x2416 color a car by its record's $14).
+  const common = loadsTaken(
+    paletteLoads(p, long(p.master, 0x37d4)),
+    [0xf00, ...[...spriteColors].map((c) => 256 * c)],
+    () => 'moving',
   );
-  const sum = (rows: readonly ReturnType<typeof tally>[]) => ({
-    records: rows.reduce((n, r) => n + r.records, 0),
-    placed: rows.reduce((n, r) => n + r.placed, 0),
-    notPlaced: { unread: rows.reduce((n, r) => n + (r.notPlaced.unread ?? 0), 0) },
-  });
-  const frontWords = courses.fronts.reduce((n, f) => n + f.listed, 0);
-  const frontTaken = courses.fronts.reduce((n, f) => n + f.taken.size, 0);
+  // A face's colors no course's face takes: the text faces', if the master ever sets them to it; else no face's.
+  const text = new Set([...textFaceColors(p)].map((c) => paletteAddress(layerColors(c))));
+  const courseLoads = c4.map((c) =>
+    loadsTaken(
+      paletteLoads(p, long(p.master, 0x37d4 + 8 * (c + set!) + 4)),
+      [
+        layerColors(back!),
+        layerColors(front!),
+        ...(courses.underpasses[c]!.length && courses.underpassPlaced ? [layerColors(bank!)] : []),
+      ],
+      (address) => (text.has(address) ? 'hud' : 'empty'),
+    ),
+  );
+  const sum = (rows: readonly ReturnType<typeof tally>[]) => {
+    const notPlaced: Partial<Record<NotPlacedReason, number>> = {};
+    for (const row of rows)
+      for (const [reason, n] of Object.entries(row.notPlaced) as [NotPlacedReason, number][])
+        notPlaced[reason] = (notPlaced[reason] ?? 0) + n;
+    return {
+      records: rows.reduce((n, r) => n + r.records, 0),
+      placed: rows.reduce((n, r) => n + r.placed, 0),
+      notPlaced,
+    };
+  };
   const sectionChanges = courses.fronts.reduce((n, f) => n + f.changes, 0);
   // The road pictures' groups: each course's table the slave's 0x1400 reads (its table at 0x31C4), every group's steps
   // read into the course's surface.
@@ -115,9 +152,7 @@ export function finalLap2Account(p: FinalLap2, courses: AccountCourses) {
     accountRow({
       table: "the front's lists",
       read: 'S 0x2030',
-      records: frontWords,
-      placed: frontTaken,
-      notPlaced: { unread: frontWords - frontTaken },
+      ...sum(courses.fronts.map((f) => f.words)),
     }),
     accountRow({ table: "the front's sections", read: 'M 0x64E0', records: sectionChanges, placed: sectionChanges }),
     accountRow({ table: "the palette list, every set's", read: 'M 0x374A', ...common }),

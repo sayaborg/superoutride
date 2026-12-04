@@ -412,13 +412,20 @@ row a table over the five stages:
 - **Jumps** (M 0xCE72): the jumps to the first at 0xFFFF, each placed where its ramp's slopes are laid.
 - **Front layers** (M 0xD316) and **back layers** (M 0xD38A): each stage's columns' table, a column's A and B each a
   record; an A is placed in the sky, a B when it names one of the layer's A columns.
-- **Tile palettes** (M 0x1C36): palettes 0–5 and 8–127, each placed when a layer's tile word names it; one no layer
-  names is `unread`, what else draws with it not read.
+- **Tile palettes** (M 0x1C36): palettes 0–5 and 8–127, each placed when a layer's tile word names it. Palettes 0–5,
+  loaded once from their own block and named by no layer's tile, are the text's (the text layer's tiles take palettes
+  0 to 7): `hud`. A sourced palette no layer's tile names in any stage (25 of them: 25, 26, 57–63, 90–95, 109,
+  117–127) draws nothing in the race: `empty`.
 - **Skies** (M 0xD878) and **back layers' offsets** (M 0xD05E): a stage's ramp, colors and top, and its offset, placed
   in its sky.
 - **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface, narrow and
-  middle bands' (words 0–5) and the ground's 0x7D1 and 0x7D3 (words 1 and 3) are placed in the strips; the rest are
-  `unread`.
+  middle bands' (words 0–5) and the ground's 0x7D1 and 0x7D3 (words 1 and 3) are placed in the strips. The road's words
+  6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7 (0x7D4–0x7D7), the
+  next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The ground's 0x7D0 and 0x7D2
+  (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, color the row where the stripes change: a line
+  across the ground at each change of the stripes. They are not the far colors' form (one color a row at every change,
+  not by distance from the horizon) and stay `unread`: placing them needs a rule for a line across the ground where the
+  road's stripes change.
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
 - **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
 

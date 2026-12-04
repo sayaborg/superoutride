@@ -426,8 +426,8 @@ The conversion's report holds TURBO OUTRUN's [read account](original-road-data.m
   many points bring it out. One is placed where it stands, a dip ([TURBO OUTRUN's courses](#turbo-outruns-courses))
   among them; off the course where it only lies wholly below the road; `unread` where it never reaches the car's line.
 - **Start objects** (M 0xFE78), each leg's start list's items 0 to c ([TURBO OUTRUN's
-  programs](#turbo-outruns-programs)): placed where it stands, off the course as an item is; `unread` for the item
-  written over and one that never reaches the car's line.
+  programs](#turbo-outruns-programs)): placed where it stands, off the course as an item is; `empty` for the item
+  written over and one at line 0, which never moves and never shows (four of each).
 - **Start figures** (M 0x5446), each leg's records, each placed where it stands.
 - **Backgrounds** (M 0x1CDCA), **sky ramps** (M 0x15A10) and **tile palettes** (M 0x1D386), each stage's background
   entry, its ramp and its palettes with its patches ([TURBO OUTRUN's backgrounds](#turbo-outruns-backgrounds)), a

@@ -69,3 +69,46 @@ export function sceneSteps(main: Uint8Array, board: BoardSkies, plane: Plane, st
     }
   });
 }
+
+/** A plane's move to a level of its scene's: from road position `at`, over `length` positions, `rows` from its offset. */
+export interface PlaneMove {
+  readonly at: number;
+  readonly length: number;
+  readonly rows: number;
+}
+
+/**
+ * Plane `plane`'s moves in stage `stage` to its end `end`, a list a scene, and whether each of its steps is laid
+ * (`sceneSteps`). The program moves the plane by a step's rate times the position past its start over 65,536 rows, and
+ * adds its rows to the plane's offset where the next step begins (M 0xA3F8, 0xA804), so a step whose rate moves the
+ * plane toward its rows moves it there over its span, and one whose rate does not jumps there where the next begins:
+ * each is a move to the level its rows leave, from its start (the scene's where it starts before) over its span, or at
+ * the next step's start at once. A step moving no rows keeps its level, laid with it. A scene's last step that moves
+ * rows its next scene's start takes over is laid with that scene; one still moving at `end` moves to the level its rate
+ * reaches there, over its span to `end`; one moving away from its rows there is not laid.
+ */
+export function planeMoves(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
+  const scenes = boardScenes(main, board, plane, stage);
+  return sceneSteps(main, board, plane, stage, end).map((steps, i) => {
+    const scene = scenes[i]!;
+    const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
+    const moves: PlaneMove[] = [];
+    let rows = 0;
+    const laid = steps.map((step, k) => {
+      const next = steps[k + 1];
+      if (step.rows === 0) return step.rate === 0;
+      const from = Math.max(step.start, scene.start);
+      const toward = step.rate !== 0 && Math.sign(step.rate) === Math.sign(step.rows);
+      if (!next) {
+        if (until < end) return true;
+        if (!toward) return false;
+        moves.push({ at: from, length: end - from, rows: rows + Math.round((step.rate * (end - from)) / 65536) });
+        return true;
+      }
+      rows += step.rows;
+      moves.push(toward ? { at: from, length: next.start - from, rows } : { at: next.start, length: 0, rows });
+      return true;
+    });
+    return { moves, laid };
+  });
+}

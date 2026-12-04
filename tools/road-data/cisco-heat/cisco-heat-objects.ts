@@ -16,7 +16,7 @@ export interface CiscoHeatObject {
   readonly position: number;
   /** Its picture's descriptor, bytes into the descriptors' table. */
   readonly descriptor: number;
-  /** Its kind (+6's low byte): 0 a picture standing where it is put, others moved or picked by the program. */
+  /** Its kind (+6's low byte): the routine that picks its frame and may move it (`objectMotion`). */
   readonly kind: number;
   /** Its road (its flags' bit 7: road 1), lateral from that road's centre (units) and height over it (units up). */
   readonly road: RoadNumber;
@@ -34,6 +34,8 @@ const ROAD_1 = 0x80;
 const COLOR = 0x7f;
 /** Its flags' bit that mirrors its picture (M 0xE2D4). */
 const MIRRORED = 0x100;
+/** Its flags' bit that runs its kind's routine each frame (M 0xE110). */
+const ROUTINE = 0x8000;
 /** Its flags' bit that draws its height below its road (M 0xE74A). */
 const BELOW = 0x400;
 /** Its flags' bits that pick its scale (M 0xE296). */
@@ -261,4 +263,36 @@ export function carUnits(main: Uint8Array, frames: number, pen: (tile: number, x
 export function sedanFrames(main: Uint8Array): number {
   const [high, low] = instruction(main, 0x5cdc, [0x2d7c, null, null, 0x0040], "the sedan's frames (move.l #, $40(a6))");
   return high * 0x10000 + low;
+}
+
+/** Its kinds' routines' table, a long a kind (M 0x28B36: `lea table(pc)`, indexed by the kind times 4). */
+const KINDS = 0x73;
+/** The offsets a kind's routine moves its object by, across, up and along (M 0x28BEA hands them to the draw). */
+const OFFSETS = Object.freeze([0x6024, 0x6026, 0x6028]);
+/** A routine's write of its frame's offsets from its table: `move.w 0(a0,d0.w), $f60xx.l`. */
+const FRAME_OFFSET = 0x33f0;
+
+/**
+ * Whether an object of each kind stands where its record puts it or moves. An object whose flags' bit 15 is set runs
+ * its kind's routine each frame (M 0xE110 calls M 0x28A84; its table at M 0x28C2C, a long a kind), which picks its
+ * frame (the record's descriptor and those 12 bytes on, M 0x28BB6) and may move it by the offsets it writes across, up
+ * and along ($f6024, $f6026, $f6028), which the draw adds to its place (M 0xE130, 0xE5FA, 0xE754, 0xE216). A routine
+ * that writes them only from a table by its frame (`FRAME_OFFSET`) places each frame's picture, its object standing; one
+ * that writes them otherwise moves it (`moving`). An object whose bit 15 is clear runs none and stands.
+ */
+export function objectMotion(main: Uint8Array): (o: CiscoHeatObject) => 'standing' | 'moving' {
+  instruction(main, 0xe110, [0x4a46, 0x6a00], "an object's routine where its flags' bit 15 is set (tst.w, bpl)");
+  instruction(main, 0x28b3c, [0x2039, 0x000f, 0x6020, 0x0240, 0x00ff, 0xe548, 0x2271, 0x0000], "a kind's routine");
+  const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
+  const table = 0x28b38 + ((disp << 16) >> 16);
+  const routines = Array.from({ length: KINDS }, (_, k) => long(main, table + 4 * k));
+  const starts = [...new Set(routines)].sort((a, b) => a - b);
+  const moves = routines.map((r) => {
+    const next = starts.find((a) => a > r) ?? table;
+    for (let at = r; at + 6 <= next; at += 2)
+      if (word(main, at + 2) === 0x000f && OFFSETS.includes(word(main, at + 4)) && word(main, at - 2) !== FRAME_OFFSET)
+        return true;
+    return false;
+  });
+  return (o) => (o.flags & ROUTINE && moves[o.kind] ? 'moving' : 'standing');
 }

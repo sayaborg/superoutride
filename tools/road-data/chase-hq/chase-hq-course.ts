@@ -269,6 +269,8 @@ export function chaseHqCourses(set: RomSet) {
       scenes: new Set<number>(),
       palettes: new Set<number>(),
     },
+    // The palettes the stages' changes show, before any is joined with the next.
+    changed: new Set<number>(),
     changes: 0,
     tunnels: 0,
     dirt: 0,
@@ -444,6 +446,7 @@ export function chaseHqCourses(set: RomSet) {
       counted.read.scenes.add(r.scene);
       counted.read.palettes.add(r.palette);
     }
+    for (const c of recordChanges) counted.changed.add(c.palette);
     for (const c of changes.colors) {
       counted.shown.sets.add(c.set);
       counted.shown.modes.add(c.mode);
@@ -1051,7 +1054,10 @@ export function chaseHqCourses(set: RomSet) {
     accountRow({
       table: 'road palette',
       read: 'M 0xF20',
-      ...shownOf(counted.read.palettes, counted.shown.palettes),
+      // A palette a change shows only between two the next change joins it with is the fade's step: an effect.
+      ...tally(counted.read.palettes, (v) =>
+        counted.shown.palettes.has(v) ? 'placed' : counted.changed.has(v) ? 'effect' : 'unread',
+      ),
     }),
     accountRow({ table: "stages' edge colors", read: 'M 0xE46', records: STAGES, placed: STAGES }),
     accountRow({ table: 'dirt road', read: 'S 0x4ED2', records: counted.dirt, placed: counted.dirt }),

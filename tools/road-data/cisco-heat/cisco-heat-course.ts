@@ -17,17 +17,19 @@ import { micrometre } from '../shared/section-writing.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
-import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
+import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
-import { ciscoHeatSkies, sceneSteps, STAGES } from './cisco-heat-backgrounds.js';
+import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
+import { joinedChanges } from '../shared/color-stretches.js';
 import {
   carUnits,
   ciscoHeatDescriptor,
   ciscoHeatObjects,
   ciscoHeatPlace,
   ciscoHeatSpritePalette,
+  objectMotion,
   sedanFrames,
   spritePixelUnits,
   type CiscoHeatObject,
@@ -67,7 +69,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 7;
+export const CISCO_HEAT_CONVERSION_VERSION = 8;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -114,7 +116,8 @@ const NO_COLUMNS = 0xffffffff;
 /**
  * Stage `stage`'s sky rows of its read account (end `end`): each plane's scenes, placed where they start before its end
  * (none where they clear their plane); each plane's scenes' steps, placed where they leave their plane at its scene's
- * own offset, as a sky lays it; its sky's sets, its first and its last placed; and where its fade begins.
+ * own offset, as a sky lays it; its sky's sets, its first and its last placed, those between the fade's steps (`effect`);
+ * and where its fade begins.
  */
 function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, stage: number, end: number) {
   const name = nameOf(stage);
@@ -132,10 +135,8 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
       table: `plane ${plane}'s scenes' steps, ${name}`,
       read: plane === 0 ? 'M 0xA804' : 'M 0xA3F8',
       ...tally(
-        sceneSteps(main, board, plane, stage, end).flatMap((list) =>
-          list.map((step, k) => list.slice(0, k).reduce((rows, s) => rows + s.rows, 0) === 0 && step.rate === 0),
-        ),
-        (level) => (level ? 'placed' : 'unread'),
+        planeMoves(main, board, plane, stage, end).flatMap((scene) => scene.laid),
+        (laid) => (laid ? 'placed' : 'unread'),
       ),
     }),
   );
@@ -146,7 +147,8 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
     read: 'M 0xED9C',
     records: LAST_SKY_SET + 1,
     placed: faded ? 2 : 1,
-    notPlaced: faded ? { unread: LAST_SKY_SET - 1 } : { 'off-course': LAST_SKY_SET },
+    // The sets between the first and the last are the fade's steps, the palette moved over time: an effect.
+    notPlaced: faded ? { effect: LAST_SKY_SET - 1 } : { 'off-course': LAST_SKY_SET },
   });
   const change = accountRow({
     table: `the sky's fade, ${name}`,
@@ -304,7 +306,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const readRoad = readRoads(parts, metres, (r) => ciscoHeatInputs(screen, r.arcs, r.from, r.to, metres));
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
-  // Its objects of kind 0 to each stage's end, each a board of its descriptor's sprite at its record's scale and
+  // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
   // mirroring, in its stage's sprites' palette; a sprite's pixel at its own size `pixel` units across, and a unit up a
   // screen pixel's height over its width of a unit across, as its pictures are drawn.
   const pixel = spritePixelUnits(main);
@@ -327,11 +329,12 @@ export function ciscoHeatCourses(set: RomSet) {
   const account: AccountRow[] = [
     accountRow({ table: "the sky's rows", read: 'R2 0x1B80', records: ramp, placed: ramp }),
   ];
+  const motion = objectMotion(main);
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, cpus, stage);
     const colors = ciscoHeatSpritePalette(main, stage);
     const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
-    const plain = all.filter((o) => o.kind === 0);
+    const plain = all.filter((o) => motion(o) === 'standing');
     for (const o of plain) {
       const entry = colors[o.color];
       if (!entry)
@@ -352,27 +355,38 @@ export function ciscoHeatCourses(set: RomSet) {
     ] as const;
     const read = [readRoad(stage, 1), readRoad(stage, 2)] as const;
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
-    // Its skies: each plane's scene in force with the ramp's first set, and its last from where its fade begins, laid
-    // over its ticks at FADE_KMH.
+    // Its skies: each plane's scene in force at its level, with the ramp's first set, and its last from where its fade
+    // begins, laid over its ticks at FADE_KMH; each change from where the original begins it over its length, those
+    // that overlap joined.
     const scenes = ([0, 1] as const).map((plane) => boardScenes(main, board, plane, stage));
-    const sceneAt = (plane: 0 | 1, p: number): BoardScene | undefined =>
-      [...scenes[plane]!].reverse().find((sc) => sc.start <= p);
+    const moves = ([0, 1] as const).map((plane) => planeMoves(main, board, plane, stage, end));
+    const sceneAt = (plane: 0 | 1, p: number): number => scenes[plane]!.filter((sc) => sc.start <= p).length - 1;
     const fade = skyFade(main, stage);
     const changeAt = fade.at < end ? fade.at : Infinity;
-    const skyChanges = [...new Set([0, ...scenes.flat().map((sc) => sc.start), ...(fade.at < end ? [fade.at] : [])])]
-      .filter((p) => p >= 0 && p < end)
-      .sort((a, b) => a - b);
     const fadeMetres = (fade.ticks * TICK_SECONDS * FADE_KMH) / 3.6;
-    const skyName = (p: number) => {
-      const [back, front] = [sceneAt(0, p), sceneAt(1, p)];
-      const set = p >= changeAt ? LAST_SKY_SET : 0;
-      return {
-        image: `cisco-heat-sky-${stage}-${back ? scenes[0]!.indexOf(back) : 'none'}-${front ? scenes[1]!.indexOf(front) : 'none'}-${set}`,
-        back,
-        front,
-        set,
-      };
+    // Each plane's scene and its level where a change begins at `p`, as the change leaves it.
+    const planeAt = (plane: 0 | 1, p: number) => {
+      const i = sceneAt(plane, p);
+      if (i < 0) return undefined;
+      const rows = moves[plane]![i]!.moves.filter((m) => m.at <= p).at(-1)?.rows ?? 0;
+      const scene = scenes[plane]![i]!;
+      return { index: i, rows, scene: rows === 0 ? scene : { ...scene, y: scene.y + rows } };
     };
+    const levelName = (rows: number) => (rows === 0 ? '' : rows > 0 ? `p${rows}` : `m${-rows}`);
+    const skyName = (p: number) => {
+      const [back, front] = [planeAt(0, p), planeAt(1, p)];
+      const set = p >= changeAt ? LAST_SKY_SET : 0;
+      const part = (plane: typeof back) => (plane ? `${plane.index}${levelName(plane.rows)}` : 'none');
+      return { image: `cisco-heat-sky-${stage}-${part(back)}-${part(front)}-${set}`, back, front, set };
+    };
+    // Its changes, positions: each scene's start at once, each plane's move over its span, the fade over its metres.
+    const skyChanges = [
+      ...scenes.flat().map((sc) => ({ at: sc.start, length: 0, metres: 0 })),
+      ...moves.flat().flatMap((scene) => scene.moves.map((m) => ({ at: m.at, length: m.length, metres: 0 }))),
+      ...(fade.at < end ? [{ at: fade.at, length: 0, metres: fadeMetres }] : []),
+    ]
+      .filter((c) => c.at > 0 && c.at < end)
+      .sort((a, b) => a.at - b.at || a.length - b.length);
     // Its own car on road 2 at its start, at the centre of the lane right of the road's middle.
     const grid = [{ lateral: lanes.lanes(0).e / 2, road: 2 as RoadNumber, position: 0 }];
     const held = ciscoHeatHeld(main, stage).filter((h) => h.from < end);
@@ -390,7 +404,7 @@ export function ciscoHeatCourses(set: RomSet) {
     }));
     // Where each corner's board and row stand, filled as its sprites are placed.
     const across: { at: number; boards: (number | null)[]; row: [number, number] }[] = [];
-    // Why each of its objects of kind 0 its sprites do not place is not placed.
+    // Why each of its standing objects its sprites do not place is not placed.
     const unplaced = new Map<CiscoHeatObject, NotPlacedReason>();
     const {
       laid,
@@ -468,12 +482,24 @@ export function ciscoHeatCourses(set: RomSet) {
         });
       },
       skies: ({ station, path, back }) => {
-        const knots = skyChanges.map((p, i) => ({
-          s: i === 0 ? 0 : station(p),
-          p,
-          ...skyName(p),
-          transition: p === changeAt && i > 0 ? fadeMetres : 0,
+        // Each change's start and its stretch, metres: its positions' along the course, or its fade's.
+        const changes = skyChanges.map((c) => ({
+          at: station(c.at),
+          length: c.metres + station(c.at + c.length) - station(c.at),
+          p: c.at,
         }));
+        // Those that change its sky, each with the sky it leaves.
+        const shown = changes
+          .map((c) => ({ ...c, sky: skyName(c.p) }))
+          .filter((c, k, all) => c.sky.image !== (k ? all[k - 1]!.sky : skyName(0)).image);
+        const joined = joinedChanges(
+          [skyName(0), ...shown.map((c) => c.sky)],
+          shown.map(({ at, length }) => ({ at, length })),
+        );
+        const knots = [
+          { s: 0, transition: 0, ...joined.colors[0]! },
+          ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
+        ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image);
         for (const k of knots)
           if (!skies.has(k.image)) {
             skies.add(k.image);
@@ -483,7 +509,7 @@ export function ciscoHeatCourses(set: RomSet) {
               JSON.stringify(
                 skyBands.bake(
                   k.image,
-                  boardSky(main, board, tiles, programOf(2), palette, k.back, k.front),
+                  boardSky(main, board, tiles, programOf(2), palette, k.back?.scene, k.front?.scene),
                   PIXEL_ASPECT,
                 ),
               ),
@@ -494,8 +520,8 @@ export function ciscoHeatCourses(set: RomSet) {
         const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
         const yawOf = (k: BoardSkyKnot, s: number) => {
           const knot = k as (typeof knots)[number];
-          const loaded = knot.back ? headingAt(knot.back.start) : 0;
-          const facing = [knot.back, knot.front].map((scene) => scene && sceneWidth(scene)).find((w) => !!w);
+          const loaded = knot.back ? headingAt(knot.back.scene.start) : 0;
+          const facing = [knot.back, knot.front].map((plane) => plane && sceneWidth(plane.scene)).find((w) => !!w);
           const turn = facing ? bandTurn(facing) : SKY_WIDTH;
           const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
           return micrometre(
@@ -607,12 +633,12 @@ export function ciscoHeatCourses(set: RomSet) {
       },
     });
     outputs.course(id, laid.document);
-    // Its read account: its objects, each of kind 0 placed but where its sprites leave it, those of the other kinds,
-    // which the program moves or picks, not read; and its skies.
+    // Its read account: its objects, each standing placed but where its sprites leave it, those its kind's routine
+    // moves `moving`; and its skies.
     const objectRow = accountRow({
       table: `objects, ${name}`,
       read: 'M 0xDDFE',
-      ...tally(objects[stage]!.all, (o) => (o.kind !== 0 ? 'unread' : (unplaced.get(o) ?? 'placed'))),
+      ...tally(objects[stage]!.all, (o) => (motion(o) === 'moving' ? 'moving' : (unplaced.get(o) ?? 'placed'))),
     });
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);

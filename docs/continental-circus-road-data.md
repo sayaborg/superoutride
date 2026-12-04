@@ -504,9 +504,15 @@ tables, each a row summed over the eight courses:
   lays.
 - **Pit lanes** (S 0xC25E): the pit lane records of each lap and before its line, each placed as its pit lane.
 - **Zones' side pieces** (S 0x2F20): each zone as the handler keeps it whose kind has bit 15 set, its side face (S
-  0x2F28) or its side pieces (S 0x2FAA to 0x307A), placed where its course lays them as a band.
+  0x2F28) or its side pieces (S 0x2FA6 to 0x3076). The side face is placed where its course lays it as a band. The side
+  pieces, a block of six sprites across the screen from the road's row at the zone's start to that at its end (JAPAN's
+  0x8007, 2,444.0 m), draw the road overhead where the lap crosses itself (2,468.8 m): placed where the course, which
+  lays that road as its own, crosses itself within the zone.
 
-A record before a line is read by no part of the conversion. Its passages are its things' (its ceilings, its tunnels'
+A record before a line is read by no part of the conversion: each course's stream holds one, a standing thing
+(description 0x28000, sprites 506 and 507 at lateral −264, its pieces 224 units up) at running position 100 from the
+stream's start, which the race reads on its first lap alone, so that it stands ahead of the grid until the car first
+passes it. Laying it needs a thing shown on a course's first lap alone, which no rule gives: `unread`. Its passages are its things' (its ceilings, its tunnels'
 starts and ends) and its zones' side pieces. It has no sky changes: each course's sky is set once at the race's start.
 
 ## Its conversion

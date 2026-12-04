@@ -2102,6 +2102,10 @@ Its work:
   original that keeps it, `LANE_METRES` in `shared-constants`, to which TOP SPEED's and CHASE H.Q.'s own 3.6 m are
   pointed too, and its crossings at 45° are checked again.
 
+- **STAGE 5's bridge** (K, 2026-12-04, passed on by Stage RU): at 9.0 to 9.3 km on STAGE 5 the original's upper
+  deck, its other road, covers the road overhead; this is how its two roads' heights are drawn, not a tunnel, and is
+  read with them.
+
 CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
 HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
 them again, once, with its heights' fix.

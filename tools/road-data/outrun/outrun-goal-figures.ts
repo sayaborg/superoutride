@@ -240,9 +240,9 @@ export const goalFigures = (main: Uint8Array, g: number): GoalFigure[] => goalSc
  * account](../../../docs/original-road-data.md#the-read-account)): the car's door and inside (its first slot's) and the
  * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown, or the shadow it
  * casts then, stands (`placed`); one that ran and ended before it, the dust and smoke and their shadows, is the scene's
- * `effect`; one that never runs in the scene the conversion has no reason for (`unread`).
+ * `effect`; one that never runs in the scene, its ticks leaving it, draws nothing there (`empty`).
  */
-export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed' | 'effect' | 'unread')[] {
+export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed' | 'effect' | 'empty')[] {
   const { setUp, shown, ran } = goalScene(main, g);
   return setUp.map((o) =>
     o.slot === setUp[0]!.slot || (o.shadow !== undefined && isCarShadow(main, o))
@@ -251,7 +251,7 @@ export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed
         ? 'placed'
         : ran.has(o)
           ? 'effect'
-          : 'unread',
+          : 'empty',
   );
 }
 

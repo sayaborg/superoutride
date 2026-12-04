@@ -23,7 +23,8 @@ programs are plain.
 - **Its tile planes.** Three Mega System 1 tile generators: plane 0 (the back) and plane 1 (the front) draw the sky's
   pictures, plane 2 the text. A plane is of 16 × 16 tiles, each four tiles of 8 × 8 of its tile ROM at 4 bits a pixel
   (its code times 4: the left column's upper and lower, then the right's), the left pixel of a byte its high nibble; a
-  tile word holds its tile in bits 0–11 and its palette entry in 12–15, a tile past its ROM the one its address lines
+  sky plane's tile word holds its tile in bits 0–11 and its palette entry in 11–15, bit 11 in both (every scene loads
+  as many entries as its words' five bits name, and no more), a tile past its ROM the one its address lines
   reach (the tile modulo the ROM's tiles); pen 15 is not drawn (`jaleco/ms1-tiles`). The board draws the road's far
   rows (their priority 5 to 7), then plane 0, plane 1, the road's near rows and plane 2 (MAME's description).
 - **Its colors.** A palette word is RRRRGGGGBBBBRGBx, each channel's four high bits and then its low bit
@@ -245,7 +246,12 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   gives (its shared word 0x500, M 0xA1EE), so that a picture's bottom row lies its scene's offset below the horizon less
   the screen's 240 rows, whatever the road's rows. Along a scene the program
   moves a plane up and down by its record's table of steps (+1A, 8 bytes a step: its start, its rows and its rate, M
-  0xA3F8); a sky lays its scene's own offset.
+  0xA3F8, 0xA804): each frame it moves the plane by the step's rate times the position past its start over 65,536
+  rows, and adds its rows to the plane's offset where the next step begins. Each level a plane settles at is a sky of
+  its own (`planeMoves`): a step whose rate moves the plane toward its rows moves it there over its span, from its start
+  to the next's, the sky changing over the metres between them; one whose rate does not jumps there where the next
+  begins, the sky changing at once; a scene's last step still moving at the stage's end moves to the level its rate
+  reaches there. A scene's start changes its sky at once, and changes that overlap are joined (`joinedChanges`).
 
 ## Its conversion
 
@@ -330,10 +336,12 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   columns; a car's zoom is its objects' table's word w as (w / 2 & 127) + (w / 8 & 31) (M 0xCDB4), 128 its own size, at
   92 to 96 positions, where its road shows 0.809 to 0.815 pixels a unit; so it is 97.3 units, 1.969 m, and a unit
   across is 20.2 mm. The other car's is 63 columns, 77.6 units.
-- **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its fade
-  begins, laid over its 96 ticks at 200 km/h; a sky's yaw is its facing band's middle column where its scene
+- **Its skies** are its planes' scenes in force, each at its level, with the sky's entries' first set, and their last
+  from where its fade begins, laid over its 96 ticks at 200 km/h; each plane's move to a level is a change over its
+  span ([its skies](#its-skies), Their rows), and changes that overlap are joined; a sky's yaw is its facing band's middle column where its scene
   loads, of its band's pixels a turn ([its skies](#its-skies)).
-- **Its objects** of kind 0 stand where their records put them, each a board of its descriptor's sprite at its record's
+- **Its objects** that stand (of kind 0, or of a kind whose routine picks frames alone) stand where their records put
+  them, at their first frame, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
   unit up a screen pixel's height over its width of a unit across (6/7), at the course's height as their road is drawn;
@@ -342,8 +350,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. Descriptor 0x0FF0's hits, 9.1 m wide, most across its road's middle (30 over the five stages),
   and STAGE 4's barrier of 0x5484 and 0x5490 across its road at 3,015 m, are not laid: they would leave the car no way
-  past, which the course format refuses. Objects of the other kinds,
-  which the program moves or picks, are not placed.
+  past, which the course format refuses. A standing object of any kind stands so at its first frame, its record's
+  descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
 
 ## Its objects
 
@@ -375,6 +383,14 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   picture's bottom edge over its road. Read so, the pictures of kind 0 stand on their roads, 83 to 96 % of them in each
   stage at 0, where read from their top edges they would sink 2 to 6 m. Its flags' bit 8 mirrors its picture and bit 9
   draws its pen 0 as a shadow (M 0xE2D4, 0xE882).
+- **Their kinds.** An object whose flags' bit 15 is set runs its kind's routine each frame (M 0xE110 calls M
+  0x28A84; the routines' table at M 0x28C2C, a long a kind, `objectMotion`). A routine picks the object's frame, its
+  record's descriptor or one 12 bytes on (M 0x28BB6), and may write offsets across, up and along ($f6024, $f6026,
+  $f6028), which the draw adds to its place (M 0xE130; across M 0xE5FA, up M 0xE754, along M 0xE216). A routine that
+  writes them only from a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to keep the frame's
+  picture in place) or not at all picks frames alone: its objects stand, each placed at its first frame. One that
+  writes them otherwise (from the car's place, a growing count, or its own sequence) moves its objects. An object
+  whose bit 15 is clear runs none and stands.
 - **Their hits.** The program meets the car with an object at height 0 on the car's road between its descriptor's
   columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its +0 is its +2
   (M 0xE8AE to 0xE964): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
@@ -388,17 +404,18 @@ start to its end ([its conversion](#its-conversion)):
 - **The sky's rows** (R2 0x1B80): its 224 rows, each placed in every sky's ramp ([its skies](#its-skies)).
 - **Objects** (M 0xDDFE): the stage's records before its end ([its objects](#its-objects)). One of kind 0 is placed
   where its sprite stands on the course; on the street ahead of a right angle where no place beyond the course's limit
-  is, or past the road not taken's end, `off-course`; a sprite of its shadow alone, `empty`. Those of the other kinds,
-  which the program moves or picks, are `unread`.
+  is, or past the road not taken's end, `off-course`; a sprite of its shadow alone, `empty`. Those its kind's routine
+  moves are `moving`.
 - **Plane 0's scenes** (M 0xA600) and **plane 1's scenes** (M 0xA1A6): the scenes to the table's end, each placed where
   it starts before the stage's end, `empty` where it clears its plane (its columns 0xFFFFFFFF), `off-course` past the
   end.
 - **Plane 0's scenes' steps** (M 0xA804) and **plane 1's** (M 0xA3F8): a scene's steps from its +1A, 8 bytes each (its
-  start, rows and rate), its first and each one after starting before the next scene's start or the stage's end. A step
-  is placed where it leaves its plane at its scene's own offset, the steps before it moving it no rows and its rate 0,
-  as a sky lays it; the rest are `unread`.
+  start, rows and rate), its first and each one after starting before the next scene's start or the stage's end. Each
+  is placed in its sky: a step moving no rows keeps its level, one moving rows is its plane's move ([its
+  skies](#its-skies)); a last step still moving away from its rows at the stage's end is `unread`.
 - **The sky's sets** (M 0xED9C, M 0xEF62): its first set and the eight its fade lays, the first and the last placed
-  ([its colours](#its-colours)), those between `unread`; all but the first `off-course` where the fade begins past the
+  ([its colours](#its-colours)), those between `effect`: the fade's steps, the original moving its palette over time,
+  where this game changes its sky by its change; all but the first `off-course` where the fade begins past the
   end.
 - **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
 

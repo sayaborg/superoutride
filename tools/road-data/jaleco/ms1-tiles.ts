@@ -2,7 +2,8 @@
  * The tile planes of JALECO's driving board, a Mega System 1 tile generator each ([CISCO HEAT road
  * data](../../../docs/cisco-heat-road-data.md#its-board)): a plane of 16 × 16 tiles, each four tiles of 8 × 8 from its
  * tile ROM (its code times 4, the left column's upper and lower, then the right's), 4 bits a pixel, the left pixel of a
- * byte its high nibble; a tile word its tile in bits 0–11 and its palette entry in bits 12–15; pen 15 transparent. A
+ * byte its high nibble; a sky plane's tile word its tile in bits 0–11 and its palette entry in bits 11–15, bit 11 in
+ * both (each scene's loaded entries are those its words' five bits name); pen 15 transparent. A
  * tile past its plane's ROM is the one its ROM's address lines reach, the tile taken modulo the ROM's tiles: CISCO
  * HEAT's scenes take tiles 2,048 to 4,095 of 2,048-tile ROMs, its tile 2,048 its blank tile 0.
  */
@@ -14,8 +15,8 @@ const SMALL_BYTES = (SMALL * SMALL) / 2;
 /** The pen a plane does not draw. */
 export const CLEAR_PEN = 15;
 
-/** A tile word's tile and its palette entry. */
-export const tileOf = (word: number) => ({ tile: word & 0xfff, entry: word >> 12 });
+/** A sky plane's tile word's tile and its palette entry. */
+export const tileOf = (word: number) => ({ tile: word & 0xfff, entry: word >> 11 });
 
 /** The pen of pixel (`x`, `y`) of 16 × 16 tile `tile` of tile ROM `rom`. */
 export function tilePen(rom: Uint8Array, tile: number, x: number, y: number): number {

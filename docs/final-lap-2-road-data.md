@@ -471,13 +471,22 @@ row a table summed over the four courses, each read where the master (M) or the 
 - **Face 0's first tiles** (M 0x2EE0): the table at 0x2F3C, a word a course, each placed as its back layer ([its
   skies](#its-skies)).
 - **The front's lists** (S 0x2030): each course's block's words from the end of its 16 offsets to its last list's
-  0xFFFF, each placed where a section's sky takes it ([its skies](#its-skies)).
+  0xFFFF, each placed where a section's sky takes it ([its skies](#its-skies)) or where its column's tiles repeat, a
+  turn on or back, a column a sky takes (USA's 40 at either end of its one list); `off-course`, a column no section's
+  screen shows on the lap, from its index's least less the left edge's 41 columns to its most (MONACO's 52 and ITALY's
+  12, past their lists' last sections' reach); `unread`, JAPAN's 13 columns section 9's screen shows at its left edge
+  near its least index (−35), 73 to 61 columns before its list, which its sky's turn of 145 columns has no room for: a
+  front wider than a turn needs a rule of its own (`frontWords`).
 - **The front's sections** (M 0x64E0): each course's words from the long at 0x157D2 + 4c to its 0, each the position
   over 4 where the front's next section begins, each placed as a change of its course's sky.
 - **The palette list, every set's** (M 0x374A): the list at 0x386C, a load each; placed, the loads of the road's
-  entries 0xF00 on and of the sprite colors the placed objects' pictures take.
+  entries 0xF00 on and of the sprite colors the placed objects' pictures take; `moving`, the rest (sprite colors 5 to
+  9), which no kind's entry in the slave's table at 0x423C names: the cars', whose sprites the slave's 0x2C6C and
+  0x2416 color by the car's record ($14).
 - **The palette lists, the race's** (M 0x374A): each course's list of set course + 4 from 0x37D4, a load each; placed,
-  the loads of face 0's and face 1's colors (the sky's) and, on the underpass's course, face 2's (its bank).
+  the loads of face 0's and face 1's colors (the sky's) and, on the underpass's course, face 2's (its bank); `hud`, the
+  loads of a color the master sets a text face (4 or 5, their registers 0x420038 and 0x42003A) to anywhere (0, 1, 3, 4
+  and 7); `empty`, those of a color no face's register is set to (5, 6 and 8 to 15).
 - **The road's pictures** (S 0x1400): each course's 128 bytes of the table at 0x31C4, a group of 32 steps each, each
   placed in its road's surface ([its road surface](#its-road-surface)).
 

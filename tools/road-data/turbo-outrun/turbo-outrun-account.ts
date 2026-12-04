@@ -14,10 +14,10 @@ const GROUND_COLORS = [14, 15];
 
 /**
  * How a record a leg's run read ended: placed where it stood, but wholly below the road (`belowGround`, off the
- * course); never reaching the car's line (an object at line 0, which never moves) the conversion has no reason for.
+ * course); never reaching the car's line (a start object at line 0, which never moves and never shows) draws nothing.
  */
 const reasonOf = (read: ItemRead, belowGround: ReadonlySet<StandingObject>): NotPlacedReason | 'placed' =>
-  read.stood === null ? 'unread' : belowGround.has(read.stood) ? 'off-course' : 'placed';
+  read.stood === null ? 'empty' : belowGround.has(read.stood) ? 'off-course' : 'placed';
 
 /** A record read several times: placed where any read placed it, else as the first read says. */
 function across(reasons: readonly (NotPlacedReason | 'placed')[]): NotPlacedReason | 'placed' {
@@ -46,9 +46,9 @@ export function turboOutrunAccount(
     items.set(key, [...(items.get(key) ?? []), reasonOf(read, inputs.belowGround)]);
   }
   const scenery = [...items].filter(([key]) => !key.startsWith('start')).map(([, reasons]) => reasons);
-  // Each leg's start list, items 0 to c: the one written over is never shown, and the conversion has no reason for it.
+  // Each leg's start list, items 0 to c: the one written over is never shown, and draws nothing.
   const starts = readAllStartObjects(main).flatMap(({ items: list }, leg) =>
-    list.map((_, k) => items.get(`start ${leg} ${k}`) ?? ['unread' as const]),
+    list.map((_, k) => items.get(`start ${leg} ${k}`) ?? ['empty' as const]),
   );
   // A stage's road colors as the outputs show them: each color's first two words, its halves; its next two, road 1's,
   // shown where they are road 0's; the centre line's, which the road ROM's picture does not draw, none.

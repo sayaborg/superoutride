@@ -301,7 +301,8 @@ courses' records, from each stage's start to its goal's record's end:
 - **Its sky changes** (M 0x5FA0): its courses' changes of far set, mode, scene or road palette (`skyChanges`), each
   placed, a change joined to the one before it with it.
 - **Its road palette** (M 0xF20): the road palette entries its courses' records name; placed where a change's colors
-  are its, and `unread` where a change joined to the next is the only one that takes it.
+  are its, and `effect` where a change joined to the next is the only one that takes it: the original fades through it
+  between the two, where this game mixes from the colors before the first to those after the last.
 - **Its stages' edge colors** (M 0xE46), a record a stage, and **its dirt road** (S 0x4ED2) and **tunnels** (S 0x340C),
   its courses' records of kind 6 and of event 3: each placed.
 - **Its gates' dark road** (M 0x45A30): its courses' gates' records (event 4), placed where its gate's middles stand on

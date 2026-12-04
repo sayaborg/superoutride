@@ -38,11 +38,11 @@ export function superHangOnAccount(
   bringOuts: ReturnType<typeof readGateBringOuts>,
 ) {
   const sections = courses.flatMap(({ sections }, c) => sections.map((section, order) => ({ c, order, section })));
-  // A point object 11 never takes lies past its section's last position (M 0x676E); one taken none of whose items
-  // stood is not placed for a reason the six do not hold.
+  // A point object 11 never takes lies past its section's last position (M 0x676E); one taken whose items, none
+  // standing, the original dropped with no object free draws nothing.
   const points = tally(
     courses.flatMap(({ scenery }) => scenery.runs.flat()),
-    (run) => (run.stood > 0 ? 'placed' : run.taken ? 'unread' : 'off-course'),
+    (run) => (run.stood > 0 ? 'placed' : !run.taken ? 'off-course' : run.dropped > 0 ? 'empty' : 'unread'),
   );
   const goal = tally(
     courses.flatMap(({ goal }) => goal),
@@ -77,7 +77,8 @@ export function superHangOnAccount(
       const named = new Set(bandCells.map(([row, column]) => (map[row! * MAP_COLUMNS + column!]! >> 5) & 0x7f));
       return [...backgroundPalettes(main, backgroundNumber(main, c, order)).palettes.keys()].map((p) => named.has(p));
     }),
-    (named) => (named ? 'placed' : 'unread'),
+    // A palette its background's list loads but none of its tiles names (another background's) draws nothing.
+    (named) => (named ? 'placed' : 'empty'),
   );
   return readAccount([
     accountRow({ table: 'scenery points', read: 'M 0x6AF0', ...points }),

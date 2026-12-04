@@ -4,7 +4,7 @@
  */
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
-import { readLayer, readTilePalettes } from './enduro-racer-backgrounds.js';
+import { readLayer, readTilePalettes, SOURCED_PALETTES } from './enduro-racer-backgrounds.js';
 import { readFords, readJumps, readScenery, readStartTemplates, readStripes } from './enduro-racer-road.js';
 
 /** The words a stage's road and ground colors load: palette 0x38–0x3F and background colors 0x7D0–0x7D7. */
@@ -13,6 +13,8 @@ const STAGE_COLORS = 8;
 const ROAD_DRAWN = 6;
 /** The ground's colors the course draws: 0x7D1 right of the road's fold and 0x7D3 left of it (`readGroundColors`). */
 const GROUND_DRAWN = new Set([1, 3]);
+/** The ground's colors on the row where the stripes change, 0x7D0 and 0x7D2, which the course does not draw. */
+const GROUND_CHANGE_ROW = new Set([0, 2]);
 /** A step of the stripes' pattern: 16 bytes (`readStripes`). */
 const STRIPE_STEP_BYTES = 16;
 
@@ -56,14 +58,20 @@ export function enduroRacerAccount(
       ),
     ),
   );
-  const palettes = tally(readTilePalettes(main).keys(), (p) => (named.has(p) ? 'placed' : 'unread'));
+  // The palettes below the sourced ones, which no layer's tile names, are the text's (`hud`); a sourced palette no
+  // layer's tile names draws nothing in the race (`empty`).
+  const palettes = tally(readTilePalettes(main).keys(), (p) =>
+    named.has(p) ? 'placed' : p < SOURCED_PALETTES.from ? 'hud' : 'empty',
+  );
+  // The road's last two words are its pen 3's, beyond the edge bands, where the ground shows (`empty`).
   const road = tally(
     stageList.flatMap(() => Array.from({ length: STAGE_COLORS }, (_, k) => k < ROAD_DRAWN)),
-    (drawn) => (drawn ? 'placed' : 'unread'),
+    (drawn) => (drawn ? 'placed' : 'empty'),
   );
+  // The ground's words 4 to 7 (0x7D4–0x7D7) are the next stage's own (its words 8 bytes on), which no ground row shows.
   const ground = tally(
-    stageList.flatMap(() => Array.from({ length: STAGE_COLORS }, (_, k) => GROUND_DRAWN.has(k))),
-    (drawn) => (drawn ? 'placed' : 'unread'),
+    stageList.flatMap(() => Array.from({ length: STAGE_COLORS }, (_, k) => k)),
+    (k) => (GROUND_DRAWN.has(k) ? 'placed' : GROUND_CHANGE_ROW.has(k) ? 'unread' : 'empty'),
   );
   const fords = tally(readFords(main), (ford) =>
     placed.water.some(([from, to]) => from! < ford.to && to! > ford.from) ? 'placed' : 'unread',

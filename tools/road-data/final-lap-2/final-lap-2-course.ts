@@ -53,11 +53,11 @@ import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
-import { sectionFronts } from './final-lap-2-front-sections.js';
+import { frontWords, sectionFronts } from './final-lap-2-front-sections.js';
 import { joinedChanges } from '../shared/color-stretches.js';
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
-import { finalLap2Account } from './final-lap-2-account.js';
+import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
 export const FINAL_LAP_2_CONVERSION_VERSION = 24;
@@ -389,7 +389,7 @@ export function finalLap2Courses(set: RomSet) {
     : [];
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
-  const fronts: { listed: number; taken: Set<number>; changes: number }[] = [];
+  const fronts: AccountCourses['fronts'][number][] = [];
   const courses = COURSE_IDS.map((id, c) => {
     const across = courseAcross(p, c, tiles, palette, metres);
     const lap = courseLap(tables, c, interval, across.width, names[c]!);
@@ -485,11 +485,7 @@ export function finalLap2Courses(set: RomSet) {
       { s: 0, image: joined.colors[0]!, transition: 0 },
       ...joined.changes.map((change, k) => ({ s: change.at, image: joined.colors[k + 1]!, transition: change.length })),
     ].filter((knot, k, all) => k === 0 || knot.image !== all[k - 1]!.image);
-    fronts.push({
-      listed: front.listed,
-      taken: new Set(planned.fronts.flatMap((f) => f.columns.filter((at): at is number => at !== null))),
-      changes: front.starts.length - 1,
-    });
+    fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
     const laid = layCourse({
       id: names[c]!.toLowerCase(),
       name: names[c]!,

@@ -2,7 +2,7 @@
  * OUTRUN's read account ([OUTRUN road data](../../../docs/outrun-road-data.md#outruns-read-account)): for each table its
  * display routines read, its records over the roads raised, those the outputs show and why the rest are not shown.
  */
-import { accountRow, readAccount, tally, unreadTable, type NotPlacedReason } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { instruction } from '../cpu/program-words.js';
 import type { Colors } from '../out-run-hardware/road-tables.js';
 import { OUTRUN_ROAD_SETS } from './outrun-constants.js';
@@ -15,7 +15,8 @@ const GROUND_WORDS = 16;
 const GROUND_COLORS = [14, 15];
 /**
  * The fork's background scroll targets: a word a road position from the table the background's `lea.l` at 0xDABC loads
- * (M 0xDAA8 to 0xDAE6), to where the revs' table at 0x30C80 begins.
+ * (M 0xDAA8 to 0xDAE6), to where the revs' table at 0x30C80 begins: while the fork's flag is set ($60BDC bit 0) the
+ * background's scroll eases toward the word at its road position, in place of the one the road's curve gives.
  */
 const SCROLL_TARGETS_LEA = 0xdabc;
 const SCROLL_TARGETS_END = 0x30c80;
@@ -99,7 +100,14 @@ export function outrunAccount(
       read: 'M 0x8874',
       ...tally(forks, (fork) => (taken.has(fork) ? 'placed' : 'off-course')),
     }),
-    unreadTable("the fork's scroll targets", 'M 0xDAA8', (SCROLL_TARGETS_END - scrollTargets) / 2),
+    // The background's scroll through a fork, which this game's sky takes from the car's heading.
+    accountRow({
+      table: "the fork's scroll targets",
+      read: 'M 0xDAA8',
+      records: (SCROLL_TARGETS_END - scrollTargets) / 2,
+      placed: 0,
+      notPlaced: { effect: (SCROLL_TARGETS_END - scrollTargets) / 2 },
+    }),
     accountRow({
       table: 'road colors',
       read: 'M 0x91F8',

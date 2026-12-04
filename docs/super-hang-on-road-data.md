@@ -353,13 +353,16 @@ row a table summed over the four courses' sections, each record counted where th
 
 - **Scenery points** (M 0x6AF0, object 11): each section's points to their end. A point is placed when an item it
   brings out stands ([Placing SUPER HANG-ON's scenery](#placing-super-hang-ons-scenery)); one object 11 never takes
-  lies past its section's last position (M 0x676E), `off-course`.
+  lies past its section's last position (M 0x676E), `off-course`; one taken that brings out its items with no object
+  free, the original dropping them so none stands, draws nothing: `empty` (three, each bringing out one item).
 - **The goal's scenery points** (M 0x6816, the longs at 0x1801A): each course's points to their end, placed as the
   goal's crowd; a point whose type has no items is `empty`.
 - **Gates' parts** (M 0x6E48): the six templates at 0x7274, each placed when a gate shows it.
 - **Skies** (M 0x6900): each section's 32 sky words, placed as its sky's ramp.
 - **Backgrounds' palettes** (M 0x1DCC): each section's background's list entries. An entry is placed when a tile word
-  of its bands names its palette; one no shown tile names is `unread`, what else draws with it not read.
+  of its bands names its palette; one no tile of its background names is `empty`: the 124 such entries are palettes
+  12 to 124, each named by another section's background and by no tile of this one's, its pages included, and above
+  the text's palettes (0 to 7), so nothing draws with it while the section shows.
 - **Backgrounds' tile maps** (M 0x9CFA): each section's eight steps' parts, a part placed when it draws in a band
   ([SUPER HANG-ON's backgrounds](#super-hang-ons-backgrounds)), `empty` when it draws only in rows not shown.
 - **Background numbers** (M 0x671E): each section's byte at 0x9EB4, placed as its sky's change.

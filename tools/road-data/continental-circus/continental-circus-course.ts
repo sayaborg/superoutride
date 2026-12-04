@@ -730,8 +730,17 @@ export function continentalCircusCourses(set: RomSet) {
     outputs.course(id, course.document);
     // The road's color groups its lines' words take: open road's, its zones' kinds', its pit lanes' and BG0's fill's.
     const lineWords = [attributes.open, ...zones.map((z) => attributes.of(z.kind))];
+    // A zone's side pieces other than the side face (S 0x2FA6 to 0x3076: a block across the screen from the row of its
+    // start to that of its end) draw the road overhead where the lap crosses itself, which the course lays as its own.
+    const crossed = crossings(pieces, length, PASSAGE_STEP).flat();
     accountCourses.push({
       ...laps[c]!.account,
+      zones: laps[c]!.account.zones.map(({ zone, side }) => ({
+        zone,
+        side:
+          side ||
+          (zone.kind !== zoneFace.kind && crossed.some((s) => s >= station(zone.from) && s <= station(zone.to))),
+      })),
       skyLayers: skyLayers.layers.length,
       groups: new Set([
         ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),

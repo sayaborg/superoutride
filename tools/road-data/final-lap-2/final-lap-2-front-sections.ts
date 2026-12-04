@@ -4,6 +4,7 @@
  * each section's sky comes in and over how far.
  */
 import type { CurveInterval } from '../shared/curve-plan.js';
+import { tally } from '../shared/read-account.js';
 import { SCREEN_COLUMNS } from '../namco-system-2/display.js';
 import { LAYER_TILE } from '../namco-system-2/tiles.js';
 import type { FinalLap2Front } from './final-lap-2-backgrounds.js';
@@ -18,6 +19,7 @@ const NO_TURN = 1e-6;
 
 /** How the front moves, as `frontMotion` reads it. */
 interface FrontMotion {
+  readonly left: number;
   readonly columnsAValue: number;
   readonly middle: number;
   readonly line: number;
@@ -107,4 +109,34 @@ export function sectionFronts(
     return { section, from, to: Math.min(u, next) };
   });
   return { columnsATurn, columnsARadian, fronts, changes };
+}
+
+/**
+ * Course `front`'s lists' words as its sections' skies (`planned`) take them: placed, a column a sky takes or one whose
+ * tiles repeat, a turn on or back, a column a sky takes; off the course, a column no section's screen shows (from its
+ * index's least, less the left edge's columns, to its most); the rest, columns a section's screen shows that a sky of
+ * a turn has no room for, unread.
+ */
+export function frontWords(
+  front: FinalLap2Front,
+  motion: FrontMotion,
+  planned: Pick<ReturnType<typeof sectionFronts>, 'columnsATurn' | 'fronts'>,
+) {
+  const taken = new Set(planned.fronts.flatMap((f) => f.columns.filter((at): at is number => at !== null)));
+  const tiles = (at: number) => front.words([at]).join();
+  const turn = 2 * planned.columnsATurn;
+  const words = Array.from({ length: front.listed }, (_, i) => front.address(0, i));
+  const first = words[0]!;
+  return tally(
+    words.filter((at): at is number => at !== null),
+    (at) => {
+      if (taken.has(at) || [at - turn, at + turn].some((other) => taken.has(other) && tiles(other) === tiles(at)))
+        return 'placed';
+      const shown = planned.fronts.some(({ section, indices: [lo, hi] }) => {
+        const k = (at - first) / 2 - (front.list(section) - front.list(0)) / 2;
+        return k >= Math.floor(lo) - motion.left && k <= Math.ceil(hi);
+      });
+      return shown ? 'unread' : 'off-course';
+    },
+  );
 }

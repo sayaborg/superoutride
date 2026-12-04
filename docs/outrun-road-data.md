@@ -854,13 +854,16 @@ over the roads raised, a row a table:
   goals](#the-figures-after-the-goals)), counted by object, not by its lists' blocks: placed where it is a figure the
   scene's last tick shows or the shadow it casts then; `moving` for the car's door, inside and shadow (the shadow its
   routine tests as the car's); `effect` for one that ran and ended before the last tick, the dust and smoke and their
-  shadows; `unread` for one that never runs in the scene.
+  shadows; `empty` for one that never runs in the scene, its ticks leaving it (two goals each set one up), which
+  draws nothing there.
 - **Backgrounds' layers** (M 0xD9C6), **sky ramps** (M 0x8D06) and **tile palettes** (M 0xDD94), each stage's layers'
   entry, its ramp and its palettes with its patch ([Backgrounds](#backgrounds)), a record a stage, placed in its sky.
 - **The forks' stage changes** (M 0x8874), each side of each fork of rows 1 to 4: placed where a road raised takes it,
   off the course (the road not taken) where none does.
 - **The fork's scroll targets** (M 0xDAA8), the words by road position at the table the `lea.l` at 0xDABC loads, to the
-  revs' table at 0x30C80: the conversion does not read them.
+  revs' table at 0x30C80: while the fork's flag is set ($60BDC bit 0) the background's scroll eases toward the word at
+  its road position (into $24(a6), then $0E(a6)) in place of the one the road's curve gives. This game turns its sky
+  with the car's heading ([Sky baking](original-road-data.md#sky-baking)), so they are `effect`.
 - **Road colors** (M 0x91F8), each stage's centre line's, lane lines', edges' and surface's four words: the first two
   of each color but the centre line's are placed; the next two where they repeat them, and the centre line's where
   they are the surface's halves, in which the road is drawn; any other is `unread`.
