@@ -16,6 +16,7 @@ import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { micrometre } from '../shared/section-writing.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
+import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
 import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
@@ -421,6 +422,7 @@ export function ciscoHeatCourses(set: RomSet) {
       id,
       name,
       planLimits: PLAN_LIMITS,
+      radii: VERTICAL_RADII['cisco-heat'],
       rightAngles: corners,
       acrossKinds: ACROSS_KINDS,
       roads,

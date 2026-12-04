@@ -1,19 +1,19 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "761f2bcb1a6b36ad0979469224db14b9dde979e216770d37759b826a86823979",
+  "courseBuildSha256": "7e6a97600695458bc72ef8899b5273cd70421697006a06fbb55162efb5f0fd9d",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 19.06236270134426,
+      "initialSeconds": 19.062413504356307,
       "after": [
-        ["COCONUT BEACH-CP", [86.38238417252713]],
-        ["DEVIL'S CANYON-CP", [93.24001811264243]],
-        ["CLOUDY MOUNTAIN-CP", [96.71085730043075]],
-        ["WHEAT FIELD-CP", [126.02228742228698]],
-        ["DESOLATION HILL-CP", [85.07215297346625]]
+        ["COCONUT BEACH-CP", [86.72002860503125]],
+        ["DEVIL'S CANYON-CP", [92.66777603893519]],
+        ["CLOUDY MOUNTAIN-CP", [91.75533726521155]],
+        ["WHEAT FIELD-CP", [93.88008939556232]],
+        ["DESOLATION HILL-CP", [77.17248484930866]]
       ]
     }
   ]

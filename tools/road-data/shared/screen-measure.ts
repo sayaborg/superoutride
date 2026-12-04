@@ -70,6 +70,12 @@ export interface Measure {
   readonly hillFrames: number;
   /** The cost (the squares summed, both ways) and its derivative by every border's grade. */
   cost(g: Float64Array): { readonly cost: number; readonly gradient: Float64Array };
+  /**
+   * How far the look passes `rows`, in squares: the look's squares less `rows`² each of their rows (the read road's
+   * rows weighed as the look weighs them), over the hill frames alone, each of weight 1, so that it is above 0 just where
+   * the look is above `rows`; and its derivative.
+   */
+  lookAbove(g: Float64Array, rows: number): { readonly cost: number; readonly gradient: Float64Array };
   /** The look: the rows of both ways' differences over the hill frames. */
   look(g: Float64Array): number;
   /** JᵀJ of the differences by the borders' grades, the read road's weights held and hidden rows moving with the crest. */
@@ -281,11 +287,16 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
   }
 
   const coef = new Float64Array(K);
-  function cost(g: Float64Array) {
+  /**
+   * The cost over the frames by their weights `by`, each row's square less `less`: a frame of weight 0 adds nothing and
+   * is passed.
+   */
+  function costBy(g: Float64Array, by: ArrayLike<number>, less = 0) {
     const gradient = new Float64Array(edges + 1);
     let total = 0;
     for (let p = 0; p < V; p++) {
-      const vw = weights[p]!;
+      const vw = by[p]!;
+      if (vw === 0) continue;
       const at = pose(g, p);
       const { k: kb, w0, w1, dth, sin, cos } = at;
       frame(g, p, at);
@@ -293,10 +304,11 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
       for (let k = 1; k < K; k++) {
         const w = Math.max(0, env[k - 1]! - y[k]!);
         const r = y[k]! - straightK[k]! - seen[p]![k]!;
-        total += vw * w * r * r;
+        const e = r * r - less;
+        total += vw * w * e;
         if (w > 0) {
-          coef[k]! += vw * (-r * r + 2 * w * r);
-          coef[arg[k - 1]!]! += vw * r * r;
+          coef[k]! += vw * (-e + 2 * w * r);
+          coef[arg[k - 1]!]! += vw * e;
         }
       }
       let perView = 0;
@@ -306,7 +318,7 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
         const yo = rowAt(straightS[i]!, focalS[i]!, behindS[i]!, dhs, sin, cos);
         const visible = yo <= env[s.step]!;
         const a = (visible ? yo : env[s.step]!) - straightS[i]! - s.difference;
-        total += vw * a * a;
+        total += vw * (a * a - less);
         if (!visible) coef[arg[s.step]!]! += 2 * vw * a;
         else {
           const da = rowA(focalS[i]!, behindS[i]!, dhs, sin, cos),
@@ -420,7 +432,9 @@ export function screenMeasure(frames: ScreenFrames, camera: ReadingCamera, cell:
 
   let hillFrames = 0;
   for (const h of hill) hillFrames += h;
-  return { cell, edges, hillFrames, cost, look, gaussNewton };
+  const cost = (g: Float64Array) => costBy(g, weights);
+  const lookAbove = (g: Float64Array, rows: number) => costBy(g, hill, rows * rows);
+  return { cell, edges, hillFrames, cost, lookAbove, look, gaussNewton };
 }
 
 /** The heights at the borders of grades `g` from 0: the trapezoids of each cell. */

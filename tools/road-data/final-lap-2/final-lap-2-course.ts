@@ -8,6 +8,7 @@ import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
+import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
@@ -487,6 +488,7 @@ export function finalLap2Courses(set: RomSet) {
     ].filter((knot, k, all) => k === 0 || knot.image !== all[k - 1]!.image);
     fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
     const laid = layCourse({
+      radii: VERTICAL_RADII['final-lap-2'],
       id: names[c]!.toLowerCase(),
       name: names[c]!,
       lap: { pieces, length },

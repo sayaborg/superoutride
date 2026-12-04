@@ -855,7 +855,7 @@ export function chaseHqCourses(set: RomSet) {
       cuts,
       reach,
       road: rises,
-      radii: VERTICAL_RADII,
+      radii: VERTICAL_RADII['chase-hq'],
       grids: stand(back),
       checkpoints: [],
       finish: { id: `${id}-GOAL`, s: back + goal },

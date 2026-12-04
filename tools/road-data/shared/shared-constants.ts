@@ -15,13 +15,28 @@ export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
  * steepest streets' grade.
  */
 export const GRADE_LIMIT = 0.3;
+/** The least radii a road bends up and down at, metres: a crest's and a dip's. */
+const roadRadii = (crest: number, dip: number) => Object.freeze({ crest, dip });
 /**
- * The least radii an original's road bends up and down at, metres (K, 2026-12-02): a crest's 500 m, on which a car at
- * about 250 km/h is just weightless; a dip's 50 m, the least round number above the seams the readings leave (TOP
- * SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest dip, 26 m), so that the seams
- * alone are curved and a dip's bottoming and its bounce stay.
+ * Each original's least vertical radii, metres, or none (K, 2026-12-02), both the screen's solve's bounds and the
+ * vertical curves' rule's:
+ * - a crest's 500 m, on which a car at about 250 km/h is just weightless, and a dip's 50 m, the least round number above
+ *   the seams the readings leave (TOP SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest
+ *   dip, 26 m), so that the seams alone are curved and a dip's bottoming and its bounce stay;
+ * - none on ENDURO RACER's road, its bumps its own, nor yet on CISCO HEAT's (Stage CR).
  */
-export const VERTICAL_RADII = Object.freeze({ crest: 500, dip: 50 });
+export const VERTICAL_RADII = Object.freeze({
+  outrun: roadRadii(500, 50),
+  'turbo-outrun': roadRadii(500, 50),
+  'super-hang-on': roadRadii(500, 50),
+  'continental-circus': roadRadii(500, 50),
+  'top-speed': roadRadii(500, 50),
+  'chase-hq': roadRadii(500, 50),
+  'pole-position-ii': roadRadii(500, 50),
+  'final-lap-2': roadRadii(500, 50),
+  'cisco-heat': null,
+  'enduro-racer': null,
+});
 /** A road's cells at least this far apart along it are other passages (an object on one is on another passage), metres. */
 export const PASSAGES_APART = 200;
 /** A cut keeps this far from a gate, metres. */
@@ -64,10 +79,16 @@ export const HILL_ROWS = 1;
  */
 export const ROW_STEPS = 8192;
 export const ROW_STEP_SLACK = 1e-3;
-/** A piece is the fewest vertical curves within this many rows of the best look, the looks rounded to `LOOK_PLACES`. */
+/** A piece is the flattest road allowed whose look lies within this many rows of the best (L*, `LOOK_PLACES`). */
 export const PVI_ROWS = 0.5;
-/** The places a look is rounded to before the pieces are compared: thousandths of a row. */
+/** The places L* and the looks written are rounded to: thousandths of a row. */
 export const LOOK_PLACES = 3;
+/**
+ * Two roads are one where their grades lie within `SAME_GRADE` and their heights along the stretch within `SAME_HEIGHT`
+ * metres of each other (K, 2026-12-03): a tenth of a percent, five centimetres.
+ */
+export const SAME_GRADE = 1e-3;
+export const SAME_HEIGHT = 0.05;
 /**
  * Two written micrometres, metres: two stations reckoned apart and each written to the micrometre lie within this when
  * they are one (a station at a joint, a repeated sprite's station), and two curves that meet are written this much

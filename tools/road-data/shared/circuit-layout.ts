@@ -3,11 +3,10 @@
  * as an original raised from a curve table lays it: cut into Sections, its profile, two lanes either side of P, its road
  * across in bands striped along it, its start line's rows, its boards, sky and gates.
  */
-import { VERTICAL_RADII } from './shared-constants.js';
 import type { CourseDocument, SectionDocument } from '../../../src/course/course-document.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
-import { laidProfile, type RoadHeights } from './vertical-curves.js';
+import { laidProfile, type RoadHeights, type VerticalRadii } from './vertical-curves.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import { contractUnmet } from './conversion-errors.js';
 import { ruleGrid, startGate, type GridPlace, type OriginalGrid, type StartGrids } from './grid-rule.js';
@@ -89,6 +88,8 @@ export function layCourse(options: {
    * absent.
    */
   readonly road?: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
+  /** Its original's least vertical radii (`VERTICAL_RADII`). */
+  readonly radii: VerticalRadii;
   /** The lap's mean interval, metres: its stripes' unit. */
   readonly interval: number;
   /** The start line's rows, from and to stations of the lap, each its road across. */
@@ -199,7 +200,7 @@ export function layCourse(options: {
     cuts: starts.slice(1),
     length,
     lap: true,
-    radii: VERTICAL_RADII,
+    radii: options.radii,
   };
   const write = (profile: Profile): CourseDocument => {
     const sections: SectionDocument[] = starts.map((from, i) => {

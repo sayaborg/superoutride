@@ -233,7 +233,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     cuts: cuts.map(station),
     length: end,
     lap: false,
-    radii: VERTICAL_RADII,
+    radii: VERTICAL_RADII['turbo-outrun'],
   };
   const profile = laidProfile(heights);
 

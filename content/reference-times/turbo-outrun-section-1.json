@@ -1,57 +1,57 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "bcbcd5d1881b9a98778087af8a31927daaa574bf6ccaebf44f4e2cf0c310f431",
+  "courseBuildSha256": "90a7798d45b82398654dd07a074b19f0fe77001650e80d4622ac51c27c1b96a0",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
       "vehicleSha256": "3f6597be260577e7d8318fcbbe753ea9c14e3977f692141776ab8c4dc74368de",
-      "initialSeconds": 74.4006912410957,
+      "initialSeconds": 53.965626808243925,
       "after": [
-        ["new-york-CP", [51.48402556891725]],
-        ["washington-d-c-CP", [63.80808447155212]],
-        ["pittsburgh-CP", [70.34677755799007]]
+        ["new-york-CP", [60.951466939828904]],
+        ["washington-d-c-CP", [69.75424764914501]],
+        ["pittsburgh-CP", [62.158399120079025]]
       ]
     },
     {
       "vehicleId": "GSX1100SZ",
       "vehicleSha256": "21fcda572ba49cc8c29e56a59194bf9177147c5536cacad0126f70b467c11b3c",
-      "initialSeconds": 54.113602965970586,
+      "initialSeconds": 54.38315058614627,
       "after": [
-        ["new-york-CP", [56.814599811882914]],
-        ["washington-d-c-CP", [60.71944988112287]],
-        ["pittsburgh-CP", [60.46211933608018]]
+        ["new-york-CP", [58.30110246972173]],
+        ["washington-d-c-CP", [56.00506782054791]],
+        ["pittsburgh-CP", [60.743534419374356]]
       ]
     },
     {
       "vehicleId": "GPZ900R_A1",
       "vehicleSha256": "a2da664e42af19bba1b49808b82b1c506d80431ac9f6f6373f4630fba2cd0710",
-      "initialSeconds": 54.390823047491786,
+      "initialSeconds": 55.4423284561464,
       "after": [
-        ["new-york-CP", [57.048054000808044]],
-        ["washington-d-c-CP", [61.869846267818914]],
-        ["pittsburgh-CP", [67.98179772338841]]
+        ["new-york-CP", [60.40581821783782]],
+        ["washington-d-c-CP", [64.2160500156642]],
+        ["pittsburgh-CP", [63.995173455183874]]
       ]
     },
     {
       "vehicleId": "GSX_R750_1985",
       "vehicleSha256": "36d1b78d24b24f288aa709c0c7042756afb88315e18ef562977b997ea9d6e5c6",
-      "initialSeconds": 54.240528755646366,
+      "initialSeconds": 54.47969828989391,
       "after": [
-        ["new-york-CP", [56.8853125443305]],
-        ["washington-d-c-CP", [61.454219454616165]],
-        ["pittsburgh-CP", [63.39789074666399]]
+        ["new-york-CP", [61.15245886753663]],
+        ["washington-d-c-CP", [61.460186384671445]],
+        ["pittsburgh-CP", [61.97736575912535]]
       ]
     },
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "5eaf79606036c599f5c6f164b66924ea9a87ad9ab2e55df9527edc1d2d250816",
-      "initialSeconds": 74.64590537657246,
+      "initialSeconds": 74.48625568168194,
       "after": [
-        ["new-york-CP", [63.266147098527355]],
-        ["washington-d-c-CP", [56.48933338468058]],
-        ["pittsburgh-CP", [63.373163674189385]]
+        ["new-york-CP", [64.05932476334195]],
+        ["washington-d-c-CP", [59.55297858118419]],
+        ["pittsburgh-CP", [61.10263366933896]]
       ]
     }
   ]

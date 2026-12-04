@@ -451,7 +451,7 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
     cuts: cutStations,
     length: end,
     lap: false,
-    radii: VERTICAL_RADII,
+    radii: VERTICAL_RADII['outrun'],
   };
   return {
     end,

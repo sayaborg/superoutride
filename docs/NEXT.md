@@ -2053,6 +2053,33 @@ The PRs, in order:
   [Courses of the originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
   product](product.md#arcade-tribute).
 
+## Stage SR — The flattest road a screen shows
+
+Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest that
+looks as the original within half a row of the road that looks nearest ([Profile from the original's
+screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
+
+- **SR-2** removes what the rule before used alone: the vertical curves' reduction and choice (`reduceOne`,
+  `choosePiece`, `solvePiece` and their structure), its constants no longer read and its words; the courses' outputs
+  and `screen-pieces.json` stay to the byte. CISCO HEAT's pieces keep the rule before's answers until Stage CR.
+- **K in DEV** drives the places whose heights moved most (SR-1's PR lists them).
+- **Tests outside the type check** (not now): the `.mjs` tests are not type checked, so a changed export's shape is
+  found only when they run (SR-1's `VERTICAL_RADII` table).
+
+Not decided (K, 2026-12-04), OUTRUN's:
+
+- **Kind 4 as a long climb** (K decides). Table 131 raises the base from 0x240 to 0x360 (its word, S 0x219E), table
+  125 brings it back. Read by the original's level road as the rule (a line's rows off its level row a height at its
+  distance, the eye 1.96 m), the raised road climbs about 8 % near the car, more farther ahead, and 13.4 % fitted
+  over the lines in rows (its horizon 36 rows higher); GATEWAY (131 at position 10, 125 at 1200, 2,383 m) would climb
+  about 318 m and CLOUDY MOUNTAIN (131 at 342, 125 at 1000, 1,318 m) about 176 m. [OUTRUN's
+  chapter](outrun-road-data.md#sub-cpu) and the rule read the raised base as level.
+- **The car's picture.** Its nose up, level or down picture follows the window's rise from its 16th to its 24th line
+  before the car (M 0x9E4E: word 488 less word 496; under 0x12 down, 0x12 level, 0x13 or more up, M 0x9EC6), so
+  under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. Not read: what
+  the smoothing at S 0x13B8 does to the window's lines, and the other way (M 0x9DD8–0x9E4A) taken where $60B18 is
+  not 0.
+
 ## Stage CR — CISCO HEAT's road read again
 
 Stage CR reads CISCO HEAT's road across and its colours again against its road CPUs' own code (K, 2026-12-02): its
@@ -2089,14 +2116,21 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 Its work:
 
 - **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **CR-2c**, its heights (K, 2026-12-03), once Stage GG's GG-4 (its grades within ±30 %, `screen-pieces.json` written
-  again) is on main: its rows under its level marks (`rowsAt` and the reading's camera), each profile record from its
-  table's height where it starts, and its last part's grade free at the road's end; CISCO HEAT's pieces alone solved
-  again, every other original's unchanged; reported with each stage's heights, grades and rows' fit before and after,
-  and stopped there. The solving itself is one for every original and unchanged (no rule for the flattest road).
+- **CR-4** reads its screen again (K, 2026-12-04; CR-2c's code is 06544b32 on `claude/blissful-davinci-6yi3uw`): its
+  rows under its level marks (`rowsAt` and the reading's camera), each profile record from its table's height where it
+  starts, and its last part's grade free at the road's end, held past it (an open piece); and what the stage auditor
+  found (2026-12-04): its chapter and its code pair R2 0x17D8 with R1 0x15DC, but R1's own test of the level mark is at
+  R1 0x17E8, and R1 0x15DC decides only whether $C0078 is cleared; the main CPU's pitch $C00C0 (M 0xF0222), which R1
+  0x15EA takes from the road's ($C005C − $C00C0), is left out of `rowsAt` and of row-ticks' run of its code.
+- **Its heights, after CR-4** (K decides then): its pieces by Stage SR's rule, L* from three starts and the flattest
+  road checked from two; its least vertical radii half the others' (K, 2026-12-04, taken out of Stage SR), a crest's
+  250 m (a car at about 178 km/h just weightless on it) and a dip's 25 m (a descent at the grade limit back to level
+  within 10 m), both its screen's solve's bounds and its vertical curves'.
 - **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
   its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
-  rounding turned it from −14.5 % to −25 %.
+  rounding turned it from −14.5 % to −25 % under the rule before.
+- **OUTRUN's horizon** (the stage auditor, 2026-12-04): no tool reads its row, 0xE0 less the window's farthest word ÷
+  16 (S 0x14B0–0x14C4; TURBO OUTRUN's S 0x140A); its chapter and the screen's reading assume it.
 - **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
   sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
   original that keeps it, `LANE_METRES` in `shared-constants`, to which TOP SPEED's and CHASE H.Q.'s own 3.6 m are
@@ -2107,8 +2141,8 @@ Its work:
   read with them.
 
 CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
-HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04); Stage SR solves
-them again, once, with its heights' fix.
+HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04): Stage SR
+does not touch them, and how they are solved again is decided once CR-4 has read its screen again.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 

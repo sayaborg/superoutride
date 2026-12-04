@@ -1,8 +1,8 @@
 /**
  * The grades' rule ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)): a 3D
  * road's factor, and the pieces of a screen read back, read once from `screen-pieces.json`, which K's researcher
- * solved: each piece the changes of grade over its stretch, metres from the stretch's start, the grade 0 at both ends
- * (a lap's its own at its start, and the same at its end) and within `GRADE_LIMIT`.
+ * solved: each piece its grades on its cells' borders over its stretch, the grade 0 at both ends (a lap's its own at its
+ * start, and the same at its end) and within `GRADE_LIMIT`, read as the changes of grade over its cells.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,11 +10,12 @@ import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { inputError, requireInput } from '../../authoring/authoring-error.js';
 import { contractUnmet } from './conversion-errors.js';
 import { GRADE_LIMIT } from './shared-constants.js';
+import { round } from './screen-solve.js';
 import type { Change, Profile } from './road-profile.js';
 
 /**
  * A piece: its stretch, metres, its grade at its start and end (a lap's; 0 otherwise), and the changes of grade over it,
- * stations from the stretch's start.
+ * stations from the stretch's start: each cell's, its grade linear along it.
  */
 export interface Piece {
   readonly stretch: number;
@@ -45,37 +46,58 @@ export interface OriginalPieces {
   piece(name: string): (Piece & { readonly inputs: string; readonly cycles?: number }) | undefined;
 }
 
-/** Grades and stations nearer than this are one: the file writes stations to the micrometre and changes to 1e-9. */
+/** The file's places: stations to the micrometre, grades to 1e-9. */
+export const STATION_PLACES = 6;
+export const GRADE_PLACES = 9;
+/** Grades nearer than this are one: the file writes grades to 1e-9. */
 const SAME_IN_FILE = 1e-8;
+/** A stretch written to the micrometre lies within this of its cells. */
+const STATION_SLACK = 1e-6;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
 /**
- * A piece's changes at `path`, admitted: each `[from, to, change]` within `[0, stretch]`, `from` before `to`; their sum
- * 0, so that the grade ends as it starts (`start`); the grade, at the changes' ends where it is steepest, within
- * `GRADE_LIMIT`.
+ * A piece's grades on its cells' borders at `path`, admitted: `cell` metres apart over its `stretch`; within
+ * `GRADE_LIMIT`; 0 at its start and, within `SAME_IN_FILE`, at its end, but on a lap (`closed`), whose start's is free
+ * and its end's its start's. Its changes: each run of cells whose grade changes alike (within `SAME_IN_FILE`), linear
+ * along it, its stations as the file writes them.
  */
-function admitPiece(value: unknown, path: string, stretch: number, start: number): Change[] {
-  requireInput(Array.isArray(value), path, "A piece's changes are an array");
-  const changes = value.map((c: unknown, i) => {
-    requireInput(
-      Array.isArray(c) && c.length === 3 && c.every(isNumber),
-      `${path}/${i}`,
-      'A change is [from, to, change]',
-    );
-    const [from, to, change] = c as number[];
-    requireInput(0 <= from! && from! < to! && to! <= stretch, `${path}/${i}`, 'A change lies within its stretch');
-    return Object.freeze({ from: from!, to: to!, change: change! });
-  });
-  requireInput(
-    Math.abs(changes.reduce((sum, c) => sum + c.change, 0)) <= SAME_IN_FILE,
-    path,
-    "A piece's grade ends as it starts",
+function admitPiece(value: unknown, path: string, stretch: number, cell: number, closed: boolean): Change[] {
+  requireInput(Array.isArray(value) && value.every(isNumber), path, "A piece's grades are numbers");
+  const grades = value as number[];
+  if (stretch === 0) {
+    requireInput(grades.length === 0, path, 'A level piece has no grades');
+    return [];
+  }
+  requireInput(grades.length >= 2, path, 'A piece has a grade at each end');
+  grades.forEach((g, i) =>
+    requireInput(Math.abs(g) <= GRADE_LIMIT + SAME_IN_FILE, `${path}/${i}`, `A piece's grade passes ±${GRADE_LIMIT}`),
   );
-  const grade = (s: number) =>
-    changes.reduce((g, c) => g + c.change * Math.min(1, Math.max(0, (s - c.from) / (c.to - c.from))), start);
-  for (const s of [0, ...changes.flatMap((c) => [c.from, c.to])])
-    requireInput(Math.abs(grade(s)) <= GRADE_LIMIT + SAME_IN_FILE, path, `A piece's grade passes ±${GRADE_LIMIT}`);
+  const [first, last] = [grades[0]!, grades.at(-1)!];
+  requireInput(closed || first === 0, path, "A piece's grade starts at 0 but on a lap");
+  requireInput(
+    Math.abs(last - (closed ? first : 0)) <= SAME_IN_FILE,
+    path,
+    "A piece's grade ends at 0, a lap's as it starts (within `SAME_IN_FILE`)",
+  );
+  requireInput(
+    Math.abs((grades.length - 1) * cell - stretch) <= STATION_SLACK,
+    path,
+    "A piece's stretch is its cells'",
+  );
+  const changes: Change[] = [];
+  for (let j = 0, k: number; j + 1 < grades.length; j = k) {
+    const change = grades[j + 1]! - grades[j]!;
+    for (k = j + 1; k + 1 < grades.length && Math.abs(grades[k + 1]! - grades[k]! - change) <= SAME_IN_FILE; k++);
+    if (change !== 0)
+      changes.push(
+        Object.freeze({
+          from: round(j * cell, STATION_PLACES),
+          to: round(k * cell, STATION_PLACES),
+          change: round(grades[k]! - grades[j]!, GRADE_PLACES),
+        }),
+      );
+  }
   return changes;
 }
 
@@ -119,6 +141,13 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
     const at = `${file}/originals/${k}`;
     requireInput(isRecord(o) && typeof o.original === 'string' && Array.isArray(o.pieces), at, 'Its shape');
     requireInput(!originals.has(o.original), `${at}/original`, 'One entry an original');
+    requireInput(isNumber(o.positionMetres) && o.positionMetres > 0, `${at}/positionMetres`, 'Metres a position');
+    requireInput(
+      Number.isInteger(o.cellPositions) && (o.cellPositions as number) > 0,
+      `${at}/cellPositions`,
+      'Whole positions a cell',
+    );
+    const cell = (o.cellPositions as number) * o.positionMetres;
     const named = new Map<string, Piece & { readonly inputs: string; readonly cycles?: number }>();
     o.pieces.forEach((p: unknown, i) => {
       const path = `${at}/pieces/${i}`;
@@ -132,14 +161,9 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
       );
       // A piece whose screen shows no hill is level: no stretch, no changes.
       const stretch = p.stretch === null ? 0 : admitStretch(p.stretch, `${path}/stretch`);
-      requireInput(
-        p.grade === undefined || isNumber(p.grade),
-        `${path}/grade`,
-        "A lap's grade at its start is a number",
-      );
-      const grade = (p.grade as number | undefined) ?? 0;
-      const changes = admitPiece(p.changes, `${path}/changes`, stretch, grade);
-      requireInput(stretch > 0 || (changes.length === 0 && grade === 0), path, 'A level piece has no changes');
+      requireInput(p.closed === undefined || p.closed === true, `${path}/closed`, 'A lap is marked true');
+      const changes = admitPiece(p.grades, `${path}/grades`, stretch, cell, p.closed === true);
+      const grade = p.closed ? (p.grades as number[])[0]! : 0;
       named.set(
         p.piece,
         Object.freeze({

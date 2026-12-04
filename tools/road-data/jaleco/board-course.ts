@@ -23,6 +23,7 @@ import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { PiecewiseLinear, straightThrough } from '../shared/piecewise-linear.js';
 import type { ProgramLimits } from '../shared/program-limits.js';
 import { layRoad } from '../shared/road-layout.js';
+import type { VerticalRadii } from '../shared/vertical-curves.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import type { Material } from '../shared/road-surface.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
@@ -202,6 +203,8 @@ export interface BoardStage {
   readonly goal: number;
   readonly end: number;
   readonly checkpoint: number | null;
+  /** Its original's least vertical radii (`VERTICAL_RADII`), or none. */
+  readonly radii: VerticalRadii | null;
   /** A road position and a unit across, metres. */
   readonly metres: number;
   readonly across: number;
@@ -832,8 +835,7 @@ export function layBoardCourse(stage: BoardStage) {
     cuts: sectionCuts.filter((p) => p > Math.max(...grid.map((g) => g.position)) + GRID_CLEAR && p < goal).map(station),
     reach,
     road: { bends, kinks },
-    // CISCO HEAT's road takes no vertical curves (K, 2026-12-02).
-    radii: null,
+    radii: stage.radii,
     grids: stand(station(grid[0]!.position)),
     checkpoints: stage.checkpoint === null ? [] : [{ id: `${id}-CP1`, s: station(stage.checkpoint) }],
     finish: { id: `${id}-GOAL`, s: station(goal) },

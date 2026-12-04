@@ -4,7 +4,7 @@
  * jumps' mounds, its Sections cut where its road comes near itself, each written with its
  * lanes, strips, objects, gates and sky.
  */
-import { VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
+import { VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -208,8 +208,7 @@ export function layCourse(inputs: CourseInputs) {
     cuts: origins.slice(1, -1),
     length: end,
     lap: false,
-    // ENDURO RACER's road takes no vertical curves (K, 2026-12-02): its bumps are its own.
-    radii: null,
+    radii: VERTICAL_RADII['enduro-racer'],
   };
   const profile = laidProfile(heights);
   /** The course with `profile` its heights. */

@@ -309,7 +309,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     cuts: origins.slice(1, -1),
     length: end,
     lap: false,
-    radii: VERTICAL_RADII,
+    radii: VERTICAL_RADII['super-hang-on'],
   };
   const canon = laidProfile(heights);
 

@@ -1,7 +1,7 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "8e4a5d3c009fa2657889ec79200d2ba320996b059fcf21984d4272a079fa9773",
+  "courseBuildSha256": "94c8d2e0ba0642253bea1607c8a671c524c2567d7dc210dfa349f16c3a09533c",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.00001,
@@ -9,8 +9,8 @@
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "seconds": 442.696,
-      "minimumCurvatureSeconds": 442.846
+      "seconds": 441.8,
+      "minimumCurvatureSeconds": 441.942
     }
   ],
   "lines": [

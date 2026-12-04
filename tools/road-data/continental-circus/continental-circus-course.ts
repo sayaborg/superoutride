@@ -10,7 +10,7 @@ import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { crossings } from '../shared/overpasses.js';
-import { PASSAGE_STEP } from '../shared/shared-constants.js';
+import { PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { passageSteps } from '../shared/passage-steps.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
@@ -705,6 +705,7 @@ export function continentalCircusCourses(set: RomSet) {
       .filter((t) => t.addresses.some((a) => described(a).type === THING_TYPE.checkpoint))
       .map((t, k) => ({ id: `${id}-CP${k + 1}`, s: station(t.at) }));
     const course = layCourse({
+      radii: VERTICAL_RADII['continental-circus'],
       id,
       name,
       lap: { pieces, length },

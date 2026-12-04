@@ -4,7 +4,7 @@ import { verticalCurves, verticalCurvesLap } from '../../tools/road-data/shared/
 import { profileOf } from '../../tools/road-data/shared/road-profile.ts';
 import { VERTICAL_RADII } from '../../tools/road-data/shared/shared-constants.ts';
 
-const radii = VERTICAL_RADII;
+const radii = VERTICAL_RADII.outrun;
 const [fall, rise] = [1 / radii.crest, 1 / radii.dip];
 /** A road of grade changes `[from, to, change]`, kinks `[at, change]`. */
 const road = (bends, kinks = []) =>

@@ -812,7 +812,7 @@ export function topSpeedCourses(set: RomSet) {
       cuts,
       reach,
       road: { bends: [], kinks },
-      radii: VERTICAL_RADII,
+      radii: VERTICAL_RADII['top-speed'],
       grids: stand(back + go),
       checkpoints: Array.from({ length: STAGES - 1 }, (_, k) => ({
         id: `${id}-CP${k + 1}`,
