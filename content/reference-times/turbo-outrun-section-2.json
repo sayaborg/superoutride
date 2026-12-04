@@ -1,57 +1,57 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "c039abc084f0371b0c7c6f297dd0a5533fc782297e092227487f1cc49a9f7877",
+  "courseBuildSha256": "0a48ffc43a6f097e978c1ecf44d8ab271a67b269945627150a3f0c33937ab35a",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
       "vehicleSha256": "3f6597be260577e7d8318fcbbe753ea9c14e3977f692141776ab8c4dc74368de",
-      "initialSeconds": 77.37573025184928,
+      "initialSeconds": 77.68754183371288,
       "after": [
-        ["chicago-CP", [62.19155555855993]],
-        ["st-louis-CP", [63.53822639154288]],
-        ["memphis-CP", [62.23613871042545]]
+        ["chicago-CP", [64.06992763522703]],
+        ["st-louis-CP", [88.69245177391682]],
+        ["memphis-CP", [72.49021997143572]]
       ]
     },
     {
       "vehicleId": "GSX1100SZ",
       "vehicleSha256": "21fcda572ba49cc8c29e56a59194bf9177147c5536cacad0126f70b467c11b3c",
-      "initialSeconds": 64.36622330780814,
+      "initialSeconds": 71.02154366932048,
       "after": [
-        ["chicago-CP", [59.88207320532703]],
-        ["st-louis-CP", [55.99491525852848]],
-        ["memphis-CP", [70.76468088339612]]
+        ["chicago-CP", [62.0044530346937]],
+        ["st-louis-CP", [62.225497327895425]],
+        ["memphis-CP", [66.06591593000024]]
       ]
     },
     {
       "vehicleId": "GPZ900R_A1",
       "vehicleSha256": "a2da664e42af19bba1b49808b82b1c506d80431ac9f6f6373f4630fba2cd0710",
-      "initialSeconds": 70.64592482847937,
+      "initialSeconds": 71.01566802307381,
       "after": [
-        ["chicago-CP", [60.52720455472712]],
-        ["st-louis-CP", [56.844961577700644]],
-        ["memphis-CP", [67.23954517279353]]
+        ["chicago-CP", [61.444572753283765]],
+        ["st-louis-CP", [68.68307353359083]],
+        ["memphis-CP", [69.19470752609303]]
       ]
     },
     {
       "vehicleId": "GSX_R750_1985",
       "vehicleSha256": "36d1b78d24b24f288aa709c0c7042756afb88315e18ef562977b997ea9d6e5c6",
-      "initialSeconds": 63.5890794521443,
+      "initialSeconds": 70.26988955745668,
       "after": [
-        ["chicago-CP", [60.69413212415453]],
-        ["st-louis-CP", [56.69900887015551]],
-        ["memphis-CP", [73.68952739499233]]
+        ["chicago-CP", [61.533011291401436]],
+        ["st-louis-CP", [73.85596547640398]],
+        ["memphis-CP", [66.06226068627134]]
       ]
     },
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "5eaf79606036c599f5c6f164b66924ea9a87ad9ab2e55df9527edc1d2d250816",
-      "initialSeconds": 66.69281755479118,
+      "initialSeconds": 79.26002204222608,
       "after": [
-        ["chicago-CP", [56.28319180182818]],
-        ["st-louis-CP", [63.80311648092109]],
-        ["memphis-CP", [66.99068796350807]]
+        ["chicago-CP", [57.39365397662682]],
+        ["st-louis-CP", [72.19190695480805]],
+        ["memphis-CP", [69.40649623931483]]
       ]
     }
   ]

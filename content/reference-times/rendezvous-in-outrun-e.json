@@ -1,19 +1,19 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "f1cf58e691c15f18cf4d167b1eb975c53dbedb62bce282ccfbed1cfa4cab372d",
+  "courseBuildSha256": "931278b7daedc1f4d1a4aeafcc57e0259f1709f87e63c755348b48253e3421a3",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 19.060103763322022,
+      "initialSeconds": 19.06006176393564,
       "after": [
-        ["COCONUT BEACH-CP", [86.87700287582418]],
-        ["DEVIL'S CANYON-CP", [92.61422085222726]],
-        ["CLOUDY MOUNTAIN-CP", [92.26101623931396]],
-        ["SEASIDE TOWN-CP", [88.2259567372505]],
-        ["LAKESIDE-CP", [67.62326460514339]]
+        ["COCONUT BEACH-CP", [88.15055862037137]],
+        ["DEVIL'S CANYON-CP", [94.89381123248235]],
+        ["CLOUDY MOUNTAIN-CP", [91.4160801845579]],
+        ["SEASIDE TOWN-CP", [88.27532879535642]],
+        ["LAKESIDE-CP", [74.66055688735219]]
       ]
     }
   ]

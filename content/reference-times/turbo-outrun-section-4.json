@@ -1,57 +1,57 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "6fbb99cbe951b26ad0fb73618718e876bdab31f5aa9e0ba85f079136259a50af",
+  "courseBuildSha256": "f591d6e919ee22e83d8ff72b8b48a853a6957fe8baf4c38d8949a417b6ed18f3",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
       "vehicleSha256": "3f6597be260577e7d8318fcbbe753ea9c14e3977f692141776ab8c4dc74368de",
-      "initialSeconds": 62.18147999687774,
+      "initialSeconds": 84.36978653899001,
       "after": [
-        ["oklahoma-city-CP", [56.665837190030345]],
-        ["denver-CP", [63.695347789712415]],
-        ["grand-canyon-CP", [52.467208665597866]]
+        ["oklahoma-city-CP", [56.79808528915166]],
+        ["denver-CP", [64.32363671062978]],
+        ["grand-canyon-CP", [53.127145487508386]]
       ]
     },
     {
       "vehicleId": "GSX1100SZ",
       "vehicleSha256": "21fcda572ba49cc8c29e56a59194bf9177147c5536cacad0126f70b467c11b3c",
-      "initialSeconds": 61.58185279283332,
+      "initialSeconds": 80.68937592736826,
       "after": [
-        ["oklahoma-city-CP", [55.37692202704936]],
-        ["denver-CP", [60.94456931922065]],
-        ["grand-canyon-CP", [52.69733501071428]]
+        ["oklahoma-city-CP", [55.34384829489302]],
+        ["denver-CP", [71.86804227719543]],
+        ["grand-canyon-CP", [54.82392739489097]]
       ]
     },
     {
       "vehicleId": "GPZ900R_A1",
       "vehicleSha256": "a2da664e42af19bba1b49808b82b1c506d80431ac9f6f6373f4630fba2cd0710",
-      "initialSeconds": 61.93269538745658,
+      "initialSeconds": 73.81674696048003,
       "after": [
-        ["oklahoma-city-CP", [56.19883448203242]],
-        ["denver-CP", [69.24340825490928]],
-        ["grand-canyon-CP", [54.91829510835012]]
+        ["oklahoma-city-CP", [56.35244020238602]],
+        ["denver-CP", [68.51819260806462]],
+        ["grand-canyon-CP", [54.11906732884066]]
       ]
     },
     {
       "vehicleId": "GSX_R750_1985",
       "vehicleSha256": "36d1b78d24b24f288aa709c0c7042756afb88315e18ef562977b997ea9d6e5c6",
-      "initialSeconds": 61.94189541840257,
+      "initialSeconds": 82.68137831358491,
       "after": [
-        ["oklahoma-city-CP", [56.698847660751454]],
-        ["denver-CP", [61.45805826986387]],
-        ["grand-canyon-CP", [53.404586197914085]]
+        ["oklahoma-city-CP", [56.90833380325928]],
+        ["denver-CP", [64.80809381882972]],
+        ["grand-canyon-CP", [54.187426306552]]
       ]
     },
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "5eaf79606036c599f5c6f164b66924ea9a87ad9ab2e55df9527edc1d2d250816",
-      "initialSeconds": 68.63236726119476,
+      "initialSeconds": 81.27607253648127,
       "after": [
-        ["oklahoma-city-CP", [51.32519449909793]],
-        ["denver-CP", [68.15499227311096]],
-        ["grand-canyon-CP", [47.3031244301379]]
+        ["oklahoma-city-CP", [51.213230098977036]],
+        ["denver-CP", [71.2213704787485]],
+        ["grand-canyon-CP", [48.77027787151795]]
       ]
     }
   ]
