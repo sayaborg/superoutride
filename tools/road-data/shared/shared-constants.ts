@@ -79,7 +79,10 @@ export const HILL_ROWS = 1;
  */
 export const ROW_STEPS = 8192;
 export const ROW_STEP_SLACK = 1e-3;
-/** A piece is the flattest road allowed whose look lies within this many rows of the best (L*, `LOOK_PLACES`). */
+/**
+ * Half a row: ENDURO RACER's, FINAL LAP 2's and CISCO HEAT's pieces are the flattest road allowed whose look lies within
+ * this many rows of the best (L*, `LOOK_PLACES`); OUTRUN's and TURBO OUTRUN's within their row step (`rowWords`).
+ */
 export const PVI_ROWS = 0.5;
 /** The places L* and the looks written are rounded to: thousandths of a row. */
 export const LOOK_PLACES = 3;

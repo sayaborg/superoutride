@@ -27,7 +27,7 @@ export function outrunFrames(
   const cellPositions = cellPositionsOf(metres);
   const cell = cellPositions * metres;
   const start = cellsBefore(cell) * cellPositions;
-  const { level: base, bottomRow } = clock.heights;
+  const { level: base } = clock.heights;
   const { end } = driveTable(number, tables, clock, () => kmh, base);
   const a = start / cellPositions,
     b = Math.ceil((start + end) / cellPositions - 1e-9);
@@ -41,10 +41,10 @@ export function outrunFrames(
     positions.filter((p) => p >= start).map((p) => p - start),
   );
   const lines = clock.lines - 1;
-  const level = rowsOf(levelWords(base), bottomRow).subarray(0, lines);
+  const level = rowsOf(levelWords(base), clock.heights).subarray(0, lines);
   const rows = [
     ...positions.filter((p) => p < start).map(() => level),
-    ...windows.map((w) => rowsOf(w, bottomRow).subarray(0, lines)),
+    ...windows.map((w) => rowsOf(w, clock.heights).subarray(0, lines)),
   ];
   const ahead = distances.map((d) => d * metres + GAME_CAMERA.behind);
   return {

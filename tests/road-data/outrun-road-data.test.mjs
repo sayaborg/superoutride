@@ -48,7 +48,17 @@ const CLOCK = {
   step: 0x12f,
   frames: 2,
   lines: 512,
-  heights: { gain: 12, end: 255, rampEnd: 254, slide: 4, slideEntries: 6, restart: 1, level: 0x240, bottomRow: 223 },
+  heights: {
+    gain: 12,
+    end: 255,
+    rampEnd: 254,
+    slide: 4,
+    slideEntries: 6,
+    restart: 1,
+    level: 0x240,
+    bottomRow: 223,
+    rowWords: 16,
+  },
 };
 const POSITION_METRES = positionMetres(CLOCK);
 

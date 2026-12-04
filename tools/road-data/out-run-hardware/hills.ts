@@ -153,7 +153,7 @@ export function readFarColors(sub: Uint8Array, at: number, clock: ProgramClock):
     throw romDiffers("The far ground's colors are not runs of lines, one for each color");
   const words = levelWords(clock.heights.level);
   // A line's original rows below the farthest's: their level words' difference, in sixteenths of a row.
-  const below = (line: number) => (words[lines - 1]! - words[lines - 1 - line]!) / 16;
+  const below = (line: number) => (words[lines - 1]! - words[lines - 1 - line]!) / clock.heights.rowWords;
   const seen = originalRowsARow(SCREEN_ROWS) * GAME_CAMERA.focal * GAME_CAMERA.eye;
   return far
     .flatMap((i, line) => (far[line + 1] === i ? [] : [{ index: i, beyond: seen / below(line + 1) }]))
@@ -170,7 +170,8 @@ const ROAD_ROWS = 0x116e;
  * (S 0x1D6C); kind 3's slide, `move.w #4, d3` (S 0x1DCE), over its first `cmpi.w #6` entries (S 0x1DE0); the count's
  * start again, `move.w #1, $718` (S 0x1CD0); the level horizon's base, `move.l #$240, $732` (S 0x1B3A). The road's
  * last row is its rows' count less one, `move.w #$df, d0` as the program clears the road's 224 rows (S 0x1174 in both);
- * the horizon's row the main program reads is counted from the row below, 0xE0 less a line's word ÷ 16 (S 0x14BE).
+ * the horizon's row the main program reads is counted from the row below, 0xE0 less a line's word shifted down by 4,
+ * `asr.w #4, d0`, `neg.w d0`, `addi.w #$e0, d0` (S 0x14BA): a word is sixteenths of a row (`rowWords`, 2 to the shift).
  * Addresses are OUTRUN's.
  */
 export function readHeightCounts(sub: Uint8Array, start: number): HeightCounts {
@@ -180,6 +181,8 @@ export function readHeightCounts(sub: Uint8Array, start: number): HeightCounts {
   const ends = [0x162, 0x2e4, 0x3d4].map((o) => at(o, [0x0c41, null], "the share's end"));
   if (new Set(gains).size !== 1 || new Set(ends).size !== 1)
     throw romDiffers("The heights' procedure counts its kinds' shares unlike one another");
+  const [shift] = instruction(sub, start - 0x658, [null, 0x4440, 0x0640, 0x00e0], "the horizon's row");
+  if ((shift! & 0xf1ff) !== 0xe040) throw romDiffers("The horizon's row is not its word shifted down (asr.w #n, d0)");
   return {
     gain: gains[0]!,
     end: ends[0]!,
@@ -189,6 +192,7 @@ export function readHeightCounts(sub: Uint8Array, start: number): HeightCounts {
     restart: at(0x1be, [0x3b7c, null, 0x0718], "the share count's start"),
     level: instruction(sub, start + 0x28, [0x2b7c, 0x0000, null, 0x0732], "the level horizon's base")[0]!,
     bottomRow: instruction(sub, ROAD_ROWS, [0x41f9, 0x0008, 0x0000, 0x303c, null], "the road's rows")[0]!,
+    rowWords: 1 << ((shift! >> 9) & 7 || 8),
   };
 }
 
@@ -244,8 +248,9 @@ export function tableRuns(
   return runs;
 }
 
-/** A window's rows, nearest line first: its words are sixteenths of a row above the bottom row. */
-export const rowsOf = (words: Int16Array, bottomRow: number) => Float64Array.from(words, (w) => bottomRow - w / 16);
+/** A window's rows, nearest line first: its words are `rowWords`ths of a row above the bottom row. */
+export const rowsOf = (words: Int16Array, { bottomRow, rowWords }: HeightCounts) =>
+  Float64Array.from(words, (w) => bottomRow - w / rowWords);
 
 /**
  * The road's rows along a stage at each of `positions` (ascending): its tables run by `tableRuns`, each window the
@@ -260,11 +265,11 @@ export function rowsAlong(
 ): Float64Array[] {
   const read = tableOf(tables);
   const runs = tableRuns(points, tables, kmh, clock);
-  const { level: levelBase, bottomRow } = clock.heights;
+  const { level: levelBase } = clock.heights;
   let base = levelBase,
     next = 0;
   const out: Float64Array[] = [];
-  const level = (b: number) => rowsOf(levelWords(b), bottomRow);
+  const level = (b: number) => rowsOf(levelWords(b), clock.heights);
   while (next < positions.length && (!runs.length || positions[next]! < runs[0]!.start)) {
     out.push(level(base));
     next++;
@@ -275,7 +280,7 @@ export function rowsAlong(
     while (next + asked.length < positions.length && positions[next + asked.length]! < until)
       asked.push(positions[next + asked.length]! - run.start);
     const driven = driveTable(run.number, read, clock, (x) => kmh(run.start + x), base, asked);
-    driven.windows.forEach((w) => out.push(rowsOf(w, bottomRow)));
+    driven.windows.forEach((w) => out.push(rowsOf(w, clock.heights)));
     next += asked.length;
     base = driven.base;
   });

@@ -12,8 +12,8 @@ import { FRAMES_A_SECOND } from '../sega-16/display.js';
  * count gains `gain` × the phase word's gain, divided by the table's step (× its factor for kind 0) to a share that
  * stops at `end` (kinds 1 and 2 at `rampEnd`), kind 3 sliding its first `slideEntries` entries by `slide` instead of
  * its step; at each value's end the count starts again at `restart`. The procedure starts from the level horizon's base
- * `level` (each line's slope `level` × 16, 16.16 rows), and its words are sixteenths of a row above the road's last row,
- * `bottomRow`.
+ * `level` (each line's slope `level` × 16, 16.16 rows), and its words are `rowWords`ths of a row above the road's last
+ * row, `bottomRow`: a line's row is held to 1/`rowWords` row, the original's row step.
  */
 export interface HeightCounts {
   readonly gain: number;
@@ -24,6 +24,7 @@ export interface HeightCounts {
   readonly restart: number;
   readonly level: number;
   readonly bottomRow: number;
+  readonly rowWords: number;
 }
 
 /** An original's clock on OUTRUN's hardware, as its program holds it. */

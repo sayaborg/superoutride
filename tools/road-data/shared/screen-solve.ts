@@ -3,7 +3,7 @@
  * Rule): a piece is the flattest road this game allows within half a row of the best look (L*), L* and the road each
  * solved by rounds of an augmented Lagrangian over the box minimiser (`minimiseInBox`). */
 import { minimiseInBox, type BoxOptions, type CostWithGradient } from './box-minimiser.js';
-import { GRADE_LIMIT, PVI_ROWS, LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
+import { GRADE_LIMIT, LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
 import { heightsOf, type Measure } from './screen-measure.js';
 
 /** `x` rounded to `places` decimals, half to even on the exact value. */
@@ -352,8 +352,8 @@ function addOwn(
 }
 
 /**
- * The flattest road within half a row of the best look (the solve's second stage): ∫ g² along the stretch least with
- * the look within `best` + `PVI_ROWS`, within the box, the piece's ends and, `rates` given, the bends' bounds, from
+ * The flattest road within `width` rows of the best look (the solve's second stage): ∫ g² along the stretch least with
+ * the look within `best` + `width`, within the box, the piece's ends and, `rates` given, the bends' bounds, from
  * `start` (the measure's borders' grades). The look's bound is held by an augmented Lagrangian on how far the look's
  * squares pass the bound's, row by row (`lookAbove`), in the start's squares at the bound; each round solves the
  * unknowns in the box, then moves the multipliers.
@@ -362,6 +362,7 @@ export function flattestWithin(
   measure: Measure,
   shape: PieceShape,
   best: number,
+  width: number,
   start: Float64Array,
   rates?: GradeRates,
   trace?: StageTrace,
@@ -369,7 +370,7 @@ export function flattestWithin(
   const u = unknowns(shape, measure.edges);
   const { a, b } = shape;
   const cell = measure.cell;
-  const target = best + PVI_ROWS;
+  const target = best + width;
   let x: Float64Array = u.fromG(start);
   const scale = Math.max(flatnessOf(u.own(u.toG(x)), cell).q, 1);
   const bends = rates ? bendBounds(rates, b - a, cell, scale) : null;
@@ -438,16 +439,17 @@ export function flattestWithin(
 }
 
 /**
- * The rule's piece on its measure: L* and the flattest road from level within half a row of it. L* is the least of the
+ * The rule's piece on its measure: L* and the flattest road from level within `width` rows of it (its original's). L* is the least of the
  * best looks from three starts, level, the best look's road without the vertical radii (where there are) and the
  * flattest road (the best look has more than one valley, and a start nearer the answer can find a lower one): where the
- * flattest road's best look rounds below L*, it is L*, and the flattest road is solved again within half a row of it,
+ * flattest road's best look rounds below L*, it is L*, and the flattest road is solved again within `width` of it,
  * until its best look does not. Each start's best look is kept (`looks`), and
  * the best look's road (`road`) for a second start. A stage that does not settle leaves `UnsettledSolve` naming it.
  */
 export function flattestRoad(
   measure: Measure,
   shape: PieceShape,
+  width: number,
   rates?: GradeRates,
   trace?: (stage: string) => StageTrace,
 ): {
@@ -482,7 +484,7 @@ export function flattestRoad(
   let best = round(chosen.look, LOOK_PLACES);
   for (let k = 1; ; k++) {
     const grades = named(`the flattest road from level within L* ${best}`, () =>
-      flattestWithin(measure, shape, best, level, rates, trace?.(`level within ${best}`)),
+      flattestWithin(measure, shape, best, width, level, rates, trace?.(`level within ${best}`)),
     );
     const again = named(`the best look from the flattest road within L* ${best}`, () =>
       bestLook(measure, shape, rates, grades, trace?.(`best from the flattest within ${best}`)),

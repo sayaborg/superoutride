@@ -56,7 +56,7 @@ import {
   TURBO_OUTRUN_HEIGHT_TABLES,
   turboOutrunCourseTables,
 } from './turbo-outrun/turbo-outrun-road.js';
-import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
+import { LOOK_PLACES, PVI_ROWS, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
 import { assembleFinalLap2, FINAL_LAP_2_ROMS } from './final-lap-2/final-lap-2-rom.js';
 import { intervalMetres, LAP_UNITS, readNames, readSlopeTables } from './final-lap-2/final-lap-2-road.js';
 import { finalLap2Inputs, finalLap2LapFrames, readProjection } from './final-lap-2/final-lap-2-screen-frames.js';
@@ -97,19 +97,24 @@ export interface WrittenPiece {
   readonly steepest: number;
 }
 
-/** How a piece is solved: its bends' rates (none for ENDURO RACER), and whether from two starts. */
+/**
+ * How a piece is solved: the rows its look is held within of L* (`width`), its bends' rates (none for ENDURO RACER), and
+ * whether from two starts.
+ */
 export interface SolveRule {
+  readonly width: number;
   readonly rates?: GradeRates;
   readonly twoStarts: boolean;
 }
 
 /**
- * An original's rule: its least vertical radii's grade rates (`VERTICAL_RADII`), over a crest falling and through a dip
- * rising, none where it has none; from two starts where `twoStarts`.
+ * An original's rule: its look held within `width` rows of L* (OUTRUN's and TURBO OUTRUN's their row step, the others'
+ * half a row, `PVI_ROWS`); its least vertical radii's grade rates (`VERTICAL_RADII`), over a crest falling and through a
+ * dip rising, none where it has none; from two starts where `twoStarts`.
  */
-export function ruleOf(original: keyof typeof VERTICAL_RADII, twoStarts: boolean): SolveRule {
+export function ruleOf(original: keyof typeof VERTICAL_RADII, width: number, twoStarts: boolean): SolveRule {
   const radii = VERTICAL_RADII[original];
-  return radii ? { rates: { fall: 1 / radii.crest, rise: 1 / radii.dip }, twoStarts } : { twoStarts };
+  return radii ? { width, rates: { fall: 1 / radii.crest, rise: 1 / radii.dip }, twoStarts } : { width, twoStarts };
 }
 
 /**
@@ -142,13 +147,14 @@ export function solveWritten(
       throw error;
     }
   };
-  const { best, road, grades: g, looks } = settling('rule', () => flattestRoad(measure, frames, rule.rates, trace));
+  const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.rates, trace));
+  const { best, road, grades: g, looks } = solved;
   const { a, b, cell } = frames;
   const stretch = g.slice(a, b + 1);
   let starts: { grade: number; height: number } | undefined;
   if (rule.twoStarts) {
     const other = settling('flattest road from its best look', () =>
-      flattestWithin(measure, frames, best, road, rule.rates, trace?.('first')),
+      flattestWithin(measure, frames, best, rule.width, road, rule.rates, trace?.('first')),
     ).slice(a, b + 1);
     const { grade, height } = apart(stretch, other, cell);
     if (grade > SAME_GRADE || height > SAME_HEIGHT)
@@ -447,7 +453,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
               { piece: name, inputs },
               frames,
               kepts.get(`outrun/${name}`),
-              ruleOf(t.original, starts),
+              ruleOf(t.original, 1 / t.clock.heights.rowWords, starts),
             );
           },
         };
@@ -463,7 +469,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
                 { piece: 'cycle', inputs, cycles: 1 },
                 enduroRacerCycleFrames(screen, metres),
                 kepts.get('enduro-racer/cycle'),
-                ruleOf('enduro-racer', starts),
+                ruleOf('enduro-racer', PVI_ROWS, starts),
               )
             : keptPiece('enduro-racer', 'cycle'),
       };
@@ -480,7 +486,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
               { piece: name, inputs, cycles },
               frames,
               kepts.get(`enduro-racer/${name}`),
-              ruleOf('enduro-racer', starts),
+              ruleOf('enduro-racer', PVI_ROWS, starts),
             );
           },
         };
@@ -494,7 +500,13 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           if (!which.course(name)) return keptPiece('final-lap-2', name);
           const lap = finalLap2LapFrames(projection, slopes[c]!, fl2Metres);
           const head = { piece: name, inputs: finalLap2Inputs(projection, slopes[c]!, fl2Metres), cycles: 1 };
-          return take('final-lap-2', head, lap, kepts.get(`final-lap-2/${name}`), ruleOf('final-lap-2', starts));
+          return take(
+            'final-lap-2',
+            head,
+            lap,
+            kepts.get(`final-lap-2/${name}`),
+            ruleOf('final-lap-2', PVI_ROWS, starts),
+          );
         },
       }));
       const ciscoMain = assembleCiscoHeatMain(cisco);
@@ -526,7 +538,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             head,
             frames,
             kepts.get(`cisco-heat/${r.piece}`),
-            ruleOf('cisco-heat', starts),
+            ruleOf('cisco-heat', PVI_ROWS, starts),
           );
           solvedFrom.set(head.inputs, piece);
           return piece;
