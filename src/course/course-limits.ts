@@ -26,7 +26,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   stripExpansion: 131072,
   activeStrips: 64,
   stripSlabs: 1048576,
-  preblendCells: 131072,
+  preblendCells: 4194304,
   coefficientBytes: 512 * 1024 * 1024,
   boundaryVertices: 65536,
   gates: 2048,
