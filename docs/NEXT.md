@@ -2379,11 +2379,6 @@ RACING HERO is not made (K, 2026-10-22). Their time limits come from reference d
 
 Left by the stages that raised them, beside what follows:
 
-- CONTINENTAL CIRCUS, K's decision: its conversion stops with its laps solved by the rule of 2026-12-04 ([A lap on its
-  model](original-road-data.md#a-lap-on-its-model)), so its courses stand as raised by the rule before. MONACO's lap
-  turns at the greatest turn scale its lanes allow, its tightest arc exactly their least radius, 11.21 m, and the plan's
-  clearance there falls short of that radius by its rounding, so no cut parts its road from itself at 1,234 m
-  ([Sections' cuts](original-road-data.md#sections-cuts)).
 - Every original, K's plan (2026-12-03): the objects that fly or break when hit, TURBO OUTRUN's (its collision
   classes 3 and 11 to 17) and CHASE H.Q.'s dustbins and their like among them, are made together with the sprites'
   extraction looked at again; until then they stand with no body. Shadows become one there: the originals' own (those

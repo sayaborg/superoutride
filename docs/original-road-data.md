@@ -1602,7 +1602,8 @@ Where a course is cut into Sections.
 
 A course's Sections begin where its original changes stage or sector, and each is cut again where its road comes near
 itself (`domainCuts`): where the road at one place lies within its lanes' least radius of the road at another
-(`passagePairs`, sampled every metre, `PASSAGE_STEP`), those two passages lie in different Sections. While a pair
+(`passagePairs`, sampled every metre, `PASSAGE_STEP`, the clearance and the radius compared to the micrometre, as the
+format writes lengths), those two passages lie in different Sections. While a pair
 remains, one cut parts every pair whose earlier passage lies before the earliest later one, where one can, else the
 earliest later passage's pairs. The cut lies between the passages, where the road is one road (OUTRUN's and TURBO
 OUTRUN's, where two roads are drawn, at road widths of at most `ROAD_HALF`, 250: no median between their lanes) and

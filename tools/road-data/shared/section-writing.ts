@@ -242,8 +242,8 @@ export function stripePainters(atStation: (s: number) => CoursePosition, period:
 /**
  * Where P's road over `[from, to]` (metres), written as one Section, comes near itself: each pair of P's metres, the
  * earlier and the later, where the Section's plan clearance on a side ([Architecture](../../../docs/architecture.md#plan-authority))
- * falls short of `need(u, side)`, the least radius its lanes there keep (`leastLaneRadius`), sampled every
- * `PASSAGE_STEP` metres. The clearance falls short because another passage of the Section comes within twice the need,
+ * falls short of `need(u, side)`, the least radius its lanes there keep (`leastLaneRadius`), the two to the micrometre
+ * as the format writes lengths, sampled every `PASSAGE_STEP` metres. The clearance falls short because another passage of the Section comes within twice the need,
  * the passage the clearance's circle touches; a curve keeps its lanes' need by its plan (`headingPlan`).
  */
 export function passagePairs(
@@ -266,7 +266,7 @@ export function passagePairs(
       const sign = side === 'right' ? 1 : -1;
       const wanted = need(at(s), side);
       const c = clearance(s, sign, wanted);
-      if (c >= wanted) continue;
+      if (micrometre(c) >= micrometre(wanted)) continue;
       // The passage the circle of radius c touches: of the segments that come as near as c, the farthest along.
       samplePlanPath(plan, s, sample);
       const n = normalFromHeading(sample.heading);
