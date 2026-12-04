@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "STAGE 5",
   "entry": "cisco-heat-stage-5-1",
   "maxLaps": 1,
@@ -3754,6 +3754,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515877 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -4886,6 +4887,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 61.292941 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -8376,6 +8378,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 65.515751 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -12527,6 +12530,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 15.517655 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -18067,6 +18071,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515526 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -22183,6 +22188,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 340.069078 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -23958,6 +23964,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 317.569078 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29579,6 +29586,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 317.569078 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -33587,6 +33595,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 340.069078 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -35929,6 +35938,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515526 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -36469,6 +36479,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515526 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -37506,6 +37517,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 357.570299 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -39672,6 +39684,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 352.571519 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -44210,6 +44223,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515526 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -58518,12 +58532,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-0p40-none-0", "horizonY": 320, "yawOrigin": 3.515526 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s1", "offset": -15.231481 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-1-none-0", "horizonY": 320, "yawOrigin": 2.348357 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -63788,18 +63804,21 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-1-none-0", "horizonY": 320, "yawOrigin": 341.406462 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c1", "offset": -50.717592 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-1m160-0-0", "horizonY": 320, "yawOrigin": 341.406462 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s2", "offset": 36.847222 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-1m160-0-8", "horizonY": 320, "yawOrigin": 341.406462 },
+          "window": null,
           "transition": 177.777778
         }
       ],
@@ -65470,6 +65489,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "cisco-heat-sky-4-1m160-0-8", "horizonY": 320, "yawOrigin": 55.783181 },
+          "window": null,
           "transition": 0
         }
       ],

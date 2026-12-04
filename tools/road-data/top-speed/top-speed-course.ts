@@ -1004,6 +1004,7 @@ export function topSpeedCourses(set: RomSet) {
           at: positionAt(s),
           name: `STAGE ${recordAt(at(s)).stage + 1}`,
           background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw },
+          window: null,
           transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
         });
         const inForce = [...skyKnots].reverse().find((k) => k.s <= span.from + 1e-6)!;

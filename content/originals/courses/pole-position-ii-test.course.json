@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "TEST",
   "entry": "test-1",
   "maxLaps": 4,
@@ -1648,6 +1648,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "TEST",
           "background": { "image": "pole-position-ii-test-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -2233,6 +2234,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "TEST",
           "background": { "image": "pole-position-ii-test-sky", "horizonY": 320, "yawOrigin": 195.756339 },
+          "window": null,
           "transition": 0
         }
       ],

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "EUROPE",
   "entry": "europe-1",
   "maxLaps": 1,
@@ -4859,12 +4859,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-1-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c79", "offset": -49.052538 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-2-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -10115,12 +10117,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-2-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c73", "offset": 74.746726 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-3-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -14877,12 +14881,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-3-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c82", "offset": -39.709198 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-4-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -17351,6 +17357,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-4-sky", "horizonY": 320, "yawOrigin": -282.998849 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -20077,12 +20084,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-4-sky", "horizonY": 320, "yawOrigin": -91.514716 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c29", "offset": -72.410889 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-5-sky", "horizonY": 320, "yawOrigin": -91.514716 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -24821,12 +24830,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-5-sky", "horizonY": 320, "yawOrigin": -282.998849 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c73", "offset": -28.030022 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-6-sky", "horizonY": 320, "yawOrigin": -282.998849 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -28668,12 +28679,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-6-sky", "horizonY": 320, "yawOrigin": -283.008648 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c74", "offset": -74.746725 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-7-sky", "horizonY": 320, "yawOrigin": -283.008648 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -32787,12 +32800,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-7-sky", "horizonY": 320, "yawOrigin": -282.998849 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c120", "offset": 18.686683 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-8-sky", "horizonY": 320, "yawOrigin": -282.998849 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -36047,6 +36062,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-8-sky", "horizonY": 320, "yawOrigin": -283.945297 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -37501,12 +37517,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-8-sky", "horizonY": 320, "yawOrigin": -251.199738 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c17", "offset": 14.015012 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-9-sky", "horizonY": 320, "yawOrigin": -251.199738 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -41462,6 +41480,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-9-sky", "horizonY": 320, "yawOrigin": -284.893641 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -41811,6 +41830,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "EUROPE",
           "background": { "image": "shangon-europe-9-sky", "horizonY": 320, "yawOrigin": -285.838194 },
+          "window": null,
           "transition": 0
         }
       ],

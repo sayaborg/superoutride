@@ -301,7 +301,8 @@ interface Loaded {
   limits: GpuMesh | null;
   invisibleWalls: GpuMesh | null;
   /** The sky maps on the GPU, slot 0 the one in force and slot 1 the one a change replaces. */
-  sky: [object | null, object | null];
+  /** Each slot's sky picture, or its one color. */
+  sky: [object | number | null, object | number | null];
   /** The course map's terrain on the GPU: the settings it was solved for, its grid, its time and its heights' range. */
   terrain: { key: string; grid: MapGrid; seconds: number; low: number; high: number } | null;
   /** The car the camera rides on, along the Route. */
@@ -850,22 +851,31 @@ function updateSky() {
   const sky = skies.skyAt(focus.routeS);
   const maps = sky.from ? [sky.to, sky.from] : [sky.to];
   maps.forEach((background, slot) => {
-    const image = background.image;
-    if (loaded!.sky[slot] === image) return;
-    // The sky's pixels as the game presents them: RGB555 painted row by row, expanded to RGBA.
-    const pixels = new Uint16Array(image.width * image.height);
-    for (let y = 0; y < image.height; y++) image.paintRow(pixels, y * image.width, 0, y, image.width);
+    const key = 'color' in background ? background.color : background.image;
+    if (loaded!.sky[slot] === key) return;
+    // The sky's pixels as the game presents them: RGB555 painted row by row, expanded to RGBA; one color is one pixel.
+    let pixels: Uint16Array, width: number, height: number;
+    if ('color' in background) [pixels, width, height] = [Uint16Array.of(background.color), 1, 1];
+    else {
+      const image = background.image;
+      [pixels, width, height] = [new Uint16Array(image.width * image.height), image.width, image.height];
+      for (let y = 0; y < height; y++) image.paintRow(pixels, y * width, 0, y, width);
+    }
     const rgba = new Uint32Array(pixels.length);
     expandRgb555Pixels(pixels, rgba);
-    gpu.setSky(slot as 0 | 1, { width: image.width, height: image.height, rgba: new Uint8Array(rgba.buffer) });
-    loaded!.sky[slot] = image;
+    gpu.setSky(slot as 0 | 1, { width, height, rgba: new Uint8Array(rgba.buffer) });
+    loaded!.sky[slot] = key;
   });
   skyPlacement = {
     road: skies.skyYawAt(focus.routeS, sectionHeading(focus.placed, focus.s)),
-    maps: maps.map((background) => ({
-      yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
-      horizonY: background.imageHorizonY,
-    })),
+    maps: maps.map((background) =>
+      'color' in background
+        ? { yawX: 0, horizonY: 0 }
+        : {
+            yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
+            horizonY: background.imageHorizonY,
+          },
+    ),
     newLines: sky.from ? newLineCount(LOGICAL_HEIGHT, sky.p) : LOGICAL_HEIGHT,
   };
 }

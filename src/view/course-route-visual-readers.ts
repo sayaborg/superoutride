@@ -8,6 +8,7 @@ import { courseBoundaryAt } from '../course/course-boundaries.js';
 import type { RouteWall } from './course-wall.js';
 import { createRouteSkies } from './route-sky.js';
 import type { CourseSprite } from './course-sprite.js';
+import type { CourseWindow } from './background-transition.js';
 
 /**
  * The ground along a Route's occurrences as the game samples it: each occurrence's Section ground on the route ruler,
@@ -74,6 +75,23 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
           return { occurrence, sprite: positioned, movable: knocked !== null, index };
         }),
     );
+    // The windows of the environments on the Route, each picture at its knot in its occurrence.
+    const windows: CourseWindow[] = skies.environments.flatMap((environment) => {
+      const { occurrence } = environment;
+      const picture = sectionReaders(occurrence.section).windows[environment.index];
+      if (!picture || route.at(environment.start) !== occurrence) return [];
+      const place = {
+        ...transformPlanarPoint(occurrence.worldFromSection, picture),
+        sRender: routeS(occurrence, picture.sRender),
+      };
+      return [
+        Object.freeze({
+          picture: Object.freeze({ ...picture, ...place, shadow: null }),
+          beyond: environment.background,
+          before: environment.before,
+        }),
+      ];
+    });
     // Each occurrence's visible walls on the route ruler; the lateral reads the Boundary in its Section and the color
     // sampler reads the wall's Strips from its route start.
     const walls: RouteWall[] = occurrences.flatMap((occurrence) =>
@@ -94,6 +112,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
     return Object.freeze({
       ground,
       walls: Object.freeze(walls),
+      windows: Object.freeze(windows),
       worldSprites: Object.freeze(placements.filter((p) => !p.movable).map((p) => p.sprite)),
       // Movable placements stand until the race knocks them; the scene shows each by its Section and placement index,
       // with its body's square footprint (route station and lateral, and its width) for its shadow.

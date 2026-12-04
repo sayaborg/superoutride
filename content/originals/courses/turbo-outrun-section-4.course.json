@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "TURBO OUTRUN SEC.4",
   "entry": "oklahoma-city",
   "maxLaps": 1,
@@ -19738,6 +19738,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OKLAHOMA CITY",
           "background": { "image": "toutrun-oklahoma-city-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -21237,12 +21238,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OKLAHOMA CITY",
           "background": { "image": "toutrun-oklahoma-city-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "DENVER",
           "background": { "image": "toutrun-denver-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -56134,12 +56137,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DENVER",
           "background": { "image": "toutrun-denver-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "GRAND CANYON",
           "background": { "image": "toutrun-grand-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -63280,6 +63285,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GRAND CANYON",
           "background": { "image": "toutrun-grand-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -78964,6 +78970,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GRAND CANYON",
           "background": { "image": "toutrun-grand-canyon-sky", "horizonY": 320, "yawOrigin": 238.702471 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -89710,12 +89717,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GRAND CANYON",
           "background": { "image": "toutrun-grand-canyon-sky", "horizonY": 320, "yawOrigin": 242.873926 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "LOS ANGELES",
           "background": { "image": "toutrun-los-angeles-sky", "horizonY": 320, "yawOrigin": 242.873926 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -132872,6 +132881,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "LOS ANGELES",
           "background": { "image": "toutrun-los-angeles-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],

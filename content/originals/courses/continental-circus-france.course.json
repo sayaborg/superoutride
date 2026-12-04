@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "FRANCE",
   "entry": "continental-circus-france-1",
   "maxLaps": 1,
@@ -9272,6 +9272,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "FRANCE",
           "background": { "image": "continental-circus-france-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -20415,6 +20416,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "FRANCE",
           "background": { "image": "continental-circus-france-sky", "horizonY": 320, "yawOrigin": 292.688096 },
+          "window": null,
           "transition": 0
         }
       ],

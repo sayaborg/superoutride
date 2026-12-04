@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "MONACO",
   "entry": "continental-circus-monaco-1",
   "maxLaps": 1,
@@ -3949,6 +3949,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "MONACO",
           "background": { "image": "continental-circus-monaco-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -12183,6 +12184,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "MONACO",
           "background": { "image": "continental-circus-monaco-sky", "horizonY": 320, "yawOrigin": 142.846485 },
+          "window": null,
           "transition": 0
         }
       ],

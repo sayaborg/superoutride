@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "SEASIDE",
   "entry": "seaside-1",
   "maxLaps": 4,
@@ -1836,6 +1836,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
           "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -2518,6 +2519,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
           "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 171.162613 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -3202,6 +3204,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
           "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 245.372516 },
+          "window": null,
           "transition": 0
         }
       ],

@@ -651,6 +651,7 @@ function sectionEnvironments(context: SectionContext, frame: SectionFrame) {
     at: atStation(s),
     name: change.name,
     background: { image: skyName(change.name), horizonY: SKY_HORIZON, yawOrigin },
+    window: null,
     // At the Section's start a change already running runs on.
     transition: s === 0 && change.s < origin ? 0 : change.length,
   });

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "BRAZIL",
   "entry": "continental-circus-brazil-1",
   "maxLaps": 1,
@@ -10350,6 +10350,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "BRAZIL",
           "background": { "image": "continental-circus-brazil-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -20537,6 +20538,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "BRAZIL",
           "background": { "image": "continental-circus-brazil-sky", "horizonY": 320, "yawOrigin": 68.585455 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -30148,6 +30150,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "BRAZIL",
           "background": { "image": "continental-circus-brazil-sky", "horizonY": 320, "yawOrigin": 354.302956 },
+          "window": null,
           "transition": 0
         }
       ],

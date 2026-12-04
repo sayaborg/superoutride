@@ -203,6 +203,7 @@ async function compileSection(
       walls,
       placements,
       pairs,
+      lines,
     );
     result.appearance = appearance;
   };

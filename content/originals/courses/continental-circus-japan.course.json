@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "JAPAN",
   "entry": "continental-circus-japan-1",
   "maxLaps": 1,
@@ -7590,6 +7590,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "continental-circus-japan-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -9943,6 +9944,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "continental-circus-japan-sky", "horizonY": 320, "yawOrigin": 311.859007 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -12481,6 +12483,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "continental-circus-japan-sky", "horizonY": 320, "yawOrigin": 197.428846 },
+          "window": null,
           "transition": 0
         }
       ],

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "GERMANY",
   "entry": "continental-circus-germany-1",
   "maxLaps": 1,
@@ -8952,6 +8952,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GERMANY",
           "background": { "image": "continental-circus-germany-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -18305,6 +18306,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GERMANY",
           "background": { "image": "continental-circus-germany-sky", "horizonY": 320, "yawOrigin": 264.413309 },
+          "window": null,
           "transition": 0
         }
       ],

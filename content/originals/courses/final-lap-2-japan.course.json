@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "JAPAN",
   "entry": "japan-1",
   "maxLaps": 4,
@@ -31021,60 +31021,70 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-0", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c19", "offset": -5.251343904 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-1", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 82.694916
         },
         {
           "at": { "joint": "c24", "offset": -4.34e-7 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-2", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 135.233523
         },
         {
           "at": { "joint": "s34", "offset": -1.75e-7 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-3", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 171.250506
         },
         {
           "at": { "joint": "s42", "offset": 11.299186351 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-4", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 217.281317
         },
         {
           "at": { "joint": "c51", "offset": -22.541279742 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-5", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 258.687044
         },
         {
           "at": { "joint": "c65", "offset": -50.176015277 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-6", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 179.2964
         },
         {
           "at": { "joint": "s80", "offset": -4.98e-7 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-7", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 79.794584
         },
         {
           "at": { "joint": "c93", "offset": -23.914987752 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-8", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 327.575667
         },
         {
           "at": { "joint": "end", "offset": -5.96187496 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-9", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 242.813066
         }
       ],
@@ -37457,6 +37467,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-9", "horizonY": 320, "yawOrigin": 204.944496 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -49336,30 +49347,35 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-9", "horizonY": 320, "yawOrigin": 66.192004 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c13", "offset": -61.731378964 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-10", "horizonY": 320, "yawOrigin": 66.192004 },
+          "window": null,
           "transition": 161.304334
         },
         {
           "at": { "joint": "c23", "offset": -11.106107081 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-11", "horizonY": 320, "yawOrigin": 66.192004 },
+          "window": null,
           "transition": 61.2047
         },
         {
           "at": { "joint": "c27", "offset": -11.188806038 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-12", "horizonY": 320, "yawOrigin": 66.192004 },
+          "window": null,
           "transition": 314.397151
         },
         {
           "at": { "joint": "end", "offset": -64.962315781 },
           "name": "JAPAN",
           "background": { "image": "final-lap-2-japan-sky-0", "horizonY": 320, "yawOrigin": 66.192004 },
+          "window": null,
           "transition": 810.71501
         }
       ],

@@ -335,6 +335,7 @@ export function layCourse(options: {
               ),
             ),
           },
+          window: null,
           transition: s === knot.s ? micrometre(knot.transition) : 0,
         })),
         gates: [

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "SUZUKA",
   "entry": "suzuka-1",
   "maxLaps": 4,
@@ -1813,6 +1813,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
           "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -2263,6 +2264,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
           "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 43.218133 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -2783,6 +2785,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
           "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 43.218133 },
+          "window": null,
           "transition": 0
         }
       ],

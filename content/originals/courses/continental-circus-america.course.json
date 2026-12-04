@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "AMERICA",
   "entry": "continental-circus-america-1",
   "maxLaps": 1,
@@ -2132,6 +2132,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "AMERICA",
           "background": { "image": "continental-circus-america-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -10848,6 +10849,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "AMERICA",
           "background": { "image": "continental-circus-america-sky", "horizonY": 320, "yawOrigin": 264.452885 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -19754,6 +19756,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "AMERICA",
           "background": { "image": "continental-circus-america-sky", "horizonY": 320, "yawOrigin": 144.258397 },
+          "window": null,
           "transition": 0
         }
       ],

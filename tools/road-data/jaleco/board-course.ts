@@ -1157,6 +1157,7 @@ export function layBoardCourse(stage: BoardStage) {
         at: positionAt(s),
         name,
         background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: skies.yawOf(k, span.from) },
+        window: null,
         transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
       });
       // Its outermost bands, which its ground's material reaches out from: the outer road's outer runs on each side.

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "SPAIN",
   "entry": "continental-circus-spain-1",
   "maxLaps": 1,
@@ -10310,6 +10310,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPAIN",
           "background": { "image": "continental-circus-spain-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -18904,6 +18905,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPAIN",
           "background": { "image": "continental-circus-spain-sky", "horizonY": 320, "yawOrigin": 55.673479 },
+          "window": null,
           "transition": 0
         }
       ],

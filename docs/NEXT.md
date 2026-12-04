@@ -143,6 +143,20 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
+## Stage TW — Tunnels through windows
+
+K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen from before
+its knot ([Tunnels](content-and-gameplay.md#tunnels)). It replaces the passages (K, 2026-11-06), and the renderer
+draws no tunnel sides or ceilings. The format and the renderer are on main (TW-1). What remains, the old passages
+being removed in the stage's last PR:
+
+- **TW-2.** CHASE H.Q. (the inside's color, palette row 127 at M 0x2D6B2, 0x010C; no passages) and TOP SPEED (sky set
+  0; no `top-speed-sky-*-0` images or `inTunnel` change; its mouths placed), with the account's row for the inside's
+  color.
+- **TW-3.** CONTINENTAL CIRCUS (a tunnel if bit 3 of 0x845B0 makes its sky one color, else its things once each) and
+  FINAL LAP 2 JAPAN's underpass (once, at its crossing, with its walls), then `passage-steps.ts`, its tests and the
+  passage documentation deleted.
+
 ## Stage NSR — The NSR500 of 1984 and SUPER HANG-ON's one-make
 
 K's decisions of 2026-11-18 are in place (NSR-1 to NSR-6): the Honda NSR500 of 1984 is a vehicle of
@@ -2570,7 +2584,6 @@ and switching is a cut.
 | Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                                                                                                    |
 | Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                                                                                                    |
 | Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the fourth circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                                                                                                           |
-| Tunnels          | Whether tunnel sides and ceilings are drawn by the renderer like walls (a ceiling is a second surface above the road), replacing sprite frames                                                                                                                                                                                                                                           |
 | Rivals           | Whether rivals follow closer than traffic (in dense traffic they keep the 1.5 s following time and queue)                                                                                                                                                                                                                                                                                |
 | Rivals           | Whether an ahead entry's lane is checked where it appears rather than against the course's fewest lanes (Stage 16)                                                                                                                                                                                                                                                                       |
 | Drivers          | Whether steering lookahead and response change: a lane change at about 47 m/s overshoots by about 1.7 m (with the rival racing line)                                                                                                                                                                                                                                                     |

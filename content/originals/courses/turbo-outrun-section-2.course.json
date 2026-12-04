@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "TURBO OUTRUN SEC.2",
   "entry": "chicago",
   "maxLaps": 1,
@@ -11422,6 +11422,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "CHICAGO",
           "background": { "image": "toutrun-chicago-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -22441,6 +22442,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "CHICAGO",
           "background": { "image": "toutrun-chicago-sky", "horizonY": 320, "yawOrigin": -144.519522 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -28128,12 +28130,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "CHICAGO",
           "background": { "image": "toutrun-chicago-sky", "horizonY": 320, "yawOrigin": -68.682164 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "ST. LOUIS",
           "background": { "image": "toutrun-st-louis-sky", "horizonY": 320, "yawOrigin": -68.682164 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -63595,12 +63599,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ST. LOUIS",
           "background": { "image": "toutrun-st-louis-sky", "horizonY": 320, "yawOrigin": 75.601289 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s33", "offset": -0.149738 },
           "name": "MEMPHIS",
           "background": { "image": "toutrun-memphis-sky", "horizonY": 320, "yawOrigin": 75.601289 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -83960,12 +83966,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "MEMPHIS",
           "background": { "image": "toutrun-memphis-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "ATLANTA",
           "background": { "image": "toutrun-atlanta-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -124792,6 +124800,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ATLANTA",
           "background": { "image": "toutrun-atlanta-sky", "horizonY": 320, "yawOrigin": 75.599229 },
+          "window": null,
           "transition": 0
         }
       ],

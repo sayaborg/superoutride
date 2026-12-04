@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "OUTRUN D",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -26207,6 +26207,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29134,6 +29135,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -34315,12 +34317,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -36717,6 +36721,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -54732,6 +54737,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -63953,6 +63959,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 256.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -69292,12 +69299,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 77.027848 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 77.027848 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -71603,6 +71612,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 77.491495 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -84099,6 +84109,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 77.491495 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -89948,6 +89959,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 166.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -94007,12 +94019,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 49.566557 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -96471,6 +96485,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -123670,6 +123685,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -129727,6 +129743,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": 191.329252 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -135653,12 +135670,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "AUTOBAHN",
           "background": { "image": "outrun-autobahn-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -138541,6 +138560,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "AUTOBAHN",
           "background": { "image": "outrun-autobahn-sky", "horizonY": 320, "yawOrigin": 76.525891 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -172506,6 +172526,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "AUTOBAHN",
           "background": { "image": "outrun-autobahn-sky", "horizonY": 320, "yawOrigin": 76.525891 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -182441,6 +182462,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "AUTOBAHN",
           "background": { "image": "outrun-autobahn-sky", "horizonY": 320, "yawOrigin": 77.47234 },
+          "window": null,
           "transition": 0
         }
       ],

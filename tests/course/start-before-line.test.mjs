@@ -41,7 +41,7 @@ function circuit(start) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
-    version: 62,
+    version: 63,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -81,6 +81,7 @@ function circuit(start) {
           at: { joint: `s${k}`, offset: 0 },
           name: 'RING',
           background: { image: SKY, horizonY: 320, yawOrigin: 0 },
+          window: null,
           transition: 0,
         },
       ],

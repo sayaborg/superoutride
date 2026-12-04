@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "ITALY",
   "entry": "italy-1",
   "maxLaps": 4,
@@ -6856,6 +6856,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-0", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -23446,36 +23447,42 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-0", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c21", "offset": -2.92e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-1", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 903.103116
         },
         {
           "at": { "joint": "c33", "offset": 2.99e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-2", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 125.187111
         },
         {
           "at": { "joint": "c41", "offset": 3.68e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-3", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 962.525891
         },
         {
           "at": { "joint": "c47", "offset": 1.57e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-4", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 87.110345
         },
         {
           "at": { "joint": "end", "offset": -62.647155903 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-0", "horizonY": 320, "yawOrigin": 329.181372 },
+          "window": null,
           "transition": 1425.745867
         }
       ],

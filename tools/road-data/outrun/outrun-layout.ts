@@ -1152,6 +1152,7 @@ function sectionSkies(frame: SectionFrame) {
       at: at(Math.max(s.from, from)),
       name: options.stageName(s.stage),
       background: { ...options.sky(s.stage), yawOrigin },
+      window: null,
       // A fork's next stage changes over the frames the original takes, at its top speed, from its knot.
       transition:
         s.from >= from && s.from > 0 ? micrometre(alongAt(span.clock)(changePositions(options, span.clock))) : 0,

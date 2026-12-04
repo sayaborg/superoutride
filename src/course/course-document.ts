@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 62;
+export const COURSE_DOCUMENT_VERSION = 63;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -117,11 +117,25 @@ export type StripElementDocument = RepeatElement<
     }
 >;
 
+/** A background: a sky picture, or one color over the whole frame, above the horizon and below it. */
+export type BackgroundDocument =
+  { readonly image: string; readonly horizonY: number; readonly yawOrigin: number } | { readonly color: number };
+/**
+ * An environment's window ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): a picture standing across the road at
+ * its knot, its colored texels the opening through which the environment and all beyond it are seen.
+ */
+export interface WindowDocument {
+  readonly image: string;
+  readonly lateral: Lateral;
+  readonly groundOffset: number;
+}
 export interface EnvironmentDocument {
   readonly at: CoursePosition;
   readonly name: string;
-  readonly background: { readonly image: string; readonly horizonY: number; readonly yawOrigin: number };
-  /** Metres from the knot over which its background replaces the one before it; 0 at once. */
+  readonly background: BackgroundDocument;
+  /** The environment's window, or null for none. */
+  readonly window: WindowDocument | null;
+  /** Metres from the knot over which its background replaces the one before it; 0 at once, as a window's must be. */
   readonly transition: number;
 }
 export interface SpriteDocument {
@@ -522,18 +536,43 @@ function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, 
   throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Unknown Strip authoring construct');
 }
 
+function background(value: unknown, path: string): BackgroundDocument {
+  if (value !== null && typeof value === 'object' && Object.hasOwn(value, 'color')) {
+    const b = readRecord(value, path, ['color']);
+    return Object.freeze({ color: readRgb555(b.color, `${path}/color`) });
+  }
+  const b = readRecord(value, path, ['image', 'horizonY', 'yawOrigin']);
+  return Object.freeze({
+    image: readString(b.image, `${path}/image`, ID),
+    horizonY: readNumber(b.horizonY, `${path}/horizonY`, { min: 0, max: Number.MAX_SAFE_INTEGER }),
+    yawOrigin: readNumber(b.yawOrigin, `${path}/yawOrigin`, { min: -360, max: 360 }),
+  });
+}
 function environment(value: unknown, path: string): EnvironmentDocument {
-  const e = readRecord(value, path, ['at', 'name', 'background', 'transition']);
-  const b = readRecord(e.background, `${path}/background`, ['image', 'horizonY', 'yawOrigin']);
+  const e = readRecord(value, path, ['at', 'name', 'background', 'window', 'transition']);
+  const w = e.window === null ? null : readRecord(e.window, `${path}/window`, ['image', 'lateral', 'groundOffset']);
+  const transition = readNumber(e.transition, `${path}/transition`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+  if (w && transition !== 0)
+    throw new CourseInputError(
+      'invalid_appearance',
+      `${path}/transition`,
+      'An environment with a window changes at once',
+    );
   return Object.freeze({
     at: position(e.at, `${path}/at`),
     name: readString(e.name, `${path}/name`, ID),
-    background: Object.freeze({
-      image: readString(b.image, `${path}/background/image`, ID),
-      horizonY: readNumber(b.horizonY, `${path}/background/horizonY`, { min: 0, max: Number.MAX_SAFE_INTEGER }),
-      yawOrigin: readNumber(b.yawOrigin, `${path}/background/yawOrigin`, { min: -360, max: 360 }),
-    }),
-    transition: readNumber(e.transition, `${path}/transition`, { min: 0, max: Number.MAX_SAFE_INTEGER }),
+    background: background(e.background, `${path}/background`),
+    window:
+      w &&
+      Object.freeze({
+        image: readString(w.image, `${path}/window/image`, ID),
+        lateral: lateral(w.lateral, `${path}/window/lateral`),
+        groundOffset: readNumber(w.groundOffset, `${path}/window/groundOffset`, {
+          min: -COURSE_DOCUMENT_LIMITS.heightMeters,
+          max: COURSE_DOCUMENT_LIMITS.heightMeters,
+        }),
+      }),
+    transition,
   });
 }
 function sprite(value: unknown, path: string): SpriteDocument {
@@ -829,13 +868,16 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
 }
 
 /**
- * The images a course uses, by name, each once in order of first use: its environments' backgrounds and its sprites'
- * images, a movable body's knocked images included. They are the files `content/images/<name>.json`.
+ * The images a course uses, by name, each once in order of first use: its environments' backgrounds and windows and its
+ * sprites' images, a movable body's knocked images included. They are the files `content/images/<name>.json`.
  */
 export function courseImageNames(document: CourseDocument): readonly string[] {
   const names = new Set<string>();
   for (const section of document.sections) {
-    visitElements(section.environments, (environment) => names.add(environment.background.image));
+    visitElements(section.environments, (environment) => {
+      if ('image' in environment.background) names.add(environment.background.image);
+      if (environment.window) names.add(environment.window.image);
+    });
     visitElements(section.sprites, (sprite) => {
       names.add(sprite.image);
       const movable = sprite.body?.[0]!.movable;

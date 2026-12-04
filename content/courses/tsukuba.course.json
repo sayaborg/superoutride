@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "TSUKUBA",
   "entry": "sector-1",
   "maxLaps": 30,
@@ -2684,6 +2684,7 @@
           "at": { "joint": "home-a", "offset": 0 },
           "name": "TSUKUBA",
           "background": { "image": "tsukuba-sky", "horizonY": 320, "yawOrigin": 0 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -5319,6 +5320,7 @@
           "at": { "joint": "infield", "offset": 0 },
           "name": "TSUKUBA",
           "background": { "image": "tsukuba-sky", "horizonY": 320, "yawOrigin": 5.073338 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -6937,6 +6939,7 @@
           "at": { "joint": "back", "offset": 0 },
           "name": "TSUKUBA",
           "background": { "image": "tsukuba-sky", "horizonY": 320, "yawOrigin": -204.028525 },
+          "window": null,
           "transition": 0
         }
       ],

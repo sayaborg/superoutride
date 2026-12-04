@@ -172,13 +172,16 @@ bottom edge (`invalid_placement` at the image's pointer); the object casts the s
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every
 Section has a compiled appearance. The environment list must begin at s=0.
-An environment element is `{at,name,background,transition}` or a `repeat`; background is
-`{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, and `transition` (metres, 0 or
-more) is how far from its knot its background takes to replace the one in force, 0 at once
-([Image assets](image-assets.md#background-transitions)). Sprite and background references are a Section's only
+An environment element is `{at,name,background,window,transition}` or a `repeat`. Its background is
+`{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, or `{color}`, one RGB555 color
+over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, a sprite
+image standing across the road at its knot ([Tunnels](#tunnels)); one that extends sideways or lies on the ground is
+`invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
+one in force, 0 at once ([Image assets](image-assets.md#background-transitions)); an environment with a window
+changes at once (`invalid_appearance`). Sprite, background and window references are a Section's only
 relation to images: an
-image without a delivered file is `asset_missing`, and a Section's images are exactly those its sprites and
-backgrounds reference. After expansion, environment knots must begin at s=0 and strictly increase
+image without a delivered file is `asset_missing`, and a Section's images are exactly those its sprites,
+backgrounds and windows reference. After expansion, environment knots must begin at s=0 and strictly increase
 inside `[0,Section.length)`, in expanded order. The compiler does not sort them.
 Environment changes affect BG and labels independently of ground colors.
 Background `yawOrigin` is an absolute angle in the authored Section coordinate frame: zero faces +Z
@@ -200,19 +203,22 @@ apply independently; limits reject rather than truncate.
 
 ### Tunnels
 
-Author an entrance frame, repeated interior walls/ceiling frames and an exit frame as ordinary
-sprites. Their images can leave the road opening transparent; no tunnel-specific geometry or
-rendering state is needed. Use Strips for pavement, shoulder and lighting colors; material declarations
-continue to supply physical support independently. Tunnel sprites are visual and do not add wall collision.
+An environment may have a window (K, 2026-12-04). Seen from before its knot, the environment and all beyond it (its
+background, road and pictures) show only through its window; outside the window shows the background of the
+environment before the knot. A window's picture stands across the road at the knot, at its lateral and height above
+the road, and its colored texels are its opening; its colors are not drawn. It has no body.
 
-Place an environment knot at the entrance with an interior background, then another at the exit
-restoring the exterior background and its yaw origin. For example, frames at s=100 and s=200 can bound
-a tunnel; a sprite repeat at 100 with every=20 and count=6 supplies its frames. Environment knots at
-0 (exterior), 100 (interior), and 200 (exterior) provide the matching background intervals.
-The renderer selects the background at the point the camera follows
-([Architecture](architecture.md#ground-and-background)), not at a visible sprite or a distant ground row. Thus an
-entrance frame visible ahead retains the exterior background; the interior begins when that point reaches the
-entrance knot, and the exterior returns at the exit knot. A tunnel's knots use `transition` 0, an immediate switch.
+A tunnel is two environments with windows:
+
+- the entrance's: its background one color, the inside's, and its window the entrance mouth's opening;
+- the exit's: its background the sky in force at the exit, and its window the exit mouth's opening.
+
+From outside, the inside's color and what lies within show through the entrance's opening, and through a short
+tunnel the exit's opening beyond them. From inside, the frame is the inside's color but for what the exit's opening
+shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths, walls and lights are
+ordinary sprites, and Strips color the road; material declarations supply physical support independently, and a
+tunnel's pictures add no wall collision. An environment without a window is selected at the point the camera follows
+and changes over its `transition`, as before ([Architecture](architecture.md#ground-and-background)).
 
 ### Strips
 

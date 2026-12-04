@@ -45,6 +45,7 @@ const parts = (span, positionAt, limits = limitsOf(span)) => ({
       at: positionAt(span.from),
       name: 'TEST',
       background: { image: 'test-sky', horizonY: 0.5, yawOrigin: 0 },
+      window: null,
       transition: 0,
     },
   ],

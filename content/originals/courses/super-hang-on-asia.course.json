@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "ASIA",
   "entry": "asia-1",
   "maxLaps": 1,
@@ -2744,6 +2744,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-1-sky", "horizonY": 320, "yawOrigin": 77.001151 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -5560,12 +5561,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-1-sky", "horizonY": 320, "yawOrigin": 96.822548 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s25", "offset": 35.037527 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-2-sky", "horizonY": 320, "yawOrigin": 96.822548 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -7473,6 +7476,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-2-sky", "horizonY": 320, "yawOrigin": -283.005807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -10033,12 +10037,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-2-sky", "horizonY": 320, "yawOrigin": -115.534352 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c30", "offset": -2.335835 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-3-sky", "horizonY": 320, "yawOrigin": -115.534352 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -12493,6 +12499,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-3-sky", "horizonY": 320, "yawOrigin": -283.005807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -15147,12 +15154,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-3-sky", "horizonY": 320, "yawOrigin": -283.005807 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c33", "offset": 42.045033 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-4-sky", "horizonY": 320, "yawOrigin": -283.005807 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -17196,6 +17205,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-4-sky", "horizonY": 320, "yawOrigin": -283.005807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -20048,12 +20058,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-4-sky", "horizonY": 320, "yawOrigin": -113.659643 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c34", "offset": -140.150111 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-5-sky", "horizonY": 320, "yawOrigin": -113.659643 },
+          "window": null,
           "transition": 84.30816
         }
       ],
@@ -22654,6 +22666,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-5-sky", "horizonY": 320, "yawOrigin": 76.994193 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -24941,6 +24954,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-5-sky", "horizonY": 320, "yawOrigin": 170.923326 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -25344,6 +25358,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ASIA",
           "background": { "image": "shangon-asia-5-sky", "horizonY": 320, "yawOrigin": 77.940641 },
+          "window": null,
           "transition": 0
         }
       ],

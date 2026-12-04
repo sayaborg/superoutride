@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "TURBO OUTRUN SEC.1",
   "entry": "new-york",
   "maxLaps": 1,
@@ -31735,12 +31735,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "NEW YORK",
           "background": { "image": "toutrun-new-york-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "WASHINGTON D.C",
           "background": { "image": "toutrun-washington-d-c-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -57190,12 +57192,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "WASHINGTON D.C",
           "background": { "image": "toutrun-washington-d-c-sky", "horizonY": 320, "yawOrigin": 75.605642 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "PITTSBURGH",
           "background": { "image": "toutrun-pittsburgh-sky", "horizonY": 320, "yawOrigin": 75.605642 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -78833,6 +78837,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "PITTSBURGH",
           "background": { "image": "toutrun-pittsburgh-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -87886,12 +87891,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "PITTSBURGH",
           "background": { "image": "toutrun-pittsburgh-sky", "horizonY": 320, "yawOrigin": 340.886645 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -21 },
           "name": "INDIANAPOLIS",
           "background": { "image": "toutrun-indianapolis-sky", "horizonY": 320, "yawOrigin": 340.886645 },
+          "window": null,
           "transition": 288
         }
       ],
@@ -115334,6 +115341,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "INDIANAPOLIS",
           "background": { "image": "toutrun-indianapolis-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],

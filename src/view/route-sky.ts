@@ -3,17 +3,17 @@ import { routeS, routeSectionS, sectionTurn } from '../course/course-route.js';
 import { wrapAngle } from '../core/math.js';
 import { stationIndexAt } from '../course/geometry/station-sequence.js';
 import type { RouteEnvironment, RouteSky } from './background-transition.js';
-import type { TileBackground } from './tile-background.js';
+import { sameBackground, type SkyBackground } from './tile-background.js';
 
 /** A change of sky on the route ruler: from its knot, `length` metres, away from the background `from`. */
 interface SkyChange {
   readonly start: number;
   readonly length: number;
-  readonly from: TileBackground;
+  readonly from: SkyBackground;
 }
 /** The background in force and the last change begun, as the Route enters or leaves an occurrence. */
 interface SkyState {
-  readonly inForce: TileBackground | null;
+  readonly inForce: SkyBackground | null;
   readonly change: SkyChange | null;
 }
 /** The share of `change` made at route station `s`, in exact proportion from its knot; 1 outside it. */
@@ -42,29 +42,33 @@ export function createRouteSkies() {
       if (!sky) {
         // Each yaw origin in the Route's continued frame, as the Route first entered the Section: the same every lap.
         const turn = occurrence.heading - occurrence.repeatTurn - occurrence.section.segments[0]!.start.heading;
-        const environments = occurrence.section.appearance.environments.map((e, index) =>
-          Object.freeze({
-            occurrence,
-            index,
-            start: routeS(occurrence, e.at.s),
-            background: Object.freeze({
-              image: e.background.asset.image,
-              imageHorizonY: e.background.horizonY,
-              yawOriginRadians: e.background.yawOriginRadians + turn,
-            }),
-            transition: e.transition,
-          }),
-        );
         // A knot whose picture is the one in force changes nothing, so a change runs on across a Section border into
         // a Section that begins with its picture.
         const begun: SkyChange[] = [];
         let state = leaving;
-        for (const environment of environments) {
+        const environments = occurrence.section.appearance.environments.map((e, index) => {
+          const b = e.background;
+          const background: SkyBackground =
+            'color' in b
+              ? Object.freeze({ color: b.color })
+              : Object.freeze({
+                  image: b.asset.image,
+                  imageHorizonY: b.horizonY,
+                  yawOriginRadians: b.yawOriginRadians + turn,
+                });
+          const start = routeS(occurrence, e.at.s);
           const before = state.inForce;
-          if (before && before.image !== environment.background.image)
-            begun.push({ start: environment.start, length: environment.transition, from: before });
-          state = { inForce: environment.background, change: begun.at(-1) ?? state.change };
-        }
+          if (before && !sameBackground(before, background)) begun.push({ start, length: e.transition, from: before });
+          state = { inForce: background, change: begun.at(-1) ?? state.change };
+          return Object.freeze({
+            occurrence,
+            index,
+            start,
+            background,
+            before: before ?? background,
+            transition: e.transition,
+          });
+        });
         sky = Object.freeze({ environments: Object.freeze(environments), entering: leaving, begun, leaving: state });
         skies.set(occurrence, sky);
       }
@@ -89,6 +93,8 @@ export function createRouteSkies() {
       ]!;
     };
     return Object.freeze({
+      /** Every environment along the Route, in order. */
+      environments: Object.freeze(occurrences.flatMap((occurrence) => skies.get(occurrence)!.environments)),
       /** The environment interval at route station `s`: its background, its knot's route station and its change. */
       environmentAt,
       /**

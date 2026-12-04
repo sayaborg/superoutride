@@ -16,7 +16,7 @@ import type { CourseLoadingWindow } from '../race/loading-coverage.js';
 import type { KnockedObjectObservation } from '../race/object-contacts.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import { basePoint, type BaseBody, type BasePoint } from './base-point.js';
-import { drawSky } from './background-transition.js';
+import type { CourseWindow } from './background-transition.js';
 import { reverseCourseView, type CourseView } from './reversed-view.js';
 
 /**
@@ -88,6 +88,7 @@ export function createCourseScene(
         extent: runtime.window,
         ground: renderData.ground,
         walls: renderData.walls,
+        windows: renderData.windows,
         skyAt: renderData.skyAt,
         skyYawAt: renderData.skyYawAt,
         station: (s) => s,
@@ -97,8 +98,9 @@ export function createCourseScene(
     }
     return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view))) : forward;
   };
-  // The pictures as the frame's camera reads them.
+  // The pictures as the frame's camera reads them, and the windows ahead of the point it follows.
   const seen: CourseSprite[] = [];
+  const ahead: CourseWindow[] = [];
   return Object.freeze({
     runtime,
     get world() {
@@ -193,14 +195,16 @@ export function createCourseScene(
           seen.push(view.picture(worldSprites[i]!, i >= oriented));
         shown = seen;
       }
+      // A window is seen through from before its knot: the point the camera follows, which selects the sky.
+      ahead.length = 0;
+      for (const window of view.windows) if (window.picture.sRender > camera.follows) ahead.push(window);
       return renderDriving(
         target,
         {
           // The sky at the point the camera follows, by its place alone: a still frame shows what a run shows there.
-          background: {
-            draw: (surface, pseudo) =>
-              drawSky(surface, view.skyAt(camera.follows), pseudo, view.skyYawAt(camera.follows, camera.yaw)),
-          },
+          sky: view.skyAt(camera.follows),
+          skyYaw: view.skyYawAt(camera.follows, camera.yaw),
+          windows: ahead,
           guide: view,
           camera,
           player: player && {

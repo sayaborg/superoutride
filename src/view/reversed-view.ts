@@ -3,7 +3,7 @@ import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course
 import type { ProfilePolylineReader, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import type { SpriteAsset } from '../image/sprite.js';
-import type { RouteSky } from './background-transition.js';
+import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { RouteWall } from './course-wall.js';
 import type { StripGroundReader } from './strip-ground-sampler.js';
@@ -20,6 +20,8 @@ export interface CourseView extends RoadReaders {
   readonly extent: { readonly start: number; readonly end: number };
   readonly ground: StripGroundReader;
   readonly walls: readonly RouteWall[];
+  /** The windows along the ruler, in order. */
+  readonly windows: readonly CourseWindow[];
   skyAt(s: number): RouteSky;
   skyYawAt(s: number, yaw: number): number;
   /** A route station on this ruler. */
@@ -174,6 +176,8 @@ export function reverseCourseView(view: CourseView): CourseView {
         }),
       ),
     ),
+    // A camera looking back sees through no window: the rule is for the side a window faces.
+    windows: Object.freeze([]),
     skyAt: (s: number) => view.skyAt(-s),
     skyYawAt: (s: number, yaw: number) => view.skyYawAt(-s, yaw - Math.PI) + Math.PI,
     station: (s: number) => -s,

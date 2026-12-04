@@ -950,6 +950,7 @@ export function chaseHqCourses(set: RomSet) {
           at: positionAt(s),
           name: `STAGE ${stage + 1}`,
           background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw },
+          window: null,
           // A change begun in a Section before continues into this one, which begins with its new sky.
           transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
         });

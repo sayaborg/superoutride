@@ -10,15 +10,17 @@ import type {
   CourseWallAppearance,
 } from '../course-appearance.js';
 import type { StripGround } from '../strip-ground.js';
+import type { CourseLines } from '../course-lanes.js';
 import type { CompiledWall } from './course-walls.js';
 import type { CourseSpritePlacement } from './course-objects.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
+import { resolveCourseLateral } from './course-lateral.js';
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
 
-export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 15 });
+export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 16 });
 
 /** A visible wall's picture: its color ground and the height range its opaque Strips span. */
 function compileWallAppearance(wall: CompiledWall & { readonly color: StripGround }): CourseWallAppearance {
@@ -65,6 +67,7 @@ export function compileCourseAppearance(
   walls: readonly CompiledWall[],
   placements: readonly CourseSpritePlacement[],
   pairs: readonly StripColorPairExtent[],
+  lines: CourseLines,
 ): CourseAppearance {
   const source = section.environments;
   const visible = walls.filter((wall): wall is CompiledWall & { readonly color: StripGround } => wall.color !== null);
@@ -102,37 +105,61 @@ export function compileCourseAppearance(
         'Expanded environment knot limit exceeded',
         'resource_limit',
       );
-      const b = environment.background,
-        asset = assets.get(b.image);
-      if (!asset) throw new CourseInputError('unresolved_reference', `${at}/background/image`, 'Unknown course asset');
-      if (asset.kind !== 'background')
-        throw new CourseInputError(
-          'invalid_image_role',
+      const b = environment.background;
+      let background: CourseAppearance['environments'][number]['background'];
+      if ('color' in b) background = Object.freeze({ color: b.color });
+      else {
+        const asset = assets.get(b.image);
+        if (!asset)
+          throw new CourseInputError('unresolved_reference', `${at}/background/image`, 'Unknown course asset');
+        if (asset.kind !== 'background')
+          throw new CourseInputError(
+            'invalid_image_role',
+            `${at}/background/image`,
+            'Background requires the tile picture format',
+          );
+        requireCourse(
+          asset.image.rows === SKY_TILE_ROWS && asset.image.opaque,
           `${at}/background/image`,
-          'Background requires the tile picture format',
+          `A sky is an opaque tile picture ${SKY_TILE_ROWS} tiles high`,
+          'invalid_image_role',
         );
-      const tiled = asset;
-      requireCourse(
-        tiled.image.rows === SKY_TILE_ROWS && tiled.image.opaque,
-        `${at}/background/image`,
-        `A sky is an opaque tile picture ${SKY_TILE_ROWS} tiles high`,
-        'invalid_image_role',
-      );
-      requireCourse(
-        Number.isInteger(b.horizonY) && b.horizonY < tiled.image.height,
-        `${at}/background/horizonY`,
-        'Background horizon must be an image row',
-        'invalid_image_role',
-      );
+        requireCourse(
+          Number.isInteger(b.horizonY) && b.horizonY < asset.image.height,
+          `${at}/background/horizonY`,
+          'Background horizon must be an image row',
+          'invalid_image_role',
+        );
+        background = Object.freeze({
+          asset,
+          horizonY: b.horizonY,
+          yawOriginRadians: (b.yawOrigin * Math.PI) / 180,
+        });
+      }
+      // A window's picture stands across the road; only which texels are colored counts, so its palette is its default.
+      const position = shiftedCoursePosition(resolve, offset, length)(environment.at, `${at}/at`);
+      const w = environment.window;
+      let window: CourseAppearance['environments'][number]['window'] = null;
+      if (w) {
+        const picture = image(w.image, `${at}/window/image`);
+        requireCourse(
+          picture.image.extend === undefined && !picture.image.lies,
+          `${at}/window/image`,
+          'A window stands across the road, neither extending sideways nor lying on the ground',
+          'invalid_appearance',
+        );
+        window = Object.freeze({
+          instance: resource(picture, picture.image.defaultPalette, `${at}/window/image`),
+          l: resolveCourseLateral(w.lateral, position.s, lines, `${at}/window/lateral`),
+          groundOffset: w.groundOffset,
+        });
+      }
       environments.push(
         Object.freeze({
-          at: shiftedCoursePosition(resolve, offset, length)(environment.at, `${at}/at`),
+          at: position,
           name: environment.name,
-          background: Object.freeze({
-            asset: tiled,
-            horizonY: b.horizonY,
-            yawOriginRadians: (b.yawOrigin * Math.PI) / 180,
-          }),
+          background,
+          window,
           transition: environment.transition,
         }),
       );

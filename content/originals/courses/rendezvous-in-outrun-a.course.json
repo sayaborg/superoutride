@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "RENDEZVOUS A",
   "entry": "coconut-beach-start",
   "maxLaps": 1,
@@ -930,6 +930,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 78.257574 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -3631,6 +3632,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 165.588221 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -30233,6 +30235,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 165.588221 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -33030,6 +33033,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 166.534669 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -38175,12 +38179,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 166.534669 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 166.534669 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -40532,6 +40538,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 166.071023 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -58561,6 +58568,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 166.071023 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -67647,6 +67655,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 346.071023 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -72864,12 +72873,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 167.017471 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 167.017471 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -74805,6 +74816,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 166.553824 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -88656,6 +88668,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 166.553824 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -98641,6 +98654,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 7.567631 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -102141,12 +102155,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 167.500273 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 49.566557 },
           "name": "WILDERNESS",
           "background": { "image": "outrun-wilderness-sky", "horizonY": 320, "yawOrigin": 167.500273 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -103858,6 +103874,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WILDERNESS",
           "background": { "image": "outrun-wilderness-sky", "horizonY": 320, "yawOrigin": 167.036626 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -127193,6 +127210,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WILDERNESS",
           "background": { "image": "outrun-wilderness-sky", "horizonY": 320, "yawOrigin": 167.036626 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -132250,12 +132268,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "WILDERNESS",
           "background": { "image": "outrun-wilderness-sky", "horizonY": 320, "yawOrigin": 167.036626 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 167.036626 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -134469,6 +134489,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 166.57298 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -146778,6 +146799,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 166.57298 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -153992,6 +154014,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 195.443422 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -157130,6 +157153,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 166.57298 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -164077,6 +164101,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 166.57298 },
+          "window": null,
           "transition": 0
         }
       ],

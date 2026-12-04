@@ -30,15 +30,29 @@ export interface CourseWallAppearance {
   readonly color: StripGround;
 }
 
+/** An environment's background: a sky picture, or one color over the whole frame. */
+export type CourseBackground =
+  | {
+      readonly asset: DecodedImage<TilePicture>;
+      readonly horizonY: number;
+      readonly yawOriginRadians: number;
+    }
+  | { readonly color: number };
+
 export interface CourseAppearance {
   readonly environments: readonly {
     readonly at: CompiledCoursePosition;
     readonly name: string;
-    readonly background: {
-      readonly asset: DecodedImage<TilePicture>;
-      readonly horizonY: number;
-      readonly yawOriginRadians: number;
-    };
+    readonly background: CourseBackground;
+    /**
+     * Its window at its knot ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): its picture, whose colored
+     * texels are the opening, at its lateral and height above the road; null for none.
+     */
+    readonly window: {
+      readonly instance: CourseSpriteResource;
+      readonly l: number;
+      readonly groundOffset: number;
+    } | null;
     /** Metres from the knot over which its background replaces the one before it; 0 at once. */
     readonly transition: number;
   }[];

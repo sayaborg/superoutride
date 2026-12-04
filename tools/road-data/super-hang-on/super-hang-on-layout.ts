@@ -558,6 +558,7 @@ function sectionDocument(
     at: at(s),
     name: inputs.name,
     background: { image: inputs.sky(skyOrder(s)), horizonY: SKY_HORIZON, yawOrigin: micrometre(yawOrigin) },
+    window: null,
     transition: s === origin ? 0 : inputs.change,
   });
   const environments = [environment(origin)];

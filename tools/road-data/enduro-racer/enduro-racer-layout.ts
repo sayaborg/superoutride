@@ -709,6 +709,7 @@ function sectionSkies(
     at: at(s),
     name: stageName(skyAt(s)),
     background: { image: skyName(skyAt(s)), horizonY: SKY_HORIZON, yawOrigin: micrometre(yawOrigin) },
+    window: null,
     transition: 0,
   });
   return [

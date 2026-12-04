@@ -2,7 +2,8 @@ export { STRIP_ACTIVE_LIMIT } from '../course/strip-ground.js';
 import { createStripRenderMetrics, type StripGroundReader, type StripRenderMetrics } from './strip-ground-sampler.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import { wrapAngle } from '../core/math.js';
-import { pseudoProject, type PseudoCamera } from './projection.js';
+import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
+import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
 import { SoftwareSurface } from './software-surface.js';
 import { drawScaledSprite, scaledSpriteBounds } from './sprite.js';
@@ -77,8 +78,11 @@ export function createRenderMeasurements(): RenderMeasurements {
 }
 
 interface RenderScene {
-  /** The frame's background: a map, or a transition between two. */
-  readonly background: { draw(target: SoftwareSurface, camera: PseudoCamera): void };
+  /** The frame's sky: a map, or a transition between two, at the sky's yaw `skyYaw`. */
+  readonly sky: RouteSky;
+  readonly skyYaw: number;
+  /** The windows the frame sees through, in order along the road: those ahead of the point the camera follows. */
+  readonly windows: readonly CourseWindow[];
   readonly guide: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'> };
   readonly camera: PseudoCamera;
   /**
@@ -119,6 +123,12 @@ export function createRenderWorkspace() {
     lying: [] as VisibleCourseSprite[],
     /** The watched picture drawn alone, to find which of its pixels the finished frame still shows. */
     watch: null as SoftwareSurface | null,
+    /** The frame's windows within the visible interval, far to near, and each one's depth. */
+    windows: [] as CourseWindow[],
+    windowD: [] as number[],
+    /** A window's picture drawn alone, to find its opening. */
+    windowMask: null as SoftwareSurface | null,
+    windowProjection: { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 },
     lyingPlaces: [] as GroundPlace[],
     shadowAnchor: { x: 0, y: 0, z: 0, s: 0 },
     shadowProjection: { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 },
@@ -180,13 +190,52 @@ function shownPicture(
 }
 
 /**
+ * Paint with `paint` every pixel of `target` outside the opening of the window picture `asset` at `x`, `y` and `scale`:
+ * its colored texels, as drawn alone into `mask`.
+ */
+function paintOutsideWindow(
+  target: SoftwareSurface,
+  paint: SkyPainter,
+  asset: SpriteAsset,
+  x: number,
+  y: number,
+  scale: number,
+  mask: SoftwareSurface,
+) {
+  const width = target.width;
+  const bounds = scaledSpriteBounds(asset, scale);
+  const left = Math.max(0, Math.floor(x + bounds.left)),
+    right = Math.min(width - 1, Math.ceil(x + bounds.right)),
+    top = Math.max(0, Math.floor(y + bounds.top)),
+    bottom = Math.min(target.height - 1, Math.ceil(y + bounds.bottom));
+  const open = left <= right && top <= bottom;
+  if (open) {
+    for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
+    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1);
+  }
+  for (let row = 0; row < target.height; row++) {
+    if (!open || row < top || row > bottom) {
+      paint(target, row, 0, width);
+      continue;
+    }
+    let run = 0;
+    for (let column = left, i = row * width + left; column <= right; column++, i++)
+      if (mask.pixels[i] !== UNWRITTEN) {
+        if (column > run) paint(target, row, run, column);
+        run = column + 1;
+      }
+    if (run < width) paint(target, row, run, width);
+  }
+}
+
+/**
  * Render the driving frame into `target`; with `watched`, the name of a picture among the world's, where that picture
  * shows (`ShownPicture`) under the ground, walls and pictures drawn after it, but not the player's picture or those
  * nearer than it, else null.
  */
 export function renderDriving(
   target: SoftwareSurface,
-  { background, guide, camera, player, terrainParameters, worldSprites, walls }: RenderScene,
+  { sky, skyYaw, windows, guide, camera, player, terrainParameters, worldSprites, walls }: RenderScene,
   { ground, workspace }: RenderOptions,
   measurements: RenderMeasurements | null = null,
   watched: string | null = null,
@@ -194,7 +243,56 @@ export function renderDriving(
   const renderCamera = camera;
   // The terrain's forward visible interval also bounds the course sprites; it is computed once per frame.
   const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, workspace.terrain);
-  background.draw(target, renderCamera);
+  const height = target.height;
+  const cameraSky = skyPainter(sky, renderCamera, skyYaw, height);
+  // The windows in view, far to near ([Ground and background](../../docs/architecture.md#ground-and-background)): the
+  // frame begins with the farthest one's background; each repaints all outside its opening, at its depth, with the
+  // background before its knot, the nearest with the frame's sky, before the pictures at its knot and all nearer.
+  const shownWindows = workspace.windows,
+    windowD = workspace.windowD;
+  shownWindows.length = windowD.length = 0;
+  if (visible)
+    for (let i = windows.length - 1; i >= 0; i--) {
+      const d = pseudoDepth(windows[i]!.picture.sRender, renderCamera.s);
+      if (d >= visible.dStart && d <= visible.dEnd) {
+        shownWindows.push(windows[i]!);
+        windowD.push(d);
+      }
+    }
+  const beyond = shownWindows.length
+    ? skyPainter({ from: null, to: shownWindows[0]!.beyond, p: 1 }, renderCamera, skyYaw, height)
+    : cameraSky;
+  for (let y = 0; y < height; y++) beyond(target, y, 0, target.width);
+  if (shownWindows.length && (workspace.windowMask?.width !== target.width || workspace.windowMask.height !== height))
+    workspace.windowMask = new SoftwareSurface(target.width, height);
+  let windowIndex = 0;
+  // Each window not yet drawn beyond depth `d`, or at it when `at`.
+  const passWindows = (d: number, at: boolean) => {
+    for (; windowIndex < shownWindows.length; windowIndex++) {
+      const windowDepth = windowD[windowIndex]!;
+      if (windowDepth < d || (windowDepth === d && !at)) return;
+      const window = shownWindows[windowIndex]!;
+      const outside =
+        windowIndex === shownWindows.length - 1
+          ? cameraSky
+          : skyPainter({ from: null, to: window.before, p: 1 }, renderCamera, skyYaw, height);
+      const { picture } = window;
+      const projection = pseudoProject(
+        { x: picture.x, y: picture.y, z: picture.z, s: picture.sRender },
+        renderCamera,
+        workspace.windowProjection,
+      );
+      paintOutsideWindow(
+        target,
+        outside,
+        picture.asset,
+        projection.x,
+        projection.y,
+        projection.scale,
+        workspace.windowMask!,
+      );
+    }
+  };
   const visibleSprites = visible
     ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd)
     : [];
@@ -261,7 +359,6 @@ export function renderDriving(
   const stripStats = workspace.strips;
   stripStats.activeStrips = stripStats.outputPixels = 0;
   // Each screen row's terrain rows, far to near, for the picture rows lying on the ground.
-  const height = target.height;
   if (workspace.rowFirst.length < height + 1) workspace.rowFirst = new Int32Array(height + 1);
   const rowFirst = workspace.rowFirst,
     rowLines = workspace.rowLines;
@@ -334,6 +431,7 @@ export function renderDriving(
     terrain,
     sprites,
     (line) => {
+      passWindows(line.d, false);
       const span = line.xGroundR - line.xGroundL;
       const step = 2 / span;
       const lateral = -1 + (0.5 - line.xGroundL) * step;
@@ -365,9 +463,13 @@ export function renderDriving(
       for (let entry = laidFirst[lineIndex++]!; entry >= 0; entry = laidNext[entry]!)
         drawRows(sprites[laidSprite[entry]!]!, laidRow[entry]!, laidRow[entry]! + 1);
     },
-    (sprite) => drawSprite(sprite, spriteIndex++),
+    (sprite) => {
+      passWindows(sprite.d, true);
+      drawSprite(sprite, spriteIndex++);
+    },
     nearSprites,
   );
+  passWindows(-Infinity, true);
 
   // The watched picture shows where what is drawn after it, up to the player's picture, leaves any of it: the player's
   // own picture, and the pictures nearer, hide none of it.

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "FUJI",
   "entry": "fuji-1",
   "maxLaps": 4,
@@ -1542,6 +1542,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "FUJI",
           "background": { "image": "pole-position-ii-fuji-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -1947,6 +1948,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "FUJI",
           "background": { "image": "pole-position-ii-fuji-sky", "horizonY": 320, "yawOrigin": 242.266706 },
+          "window": null,
           "transition": 0
         }
       ],

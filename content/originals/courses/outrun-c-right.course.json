@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "OUTRUN C RIGHT",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -26207,6 +26207,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29134,6 +29135,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -34361,12 +34363,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -37142,6 +37146,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -63961,6 +63966,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -69942,12 +69948,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -72308,6 +72316,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": 76.525891 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -84547,6 +84556,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": 76.525891 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -103060,6 +103070,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": -75.24157 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -107318,12 +107329,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": -283.474109 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 37.049749 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": -283.474109 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -109917,6 +109930,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": -283.937755 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -137116,6 +137130,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": -283.937755 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -143173,6 +143188,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": -169.617196 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -148995,12 +149011,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "WHEAT FIELD",
           "background": { "image": "outrun-wheat-field-sky", "horizonY": 320, "yawOrigin": -284.884204 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": -284.884204 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -151325,6 +151343,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": -285.34785 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -168499,6 +168518,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": -285.34785 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -182520,6 +182540,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": -93.692254 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -190687,6 +190708,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": -284.401402 },
+          "window": null,
           "transition": 0
         }
       ],

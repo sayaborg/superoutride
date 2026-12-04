@@ -470,7 +470,16 @@ selected at the point the camera follows, the player's base point (`camera.follo
 still frame's and the workbench's too), so a course writes a background change where the drawn world changes it, and
 a camera of another distance changes no course; distant sprites and ground rows do not change that selection.
 A change of background runs over its environment's `transition` by the road position alone, the frame's lines
-changing from one map to the other ([Image assets](image-assets.md#background-transitions)).
+changing from one map to the other ([Image assets](image-assets.md#background-transitions)). A background of one
+color fills every line it is drawn on.
+
+An environment's window ([Tunnels](content-and-gameplay.md#tunnels)) changes this for a forward camera that sees it:
+the windows of the knots beyond the point the camera follows, within the drawing depth. The frame begins with the
+farthest such window's background and draws far to near as ever. At each window's depth, after the terrain rows
+beyond it and before the pictures at its knot, its picture is drawn alone, projected as a picture at its knot, and
+every pixel outside its colored texels is painted again with the background before its knot: the nearest window's,
+the frame's own sky. A window's environment shows its background as it is, without a change. A camera looking back
+sees through no window.
 [Image assets](image-assets.md#infinite-tiled-background) owns its format and angular mapping.
 Physical support is independent of all ground colors.
 

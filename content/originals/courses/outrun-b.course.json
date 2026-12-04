@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "OUTRUN B",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -26207,6 +26207,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29134,6 +29135,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -34361,12 +34363,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -37142,6 +37146,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -63961,6 +63966,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 77.008693 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -69888,12 +69894,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 76.062245 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -72199,6 +72207,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -84695,6 +84704,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -90544,6 +90554,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": -194.401402 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -94607,12 +94618,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": -284.401402 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 49.566557 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": -284.401402 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -97170,6 +97183,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": -284.865049 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -115570,6 +115584,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": -284.865049 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -120779,6 +120794,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": -14.865049 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -126563,12 +126579,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 75.134951 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 72.09681 },
           "name": "DEATH VALLEY",
           "background": { "image": "outrun-death-valley-sky", "horizonY": 320, "yawOrigin": 75.134951 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -129243,6 +129261,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEATH VALLEY",
           "background": { "image": "outrun-death-valley-sky", "horizonY": 320, "yawOrigin": 74.671305 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -155960,6 +155979,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEATH VALLEY",
           "background": { "image": "outrun-death-valley-sky", "horizonY": 320, "yawOrigin": 74.671305 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -163575,6 +163595,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DEATH VALLEY",
           "background": { "image": "outrun-death-valley-sky", "horizonY": 320, "yawOrigin": -285.328695 },
+          "window": null,
           "transition": 0
         }
       ],

@@ -25,6 +25,22 @@ export function createCourseRenderResources() {
       throw new TypeError('Section rendering requires compiled content, plan and height readers');
 
     return Object.freeze({
+      /** Each environment's window picture at its knot, by the environment's index; null for none. */
+      windows: Object.freeze(
+        p.environments.map(
+          (environment) =>
+            environment.window &&
+            Object.freeze(
+              compileCourseSprite(geometry, height, {
+                name: environment.window.instance.asset.image.name,
+                s: environment.at.s,
+                l: environment.window.l,
+                groundOffset: environment.window.groundOffset,
+                asset: instanceImage(environment.window.instance),
+              }),
+            ),
+        ),
+      ),
       sprites: Object.freeze(
         p.sprites.map((placement) =>
           Object.freeze({

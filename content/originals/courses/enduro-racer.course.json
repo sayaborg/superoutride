@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "ENDURO RACER",
   "entry": "stage-1",
   "maxLaps": 1,
@@ -4598,6 +4598,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
           "background": { "image": "enduror-1-sky", "horizonY": 320, "yawOrigin": 97.688807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -7675,6 +7676,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 1",
           "background": { "image": "enduror-1-sky", "horizonY": 320, "yawOrigin": 28.247308 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -8440,6 +8442,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
           "background": { "image": "enduror-2-sky", "horizonY": 320, "yawOrigin": 97.688807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -12380,6 +12383,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
           "background": { "image": "enduror-2-sky", "horizonY": 320, "yawOrigin": 280.815516 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -18669,12 +18673,14 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
           "background": { "image": "enduror-2-sky", "horizonY": 320, "yawOrigin": 216.817589 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s25", "offset": 28.444444 },
           "name": "STAGE 3",
           "background": { "image": "enduror-3-sky", "horizonY": 320, "yawOrigin": 216.817589 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -19221,6 +19227,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "enduror-3-sky", "horizonY": 320, "yawOrigin": 98.635255 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -22628,6 +22635,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "enduror-3-sky", "horizonY": 320, "yawOrigin": 281.848557 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -28150,6 +28158,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "enduror-3-sky", "horizonY": 320, "yawOrigin": 173.912079 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29134,6 +29143,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 4",
           "background": { "image": "enduror-4-sky", "horizonY": 320, "yawOrigin": 97.688807 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -33353,6 +33363,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 4",
           "background": { "image": "enduror-4-sky", "horizonY": 320, "yawOrigin": 272.692175 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -35918,6 +35929,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 4",
           "background": { "image": "enduror-4-sky", "horizonY": 320, "yawOrigin": 337.279844 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -39625,6 +39637,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 4",
           "background": { "image": "enduror-4-sky", "horizonY": 320, "yawOrigin": 219.060708 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -40980,6 +40993,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 4",
           "background": { "image": "enduror-4-sky", "horizonY": 320, "yawOrigin": 260.029641 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -42233,6 +42247,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "enduror-5-sky", "horizonY": 320, "yawOrigin": 98.635255 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -47293,6 +47308,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "enduror-5-sky", "horizonY": 320, "yawOrigin": 172.195828 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -53866,6 +53882,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "enduror-5-sky", "horizonY": 320, "yawOrigin": 107.164984 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -54471,6 +54488,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "enduror-5-sky", "horizonY": 320, "yawOrigin": 97.688807 },
+          "window": null,
           "transition": 0
         }
       ],

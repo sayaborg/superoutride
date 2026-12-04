@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "OUTRUN C LEFT",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -26207,6 +26207,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 75.598598 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -29134,6 +29135,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -34315,12 +34317,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "COCONUT BEACH",
           "background": { "image": "outrun-coconut-beach-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.545046 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -36717,6 +36721,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -54732,6 +54737,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -63953,6 +63959,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 256.0814 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -69215,12 +69222,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 77.027848 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 90.121012 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 77.027848 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -71156,6 +71165,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 76.564201 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -85215,6 +85225,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 76.564201 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -95113,6 +95124,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 276.631559 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -98811,12 +98823,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 77.51065 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 49.566557 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 77.51065 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -101293,6 +101307,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 77.974296 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -119693,6 +119708,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 77.974296 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -124902,6 +124918,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 347.974296 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -130329,12 +130346,14 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": 78.920745 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c0", "offset": 72.09681 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": 78.920745 },
+          "window": null,
           "transition": 260.444444
         }
       ],
@@ -132578,6 +132597,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": 79.384392 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -149752,6 +149772,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": 79.384392 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -171553,6 +171574,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "DESOLATION HILL",
           "background": { "image": "outrun-desolation-hill-sky", "horizonY": 320, "yawOrigin": 271.039988 },
+          "window": null,
           "transition": 0
         }
       ],

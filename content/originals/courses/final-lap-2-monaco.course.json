@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 62,
+  "version": 63,
   "name": "MONACO",
   "entry": "monaco-1",
   "maxLaps": 4,
@@ -7044,6 +7044,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-0", "horizonY": 320, "yawOrigin": 38.197186 },
+          "window": null,
           "transition": 0
         }
       ],
@@ -37367,60 +37368,70 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-0", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c1", "offset": -2.7e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-1", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 122.50646
         },
         {
           "at": { "joint": "c10", "offset": 5e-9 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-2", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 57.053615
         },
         {
           "at": { "joint": "c28", "offset": 2.95e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-3", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 81.788745
         },
         {
           "at": { "joint": "c36", "offset": -3.96e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-4", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 59.286914
         },
         {
           "at": { "joint": "c46", "offset": -3.93e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-5", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 182.995301
         },
         {
           "at": { "joint": "c58", "offset": 8.2e-8 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-6", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 83.135301
         },
         {
           "at": { "joint": "c66", "offset": 2.35e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-7", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 37.575493
         },
         {
           "at": { "joint": "c78", "offset": 1.69e-7 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-8", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 61.273223
         },
         {
           "at": { "joint": "end", "offset": -35.516903941 },
           "name": "MONACO",
           "background": { "image": "final-lap-2-monaco-sky-0", "horizonY": 320, "yawOrigin": 311.939039 },
+          "window": null,
           "transition": 305.200019
         }
       ],
