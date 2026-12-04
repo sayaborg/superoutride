@@ -501,7 +501,7 @@ export function polePositionIICourses(set: RomSet) {
       lap,
       crossSection: across,
       limits,
-      sky,
+      skies: [{ s: 0, image: sky, transition: 0 }],
       laps: LAPS,
       // The cars by the second program's rule, each at its curve table position behind the line, beside P as an object.
       grid: {

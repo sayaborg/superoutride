@@ -1,0 +1,110 @@
+/**
+ * FINAL LAP 2's front by sections ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-skies)): each
+ * section's sky's front, a turn of its list's columns about those its section shows, and where along the lap as laid
+ * each section's sky comes in and over how far.
+ */
+import type { CurveInterval } from '../shared/curve-plan.js';
+import { SCREEN_COLUMNS } from '../namco-system-2/display.js';
+import { LAYER_TILE } from '../namco-system-2/tiles.js';
+import type { FinalLap2Front } from './final-lap-2-backgrounds.js';
+import { INTERVAL_UNITS, LAP_UNITS } from './final-lap-2-road.js';
+
+/** A position step at which the index and the heading are sampled along the lap. */
+const SAMPLE_UNITS = 16;
+/** The screen's columns of the front: its width over a column's. */
+const SCREEN_FRONT_COLUMNS = SCREEN_COLUMNS / LAYER_TILE;
+/** A lap's turn below this, radians, is none: the lap crosses itself. */
+const NO_TURN = 1e-6;
+
+/** How the front moves, as `frontMotion` reads it. */
+interface FrontMotion {
+  readonly columnsAValue: number;
+  readonly middle: number;
+  readonly line: number;
+}
+
+/** A section's front: its first column's index, its columns' addresses, the index range it shows and its middle. */
+export interface SectionFront {
+  readonly section: number;
+  readonly from: number;
+  readonly indices: readonly [number, number];
+  readonly first: number;
+  readonly columns: readonly (number | null)[];
+  /** The front's pixel the screen's middle shows at the line's heading. */
+  readonly middle: number;
+}
+
+/**
+ * Course `front`'s sections' fronts on its lap as laid (its `intervals` in its table's order, left positive, turning
+ * `scale` radians a value a metre): the index along the lap as the master moves it, from `motion.line` where section 0
+ * begins, the curve table's values by `motion.columnsAValue`; the front's columns a turn, round, the lap's index over
+ * its turn a radian (a lap that turns none, crossing itself, its values' turns over its values each taken whole); each
+ * section's turn of its list's columns about the middle of those its list's sections show, the middle's index at the
+ * line's heading; and each
+ * section's change, from where its section begins (its position on the lap) until the heading has turned as far as the
+ * screen's columns of the front, or the next change begins.
+ */
+export function sectionFronts(
+  front: FinalLap2Front,
+  motion: FrontMotion,
+  intervals: readonly CurveInterval[],
+  scale: number,
+) {
+  const turns = intervals.map(({ value, length }) => value * scale * length);
+  // The lap's index (right growing) and heading (left growing) at position u, from position 0.
+  const prefix = (values: readonly number[]) => {
+    const sums = [0];
+    for (const v of values) sums.push(sums.at(-1)! + v);
+    const lap = sums.at(-1)!;
+    return (u: number) => {
+      const laps = Math.floor(u / LAP_UNITS);
+      const at = u - laps * LAP_UNITS;
+      const i = Math.floor(at / INTERVAL_UNITS);
+      return laps * lap + sums[i]! + values[i]! * ((at % INTERVAL_UNITS) / INTERVAL_UNITS);
+    };
+  };
+  const index = (
+    (sum) => (u: number) =>
+      motion.line - motion.columnsAValue * sum(u)
+  )(prefix(intervals.map((i) => i.value)));
+  const heading = prefix(turns);
+  // Columns a radian: a lap's index over its turn, where it turns; a lap that turns none (one crossing itself) by its
+  // values' turns taken whole, as its lap is raised.
+  const sum = (values: readonly number[]) => values.reduce((n, v) => n + v, 0);
+  const net = sum(turns);
+  const columnsARadian =
+    Math.abs(net) > NO_TURN
+      ? (motion.columnsAValue * sum(intervals.map((i) => i.value))) / net
+      : (motion.columnsAValue * sum(intervals.map((i) => Math.abs(i.value)))) / sum(turns.map(Math.abs));
+  const columnsATurn = Math.round(2 * Math.PI * columnsARadian);
+  const { starts } = front;
+  // The index range each section shows; a list's, those of the sections that draw it.
+  const ranges = starts.map((from, section) => {
+    const to = starts[section + 1] ?? LAP_UNITS;
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let u = from; u < to; u += SAMPLE_UNITS) [lo, hi] = [Math.min(lo, index(u)), Math.max(hi, index(u))];
+    return [lo, hi] as const;
+  });
+  const fronts: SectionFront[] = starts.map((from, section) => {
+    const drawn = starts.flatMap((_, k) => (front.list(k) === front.list(section) ? [ranges[k]!] : []));
+    const [lo, hi] = [Math.min(...drawn.map((r) => r[0])), Math.max(...drawn.map((r) => r[1]))];
+    const first = Math.round((lo + hi) / 2 - motion.middle - columnsATurn / 2);
+    return {
+      section,
+      from,
+      indices: ranges[section]!,
+      first,
+      columns: Array.from({ length: columnsATurn }, (_, k) => front.address(section, first + k)),
+      middle: LAYER_TILE * (motion.line - motion.middle - first),
+    };
+  });
+  // Each change: its start, and the positions over which the heading turns the screen's columns.
+  const reach = SCREEN_FRONT_COLUMNS / columnsARadian;
+  const changes = starts.map((from, section) => {
+    const next = starts[section + 1] ?? LAP_UNITS;
+    let u = from;
+    while (u < next && Math.abs(heading(u) - heading(from)) < reach) u += SAMPLE_UNITS;
+    return { section, from, to: Math.min(u, next) };
+  });
+  return { columnsATurn, columnsARadian, fronts, changes };
+}

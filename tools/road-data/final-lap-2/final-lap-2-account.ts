@@ -2,11 +2,10 @@
  * FINAL LAP 2's read account ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-read-account)): for
  * each table its display routines read, over the four courses, how many records the conversion placed.
  */
-import { instruction, word } from '../cpu/program-words.js';
-import { accountRow, readAccount, tally, unreadTable } from '../shared/read-account.js';
+import { instruction } from '../cpu/program-words.js';
+import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { paletteAddress } from '../namco-system-2/display.js';
 import { layerColors } from '../namco-system-2/tiles.js';
-import { frontLists } from './final-lap-2-backgrounds.js';
 import { COURSE_IDS } from './final-lap-2-constants.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { inData, long } from './final-lap-2-road.js';
@@ -23,6 +22,15 @@ export interface AccountCourses {
   /** Each course's class 5 objects, the underpass, all placed where its picture is made. */
   readonly underpasses: readonly (readonly Scenery[])[];
   readonly underpassPlaced: boolean;
+  /**
+   * Each course's front (`finalLap2Front`): its lists' words, the addresses its sections' skies take, and its sections'
+   * changes, each laid where its section begins.
+   */
+  readonly fronts: readonly {
+    readonly listed: number;
+    readonly taken: ReadonlySet<number>;
+    readonly changes: number;
+  }[];
 }
 
 /**
@@ -40,23 +48,6 @@ const loadsTaken = (loads: readonly number[], entries: readonly number[]) => {
   const taken = new Set(entries.map((entry) => loads.indexOf(paletteAddress(entry))));
   return tally(loads.keys(), (k) => (taken.has(k) ? 'placed' : 'unread'));
 };
-
-/**
- * The front band's sections along course c's lap, as the master's 0x64E0 changes them: from its table at 0x157D2, a
- * word each, the position over 4 where the next section begins, 0 ending it.
- */
-function sectionChanges(p: FinalLap2, c: number): number {
-  const [high, low] = instruction(
-    p.master,
-    0x64e0,
-    [0x2239, 0x0040, 0x9014, 0xe489, 0x49f9, null, null, 0x3039, 0x0040, 0xd000, 0xe548, 0x2874, 0x0000],
-    "the front's sections",
-  );
-  instruction(p.master, 0x64fa, [0x3039, 0x0040, 0x9060, 0xd040, 0x3034, 0x0000, 0x6712], "a section's change");
-  let n = 0;
-  for (let at = long(p.master, ((high! << 16) | low!) + 4 * c); word(p.master, at) !== 0; at += 2) n++;
-  return n;
-}
 
 /**
  * FINAL LAP 2's account over its four courses: the objects (class 3) and the underpass (class 5), the back layer's
@@ -101,9 +92,9 @@ export function finalLap2Account(p: FinalLap2, courses: AccountCourses) {
     placed: rows.reduce((n, r) => n + r.placed, 0),
     notPlaced: { unread: rows.reduce((n, r) => n + (r.notPlaced.unread ?? 0), 0) },
   });
-  const fronts = c4.map((c) => frontLists(p, c));
-  const frontWords = fronts.reduce((n, f) => n + f.words, 0);
-  const frontTaken = fronts.reduce((n, f) => n + f.taken, 0);
+  const frontWords = courses.fronts.reduce((n, f) => n + f.listed, 0);
+  const frontTaken = courses.fronts.reduce((n, f) => n + f.taken.size, 0);
+  const sectionChanges = courses.fronts.reduce((n, f) => n + f.changes, 0);
   // The road pictures' groups: each course's table the slave's 0x1400 reads (its table at 0x31C4), every group's steps
   // read into the course's surface.
   const [pictures] = instruction(p.slave, 0x141c, [0x41f9, 0x0000, null], 'the road pictures');
@@ -128,11 +119,7 @@ export function finalLap2Account(p: FinalLap2, courses: AccountCourses) {
       placed: frontTaken,
       notPlaced: { unread: frontWords - frontTaken },
     }),
-    unreadTable(
-      "the front's sections",
-      'M 0x64E0',
-      c4.reduce((n, c) => n + sectionChanges(p, c), 0),
-    ),
+    accountRow({ table: "the front's sections", read: 'M 0x64E0', records: sectionChanges, placed: sectionChanges }),
     accountRow({ table: "the palette list, every set's", read: 'M 0x374A', ...common }),
     accountRow({ table: "the palette lists, the race's", read: 'M 0x374A', ...sum(courseLoads) }),
     accountRow({ table: "the road's pictures", read: 'S 0x1400', records: groups, placed: groups }),

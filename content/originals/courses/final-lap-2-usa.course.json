@@ -5430,7 +5430,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "USA",
-          "background": { "image": "final-lap-2-usa-sky", "horizonY": 320, "yawOrigin": 38.197186 },
+          "background": { "image": "final-lap-2-usa-sky-0", "horizonY": 320, "yawOrigin": 38.197186 },
           "transition": 0
         }
       ],
@@ -11567,7 +11567,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "USA",
-          "background": { "image": "final-lap-2-usa-sky", "horizonY": 320, "yawOrigin": 217.250738 },
+          "background": { "image": "final-lap-2-usa-sky-0", "horizonY": 320, "yawOrigin": 217.250738 },
           "transition": 0
         }
       ],

@@ -28,8 +28,3 @@ export const BACK_ROWS = Object.freeze({ first: 60, picture: 18, ground: 14 });
 export const BACK_REPEATS = 3;
 /** The front band's tile rows, face 1's 8 to 15, as the slave's 0x2030 writes a column of them. */
 export const FRONT_ROWS = Object.freeze({ first: 8, count: 8 });
-/**
- * The front layer's columns a turn, 1536 pixels, the back's: K's least scaling, not the original's own turn of its
- * columns (USA's 334) (K, 2026-11-04).
- */
-export const FRONT_COLUMNS = 192;

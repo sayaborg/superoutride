@@ -276,13 +276,13 @@ JAPAN's two passages where it crosses itself lie at 7.3 m and 7.7 m.
 
 ### Its skies
 
-Each course has one sky, as this game's skies are (K, 2026-11-04), laid by [Sky
-baking](original-road-data.md#sky-baking) from two of the race's faces, both behind the road
-(`final-lap-2-backgrounds`): face 0 its back layer and face 1 its front. Their colors are face 0's color register 1 and
-face 1's 2 (the master's 0x2E80 and 0x2E90 write them to 0x420030 and 0x420032): palette entries 0x1100 and 0x1200, both
-of which the race's palette set (the master's 0x374A with set course + 4, its lists at 0x37D4) fills from the course's
-256 colors at data 0x246000 (JAPAN), 0x247800 (MONACO), 0x247200 (ITALY) and 0x246600 (USA): three words each, red,
-green and blue, each word's high byte the color's eight bits.
+Each course's skies are laid by [Sky baking](original-road-data.md#sky-baking) from two of the race's faces, both
+behind the road (`final-lap-2-backgrounds`): face 0 its back layer and face 1 its front. A course has a sky for each of
+its front's sections whose picture differs (`final-lap-2-front-sections`). Their colors are face 0's color register 1
+and face 1's 2 (the master's 0x2E80 and 0x2E90 write them to 0x420030 and 0x420032): palette entries 0x1100 and
+0x1200, both of which the race's palette set (the master's 0x374A with set course + 4, its lists at 0x37D4) fills from
+the course's 256 colors at data 0x246000 (JAPAN), 0x247800 (MONACO), 0x247200 (ITALY) and 0x246600 (USA): three words
+each, red, green and blue, each word's high byte the color's eight bits.
 
 - **The back layer.** Face 0 as the master's 0x2E1E lays it: rows 60 to 63 and 0 to 13 the picture, 64 tiles a row
   from the course's first tile (its table at 0x2F3C); rows 14 to 27 one tile each, the codes that follow, a ground's
@@ -290,47 +290,50 @@ green and blue, each word's high byte the color's eight bits.
   horizon and the ground's below it: the picture's last row is the last above the horizon, the gradient beginning on the
   next, where every course's front scenery also ends. Rows 60 to 63 and 0 to 27, 256 rows (`BACK_ROWS`), are laid three
   times (`BACK_REPEATS`), a band of 1536 pixels, one copy a turn at 0.979 its size, its middle its column 0 (the clouds
-  repeat every 512 pixels and nothing faces by them), its bottom row 111 rows below the horizon.
+  repeat every 512 pixels and nothing faces by them), its bottom row 111 rows below the horizon. Every sky of a course
+  has the same back layer.
 - **The front layer.** Face 1's band, its rows 8 to 15 (`FRONT_ROWS`): the slave's 0x2030 writes a column's 8 tile
   words, from data 0x212000 + 16 × its id, a word a row. The faces' y scrolls follow the road's horizon row (the slave's
   0x21A2 keeps its address in $40901C; the master's 0x65A6 sets face 1's y to 0xF0 less that row and face 0's one more,
   MONACO's face 1 sixteen more than the others'), so with the two faces' display offsets the same the band's top lies 97
   rows below the picture's top (MONACO's 81). The scenery then ends on the first row below the horizon on every course:
   JAPAN's, ITALY's and USA's on the band's row 47, MONACO's city on its row 63, its band raised 16 for it; this is why
-  the offsets are taken to be the same. The front's bottom row lies 16 rows below the horizon (MONACO's 0). It is 192
-  of the original's columns (`FRONT_COLUMNS`), a band of 1536 pixels, one copy a turn at 0.979 its size, its middle its
-  pixel 0, as the back's. Its columns are the arrangement's.
+  the offsets are taken to be the same. The front's bottom row lies 16 rows below the horizon (MONACO's 0).
+- **The front's columns.** A column's id is the word at block + offset + 2 × index: the block the slave's 0xB016 long
+  for the course (data 0x20E000, 0x20F000, 0x210000, 0x211000), the offset its section's word among the block's first
+  16, in bytes from the block. The slave draws the column at the right edge from the index (0x2030) and the one at the
+  left from the index less 41 (0x2096), so the screen's middle shows the index less 20. An index past its section's list
+  reads on into the words beside it, as the slave does; one outside the block's lists (before the end of its 16 offsets,
+  or on or after its last list's 0xFFFF) is a transparent column.
+- **The front's motion.** The master's 0x6560 adds, each frame, the curve table's value under the car times the
+  position's gain that frame to a sum, and scrolls face 1 by three quarters of the sum over 512, pixels; the slave's
+  0x1FBC draws a column each 8 pixels the scroll moves. An interval of the curve table (256 positions), its value v,
+  moves the index 3v/64 columns, growing as the road turns right. The master's 0x652E sets the index to 38 where the
+  lap's section 0 begins again, at the line.
+- **A turn of columns.** The lap as laid turns, an interval of value v and length l, v × the course's scale × l
+  radians. The front's columns a turn are the lap's index advance over its turn, a whole turn's, rounded: JAPAN's lap,
+  a figure eight, turns none, and its columns a turn are its values' advance over their turns each taken whole, as its
+  lap is raised. JAPAN 145, MONACO 185, ITALY 239 and USA 334. A sky's front is a turn of columns, columns × 8 pixels
+  wide, laid at its own scale as every band.
+- **A section's picture.** The master's 0x64E0 reads, from the long at 0x157D2 + 4c to its 0, the positions over 4 at
+  which each of the course's sections begins, section 0 at the line. A section's front is a turn of columns centred on
+  the middle of the index range its list shows on the lap as laid, the range of every section drawing the same list;
+  sections with the same columns share a sky. Its middle is the column the screen's middle shows at the line's heading,
+  the line's index less 20.
+- **The changes.** A section's sky comes in where the section begins, at its position on the lap as laid, over the
+  stretch along which the heading turns as far as the screen's 36 columns of the front, or until the next section
+  begins; the change back to section 0's sky at the line is one too. Changes that overlap are joined
+  (`joinedChanges`, [Sky baking](original-road-data.md#sky-baking)).
 - **The ramp.** Above the picture, its top row's color every row; below the back layer, its last row's.
-- **Facing.** The sky's pixel 0 lies at the line's heading and its pixels run rightward as the road turns right; each
-  course's sky yaw origin shows it at the camera's centre at the course's start, the line (`skyYawOrigin(0, 1536)`,
-  397.25°, which `sectionYawOrigin` brings within ±360°). Where the camera faces the line's heading, JAPAN's airship
-  lies 10 to 14 columns left of the centre and its sea about the centre, MONACO's viaduct from 9 columns left of the
-  centre to 3 right, and ITALY's two balloons 12 to 17 columns left. This game's GO is 192 m before the line: JAPAN,
-  ITALY and USA face the line's heading there, MONACO 23.4° left of it (its viaduct some 12 columns further right). A
-  lap of 360° (MONACO, ITALY, USA) leaves the sky 0.96°, half a column, off at GO, the sky's turn being 359.04°: Sky
-  baking's drift, not an error.
+- **Facing.** A sky's back layer's pixel 0 lies at the line's heading and its pixels run rightward as the road turns
+  right; each course's sky yaw origin shows it at the camera's centre at the course's start, the line.
 
-**The arrangement** (`final-lap-2-fronts.json`). Each course's pieces in turn from the sky's pixel 0, each [section,
-first, last] its section's columns at indices first to last. A column's id is the word at block + offset + 2 × index:
-the block the slave's 0xB016 long for the course (data 0x20E000, 0x20F000, 0x210000, 0x211000), the offset its
-section's word among the block's first 16, in bytes from the block; an index may be negative, reading the words before
-the list, as the slave's 0x2096 does. A piece is last − first + 1 columns; a course's pieces are 192. The conversion
-refuses, naming the course and the piece, a file that does not name exactly the four courses, a piece that is not three
-integers with first ≤ last, a section not among the course's 16, an index whose word lies outside the block's lists
-(from the end of its 16 offsets to its last list's 0xFFFF) or is 0xFFFF, and a course whose pieces are not 192
-columns. K edits the pieces in the file by hand; the rows below the horizon are K's to draw (K, 2026-11-02), not the
-file's.
-
-K's auditor laid it for K from the ROMs (2026-11-05): each column placed at the turn where the original's screen shows
-it most along a lap after the first (the original's columns as its slave lays them; the turn our lap's on its model,
-USA's on its own table; 1.870° a column at 0.98; each screen's columns weighted toward its centre), GO's screen kept
-whole, each distinctive feature at most once near where the original shows it most, the pieces' joins where the band's
-outline steps least; then by hand: JAPAN's white blimp moved 11° left of GO's screen; held in place JAPAN's bridge, its
-two towns and the water below a hill, ITALY's hot-air balloon and USA's town. What is not kept: the sections' changes
-(the original changes its front band by sections along the lap; this game keeps one sky a course); the original's own
-jump at the line as a lap begins (its index set to 38 while the columns on screen stay: 6 columns at MONACO, 1 at the
-others); and a few plain columns repeat where pieces meet (JAPAN's section 9 at −45 to −41, MONACO's section 0 at 47 and
-48, ITALY's section 0 at 152 to 154).
+| Course | Columns a turn | Front's scale | Sections | Skies | Index range on the lap |
+| ------ | -------------- | ------------- | -------- | ----- | ---------------------- |
+| JAPAN  | 145            | 1.297         | 13       | 13    | −38 to 120             |
+| MONACO | 185            | 1.016         | 9        | 9     | 21 to 223              |
+| ITALY  | 239            | 0.787         | 5        | 5     | 38 to 277              |
+| USA    | 334            | 0.563         | 2        | 1     | 38 to 372              |
 
 ## FINAL LAP 2's objects
 
@@ -468,9 +471,9 @@ row a table summed over the four courses, each read where the master (M) or the 
 - **Face 0's first tiles** (M 0x2EE0): the table at 0x2F3C, a word a course, each placed as its back layer ([its
   skies](#its-skies)).
 - **The front's lists** (S 0x2030): each course's block's words from the end of its 16 offsets to its last list's
-  0xFFFF, each placed where K's arrangement takes it.
+  0xFFFF, each placed where a section's sky takes it ([its skies](#its-skies)).
 - **The front's sections** (M 0x64E0): each course's words from the long at 0x157D2 + 4c to its 0, each the position
-  over 4 where the front's next section begins; the course's one sky takes none of them.
+  over 4 where the front's next section begins, each placed as a change of its course's sky.
 - **The palette list, every set's** (M 0x374A): the list at 0x386C, a load each; placed, the loads of the road's
   entries 0xF00 on and of the sprite colors the placed objects' pictures take.
 - **The palette lists, the race's** (M 0x374A): each course's list of set course + 4 from 0x37D4, a load each; placed,
@@ -484,15 +487,14 @@ FINAL LAP 2 has no passages but its underpass.
 
 `final-lap-2-constants` holds:
 
-| Constant        | Value                                             | Why                                                                                                                                                              |
-| --------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `COURSE_IDS`    | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
-| `USA`           | 3                                                 | USA, an oval raised from its own table (K, 2026-11-04)                                                                                                           |
-| `MODELS`        | 0, 1, 2                                           | JAPAN's, MONACO's and ITALY's models (K, 2026-11-04)                                                                                                             |
-| `BACK_ROWS`     | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
-| `BACK_REPEATS`  | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
-| `FRONT_ROWS`    | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |
-| `FRONT_COLUMNS` | 192                                               | the front's columns a turn, 1536 pixels, the back's: least scaled, not the original's own turn of its columns (USA's 334) (K, 2026-11-04)                        |
+| Constant       | Value                                             | Why                                                                                                                                                              |
+| -------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COURSE_IDS`   | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
+| `USA`          | 3                                                 | USA, an oval raised from its own table (K, 2026-11-04)                                                                                                           |
+| `MODELS`       | 0, 1, 2                                           | JAPAN's, MONACO's and ITALY's models (K, 2026-11-04)                                                                                                             |
+| `BACK_ROWS`    | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
+| `BACK_REPEATS` | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
+| `FRONT_ROWS`   | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |
 
 How wide its own car is at this scale is in its [research notes](research/final-lap-2.md#scale-across).
 

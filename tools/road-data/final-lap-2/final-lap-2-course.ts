@@ -9,7 +9,7 @@ import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '.
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import type { Band } from '../shared/road-surface.js';
-import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
+import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
 import { profileOf, withinRise, type Bend, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -52,13 +52,15 @@ import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
-import { BACK_WIDTH, finalLap2Sky, groundColor } from './final-lap-2-backgrounds.js';
+import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
+import { sectionFronts } from './final-lap-2-front-sections.js';
+import { joinedChanges } from '../shared/color-stretches.js';
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 23;
+export const FINAL_LAP_2_CONVERSION_VERSION = 24;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -386,6 +388,8 @@ export function finalLap2Courses(set: RomSet) {
       ].filter((part) => part.width > 0)
     : [];
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
+  const motion = frontMotion(p);
+  const fronts: { listed: number; taken: Set<number>; changes: number }[] = [];
   const courses = COURSE_IDS.map((id, c) => {
     const across = courseAcross(p, c, tiles, palette, metres);
     const lap = courseLap(tables, c, interval, across.width, names[c]!);
@@ -449,8 +453,43 @@ export function finalLap2Courses(set: RomSet) {
         }).flat(),
       ),
     ];
-    const sky = `${id}-sky`;
-    outputs.file(`images/${sky}.json`, JSON.stringify(skyBands.bake(sky, finalLap2Sky(p, c), PIXEL_ASPECT)));
+    // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
+    const front = finalLap2Front(p, c);
+    const planned = sectionFronts(front, motion, lap.intervals, scale);
+    const images = new Map<string, string>();
+    const imageOf = planned.fronts.map((f) => {
+      const key = `${f.middle}:${f.columns.join()}`;
+      if (!images.has(key)) {
+        const name = `${id}-sky-${f.section}`;
+        images.set(key, name);
+        const bands = finalLap2Sky(p, c, front, f.columns, f.middle);
+        outputs.file(`images/${name}.json`, JSON.stringify(skyBands.bake(name, bands, PIXEL_ASPECT)));
+      }
+      return images.get(key)!;
+    });
+    const at = (u: number) => station(u % LAP_UNITS);
+    const lineSection = front.starts.filter((u) => u <= line).length - 1;
+    const changes = planned.changes
+      .map(({ section, from, to }) => ({
+        image: imageOf[section]!,
+        at: at(from),
+        length: (at(to) - at(from) + length) % length,
+      }))
+      .sort((a, b) => a.at - b.at)
+      .filter((change, k, all) => change.image !== (k ? all[k - 1]!.image : imageOf[lineSection]));
+    const joined = joinedChanges(
+      [imageOf[lineSection]!, ...changes.map((change) => change.image)],
+      changes.map(({ at, length }) => ({ at, length })),
+    );
+    const skies = [
+      { s: 0, image: joined.colors[0]!, transition: 0 },
+      ...joined.changes.map((change, k) => ({ s: change.at, image: joined.colors[k + 1]!, transition: change.length })),
+    ].filter((knot, k, all) => k === 0 || knot.image !== all[k - 1]!.image);
+    fronts.push({
+      listed: front.listed,
+      taken: new Set(planned.fronts.flatMap((f) => f.columns.filter((at): at is number => at !== null))),
+      changes: front.starts.length - 1,
+    });
     const laid = layCourse({
       id: names[c]!.toLowerCase(),
       name: names[c]!,
@@ -468,7 +507,7 @@ export function finalLap2Courses(set: RomSet) {
       laps,
       // The cars by the master's rule, behind the line by the table's metres, beside P.
       grid: { rule: (k) => ({ ahead: -slot(k).behind * unit, right: slot(k).x * lateral }) },
-      sky,
+      skies,
       beyond: groundColor(p, c),
       road,
       interval,
@@ -526,6 +565,21 @@ export function finalLap2Courses(set: RomSet) {
           middleFromP: round3((left[narrowest]! + right) / 2),
         },
       }),
+      // Its front by sections: its columns a turn and their scale, each section's indices and first column, its skies.
+      front: {
+        columnsATurn: planned.columnsATurn,
+        scale: round3(bandScale(planned.columnsATurn * 8)),
+        sections: planned.fronts.map((f) => ({
+          section: f.section,
+          from: round1(at(f.from)),
+          indices: f.indices.map(round1),
+          first: f.first,
+          // Its indices whose word lies outside the course's lists or on their end, drawn as no column.
+          none: f.columns.flatMap((at, k) => (at === null ? [f.first + k] : [])),
+          image: imageOf[f.section],
+        })),
+        skies: skies.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
+      },
       ...report,
     };
   });
@@ -535,6 +589,7 @@ export function finalLap2Courses(set: RomSet) {
     shows: (kind) => boardOf.has(kind),
     underpasses,
     underpassPlaced: underpassBoard !== undefined,
+    fronts,
   });
   return {
     outputs,

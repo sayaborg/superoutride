@@ -713,7 +713,7 @@ export function continentalCircusCourses(set: RomSet) {
       laps: LAPS,
       // Its own car alone, on the road's centre, its start's place on the lap as laid before the line.
       grid: { places: [{ ahead: start, right: 0 }] },
-      sky,
+      skies: [{ s: 0, image: sky, transition: 0 }],
       beyond: groundBase,
       road,
       interval: period,

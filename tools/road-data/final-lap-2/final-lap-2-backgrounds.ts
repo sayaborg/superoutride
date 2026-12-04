@@ -1,17 +1,15 @@
 /**
  * FINAL LAP 2's skies ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-skies)): its back layer,
- * face 0's picture and ground as the master lays them, and its front, face 1's band in the columns of K's arrangement
- * (`final-lap-2-fronts.json`), each in its course's colors, laid as the course's sky.
+ * face 0's picture and ground as the master lays them, and its front, face 1's band, a section's columns as the slave
+ * draws them, each in its course's colors, laid as a section's sky.
  */
-import { readFileSync } from 'node:fs';
-import { requireInput } from '../../authoring/authoring-error.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { TRANSPARENT, type SkyBands, type SkyLayer } from '../shared/sky-baking.js';
 import { HIDDEN, LAYER_TILE, layerColors, layerTilePixels } from '../namco-system-2/tiles.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { inData, long, readPaletteLoad } from './final-lap-2-road.js';
-import { BACK_REPEATS, BACK_ROWS, COURSE_IDS, FRONT_COLUMNS, FRONT_ROWS } from './final-lap-2-constants.js';
+import { inData, INTERVAL_UNITS, long, readPaletteLoad } from './final-lap-2-road.js';
+import { BACK_REPEATS, BACK_ROWS, FRONT_ROWS } from './final-lap-2-constants.js';
 
 /** A layer's tile map: 64 tiles a row, 64 rows, a word a tile. */
 const MAP_TILES = 64;
@@ -22,50 +20,6 @@ export const BACK_WIDTH = MAP_PIXELS * BACK_REPEATS;
 /** A section's list among a block's first 16 words; a list's end. */
 const SECTIONS = 16;
 const LIST_END = 0xffff;
-
-const FRONTS_FILE = '/tools/road-data/final-lap-2/final-lap-2-fronts.json';
-
-/** A piece of a front: its section's columns at indices `first` to `last`. */
-type Piece = readonly [section: number, first: number, last: number];
-
-let fronts: ReadonlyMap<string, readonly Piece[]> | undefined;
-
-/** K's arrangement, admitted once: its shape, the four courses and each piece three integers, first ≤ last. */
-function readFronts(): ReadonlyMap<string, readonly Piece[]> {
-  const document: unknown = JSON.parse(readFileSync(new URL('./final-lap-2-fronts.json', import.meta.url), 'utf8'));
-  const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-  requireInput(isRecord(document) && isRecord(document.courses), FRONTS_FILE, 'Its shape: its courses');
-  const courses = document.courses;
-  const names = Object.keys(courses);
-  requireInput(
-    names.length === COURSE_IDS.length && COURSE_IDS.every((id) => names.includes(id)),
-    `${FRONTS_FILE}/courses`,
-    `Exactly the courses ${COURSE_IDS.join(', ')}`,
-  );
-  return new Map(
-    COURSE_IDS.map((id) => {
-      const pieces = courses[id];
-      requireInput(Array.isArray(pieces), `${FRONTS_FILE}/courses/${id}`, "A course's pieces");
-      return [
-        id,
-        Object.freeze(
-          pieces.map((piece: unknown, k) => {
-            requireInput(
-              Array.isArray(piece) &&
-                piece.length === 3 &&
-                piece.every((v) => Number.isInteger(v)) &&
-                (piece[1] as number) <= (piece[2] as number),
-              `${FRONTS_FILE}/courses/${id}/${k}`,
-              'A piece: its section, first and last, integers, first ≤ last',
-            );
-            return Object.freeze([piece[0], piece[1], piece[2]] as const) as Piece;
-          }),
-        ),
-      ] as const;
-    }),
-  );
-}
 
 /** A course's colors, `register`'s 256 from the race's palette set for course `c` (the master's 0x52A8). */
 export function layerPalette(p: FinalLap2, c: number, register: number): number[] {
@@ -79,13 +33,21 @@ export function layerPalette(p: FinalLap2, c: number, register: number): number[
   return readPaletteLoad(p, long(p.master, 0x37d4 + 8 * (c + set!) + 4), layerColors(register));
 }
 
-/** A layer's pixels from tile words, `words[row][column]`, in `colors`: RGB555, or `TRANSPARENT` where hidden. */
-function layerPixels(p: FinalLap2, words: readonly (readonly number[])[], colors: readonly number[]): Int32Array {
+/**
+ * A layer's pixels from tile words, `words[row][column]`, in `colors`: RGB555, or `TRANSPARENT` where hidden or where a
+ * column has no word (`null`).
+ */
+function layerPixels(
+  p: FinalLap2,
+  words: readonly (readonly (number | null)[])[],
+  colors: readonly number[],
+): Int32Array {
   const width = words[0]!.length * LAYER_TILE;
-  const pixels = new Int32Array(width * words.length * LAYER_TILE);
+  const pixels = new Int32Array(width * words.length * LAYER_TILE).fill(TRANSPARENT);
   const tiles = new Map<number, Int16Array>();
   words.forEach((row, r) =>
     row.forEach((w, column) => {
+      if (w === null) return;
       let tile = tiles.get(w);
       if (!tile) tiles.set(w, (tile = layerTilePixels(p.characters, p.tileMask, w)));
       for (let y = 0; y < LAYER_TILE; y++)
@@ -136,13 +98,13 @@ function backWords(p: FinalLap2, c: number) {
 }
 
 /**
- * The front band's columns: course c's pieces of K's arrangement, each column's id the word at its section's list's
- * index (the slave's 0x2030: its block of lists for the course from its 0xB016, a section's list at its offset among the
- * block's first 16 words), its tile words from 0x212000 + 16 × the id, a word a row of face 1's rows 8 to 15; and face
- * 1's color register (the master's 0x2E90). A piece's section must be one of the 16 and its words within the block's
- * lists, none their end; the course's pieces 192 columns.
+ * Course c's front as the programs draw it: its block of lists (the slave's 0x2030: its block for the course from its
+ * 0xB016, a section's list at its offset among the block's first 16 words, a column's id the word at its section's
+ * list's index, its tile words from 0x212000 + 16 × the id, a word a row of face 1's rows 8 to 15), face 1's color
+ * register (the master's 0x2E90), and its sections' starts, positions of the lap (the master's 0x64E0: a word each from
+ * the long at 0x157D2 + 4c, the position over 4 where the next section begins, 0 ending it; section 0 from position 0).
  */
-function frontWords(p: FinalLap2, c: number) {
+export function finalLap2Front(p: FinalLap2, c: number) {
   const [register] = instruction(p.master, 0x2e90, [0x33fc, null, 0x0042, 0x0032], "face 1's colors");
   const [tableHigh, tableLow] = instruction(p.slave, 0x2030, [0x41f9, null, null], "the front's lists");
   const [columnsHigh, columnsLow, rowAt] = instruction(
@@ -155,47 +117,72 @@ function frontWords(p: FinalLap2, c: number) {
   if (rowAt! !== 0x2000 + FRONT_ROWS.first * MAP_ROW_BYTES || rows! !== 0x7e00 + FRONT_ROWS.count - 1)
     throw romDiffers("Face 1's band is not `FRONT_ROWS`");
   if (stride! !== MAP_ROW_BYTES) throw romDiffers("A front column's rows are not a map row apart");
+  const [startsHigh, startsLow] = instruction(
+    p.master,
+    0x64e0,
+    [0x2239, 0x0040, 0x9014, 0xe489, 0x49f9, null, null, 0x3039, 0x0040, 0xd000, 0xe548, 0x2874, 0x0000],
+    "the front's sections",
+  );
+  instruction(p.master, 0x64fa, [0x3039, 0x0040, 0x9060, 0xd040, 0x3034, 0x0000, 0x6712], "a section's change");
   const block = inData(p, long(p.slave, ((tableHigh! << 16) | tableLow!) + 4 * c));
   const columns = inData(p, (columnsHigh! << 16) | columnsLow!);
   const offsets = Array.from({ length: SECTIONS }, (_, k) => word(p.data, block + 2 * k));
   // The lists lie from the offsets' end to the last list's end.
   let end = block + Math.max(...offsets);
   while (word(p.data, end) !== LIST_END) end += 2;
-  const id = COURSE_IDS[c]!;
-  fronts ??= readFronts();
-  const pieces = fronts.get(id)!;
-  const ids = pieces.flatMap(([section, first, last], k) => {
-    const at = `${FRONTS_FILE}/courses/${id}/${k}`;
-    requireInput(section >= 0 && section < SECTIONS, at, `A section among the course's ${SECTIONS}`);
-    return Array.from({ length: last - first + 1 }, (_, i) => {
-      const address = block + offsets[section]! + 2 * (first + i);
-      requireInput(
-        address >= block + 2 * SECTIONS && address < end && word(p.data, address) !== LIST_END,
-        at,
-        `Index ${first + i} of section ${section} lies within the course's lists`,
-      );
-      return word(p.data, address);
-    });
-  });
-  requireInput(ids.length === FRONT_COLUMNS, `${FRONTS_FILE}/courses/${id}`, `${FRONT_COLUMNS} columns a turn`);
-  const words = Array.from({ length: FRONT_ROWS.count }, (_, r) =>
-    ids.map((column) => word(p.data, columns + 16 * column + 2 * r)),
-  );
-  // The block's lists' words, from the end of its offsets to the last list's end, and those the arrangement takes.
-  const listed = (end - block) / 2 - SECTIONS;
-  const taken = new Set(
-    pieces.flatMap(([section, first, last]) =>
-      Array.from({ length: last - first + 1 }, (_, i) => block + offsets[section]! + 2 * (first + i)),
-    ),
-  );
-  return { rows: words, register: register!, lists: { words: listed, taken: taken.size } };
+  const starts = [0];
+  for (let at = long(p.master, ((startsHigh! << 16) | startsLow!) + 4 * c); word(p.master, at) !== 0; at += 2)
+    starts.push(4 * word(p.master, at));
+  return {
+    register: register!,
+    /** Each section's start, a position of the lap, section 0's at 0. */
+    starts,
+    /** Section `section`'s list: its offset in the block. */
+    list: (section: number) => offsets[section]!,
+    /** The lists' words, from the end of the block's offsets to the last list's end. */
+    listed: (end - block) / 2 - SECTIONS,
+    /** Section `section`'s index `index`'s address, or none (`null`) outside the lists or on their end. */
+    address: (section: number, index: number) => {
+      const at = block + offsets[section]! + 2 * index;
+      return at >= block + 2 * SECTIONS && at < end && word(p.data, at) !== LIST_END ? at : null;
+    },
+    /** The tile words, a row each, of the columns whose ids lie at `addresses`, a column none where its address is. */
+    words: (addresses: readonly (number | null)[]) =>
+      Array.from({ length: FRONT_ROWS.count }, (_, r) =>
+        addresses.map((at) => (at === null ? null : word(p.data, columns + 16 * word(p.data, at) + 2 * r))),
+      ),
+  };
 }
+export type FinalLap2Front = ReturnType<typeof finalLap2Front>;
 
 /**
- * Course c's front lists as the read account counts them: the words of its block's lists (the slave's 0x2030), and how
- * many of them K's arrangement takes (`frontWords`).
+ * How the front moves: the master's 0x6560 adds the curve table's value under the car times its advance (`$108(a6)`,
+ * the position's gain a frame) to a sum each frame and scrolls face 1 by three quarters of the sum over 512, pixels;
+ * the slave's 0x1FBC draws a column each 8 pixels the scroll moves, the index's at the right edge (0x2030) and the
+ * index less 41's at the left (0x2096); the master's 0x652E sets the index to 38 where the lap's section 0 begins again.
+ * So an interval of the curve table, its value v, moves the front v × 256 × 3 / 4 / 512 / 8 columns, the index
+ * growing as the road turns right; the screen's middle lies midway between the edges' columns, 20 left of the index.
  */
-export const frontLists = (p: FinalLap2, c: number) => frontWords(p, c).lists;
+export function frontMotion(p: FinalLap2) {
+  instruction(
+    p.master,
+    0x6560,
+    [0x3028, 0x002a, 0xc1ee, 0x0108, 0xd0b9, 0x0040, 0x9050, 0x23c0, 0x0040, 0x9050, 0xe080, 0xe280],
+    "the front's scroll sum",
+  );
+  const [share] = instruction(p.master, 0x6578, [0x3200, 0xc1fc, null, 0xe480], "the front's share");
+  const [pixels] = instruction(p.slave, 0x1fbc, [0x0c79, null, 0x0040, 0x9058], "a front column's pixels");
+  const [left] = instruction(p.slave, 0x20c4, [0x0440, null], "the left edge's column");
+  const [line] = instruction(p.master, 0x652e, [0x33fc, null, 0x0040, 0x9062], 'the index at the line');
+  return {
+    /** Columns a curve table interval's value moves the front. */
+    columnsAValue: (INTERVAL_UNITS * share!) / 4 / 512 / pixels!,
+    /** The index less the column whose middle the screen's middle shows, by the edges' columns' middles. */
+    middle: (left! - 1) / 2,
+    /** The index where the lap's section 0 begins. */
+    line: line!,
+  };
+}
 
 /**
  * Where the front's bottom row lies, rows below the horizon: the master's 0x65A6 sets face 1's y scroll 0xF0 less the
@@ -252,13 +239,19 @@ export function groundColor(p: FinalLap2, c: number): number {
 }
 
 /**
- * Course c's sky bands: its back layer, face 0's picture and ground three times a turn, its bottom row the ground's
- * last; its front, face 1's band in K's arrangement's 192 columns, its pixel 0 at the middle as the back's; over the
- * picture's top row's color above it and below the back layer its last row's.
+ * Course c's sky bands with its front's `columns` (their ids' addresses, `finalLap2Front`, a column none where none),
+ * `middle` the front's pixel the screen's middle shows at the line's heading: its back layer, face 0's picture and
+ * ground three times a turn, its bottom row the ground's last, its middle 0; its front over it; over the picture's top
+ * row's color above them and below the back layer its last row's.
  */
-export function finalLap2Sky(p: FinalLap2, c: number): SkyBands {
+export function finalLap2Sky(
+  p: FinalLap2,
+  c: number,
+  front: FinalLap2Front,
+  columns: readonly (number | null)[],
+  middle: number,
+): SkyBands {
   const back = backWords(p, c);
-  const front = frontWords(p, c);
   const backTile = layerPixels(p, back.rows, layerPalette(p, c, back.register));
   const backWidth = BACK_WIDTH;
   const height = back.rows.length * LAYER_TILE;
@@ -271,8 +264,8 @@ export function finalLap2Sky(p: FinalLap2, c: number): SkyBands {
     bottom: BACK_ROWS.ground * LAYER_TILE - 1,
   };
   const frontLayer: SkyLayer = {
-    width: FRONT_COLUMNS * LAYER_TILE,
-    pixels: layerPixels(p, front.rows, layerPalette(p, c, front.register)),
+    width: columns.length * LAYER_TILE,
+    pixels: layerPixels(p, front.words(columns), layerPalette(p, c, front.register)),
     bottom: frontBottom(p, c),
   };
   const ramp = {
@@ -282,7 +275,7 @@ export function finalLap2Sky(p: FinalLap2, c: number): SkyBands {
   return {
     layers: [
       { ...backLayer, middle: 0 },
-      { ...frontLayer, middle: 0 },
+      { ...frontLayer, middle },
     ],
     facing: 0,
     ramp,

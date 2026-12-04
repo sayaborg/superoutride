@@ -158,9 +158,7 @@ A role an original lacks its chapter names, with why. A role one original alone 
 OUTRUN's pieces its roads lay (`outrun-pieces`), the figures after its goals (`outrun-goal-figures`) and its sounds
 (`outrun-sounds`); TURBO OUTRUN's objects as they stand on its course (`turbo-outrun-objects`) and what stands at its
 legs' start (`turbo-outrun-start`); ENDURO RACER's screen (`enduro-racer-screen`) and its pieces' frames
-(`enduro-racer-screen-frames`); FINAL LAP 2's road surface (`final-lap-2-surface`). An original's file of K's hand lies
-beside its modules: FINAL LAP 2's front layers' arrangement (`final-lap-2-fronts.json`, [its
-skies](final-lap-2-road-data.md#its-skies)).
+(`enduro-racer-screen-frames`); FINAL LAP 2's road surface (`final-lap-2-surface`).
 
 The shared code does not branch on an original's name (K, 2026-11-03): a rule in `shared/` or a hardware's layer takes
 what differs between originals as its input, and an original's exception lies in that original's own modules. A
@@ -630,7 +628,7 @@ draws its surface along the lap (FINAL LAP 2's, and CONTINENTAL CIRCUS's banks, 
 over the bands, and beyond its picture's edges its ground's color where its original gives one (FINAL LAP 2's and
 CONTINENTAL CIRCUS's), each a time or a repeat of times
 at a lap's stations, cut at its Sections' borders ([its road surface](final-lap-2-road-data.md#its-road-surface)); its
-boards, each on the road or at its height above it; its sky, facing by the road's turn from the course's start; its checkpoints where its
+boards, each on the road or at its height above it; its skies, each from the station where it comes in over its transition (FINAL LAP 2's by its front's sections, the others' one sky), facing by the road's turn from the course's start; its checkpoints where its
 original places them (CONTINENTAL CIRCUS's); its finish at its line, and its start gate in the
 Section returning to it by [the grid](#the-grid), each slot within its limits, a slot in a lane at its lane's centre;
 and a surface's Strip may reach beyond the road, its ground's second shade as far as its limits, or follow a line
@@ -1379,7 +1377,7 @@ pair is the old and the new colors of the change in force where it lies. Each ch
 sets are the original's stages' road and ground colors; a place's color (K, 2026-10-21, 2026-10-27, 2026-10-29) is not
 one of them: it keeps its own ends and changes at once. While the original's background fades from one to another, the brighter one's sky shows; a dark sky shows only
 where the original's background is wholly dark (K, 2026-10-27). FINAL LAP 2's changes of its front by sections along a
-lap are not laid: a course keeps one sky (K, 2026-11-04).
+lap are laid as its sky's changes ([its skies](final-lap-2-road-data.md#its-skies)).
 
 ### The grid
 

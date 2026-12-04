@@ -78,7 +78,11 @@ export function layCourse(options: {
   readonly checkpoints?: readonly CourseGate[];
   /** The original's cars at GO, metres ahead of the line and right of P ([the grid](../../../docs/original-road-data.md#the-grid)). */
   readonly grid: OriginalGrid;
-  readonly sky: string;
+  /**
+   * Its skies along the lap: each its station of the lap from its line, its image and the metres over which it comes in
+   * by lines (0 at once), in their order, the first at the line.
+   */
+  readonly skies: readonly { readonly s: number; readonly image: string; readonly transition: number }[];
   readonly profile?: Profile;
   /**
    * The road's heights before the vertical curves' rule ([Profile](../../../docs/original-road-data.md#profile)); level
@@ -315,22 +319,23 @@ export function layCourse(options: {
             ),
         ),
         environments: [
-          {
-            at: startAt,
-            name,
-            background: {
-              image: options.sky,
-              horizonY: SKY_HORIZON,
-              yawOrigin: micrometre(
-                sectionYawOrigin(
-                  options.skyYawOrigin,
-                  ((path.pose(from).heading - path.pose(0).heading) * 180) / Math.PI,
-                ),
+          { knot: [...options.skies].reverse().find((k) => k.s <= from)!, s: from },
+          ...options.skies.filter((k) => k.s > from && k.s < to).map((knot) => ({ knot, s: knot.s })),
+        ].map(({ knot, s }) => ({
+          at: positionAt(s),
+          name,
+          background: {
+            image: knot.image,
+            horizonY: SKY_HORIZON,
+            yawOrigin: micrometre(
+              sectionYawOrigin(
+                options.skyYawOrigin,
+                ((path.pose(from).heading - path.pose(0).heading) * 180) / Math.PI,
               ),
-            },
-            transition: 0,
+            ),
           },
-        ],
+          transition: s === knot.s ? micrometre(knot.transition) : 0,
+        })),
         gates: [
           ...sectionGates(stations, from, checkpoints, { id: `${id}-GOAL`, s: length }),
           ...(last ? [startGate(at, grids)] : []),
