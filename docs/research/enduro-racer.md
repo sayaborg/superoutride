@@ -115,11 +115,24 @@ by research decryption, not in the repository.
   each tick the front's scroll takes a quarter and the back's three quarters of its change and of what is left, both
   from 0x64 (M 0xCF1C to 0xCFF8, M 0xD4B0 to 0xD4C0), so the back's is 0.75 × the front's + 25, which the tool takes at
   the start heading only.
-- **A background's change:** the road's routine sets $42C16 (M 0xDE12, 0xDE2C, `st.b`); each tick
-  M 0xD41A counts it down: at 0xFE M 0xD4B0 clears both layers' rows, at 0xFD M 0xD582 draws the front layer's 64
-  columns, at 0xFC M 0xD5CA the back layer. So the new background comes in whole, a layer a tick, never beside the
-  old one. At a stage's start M 0xCFAA calls M 0xD4B0, whose end (M 0xD570 to 0xD57C), with the flag clear, draws
-  both layers at once.
+- **A background's change, at once:** the hills' routine sets $42C16 (`st.b`) at two hills of the table at 0xDE9C:
+  M 0xDE00 to 0xDE12 when the position reaches hill 0x20's start (6144, stage 4's start), M 0xDE1A to 0xDE2C when it
+  reaches hill 0x18's hold end (4068, in stage 3). Each tick M 0xD41A counts it down: at 0xFE M 0xD4B0 clears both
+  layers' rows and takes the stage's backgrounds from $D668 (front) and $D67C (back) by the stage word at $4040E (stage
+  2's for stage 1, M 0xD4DE), at 0xFD M 0xD582 draws the front layer's 64 columns, at 0xFC M 0xD5CA the back layer. So
+  that background comes in whole, a layer a tick, never beside the old one. When the background object (template 46 at
+  0xCEE4, its routine M 0xCF24) first runs, its tick count $18 zero, M 0xCFAA calls M 0xD4B0, whose end (M 0xD570 to
+  0xD57C), with the flag clear, draws both layers at once.
+- **A background's change, by columns:** at each stage's start (the position mod 2048 below 2, M 0xD6F4 to 0xD71E)
+  `st.b $41F3A` sets the background object's $3a. Each tick the scrolls' column (64 units) is compared with the last
+  (M 0xD0FC front, from $20; M 0xD150 back, from $24), and a column coming into view is drawn from its layer's table.
+  M 0xD2C2 and 0xD2CE leave stages 3 and 4 (the stage word 2 and 3) alone; otherwise, with $3a set (M 0xD2DA), when the
+  front's column index $12 is 7 or 0x1B, $20 turns to the stage's front table ($D668) and $3b is set; M 0xD346 does the
+  same for the back (its columns 0xB or 0xE, $D67C), and for stage 5 (the stage word 4) sets bit 0 of $3e, its back
+  layer's rise (M 0xD464). So stage 2's and stage 5's backgrounds come in column by column as the heading turns them
+  into view, each layer from its next column of those two. The back's scroll turns 0x600 units a turn (1536 pixels),
+  the front's 0x800 (2048): the back brings a screen's width in over 2π × 320 / 1536, 75°.
+- **Stage 2's mountains** fade in as they come (positions about 2068 to 2300); the routine that fades them is not found.
 
 ## Signs
 

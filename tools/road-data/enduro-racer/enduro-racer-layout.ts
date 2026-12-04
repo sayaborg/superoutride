@@ -16,6 +16,8 @@ import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { roadCells } from '../shared/overpasses.js';
 import { sectionYawOrigin, SKY_HORIZON } from '../shared/sky-baking.js';
 import { colorStretches, type ColorStretch } from '../shared/color-stretches.js';
+import { screenTurn, turnedBy } from '../shared/sky-turn.js';
+import { BACK_WIDTH, FRONT_WIDTH, SCREEN_COLUMNS } from '../sega-16/display.js';
 import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/heading-plan.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import { CoursePath } from '../shared/course-path.js';
@@ -31,7 +33,7 @@ import {
   stripElement,
 } from '../shared/section-writing.js';
 import { type Colors } from '../out-run-hardware/road-tables.js';
-import { type Ford } from './enduro-racer-road.js';
+import { type BackgroundChange, type Ford } from './enduro-racer-road.js';
 import { gridReach, startGate, type GridStand, type StartGrids } from '../shared/grid-rule.js';
 import { type CrossSection } from './enduro-racer-cross-section.js';
 import { type ObjectSpot } from './enduro-racer-scenery.js';
@@ -75,6 +77,13 @@ interface SectionSpan {
   readonly to: number;
   readonly stage: number;
 }
+
+/**
+ * The heading's turn, radians, over which a background that comes in column by column has come in whole: the slower
+ * layer's, the back's, of the fewer pixels a turn, scrolled a screen's width (M 0xCF24 to 0xD000: the front 0x800 units
+ * a turn, the back 0x600, a column 64 each).
+ */
+const LAYER_SCREEN_TURN = screenTurn(SCREEN_COLUMNS, Math.min(BACK_WIDTH, FRONT_WIDTH));
 
 export const pair = (colors: Colors, k: number) => [colors.rgb555[k]!, colors.rgb555[k + 1]!] as const;
 
@@ -122,7 +131,7 @@ interface CourseInputs {
   readonly checks: readonly number[];
   readonly finish: number;
   readonly water: readonly Ford[];
-  readonly skyChanges: readonly number[];
+  readonly skyChanges: readonly BackgroundChange[];
   /** Each stage's colors, and its road positions. */
   readonly stages: readonly {
     readonly road: RoadColors;
@@ -314,7 +323,7 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
   const stages = inputs.stages.map(({ road, ground }, stage) => ({ stage, ground, road, wet: false }));
   for (const { from, to, colors } of colorStretches(
     stages,
-    inputs.skyChanges.map((q) => ({ at: along(q), length: 0 })),
+    inputs.skyChanges.map((c) => ({ at: along(c.at), length: 0 })),
     0,
     end,
   )) {
@@ -463,7 +472,7 @@ function sectionDocuments(
       lane: inputs.lane,
       slopes: laid.slopes,
       profile: laid.profile,
-      skyChanges: inputs.skyChanges.map((q) => along(q)),
+      skyChanges: inputs.skyChanges.map((c) => ({ at: along(c.at), byColumn: c.byColumn })),
       startHeading,
     }),
   );
@@ -490,7 +499,8 @@ interface SectionContext {
   /** The jumps' slopes, stations, in their kinds' colors. */
   readonly slopes: readonly RampSlope[];
   readonly profile: ReturnType<typeof profileOf>;
-  readonly skyChanges: readonly number[];
+  /** Where each stage's sky comes in, a station, and whether column by column as the road turns. */
+  readonly skyChanges: readonly { readonly at: number; readonly byColumn: boolean }[];
   readonly startHeading: number;
 }
 
@@ -693,7 +703,9 @@ function sectionGateDocuments(
 
 /**
  * A Section's skies over its `size` metres: the one in force at the span's start, then each change inside it, 6 m before
- * the bike reaches its position; each facing as the original's stage start heading does.
+ * the bike reaches its position; each facing as the original's stage start heading does. A change that comes in column
+ * by column, at the span's start or inside it, takes the road until the heading has turned the slower layer, the back, a screen's width (`turnedBy`), or
+ * until the next change or the Section's end where they come first; one that comes in at once none.
  */
 function sectionSkies(
   span: SectionSpan,
@@ -702,21 +714,30 @@ function sectionSkies(
   size: number,
 ) {
   const { origin } = context;
-  const skyAt = (s: number) => context.skyChanges.filter((c) => c <= s + WRITTEN_SLACK).length;
+  const changes = context.skyChanges;
+  const skyAt = (s: number) => changes.filter((c) => c.at <= s + WRITTEN_SLACK).length;
+  const end = origin + size;
+  const transition = (k: number) => {
+    const { at, byColumn } = changes[k]!;
+    if (!byColumn) return 0;
+    const heading = (s: number) => context.path.pose(s).heading;
+    return micrometre(turnedBy(heading, at, Math.min(changes[k + 1]?.at ?? end, end), LAYER_SCREEN_TURN, 1) - at);
+  };
   const turned = ((context.path.pose(span.from).heading - context.startHeading) * 180) / Math.PI;
   const yawOrigin = sectionYawOrigin(context.inputs.yawOrigin, turned);
-  const environment = (s: number) => ({
+  const environment = (s: number, transition: number) => ({
     at: at(s),
     name: stageName(skyAt(s)),
     background: { image: skyName(skyAt(s)), horizonY: SKY_HORIZON, yawOrigin: micrometre(yawOrigin) },
     window: null,
-    transition: 0,
+    transition,
   });
+  const atOrigin = changes.findIndex((c) => Math.abs(c.at - origin) <= WRITTEN_SLACK);
   return [
-    environment(origin),
-    ...context.skyChanges
-      .filter((c) => c > origin + WRITTEN_SLACK && c < origin + size - WRITTEN_SLACK)
-      .map(environment),
+    environment(origin, atOrigin < 0 ? 0 : transition(atOrigin)),
+    ...changes.flatMap((c, k) =>
+      c.at > origin + WRITTEN_SLACK && c.at < end - WRITTEN_SLACK ? [environment(c.at, transition(k))] : [],
+    ),
   ];
 }
 

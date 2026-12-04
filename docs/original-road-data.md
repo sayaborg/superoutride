@@ -1493,6 +1493,15 @@ one of them: it keeps its own ends and changes at once. While the original's bac
 where the original's background is wholly dark (K, 2026-10-27). FINAL LAP 2's changes of its front by sections along a
 lap are laid as its sky's changes ([its skies](final-lap-2-road-data.md#its-skies)).
 
+### Skies that come in as the road turns
+
+Where an original draws its new background column by column as each column scrolls into view, the new sky comes in as
+the heading turns, not over a time: its change runs from where the original begins it until the heading has turned as
+far as the screen's width of the layer it takes, or to the next change of sky, or the Section's end, whichever comes
+first (`turnedBy`, `screenTurn` in `shared/sky-turn`). The screen's width turns `2π × screen ÷ width` of a layer `width`
+pixels a turn wide. FINAL LAP 2 takes its front's 36 columns ([its skies](final-lap-2-road-data.md#its-skies)); ENDURO
+RACER its back layer's 320 pixels of 1536, the slower of its two ([its course](enduro-racer-road-data.md#enduro-racers-course)).
+
 ### The grid
 
 Every original's course has a car grid (`grid`) and a bike grid (`bikeGrid`), the bike grid holding bikes alone, each

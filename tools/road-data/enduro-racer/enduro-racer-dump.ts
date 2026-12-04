@@ -10,7 +10,7 @@ import {
   readRoadColors,
   readRoadPaths,
   readHills,
-  readStage3Background,
+  readBackgroundChanges,
   readStages,
   readStripes,
   readFords,
@@ -29,7 +29,7 @@ import { readBackOffset, readLayer, readSky, readTilePalettes } from './enduro-r
 /** The dump's format: raw tables, local to the machine that read the ROMs. */
 export const ENDURO_RACER_DUMP_FORMAT = Object.freeze({
   format: 'superoutride.enduro-racer-road-data',
-  version: 2,
+  version: 3,
 } as const);
 
 /** Every table the course uses, from the ROM set. */
@@ -52,7 +52,8 @@ export function enduroRacerDump(set: RomSet) {
   return {
     ...ENDURO_RACER_DUMP_FORMAT,
     roms: enduroRacerRoms(),
-    constants: { bikeAhead: bikeAhead(programs), stage3Background: readStage3Background(programs) },
+    constants: { bikeAhead: bikeAhead(programs) },
+    backgroundChanges: readBackgroundChanges(programs, run.count, run.positions),
     stageEnds: run.ends,
     paths: readRoadPaths(sub, run),
     roadColors: stages.map((s) => readRoadColors(programs, s)),

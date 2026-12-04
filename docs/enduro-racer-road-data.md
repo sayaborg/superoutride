@@ -201,8 +201,8 @@ at 16 positions and hill 1 at every position from 1530 to 1959.
 ## ENDURO RACER's dump
 
 `npm run road-data -- enduro-racer-read` ([Development](development.md#road-data-commands)) reads both zips and writes
-`superoutride.enduro-racer-road-data` version 2, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
-ROMs' names and CRCs; the bike's place and stage 3's background's position; the stages' ends; the road paths; each
+`superoutride.enduro-racer-road-data` version 3, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
+ROMs' names and CRCs; the bike's place; where and how each stage's background comes in; the stages' ends; the road paths; each
 stage's road and ground colors; the fords; the stripes' pattern; the scenery table, its types and the scaled
 x; the jumps and their kinds; the start's templates; the size sets these name, each with its undrawn row's colored
 pixels; their palettes; each stage's layers (records, columns' tables, tile words), back layer's offset and sky; and
@@ -286,11 +286,19 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   each layer's middle its column where the road vanishes (`backgroundScroll`, below); the ramp's 48
   rows by its bits and the top color above; below the horizon the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon). Stage 5's sea
   glitter stands at its first step, the palette as loaded, and the ground's rows where the stripes change are not drawn.
-  A Section starts with the sky in force there; stage 2's, 4's and 5's come in at their start and stage 3's at position
-  4068, where its background does, each by a change at once (`transition` 0), as the original changes it at once ([Sky
-  baking](original-road-data.md#sky-baking)): M 0xDE12 and 0xDE2C set $42C16, and as it counts down from M 0xD41A, 0xFE
-  clears both layers' rows (M 0xD4B0), 0xFD draws the front layer's 64 columns (M 0xD582) and 0xFC the back layer (M
-  0xD5CA), one a tick; at a stage's start M 0xCFAA → 0xD570 to 0xD57C draws both at once. At a stage's start heading,
+  A Section starts with the sky in force there. Where a stage's background comes in, and how, is the program's
+  (`readBackgroundChanges`): at each stage's start (its position mod 2048 below 2) M 0xD71E sets the background object's
+  $3a, and at two hills of the hills' table (0xDE9C) M 0xDE12 (stage 4's start, hill 0x20's start, 6144) and M 0xDE2C
+  (stage 3's, hill 0x18's hold end, 4068) set $42C16. Where $42C16 is set, as it counts down from M 0xD41A, 0xFE clears
+  both layers' rows (M 0xD4B0, the stage's backgrounds, stage 2 for the running stage 1 at M 0xD4DE), 0xFD draws the
+  front layer's 64 columns (M 0xD582) and 0xFC the back layer (M 0xD5CA), one a tick: stage 3's and 4's come in at once
+  (`transition` 0, [Sky baking](original-road-data.md#sky-baking)). Elsewhere, while $3a is set, each column the scroll
+  brings into view (M 0xD0FC front, M 0xD150 back) is the next stage's, the front's from its column 7 or 0x1B
+  (M 0xD2DA), the back's from its column 0xB or 0xE (M 0xD346); stages 3 and 4 do not (M 0xD2C2, 0xD2CE). So stage 2's
+  and 5's come in [as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns), over the back
+  layer's screen, 320 of its 1536 pixels a turn, 75°; the road's and the ground's colors still change at the stage's
+  start. Stage 2's mountains fade in as they come (about positions 2068 to 2300), a screen effect the board makes
+  (`effect`), not made; the routine that fades them is not found, so the account has no row for it. At a stage's start heading,
   every stage's the same, both layers' scrolls start at 0x64 (M 0xD4B0 and 0xD4C0), and the hardware shows a layer's
   pixel 1893.5 − its scroll at the screen's middle (`LAYER_MIDDLE`, [`layerMiddles`](original-road-data.md#sky-baking)),
   so the original's road vanishes at its back layer's pixel 1281.5 of 1536, here 1281.5 × 1504 / 1536 of the sky's 1504:
@@ -429,8 +437,8 @@ row a table over the five stages:
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
 - **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
 
-ENDURO RACER has no sky-change table (a stage's background comes in at its start, stage 3's at the hill the program
-names at 0xDE24) and no passages.
+ENDURO RACER has no sky-change table (where and how a stage's background comes in is read from the program,
+[its course](#enduro-racers-course)) and no passages.
 
 ## ENDURO RACER's constants
 

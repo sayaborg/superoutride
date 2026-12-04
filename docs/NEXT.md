@@ -2494,6 +2494,8 @@ made again; then the walls' feature removed, replaced by rows of boards.
   down a long way.
 - Decided (K, 2026-12-04): until then, below the horizon a sky picture is the farthest ground's color where it first
   shows ([The color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
+- Decided (K, 2026-12-04): a sky the original draws column by column comes in as the heading turns a screen's width of
+  its slower layer ([Skies that come in as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns)).
 - K decides: the picture's height (720 rows, 90 tiles, proposed) and how it is made (a distant-view editor, or by hand
   in a thread with small commands).
 

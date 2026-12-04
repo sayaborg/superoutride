@@ -321,7 +321,7 @@ each, red, green and blue, each word's high byte the color's eight bits.
   the line's index less 20.
 - **The changes.** A section's sky comes in where the section begins, at its position on the lap as laid, over the
   stretch along which the heading turns as far as the screen's 36 columns of the front, or until the next section
-  begins; the change back to section 0's sky at the line is one too. Changes that overlap are joined
+  begins ([Skies that come in as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns)); the change back to section 0's sky at the line is one too. Changes that overlap are joined
   (`joinedChanges`, [Sky baking](original-road-data.md#sky-baking)).
 - **The ramp.** Above the picture, its top row's color every row; below the back layer, the [farthest ground's
   color](original-road-data.md#the-color-below-a-skys-horizon).

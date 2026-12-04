@@ -5,6 +5,7 @@
  */
 import type { CurveInterval } from '../shared/curve-plan.js';
 import { tally } from '../shared/read-account.js';
+import { screenTurn, turnedBy } from '../shared/sky-turn.js';
 import { SCREEN_COLUMNS } from '../namco-system-2/display.js';
 import { LAYER_TILE } from '../namco-system-2/tiles.js';
 import type { FinalLap2Front } from './final-lap-2-backgrounds.js';
@@ -101,13 +102,13 @@ export function sectionFronts(
     };
   });
   // Each change: its start, and the positions over which the heading turns the screen's columns.
-  const reach = SCREEN_FRONT_COLUMNS / columnsARadian;
-  const changes = starts.map((from, section) => {
-    const next = starts[section + 1] ?? LAP_UNITS;
-    let u = from;
-    while (u < next && Math.abs(heading(u) - heading(from)) < reach) u += SAMPLE_UNITS;
-    return { section, from, to: Math.min(u, next) };
-  });
+  // The front, its columns a turn at `columnsARadian`, scrolled by the screen's columns.
+  const reach = screenTurn(SCREEN_FRONT_COLUMNS, 2 * Math.PI * columnsARadian);
+  const changes = starts.map((from, section) => ({
+    section,
+    from,
+    to: turnedBy(heading, from, starts[section + 1] ?? LAP_UNITS, reach, SAMPLE_UNITS),
+  }));
   return { columnsATurn, columnsARadian, fronts, changes };
 }
 

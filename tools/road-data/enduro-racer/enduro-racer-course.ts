@@ -25,7 +25,7 @@ import {
   readPastGoal,
   readRoadPaths,
   readHills,
-  readStage3Background,
+  readBackgroundChanges,
   readFords,
   readStages,
   bikeAhead,
@@ -80,7 +80,7 @@ export function enduroRacerCourse(set: RomSet) {
     throw romDiffers('The scenery has no CHECK banner at each stage after the first, or no GOAL board');
   const water = readFords(main);
   if (water.some((w) => w.frame !== 0)) throw romDiffers('A ford is not of frame 0');
-  const skyChanges = [run.positions, readStage3Background(programs), 3 * run.positions, 4 * run.positions];
+  const skyChanges = readBackgroundChanges(programs, run.count, run.positions);
   const camera = cameraDistance(CAMERA_DEFINITION);
   const yawOrigin = skyYawOrigin(backgroundScroll(programs).middle, bandTurn(BACK_WIDTH));
   const stages = Array.from({ length: run.count }, (_, s) => {

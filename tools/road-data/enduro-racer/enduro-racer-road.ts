@@ -174,31 +174,65 @@ export const readHills = (main: Uint8Array): Hill[] =>
     }),
   );
 
+/** How a stage's background comes in: at once at a position, or a column at a time as the layers scroll from it. */
+export interface BackgroundChange {
+  readonly stage: number;
+  readonly at: number;
+  readonly byColumn: boolean;
+}
+
 /**
- * The position where stage 3's background comes in: the hold's end (`cmp.w $2(a2), d0` at M 0xDE1A) of the hill whose
- * table offset the hills' routine compares there (`cmpi.w #$18, $6(a5)` at 0xDE24), where it sets the flag (`st.b
- * $42C16` at 0xDE2C) by which the background routine loads stage 3's background while the stage count is 1 (`cmpi.w #1,
- * d1`, `bne`, `move.w #2, d1` at 0xD4DE).
+ * Where and how each stage after the first brings in its background ([Its skies](../../../docs/enduro-racer-road-data.md#its-skies)).
+ * The background routine redraws both layers whole only when the flag 0x42C16 is set (`tst.b $42C16` at M 0xD41A), and
+ * two hills set it (`st.b $42C16`): the one whose table offset it compares at the end of its hold (`cmpi.w #$18, $6(a5)`
+ * at M 0xDE24 after `cmp.w $2(a2), d0` at 0xDE1A, at its hold's end) and the one it compares at the end of its first
+ * phase (`cmpi.w #$20, $6(a5)` at M 0xDE0A, at its start). A flag loads the background of the stage running (the word
+ * at 0x4040E), stage 3's in stage 2 (`cmpi.w #1, d1`, `move.w #2, d1` at 0xD4DE). Otherwise a stage's start sets the
+ * background's own flag (`st.b $41F3A` at M 0xD71E), and the column routine takes the stage's layers' tables in place of
+ * the last ones (M 0xD2C2 to 0xD3C8), so that each column the scroll brings in is the new stage's, but in the stages it
+ * passes over (`cmpi.w #n, $4040E`, `beq` at M 0xD2C2 and 0xD2CE), which a flag brings in whole. A stage brought in by
+ * neither is a conversion's error.
  */
-export function readStage3Background({
-  main,
-  mainInstructions,
-}: {
-  readonly main: Uint8Array;
-  readonly mainInstructions: Uint8Array;
-}): number {
-  instruction(mainInstructions, 0xde1a, [0xb06a, 0x0002], "the hills' routine's hold's end");
-  const [offset] = instruction(
-    mainInstructions,
-    0xde24,
-    [0x0c6d, null, 0x0006],
-    "the hill bringing stage 3's background",
-  );
-  instruction(mainInstructions, 0xde2c, [0x50f9, 0x0004, 0x2c16], "the background's flag set");
+export function readBackgroundChanges(
+  { main, mainInstructions }: { readonly main: Uint8Array; readonly mainInstructions: Uint8Array },
+  stages: number,
+  positions: number,
+): BackgroundChange[] {
+  instruction(mainInstructions, 0xd41a, [0x4a39, 0x0004, 0x2c16], "the background's redraw on its flag");
   instruction(mainInstructions, 0xd4de, [0x0c41, 0x0001, 0x6604, 0x323c, 0x0002], "stage 3's background in stage 2");
-  const hill = offset! % 8 === 0 ? readHills(main)[offset! / 8] : undefined;
-  if (!hill) throw romDiffers(`The hills' table has no hill at offset 0x${offset!.toString(16)}`);
-  return hill.holdEnd;
+  instruction(mainInstructions, 0xd71e, [0x50f9, 0x0004, 0x1f3a], "a stage's start's flag to the background");
+  instruction(mainInstructions, 0xd2da, [0x4a2d, 0x003a], "the column routine's new layers on that flag");
+  const passed = [0xd2c2, 0xd2ce].map((at) => {
+    const [stage] = instruction(
+      mainInstructions,
+      at,
+      [0x0c79, null, 0x0004, 0x040e, 0x6700],
+      'a stage the columns pass over',
+    );
+    return stage!;
+  });
+  const hills = readHills(main);
+  const flagged = (
+    [
+      [0xde1a, [0xb06a, 0x0002], 0xde24, (h: Hill) => h.holdEnd],
+      [0xde00, [0x3412, 0xb450], 0xde0a, (h: Hill) => h.start],
+    ] as const
+  ).map(([compare, words, at, position]) => {
+    instruction(mainInstructions, compare, words, "the hills' routine's phase end");
+    const [offset] = instruction(mainInstructions, at, [0x0c6d, null, 0x0006], 'a hill setting the flag');
+    instruction(mainInstructions, at + 8, [0x50f9, 0x0004, 0x2c16], "the background's flag set");
+    const hill = offset! % 8 === 0 ? hills[offset! / 8] : undefined;
+    if (!hill) throw romDiffers(`The hills' table has no hill at offset 0x${offset!.toString(16)}`);
+    const running = Math.floor(position(hill) / positions);
+    return { at: position(hill), stage: running === 1 ? 2 : running };
+  });
+  return Array.from({ length: stages - 1 }, (_, k) => {
+    const stage = k + 1;
+    if (!passed.includes(stage)) return { stage, at: stage * positions, byColumn: true };
+    const flag = flagged.find((f) => f.stage === stage);
+    if (!flag) throw romDiffers(`Stage ${stage + 1}'s background comes in by no flag and no column`);
+    return { stage, at: flag.at, byColumn: false };
+  });
 }
 
 /** The objects' templates' count and their long pointers after it, the first rival's object and the rivals. */
