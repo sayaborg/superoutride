@@ -10,7 +10,7 @@ import { goalSceneReads } from './outrun-goal-figures.js';
 import type { Stage } from './outrun-road.js';
 import type { EntryRead, ReadOutcome } from './outrun-scenery.js';
 
-/** A ground's palette words, the 15th and 16th its two colors, the 14 before the far horizon's shades. */
+/** A ground's palette words, the 15th and 16th its two colors, the 14 before the far ground's (`farColors`). */
 const GROUND_WORDS = 16;
 const GROUND_COLORS = [14, 15];
 /**
@@ -40,6 +40,8 @@ export function outrunAccount(
   main: Uint8Array,
   inputs: {
     readonly stages: readonly Stage[];
+    /** The ground's words the far ground's colors take, by index (`farColors`). */
+    readonly far: ReadonlySet<number>;
     readonly rows: readonly (readonly number[])[];
     readonly entries: readonly EntryRead[];
     readonly startReads: readonly (readonly ReadOutcome[])[];
@@ -117,7 +119,9 @@ export function outrunAccount(
       table: 'grounds',
       read: 'M 0x91F8',
       ...tally(
-        stages.flatMap(() => Array.from({ length: GROUND_WORDS }, (_, k) => GROUND_COLORS.includes(k))),
+        stages.flatMap(() =>
+          Array.from({ length: GROUND_WORDS }, (_, k) => GROUND_COLORS.includes(k) || inputs.far.has(k)),
+        ),
         (shown) => (shown ? 'placed' : 'unread'),
       ),
     }),

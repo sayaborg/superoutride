@@ -8,7 +8,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import type { OutrunPrograms } from './outrun-rom.js';
 import { instruction, long, s8, shiftCount, sword, u8, word } from '../cpu/program-words.js';
 import type { ProgramClock } from '../out-run-hardware/clock.js';
-import { readHeightCounts, readLineDistances } from '../out-run-hardware/hills.js';
+import { readFarColors, readHeightCounts, readLineDistances } from '../out-run-hardware/hills.js';
 import {
   readColors,
   readCurves,
@@ -118,10 +118,13 @@ export interface Stage extends Stretch {
    * the long at 0x17350 + 4 × number, the 15th and 16th; the 14 before shade the far horizon.
    */
   readonly groundStripes: readonly [number, number];
+  /** The ground's 16 palette words, RGB555: the far ground's colors by their indices (`farColors`). */
+  readonly groundWords: readonly number[];
   readonly path: Path;
 }
-/** Main CPU: the grounds' palette words, by ground number. */
+/** Main CPU: the grounds' palette words, by ground number, 16 each. */
 const GROUNDS = 0x17350;
+const GROUND_WORDS = 16;
 
 /**
  * Stage `number`'s block, the long at 0xE528 + number × 4: the addresses of its sky's and its ground's numbers, of the
@@ -148,6 +151,7 @@ export function readStage({ main, sub }: OutrunPrograms, number: number): Stage 
       const [a, b] = readColors(main, long(main, GROUNDS + 4 * ground) + 28, 2).rgb555;
       return [a!, b!] as const;
     })(),
+    groundWords: readColors(main, long(main, GROUNDS + 4 * ground), GROUND_WORDS).rgb555,
     ...stretch(main, pointer(6), pointer(7), pointer(8)),
     path: roadPath(sub, long(sub, STAGE_PATHS + number * 4)),
   };
@@ -359,6 +363,9 @@ const STRIPES_AT = 0x1aca;
  */
 export const lineDistances = ({ sub }: OutrunPrograms, clock: ProgramClock) =>
   readLineDistances(sub, STRIPES_AT, clock.lines, clock);
+
+/** The far ground's colors by `clock` (`readFarColors`), read from the same stripes. */
+export const farColors = ({ sub }: OutrunPrograms, clock: ProgramClock) => readFarColors(sub, STRIPES_AT, clock);
 
 /** The height tables a list of width and height points names: its kind 0 points' values. */
 const heightNumbers = (points: readonly WidthHeightPoint[]) => points.filter((p) => p.kind === 0).map((p) => p.value);

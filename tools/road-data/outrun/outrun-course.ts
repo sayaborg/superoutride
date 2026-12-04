@@ -23,6 +23,7 @@ import {
   readSceneryType,
   goalNumber,
   lineDistances,
+  farColors,
   readClock,
   readStage,
   readStageChangeFrames,
@@ -105,6 +106,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       name: route.name,
       tables,
       distances,
+      farColors: farColors(programs, clock),
       kmh,
       changeFrames: readStageChangeFrames(programs, clock),
       cameraDistance: cameraDistance(CAMERA_DEFINITION),
@@ -205,6 +207,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       skyBands: skyBands.bands,
       account: outrunAccount(programs.main, {
         stages: rows.flat().map((number) => stages.get(number)!),
+        far: new Set(farColors(programs, clock).map((c) => c.index)),
         rows,
         entries,
         startReads,

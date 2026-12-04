@@ -8,7 +8,7 @@
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, s8, sword, u8, word } from '../cpu/program-words.js';
 import type { ProgramClock } from '../out-run-hardware/clock.js';
-import { readHeightCounts, readLineDistances } from '../out-run-hardware/hills.js';
+import { readFarColors, readHeightCounts, readLineDistances } from '../out-run-hardware/hills.js';
 import {
   pathTurn,
   readColors,
@@ -255,6 +255,9 @@ const STRIPES_AT = 0x1a16;
  */
 export const lineDistances = ({ sub }: TurboOutrunPrograms, clock: ProgramClock) =>
   readLineDistances(sub, STRIPES_AT, clock.lines, clock);
+
+/** The far ground's colors by `clock` (`readFarColors`), read from the same stripes. */
+export const farColors = ({ sub }: TurboOutrunPrograms, clock: ProgramClock) => readFarColors(sub, STRIPES_AT, clock);
 
 /** The height tables TURBO OUTRUN's courses run, ascending: those its stages' width and height points name. */
 export function turboOutrunCourseTables(programs: TurboOutrunPrograms): number[] {

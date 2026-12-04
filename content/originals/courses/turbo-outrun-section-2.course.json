@@ -1251,7 +1251,25 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -1260,7 +1278,25 @@
           "end": { "joint": "s0", "offset": 0.17284 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -1274,7 +1310,25 @@
               "end": { "joint": "s0", "offset": 6.493827 },
               "left": null,
               "right": null,
-              "color": 71,
+              "color": {
+                "near": 71,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 70 },
+                  { "beyond": 113.77777777777777, "color": 70 },
+                  { "beyond": 132.74074074074073, "color": 69 },
+                  { "beyond": 143.36, "color": 69 },
+                  { "beyond": 159.2888888888889, "color": 68 },
+                  { "beyond": 174.82926829268294, "color": 68 },
+                  { "beyond": 199.11111111111111, "color": 67 },
+                  { "beyond": 224, "color": 67 },
+                  { "beyond": 265.48148148148147, "color": 66 },
+                  { "beyond": 311.6521739130435, "color": 66 },
+                  { "beyond": 398.22222222222223, "color": 66 },
+                  { "beyond": 512, "color": 65 },
+                  { "beyond": 796.4444444444445, "color": 65 },
+                  { "beyond": 1433.6, "color": 65 }
+                ]
+              },
               "material": null
             }
           ]
@@ -11625,7 +11679,25 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -11639,7 +11711,25 @@
               "end": { "joint": "c0", "offset": 4.841502 },
               "left": null,
               "right": null,
-              "color": 71,
+              "color": {
+                "near": 71,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 70 },
+                  { "beyond": 113.77777777777777, "color": 70 },
+                  { "beyond": 132.74074074074073, "color": 69 },
+                  { "beyond": 143.36, "color": 69 },
+                  { "beyond": 159.2888888888889, "color": 68 },
+                  { "beyond": 174.82926829268294, "color": 68 },
+                  { "beyond": 199.11111111111111, "color": 67 },
+                  { "beyond": 224, "color": 67 },
+                  { "beyond": 265.48148148148147, "color": 66 },
+                  { "beyond": 311.6521739130435, "color": 66 },
+                  { "beyond": 398.22222222222223, "color": 66 },
+                  { "beyond": 512, "color": 65 },
+                  { "beyond": 796.4444444444445, "color": 65 },
+                  { "beyond": 1433.6, "color": 65 }
+                ]
+              },
               "material": null
             }
           ]
@@ -11650,7 +11740,25 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -21976,7 +22084,25 @@
           "end": { "joint": "end", "offset": -21 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -21985,7 +22111,25 @@
           "end": { "joint": "c0", "offset": 1.555214 },
           "left": null,
           "right": null,
-          "color": 71,
+          "color": {
+            "near": 71,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 70 },
+              { "beyond": 113.77777777777777, "color": 70 },
+              { "beyond": 132.74074074074073, "color": 69 },
+              { "beyond": 143.36, "color": 69 },
+              { "beyond": 159.2888888888889, "color": 68 },
+              { "beyond": 174.82926829268294, "color": 68 },
+              { "beyond": 199.11111111111111, "color": 67 },
+              { "beyond": 224, "color": 67 },
+              { "beyond": 265.48148148148147, "color": 66 },
+              { "beyond": 311.6521739130435, "color": 66 },
+              { "beyond": 398.22222222222223, "color": 66 },
+              { "beyond": 512, "color": 65 },
+              { "beyond": 796.4444444444445, "color": 65 },
+              { "beyond": 1433.6, "color": 65 }
+            ]
+          },
           "material": null
         },
         {
@@ -21999,7 +22143,25 @@
               "end": { "joint": "c0", "offset": 7.876201 },
               "left": null,
               "right": null,
-              "color": 71,
+              "color": {
+                "near": 71,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 70 },
+                  { "beyond": 113.77777777777777, "color": 70 },
+                  { "beyond": 132.74074074074073, "color": 69 },
+                  { "beyond": 143.36, "color": 69 },
+                  { "beyond": 159.2888888888889, "color": 68 },
+                  { "beyond": 174.82926829268294, "color": 68 },
+                  { "beyond": 199.11111111111111, "color": 67 },
+                  { "beyond": 224, "color": 67 },
+                  { "beyond": 265.48148148148147, "color": 66 },
+                  { "beyond": 311.6521739130435, "color": 66 },
+                  { "beyond": 398.22222222222223, "color": 66 },
+                  { "beyond": 512, "color": 65 },
+                  { "beyond": 796.4444444444445, "color": 65 },
+                  { "beyond": 1433.6, "color": 65 }
+                ]
+              },
               "material": null
             }
           ]
@@ -22010,7 +22172,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 71, "to": 25292 },
+          "color": {
+            "near": { "from": 71, "to": 25292 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 70, "to": 25292 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 70, "to": 24234 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 69, "to": 25292 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 69, "to": 24234 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 68, "to": 24267 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 68, "to": 25292 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 67, "to": 25325 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 67, "to": 25326 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 66, "to": 26383 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 66, "to": 26384 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 66, "to": 26417 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 65, "to": 27442 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 65, "to": 27475 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 65, "to": 27476 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -22024,7 +22246,67 @@
               "end": { "joint": "end", "offset": -16.049383 },
               "left": null,
               "right": null,
-              "color": { "from": 71, "to": 24234 },
+              "color": {
+                "near": { "from": 71, "to": 24234 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 70, "to": 25292 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 70, "to": 24234 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 69, "to": 25292 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 69, "to": 24234 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 68, "to": 24267 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 68, "to": 25292 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 67, "to": 25325 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 67, "to": 25326 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 66, "to": 26383 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 66, "to": 26384 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 66, "to": 26417 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 65, "to": 27442 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 65, "to": 27475 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 65, "to": 27476 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -22035,7 +22317,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 71, "to": 24234 },
+          "color": {
+            "near": { "from": 71, "to": 24234 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 70, "to": 25292 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 70, "to": 24234 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 69, "to": 25292 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 69, "to": 24234 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 68, "to": 24267 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 68, "to": 25292 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 67, "to": 25325 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 67, "to": 25326 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 66, "to": 26383 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 66, "to": 26384 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 66, "to": 26417 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 65, "to": 27442 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 65, "to": 27475 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 65, "to": 27476 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -31226,7 +31568,67 @@
           "end": { "joint": "c2", "offset": 44.701503 },
           "left": null,
           "right": null,
-          "color": { "from": 71, "to": 25292 },
+          "color": {
+            "near": { "from": 71, "to": 25292 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 70, "to": 25292 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 70, "to": 24234 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 69, "to": 25292 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 69, "to": 24234 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 68, "to": 24267 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 68, "to": 25292 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 67, "to": 25325 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 67, "to": 25326 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 66, "to": 26383 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 66, "to": 26384 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 66, "to": 26417 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 65, "to": 27442 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 65, "to": 27475 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 65, "to": 27476 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -31235,7 +31637,67 @@
           "end": { "joint": "c0", "offset": 2.91358 },
           "left": null,
           "right": null,
-          "color": { "from": 71, "to": 24234 },
+          "color": {
+            "near": { "from": 71, "to": 24234 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 70, "to": 25292 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 70, "to": 24234 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 69, "to": 25292 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 69, "to": 24234 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 68, "to": 24267 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 68, "to": 25292 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 67, "to": 25325 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 67, "to": 25326 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 66, "to": 26383 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 66, "to": 26384 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 66, "to": 26417 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 65, "to": 27442 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 65, "to": 27475 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 65, "to": 27476 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -31249,7 +31711,67 @@
               "end": { "joint": "c0", "offset": 9.234568 },
               "left": null,
               "right": null,
-              "color": { "from": 71, "to": 24234 },
+              "color": {
+                "near": { "from": 71, "to": 24234 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 70, "to": 25292 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 70, "to": 24234 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 69, "to": 25292 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 69, "to": 24234 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 68, "to": 24267 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 68, "to": 25292 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 67, "to": 25325 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 67, "to": 25326 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 66, "to": 26383 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 66, "to": 26384 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 66, "to": 26417 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 65, "to": 27442 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 65, "to": 27475 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 65, "to": 27476 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -31260,7 +31782,67 @@
           "end": { "joint": "c2", "offset": 44.701503 },
           "left": null,
           "right": null,
-          "color": { "from": 71, "to": 24234 },
+          "color": {
+            "near": { "from": 71, "to": 24234 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 70, "to": 25292 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 70, "to": 24234 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 69, "to": 25292 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 69, "to": 24234 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 68, "to": 24267 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 68, "to": 25292 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 67, "to": 25325 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 67, "to": 25326 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 66, "to": 26383 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 66, "to": 26384 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 66, "to": 26417 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 65, "to": 27442 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 65, "to": 27475 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 65, "to": 27476 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -31269,7 +31851,25 @@
           "end": { "joint": "s33", "offset": -0.149738 },
           "left": null,
           "right": null,
-          "color": 25292,
+          "color": {
+            "near": 25292,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 25292 },
+              { "beyond": 113.77777777777777, "color": 24234 },
+              { "beyond": 132.74074074074073, "color": 25292 },
+              { "beyond": 143.36, "color": 24234 },
+              { "beyond": 159.2888888888889, "color": 24267 },
+              { "beyond": 174.82926829268294, "color": 25292 },
+              { "beyond": 199.11111111111111, "color": 25325 },
+              { "beyond": 224, "color": 25326 },
+              { "beyond": 265.48148148148147, "color": 26383 },
+              { "beyond": 311.6521739130435, "color": 26384 },
+              { "beyond": 398.22222222222223, "color": 26417 },
+              { "beyond": 512, "color": 27442 },
+              { "beyond": 796.4444444444445, "color": 27475 },
+              { "beyond": 1433.6, "color": 27476 }
+            ]
+          },
           "material": null
         },
         {
@@ -31278,7 +31878,25 @@
           "end": { "joint": "c2", "offset": 46.096565 },
           "left": null,
           "right": null,
-          "color": 24234,
+          "color": {
+            "near": 24234,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 25292 },
+              { "beyond": 113.77777777777777, "color": 24234 },
+              { "beyond": 132.74074074074073, "color": 25292 },
+              { "beyond": 143.36, "color": 24234 },
+              { "beyond": 159.2888888888889, "color": 24267 },
+              { "beyond": 174.82926829268294, "color": 25292 },
+              { "beyond": 199.11111111111111, "color": 25325 },
+              { "beyond": 224, "color": 25326 },
+              { "beyond": 265.48148148148147, "color": 26383 },
+              { "beyond": 311.6521739130435, "color": 26384 },
+              { "beyond": 398.22222222222223, "color": 26417 },
+              { "beyond": 512, "color": 27442 },
+              { "beyond": 796.4444444444445, "color": 27475 },
+              { "beyond": 1433.6, "color": 27476 }
+            ]
+          },
           "material": null
         },
         {
@@ -31292,7 +31910,25 @@
               "end": { "joint": "c2", "offset": 52.417552 },
               "left": null,
               "right": null,
-              "color": 24234,
+              "color": {
+                "near": 24234,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 25292 },
+                  { "beyond": 113.77777777777777, "color": 24234 },
+                  { "beyond": 132.74074074074073, "color": 25292 },
+                  { "beyond": 143.36, "color": 24234 },
+                  { "beyond": 159.2888888888889, "color": 24267 },
+                  { "beyond": 174.82926829268294, "color": 25292 },
+                  { "beyond": 199.11111111111111, "color": 25325 },
+                  { "beyond": 224, "color": 25326 },
+                  { "beyond": 265.48148148148147, "color": 26383 },
+                  { "beyond": 311.6521739130435, "color": 26384 },
+                  { "beyond": 398.22222222222223, "color": 26417 },
+                  { "beyond": 512, "color": 27442 },
+                  { "beyond": 796.4444444444445, "color": 27475 },
+                  { "beyond": 1433.6, "color": 27476 }
+                ]
+              },
               "material": null
             }
           ]
@@ -31303,7 +31939,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 25292, "to": 21200 },
+          "color": {
+            "near": { "from": 25292, "to": 21200 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 25292, "to": 21200 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 24234, "to": 21200 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 25292, "to": 21167 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 24234, "to": 21167 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 24267, "to": 21134 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 25292, "to": 21134 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 25325, "to": 21068 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 25326, "to": 21068 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 26383, "to": 21035 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 26384, "to": 21035 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 26417, "to": 21002 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 27442, "to": 21002 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 27475, "to": 20969 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 27476, "to": 20969 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -31317,7 +32013,67 @@
               "end": { "joint": "s33", "offset": 4.603349 },
               "left": null,
               "right": null,
-              "color": { "from": 24234, "to": 21167 },
+              "color": {
+                "near": { "from": 24234, "to": 21167 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 25292, "to": 21200 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 24234, "to": 21200 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 25292, "to": 21167 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 24234, "to": 21167 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 24267, "to": 21134 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 25292, "to": 21134 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 25325, "to": 21068 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 25326, "to": 21068 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 26383, "to": 21035 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 26384, "to": 21035 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 26417, "to": 21002 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 27442, "to": 21002 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 27475, "to": 20969 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 27476, "to": 20969 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -31328,7 +32084,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 24234, "to": 21167 },
+          "color": {
+            "near": { "from": 24234, "to": 21167 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 25292, "to": 21200 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 24234, "to": 21200 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 25292, "to": 21167 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 24234, "to": 21167 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 24267, "to": 21134 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 25292, "to": 21134 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 25325, "to": 21068 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 25326, "to": 21068 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 26383, "to": 21035 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 26384, "to": 21035 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 26417, "to": 21002 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 27442, "to": 21002 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 27475, "to": 20969 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 27476, "to": 20969 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -63883,7 +64699,67 @@
           "end": { "joint": "c2", "offset": 30.682679 },
           "left": null,
           "right": null,
-          "color": { "from": 25292, "to": 21200 },
+          "color": {
+            "near": { "from": 25292, "to": 21200 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 25292, "to": 21200 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 24234, "to": 21200 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 25292, "to": 21167 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 24234, "to": 21167 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 24267, "to": 21134 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 25292, "to": 21134 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 25325, "to": 21068 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 25326, "to": 21068 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 26383, "to": 21035 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 26384, "to": 21035 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 26417, "to": 21002 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 27442, "to": 21002 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 27475, "to": 20969 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 27476, "to": 20969 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -63892,7 +64768,67 @@
           "end": { "joint": "s0", "offset": 2.71605 },
           "left": null,
           "right": null,
-          "color": { "from": 24234, "to": 21167 },
+          "color": {
+            "near": { "from": 24234, "to": 21167 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 25292, "to": 21200 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 24234, "to": 21200 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 25292, "to": 21167 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 24234, "to": 21167 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 24267, "to": 21134 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 25292, "to": 21134 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 25325, "to": 21068 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 25326, "to": 21068 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 26383, "to": 21035 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 26384, "to": 21035 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 26417, "to": 21002 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 27442, "to": 21002 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 27475, "to": 20969 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 27476, "to": 20969 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -63906,7 +64842,67 @@
               "end": { "joint": "s0", "offset": 9.037037 },
               "left": null,
               "right": null,
-              "color": { "from": 24234, "to": 21167 },
+              "color": {
+                "near": { "from": 24234, "to": 21167 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 25292, "to": 21200 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 24234, "to": 21200 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 25292, "to": 21167 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 24234, "to": 21167 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 24267, "to": 21134 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 25292, "to": 21134 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 25325, "to": 21068 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 25326, "to": 21068 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 26383, "to": 21035 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 26384, "to": 21035 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 26417, "to": 21002 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 27442, "to": 21002 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 27475, "to": 20969 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 27476, "to": 20969 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -63917,7 +64913,67 @@
           "end": { "joint": "c2", "offset": 30.682679 },
           "left": null,
           "right": null,
-          "color": { "from": 24234, "to": 21167 },
+          "color": {
+            "near": { "from": 24234, "to": 21167 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 25292, "to": 21200 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 24234, "to": 21200 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 25292, "to": 21167 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 24234, "to": 21167 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 24267, "to": 21134 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 25292, "to": 21134 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 25325, "to": 21068 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 25326, "to": 21068 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 26383, "to": 21035 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 26384, "to": 21035 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 26417, "to": 21002 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 27442, "to": 21002 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 27475, "to": 20969 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 27476, "to": 20969 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -63926,7 +64982,25 @@
           "end": { "joint": "end", "offset": -21 },
           "left": null,
           "right": null,
-          "color": 21200,
+          "color": {
+            "near": 21200,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 21200 },
+              { "beyond": 113.77777777777777, "color": 21200 },
+              { "beyond": 132.74074074074073, "color": 21167 },
+              { "beyond": 143.36, "color": 21167 },
+              { "beyond": 159.2888888888889, "color": 21134 },
+              { "beyond": 174.82926829268294, "color": 21134 },
+              { "beyond": 199.11111111111111, "color": 21068 },
+              { "beyond": 224, "color": 21068 },
+              { "beyond": 265.48148148148147, "color": 21035 },
+              { "beyond": 311.6521739130435, "color": 21035 },
+              { "beyond": 398.22222222222223, "color": 21002 },
+              { "beyond": 512, "color": 21002 },
+              { "beyond": 796.4444444444445, "color": 20969 },
+              { "beyond": 1433.6, "color": 20969 }
+            ]
+          },
           "material": null
         },
         {
@@ -63935,7 +65009,25 @@
           "end": { "joint": "c2", "offset": 31.88021 },
           "left": null,
           "right": null,
-          "color": 21167,
+          "color": {
+            "near": 21167,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 21200 },
+              { "beyond": 113.77777777777777, "color": 21200 },
+              { "beyond": 132.74074074074073, "color": 21167 },
+              { "beyond": 143.36, "color": 21167 },
+              { "beyond": 159.2888888888889, "color": 21134 },
+              { "beyond": 174.82926829268294, "color": 21134 },
+              { "beyond": 199.11111111111111, "color": 21068 },
+              { "beyond": 224, "color": 21068 },
+              { "beyond": 265.48148148148147, "color": 21035 },
+              { "beyond": 311.6521739130435, "color": 21035 },
+              { "beyond": 398.22222222222223, "color": 21002 },
+              { "beyond": 512, "color": 21002 },
+              { "beyond": 796.4444444444445, "color": 20969 },
+              { "beyond": 1433.6, "color": 20969 }
+            ]
+          },
           "material": null
         },
         {
@@ -63949,7 +65041,25 @@
               "end": { "joint": "c2", "offset": 38.201198 },
               "left": null,
               "right": null,
-              "color": 21167,
+              "color": {
+                "near": 21167,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 21200 },
+                  { "beyond": 113.77777777777777, "color": 21200 },
+                  { "beyond": 132.74074074074073, "color": 21167 },
+                  { "beyond": 143.36, "color": 21167 },
+                  { "beyond": 159.2888888888889, "color": 21134 },
+                  { "beyond": 174.82926829268294, "color": 21134 },
+                  { "beyond": 199.11111111111111, "color": 21068 },
+                  { "beyond": 224, "color": 21068 },
+                  { "beyond": 265.48148148148147, "color": 21035 },
+                  { "beyond": 311.6521739130435, "color": 21035 },
+                  { "beyond": 398.22222222222223, "color": 21002 },
+                  { "beyond": 512, "color": 21002 },
+                  { "beyond": 796.4444444444445, "color": 20969 },
+                  { "beyond": 1433.6, "color": 20969 }
+                ]
+              },
               "material": null
             }
           ]
@@ -63960,7 +65070,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 21200, "to": 32763 },
+          "color": {
+            "near": { "from": 21200, "to": 32763 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 21200, "to": 32763 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 21200, "to": 32764 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 21167, "to": 32763 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 21167, "to": 32764 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 21134, "to": 32763 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 21134, "to": 32764 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 21068, "to": 32763 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 21068, "to": 32762 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 21035, "to": 32761 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 21035, "to": 32760 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 21002, "to": 32759 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 21002, "to": 32758 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 20969, "to": 32759 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 20969, "to": 32758 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -63974,7 +65144,67 @@
               "end": { "joint": "end", "offset": -16.444444 },
               "left": null,
               "right": null,
-              "color": { "from": 21167, "to": 32764 },
+              "color": {
+                "near": { "from": 21167, "to": 32764 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 21200, "to": 32763 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 21200, "to": 32764 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 21167, "to": 32763 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 21167, "to": 32764 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 21134, "to": 32763 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 21134, "to": 32764 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 21068, "to": 32763 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 21068, "to": 32762 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 21035, "to": 32761 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 21035, "to": 32760 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 21002, "to": 32759 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 21002, "to": 32758 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 20969, "to": 32759 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 20969, "to": 32758 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -63985,7 +65215,67 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": { "from": 21167, "to": 32764 },
+          "color": {
+            "near": { "from": 21167, "to": 32764 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 21200, "to": 32763 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 21200, "to": 32764 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 21167, "to": 32763 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 21167, "to": 32764 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 21134, "to": 32763 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 21134, "to": 32764 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 21068, "to": 32763 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 21068, "to": 32762 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 21035, "to": 32761 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 21035, "to": 32760 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 21002, "to": 32759 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 21002, "to": 32758 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 20969, "to": 32759 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 20969, "to": 32758 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -83090,7 +84380,67 @@
           "end": { "joint": "c3", "offset": -5.365725 },
           "left": null,
           "right": null,
-          "color": { "from": 21200, "to": 32763 },
+          "color": {
+            "near": { "from": 21200, "to": 32763 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 21200, "to": 32763 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 21200, "to": 32764 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 21167, "to": 32763 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 21167, "to": 32764 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 21134, "to": 32763 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 21134, "to": 32764 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 21068, "to": 32763 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 21068, "to": 32762 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 21035, "to": 32761 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 21035, "to": 32760 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 21002, "to": 32759 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 21002, "to": 32758 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 20969, "to": 32759 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 20969, "to": 32758 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -83099,7 +84449,67 @@
           "end": { "joint": "c0", "offset": 2.518519 },
           "left": null,
           "right": null,
-          "color": { "from": 21167, "to": 32764 },
+          "color": {
+            "near": { "from": 21167, "to": 32764 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 21200, "to": 32763 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 21200, "to": 32764 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 21167, "to": 32763 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 21167, "to": 32764 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 21134, "to": 32763 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 21134, "to": 32764 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 21068, "to": 32763 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 21068, "to": 32762 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 21035, "to": 32761 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 21035, "to": 32760 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 21002, "to": 32759 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 21002, "to": 32758 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 20969, "to": 32759 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 20969, "to": 32758 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -83113,7 +84523,67 @@
               "end": { "joint": "c0", "offset": 8.839507 },
               "left": null,
               "right": null,
-              "color": { "from": 21167, "to": 32764 },
+              "color": {
+                "near": { "from": 21167, "to": 32764 },
+                "far": [
+                  {
+                    "beyond": 99.55555555555556,
+                    "color": { "from": 21200, "to": 32763 }
+                  },
+                  {
+                    "beyond": 113.77777777777777,
+                    "color": { "from": 21200, "to": 32764 }
+                  },
+                  {
+                    "beyond": 132.74074074074073,
+                    "color": { "from": 21167, "to": 32763 }
+                  },
+                  {
+                    "beyond": 143.36,
+                    "color": { "from": 21167, "to": 32764 }
+                  },
+                  {
+                    "beyond": 159.2888888888889,
+                    "color": { "from": 21134, "to": 32763 }
+                  },
+                  {
+                    "beyond": 174.82926829268294,
+                    "color": { "from": 21134, "to": 32764 }
+                  },
+                  {
+                    "beyond": 199.11111111111111,
+                    "color": { "from": 21068, "to": 32763 }
+                  },
+                  {
+                    "beyond": 224,
+                    "color": { "from": 21068, "to": 32762 }
+                  },
+                  {
+                    "beyond": 265.48148148148147,
+                    "color": { "from": 21035, "to": 32761 }
+                  },
+                  {
+                    "beyond": 311.6521739130435,
+                    "color": { "from": 21035, "to": 32760 }
+                  },
+                  {
+                    "beyond": 398.22222222222223,
+                    "color": { "from": 21002, "to": 32759 }
+                  },
+                  {
+                    "beyond": 512,
+                    "color": { "from": 21002, "to": 32758 }
+                  },
+                  {
+                    "beyond": 796.4444444444445,
+                    "color": { "from": 20969, "to": 32759 }
+                  },
+                  {
+                    "beyond": 1433.6,
+                    "color": { "from": 20969, "to": 32758 }
+                  }
+                ]
+              },
               "material": null
             }
           ]
@@ -83124,7 +84594,67 @@
           "end": { "joint": "c3", "offset": -5.365725 },
           "left": null,
           "right": null,
-          "color": { "from": 21167, "to": 32764 },
+          "color": {
+            "near": { "from": 21167, "to": 32764 },
+            "far": [
+              {
+                "beyond": 99.55555555555556,
+                "color": { "from": 21200, "to": 32763 }
+              },
+              {
+                "beyond": 113.77777777777777,
+                "color": { "from": 21200, "to": 32764 }
+              },
+              {
+                "beyond": 132.74074074074073,
+                "color": { "from": 21167, "to": 32763 }
+              },
+              {
+                "beyond": 143.36,
+                "color": { "from": 21167, "to": 32764 }
+              },
+              {
+                "beyond": 159.2888888888889,
+                "color": { "from": 21134, "to": 32763 }
+              },
+              {
+                "beyond": 174.82926829268294,
+                "color": { "from": 21134, "to": 32764 }
+              },
+              {
+                "beyond": 199.11111111111111,
+                "color": { "from": 21068, "to": 32763 }
+              },
+              {
+                "beyond": 224,
+                "color": { "from": 21068, "to": 32762 }
+              },
+              {
+                "beyond": 265.48148148148147,
+                "color": { "from": 21035, "to": 32761 }
+              },
+              {
+                "beyond": 311.6521739130435,
+                "color": { "from": 21035, "to": 32760 }
+              },
+              {
+                "beyond": 398.22222222222223,
+                "color": { "from": 21002, "to": 32759 }
+              },
+              {
+                "beyond": 512,
+                "color": { "from": 21002, "to": 32758 }
+              },
+              {
+                "beyond": 796.4444444444445,
+                "color": { "from": 20969, "to": 32759 }
+              },
+              {
+                "beyond": 1433.6,
+                "color": { "from": 20969, "to": 32758 }
+              }
+            ]
+          },
           "material": null
         },
         {
@@ -83133,7 +84663,25 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 32763,
+          "color": {
+            "near": 32763,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 32763 },
+              { "beyond": 113.77777777777777, "color": 32764 },
+              { "beyond": 132.74074074074073, "color": 32763 },
+              { "beyond": 143.36, "color": 32764 },
+              { "beyond": 159.2888888888889, "color": 32763 },
+              { "beyond": 174.82926829268294, "color": 32764 },
+              { "beyond": 199.11111111111111, "color": 32763 },
+              { "beyond": 224, "color": 32762 },
+              { "beyond": 265.48148148148147, "color": 32761 },
+              { "beyond": 311.6521739130435, "color": 32760 },
+              { "beyond": 398.22222222222223, "color": 32759 },
+              { "beyond": 512, "color": 32758 },
+              { "beyond": 796.4444444444445, "color": 32759 },
+              { "beyond": 1433.6, "color": 32758 }
+            ]
+          },
           "material": null
         },
         {
@@ -83142,7 +84690,25 @@
           "end": { "joint": "c3", "offset": -4.365724 },
           "left": null,
           "right": null,
-          "color": 32764,
+          "color": {
+            "near": 32764,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 32763 },
+              { "beyond": 113.77777777777777, "color": 32764 },
+              { "beyond": 132.74074074074073, "color": 32763 },
+              { "beyond": 143.36, "color": 32764 },
+              { "beyond": 159.2888888888889, "color": 32763 },
+              { "beyond": 174.82926829268294, "color": 32764 },
+              { "beyond": 199.11111111111111, "color": 32763 },
+              { "beyond": 224, "color": 32762 },
+              { "beyond": 265.48148148148147, "color": 32761 },
+              { "beyond": 311.6521739130435, "color": 32760 },
+              { "beyond": 398.22222222222223, "color": 32759 },
+              { "beyond": 512, "color": 32758 },
+              { "beyond": 796.4444444444445, "color": 32759 },
+              { "beyond": 1433.6, "color": 32758 }
+            ]
+          },
           "material": null
         },
         {
@@ -83156,7 +84722,25 @@
               "end": { "joint": "c4", "offset": -0.047427 },
               "left": null,
               "right": null,
-              "color": 32764,
+              "color": {
+                "near": 32764,
+                "far": [
+                  { "beyond": 99.55555555555556, "color": 32763 },
+                  { "beyond": 113.77777777777777, "color": 32764 },
+                  { "beyond": 132.74074074074073, "color": 32763 },
+                  { "beyond": 143.36, "color": 32764 },
+                  { "beyond": 159.2888888888889, "color": 32763 },
+                  { "beyond": 174.82926829268294, "color": 32764 },
+                  { "beyond": 199.11111111111111, "color": 32763 },
+                  { "beyond": 224, "color": 32762 },
+                  { "beyond": 265.48148148148147, "color": 32761 },
+                  { "beyond": 311.6521739130435, "color": 32760 },
+                  { "beyond": 398.22222222222223, "color": 32759 },
+                  { "beyond": 512, "color": 32758 },
+                  { "beyond": 796.4444444444445, "color": 32759 },
+                  { "beyond": 1433.6, "color": 32758 }
+                ]
+              },
               "material": null
             }
           ]
@@ -83167,7 +84751,25 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 32764,
+          "color": {
+            "near": 32764,
+            "far": [
+              { "beyond": 99.55555555555556, "color": 32763 },
+              { "beyond": 113.77777777777777, "color": 32764 },
+              { "beyond": 132.74074074074073, "color": 32763 },
+              { "beyond": 143.36, "color": 32764 },
+              { "beyond": 159.2888888888889, "color": 32763 },
+              { "beyond": 174.82926829268294, "color": 32764 },
+              { "beyond": 199.11111111111111, "color": 32763 },
+              { "beyond": 224, "color": 32762 },
+              { "beyond": 265.48148148148147, "color": 32761 },
+              { "beyond": 311.6521739130435, "color": 32760 },
+              { "beyond": 398.22222222222223, "color": 32759 },
+              { "beyond": 512, "color": 32758 },
+              { "beyond": 796.4444444444445, "color": 32759 },
+              { "beyond": 1433.6, "color": 32758 }
+            ]
+          },
           "material": null
         },
         {

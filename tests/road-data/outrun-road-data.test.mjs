@@ -502,6 +502,7 @@ test('a last stage and its goal become a course: lanes, plan as its path, finish
     tables: new Map([[0, flat]]),
     kmh: 293,
     cameraDistance: 6,
+    farColors: [],
     objects: () => ({ placements: [], checkpoints: [], report: null }),
     sky: () => ({ image: 'coast-sky', horizonY: 320 }),
     stageName: () => 'TEST',

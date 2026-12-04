@@ -66,8 +66,8 @@ fork leads to the next row's stage at the same place and the right road to the o
   units above the road.
 - **Fork stretch.** Three longs at 0x1DFA4: its curves', widths and heights', and scenery's addresses.
 - **Grounds.** The long at 0x17350 + 4 × a stage's ground word (its block's sixth long points at it) addresses 16
-  palette words: the 15th and 16th are the ground's two colors, half 0 and half 1; the 14 before shade the far horizon
-  and are not used.
+  palette words: the 15th and 16th are the ground's two colors, half 0 and half 1; the 14 before are the far ground's
+  ([The far ground's colors](original-road-data.md#the-far-grounds-colors)).
 - **Goal numbers.** The byte at 0xE4EC + a stage's place in the stage table (row r from 8r) numbers the goal stretch it
   ends in.
 - **Goal stretches.** Five longs at 0xE514, each a block of three longs: a goal stretch's curves', widths and heights',
@@ -867,8 +867,8 @@ over the roads raised, a row a table:
 - **Road colors** (M 0x91F8), each stage's centre line's, lane lines', edges' and surface's four words: the first two
   of each color but the centre line's are placed; the next two where they repeat them, and the centre line's where
   they are the surface's halves, in which the road is drawn; any other is `unread`.
-- **Grounds** (M 0x91F8), each stage's ground's 16 words: its 15th and 16th are placed, the 14 far horizon shades are
-  `unread`.
+- **Grounds** (M 0x91F8), each stage's ground's 16 words: its 15th and 16th, and the 14 before them as the far ground's
+  colors, are placed.
 
 OUTRUN has no passages.
 

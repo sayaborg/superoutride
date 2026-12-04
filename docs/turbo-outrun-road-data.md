@@ -58,7 +58,7 @@ what this chapter says of its code was found. Both CPUs are 68000s; the main CPU
   line's, lane lines', edges' and surface's four palette words each, the ground word, then the curves, widths and
   heights, and scenery, each in OUTRUN's format ([Main CPU](outrun-road-data.md#main-cpu)). The sky word numbers its
   ramp, the long at 0x232E0 + 4 × it (64 words); the ground word its 16 words, the long at 0x230A0 + 4 × it, the 15th
-  and 16th its halves. Every stage has its gate at scenery point 1358: one CHECK POINT gate (type 3), the last stage's
+  and 16th its halves, the 14 before the far ground's ([The far ground's colors](original-road-data.md#the-far-grounds-colors)). Every stage has its gate at scenery point 1358: one CHECK POINT gate (type 3), the last stage's
   GOAL (type 68).
 - **Scenery types.** Type t is the long at 0x39B16 + 4t: {signed word turn (negative turns the pattern's 32 bits, else
   its upper 16), long pattern, u8 items, u8 step}, then 8-byte items {u8 flags (bit 0 mirrors, bit 1 sets its depth to
@@ -436,8 +436,8 @@ The conversion's report holds TURBO OUTRUN's [read account](original-road-data.m
 - **Road colors** (M 0x1800), each stage's centre line's, lane lines', edges' and surface's four words: each color's
   first two are placed, and its next two, road 1's, where they are road 0's; the centre line's are `empty`, the road
   ROM's picture drawing no centre line; any other is `unread`.
-- **Grounds** (M 0x1800), each stage's ground's 16 words: its 15th and 16th are placed, the 14 far horizon shades are
-  `unread`.
+- **Grounds** (M 0x1800), each stage's ground's 16 words: its 15th and 16th, and the 14 before them as the far ground's
+  colors, are placed.
 
 TURBO OUTRUN has no passages: its bridges and arches are scenery items.
 

@@ -8,7 +8,7 @@ import { readStartFigures, readAllStartObjects } from './turbo-outrun-start.js';
 import type { TurboOutrunStage } from './turbo-outrun-road.js';
 import type { ItemRead, StandingObject } from './turbo-outrun-scenery.js';
 
-/** A ground's palette words, the 15th and 16th its two colors, the 14 before the far horizon's shades. */
+/** A ground's palette words, the 15th and 16th its two colors, the 14 before the far ground's (`farColors`). */
 const GROUND_WORDS = 16;
 const GROUND_COLORS = [14, 15];
 
@@ -33,6 +33,8 @@ export function turboOutrunAccount(
   main: Uint8Array,
   inputs: {
     readonly stages: readonly TurboOutrunStage[];
+    /** The ground's words the far ground's colors take, by index (`farColors`). */
+    readonly far: ReadonlySet<number>;
     readonly legs: readonly (readonly number[])[];
     readonly reads: readonly ItemRead[];
     readonly belowGround: ReadonlySet<StandingObject>;
@@ -86,7 +88,9 @@ export function turboOutrunAccount(
       table: 'grounds',
       read: 'M 0x1800',
       ...tally(
-        stages.flatMap(() => Array.from({ length: GROUND_WORDS }, (_, k) => GROUND_COLORS.includes(k))),
+        stages.flatMap(() =>
+          Array.from({ length: GROUND_WORDS }, (_, k) => GROUND_COLORS.includes(k) || inputs.far.has(k)),
+        ),
         (shown) => (shown ? 'placed' : 'unread'),
       ),
     }),

@@ -43,7 +43,8 @@ import { tableRuns } from '../out-run-hardware/hills.js';
 import { overlaps } from '../shared/screen-pieces.js';
 import { tableGrades } from '../out-run-hardware/table-grades.js';
 import { bandTurn, sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
-import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
+import { colorStretches, stretchColor, stretchDepthColors, type ColorStretch } from '../shared/color-stretches.js';
+import type { FarColor } from '../out-run-hardware/hills.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
 import {
   domainCuts,
@@ -222,6 +223,8 @@ export interface RoadOptions {
   readonly tables: ReadonlyMap<number, HeightTable>;
   /** The original's line distances (`lineDistances`), which the tables' pieces are solved with. */
   readonly distances: Float64Array;
+  /** The far ground's colors (`farColors`), each the stage's ground's word by its index. */
+  readonly farColors: readonly FarColor[];
   readonly kmh: number;
   /** The frames a fork's change of stage takes from where its width passes 360 (`readStageChangeFrames`). */
   readonly changeFrames: number;
@@ -888,10 +891,17 @@ const surfaced = (
   ),
 ];
 
-/** A Section's ground: each stretch's stripes across it, and SAND between its verges. */
+/**
+ * A Section's ground: each stretch's stripes across it, both halves in the far ground's colors beyond their distances,
+ * and SAND between its verges.
+ */
 function groundStrips(frame: SectionFrame, { stretches, painters }: StripPaint) {
-  const { from, to } = frame.section;
+  const { from, to, options } = frame.section;
   const { strip, halves } = painters;
+  const far = options.farColors.map(({ index, beyond }) => ({
+    beyond,
+    pick: (stage: Stage) => stage.groundWords[index]!,
+  }));
   /** A position's station, the Section's ends its own. */
   const edge = (p: number) => (p <= from ? 0 : p >= to ? frame.size : frame.stations(p));
   return [
@@ -901,7 +911,7 @@ function groundStrips(frame: SectionFrame, { stretches, painters }: StripPaint) 
         edge(t.to),
         null,
         null,
-        stretchColor(t, (stage) => stage.groundStripes[1]),
+        stretchDepthColors(t, (stage) => stage.groundStripes[1], far),
         null,
       ),
       ...halves(
@@ -910,7 +920,7 @@ function groundStrips(frame: SectionFrame, { stretches, painters }: StripPaint) 
         edge(t.to),
         null,
         null,
-        stretchColor(t, (stage) => stage.groundStripes[0]),
+        stretchDepthColors(t, (stage) => stage.groundStripes[0], far),
       ),
     ]),
     strip(0, frame.size, frame.verge('left'), frame.verge('right'), null, GROUND_MATERIAL),

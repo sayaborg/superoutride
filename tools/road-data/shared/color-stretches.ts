@@ -55,6 +55,29 @@ export function stretchColor<T>(
   return from === to ? to : { from, to };
 }
 
+/** A far color of a set: its color from `beyond` metres ahead. */
+export interface FarPick<T> {
+  readonly beyond: number;
+  readonly pick: (colors: T) => number;
+}
+
+/**
+ * A Strip's colors by distance in a stretch ([The far ground's colors](../../../docs/original-road-data.md#the-far-grounds-colors)):
+ * `near`'s, and each of `far`'s from its `beyond` metres ahead, each a color or pair as `stretchColor` gives it; `near`'s
+ * alone when there is no `far`.
+ */
+export function stretchDepthColors<T>(
+  stretch: ColorStretch<T>,
+  near: (colors: T) => number,
+  far: readonly FarPick<T>[],
+) {
+  if (far.length === 0) return stretchColor(stretch, near);
+  return {
+    near: stretchColor(stretch, near),
+    far: far.map(({ beyond, pick }) => ({ beyond, color: stretchColor(stretch, pick) })),
+  };
+}
+
 /**
  * `colorStretches`'s sets and changes where a change may begin before the one before it has ended, each such run joined
  * into one change ([Sky baking](../../../docs/original-road-data.md#sky-baking): from where the original begins to

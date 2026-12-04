@@ -8,6 +8,8 @@ import { phaseUnit, type ProgramClock, type HeightCounts } from './clock.js';
 import { driveTable, levelWords } from './height-procedure.js';
 import { instruction, word } from '../cpu/program-words.js';
 import type { HeightTable, WidthHeightPoint } from './road-tables.js';
+import { GAME_CAMERA, originalRowsARow } from '../shared/screen-measure.js';
+import { SCREEN_ROWS } from '../sega-16/display.js';
 
 /**
  * How far up a far layer stands, road units (OUTRUN's clouds, TURBO OUTRUN's far strip): its row stays the level road's
@@ -120,6 +122,42 @@ export function readLineDistances(sub: Uint8Array, at: number, lines: number, cl
   const { L, a } = fit((lower + upper) / 2);
   if (!(L - (lines - 1) > 1 && MOST_L - L > 1)) throw romDiffers("The lines' distances fit no law");
   return Float64Array.from({ length: lines - 1 }, (_, k) => Math.log(L / (L - k)) / a);
+}
+
+/** A far ground's color: the index of the ground's palette word it is drawn in, from `beyond` metres ahead. */
+export interface FarColor {
+  readonly index: number;
+  readonly beyond: number;
+}
+
+/**
+ * The far ground's colors ([The far ground's colors](../../../docs/original-road-data.md#the-far-grounds-colors)), nearest
+ * first: of the stripes the sub program copies to the road at `at` (`lea $109EE.l, a0`), 32 phases of a word for each of
+ * the clock's lines, far to near, the farthest lines whose word's high byte, the index of the ground's palette word the
+ * line is drawn in, is the same at every phase. Each run of them in one index begins below its nearest line's row on the
+ * level road (`levelWords` at the heights' procedure's base), counted from the farthest line's, the horizon's, and seen
+ * by this game's camera as the grades are read (`GAME_CAMERA` on the original's rows, `originalRowsARow`).
+ */
+export function readFarColors(sub: Uint8Array, at: number, clock: ProgramClock): FarColor[] {
+  const [high, low] = instruction(sub, at, [0x41f9, null, null], "the stripes' address");
+  const stripes = high! * 0x10000 + low!;
+  const { lines } = clock;
+  const index = (line: number, phase: number) => sub[stripes + 2 * (lines * phase + line)]!;
+  const far: number[] = [];
+  for (let line = 0; line < lines; line++) {
+    const first = index(line, 0);
+    if (Array.from({ length: STRIPE_PHASES }, (_, p) => index(line, p)).some((i) => i !== first)) break;
+    far.push(first);
+  }
+  if (!far.length || new Set(far).size !== far.filter((i, line) => far[line + 1] !== i).length)
+    throw romDiffers("The far ground's colors are not runs of lines, one for each color");
+  const words = levelWords(clock.heights.level);
+  // A line's original rows below the farthest's: their level words' difference, in sixteenths of a row.
+  const below = (line: number) => (words[lines - 1]! - words[lines - 1 - line]!) / 16;
+  const seen = originalRowsARow(SCREEN_ROWS) * GAME_CAMERA.focal * GAME_CAMERA.eye;
+  return far
+    .flatMap((i, line) => (far[line + 1] === i ? [] : [{ index: i, beyond: seen / below(line + 1) }]))
+    .reverse();
 }
 
 /** Where both sub programs clear the road's rows: `lea $80000.l, a0`, then the rows' count. */

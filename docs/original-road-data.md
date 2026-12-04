@@ -1087,6 +1087,27 @@ reason in its chapter. Where K decides that an original's ground takes its mater
 and right of the road each by its own color; ENDURO RACER's ground takes it (K, 2026-11-01), CHASE H.Q.'s and TOP
 SPEED's (K, 2026-11-06) and CONTINENTAL CIRCUS's (K, 2026-11-09).
 
+### The far ground's colors
+
+OUTRUN's and TURBO OUTRUN's ground darkens toward the horizon (K, 2026-12-04): each stage's ground has 16 palette words,
+the 15th and 16th its two colors by halves of the stripes' period, the 14 before them its far colors (each chapter's
+Grounds). The sub program draws them by the road's line, from the stripe table it copies to the road (A line's distance,
+[Hills](#hills)): each line's word's high byte is the index of the ground's word the line is drawn in. The farthest 32
+lines hold the same index at every phase, the far colors, words 0 to 11 two lines each and 12 and 13 four, farthest
+first; the nearer lines alternate words 14 and 15, the stripes. The original counts them by line, which on its level road
+is its row: line n from the farthest lies its level word's difference from the farthest line's (`levelWords`, n × 9/64
+of a row) below the horizon, the 32 lines 4.5 rows.
+
+The conversion reads them so (`readFarColors`): the farthest lines whose index is the same at every phase, each run of
+lines in one index a far color, its word from the stage's ground. A run begins where its nearest line's row lies below
+the horizon on the level road, seen by this game's camera as the grades are read ([Cameras](#profile-from-the-originals-screen):
+`GAME_CAMERA` on the original's rows): its distance ahead the camera's focal length × its eye ÷ the rows in this
+game's rows. They begin at 99.6, 113.8, 132.7, 143.4, 159.3, 174.8, 199.1, 224.0, 265.5, 311.7, 398.2, 512.0, 796.4
+and 1,433.6 m, words 13 down to 0; the nearest seven are within this game's ground's reach (200 m). Both halves of the
+stripes take them, as the original's far lines draw no stripe ([Strips](content-and-gameplay.md#strips), colors by
+distance); a stage's change mixes them as it mixes the stripes. On hills the original's lines move with the road; the
+conversion holds the level road's distances.
+
 ### Strips
 
 OUTRUN's and TURBO OUTRUN's strips, and the bands every original draws fixed on the screen (below), are boards of this

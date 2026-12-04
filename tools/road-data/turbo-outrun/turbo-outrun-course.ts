@@ -43,7 +43,13 @@ import {
   assembleTurboOutrunTiles,
 } from './turbo-outrun-rom.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
-import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
+import {
+  colorStretches,
+  stretchColor,
+  stretchDepthColors,
+  type ColorStretch,
+  type FarPick,
+} from '../shared/color-stretches.js';
 import { stageBands } from './turbo-outrun-backgrounds.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
 import { turboOutrunJoining } from './turbo-outrun-joined.js';
@@ -63,6 +69,7 @@ import { isDip, turboOutrunPlacements, type PlacedObject } from './turbo-outrun-
 import { lineAhead } from '../out-run-hardware/object-approach.js';
 import {
   lineDistances,
+  farColors,
   readClock,
   readConstants,
   readLegOrder,
@@ -151,6 +158,11 @@ export function turboOutrunCourses(set: RomSet) {
   const changeFrames = Math.max(CHANGE_COLOR_FRAMES, clock.frames * (CHANGE_SKY_STEPS + 1) + 2 * CHANGE_SKY_ROWS);
   const changeMetres = (((changeFrames / clock.frames) * kmh * clock.step) / 65536) * positionMetres(clock);
   const distances = lineDistances(programs, clock);
+  // The far ground's colors, each a stage's ground's word by its index.
+  const far = farColors(programs, clock).map(({ index, beyond }) => ({
+    beyond,
+    pick: (stage: TurboOutrunStage) => stage.ground.words.rgb555[index]!,
+  }));
   const ahead = (line: number) => lineAhead(distances, line);
   const { objects, runs, reads } = turboOutrunObjects(programs.main, stages, {
     kmh,
@@ -296,6 +308,7 @@ export function turboOutrunCourses(set: RomSet) {
             checkpoints,
             finish,
             camera,
+            far,
           }),
         ),
         chainLinks(pieces, CENTRE_LANE),
@@ -333,6 +346,7 @@ export function turboOutrunCourses(set: RomSet) {
     // What the legs' runs read, placed or not, and each stage's tables.
     account: turboOutrunAccount(programs.main, {
       stages,
+      far: new Set(farColors(programs, clock).map((c) => c.index)),
       legs: readLegOrder(programs.main),
       reads,
       belowGround: new Set(legs.flatMap((leg) => leg.placing.belowGround)),
@@ -360,6 +374,8 @@ interface SectionContext {
   readonly checkpoints: readonly { readonly id: string; readonly s: number }[];
   readonly finish: { readonly id: string; readonly s: number };
   readonly camera: number;
+  /** The far ground's colors (`farColors`), each picking its stage's ground's word. */
+  readonly far: readonly FarPick<TurboOutrunStage>[];
 }
 
 /** A Section's frame, shared by its parts. */
@@ -458,8 +474,9 @@ function sectionLanes(context: SectionContext, frame: SectionFrame) {
 }
 
 /**
- * A Section's ground: each color stretch's ground in its stage's two colors by halves of the stripes' period, then the
- * sand to its width beyond each outer lane, written as those lanes' lines.
+ * A Section's ground: each color stretch's ground in its stage's two colors by halves of the stripes' period, both in
+ * the far ground's colors beyond their distances, then the sand to its width beyond each outer lane, written as those
+ * lanes' lines.
  */
 function groundStrips(context: SectionContext, frame: SectionFrame): StripElementDocument[] {
   const { strip, halves } = frame.painters;
@@ -473,7 +490,7 @@ function groundStrips(context: SectionContext, frame: SectionFrame): StripElemen
         t.to,
         null,
         null,
-        stretchColor(t, (stage) => stage.ground.words.rgb555[15]!),
+        stretchDepthColors(t, (stage) => stage.ground.words.rgb555[15]!, context.far),
         null,
       ),
       ...halves(
@@ -482,7 +499,7 @@ function groundStrips(context: SectionContext, frame: SectionFrame): StripElemen
         t.to,
         null,
         null,
-        stretchColor(t, (stage) => stage.ground.words.rgb555[14]!),
+        stretchDepthColors(t, (stage) => stage.ground.words.rgb555[14]!, context.far),
       ),
     );
   strips.push(strip(0, frame.stations.size, verges[0], verges[1], null, GROUND_MATERIAL));
