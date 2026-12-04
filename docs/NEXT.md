@@ -2069,11 +2069,15 @@ The PRs, in order:
 
 ## Stage SR — The flattest road a screen shows
 
-Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest that
-looks as the original within half a row of the road that looks nearest ([Profile from the original's
+Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest within
+its width of the road that looks nearest the original, OUTRUN's and TURBO OUTRUN's the original's row step, 1/16 row
+(K, 2026-12-04), the others' half a row ([Profile from the original's
 screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
 
-- **K in DEV** drives the places whose heights moved most (SR-1's PR lists them).
+- **K in DEV** drives the places whose heights moved most (SR-6's PR lists them).
+- **ENDURO RACER's and FINAL LAP 2's width** (K decides whether it follows their row steps): ENDURO RACER's program
+  holds its segments' ends in 128ths of a row (S 0x6E6), its lines read linear between them; FINAL LAP 2's lays each
+  line on a whole row (its slave's 0x21A8).
 - **One measure for L\* and the bound** (SR-3, K 2026-12-04: kept as it is). Tried locally: L\* as the least look of the
   roads allowed, by the hill frames' look (A) or every frame's (B). A stops short of the least on OUTRUN's table 134
   (5.825 rows from every start, its cost's best road 5.800); B solved every piece, but whether it reaches the least

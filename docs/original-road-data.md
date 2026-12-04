@@ -314,7 +314,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `DISTANCE_STEP_ROWS`          | 1/5 row                                | the rule's distance steps on the reading camera's level road: the fineness at which this game's road bands are counted                                                                                                                                                                              |
 | `HILL_ROWS`                   | 1 row                                  | a hill frame, where the look is measured: the original's road more than this from its level road                                                                                                                                                                                                    |
 | `ROW_STEPS`, `ROW_STEP_SLACK` | 1/8192 row; 1/1000 step                | the originals' rows are whole steps (OUTRUN's 16ths, ENDURO RACER's 8192ths), read on them; a row off them is no original's                                                                                                                                                                         |
-| `PVI_ROWS`                    | 0.5 row                                | a piece is the flattest road allowed whose look lies within this of the best (L*): where looks cannot be told apart, the flattest                                                                                                                                                                   |
+| `PVI_ROWS`                    | 0.5 row                                | ENDURO RACER's, FINAL LAP 2's and CISCO HEAT's piece is the flattest road allowed whose look lies within this of the best (L*): where looks cannot be told apart, the flattest; OUTRUN's and TURBO OUTRUN's width is their row step, 1/16 row (`rowWords`)                                          |
 | `LOOK_PLACES`                 | 3                                      | L* and the looks written are rounded to thousandths of a row                                                                                                                                                                                                                                        |
 | `WRITTEN_SLACK`               | 2 µm                                   | two written micrometres: stations reckoned apart lie within it when they are one ([Sections' cuts](#sections-cuts))                                                                                                                                                                                 |
 | `END_SNAP`                    | 10 µm                                  | an offset this near a Section's end is written at its end                                                                                                                                                                                                                                           |
@@ -685,8 +685,9 @@ dip ([Profile](#profile)) are no grade of the road and lie outside it.
   limit), TOP SPEED's 0.998 (its limit) and CHASE H.Q.'s 0.496 (its lens ratio).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables, CISCO HEAT's height tables) is read back piece by
-  piece: each piece, of the roads this game allows, the flattest that looks as the original within half a row (K,
-  2026-12-03; Solve and Rule below). OUTRUN and TURBO OUTRUN bend their
+  piece: each piece, of the roads this game allows, the flattest within its width of the road that looks nearest the
+  original, OUTRUN's and TURBO OUTRUN's the original's row step, the others' half a row (K, 2026-12-03 and 2026-12-04;
+  Solve and Rule below). OUTRUN and TURBO OUTRUN bend their
   512 lines on the screen, which no camera does, so they are read through this game's camera (a lens ratio of 1);
   ENDURO RACER draws through a level camera (its horizon does not move), and is read through it at this game's focal
   length; so does FINAL LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws
@@ -709,8 +710,8 @@ slopes (S 0x1F00–0x2208, its segments laid at S 0x1F22), the nearest line on r
 
 So no road this game's camera draws gives OUTRUN's screen exactly, and the best look, L*, is large on some pieces (2.0
 rows on table 21, 39.5 on table 33 at 293 km/h): what of the screen no road can show. The rule is read so: of the roads
-this game allows, those that look within half a row of the one that looks nearest the original's, and of them the
-flattest. Read through a level camera instead (the stage auditor, 2026-12-02), the 65 pieces fit the original's large
+this game allows, those that look within the original's row step (1/16 row) of the one that looks nearest the
+original's, and of them the flattest. Read through a level camera instead (the stage auditor, 2026-12-02), the 65 pieces fit the original's large
 hills better (table 33: 22.8 rows from the original against 37.5), but seen through this game's camera the road so read
 looks worse in all 65 (a median of 4.7 rows more, and in 40 farther from the original than a level road): this game's
 look is what is matched.
@@ -813,20 +814,25 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   scale (a share of the change's square alone refuses a stiff cost's corrections, leaving it the derivative's tiny
   steps). The cost's derivative is taken with the hidden original's rows moving with the crest's step (the cost is not
   smooth where they are hidden).
-- **Rule** (K, 2026-12-03). A piece is, of the roads this game allows, the flattest that looks as the original within
-  half a row:
+- **Rule** (K, 2026-12-03 and 2026-12-04). A piece is, of the roads this game allows, the flattest within its width of
+  the road that looks nearest the original:
   - _The roads allowed:_ its grades within `GRADE_LIMIT`, 0 at the stretch's ends (a lap's free at its start and its
     end's the same), and along each cell falling by at most 1/crest
     and rising by at most 1/dip a metre, its original's least vertical radii's rates ([Vertical
     curves](#vertical-curves), `VERTICAL_RADII`). ENDURO RACER's road takes no vertical radii (K, 2026-12-02): its
     bounds are the grade limit and the ends alone.
-  - _Within half a row:_ its look at most L* + `PVI_ROWS` (0.5 row), L* the best look of the roads allowed: the look of
+  - _Within its width:_ its look at most L* + its width, L* the best look of the roads allowed. OUTRUN's and TURBO
+    OUTRUN's width is the original's row step (K, 2026-12-04: the flattest road within the original's row step of the
+    road that looks nearest it): its program holds a line's row in its window word as sixteenths, the horizon's row
+    0xE0 less the farthest line's word shifted down by 4 (`asr.w #4, d0`, `neg.w d0`, `addi.w #$e0, d0`, S 0x14BA;
+    TURBO OUTRUN's S 0x1406), so 1/16 row, read from each sub program (`rowWords`). ENDURO RACER's, FINAL LAP 2's and
+    CISCO HEAT's is half a row (`PVI_ROWS`). L* is the look of
     the road allowed whose cost is least, rounded to 0.001 row (half to even, `LOOK_PLACES`). The cost has more than one
     valley (CISCO HEAT's STAGE 1, part 3, read as Stage CR's trial reads it: 12.817 from level, 12.505 from its flattest
     road, 69 m apart in height; on every other original's piece the level start's is the least, within 0.0005 row), so
     L* is the least of the best looks from three starts (K, 2026-12-04): level, the best look's road without the
     vertical radii (where its original has them) and the flattest road; where the flattest road's best look rounds below
-    L*, it is L*, and the flattest road is solved again within half a row of it, until its best look does not
+    L*, it is L*, and the flattest road is solved again within its width of it, until its best look does not
     (`flattestRoad`). Each start's best look is printed with the piece.
   - _The flattest:_ of those, the one whose ∫ g² along its stretch is least.
 
@@ -911,7 +917,7 @@ law (A line's distance, below). Level, each of the road's 512 lines has the slop
 program with the procedure's counts (`readHeightCounts`): the level base, `move.l #$240, $732` (S 0x1B3A; TURBO OUTRUN's
 S 0x1A86), and the road's last row, 223, its rows' count less one as the program clears the road's 224 rows
 (`move.w #$df, d0`, S 0x1174 in both). The horizon's row the main program reads for the sky is counted from the row below,
-0xE0 less a line's word ÷ 16 (S 0x14BE; TURBO OUTRUN's S 0x140A).
+0xE0 less a line's word ÷ 16 (S 0x14BA–0x14BE; TURBO OUTRUN's S 0x1406–0x140A).
 
 - **The procedure.** Each tick the sub program advances the running table's state (S 0x1B12 to 0x1EFE) and builds the
   window, the road's 512 line words (S 0x1F00 to 0x2208); TURBO OUTRUN's sub program holds the same procedure 0xB4 lower
