@@ -1,4 +1,4 @@
-import type { StripSlabTarget } from '../../src/course/strip-ground.js';
+import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import type { CourseLayout, PlacedSection } from './viewer-layout.js';
 import { rgb555Bytes, stationFrame, type StationFrame } from './viewer-surfaces.js';
 
@@ -24,12 +24,36 @@ const luminance = (color: number) => {
   return 0.299 * r! + 0.587 * g! + 0.114 * b!;
 };
 
-/** The colors of a Section's outermost ground on one side along s: runs of one color, from its resolved Strips. */
-function outerColors(placed: PlacedSection, side: 0 | 1): { start: number; end: number; color: number }[] {
-  const reader = placed.section.color.reader;
+type Run = { start: number; end: number; color: number };
+
+/**
+ * The colors of a Section's outermost ground on one side along s: runs of one color, from its resolved Strips, where
+ * they leave it transparent from its ground's beneath (nearest the camera).
+ */
+function outerColors(placed: PlacedSection, side: 0 | 1): Run[] {
+  const over = layerColors(placed, placed.section.color.reader, side);
+  const near = placed.section.under[0];
+  if (!near) return over;
+  const under = layerColors(placed, near.color.reader, side);
+  const runs: Run[] = [];
+  const push = (run: Run) => {
+    const last = runs.at(-1);
+    if (last && last.color === run.color && last.end === run.start) last.end = run.end;
+    else if (run.end > run.start) runs.push({ ...run });
+  };
+  for (const run of over)
+    if (run.color >= 0) push(run);
+    else
+      for (const below of under)
+        push({ start: Math.max(run.start, below.start), end: Math.min(run.end, below.end), color: below.color });
+  return runs;
+}
+
+/** A ground's colors on one side along s: runs of one color, a centimetre within the course limit. */
+function layerColors(placed: PlacedSection, reader: StripGround['reader'], side: 0 | 1): Run[] {
   const slab: StripSlabTarget = { start: 0, end: 0, colors: [], edges: [] };
   const limits = { left: 0, right: 0 };
-  const runs: { start: number; end: number; color: number }[] = [];
+  const runs: Run[] = [];
   for (let i = 0; i < reader.slabCount; i++) {
     reader.readSlab(i, slab);
     const middle = (slab.start + slab.end) / 2;

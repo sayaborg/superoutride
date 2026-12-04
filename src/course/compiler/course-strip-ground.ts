@@ -8,14 +8,18 @@ import type { CompiledCoursePosition } from '../course-geometry.js';
 import { courseLineLookup, resolveLateralInterval, resolveCourseLateral } from './course-lateral.js';
 import type { CourseLines } from '../course-lanes.js';
 import type {
+  StripColor,
   StripColorPair,
+  StripDepthColors,
   StripElementDocument,
   CoursePosition,
   Lateral,
   WallStripElementDocument,
 } from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
+import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { STRIP_ACTIVE_LIMIT, compileStripGround } from '../strip-ground.js';
+import type { StripDepthGround } from './course-graph.js';
 import type { WorkSlices } from '../../core/work-slices.js';
 import { stripEdgeAt, type StripPiece, type StripEdgeLine } from '../strip-slabs.js';
 
@@ -24,6 +28,20 @@ export interface StripColorPairExtent {
   readonly start: number;
   readonly end: number;
   readonly path: string;
+}
+
+/** A Strip's color as expanded: an opaque color, its colors by distance, or transparent (null). */
+type PieceColor = StripColor | StripDepthColors | null;
+
+const isDepthColors = (value: PieceColor): value is StripDepthColors =>
+  value !== null && typeof value === 'object' && 'near' in value;
+
+/** A color at `depth` metres ahead: its far color begun there, else its near one. */
+function colorAt(value: PieceColor, depth: number): StripColor | null {
+  if (!isDepthColors(value)) return value;
+  let color = value.near;
+  for (const far of value.far) if (far.beyond <= depth) color = far.color;
+  return color;
 }
 
 /** A small authored 5 by 7 block alphabet; rows expand to runs of Strips. */
@@ -83,9 +101,9 @@ async function expandCourseStrips(
   budget: StripBudget,
   slices: WorkSlices,
 ) {
-  // The colors as the Strips end any change (`to`), and as they begin it (`from`) where a color pair differs.
-  const pieces: StripPiece[] = [],
-    fromPieces: StripPiece[] = [];
+  // The colors as written, read at each distance band and each end of a change once all are expanded.
+  const colored: StripPiece<PieceColor>[] = [],
+    coloredPaths: string[] = [];
   // Each color pair's expanded extent, for the appearance to hold to one change of sky.
   const pairs: StripColorPairExtent[] = [];
   const materialPieces: StripPiece<SurfaceMaterial | null>[] = [];
@@ -109,18 +127,14 @@ async function expandCourseStrips(
     budget.spend('stripPieces', 1, path, "The Section's expanded Strip pieces");
     extents.push(shape);
   };
-  const add = (piece: StripPiece<number | null | StripColorPair>) => {
+  const add = (piece: StripPiece<PieceColor>) => {
     track(piece);
     const value = piece.value;
-    if (value !== null && typeof value === 'object') {
+    const colors = isDepthColors(value) ? [value.near, ...value.far.map((far) => far.color)] : [value];
+    if (colors.some((color) => color !== null && typeof color === 'object'))
       pairs.push({ start: piece.start, end: piece.end, path: sourcePath });
-      pieces.push(Object.freeze({ ...piece, value: value.to }));
-      fromPieces.push(Object.freeze({ ...piece, value: value.from }));
-      return;
-    }
-    const plain = Object.freeze({ ...piece, value });
-    pieces.push(plain);
-    fromPieces.push(plain);
+    colored.push(Object.freeze(piece));
+    coloredPaths.push(sourcePath);
   };
   const rectangle = (start: number, end: number, left: number, right: number, color: number) =>
     add({ start, end, left: line(start, end, left), right: line(start, end, right), value: color });
@@ -131,7 +145,7 @@ async function expandCourseStrips(
       right: Lateral | null;
       path: (side: 'left' | 'right') => string;
     }[],
-    color: number | 'transparent' | null | StripColorPair,
+    color: StripColor | StripDepthColors | 'transparent' | null,
     material: string | null,
     at: string,
   ) => {
@@ -276,7 +290,44 @@ async function expandCourseStrips(
       'resource_limit',
     );
   }
-  return { pieces, fromPieces: pairs.length ? fromPieces : null, pairs, materials: materialPieces };
+  // The Strips with far colors are the ground, beneath the rest: each before every other, none of which erases.
+  const groundCount = colored.findIndex(({ value }) => !isDepthColors(value));
+  const ground = groundCount < 0 ? colored : colored.slice(0, groundCount),
+    over = groundCount < 0 ? [] : colored.slice(groundCount);
+  if (colored.some(({ value }) => isDepthColors(value)))
+    over.forEach(({ value }, k) => {
+      const at = coloredPaths[groundCount + k]!;
+      requireCourse(!isDepthColors(value), at, 'Strips with far colors come before every other Strip', 'invalid_strip');
+      requireCourse(value !== null, at, 'No Strip over Strips with far colors is transparent', 'invalid_strip');
+    });
+  // The distances where any far color begins, each beginning a band of the ground ahead.
+  const beyonds = [
+    ...new Set(ground.flatMap(({ value }) => (isDepthColors(value) ? value.far.map((far) => far.beyond) : []))),
+  ].sort((a, b) => a - b);
+  requireCourse(
+    beyonds.length <= COURSE_DOCUMENT_LIMITS.farColors,
+    path,
+    `Far colors begin at more than ${COURSE_DOCUMENT_LIMITS.farColors} distances`,
+    'resource_limit',
+  );
+  // A layer's colors at `depth` as the Strips end any change (`to`), and as they begin it (`from`) where a pair differs.
+  const read = (pieces: readonly StripPiece<PieceColor>[], depth: number) => {
+    const at = (end: keyof StripColorPair): StripPiece[] =>
+      pieces.map((piece) => {
+        const color = colorAt(piece.value, depth);
+        return Object.freeze({ ...piece, value: color !== null && typeof color === 'object' ? color[end] : color });
+      });
+    return { pieces: at('to'), fromPieces: pairs.length ? at('from') : null };
+  };
+  // Without far colors every Strip is drawn as one layer; with them, the ground at each band, and the rest over it.
+  return beyonds.length
+    ? {
+        over: read(over, 0),
+        under: [0, ...beyonds].map((beyond) => ({ beyond, ...read(ground, beyond) })),
+        pairs,
+        materials: materialPieces,
+      }
+    : { over: read(colored, 0), under: [], pairs, materials: materialPieces };
 }
 
 /** A wall's Strips: their color alone. */
@@ -290,9 +341,9 @@ export async function compileCourseStripColor(
   budget: StripBudget,
   slices: WorkSlices,
 ) {
-  // A wall's Strips admit no color pair, so their colors are their pieces'.
-  const { pieces } = await expandCourseStrips(elements, length, path, resolve, lines, materials, budget, slices);
-  return compileStripGround(length, pieces, path, budget, slices);
+  // A wall's Strips admit no color pair nor far color, so their colors are their one layer's pieces'.
+  const { over } = await expandCourseStrips(elements, length, path, resolve, lines, materials, budget, slices);
+  return compileStripGround(length, over.pieces, path, budget, slices);
 }
 
 /**
@@ -311,13 +362,22 @@ export async function compileCourseStrips(
 ) {
   const { length } = plan;
   const {
-    pieces,
-    fromPieces,
+    over,
+    under: bands,
     pairs,
     materials: materialPieces,
   } = await expandCourseStrips(elements, length, path, resolve, lines, materials, budget, slices);
-  const color = await compileStripGround(length, pieces, path, budget, slices);
-  const colorFrom = fromPieces && (await compileStripGround(length, fromPieces, path, budget, slices));
+  const color = await compileStripGround(length, over.pieces, path, budget, slices);
+  const colorFrom = over.fromPieces && (await compileStripGround(length, over.fromPieces, path, budget, slices));
+  const under: StripDepthGround[] = [];
+  for (const { beyond, pieces, fromPieces } of bands)
+    under.push(
+      Object.freeze({
+        beyond,
+        color: await compileStripGround(length, pieces, path, budget, slices),
+        colorFrom: fromPieces && (await compileStripGround(length, fromPieces, path, budget, slices)),
+      }),
+    );
   // The table as written is checked and read for its clips: the Section spends on the table it keeps.
   const written = await compileStripMaterial(length, materialPieces, path, createStripBudget(), slices);
   validateMaterialContinuity(written, path);
@@ -326,6 +386,7 @@ export async function compileCourseStrips(
   return Object.freeze({
     color,
     colorFrom,
+    under: Object.freeze(under),
     pairs: Object.freeze(pairs),
     material: clips.length
       ? await compileStripMaterial(length, [...materialPieces, ...clips], path, budget, slices)

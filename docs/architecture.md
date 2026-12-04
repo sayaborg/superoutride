@@ -535,6 +535,10 @@ cell, the cell containing s at the selected level, without cell/level interpolat
 occurrences; a row whose footprint is under one metre (`rho < 1`) reads the instantaneous resolved Strips at s instead,
 which follows the ordered resolved slab without preblending or sorting. Laterally it reads the field's value at each
 pixel centre x. It uses the source owning s and its lateral origin; a seam belongs to its successor.
+A Section with far colors is two layers: its ground beneath (`CompiledSection.under`), compiled from 0 and from each
+distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
+(metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, its
+pairs mixed by the share, and the ground shows where the Strips over it are transparent.
 A footprint-centred dyadic box with lateral pixel integration (LEVEL-BOX) was designed and not adopted: it needs
 per-pixel blending beyond period road hardware.
 Every level covers the Section through its truncated last cell. The final closed endpoint uses

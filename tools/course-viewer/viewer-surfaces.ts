@@ -1,4 +1,4 @@
-import type { StripSlabTarget } from '../../src/course/strip-ground.js';
+import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import { stripEdgeAt } from '../../src/course/strip-slabs.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import type { SurfaceMaterial } from '../../src/course/surface-material.js';
@@ -113,9 +113,11 @@ function materialSlabs(placed: PlacedSection, colors: ReadonlyMap<string, readon
 const MIX_STEP = 1;
 
 /**
- * The ground's color pairs mixed along the Route as the game mixes them: within a change of sky (`createRouteSkies`), a
- * piece divided at the edges of both its new colors and its old, each part in the colors the game's ground
- * (`createRouteGroundSampler`) gives at its middle with the share at the middle of its step.
+ * The ground's color pairs mixed along the Route as the game mixes them, and a Section's Strips over its ground beneath
+ * (`CompiledSection.under`, its colors nearest the camera): within a change of sky (`createRouteSkies`), or over a
+ * ground beneath, a piece divided at the edges of both its new colors and its old and of the ground beneath, each part
+ * in the colors the game's ground (`createRouteGroundSampler`) gives at its middle with the share at the middle of its
+ * step.
  */
 function routeMix(layout: CourseLayout) {
   const route = layout.route;
@@ -136,11 +138,17 @@ function routeMix(layout: CourseLayout) {
   const sampler = createRouteGroundSampler(route, (s) => skies.shareAt(stepMiddle(s)));
   const pixel = new Uint16Array(1),
     stats = createStripRenderMetrics();
-  const olds = new Map<PlacedSection, Slab[]>();
-  const old = (placed: PlacedSection) => {
-    let slabs = olds.get(placed);
-    if (!slabs) olds.set(placed, (slabs = colorSlabs(placed.section.colorFrom!)));
+  const cached = new Map<StripGround, Slab[]>();
+  const slabsOf = (ground: StripGround) => {
+    let slabs = cached.get(ground);
+    if (!slabs) cached.set(ground, (slabs = colorSlabs(ground)));
     return slabs;
+  };
+  const old = (placed: PlacedSection) => slabsOf(placed.section.colorFrom!);
+  // The ground beneath nearest the camera, its new colors and its old.
+  const beneath = (placed: PlacedSection) => {
+    const near = placed.section.under[0];
+    return near ? [near.color, ...(near.colorFrom ? [near.colorFrom] : [])].map(slabsOf) : [];
   };
   /** Each edge between two of `slab`'s spans over `[a, b]`: its laterals at `a` and `b`. */
   const edges = (slab: Slab, a: number, b: number) => {
@@ -153,10 +161,10 @@ function routeMix(layout: CourseLayout) {
      * The stations of `placed` within a change: its steps' ends and its old colors' slab ends; none without pairs.
      */
     cuts(placed: PlacedSection): number[] {
-      if (!placed.section.colorFrom) return [];
       const start = placed.occurrence.start,
         length = placed.section.coordinates.domain.end;
-      const out: number[] = [];
+      const out = beneath(placed).flatMap((slabs) => slabs.map((slab) => slab.start));
+      if (!placed.section.colorFrom) return out.filter((s) => s > 0 && s < length);
       for (const change of skies.changes) {
         if (change.length === 0) continue;
         const a = change.start - start,
@@ -174,10 +182,14 @@ function routeMix(layout: CourseLayout) {
     at(placed: PlacedSection, slab: Slab, a: number, b: number): Slab {
       const s = (a + b) / 2,
         station = routeS(placed.occurrence, s);
-      if (!placed.section.colorFrom || skies.shareAt(station) === 1) return slab;
-      const lines = [...edges(slab, a, b), ...edges(slabAt(old(placed), s), a, b)].sort(
-        (p, q) => p[0] + p[1] - q[0] - q[1],
-      );
+      const mixing = placed.section.colorFrom !== null && skies.shareAt(station) !== 1;
+      const under = beneath(placed);
+      if (!mixing && !under.length) return slab;
+      const lines = [
+        ...edges(slab, a, b),
+        ...(mixing ? edges(slabAt(old(placed), s), a, b) : []),
+        ...under.flatMap((slabs) => edges(slabAt(slabs, s), a, b)),
+      ].sort((p, q) => p[0] + p[1] - q[0] - q[1]);
       const bounds: [number, number][] = [[-Infinity, -Infinity], ...lines, [Infinity, Infinity]];
       const origin = placed.occurrence.lateralOrigin;
       return {
@@ -197,7 +209,7 @@ function routeMix(layout: CourseLayout) {
               : 0;
           // A pixel the game leaves unwritten is transparent.
           pixel[0] = 0xffff;
-          sampler.sampleSpan(pixel, 0, 1, station, l - origin, 0, 0, stats);
+          sampler.sampleSpan(pixel, 0, 1, station, l - origin, 0, 0, 0, stats);
           return { color: pixel[0] === 0xffff ? null : rgb555Bytes(pixel[0]!), left, right };
         }),
       };

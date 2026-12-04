@@ -346,6 +346,7 @@ export function renderDriving(
         lateral,
         step,
         line.deltaS,
+        line.d,
         stripStats,
         // Shadows darken the row's own ground as it is written, before any wall or sprite at its depth.
         shadowRowSpans(line, shadows, target.width, workspace.shade),

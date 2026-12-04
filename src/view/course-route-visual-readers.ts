@@ -18,6 +18,7 @@ export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[]
     occurrences.map((occurrence) => ({
       ground: occurrence.section.color,
       from: occurrence.section.colorFrom,
+      under: occurrence.section.under,
       start: occurrence.start,
       end: occurrence.end,
       lateralOrigin: occurrence.lateralOrigin,
@@ -53,10 +54,10 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
     const skies = readSkies(route);
     const sampler = createRouteGroundSampler(occurrences, skies.shareAt);
     const ground: StripGroundReader = {
-      sampleSpan(pixels, offset, count, s, l, stepL, deltaS, stats, shade) {
+      sampleSpan(pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade) {
         // Outside the Route there is no ground: the row keeps the Painter image beneath it.
         if (!route.at(s)) return;
-        sampler.sampleSpan(pixels, offset, count, s, l, stepL, deltaS, stats, shade);
+        sampler.sampleSpan(pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade);
       },
     };
     Object.freeze(ground);

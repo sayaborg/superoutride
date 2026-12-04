@@ -229,7 +229,15 @@ color unchanged. Zero is opaque black. A road Strip's color may also be a pair `
 colors through a change of sky: at each station it is `from` mixed toward `to` in linear light by the share of the
 change there ([Image assets](image-assets.md#background-transitions)), rounded to RGB555, and `to` outside a change. A
 pair is the old and the new colors of the change in force where it lies, so a Strip with one lies within one environment
-interval, from its knot to the next (`invalid_strip` otherwise). A wall Strip takes one color. Material is a material ID
+interval, from its knot to the next (`invalid_strip` otherwise). A road Strip's color may also be its colors by
+distance, `{near, far}`: `near`, a color or a pair, and `far`, from 1 to 16 entries `{beyond, color}` whose `beyond`
+(metres, positive) strictly increase. A ground row `beyond` or more metres ahead of the camera along the route takes the
+color of the last entry it reaches, a nearer row `near`; each is mixed through a change as a color or pair is. A
+Section's Strips with far colors are its ground beneath its other Strips: they come before every other color Strip, and
+none of those is `"transparent"` (`invalid_strip` otherwise). A row draws the ground in its colors at its depth, then
+the other Strips over it, the ground showing where they leave no color. A Section's far colors begin at no more than 16
+distances (`resource_limit`), the ground compiled from each ([Architecture](architecture.md#ground-and-background)). A
+wall Strip takes one color. Material is a material ID
 or null to leave material unchanged. Both fields cannot be null. A later covering Strip independently replaces each
 non-null value. Uncovered color is transparent; uncovered material is no material. No material is not a material ID: it
 has no support, zero grip and zero rolling resistance. Color-only Strips never enter the material table, and

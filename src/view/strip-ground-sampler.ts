@@ -16,8 +16,9 @@ export interface StripRenderMetrics {
 }
 export interface StripGroundReader {
   /**
-   * Write one ground row of `count` pixels from `offset`. Its opaque pixels within `shade`, ascending disjoint
-   * `[start, end)` pixel pairs counted from `offset`, are written at half brightness; transparent pixels stay unwritten.
+   * Write one ground row of `count` pixels from `offset`, `depth` metres ahead of the camera. Its opaque pixels within
+   * `shade`, ascending disjoint `[start, end)` pixel pairs counted from `offset`, are written at half brightness;
+   * transparent pixels stay unwritten.
    */
   sampleSpan(
     pixels: Uint16Array,
@@ -27,6 +28,7 @@ export interface StripGroundReader {
     l: number,
     stepL: number,
     deltaS: number,
+    depth: number,
     stats: StripRenderMetrics,
     shade?: readonly number[],
   ): void;
@@ -34,6 +36,8 @@ export interface StripGroundReader {
 
 /** A row with no shaded pixels. */
 const NO_SHADE: readonly number[] = Object.freeze([]);
+/** A Section with no ground beneath its Strips. */
+const NO_UNDER: NonNullable<StripFieldSpan['under']> = Object.freeze([]);
 
 export function createStripRenderMetrics(): StripRenderMetrics {
   return { activeStrips: 0, outputPixels: 0 };
@@ -59,6 +63,12 @@ interface StripFieldSpan {
   readonly ground: StripGround;
   /** The ground with its color pairs at their old colors, or null without pairs. */
   readonly from?: StripGround | null;
+  /** With far colors, the ground beneath, from 0 and each distance ahead where one begins (`StripDepthGround`). */
+  readonly under?: readonly {
+    readonly beyond: number;
+    readonly color: StripGround;
+    readonly colorFrom: StripGround | null;
+  }[];
   readonly start: number;
   readonly end: number;
   readonly lateralOrigin: number;
@@ -80,7 +90,8 @@ function readPointField(
  * The one ground read, LEVEL-POINT: a row whose footprint reaches one metre reads one cached dyadic cell by the shared
  * image level selection, a nearer row the instantaneous Strips at s; either way the lateral read is a point at each
  * pixel centre. Within a change of sky, of share `shareAt(s)` at the row's route station, a ground with color pairs
- * mixes its old colors' field and its new colors' in linear light by that share before each pixel is rounded.
+ * mixes its old colors' field and its new colors' in linear light by that share before each pixel is rounded. A Section
+ * with far colors draws its ground beneath first, the band its row's depth has reached, then its other Strips over it.
  */
 export function createStripGroundSampler(
   intervals: readonly StripFieldSpan[],
@@ -121,6 +132,71 @@ export function createStripGroundSampler(
     }
     return spans[Math.min(lo, spans.length - 1)]!;
   };
+  /** One layer's row: `ground`, or within a change its pairs mixed from `groundFrom`'s by the share. */
+  const drawLayer = (
+    ground: StripGround,
+    groundFrom: StripGround | null,
+    span: StripFieldSpan,
+    pixels: Uint16Array,
+    offset: number,
+    count: number,
+    s: number,
+    l: number,
+    stepL: number,
+    deltaS: number,
+    stats: StripRenderMetrics,
+    shade: readonly number[],
+  ) => {
+    const at = Math.max(0, Math.min(ground.length, s - span.start));
+    const p = groundFrom ? shareAt(s) : 1;
+    const field = readField(p > 0 ? ground : groundFrom!, at, deltaS, pointField, stats);
+    l += span.lateralOrigin;
+    const width = Math.abs(stepL);
+    const threshold = IMAGE_OPAQUE_COVERAGE - COVERAGE_ROUNDOFF;
+    if (p > 0 && p < 1) {
+      // Both fields at each pixel centre, mixed by the share.
+      const from = readField(groundFrom!, at, deltaS, fromField, stats);
+      for (let x = 0; x < count; x++, l += stepL) {
+        sample.fill(0);
+        fromSample.fill(0);
+        point(field, l, sample);
+        point(from, l, fromSample);
+        for (let c = 0; c < 4; c++) sample[c] = fromSample[c]! + p * (sample[c]! - fromSample[c]!);
+        writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
+      }
+      return;
+    }
+    for (let x = 0; x < count;) {
+      const node = nodeAt(field, l),
+        at = node * 9;
+      const next = node + 1 < field.count ? field.data[(node + 1) * 9]! : Infinity;
+      // A constant span has the same value for every covered destination pixel.
+      // Skip both point evaluation and color conversion in such interiors, including transparent spans.
+      if (
+        stepL !== 0 &&
+        l < next &&
+        (node < 0 ||
+          (field.data[at + 5] === 0 &&
+            field.data[at + 6] === 0 &&
+            field.data[at + 7] === 0 &&
+            field.data[at + 8] === 0))
+      ) {
+        const boundary = stepL > 0 ? next : node < 0 ? -Infinity : field.data[at]!;
+        const distance = stepL > 0 ? boundary - l : l - boundary;
+        const run = Math.min(count - x, Math.max(1, Math.ceil(distance / width)));
+        for (let c = 0; c < 4; c++) sample[c] = node < 0 ? field.base[c]! : field.data[at + 1 + c]!;
+        writeStripPixels(pixels, offset, x, run, sample, threshold, colorCache, stats, shade);
+        x += run;
+        l += stepL * run;
+        continue;
+      }
+      sample.fill(0);
+      point(field, l, sample);
+      writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
+      x++;
+      l += stepL;
+    }
+  };
   return Object.freeze({
     sampleSpan(
       pixels: Uint16Array,
@@ -130,59 +206,20 @@ export function createStripGroundSampler(
       l: number,
       stepL: number,
       deltaS: number,
+      depth: number,
       stats: StripRenderMetrics,
       shade: readonly number[] = NO_SHADE,
     ) {
       const span = spanAt(s);
-      const at = Math.max(0, Math.min(span.ground.length, s - span.start));
-      const p = span.from ? shareAt(s) : 1;
-      const field = readField(p > 0 ? span.ground : span.from!, at, deltaS, pointField, stats);
-      l += span.lateralOrigin;
-      const width = Math.abs(stepL);
-      const threshold = IMAGE_OPAQUE_COVERAGE - COVERAGE_ROUNDOFF;
-      if (p > 0 && p < 1) {
-        // Both fields at each pixel centre, mixed by the share.
-        const from = readField(span.from!, at, deltaS, fromField, stats);
-        for (let x = 0; x < count; x++, l += stepL) {
-          sample.fill(0);
-          fromSample.fill(0);
-          point(field, l, sample);
-          point(from, l, fromSample);
-          for (let c = 0; c < 4; c++) sample[c] = fromSample[c]! + p * (sample[c]! - fromSample[c]!);
-          writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
-        }
-        return;
+      // The ground beneath at the row's depth, its last band begun there; then the Strips over it.
+      const under = span.under ?? NO_UNDER;
+      let band = -1;
+      while (band + 1 < under.length && under[band + 1]!.beyond <= depth) band++;
+      if (band >= 0) {
+        const { color, colorFrom } = under[band]!;
+        drawLayer(color, colorFrom, span, pixels, offset, count, s, l, stepL, deltaS, stats, shade);
       }
-      for (let x = 0; x < count;) {
-        const node = nodeAt(field, l),
-          at = node * 9;
-        const next = node + 1 < field.count ? field.data[(node + 1) * 9]! : Infinity;
-        // A constant span has the same value for every covered destination pixel.
-        // Skip both point evaluation and color conversion in such interiors, including transparent spans.
-        if (
-          stepL !== 0 &&
-          l < next &&
-          (node < 0 ||
-            (field.data[at + 5] === 0 &&
-              field.data[at + 6] === 0 &&
-              field.data[at + 7] === 0 &&
-              field.data[at + 8] === 0))
-        ) {
-          const boundary = stepL > 0 ? next : node < 0 ? -Infinity : field.data[at]!;
-          const distance = stepL > 0 ? boundary - l : l - boundary;
-          const run = Math.min(count - x, Math.max(1, Math.ceil(distance / width)));
-          for (let c = 0; c < 4; c++) sample[c] = node < 0 ? field.base[c]! : field.data[at + 1 + c]!;
-          writeStripPixels(pixels, offset, x, run, sample, threshold, colorCache, stats, shade);
-          x += run;
-          l += stepL * run;
-          continue;
-        }
-        sample.fill(0);
-        point(field, l, sample);
-        writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
-        x++;
-        l += stepL;
-      }
+      drawLayer(span.ground, span.from ?? null, span, pixels, offset, count, s, l, stepL, deltaS, stats, shade);
     },
   });
 }

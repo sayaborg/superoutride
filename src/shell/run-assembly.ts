@@ -345,7 +345,11 @@ async function assembleCourseRun(
       : null;
   // Every run shares the compiled course's ground, so its maximum is derived once.
   performanceHud?.setCourse({
-    maxActiveStrips: Math.max(...course.sections.map((section) => section.color.metrics.maxActiveStrips)),
+    maxActiveStrips: Math.max(
+      ...course.sections.flatMap((section) =>
+        [section.color, ...section.under.map((band) => band.color)].map((ground) => ground.metrics.maxActiveStrips),
+      ),
+    ),
   });
   let afterEndingSeconds = 0;
   // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.

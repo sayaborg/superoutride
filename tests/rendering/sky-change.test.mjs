@@ -171,7 +171,7 @@ test("a color pair mixes in linear light by the change's share at each row's sta
     const pixels = new Uint16Array(1);
     // A near row (one point read) and a far row (a cell read) both mix by the share at their own station.
     for (const deltaS of [0, 0.25]) {
-      visual.ground.sampleSpan(pixels, 0, 1, knot + along, 0, 0.01, deltaS, stats);
+      visual.ground.sampleSpan(pixels, 0, 1, knot + along, 0, 0.01, deltaS, 0, stats);
       const mixed = linearToRgb555(...from.map((c, i) => c + p * (to[i] - c)));
       assert.equal(pixels[0], mixed, `the road at ${along} m (row step ${deltaS} m)`);
     }

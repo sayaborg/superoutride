@@ -28,7 +28,7 @@ const mean = (colors) =>
 const whole = (ground) => [{ ground, start: 0, end: ground.length, lateralOrigin: 0 }];
 function row(intervals, { s = 4, l = -4, stepL = 0.25, deltaS = 0, count = 32 } = {}) {
   const pixels = new Uint16Array(count).fill(BG);
-  createStripGroundSampler(intervals).sampleSpan(pixels, 0, count, s, l, stepL, deltaS, createStripRenderMetrics());
+  createStripGroundSampler(intervals).sampleSpan(pixels, 0, count, s, l, stepL, deltaS, 0, createStripRenderMetrics());
   return pixels;
 }
 
@@ -159,7 +159,7 @@ test('interleaved cached and instantaneous rows do not inherit lateral slopes', 
   const sampler = createStripGroundSampler(intervals);
   const draw = (reader, s, deltaS) => {
     const pixels = new Uint16Array(320);
-    reader.sampleSpan(pixels, 0, 320, s, -40, 0.25, deltaS, createStripRenderMetrics());
+    reader.sampleSpan(pixels, 0, 320, s, -40, 0.25, deltaS, 0, createStripRenderMetrics());
     return pixels;
   };
   draw(sampler, 4, 20);

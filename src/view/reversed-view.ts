@@ -131,8 +131,8 @@ export function reverseCourseView(view: CourseView): CourseView {
     vertices: ProfilePolylineReader['vertices'] = [];
   const mirror = (reader: StripGroundReader, lateral: -1 | 1) => {
     const mirrored: StripGroundReader = {
-      sampleSpan: (pixels, offset, count, s, l, stepL, deltaS, stats, shade) =>
-        reader.sampleSpan(pixels, offset, count, -s, lateral * l, lateral * stepL, deltaS, stats, shade),
+      sampleSpan: (pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade) =>
+        reader.sampleSpan(pixels, offset, count, -s, lateral * l, lateral * stepL, deltaS, depth, stats, shade),
     };
     return Object.freeze(mirrored);
   };

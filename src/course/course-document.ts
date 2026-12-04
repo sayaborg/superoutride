@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 61;
+export const COURSE_DOCUMENT_VERSION = 62;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -84,9 +84,11 @@ export interface StripDocument {
   readonly end: CoursePosition;
   readonly left: Lateral | null;
   readonly right: Lateral | null;
-  readonly color: number | 'transparent' | null | StripColorPair;
+  readonly color: StripColor | 'transparent' | null | StripDepthColors;
   readonly material: string | null;
 }
+/** A Strip's opaque color: one RGB555 color, or a pair through a change of sky. */
+export type StripColor = number | StripColorPair;
 /**
  * A Strip's color through a change of sky: `from` where the change begins, mixed toward `to` in linear light by the
  * change's share at each station, and `to` outside a change ([Strips](../../docs/content-and-gameplay.md#strips)).
@@ -94,6 +96,14 @@ export interface StripDocument {
 export interface StripColorPair {
   readonly from: number;
   readonly to: number;
+}
+/**
+ * A Strip's colors by distance ahead of the camera: `near`, and each `far` color from its `beyond` (metres, strictly
+ * increasing) to the next ([Strips](../../docs/content-and-gameplay.md#strips)).
+ */
+export interface StripDepthColors {
+  readonly near: StripColor;
+  readonly far: readonly { readonly beyond: number; readonly color: StripColor }[];
 }
 export type StripElementDocument = RepeatElement<
   | StripDocument
@@ -434,9 +444,34 @@ function repeated<T>(
 function stripElement(value: unknown, path: string): StripElementDocument {
   return repeated(value, path, COURSE_DOCUMENT_LIMITS.stripElements, stripLeaf);
 }
-function colorPair(value: unknown, path: string): StripColorPair {
+function stripColor(value: unknown, path: string): StripColor {
+  if (typeof value !== 'object' || value === null) return readRgb555(value, path);
   const pair = readRecord(value, path, ['from', 'to']);
   return Object.freeze({ from: readRgb555(pair.from, `${path}/from`), to: readRgb555(pair.to, `${path}/to`) });
+}
+function depthColors(value: unknown, path: string): StripDepthColors {
+  const v = readRecord(value, path, ['near', 'far']);
+  const far = readArray(
+    v.far,
+    `${path}/far`,
+    (item, at) => {
+      const entry = readRecord(item, at, ['beyond', 'color']);
+      return Object.freeze({
+        beyond: readNumber(entry.beyond, `${at}/beyond`, {
+          min: 0,
+          max: COURSE_DOCUMENT_LIMITS.lengthMeters,
+          exclusiveMin: true,
+        }),
+        color: stripColor(entry.color, `${at}/color`),
+      });
+    },
+    { min: 1, max: COURSE_DOCUMENT_LIMITS.farColors },
+  );
+  far.forEach((entry, i) => {
+    if (i > 0 && entry.beyond <= far[i - 1]!.beyond)
+      throw new AdmissionError('invalid_value', `${path}/far/${i}/beyond`, 'Far colors begin in increasing order');
+  });
+  return Object.freeze({ near: stripColor(v.near, `${path}/near`), far });
 }
 function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, { kind: 'repeat' }> {
   const kind = value && typeof value === 'object' ? (value as Record<string, unknown>).kind : undefined;
@@ -453,9 +488,9 @@ function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, 
       color:
         v.color === null || v.color === 'transparent'
           ? v.color
-          : typeof v.color === 'object'
-            ? colorPair(v.color, `${path}/color`)
-            : readRgb555(v.color, `${path}/color`),
+          : typeof v.color === 'object' && 'near' in v.color
+            ? depthColors(v.color, `${path}/color`)
+            : stripColor(v.color, `${path}/color`),
       material: v.material === null ? null : readString(v.material, `${path}/material`, ID),
     });
   }

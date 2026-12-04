@@ -18,6 +18,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   lanes: 64,
   spritePlacements: 16384,
   stripElements: 2048,
+  farColors: 16,
   walls: 1024,
   repeatCount: 65536,
   repeatDepth: 8,

@@ -10,7 +10,7 @@ import {
 import { compileCourseSprite } from '../../src/view/course-sprite.js';
 import { courseElementLeaves, expansionWork, type CourseElementLeaf } from '../../src/course/course-repeat.js';
 import type { CourseDocument, SpriteDocument } from '../../src/course/course-document.js';
-import type { StripSlabTarget } from '../../src/course/strip-ground.js';
+import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { BoardBuilder, LineBuilder } from './viewer-gl.js';
@@ -129,7 +129,16 @@ const FOLD = [255, 0, 255, 255];
  * limit widened by the display width.
  */
 function groundEdge(placed: PlacedSection, s: number, width: number, side: 1 | -1, target: StripSlabTarget): number {
-  const reader = placed.section.color.reader;
+  const limits = courseLimits(placed, s, s);
+  // The Strips' and the ground's beneath (nearest the camera), the outermost of either.
+  const grounds = [placed.section.color, ...placed.section.under.slice(0, 1).map((near) => near.color)];
+  const colored = grounds.map((ground) => coloredEdge(ground.reader, s, side, target));
+  const outer = side > 0 ? Math.max(...colored) : Math.min(...colored);
+  return side > 0 ? Math.min(outer, limits.right[0]! + width) : Math.max(outer, limits.left[0]! - width);
+}
+
+/** A ground's outermost opaque span's edge on one side at a station. */
+function coloredEdge(reader: StripGround['reader'], s: number, side: 1 | -1, target: StripSlabTarget): number {
   let lo = 0,
     hi = reader.slabCount;
   while (lo < hi) {
@@ -141,14 +150,13 @@ function groundEdge(placed: PlacedSection, s: number, width: number, side: 1 | -
   const t = target.end > target.start ? (s - target.start) / (target.end - target.start) : 0;
   const edge = (k: number) => target.edges[2 * k]! + (target.edges[2 * k + 1]! - target.edges[2 * k]!) * t;
   const n = target.colors.length;
-  const limits = courseLimits(placed, s, s);
   let colored = side > 0 ? -Infinity : Infinity;
   for (let k = 0; k < n; k++) {
     if (target.colors[k]! < 0) continue;
     colored = side > 0 ? (k === n - 1 ? Infinity : edge(k)) : k === 0 ? -Infinity : edge(k - 1);
     if (side < 0) break;
   }
-  return side > 0 ? Math.min(colored, limits.right[0]! + width) : Math.max(colored, limits.left[0]! - width);
+  return colored;
 }
 
 /**

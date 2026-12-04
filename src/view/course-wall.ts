@@ -71,6 +71,7 @@ export function drawWallColumn(
     (ground - (y1 + 0.5)) / scale,
     1 / scale,
     row.deltaS,
+    row.d,
     workspace.strips,
   );
   for (let i = 0; i < count; i++) {
