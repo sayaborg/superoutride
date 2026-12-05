@@ -1,6 +1,6 @@
 import { normalFromHeading, tangentFromHeading } from '../core/math.js';
 import { samplePlanPath, type CompiledPlanSegment, type PlanPath, type PlanPathSample } from './geometry/plan-path.js';
-import { MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
+import { JOIN_TOLERANCE_METERS, MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
 import { stripEdgeAt, stripSlabAt, type StripPiece } from './strip-slabs.js';
 import type { StripMaterial } from './strip-material.js';
 import type { SurfaceMaterial } from './surface-material.js';
@@ -18,8 +18,9 @@ const CELL_TURN_RADIANS = Math.PI / 36;
 const CLEARANCE_TOLERANCE_METERS = 0.01;
 /**
  * The least radius a curve may turn at for its lanes, whose farthest edge on its inside lies `edge` metres from the
- * plan: the clip line lies the reach and the tolerance inside the clearance, and the clearance on a curve's inside is at
- * most its radius, so a tighter curve leaves a lane without material (`invalid_lane`).
+ * plan: the clip line lies the reach and the tolerance inside the clearance, to the micrometre as the format writes
+ * laterals, and the clearance on a curve's inside is at most its radius, so a tighter curve leaves a lane without
+ * material (`invalid_lane`).
  */
 export const leastLaneRadius = (edge: number) => edge + MAXIMUM_VEHICLE_REACH + CLEARANCE_TOLERANCE_METERS;
 /** Metres: the side of the grid that finds the segments near a station, about the clearance asked for. */
@@ -189,11 +190,19 @@ export function sampleClearance(
 }
 
 /**
+ * A lateral as the format writes it, to the micrometre (`JOIN_TOLERANCE_METERS`): its whole micrometres over their count
+ * a metre, the nearest double to the written decimal.
+ */
+const written = (lateral: number) => Math.round(lateral / JOIN_TOLERANCE_METERS) / (1 / JOIN_TOLERANCE_METERS);
+
+/**
  * The material table's clips ([Architecture](../../docs/architecture.md#plan-authority)): on each side, where the
  * plan's clearance falls short of the outer covered edge plus `MAXIMUM_VEHICLE_REACH`, a piece of no material beyond the
  * clip line, declared after the Section's material so that it overrides it. The line is a polyline through the
  * clearance less the reach and `CLEARANCE_TOLERANCE_METERS`, sampled by `sampleClearance` at the segments' and the
- * slabs' ends; so it keeps within the clearance less the reach. Each clip begins and ends on the edge it crosses.
+ * slabs' ends, each sample's lateral written to the micrometre; so it keeps within the clearance less the reach, and a
+ * lane edge that lies where `leastLaneRadius` puts it meets it as written. Each clip begins and ends on the edge it
+ * crosses.
  */
 export function clearanceClips(path: PlanPath, material: StripMaterial): StripPiece<SurfaceMaterial | null>[] {
   const clips: StripPiece<SurfaceMaterial | null>[] = [];
@@ -226,7 +235,7 @@ export function clearanceClips(path: PlanPath, material: StripMaterial): StripPi
     const samples = sampleClearance(path, side, asked, base, clearance);
     // The clip line, lateral on this side, at a sample short of what it asked for; a clip between two such samples, or
     // from where the outer edge crosses the line to such a sample and back.
-    const line = (x: ClearanceSample) => side * (x.c - MAXIMUM_VEHICLE_REACH - CLEARANCE_TOLERANCE_METERS);
+    const line = (x: ClearanceSample) => side * written(x.c - MAXIMUM_VEHICLE_REACH - CLEARANCE_TOLERANCE_METERS);
     for (let k = 0; k + 1 < samples.length; k++) {
       const [a, b] = [samples[k]!, samples[k + 1]!];
       const [da, db] = [a.bound - a.c, b.bound - b.c];

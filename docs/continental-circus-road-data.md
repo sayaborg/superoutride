@@ -82,8 +82,8 @@ units a position (40.9 in MONACO and JAPAN).
 `continental-circus-course` raises the eight (`continental-circus-brazil` to `continental-circus-japan`), each named by
 its course's name (BRAZIL to JAPAN; the course format admits 21 characters a name, so CONTINENTAL CIRCUS BRAZIL is the
 course texts'), each its lap on its model laid by [a circuit laid out](original-road-data.md#a-circuit-laid-out) from
-its line: 3,291.1 m (MEXICO) to 6,789.1 m (GERMANY), 18 to 39 pieces, cut at its checkpoints and, in MEXICO and JAPAN,
-where its road comes near itself, 2 Sections (3 in BRAZIL, AMERICA, MEXICO and JAPAN). A lap's position lies at its
+its line: 3,291.1 m (MEXICO) to 6,789.1 m (GERMANY), 18 to 39 pieces, cut at its checkpoints and, in JAPAN,
+where its road comes near itself, 2 Sections (3 in BRAZIL, AMERICA and JAPAN). A lap's position lies at its
 record's interval's place on the lap as laid ([Places and patterns](original-road-data.md#places-and-patterns)). Its
 things stand there ([Its things placed](#its-things-placed)).
 
@@ -94,7 +94,7 @@ things stand there ([Its things placed](#its-things-placed)).
 - **Its start.** The race stands its own car at running position 0: the stream task sets the pinhole to 0x7BD4 (S
   0xC098), the car 0x42B ahead of it, and lays a record 0x7FFF past its running position (S 0xC0F0). The line's record
   lies at running position 800 in every course (`continentalCircusLap`'s start), so the car stands on its road's centre
-  800 positions before the line on the lap as laid, 0.86 m (MEXICO) to 3.39 m (JAPAN), alone; by [the
+  800 positions before the line on the lap as laid, 1.65 m (BRAZIL) to 4.10 m (GERMANY), alone; by [the
   grid](original-road-data.md#the-grid) no nearer the line than 2.50 m (BRAZIL, MONACO, SPAIN and MEXICO moved back so),
   the general form behind it on lanes a and b, its bike grid the general form.
 - **Its heights.** Each queue of hills one after another is a rise table ([Profile from a rise
@@ -119,16 +119,16 @@ things stand there ([Its things placed](#its-things-placed)).
 
 | Course  | Runs | Its model's factor | Steepest | Highest; lowest |
 | ------- | ---- | ------------------ | -------- | --------------- |
-| BRAZIL  | 671  | 0.095              | 2.3 %    | +2.6; −0.4 m    |
-| AMERICA | 390  | 1                  | 16.0 %   | +13.1; −0.3 m   |
-| FRANCE  | 345  | 1                  | 16.1 %   | +16.9; 0 m      |
-| MONACO  | 142  | 1                  | 13.7 %   | +21.9; −0.1 m   |
-| GERMANY | 178  | 0.192              | 2.2 %    | +3.7; −0.3 m    |
-| SPAIN   | 356  | 0.681              | 20.4 %   | +25.3; −0.7 m   |
-| MEXICO  | 415  | 0.418              | 9.4 %    | +3.2; −5.1 m    |
-| JAPAN   | 168  | 1                  | 7.2 %    | +32.4; −0.3 m   |
+| BRAZIL  | 671  | 0.097              | 2.4 %    | +2.8; −0.2 m    |
+| AMERICA | 390  | 1                  | 16.1 %   | +14.5; −0.3 m   |
+| FRANCE  | 345  | 1                  | 15.8 %   | +16.4; 0 m      |
+| MONACO  | 142  | 1                  | 13.7 %   | +23.0; −0.3 m   |
+| GERMANY | 178  | 0.239              | 2.7 %    | +4.0; 0 m       |
+| SPAIN   | 356  | 0.682              | 20.5 %   | +25.4; −0.6 m   |
+| MEXICO  | 415  | 0.312              | 6.9 %    | +9.7; 0 m       |
+| JAPAN   | 168  | 1                  | 7.2 %    | +31.4; 0 m      |
 
-JAPAN's two passages where it crosses itself (2,468.8 m and 4,963.8 m) lie at 14.0 m and 15.0 m.
+JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 14.8 m and 15.1 m.
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
   each 7.2 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band
@@ -151,8 +151,8 @@ JAPAN's two passages where it crosses itself (2,468.8 m and 4,963.8 m) lie at 14
   to 0x26EC, 0x2770 to 0x279C), its own car's line the first past the 40 near lines (`carLimit`): 0x10000 of x is 94
   pixels there, its own car's width, and its limits lie 352.5 pixels, 10.36 m, either side of P (that its car's line is
   the first far line is read from the lines' counts, not confirmed). Where an arc's inside is too tight for them, the
-  format clips them at the plan's clearance: MONACO's c15 (11.43 m) its left one to 7.43 m and MEXICO's c2 (11.50 m) its
-  right one to 7.49 m, the least, and others in MONACO, SPAIN and MEXICO to 8.09 m to 9.87 m.
+  format clips them at the plan's clearance: MONACO's c15 (11.21 m, its lanes' least radius) its left one to 7.20 m, the
+  least, lane a's edge, and others in MONACO, SPAIN and MEXICO to 7.85 m to 10.04 m.
 - **Its sky.** Its own ([Its skies](#its-skies)), at its pixels' aspect, 15/14.
 
 ## Its road across
@@ -234,16 +234,16 @@ A zone (command 5, S 0xC28A) gives a line's parts other words over its stretch (
 
 | Course  | Its zones: kind, metres from the line (length)                         |
 | ------- | ---------------------------------------------------------------------- |
-| BRAZIL  | 7: 0 (0.18), 1,679.9 (0.22), 3,152.6 (0.24)                            |
-| AMERICA | 7: 0 (0.37), 1,025.7 (0.38), 2,880.5 (0.36)                            |
-| FRANCE  | 7: 0 (0.34), 1,434.4 (0.29)                                            |
-| MONACO  | 2: 0 (0.23), 1,888.6 (0.22); 0x8003, its tunnel: 1,509.4 (348.7)       |
-| GERMANY | 7: 0 (0.37), 2,785.5 (0.54)                                            |
-| SPAIN   | 7: 0 (0.21), 1,979.1 (0.20)                                            |
-| MEXICO  | 7: 0 (0.10), 1,641.3 (0.48)                                            |
-| JAPAN   | 2: 0 (0.41), 2,066.2 (0.56); 0x8007: 2,444.0 (42.3); 5: 4,867.6 (68.8) |
+| BRAZIL  | 7: 0 (0.20), 1,668.5 (0.24), 3,167.5 (0.24)                            |
+| AMERICA | 7: 0 (0.37), 1,076.6 (0.37), 2,898.6 (0.38)                            |
+| FRANCE  | 7: 0 (0.34), 1,415.1 (0.32)                                            |
+| MONACO  | 2: 0 (0.21), 1,900.0 (0.24); 0x8003, its tunnel: 1,496.4 (371.2)       |
+| GERMANY | 7: 0 (0.49), 2,613.6 (0.58)                                            |
+| SPAIN   | 7: 0 (0.21), 1,975.7 (0.21)                                            |
+| MEXICO  | 7: 0 (0.29), 1,720.3 (0.28)                                            |
+| JAPAN   | 2: 0 (0.42), 2,078.1 (0.46); 0x8007: 2,431.9 (44.7); 5: 4,853.4 (72.9) |
 
-Each lap's first, at 0, is its line; a line's 96 positions lie 0.10 to 0.56 m as laid, as its interval's place is laid.
+Each lap's first, at 0, is its line; a line's 96 positions lie 0.20 to 0.58 m as laid, as its interval's place is laid.
 
 ### Its pit lanes
 
@@ -282,14 +282,14 @@ damage to mend there (K, 2026-11-06) (`continental-circus-pit-lanes`):
 
 | Course  | Its pit lanes, metres from the line                    |
 | ------- | ------------------------------------------------------ |
-| BRAZIL  | 530.5 to 813.7, 1,950.0 to 2,161.5, 3,351.9 to 3,575.1 |
-| AMERICA | 1,047.3 to 1,358.7, 3,773.0 to 4,104.2                 |
-| FRANCE  | 576.5 to 917.8, 1,663.0 to 1,911.7                     |
-| MONACO  | 1,908.2 to 2,100.0                                     |
-| GERMANY | 2,044.1 to 2,524.5, 5,011.5 to 5,409.5                 |
-| SPAIN   | 709.3 to 891.3, 2,508.6 to 2,699.0                     |
-| MEXICO  | 1,210.8 to 1,319.9                                     |
-| JAPAN   | 1,613.9 to 1,971.5                                     |
+| BRAZIL  | 549.7 to 815.2, 1,957.3 to 2,171.4, 3,341.2 to 3,578.1 |
+| AMERICA | 1,104.5 to 1,430.0, 3,768.3 to 4,098.5                 |
+| FRANCE  | 577.0 to 887.1, 1,654.0 to 1,933.0                     |
+| MONACO  | 1,939.9 to 2,152.0                                     |
+| GERMANY | 1,806.4 to 2,324.8, 4,714.8 to 5,199.4                 |
+| SPAIN   | 718.2 to 898.3, 2,516.9 to 2,699.7                     |
+| MEXICO  | 1,444.3 to 1,673.8                                     |
+| JAPAN   | 1,636.9 to 2,000.9                                     |
 
 ## Its skies
 
@@ -423,14 +423,14 @@ are [its bands](#its-bands), and the description that draws nothing (JAPAN's tun
 
 | Course  | Descriptions placed | Pictures placed (distinct) | With a body | Checkpoints, metres from the line |
 | ------- | ------------------- | -------------------------- | ----------- | --------------------------------- |
-| BRAZIL  | 520                 | 513 (40)                   | 373         | 1,679.9, 3,152.6                  |
-| AMERICA | 528                 | 521 (41)                   | 379         | 1,025.7, 2,880.5                  |
-| FRANCE  | 737                 | 733 (33)                   | 427         | 1,434.4                           |
-| MONACO  | 415                 | 409 (48)                   | 387         | 1,888.6                           |
-| GERMANY | 369                 | 365 (46)                   | 214         | 2,785.5                           |
-| SPAIN   | 575                 | 569 (43)                   | 389         | 1,979.1                           |
-| MEXICO  | 370                 | 365 (39)                   | 262         | 1,641.3                           |
-| JAPAN   | 363                 | 359 (42)                   | 239         | 2,066.2                           |
+| BRAZIL  | 520                 | 513 (40)                   | 373         | 1,668.5, 3,167.5                  |
+| AMERICA | 528                 | 521 (41)                   | 379         | 1,076.6, 2,898.6                  |
+| FRANCE  | 737                 | 733 (33)                   | 427         | 1,415.1                           |
+| MONACO  | 415                 | 409 (48)                   | 387         | 1,900.0                           |
+| GERMANY | 369                 | 365 (46)                   | 214         | 2,613.6                           |
+| SPAIN   | 575                 | 569 (43)                   | 389         | 1,975.7                           |
+| MEXICO  | 370                 | 365 (39)                   | 262         | 1,720.3                           |
+| JAPAN   | 363                 | 359 (42)                   | 239         | 2,078.1                           |
 
 So its laps place 3,877 descriptions, 59 of them its pit lanes', as 3,834 pictures, 70 descriptions joined into 27
 things, of 148 pictures in all; 2,670 have a body, of 2,694 parts.
@@ -476,13 +476,13 @@ at its depth so that the nearer road hides it, as the original draws the road ov
 
 | Course | Band                                      | Metres from the line |
 | ------ | ----------------------------------------- | -------------------- |
-| MONACO | ceiling 0x29C1E, its tunnel's mouth       | 1,509.0              |
-| MONACO | side face 0x29C44, its tunnel's mouth     | 1,509.0              |
-| MONACO | 30 ceilings 0x29C98, 11.6 m apart         | 1,521.1 to 1,858.1   |
-| MONACO | zone 0x8003's side face                   | 1,855.8              |
-| JAPAN  | its bridge, 10 steps 3.76 m apart         | 2,441.1 to 2,475.0   |
-| JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,478.8              |
-| JAPAN  | side faces 0x3132C, 0x3135E               | 4,944.0              |
+| MONACO | ceiling 0x29C1E, its tunnel's mouth       | 1,495.9              |
+| MONACO | side face 0x29C44, its tunnel's mouth     | 1,495.9              |
+| MONACO | 30 ceilings 0x29C98, 12.4 m apart         | 1,508.8 to 1,867.6   |
+| MONACO | zone 0x8003's side face                   | 1,865.1              |
+| JAPAN  | its bridge, 10 steps 3.97 m apart         | 2,428.9 to 2,464.6   |
+| JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,468.6              |
+| JAPAN  | side faces 0x3132C, 0x3135E               | 4,934.4              |
 
 The ceilings float 6.02 m up, from 11.25 m left of P. The side faces stand 8.44 m from P, the bridge's far edge's a
 pixel (0.05 m) lower, but JAPAN's on its crossing road (0x3132C, 0x3135E, flag bit 15), which reach from 0.2 m above the
@@ -512,8 +512,9 @@ tables, each a row summed over the eight courses:
 - **Zones' side pieces** (S 0x2F20): each zone as the handler keeps it whose kind has bit 15 set, its side face (S
   0x2F28) or its side pieces (S 0x2FA6 to 0x3076). The side face is placed where its course lays it as a band. The side
   pieces, a block of six sprites across the screen from the road's row at the zone's start to that at its end (JAPAN's
-  0x8007, 2,444.0 m), draw the road overhead where the lap crosses itself (2,468.8 m): placed where the course, which
-  lays that road as its own, crosses itself within the zone.
+  0x8007, 2,431.9 m), draw the road overhead where the lap crosses itself: placed where the course, which
+  lays that road as its own, crosses itself within the zone. JAPAN's lap crosses itself at 2,428.6 m, 3.3 m before its
+  zone, so its side pieces are unread.
 
 A record before a line is read by no part of the conversion: each course's stream holds one, a standing thing
 (description 0x28000, sprites 506 and 507 at lateral −264, its pieces 224 units up) at running position 100 from the
