@@ -751,6 +751,10 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     choice of
     the rule: the original's rows' differences from the level road's do not depend on the base line by line, but which
     lines count (each row's first, the cut at 224) do, so a piece solved at another base would differ a little.
+  - _On a climb:_ a piece that runs on kind 4's climb ([Hills](#hills)) is held within `GRADE_LIMIT` with the climb's
+    grade beneath each of its borders, at every place it runs (the file's `beneath`, one a place); its look is measured
+    as every other piece's, the climb not shown. OUTRUN's tables 131 (its rise), 156, 9 at 293 km/h, 164 and 187 run on
+    GATEWAY's; a piece solved on another climb than the one beneath it, or on none, stops the conversion.
 
   ENDURO RACER's: its cycle and its hills, as [its screen](enduro-racer-road-data.md#enduro-racers-screen) says.
 
@@ -980,6 +984,20 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
   counts its units from its start. Its hold is counted at the original's top speed instead (at a speed falling to 0 it
   would never end): the phase word's whole gains tick by tick from a carry of 0, each tick km/h × step ÷ 65536 of road.
   A run ends at the tick it asks for no next table, the level road at its base after it.
+- **Kind 4's climb** (`climbsAlong`, K 2026-12-05). A raised base is a long uniform climb: OUTRUN's 0x360 against the
+  level 0x240 (table 131's word, S 0x219E) is 13.36 % (`RAISED`). Its grade rises linearly from where table 131 starts to
+  where its base reaches 0x360, holds, and falls from where table 125 starts to where the base is back at 0x240; the
+  courses lay it under their pieces (GATEWAY's 327 m, positions 10.83 to 31.15 and 1201.58 to 1284.21; CLOUDY
+  MOUNTAIN's 185 m, 342.70 to 363.02 and 1002.44 to 1085.08). The positions are the original's at its top speed, tick
+  by tick: each stretch from its position 0, its 16.16 position advancing km/h × step a tick; the main program takes
+  one point a tick where the stretch's whole position reaches it (M 0xB862), a height point asking for its table where
+  none is asked; then the procedure's tick. Run on GATEWAY and CLOUDY MOUNTAIN alone and after the fork stretch, the
+  original's code (M 0xB862 to 0xB8BA with S 0x1B12 and 0x1F00, run by `cpu-68000`) and this give the same positions.
+  The grade depends on how the raised road's rows are read. By the original's level road as the rule (a line's rows
+  off its level row a height at its distance, the eye 1.96 m), the raised road climbs about 7.7 % near the car and
+  more farther ahead; fitted over its lines, each weighed by its rows, a line through the car climbs 13.36 % and a
+  line free at the car 16.04 %. 13.36 % is the climb that starts where the car is and weighs the screen as the rule
+  does, by its rows (K, 2026-12-05).
 
 Kinds 0 and 1 are checked on OUTRUN's `k1` ([Checks on `k1`](outrun-road-data.md#checks-on-k1)). The procedure is
 checked against the original's own code run tick by tick (`height-ticks`, [Road data

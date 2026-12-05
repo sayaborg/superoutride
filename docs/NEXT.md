@@ -2074,7 +2074,7 @@ its width of the road that looks nearest the original, the original's row step (
 OUTRUN's and TURBO OUTRUN's read from the screen their window smoothed shows ([Profile from the original's
 screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
 
-- **K in DEV** drives the places whose heights moved most (SR-6's, SR-8's and SR-9's PRs list them).
+- **K in DEV** drives the places whose heights moved most (SR-6's, SR-8's, SR-9's and SR-7's PRs list them).
 - **One measure for L\* and the bound** (SR-3, K 2026-12-04: kept as it is). Tried locally: L\* as the least look of the
   roads allowed, by the hill frames' look (A) or every frame's (B). A stops short of the least on OUTRUN's table 134
   (5.825 rows from every start, its cost's best road 5.800); B solved every piece, but whether it reaches the least
@@ -2084,12 +2084,6 @@ screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's 
 
 Not decided (K, 2026-12-04), OUTRUN's:
 
-- **Kind 4 as a long climb** (K decides). Table 131 raises the base from 0x240 to 0x360 (its word, S 0x219E), table
-  125 brings it back. Read by the original's level road as the rule (a line's rows off its level row a height at its
-  distance, the eye 1.96 m), the raised road climbs about 8 % near the car, more farther ahead, and 13.4 % fitted
-  over the lines in rows (its horizon 36 rows higher); GATEWAY (131 at position 10, 125 at 1200, 2,383 m) would climb
-  about 318 m and CLOUDY MOUNTAIN (131 at 342, 125 at 1000, 1,318 m) about 176 m. [OUTRUN's
-  chapter](outrun-road-data.md#sub-cpu) and the rule read the raised base as level.
 - **The car's picture.** Its nose up, level or down picture follows the window's rise from its 16th to its 24th line
   before the car (M 0x9E4E: word 488 less word 496; under 0x12 down, 0x12 level, 0x13 or more up, M 0x9EC6), so
   under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. The smoothing

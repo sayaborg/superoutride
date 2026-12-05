@@ -103,8 +103,10 @@ fork leads to the next row's stage at the same place and the right road to the o
   - 4: word horizon, and no entries.
 
   The entries, signed words, follow from the table's fifth byte and end at −1. A table of another kind is refused. Of
-  kind 4's, table 125's screen shows no hill, so its piece is level, and table 131 draws a slope while its base moves,
-  so it has its piece ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)).
+  kind 4's, table 131 raises the horizon's base and table 125 brings it back: the raised base is a long climb
+  ([Hills](original-road-data.md#hills), K 2026-12-05). Table 125's screen shows no hill, so its piece is level, and
+  table 131 draws a slope while its base moves, so it has its piece ([Profile from the original's
+  screen](original-road-data.md#profile-from-the-originals-screen)).
 
 ## Sprites
 
