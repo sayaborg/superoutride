@@ -26,6 +26,7 @@ import {
   sectionGates,
   sectionStations,
   stripeHalves,
+  periodicPieces,
   writtenPlan,
   spriteElement,
   stripElement,
@@ -60,10 +61,16 @@ interface RoadColors {
   readonly narrow: readonly [number, number];
   readonly middle: readonly [number, number];
 }
+/** A stage's ground's colors left and right of P, and on the row where the stripes change (`change`). */
+interface Ground {
+  readonly left: number;
+  readonly right: number;
+  readonly change: { readonly left: number; readonly right: number };
+}
 /** A stretch's colors: its stage's (0 from), its ground's and its road's, and whether it lies over a ford. */
 interface StretchColors {
   readonly stage: number;
-  readonly ground: { readonly left: number; readonly right: number };
+  readonly ground: Ground;
   readonly road: RoadColors;
   readonly wet: boolean;
 }
@@ -97,8 +104,8 @@ interface CourseInputs {
   /** The camera's distance behind the bike; GO, the bike's position at the start. */
   readonly camera: number;
   readonly go: number;
-  /** The stripes' bands: the positions a band holds and the band at position 0. */
-  readonly stripes: { readonly period: number; readonly first: 0 | 1 };
+  /** The stripes' bands: the positions a band holds, the band at position 0 and the positions a pattern's step holds. */
+  readonly stripes: { readonly period: number; readonly first: 0 | 1; readonly step: number };
   /** The reading camera's eye, positions behind the bike, from which the screen's pieces were read. */
   readonly reading: number;
   /** What the screen's pieces must have been solved from: its tables and metres a position (`enduroRacerInputs`). */
@@ -127,7 +134,7 @@ interface CourseInputs {
   /** Each stage's colors, and its road positions. */
   readonly stages: readonly {
     readonly road: RoadColors;
-    readonly ground: { readonly left: number; readonly right: number };
+    readonly ground: Ground;
   }[];
   readonly stagePositions: number;
   /** The yaw origin of a Section whose start faces the course's start, degrees. */
@@ -442,8 +449,14 @@ function sectionDocuments(
   },
 ): SectionDocument[] {
   const { path, spans, origins } = laid;
-  // The stripes' bands: the first band from position 0, each a band's period, a stripe's two of them from the entry.
-  const stripe = { period: 2 * inputs.stripes.period * inputs.metres, zero: along(0), first: inputs.stripes.first };
+  // The stripes' bands: the first band from position 0, each a band's period, a stripe's two of them from the entry;
+  // and a step of their pattern, metres.
+  const stripe = {
+    period: 2 * inputs.stripes.period * inputs.metres,
+    zero: along(0),
+    first: inputs.stripes.first,
+    step: inputs.stripes.step * inputs.metres,
+  };
   const startHeading = path.pose(0).heading;
   return spans.map((span, i) =>
     sectionDocument(span, {
@@ -478,7 +491,7 @@ function sectionDocuments(
 interface SectionContext {
   readonly inputs: CourseInputs;
   readonly path: CoursePath;
-  readonly stripe: { readonly period: number; readonly zero: number; readonly first: 0 | 1 };
+  readonly stripe: { readonly period: number; readonly zero: number; readonly first: 0 | 1; readonly step: number };
   readonly elements: SectionDocument['plan'];
   readonly origin: number;
   readonly first: boolean;
@@ -590,20 +603,33 @@ function stripPen(at: At, stripe: SectionContext['stripe']) {
     stripeHalves(((stripe.first + band) % 2) as 0 | 1, stripe.period, stripe.zero, a, b, (from, to) =>
       strip(from, to, left, right, color, null),
     );
-  return { strip, banded };
+  // A pattern's step before each border of the bands, the farthest of the nearer band.
+  const changes = (a: number, b: number, left: Edge, right: Edge, color: number) =>
+    periodicPieces(stripe.period / 2, stripe.zero - stripe.step, stripe.step, a, b, (from, to) =>
+      strip(from, to, left, right, color, null),
+    );
+  return { strip, banded, changes };
 }
 type StripPen = ReturnType<typeof stripPen>;
 
 /**
- * The ground over stretches `own`: its right color everywhere and its left one left of P, its material out to the
+ * The ground over stretches `own`: its right colors everywhere and its left ones left of P, each its color and, a step
+ * of the stripes' pattern before each border of the stripes' bands, its change color; its material out to the
  * boundaries.
  */
-function groundStrips(own: readonly ColorStretch<StretchColors>[], { strip }: StripPen): StripElementDocument[] {
+function groundStrips(
+  own: readonly ColorStretch<StretchColors>[],
+  { strip, changes }: StripPen,
+): StripElementDocument[] {
   const strips: StripElementDocument[] = [];
   for (const t of own) {
     const { ground } = t.colors;
     strips.push(strip(t.from, t.to, null, null, ground.right, null));
-    if (ground.left !== ground.right) strips.push(strip(t.from, t.to, null, lateral(0), ground.left, null));
+    strips.push(...changes(t.from, t.to, null, null, ground.change.right));
+    if (ground.left !== ground.right || ground.change.left !== ground.change.right) {
+      strips.push(strip(t.from, t.to, null, lateral(0), ground.left, null));
+      strips.push(...changes(t.from, t.to, null, lateral(0), ground.change.left));
+    }
     const material = { left: groundMaterial(ground.left), right: groundMaterial(ground.right) };
     strips.push(strip(t.from, t.to, boundary('outer-left'), boundary('outer-right'), null, material.right));
     if (material.left !== material.right)

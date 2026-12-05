@@ -156,9 +156,8 @@ export function repeated<T extends { readonly at: { readonly offset: number }; r
 }
 
 /**
- * Part `k` of `parts` of each `period` counted from `zero` over `[a, b]`, as a Section writes a stripe: a part where `a`
- * falls in one, then the whole parts as one repeat at the period as written (`round`), as many as end within `b` at it,
- * then what is left to `b`. `strip` makes each stretch from its two ends.
+ * Part `k` of `parts` of each `period` counted from `zero` over `[a, b]`, as a Section writes a stripe
+ * (`periodicPieces`).
  */
 export function stripeParts<T>(
   k: number,
@@ -170,7 +169,22 @@ export function stripeParts<T>(
   strip: (from: number, to: number) => T,
 ) {
   const part = period / parts;
-  const phase = zero + k * part;
+  return periodicPieces(period, zero + k * part, part, a, b, strip);
+}
+
+/**
+ * A piece `part` long from `phase` in each `period` over `[a, b]`, as a Section writes a stripe: a piece where `a` falls
+ * in one, then the whole pieces as one repeat at the period as written (`round`), as many as end within `b` at it, then
+ * what is left to `b`. `strip` makes each stretch from its two ends.
+ */
+export function periodicPieces<T>(
+  period: number,
+  phase: number,
+  part: number,
+  a: number,
+  b: number,
+  strip: (from: number, to: number) => T,
+) {
   const first = phase + Math.ceil((a - phase) / period - 1e-9) * period;
   const out: (T | { kind: 'repeat'; every: number; count: number; elements: T[] })[] = [];
   if (first - period + part > a + 1e-6) out.push(strip(a, Math.min(b, first - period + part)));

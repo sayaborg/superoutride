@@ -245,7 +245,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   (`centerLateral` −1.9).
 - **Strips.** Each stage's colors from where its sky comes in (the third stage's at 4068, the others' at their
   start): its ground everywhere (stage 5's sea left of P and its white sand
-  right), its surface to the edge bands' outer edges, and its edge bands' narrow and middle bands over it, each in band
+  right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands' narrow and middle bands over it, each in band
   B and band A by turns every 2 positions: band B over positions [0, 2) + 4k and band A over [2, 4) + 4k, the borders
   at even positions. This was confirmed on the original: in a research harness the bike stood still while the road
   position (0x126188 and 0x126184) was stepped from 0 to 3.9375 by 1/16, the road layer's nearest row showing band B at
@@ -259,7 +259,17 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   bands are a stripe's halves, its period 4 positions from the entry, written as every original's
   (`section-writing`, [Original road data](original-road-data.md)). Over the fords
   (5236–5286, 5456–5526 and 5596–5656) the surface and edge bands take the ground's color left of P, but where a ramp
-  stands (Ramps, below). The ground's rows where the stripes change are not drawn.
+  stands (Ramps, below).
+- **The ground's change bands.** The sub CPU's row loop (S 0xBA6 to 0xC28), from the horizon toward the bike, takes one
+  bit a row from its pattern's step (a0 = 0xD4E + (the position's long & 0x1F0), four longs, high bit first); on a set
+  bit it swaps the stripe words and takes the row's ground word from $48(A5), else from $46(A5), both set by
+  `move.l #$11131012,$46(a5)` at S 0x486: 0x1012, the pens of 0x7D2 and 0x7D0, against 0x1113, those of 0x7D3 and
+  0x7D1. So the row where the stripes swap, the farthest row of each nearer stripe, is in 0x7D2 left of P and 0x7D0
+  right of it. That is a row at any distance and gives no length along the road, so the ground takes them as a band a
+  step of the pattern long (the 0x10 of the position's long that `andi.w #$1F0` at S 0xC48 keeps lowest, 1/16 position,
+  0.0741 m; the pattern's 32 steps fill a band, `readStripeBands`), just before each border of the bands, the ground's
+  color after it (K, 2026-12-05): the original's line is a row thick at every distance, this course's a band that
+  thins away with distance until it is not seen.
 - **Materials.** The surface and edge bands are `DIRT` on every stage, for the original's road is dirt (K,
   2026-11-01); over the fords `WATER` but where a ramp stands (Ramps, below). The
   ground reaches the bike's [lateral limit](original-road-data.md#the-ground-beside-the-road), 512 units from P (0x65FE), its
@@ -285,7 +295,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   below the horizon but stage 5's back layer's, 4 rows lower (where it rests after rising; its rise is not made); the
   each layer's middle its column where the road vanishes (`backgroundScroll`, below); the ramp's 48
   rows by its bits and the top color above; below the horizon the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon). Stage 5's sea
-  glitter stands at its first step, the palette as loaded, and the ground's rows where the stripes change are not drawn.
+  glitter stands at its first step, the palette as loaded; below its horizon no row takes the ground's change colors.
   A Section starts with the sky in force there. Where a stage's background comes in, and how, is the program's
   (`readBackgroundChanges`): at each stage's start (its position mod 2048 below 2) M 0xD71E sets the background object's
   $3a, and at two hills of the hills' table (0xDE9C) M 0xDE12 (stage 4's start, hill 0x20's start, 6144) and M 0xDE2C
@@ -443,13 +453,11 @@ row a table over the five stages:
 - **Skies** (M 0xD878) and **back layers' offsets** (M 0xD05E): a stage's ramp, colors and top, and its offset, placed
   in its sky.
 - **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface, narrow and
-  middle bands' (words 0–5) and the ground's 0x7D1 and 0x7D3 (words 1 and 3) are placed in the strips. The road's words
+  middle bands' (words 0–5) and the ground's 0x7D0 to 0x7D3 (words 0 to 3) are placed in the strips. The road's words
   6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7 (0x7D4–0x7D7), the
   next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The ground's 0x7D0 and 0x7D2
-  (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, color the row where the stripes change: a line
-  across the ground at each change of the stripes. They are not the far colors' form (one color a row at every change,
-  not by distance from the horizon) and stay `unread`: placing them needs a rule for a line across the ground where the
-  road's stripes change.
+  (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands' (The ground's change bands,
+  above).
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
 - **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
 

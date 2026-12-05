@@ -131,9 +131,14 @@ const STRIPE_STEP_BYTES = 16;
  * (`move.l #$FF0000, $42(a5)`), takes them each frame swapped while the position's 24.8 long has the bit `andi.w`
  * names, and swaps them again at each border its pattern's step marks on the way to the road's nearest line, which
  * shows the low word: band B where it is set. `period` is the positions a band holds; `first` the band (0 A, 1 B) the
- * nearest line shows at position 0, the pattern's first step.
+ * nearest line shows at position 0, the pattern's first step; `step` the positions a step of the pattern holds, the
+ * low bit of the position's bits that choose it (`andi.w #$1F0` at S 0xC48), which a band's steps fill.
  */
-export function readStripeBands(sub: Uint8Array): { readonly period: number; readonly first: 0 | 1 } {
+export function readStripeBands(sub: Uint8Array): {
+  readonly period: number;
+  readonly first: 0 | 1;
+  readonly step: number;
+} {
   const [high, low] = instruction(
     sub,
     0x47e,
@@ -143,10 +148,15 @@ export function readStripeBands(sub: Uint8Array): { readonly period: number; rea
   instruction(sub, 0xc36, [0x2c2d, 0x0042, 0x202d, 0x0184, 0x3600], 'the stripe words and the position read');
   const [bit] = instruction(sub, 0xc40, [0x0243, null], "the position's bit (andi.w #$200, d3)");
   instruction(sub, 0xc44, [0x6702, 0x4846], 'the stripe words swapped (beq; swap d6)');
+  const [mask] = instruction(sub, 0xc48, [0x0240, null], "the pattern's step (andi.w #$1F0, d0)");
+  instruction(sub, 0xc4c, [0x41fa, null, 0xd0c0], "the pattern's step its address (lea; adda.w)");
+  const unit = mask! & -mask!;
+  if (mask! + unit !== bit || (bit! / unit) * STRIPE_STEP_BYTES !== STRIPES_BYTES)
+    throw romDiffers("The pattern's steps do not fill a band");
   const borders = readStripes(sub)
     .slice(0, STRIPE_STEP_BYTES)
     .reduce((n, byte) => n + [...byte.toString(2)].filter((b) => b === '1').length, 0);
-  return { period: bit! / 256, first: (borders % 2 ? high : low) ? 1 : 0 };
+  return { period: bit! / 256, first: (borders % 2 ? high : low) ? 1 : 0, step: unit / 256 };
 }
 
 /**

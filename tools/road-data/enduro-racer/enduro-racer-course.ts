@@ -103,7 +103,11 @@ export function enduroRacerCourse(set: RomSet) {
       ground = readGroundColors(main, s);
     return {
       road: { surface: pair(road, 0), narrow: pair(road, 2), middle: pair(road, 4) },
-      ground: { left: ground.rgb555[3]!, right: ground.rgb555[1]! },
+      ground: {
+        left: ground.rgb555[3]!,
+        right: ground.rgb555[1]!,
+        change: { left: ground.rgb555[2]!, right: ground.rgb555[0]! },
+      },
     };
   });
   const words = assembleEnduroRacerSprites(set);
