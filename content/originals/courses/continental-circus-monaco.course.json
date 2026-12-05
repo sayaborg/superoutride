@@ -2999,15 +2999,6 @@
         },
         {
           "kind": "sprite",
-          "image": "contcirc-29c1e-band-mirrored",
-          "palette": "p166",
-          "at": { "joint": "c20", "offset": 39.094634498 },
-          "lateral": -11.253516,
-          "groundOffset": 6.017461,
-          "body": null
-        },
-        {
-          "kind": "sprite",
           "image": "contcirc-29bfc",
           "palette": "p166",
           "at": { "joint": "c20", "offset": 39.094634498 },
@@ -3057,22 +3048,6 @@
             {
               "kind": "sprite",
               "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "c20", "offset": 51.962038498 },
-              "lateral": -11.253516,
-              "groundOffset": 6.017461,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.372503,
-          "count": 30,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band-mirrored",
               "palette": "p166",
               "at": { "joint": "c20", "offset": 51.962038498 },
               "lateral": -11.253516,

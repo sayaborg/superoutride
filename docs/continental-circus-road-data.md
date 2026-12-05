@@ -444,7 +444,7 @@ outward, all on one grid (`continentalCircusBands`, `bandBoards`), its base poin
 things](#its-things)), at its station on the lap as laid. A board stands where its lowest colored row meets the ground,
 else lies at that row's height as the program holds it, below the ground where it reaches there, its part below standing
 at its depth so that the nearer road hides it, as the original draws the road over a side face of flag bit 15 (S
-0x6D6A). Its images are `contcirc-<address>`, `-band` and on both sides `-band-mirrored`.
+0x6D6A). Its images are `contcirc-<address>`, `-band` and, for a band on both sides, `-band-mirrored`.
 
 - **Side faces** (type 0, S 0x6CE0: three columns 0x80 pixels apart on the screen, at their full width and their height
   scaled, from their lateral outward, on the left 0x180 further left) are looping strips as they are (K, 2026-11-06):
@@ -465,7 +465,10 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   each thing and band of either (its starts and ends, its side faces and ceilings) is laid once, at its station.
 - **Ceilings** (type −1, S 0x6DCE: three columns 0x80 pixels apart on the screen at their full size on both axes, its
   top at its height, never hit) are bands across the road at the original's height (K, 2026-11-06): its picture its
-  three columns from its lateral rightward, its bands both its outer column, the left one mirrored, with no body.
+  three columns from its lateral rightward, its band beyond its right edge alone, its outer column unmirrored, with no
+  body: the original draws its columns rightward whatever its side (S 0x6E28 to 0x6E92, x its lateral over its distance
+  plus 0x9F, held at −0x7F at least, each column 0x80 to the right of the last), so nothing of it lies left of its
+  lateral (K, 2026-12-05). MONACO's, 11.25 m left of P, leave the town and the sky left of them open.
 - **JAPAN's bridge** is no roof (K, 2026-11-06): the original draws its span, the zone 0x8007's side pieces (S 0x2FAA to
   0x307A), as the full screen's width of its sprite in two rows between the rows of its zone's ends, which is not
   laid. Its face, the descriptions of its tunnel's start's station (type 5) whose thing spans the road's centre, with

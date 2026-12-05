@@ -340,10 +340,12 @@ function lapThings(records: readonly LapRecord[], pits: readonly PitLane[], name
 }
 
 /**
- * A band's side: a side face's, from its lateral outward, its band beyond its outer edge alone; any other's both.
+ * A band's side, the one the original draws it on alone, its band beyond its outer edge there: a side face's from its
+ * lateral outward, leftward on the left (S 0x6D1E); a ceiling's from its lateral rightward whatever its side (S 0x6E28
+ * to 0x6E92). JAPAN's bridge, which spans the road, has both (`continentalCircusCourses`).
  */
 const sideOf = (t: ContinentalCircusThing): BandOf['sides'] =>
-  t.type !== THING_TYPE.sideFace ? 'both' : t.lateral < 0 ? 'left' : 'right';
+  t.type === THING_TYPE.ceiling ? 'right' : t.lateral < 0 ? 'left' : 'right';
 
 /** A band of one description, `contcirc-<its address>`, or a zone's side face, `contcirc-zone-<its kind>`. */
 const bandOf = (t: ContinentalCircusThing, name = stemOf([t.address])): BandOf => ({
