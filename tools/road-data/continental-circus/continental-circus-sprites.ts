@@ -45,27 +45,27 @@ const LINES = 0xc0;
  * The sprites' colors, RGB555 by palette line and pen, as the race draws them: entries 0 to 0xBFF as the main program
  * loads the palette at its start, from the table its `lea` names, a word an entry (M 0xEC8 to 0xEEA), but the start's
  * lamps' line, which M 0x10D6 loads again from its table each time the lamps' word $5AE changes (0 to 3, S 0x9148 to
- * 0x9180), as it is once that word is 3, the right lamp lit, on which both programs start the race (M 0x345E, S 0x934E);
- * other colors it writes after, its own car's wheels' cycle among them (M 0x1052), are not taken.
+ * 0x9180), as its state 0, the lamps all off, which the sub program sets before the start (S 0x1BD6, S 0x1CA4; K,
+ * 2026-12-05: a start's signal stands with its lamps off); other colors it writes after, its own car's wheels' cycle
+ * among them (M 0x1052), are not taken.
  */
 export function spriteColors(main: Uint8Array): (line: number) => readonly number[] {
   instruction(main, 0xec8, [0x303c, LINES * PENS - 1], "the palette's entries less one (move.w #$bff)");
   const [high, low] = instruction(main, 0xed2, [0x43f9, null, null], "the palette's words (lea)");
   instruction(main, 0xee4, [0x3159, 0x0002], 'an entry its word (move.w (a1)+)');
   const table = high * 0x10000 + low;
-  // The lamps: their word, their states' table of offsets from its start, their line's first entry, the race's state.
+  // The lamps: their word, their states' table of offsets from its start, their line's first entry.
   instruction(main, 0x10d6, [0x302d, 0x05ae], "the lamps' word (move.w $5ae(a5))");
   const [lampsHigh, lampsLow] = instruction(main, 0x10e4, [0x41f9, null, null], "the lamps' table (lea)");
   instruction(main, 0x10ea, [0xd040, 0x3030, 0x0000, 0x41f0], "a state's offset in its table (add.w, move.w, lea)");
   const [entry] = instruction(main, 0x10fa, [0x303c, null], "the lamps' line's first entry (move.w)");
   instruction(main, 0x10fe, [0x323c, PENS - 1], "the lamps' line's pens less one (move.w #$f)");
-  const [race] = instruction(main, 0x345e, [0x0c6d, null, 0x05ae], "the lamps' word the race starts on (cmpi.w)");
   const lamps = lampsHigh * 0x10000 + lampsLow;
   if (entry % PENS) throw romDiffers("The lamps' colors do not begin a palette line");
-  const raced = lamps + word(main, lamps + 2 * race);
+  const off = lamps + word(main, lamps);
   return (line) => {
     if (!(line >= 0 && line < LINES)) throw romDiffers(`A sprite's palette line 0x${line.toString(16)} is not loaded`);
-    const from = line === entry / PENS ? raced : table + 2 * line * PENS;
+    const from = line === entry / PENS ? off : table + 2 * line * PENS;
     return Array.from({ length: PENS }, (_, pen) => xrgb555Of(word(main, from + 2 * pen)));
   };
 }

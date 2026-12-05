@@ -154,8 +154,9 @@ export interface GateBringOut {
  * How each gate comes out: START (0x6E48), CHECK (0x6E06) and GOAL (0x6DC2) each `lea.l $63800, a0; move.w #27, d0;
  * asl.w #6, d0; move.w #$40, d1; moveq #0, d2`, then turn on the parts it shows (`bset.b #7, (a0, d0.w)`), stepping
  * a part (`add.w d1, d0`) between, and set the last's palette (`move.b #palette, $16(a0, d0.w)`), its banner. The signal
- * is the part START alone shows; its routine lights it (0x7406), its palette its template's on by the lamps lit, at
- * most `lit` (`cmpi.b #4, d1; blt.b; moveq #lit, d1`), as at GO.
+ * is the part START alone shows; its routine lights it (0x7406), its palette its own ($1E, its template's +0x1E, the
+ * same as its +0x16) on by the lamps lit, at most 3 (`cmpi.b #4, d1; blt.b; moveq #3, d1`): with none lit, its
+ * template's palette, its lamps off.
  */
 export function readGateBringOuts(main: Uint8Array) {
   const [start, check, goal] = [0x6e48, 0x6e06, 0x6dc2].map((at): GateBringOut => {
@@ -182,12 +183,14 @@ export function readGateBringOuts(main: Uint8Array) {
   }) as [GateBringOut, GateBringOut, GateBringOut];
   const signals = start.parts.filter((k) => !check.parts.includes(k) && !goal.parts.includes(k));
   if (signals.length !== 1) throw romDiffers('START does not show one part the other gates do not');
-  const [lit] = instruction(
+  instruction(
     main,
     0x7406,
-    [0x102d, 0x001e, 0x1239, 0x0026, 0x00e1, 0x0c01, 0x0004, 0x6d02, null, 0xd001, 0x1b40, 0x0016],
+    [0x102d, 0x001e, 0x1239, 0x0026, 0x00e1, 0x0c01, 0x0004, 0x6d02, 0x7203, 0xd001, 0x1b40, 0x0016],
     "the signal's lamps",
   );
-  if (lit! >> 8 !== 0x72) throw romDiffers("The program at 0x7406 does not light the signal's lamps");
-  return { start, check, goal, signal: signals[0]!, lit: lit! & 0xff };
+  const template = GATES + GATE_TEMPLATE * signals[0]!;
+  if (u8(main, template + 0x1e) !== u8(main, template + 0x16))
+    throw romDiffers("The signal's lamps do not light from its template's palette");
+  return { start, check, goal, signal: signals[0]! };
 }

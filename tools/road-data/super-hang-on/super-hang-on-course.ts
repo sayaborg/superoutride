@@ -205,9 +205,7 @@ export function superHangOnCourses(set: RomSet) {
     scales.pixelUnits,
     { row: scales.gateDivisors.nearest, ...scales.gateDivisors },
     {
-      gates: [bringOuts.start, bringOuts.check, bringOuts.goal].map((b) =>
-        shownGateParts(gates, bringOuts, b, scales.gateLift),
-      ),
+      gates: [bringOuts.start, bringOuts.check, bringOuts.goal].map((b) => shownGateParts(gates, b, scales.gateLift)),
       others: [
         ...courses.flatMap(({ scenery, crowd }) =>
           [...scenery.spots.map((spot) => spot.item), ...crowd].map((item) => ({

@@ -9,6 +9,9 @@ import { COMMAND, type LapRecord } from './continental-circus-road.js';
 import { THING_TYPE, type ContinentalCircusThing } from './continental-circus-things.js';
 import type { Zone } from './continental-circus-zones.js';
 
+/** The commands that place a thing (S 0xC112, 0xC27E, 0xC19E). */
+const THING_COMMANDS: readonly number[] = [COMMAND.thing, COMMAND.pitThing, COMMAND.finishThing];
+
 /** A course's sky pictures, its 16 bytes at M 0xDE92: BG1's upper and lower pictures and BG0's band (M 0x7718). */
 const SKY_PICTURES = 3;
 /**
@@ -22,11 +25,20 @@ const RAINLESS = 'BRAZIL';
 /** A course as the account counts it. */
 export interface AccountCourse {
   readonly name: string;
-  /** Its lap's records, and those its stream holds before its line, which the race's first lap alone reads. */
+  /**
+   * Its lap's records and length, and those its stream holds before its line, which the race's first lap alone reads,
+   * the line `start` positions on from the stream's start.
+   */
   readonly records: readonly LapRecord[];
+  readonly length: number;
   readonly before: readonly LapRecord[];
-  /** Each station's descriptions in their records' order, and those the course lays there, things or bands. */
-  readonly stations: readonly { readonly addresses: readonly number[]; readonly laid: readonly number[] }[];
+  readonly start: number;
+  /** Each station's place, its descriptions in their records' order, and those the course lays there, things or bands. */
+  readonly stations: readonly {
+    readonly at: number;
+    readonly addresses: readonly number[];
+    readonly laid: readonly number[];
+  }[];
   /** Its zones as the zone handler keeps them, each laid over its stretch, and whether the course lays its side piece. */
   readonly zones: readonly { readonly zone: Zone; readonly side: boolean }[];
   /** Its pit lanes laid. */
@@ -48,10 +60,18 @@ export function continentalCircusAccount(
   described: (address: number) => ContinentalCircusThing,
   bankWords: ReadonlySet<number>,
 ) {
+  // A thing before a line is placed by a thing the course lays where its place falls on the lap, that draws each of its
+  // pictures: the start's signal, which the race shows from its second lap with one more piece.
+  const sprites = (address: number) => new Set(described(address).pieces.map((p) => p.sprite));
+  const drawnAtItsPlace = (course: AccountCourse, r: LapRecord) =>
+    course.stations.some(
+      ({ at, laid }) =>
+        at === course.length - (course.start - r.at) &&
+        laid.some((a) => [...sprites(r.argument)].every((s) => sprites(a).has(s))),
+    );
   const of = (records: readonly LapRecord[], commands: readonly number[]) =>
     records.filter((r) => commands.includes(r.command));
-  // The records before a line but its things (placed at its stations) are read in the race's first lap and by no part of
-  // the conversion.
+  // The records before a line are read in the race's first lap and by no part of the conversion.
   const beforeLine = (commands: readonly number[]) =>
     courses.flatMap((course) => of(course.before, commands).map(() => 'unread' as const));
   // A station's description is placed while one of its address the course lays there is left; one that draws no piece,
@@ -71,6 +91,11 @@ export function continentalCircusAccount(
             return d.type > THING_TYPE.sideFace && !d.pieces.length ? ('empty' as const) : ('unread' as const);
           });
         }),
+      ),
+      ...courses.flatMap((course) =>
+        of(course.before, THING_COMMANDS).map((r) =>
+          drawnAtItsPlace(course, r) ? ('placed' as const) : ('unread' as const),
+        ),
       ),
     ],
     (key) => key,

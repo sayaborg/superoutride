@@ -118,8 +118,9 @@ A sprite is drawn from the sprite ROMs' words, in banks of 0x10000 words:
   drawn 1:1, a pixel 224/191 units (`drawScales`). Each gate comes out (`readGateBringOuts`) at START (0x6E48), CHECK
   (0x6E06) and GOAL (0x6DC2): from object 27 it turns on the parts it shows (`bset.b #7, (a0, d0.w)`), START all six,
   CHECK and GOAL all but the signal, and sets the last's palette, the banner's (`move.b #palette, ($16, a0, d0.w)`:
-  0x2E, 0x2F, 0x30). The signal, the part START alone shows, is lit by its routine (0x7406): its template's palette on
-  by the lamps lit, at most 3 (`moveq #3, d1`), as at GO.
+  0x2E, 0x2F, 0x30). The signal, the part START alone shows, is lit by its routine (0x7406): its own palette ($1E, its
+  template's +0x1E, the same as its +0x16, 0x29) on by the lamps lit, at most 3 (`moveq #3, d1`); with none lit it is
+  its template's, its lamps off.
 - **Grids.** The rivals' places at GO on course c: seven {word depth, signed word x} at 0x86C0 + 28c.
 
 ## SUPER HANG-ON's backgrounds
@@ -281,7 +282,8 @@ its table's line (`positionDrift`) and its grades:
   pictures (`shangon-frame-<address>`) 0x13734 (the START gate's signal, a piece of its picture), 0x13810, 0x1393C, 0x13E5A and 0x13EB4 (their shadows painted at their feet in pens 10, 7, 1, 1
   and 1) and in 0x1395A; the pictures are published by the [rules of the
   originals](original-road-data.md#rules-of-the-originals).
-- **Gates.** START, all six parts, its signal lit as at GO, stands where it passes the bike, 1.70 positions past GO;
+- **Gates.** START, all six parts, its signal's lamps off (K, 2026-12-05: a start's signal stands with its lamps off; the
+  original lights them in the countdown), stands where it passes the bike, 1.70 positions past GO;
   each CHECK, five parts, where it passes the bike, 37.68 positions after it comes out (as the objects above); GOAL,
   five parts, at goal position 37.68. Each is its legs and a band ([Things of several
   pieces](#things-of-several-pieces)), with no body, as its parts have none. The checkpoints `<course>-CP<n>` are at the CHECK gates and the finish

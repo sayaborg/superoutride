@@ -1049,7 +1049,7 @@
         {
           "kind": "sprite",
           "image": "shangon-frame-13734",
-          "palette": "p044",
+          "palette": "p041",
           "at": { "joint": "c1", "offset": 3.961111 },
           "lateral": -5.421293,
           "groundOffset": 0,

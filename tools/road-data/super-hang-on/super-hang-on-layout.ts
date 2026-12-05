@@ -252,7 +252,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   // A gate's parts, its things joined and the rest as they are, written together at its parts' middle across in its
   // drawing order.
   const gate = (q: number, bringOut: GateBringOut) => {
-    const shownParts = shownGateParts(inputs.gates, bringOuts, bringOut, inputs.scales.gateLift);
+    const shownParts = shownGateParts(inputs.gates, bringOut, inputs.scales.gateLift);
     const { rest, things } = inputs.joinGate(shownParts, stationOf(q));
     const middle =
       shownParts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / shownParts.length;

@@ -341,11 +341,12 @@ Its pictures are read as follows (`continental-circus-sprites`, `continental-cir
   chunks 16 × 8 pixels: a sprite is 8 × 16 chunks, 128 × 128 pixels at its full size, its chunks the 128 words of the
   spritemap ROM (b33-07.64) from 128 × its code, its tiles 64 bytes from the four OBJ ROMs, each a 16-bit word of every
   8 bytes, b33-06 the first (MAME's description). Its colors are the palette lines the main program loads at its start
-  (entries 0 to 0xBFF from the table at M 0xAD70, M 0xEC8), but the start's lamps' line 0x93 as the race takes it:
-  M 0x10D6 loads that line (entries 0x930 to 0x93F) again from its table at M 0x112A each time the lamps' word $5AE
-  changes, which the sub program sets to 1, 2 and 3 a sound and some frames apart (S 0x9148 to 0x9180), the left, the
-  middle and the right lamp lit; both programs start the race when it is 3 (M 0x345E, S 0x934E), so the line is held at
-  state 3's, the right lamp lit (K, 2026-12-05: a thing in place has one fixed frame). The other colors it writes after,
+  (entries 0 to 0xBFF from the table at M 0xAD70, M 0xEC8), the start's lamps' line 0x93 among them read as its lamps
+  off: M 0x10D6 loads that line (entries 0x930 to 0x93F) again from its table at M 0x112A each time the lamps' word $5AE
+  changes, which the sub program sets to 0 before the start (S 0x1BD6, S 0x1CA4) and then to 1, 2 and 3 a sound and some
+  frames apart (S 0x9148 to 0x9180), the left, the middle and the right lamp lit; both programs start the race when it is
+  3 (M 0x345E, S 0x934E). The line is held at state 0's, all three lamps off, the same as the palette's own line (K,
+  2026-12-05: a start's signal stands with its lamps off). The other colors it writes after,
   its own car's wheels' among them (M 0x1052), are not taken, as colors that move are held at the start's.
 - **A description** (S 0xC112 to 0xC184): a word, its type; four longs, its lateral and its height (lateral units, the
   road's half width 0x40000, up negative) and the upper and lower bounds of the car's x it hits; a word of flags, bit
@@ -507,7 +508,8 @@ tables, each a row summed over the eight courses:
 - **Things** (S 0xC112): the thing records (commands 2, 4 and 7) of each lap and those its stream holds before its
   line, from its start to the record the loop names (S 0xC0D8), which the race's first lap alone reads. A station's
   record is placed where its course lays its description there, alone, joined or a band ([Its bands](#its-bands)); a
-  description of no piece and no band is `empty`.
+  description of no piece and no band is `empty`. A record before its line is placed where its course lays, at the
+  place its running position less the line's falls on the lap, a description that draws each of its sprites.
 - **Sky pictures** (M 0x7718): a course's three pictures at M 0xDE92, each placed as its sky's layer.
 - **Sky colors** (M 0x6E58): a course's three lines' dry colors, placed in its sky; their rain colors and lines 0's and
   1's lightning's, which the palette task fades in while it rains (M 0x6F82, 0x71CA, 0x7156; research notes), `effect`,
@@ -525,14 +527,13 @@ tables, each a row summed over the eight courses:
   lays that road as its own, crosses itself within the zone. JAPAN's lap crosses itself at 2,428.6 m, 3.3 m before its
   zone, so its side pieces are unread.
 
-Each course's stream holds one thing record before its line, the start's lamps (description 0x28000, a standing
-thing, sprites 506 and 507 at lateral −264, its pieces 224 units up), at running position 100 from the stream's
-start, which the race reads on its first lap alone. It is placed as the lap's things are, at its place before the line
-as its own car's start is laid (its stream's running position less the line's, from the lap's end), 1.4 to 3.6 m
-before the line, where the lap's own signal stands (0x28022, the lamps over their post, sprite 505), so that the two
-are one picture (`contcirc-joined-28000`), in its line's colors with the right lamp lit (`spriteColors`): the original
-shows the first on the first lap alone, this course on every lap (K, 2026-12-05). The records before a line but its things are
-read by no part of the conversion. Its passages are its things' (its ceilings, its tunnels'
+Each course's stream holds one thing record before its line, the start's signal as the race shows it on its first
+lap (description 0x28000, a standing thing, sprites 506 and 507 at lateral −264, its pieces 224 units up), at running
+position 100 from the stream's start, 700 before its line. Its lap's own record at that place (0x28022, the same
+sprites over their post, sprite 505, at lateral −288) shows the signal from the second lap, 1.4 to 3.6 m before the
+line. So the original shows the signal without its lower piece on the first lap and with it from the second; this
+course lays the lap's record alone, the signal with its lower piece on every lap, its lamps off (`spriteColors`; K,
+2026-12-05). The other records before a line are read by no part of the conversion. Its passages are its things' (its ceilings, its tunnels'
 starts and ends) and its zones' side pieces. It has no sky changes: each course's sky is set once at the race's start.
 
 ## Its conversion

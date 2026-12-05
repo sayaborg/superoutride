@@ -33,7 +33,6 @@ import {
   spritePixels,
   type GateBringOut,
   type GatePart,
-  type readGateBringOuts,
 } from './super-hang-on-sprites.js';
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
@@ -49,17 +48,17 @@ export interface ShownPart {
 
 /**
  * A gate's parts as `bringOut` shows them: each part's template, its object (27 on), its palette (the banner's the
- * bring-out's, the signal's lit as at GO) and its lift (road units, `gateLift` a part's lift unit).
+ * bring-out's, the others' their templates', the signal's with its lamps off) and its lift (road units, `gateLift` a
+ * part's lift unit).
  */
 export const shownGateParts = (
   gates: readonly GatePart[],
-  bringOuts: ReturnType<typeof readGateBringOuts>,
   { parts, banner, palette: shown }: GateBringOut,
   gateLift: number,
 ): ShownPart[] =>
   parts.map((k) => {
     const part = gates[k]!;
-    const palette = k === banner ? shown : k === bringOuts.signal ? part.palette + bringOuts.lit : part.palette;
+    const palette = k === banner ? shown : part.palette;
     return { part, object: GATE_OBJECT + k, palette, lift: part.lift * gateLift };
   });
 
