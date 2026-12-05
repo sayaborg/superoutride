@@ -18,10 +18,14 @@ export interface RoadTablesAt {
   readonly stageTables: readonly [number, number];
 }
 
-/** A plan record's and a profile record's bytes, and where a plan record holds its stripes' word. */
+/**
+ * A plan record's and a profile record's bytes, where a plan record holds its stripes' word, and where a profile record
+ * holds its level mark (R1 0x17E8 and R2 0x17D8, `tst.w $16(a5)`).
+ */
 const PLAN_BYTES = 28;
 const PROFILE_BYTES = 24;
 const STRIPES_AT = 0x1a;
+const LEVEL_AT = 0x16;
 /** A turn of a heading or a grade: 65,536 units. */
 export const TURN_UNITS = 0x10000;
 /** Radians a unit of a heading or a grade. */
@@ -49,7 +53,8 @@ export interface RoadPlanRecord {
 
 /**
  * A profile record: where it starts, its vertical radius (0 a straight) and whether its grade rises along it (its flag's
- * top bit), its height and its grade where it starts (units of the board's turn, up positive).
+ * top bit), its height and its grade where it starts (units of the board's turn, up positive), and whether it is marked
+ * level (+0x16's top bit), its road CPU's camera not tilted by the road's angle under it.
  */
 export interface RoadProfileRecord {
   readonly start: number;
@@ -57,6 +62,7 @@ export interface RoadProfileRecord {
   readonly rising: boolean;
   readonly height: number;
   readonly grade: number;
+  readonly level: boolean;
 }
 
 /** A stage's road: its plan's and its profile's records. */
@@ -98,8 +104,8 @@ function starts(program: Uint8Array, at: number, end: number) {
 /**
  * Road `road`'s tables in stage `stage`, from `program`, its road CPU's, their records to the first starting at `end`
  * or later: a plan record's flag (+0), radius (+2), position (+6, +0xA), heading (+0xE), picture (+0x16, +0x18) and
- * stripes' word (+0x1A), 28 bytes a record; a profile record's flag (+0), radius (+2), height (+6) and grade (+0xE), 24
- * bytes a record.
+ * stripes' word (+0x1A), 28 bytes a record; a profile record's flag (+0), radius (+2), height (+6), grade (+0xE) and level
+ * mark (+0x16), 24 bytes a record.
  */
 export function roadTables(
   program: Uint8Array,
@@ -140,6 +146,7 @@ export function roadTables(
         rising: (word(program, r) & 0x8000) !== 0,
         height: long(program, r + 6) | 0,
         grade: sword(program, r + 0xe),
+        level: (word(program, r + LEVEL_AT) & 0x8000) !== 0,
       };
     }),
   };

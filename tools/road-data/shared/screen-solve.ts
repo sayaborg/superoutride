@@ -1,6 +1,6 @@
 /**
  * The screens' rule's solve ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Rule): a piece is the flattest road this game allows within half a row of the best look (L*), L* and the road each
+ * Rule): a piece is the flattest road this game allows within its width of the best look (L*), L* and the road each
  * solved by rounds of an augmented Lagrangian over the box minimiser (`minimiseInBox`). */
 import { minimiseInBox, type BoxOptions, type CostWithGradient } from './box-minimiser.js';
 import { GRADE_LIMIT, LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
@@ -30,7 +30,8 @@ export function round(x: number, places: number): number {
  * settles as `settled` has it; a bound's penalty grows `GROWTH` times where a round leaves its violation above a quarter
  * of the round before's; a stage unsettled after `ROUNDS` rounds is not solved.
  * The penalties start at `LOOK_PENALTY` and `BEND_PENALTY` times the start's flatness (at least 1) over their units'
- * squares; the inner solves are the box minimiser's at `INNER`, one at its limit leaving its stage not solved.
+ * squares; the inner solves are the box minimiser's at `INNER`, its iterations and evaluations `INNER_LEAST`'s, or
+ * `INNER_PER_CELL`'s times the piece's cells where more, one at its limit leaving its stage not solved.
  */
 const BOUND_TOLERANCE = 1e-4;
 const BEND_MARGIN = 2 * BOUND_TOLERANCE;
@@ -38,7 +39,21 @@ const GROWTH = 10;
 const ROUNDS = 60;
 const LOOK_PENALTY = 10;
 const BEND_PENALTY = 1e-4;
-const INNER = { iterations: 3000, evaluations: 6000, costTolerance: 1e-13, gradientTolerance: 1e-9, memory: 30 };
+const INNER = { costTolerance: 1e-13, gradientTolerance: 1e-9, memory: 30 };
+/**
+ * An inner solve's least limits and its limits a cell of its piece, past `INNER_CELLS` cells: its unknowns are a grade a
+ * cell, and the iterations a solve takes grow with them. Its 3,000 iterations and 6,000 evaluations before held every
+ * piece of OUTRUN, TURBO OUTRUN, ENDURO RACER and FINAL LAP 2, the most a piece took a cell 27.5 iterations and 59.9
+ * evaluations (OUTRUN's table 103, 1,402 and 3,057 over 51 cells): so they held a piece of 100 cells at least. A piece
+ * of 100 cells or fewer keeps them, a longer one's grow by them over 100 a cell (K, 2026-12-05): a limit is a safety
+ * net, not what settles an answer, so it is not cut to a short piece's need.
+ */
+const INNER_LEAST = { iterations: 3000, evaluations: 6000 };
+const INNER_CELLS = 100;
+const INNER_PER_CELL = {
+  iterations: INNER_LEAST.iterations / INNER_CELLS,
+  evaluations: INNER_LEAST.evaluations / INNER_CELLS,
+};
 /** A traced solve's line every this many inner iterations, besides each round's end. */
 const TRACE_EVERY = 100;
 
@@ -114,26 +129,35 @@ export class UnsettledSolve extends Error {
   }
 }
 
-/** The box minimiser's point from `x` at `INNER`, or, at its limit, `UnsettledSolve` with what `left` gives of it. */
+/**
+ * The box minimiser's point from `x` at `INNER` over a piece of `cells` cells, or, at its limit, `UnsettledSolve` with
+ * what `left` gives of it.
+ */
 function inner(
   cost: CostWithGradient,
   x: Float64Array,
+  cells: number,
   bounds: Pick<BoxOptions, 'lower' | 'upper'>,
   progress: BoxOptions['progress'],
   stage: string,
   round: number,
   left: (x: Float64Array) => Record<string, number>,
 ): Float64Array {
+  const limits = {
+    iterations: Math.max(INNER_LEAST.iterations, Math.ceil(INNER_PER_CELL.iterations * cells)),
+    evaluations: Math.max(INNER_LEAST.evaluations, Math.ceil(INNER_PER_CELL.evaluations * cells)),
+  };
   const result = minimiseInBox(cost, x, {
     ...INNER,
+    ...limits,
     ...bounds,
     ...(progress && { progress }),
   });
   if (!result.limited) return result.x;
   const at = left(result.x);
   throw new UnsettledSolve(
-    `${stage}'s round ${round} reached the inner solve's limit (${INNER.iterations} iterations, ` +
-      `${INNER.evaluations} evaluations): ${Object.entries(at)
+    `${stage}'s round ${round} reached the inner solve's limit (${limits.iterations} iterations, ` +
+      `${limits.evaluations} evaluations): ${Object.entries(at)
         .map(([k, v]) => `${k} ${v}`)
         .join(', ')}`,
     { round, ...at },
@@ -319,6 +343,7 @@ export function bestLook(
     x = inner(
       cost,
       x,
+      shape.b - shape.a,
       u.bounds,
       trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
       'The best look',
@@ -424,6 +449,7 @@ export function flattestWithin(
         return { cost: q + (p * p - mu * mu) / (2 * rho) + extra, gradient: all };
       },
       x,
+      b - a,
       u.bounds,
       trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
       'The flattest road',

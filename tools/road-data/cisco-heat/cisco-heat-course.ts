@@ -13,7 +13,8 @@ import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
-import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
+import { lensFactor, placedChanges, screenPieces } from '../shared/screen-pieces.js';
+import { cellPositionsOf } from '../shared/screen-frames.js';
 import { micrometre } from '../shared/section-writing.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
@@ -22,7 +23,7 @@ import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot }
 import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
-import { roadTables, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
+import { ANGLE_RADIANS, roadTables, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
 import { joinedChanges } from '../shared/color-stretches.js';
 import {
@@ -57,10 +58,13 @@ import {
 import {
   ciscoHeatInputs,
   ciscoHeatStageRoads,
+  focalRows,
   readCiscoHeatScreen,
   stageEnd,
+  type CiscoHeatScreen,
   type CiscoHeatStageRoad,
 } from './cisco-heat-screen-frames.js';
+import { SCREEN_ROWS } from './cisco-heat-camera.js';
 
 /**
  * The descriptors whose hits span the road across its middle, which would leave the car no way past (the course format
@@ -176,13 +180,27 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
 const idOf = (stage: number) => `cisco-heat-stage-${stage + 1}`;
 const nameOf = (stage: number) => `STAGE ${stage + 1}`;
 
-/** A road's grade and height along a stage, metres from its start, by its read parts' changes. */
+/** A step of a road's grade at a position: its grade changing by `change` at once there. */
+interface Step {
+  readonly at: number;
+  readonly change: number;
+}
+
+/**
+ * A road's grade and height along a stage, metres from its start, by its read parts' changes (metres) and its steps
+ * (positions, `metres` a position).
+ */
 class ReadRoad {
-  constructor(readonly changes: readonly Change[]) {}
-  /** Its grade at `x` metres. */
-  grade(x: number) {
+  constructor(
+    readonly changes: readonly Change[],
+    readonly steps: readonly Step[],
+    readonly metres: number,
+  ) {}
+  /** Its grade at `x` metres, past a step there where `past` (else before it). */
+  grade(x: number, past = true) {
     let g = 0;
     for (const c of this.changes) g += c.change * Math.min(1, Math.max(0, (x - c.from) / (c.to - c.from)));
+    for (const k of this.steps) if (past ? k.at * this.metres <= x : k.at * this.metres < x) g += k.change;
     return g;
   }
   /** Its height at `x` metres, from 0 at its start. */
@@ -194,25 +212,84 @@ class ReadRoad {
       // The grade's ramp over the change, integrated to `x`: its half where within it, then its whole.
       h += x >= c.to ? c.change * (x - c.from - span / 2) : (c.change * (x - c.from) ** 2) / (2 * span);
     }
+    for (const k of this.steps) if (x > k.at * this.metres) h += k.change * (x - k.at * this.metres);
     return h;
   }
 }
 
+/** A stretch of a part read from its tables, positions: its grade from `g0` at `from` changing evenly to `g1` at `to`. */
+interface TableGrade {
+  readonly from: number;
+  readonly to: number;
+  readonly g0: number;
+  readonly g1: number;
+}
+
 /**
- * Each stage's two roads read back from its screen: its parts' pieces (`screen-pieces`, CISCO HEAT's `STAGE n road r
- * part k`), each solved from these ROMs' screen alone, their changes laid whole from each part's start and cut only
- * where its road ends, adding where they reach into the next part's.
+ * A part read from its tables, its grade its records' angle's sine (its heights' change a position along it) times
+ * `factor`: on a straight its record's, along a vertical arc changing evenly over each cell or less of it
+ * (`cellPositions`), as its 3D road lays them (`arcRoad`); with its steepest grade, its angle's tangent.
  */
-function readRoads(parts: readonly CiscoHeatStageRoad[], metres: number, inputs: (r: CiscoHeatStageRoad) => string) {
+function tableGrades(part: CiscoHeatStageRoad, factor: number, cellPositions: number) {
+  const out: TableGrade[] = [];
+  let steepest = 0;
+  part.profile.forEach((r, k) => {
+    const [from, to] = [Math.max(part.from, r.start), Math.min(part.to, part.profile[k + 1]?.start ?? Infinity)];
+    if (!(to > from)) return;
+    const bend = r.radius ? (r.rising ? 1 : -1) / r.radius : 0;
+    const angle = (s: number) => r.grade * ANGLE_RADIANS + bend * (s - r.start);
+    const steps = bend ? Math.ceil((to - from) / cellPositions) : 1;
+    for (let i = 0; i < steps; i++) {
+      const [a, b] = [from + ((to - from) * i) / steps, from + ((to - from) * (i + 1)) / steps];
+      out.push({ from: a, to: b, g0: factor * Math.sin(angle(a)), g1: factor * Math.sin(angle(b)) });
+      steepest = Math.max(steepest, Math.abs(Math.tan(angle(a))), Math.abs(Math.tan(angle(b))));
+    }
+  });
+  return { grades: out, steepest };
+}
+
+/**
+ * Each stage's two roads as their parts read them (`ciscoHeatStageRoads`), from its start at height 0 and level: a
+ * part read from its screen by its piece (`screen-pieces`, CISCO HEAT's `STAGE n road r part k`), solved from these
+ * ROMs' screen alone, its changes laid whole from its start and cut only where its road ends, adding where they reach
+ * into the next part's, its grade 0 at its ends; a part under records marked level by its tables (`tableGrades`), laid
+ * on from the height where it starts; a part a cell long or less straight on at the grade the part before it ends at.
+ * Where a part starts at another grade than the one before it ends at, the road kinks there. `factor` is the tables'
+ * (`tableFactor`).
+ */
+function readRoads(
+  parts: readonly CiscoHeatStageRoad[],
+  metres: number,
+  factor: number,
+  inputs: (r: CiscoHeatStageRoad) => string,
+) {
   const pieces = screenPieces('cisco-heat');
   const file = '/tools/road-data/shared/screen-pieces.json';
-  const roads = new Map<string, Change[]>();
+  const cellPositions = cellPositionsOf(metres);
+  const roads = new Map<string, { changes: Change[]; steps: Step[]; grade: number }>();
   const ends = new Map<string, number>();
   for (const part of parts) {
     const key = `${part.stage} ${part.road}`;
     ends.set(key, Math.max(ends.get(key) ?? 0, part.to));
   }
   for (const part of parts) {
+    const key = `${part.stage} ${part.road}`;
+    const road = roads.get(key) ?? { changes: [], steps: [], grade: 0 };
+    roads.set(key, road);
+    // Its grade where it starts, a step from the grade the part before it ends at.
+    const step = (at: number, grade: number) => {
+      if (grade !== road.grade) road.steps.push({ at, change: grade - road.grade });
+      road.grade = grade;
+    };
+    if (part.reading === 'straight') continue;
+    if (part.reading === 'tables') {
+      for (const t of tableGrades(part, factor, cellPositions).grades) {
+        step(t.from, t.g0);
+        if (t.g1 !== t.g0) road.changes.push({ from: t.from * metres, to: t.to * metres, change: t.g1 - t.g0 });
+        road.grade = t.g1;
+      }
+      continue;
+    }
     const piece = pieces.piece(part.piece);
     requireInput(piece, file, `CISCO HEAT's ${part.piece} has no piece`);
     requireInput(
@@ -220,10 +297,26 @@ function readRoads(parts: readonly CiscoHeatStageRoad[], metres: number, inputs:
       file,
       `CISCO HEAT's ${part.piece} was solved from other inputs than these ROMs': solve it again (screen-pieces)`,
     );
-    const key = `${part.stage} ${part.road}`;
-    roads.set(key, [...(roads.get(key) ?? []), ...placedChanges(piece, part.from * metres, ends.get(key)! * metres)]);
+    step(part.from, 0);
+    road.changes.push(...placedChanges(piece, part.from * metres, ends.get(key)! * metres));
   }
-  return (stage: number, road: RoadNumber) => new ReadRoad(roads.get(`${stage} ${road}`) ?? []);
+  return (stage: number, road: RoadNumber) => {
+    const r = roads.get(`${stage} ${road}`);
+    return new ReadRoad(r?.changes ?? [], r?.steps ?? [], metres);
+  };
+}
+
+/**
+ * Its tables' factor ([its heights](../../../docs/cisco-heat-road-data.md#its-heights)), one for the original as the
+ * other 3D roads' (`lensFactor`): its lens ratio (its rows' focal length, `focalRows`), or less, `GRADE_LIMIT` over the
+ * steepest grade of its parts read from their tables, every stage's.
+ */
+function tableFactor(parts: readonly CiscoHeatStageRoad[], screen: CiscoHeatScreen, metres: number) {
+  const cellPositions = cellPositionsOf(metres);
+  const steepest = Math.max(
+    ...parts.filter((p) => p.reading === 'tables').map((p) => tableGrades(p, 1, cellPositions).steepest),
+  );
+  return { factor: lensFactor(focalRows(screen), SCREEN_ROWS, steepest), steepest };
 }
 
 /**
@@ -249,11 +342,19 @@ function courseHeights(
       return b > a ? [{ from: a / metres, to: b / metres, curvature: c.change / (c.to - c.from) }] : [];
     }),
   );
-  const kinks = switches.flatMap((p) => {
-    const x = p * metres;
-    const change = roads[taken.course(p) - 1]!.grade(x) - roads[taken.course(p - 1) - 1]!.grade(x);
-    return change === 0 ? [] : [{ at: p, change }];
-  });
+  // Each road's own steps within the stretches it is taken over (at its start, the course's), and where the course
+  // changes road, the grade the road it takes has past there less the one the road it leaves has before.
+  const steps = stretches.flatMap(({ from, to, road }) =>
+    roads[road - 1]!.steps.filter((k) => (k.at > from || k.at === 0) && k.at < to),
+  );
+  const kinks = [
+    ...steps,
+    ...switches.flatMap((p) => {
+      const x = p * metres;
+      const change = roads[taken.course(p) - 1]!.grade(x) - roads[taken.course(p - 1) - 1]!.grade(x, false);
+      return change === 0 ? [] : [{ at: p, change }];
+    }),
+  ].sort((a, b) => a.at - b.at);
   return { bends, kinks, apart: (p: number) => Math.abs(roads[0].height(p * metres) - roads[1].height(p * metres)) };
 }
 
@@ -319,7 +420,8 @@ export function ciscoHeatCourses(set: RomSet) {
   // Its heights read back from its screen, each stage's road in its parts.
   const screen = readCiscoHeatScreen(cpus[0]);
   const parts = ciscoHeatStageRoads(main, cpus, metres);
-  const readRoad = readRoads(parts, metres, (r) => ciscoHeatInputs(screen, r.arcs, r.from, r.to, metres));
+  const tables = tableFactor(parts, screen, metres);
+  const readRoad = readRoads(parts, metres, tables.factor, (r) => ciscoHeatInputs(screen, r, r.from, r.to, metres));
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
   // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
@@ -727,6 +829,8 @@ export function ciscoHeatCourses(set: RomSet) {
       positionMetres: Number(metres.toPrecision(6)),
       carUnits: round1(CAR_UNITS),
       acrossMetres: Number(ACROSS.toPrecision(6)),
+      // Its tables' factor under its level marks, and the steepest grade there it is held to, %.
+      tables: { factor: round3(tables.factor), steepest: round1(100 * tables.steepest) },
       skies: skies.size,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,

@@ -11,6 +11,7 @@ function program() {
   put(0x2136, [0xc3f9, 0x000c, 0x0052]); // muls.w $c0052, d1
   put(0x2142, [0xc5f9, 0x000c, 0x0050]); // muls.w $c0050, d2
   put(0x216a, [0xc5eb, 0x00b8]); // muls.w $b8(a3), d2
+  put(0x17e8, [0x4a6d, 0x0016, 0x6b00]); // tst.w $16(a5); bmi
   put(
     0x3234,
     Array.from({ length: 91 }, (_, k) => Math.round((374.5 * (k + 1)) / (92.7 - (k + 1)))),
@@ -33,10 +34,21 @@ const road = (angle, hill = () => 0) => ({
 test("its rows lie as its level road's where the road keeps its grade, the camera tilting with it", () => {
   const screen = readCiscoHeatScreen(program());
   const level = Array.from({ length: 91 }, (_, k) => 223 - (k + 1));
-  assert.deepEqual(Array.from(rowsAt(screen, road(0), 5000)), level);
+  assert.deepEqual(Array.from(rowsAt(screen, road(0), 5000, false)), level);
   // A long uniform grade: within a row of the level road's at every depth, its rounding.
-  const graded = rowsAt(screen, road(0.2), 5000);
+  const graded = rowsAt(screen, road(0.2), 5000, false);
   assert.ok(graded.every((r, k) => Math.abs(r - level[k]) <= 1));
+});
+
+test('under a level mark its camera stays level, so a uniform grade rises on its screen', () => {
+  const screen = readCiscoHeatScreen(program());
+  const level = Array.from({ length: 91 }, (_, k) => 223 - (k + 1));
+  const rows = rowsAt(screen, road(0.2), 5000, true);
+  assert.ok(rows.every((r, k) => r <= level[k]));
+  assert.ok(rows.at(-1) < level.at(-1) - 1);
+  const other = program();
+  other[0x17e9] = 0x4b;
+  assert.throws(() => readCiscoHeatScreen(other), /level mark/);
 });
 
 test("a rise ahead raises each row by its height above the car's at the row's scale", () => {
@@ -46,6 +58,7 @@ test("a rise ahead raises each row by its height above the car's at the row's sc
     screen,
     road(0, (s) => (s > 6000 ? rise : 0)),
     5000,
+    false,
   );
   rows.forEach((r, k) => {
     const up = screen.depths[k] > 1000 ? Math.floor((rise * screen.scales[k]) / 16384) : 0;

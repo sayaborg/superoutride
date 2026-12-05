@@ -204,7 +204,8 @@ export function sectionProfile(
     knots.push({
       s,
       y: profile.height(a) + profile.grade(a) * (s - a),
-      curveLength: micrometre(b - a - 2 * CURVE_GAP),
+      // A bend no longer than its two gaps, of rounding's size, is a knot of no curve.
+      curveLength: micrometre(Math.max(0, b - a - 2 * CURVE_GAP)),
     });
   }
   // Each kink within, a knot of no curve.

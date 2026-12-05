@@ -314,7 +314,6 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `DISTANCE_STEP_ROWS`          | 1/5 row                                | the rule's distance steps on the reading camera's level road: the fineness at which this game's road bands are counted                                                                                                                                                                              |
 | `HILL_ROWS`                   | 1 row                                  | a hill frame, where the look is measured: the original's road more than this from its level road                                                                                                                                                                                                    |
 | `ROW_STEPS`, `ROW_STEP_SLACK` | 1/8192 row; 1/1000 step                | the originals' rows are whole steps (OUTRUN's 16ths, ENDURO RACER's 8192ths), read on them; a row off them is no original's                                                                                                                                                                         |
-| `PVI_ROWS`                    | 0.5 row                                | CISCO HEAT's piece is the flattest road allowed whose look lies within this of the best (L*) until Stage CR reads its screen again; the others' width is their original's row step ([Rule](#profile-from-the-originals-screen))                                                                     |
 | `LOOK_PLACES`                 | 3                                      | L* and the looks written are rounded to thousandths of a row                                                                                                                                                                                                                                        |
 | `WRITTEN_SLACK`               | 2 µm                                   | two written micrometres: stations reckoned apart lie within it when they are one ([Sections' cuts](#sections-cuts))                                                                                                                                                                                 |
 | `END_SNAP`                    | 10 µm                                  | an offset this near a Section's end is written at its end                                                                                                                                                                                                                                           |
@@ -678,22 +677,24 @@ original (K, 2026-10-26), every original's road within it, ENDURO RACER's and CI
 dip ([Profile](#profile)) are no grade of the road and lie outside it.
 
 - **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills, TOP SPEED's and CHASE
-  H.Q.'s records' grades) is what its screen read back gives: its heights times one factor an original, f = min(its
+  H.Q.'s records' grades, CISCO HEAT's height tables where its records are marked level) is what its screen read back
+  gives: its heights times one factor an original, f = min(its
   lens ratio, 0.30 ÷ its road's steepest grade), the lens ratio its focal length over this game's, in screen heights
   (K, 2026-12-02: TOP SPEED's and CHASE H.Q.'s factor of 1 of 2026-11-05 is gone; up is still across, the height's
   unit). The road's form is kept and the limit kept by f: a camera that tilts with the road, as SUPER HANG-ON's and
   this game's do, does not tell a long uniform grade on the screen, so its screen read again within the limit would
   change the large form. The factors are SUPER HANG-ON's 0.286 (its lens ratio), CONTINENTAL CIRCUS's 0.532 (its
-  limit), TOP SPEED's 0.998 (its limit) and CHASE H.Q.'s 0.496 (its lens ratio).
+  limit), TOP SPEED's 0.998 (its limit), CHASE H.Q.'s 0.496 (its lens ratio) and CISCO HEAT's 0.564 (its limit;
+  [its heights](cisco-heat-road-data.md#its-heights)).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope tables,
-  CISCO HEAT's height tables) is read back piece by piece: each piece, of the roads this game allows, the flattest
-  within its width of the road that looks nearest the original, the original's row step, CISCO HEAT's half a row (K,
-  2026-12-03 to 2026-12-05; Solve and Rule below). OUTRUN and TURBO OUTRUN bend their 512 lines on the screen, which no
-  camera does, so they are read through this game's camera (a lens ratio of 1); ENDURO RACER draws through a level
-  camera (its horizon does not move), and is read through it at this game's focal length; so does FINAL LAP 2, whose
-  slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws through a camera that tilts with the
-  road, pitched by its grade under the car, and is read through one that tilts alike at this game's focal length: its
-  screen shows how the road bends ahead of the car, not a long uniform grade.
+  CISCO HEAT's height tables where its records are not marked level) is read back piece by piece: each piece, of the
+  roads this game allows, the flattest within its width of the road that looks nearest the original, the original's
+  row step (K, 2026-12-03 to 2026-12-05; Solve and Rule below). OUTRUN and TURBO OUTRUN bend their 512 lines on the
+  screen, which no camera does, so they are read through this game's camera (a lens ratio of 1); ENDURO RACER draws
+  through a level camera (its horizon does not move), and is read through it at this game's focal length; so does FINAL
+  LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws through a camera that tilts
+  with the road, pitched by its grade under the car, and is read through one that tilts alike at this game's focal
+  length: its screen shows how the road bends ahead of the car, not a long uniform grade.
 
 OUTRUN's screen is no camera's picture (K, 2026-12-04). Its sub CPU builds its window of 512 lines by summing
 slopes (S 0x1F00–0x2208, its segments laid at S 0x1F22), the nearest line on row 223 (`move.w #$df,d0`, S 0x1174):
@@ -729,7 +730,7 @@ and where words are negative the road is drawn above row 64 (to row 18, on hill 
 places it, stretched between its farthest and nearest lines' level rows, the pieces look farther from it (hill 4: 19.4
 to 33.7 rows) and, seen by this game's camera, worse in all 8; the reading stays as it is (K, 2026-12-04).
 
-The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `PVI_ROWS`, `HILL_ROWS`,
+The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `HILL_ROWS`,
 `CELL_METRES`, `DISTANCE_STEP_ROWS`, `ROW_STEPS`, `LOOK_PLACES`). It reads through this game's camera, 6 m behind and 2 m
 above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the distance it draws the road, 200 m
 (`RENDER_FAR_DEPTH_METERS`): the product's, not the rule's.
@@ -833,8 +834,10 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     the farthest line's word shifted down by 4 (`asr.w #4, d0`, `neg.w d0`, `addi.w #$e0, d0`, S 0x14BA; TURBO
     OUTRUN's S 0x1406), read from each sub program (`rowWords`). ENDURO RACER's is 1/128 row: its segments' ends are
     summed in 128ths of a row (S 0x6E6, `ROW_PARTS`). FINAL LAP 2's is a whole row: its slave lays a line a row (its
-    0x1608) and copies each to one row's word (its 0x21A8, `ROW_PARTS`). CISCO HEAT's is half a row (`PVI_ROWS`) until
-    Stage CR reads its screen again. L* is the look of
+    0x1608) and copies each to one row's word (its 0x21A8, `ROW_PARTS`). CISCO HEAT's is a whole row: it works out a
+    line's rise in whole rows (R1 0x2120 to 0x2174) and writes each row's line word whole, a depth's row alone (R1
+    0x24EC) and the rows between two depths' (R1 0x275E), and nothing smooths its rows after, its only later writes to
+    every row its scroll's (R1 0x2584, 0x2598; run on its code, `ROW_PARTS`). L* is the look of
     the road allowed whose cost is least, rounded to 0.001 row (half to even, `LOOK_PLACES`). The cost has more than one
     valley (CISCO HEAT's STAGE 1, part 3, read as Stage CR's trial reads it: 12.817 from level, 12.505 from its flattest
     road, 69 m apart in height; on every other original's piece the level start's is the least, within 0.0005 row), so
@@ -849,15 +852,19 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   square, summed; above 0 just where the look is above the bound), in the start's squares at the bound: each round
   solves the grades in the box from the last, then moves the multipliers; a bound's penalty grows tenfold where a round
   leaves its violation above a quarter of the last's. The bends' bounds are held 2·10⁻⁴ of a crest's change in a cell
-  inside the radii (`BEND_MARGIN`), so that a settled road, its grades written to 10⁻⁹, keeps the radii and the
-  vertical curves' rule leaves it as it is. The margin is twice the tolerance a bound is settled within
-  (`BOUND_TOLERANCE`, 10⁻⁴ of its unit): a settled bend may pass its bound by 10⁻⁴ of the unit and still lie 10⁻⁴
-  inside the radius, far more than the grades' rounding to 10⁻⁹ (5·10⁻⁸ of the least unit, 0.02) and the vertical curves'
-  tolerance (10⁻¹²·(1 + d)). L* is solved by rounds alike, its bends' bound alone (one round
-  without vertical radii is solved again from its own road). Each round's solve is at most 3000 iterations and 6000
-  evaluations, ending when an iteration lowers the cost by at most 10⁻¹³ of it, the projected derivative's largest part
-  is at most 10⁻⁹ or no halving lowers the cost; 30 corrections are remembered (`flattestWithin`, `bestLook`). A piece
-  with no hill frame (a table whose screen keeps within a row of the level road, table 0) is level.
+  inside the radii (`BEND_MARGIN`), so that a settled road, its grades written to 10⁻⁹, keeps the radii and the vertical
+  curves' rule leaves it as it is. The margin is twice the tolerance a bound is settled within (`BOUND_TOLERANCE`, 10⁻⁴
+  of its unit): a settled bend may pass its bound by 10⁻⁴ of the unit and still lie 10⁻⁴ inside the radius, far more
+  than the grades' rounding to 10⁻⁹ (5·10⁻⁸ of the least unit, 0.02) and the vertical curves' tolerance (10⁻¹²·(1 + d)).
+  L* is solved by rounds alike, its bends' bound alone (one round without vertical radii is solved again from its own
+  road). Each round's solve is at most 3,000 iterations and 6,000 evaluations, or 30 and 60 a cell of its piece where
+  that is more (`INNER_LEAST`, `INNER_PER_CELL`, K, 2026-12-05): 3,000 and 6,000 held every piece of OUTRUN, TURBO
+  OUTRUN, ENDURO RACER and FINAL LAP 2, the most a piece took a cell 27.5 iterations and 59.9 evaluations (OUTRUN's
+  table 103, 1,402 and 3,057 over 51 cells), so they hold a piece of 100 cells, and a longer one's grow by them over 100
+  a cell. A limit is a safety net, not what settles an answer: so a short piece's is not cut to its need. It ends when
+  an iteration lowers the cost by at most 10⁻¹³ of it, the projected derivative's largest part is at most 10⁻⁹ or no
+  halving lowers the cost; 30 corrections are remembered (`flattestWithin`, `bestLook`). A piece with no hill frame (a
+  table whose screen keeps within a row of the level road, table 0) is level.
   - _Settled:_ a stage (L*, or the flattest road from a start) has settled when a round leaves the look within 10⁻⁴
     row of its bound and each bend within 10⁻⁴ of a crest's change in a cell of its bound, its road the round's
     start's within two roads' tolerance (`SAME_GRADE`, `SAME_HEIGHT`: no grade apart by more than 0.1 %, no height
@@ -884,7 +891,8 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
 - **A long solve** (`--trace`) leaves its rounds' lines and each stage's state at its last round's end: each round's
   inner solve starts afresh from the round's point, so a solve continued from a state gives the piece it would have.
 - **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses
-  read them: solving them all with `--starts` takes about 45 minutes (79 pieces, CISCO HEAT's kept).
+  read them: solving them all with `--starts` takes about 45 minutes for the other originals' 79 pieces and some hours
+  for CISCO HEAT's 27.
   `npm run road-data -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
   (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a held one at its original's top speed, ENDURO
   RACER's cycle and hills, FINAL LAP 2's laps and CISCO HEAT's parts), again as each piece is solved, those not yet
@@ -897,11 +905,9 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   name (a table's `table <n>`, held `table <n> at <kmh> km/h`; ENDURO RACER's `cycle` and `hill <k>`, with their whole
   cycles; FINAL LAP 2's by its course's name, a lap, `closed`; CISCO HEAT's `STAGE <s> road <r> part <p>`), each its
   grades on its cells' borders from its stretch's start to its end (`grades`, to 10⁻⁹), its look, L* (`best`) and the
-  level road's look. CISCO HEAT's pieces are the rule's before this one (the fewest vertical curves within half a row of
-  the best look), kept without L* until Stage CR reads its screen again, and solved only where `--stage` or `--piece`
-  names them. It records what they were solved for and from: this game's camera's focal length, horizon row and height
-  (`piecesCamera`); each table's piece the SHA-256 of its table's kind and words, its original's clock and line
-  distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its screen's tables and its
+  level road's look. It records what they were solved for and from: this game's camera's focal length, horizon row
+  and height (`piecesCamera`); each table's piece the SHA-256 of its table's kind and words, its original's clock and
+  line distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its screen's tables and its
   metres a position (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its
   metres a unit (`finalLap2Inputs`); each of CISCO HEAT's the SHA-256 of its rows' depths and scales, its road under the
   part as far as its rows see (`ciscoHeatInputs`). `screenPieces` (`screen-pieces`) admits them once, an original's
@@ -1107,13 +1113,13 @@ curves](#vertical-curves)' radii, and its jumps and dips on them, in that order,
 
 - **Knots.** Each stretch of constant curvature is a PVI at the intersection of the tangents at its ends, its station to
   1e-9 m (finer than a station's µm, so that both tangents' grades hold), its curve 2 µm shorter at each end so curves
-  that meet stay apart; a mound's kink is a knot of no curve, the stretches broken there; stretches break at the
-  Sections' cuts, and a knot next to a cut lies on the cut's tangent at its station as written, a road laid out
-  (`road-layout`) taking its Section's end as its plan writes it, its one curve fitted between its ends, so joined
-  Sections' heights and grades agree; a Section joined at both ends whose one stretch spans it has its knot where the
-  tangents at its two cuts meet, on the first cut's tangent or, where its station's step as written would tip the
-  second's grade beyond a seam's tolerance, on the second's, so both grades hold, and none where they meet beyond the
-  room its curve has, its grades differing by rounding alone.
+  that meet stay apart (a stretch no longer than 4 µm a knot of no curve); a mound's kink is a knot of no curve, the
+  stretches broken there; stretches break at the Sections' cuts, and a knot next to a cut lies on the cut's tangent at
+  its station as written, a road laid out (`road-layout`) taking its Section's end as its plan writes it, its one curve
+  fitted between its ends, so joined Sections' heights and grades agree; a Section joined at both ends whose one stretch
+  spans it has its knot where the tangents at its two cuts meet, on the first cut's tangent or, where its station's step
+  as written would tip the second's grade beyond a seam's tolerance, on the second's, so both grades hold, and none
+  where they meet beyond the room its curve has, its grades differing by rounding alone.
 
 COCONUT BEACH's profile against the original's is OUTRUN's ([COCONUT BEACH's
 profile](outrun-road-data.md#coconut-beachs-profile)).

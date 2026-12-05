@@ -1,7 +1,7 @@
 /**
  * The grades' pieces solved from the ROM zips ([Original road data](../../docs/original-road-data.md#profile-from-the-originals-screen),
  * The pieces kept): `screen-pieces` solves every piece the originals' courses run and writes `screen-pieces.json`, or
- * with `--check` compares what it solves with the file and writes nothing. Solving them all takes over two hours.
+ * with `--check` compares what it solves with the file and writes nothing. Solving them all takes some hours.
  */
 import { contractUnmet } from './shared/conversion-errors.js';
 import { GRADE_PLACES, piecesCamera, STATION_PLACES } from './shared/screen-pieces.js';
@@ -67,7 +67,7 @@ import {
   TURBO_OUTRUN_HEIGHT_TABLES,
   turboOutrunCourseTables,
 } from './turbo-outrun/turbo-outrun-road.js';
-import { LOOK_PLACES, PVI_ROWS, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
+import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
 import { assembleFinalLap2, FINAL_LAP_2_ROMS } from './final-lap-2/final-lap-2-rom.js';
 import { intervalMetres, LAP_UNITS, readNames, readSlopeTables } from './final-lap-2/final-lap-2-road.js';
 import {
@@ -83,6 +83,7 @@ import {
   ciscoHeatRoadFrames,
   ciscoHeatStageRoads,
   readCiscoHeatScreen,
+  ROW_PARTS as CISCO_HEAT_ROW_PARTS,
 } from './cisco-heat/cisco-heat-screen-frames.js';
 
 const FILE = 'tools/road-data/shared/screen-pieces.json';
@@ -99,8 +100,7 @@ const MOVES = 1e-3;
 
 /**
  * A piece as the file writes it: its stretch, whether it is a lap (`closed`), its grades on its cells' borders, its look
- * and the best look (L*; none where it was solved by the rule before, CISCO HEAT's), the level road's look, its rise and
- * steepest grade, %.
+ * and the best look (L*; none where its screen shows no hill), the level road's look, its rise and steepest grade, %.
  */
 export interface WrittenPiece {
   readonly stretch: number | null;
@@ -127,8 +127,9 @@ export interface SolveRule {
 
 /**
  * An original's rule: its look held within `width` rows of L*, its original's row step (OUTRUN's and TURBO OUTRUN's
- * `rowWords`, ENDURO RACER's and FINAL LAP 2's `ROW_PARTS`; CISCO HEAT's half a row, `PVI_ROWS`); its least vertical radii's grade rates (`VERTICAL_RADII`), over a crest falling and through a
- * dip rising, none where it has none; from two starts where `twoStarts`.
+ * `rowWords`, ENDURO RACER's, FINAL LAP 2's and CISCO HEAT's `ROW_PARTS`); its least vertical radii's grade rates
+ * (`VERTICAL_RADII`), over a crest falling and through a dip rising, none where it has none; from two starts where
+ * `twoStarts`.
  */
 export function ruleOf(original: keyof typeof VERTICAL_RADII, width: number, twoStarts: boolean): SolveRule {
   const radii = VERTICAL_RADII[original];
@@ -385,8 +386,7 @@ const ABOUT =
   "`npm run road-data -- screen-pieces`. Each piece is its grades on its cells' borders over its stretch, evenly " +
   "apart from the stretch's start, linear along each cell; the grade is 0 at both ends but on a lap (`closed`), whose " +
   "grades at its start and end are one. Looks are rows of the original's 224, both ways, over the hill frames: its own, " +
-  "the best of the roads allowed (best; none on a piece solved by the rule before, CISCO HEAT's) and the level road's " +
-  '(levelLook).';
+  "the best of the roads allowed (best; none where its screen shows no hill) and the level road's (levelLook).";
 const OUTRUN_ABOUT =
   "OUTRUN's and TURBO OUTRUN's height tables (TURBO OUTRUN's are OUTRUN's 225), each run alone on a level road; a held " +
   "table (kinds 1 and 3) at a speed, km/h. A stretch starts at the camera's station when the car is where the table " +
@@ -397,10 +397,10 @@ const FINAL_LAP_2_ABOUT =
   'start; its grade free there and the same at its end, a lap later.';
 const CISCO_HEAT_ABOUT =
   "CISCO HEAT's stages' roads in parts, each by its stage, road and part: its road CPU's rows over the part, read " +
-  "through its camera tilting with the road at this game's focal length. A road is cut at both ends of each run of at " +
-  "least 200 m of the car whose screen shows no hill; a stretch starts at the camera's station when the car is at its " +
-  "part's start, the grade 0 there and at its end. Its pieces are the rule's before Stage SR, the fewest vertical " +
-  'curves within half a row of the best look, kept until Stage CR reads its screen again.';
+  "through its camera tilting with the road at this game's focal length, level where its records are marked level. A " +
+  'road is cut at both ends of each run of at least 200 m of the car whose screen shows no hill and where its level ' +
+  "marks change; a stretch starts at the camera's station when the car is at its part's start, the grade 0 there and " +
+  'at its end. Its parts under records marked level, and those a cell long or less, are not read from its screen.';
 const ENDURO_RACER_ABOUT =
   "ENDURO RACER's normal path's cycle (256 positions from P & 0xFF = 0) and each hill's stretch of whole cycles (from " +
   "the cycle start at or before the hill's start; its length in cycles), read through its level camera at this game's " +
@@ -409,8 +409,7 @@ const ENDURO_RACER_ABOUT =
 /**
  * Which pieces: every one, or those `--table` (with `--kmh` for a held one), `--cycle`, `--hill`, `--laps` (FINAL LAP 2's
  * four), `--course`, `--stage` (CISCO HEAT's two roads of each stage it lists, by their numbers) and `--piece` (one by
- * its name) name. CISCO HEAT's are solved only where `--stage` or `--piece` names them: kept until Stage CR reads its
- * screen again.
+ * its name) name.
  */
 function chosen(options: ReadonlyMap<string, string>) {
   const table = options.get('--table'),
@@ -435,7 +434,7 @@ function chosen(options: ReadonlyMap<string, string>) {
     hill: (k: number, name: string) => named(name) || (hill !== undefined && Number(hill) === k),
     course: (name: string) => named(name) || options.has('--laps') || course === name,
     stage: (n: number, name: string) =>
-      piece === name || (stage !== undefined && stage.split(',').map(Number).includes(n)),
+      named(name) || (stage !== undefined && stage.split(',').map(Number).includes(n)),
   };
 }
 
@@ -598,34 +597,36 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       // A stage's two roads read alike where their 3D roads are one (STAGES 1 to 3): solved once, the other taking it
       // whether chosen or not.
       const solvedFrom = new Map<string, KeptPiece>();
-      const stageRoads = ciscoHeatStageRoads(ciscoMain, ciscoCpus, ciscoMetres).map((r): NextPiece => ({
-        piece: r.piece,
-        take: () => {
-          const head = {
-            piece: r.piece,
-            inputs: ciscoHeatInputs(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres),
-          };
-          const same = solvedFrom.get(head.inputs);
-          if (same) {
-            const piece = { ...same, piece: r.piece };
-            const old = kepts.get(`cisco-heat/${r.piece}`);
-            if (JSON.stringify(piece) !== JSON.stringify(old))
-              differ.push({ piece: r.piece, metres: differenceFrom(piece, old) });
+      const stageRoads = ciscoHeatStageRoads(ciscoMain, ciscoCpus, ciscoMetres)
+        .filter((r) => r.reading === 'screen')
+        .map((r): NextPiece => ({
+          piece: r.piece,
+          take: () => {
+            const head = {
+              piece: r.piece,
+              inputs: ciscoHeatInputs(ciscoScreen, r, r.from, r.to, ciscoMetres),
+            };
+            const same = solvedFrom.get(head.inputs);
+            if (same) {
+              const piece = { ...same, piece: r.piece };
+              const old = kepts.get(`cisco-heat/${r.piece}`);
+              if (JSON.stringify(piece) !== JSON.stringify(old))
+                differ.push({ piece: r.piece, metres: differenceFrom(piece, old) });
+              return piece;
+            }
+            if (!which.stage(r.stage + 1, r.piece)) return keptPiece('cisco-heat', r.piece);
+            const frames = ciscoHeatRoadFrames(ciscoScreen, r, r.from, r.to, ciscoMetres);
+            const piece = take(
+              'cisco-heat',
+              head,
+              frames,
+              kepts.get(`cisco-heat/${r.piece}`),
+              ruleOf('cisco-heat', 1 / CISCO_HEAT_ROW_PARTS, starts),
+            );
+            solvedFrom.set(head.inputs, piece);
             return piece;
-          }
-          if (!which.stage(r.stage + 1, r.piece)) return keptPiece('cisco-heat', r.piece);
-          const frames = ciscoHeatRoadFrames(ciscoScreen, r.arcs, r.from, r.to, ciscoMetres);
-          const piece = take(
-            'cisco-heat',
-            head,
-            frames,
-            kepts.get(`cisco-heat/${r.piece}`),
-            ruleOf('cisco-heat', PVI_ROWS, starts),
-          );
-          solvedFrom.set(head.inputs, piece);
-          return piece;
-        },
-      }));
+          },
+        }));
       const outrunClock = readClock(outrun);
       const originals = [
         {

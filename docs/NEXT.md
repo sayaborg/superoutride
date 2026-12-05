@@ -2121,19 +2121,6 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 Its work:
 
 - **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **CR-5**, its heights (K, 2026-12-04 and 2026-12-05, from CR-4's reading of its screen):
-  - Under records marked level its road is its tables' road, read as the other 3D-road originals' are: one factor to
-    keep it within 30 % and the nearest road within its vertical radii (convex 250 m, concave 25 m); only its shape
-    within each stretch is taken, laid on from the height where the stretch starts.
-  - Its stretches not marked level are read from its screen by Stage SR's rule, through this game's camera, its width
-    its own row step (the part of a row its program holds a line's row in, read by running its code), in place of
-    `PVI_ROWS`; its parts cut where its level marks change; `rowsAt` keeps its camera level where its records are.
-  - It is checked whether its program passes its rows through a smoothing after it lays them, as OUTRUN's does.
-  - Before it starts, its design goes to K: its factor, each stretch's heights before and after, its unmarked
-    stretches' L* and a check from its two starting points; it stops and reports a piece that will not solve or
-    splits. It also reads why its two roads lie 470 units apart, not 613, on STAGE 4 from 239,000 to 248,000.
-  - Its two roads lie apart as its plan lays them, in metres, not widened (K, 2026-12-04); its crossing roads may
-    meet (K, 2026-12-03).
 - **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
   its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
   rounding turned it from −14.5 % to −25 % under the rule before.
@@ -2143,8 +2130,7 @@ Its work:
   deck, its other road, covers the road overhead; this is how its two roads' heights are drawn, not a tunnel, and is
   read with them.
 
-CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1). Its pieces stay as solved within ±25 %, a road
-within the grades' limit of ±30 % too (K, 2026-12-04), until CR-5.
+CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1).
 
 ## Stage DT — DRIFT TUNED trial vehicles
 
