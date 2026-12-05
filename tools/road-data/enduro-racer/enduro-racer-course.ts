@@ -311,6 +311,7 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       skies: skies.length,
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,
+      skyStacked: built.skyBands.stacked,
       account: built.account,
     },
   };

@@ -730,6 +730,7 @@ export function ciscoHeatCourses(set: RomSet) {
       skies: skies.size,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       courses,
       account: readAccount(account),
     },

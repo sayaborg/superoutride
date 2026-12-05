@@ -595,6 +595,7 @@ export function finalLap2Courses(set: RomSet) {
       account,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       names,
       unitMetres: Number(unit.toPrecision(6)),
       intervalMetres: round3(interval),

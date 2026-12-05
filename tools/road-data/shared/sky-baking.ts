@@ -112,10 +112,45 @@ function skyRows(down: number, width: number, row: (r: number) => ArrayLike<numb
   return rows;
 }
 
+/** A sky row a band does not show: beyond every band's rows. */
+const NO_ROW = 2 ** 30;
+
+/**
+ * A band's original rows, counted down from the first below the horizon: its first (`top`) and its last (`bottom`).
+ */
+const bandRows = (layer: SkyLayer) => ({
+  top: layer.bottom - layer.pixels.length / layer.width + 1,
+  bottom: layer.bottom,
+});
+
+/**
+ * The order the sky places its bands in and where each is based ([Sky baking](../../../docs/original-road-data.md#sky-baking)):
+ * nearest the horizon first; a band that touches a band placed before it in the original's rows (the one's last row
+ * the row before the other's first) based on that band's edge as placed, any other on the horizon. Each entry the
+ * band's index and the band it touches, or null.
+ */
+function bandBases(layers: readonly SkyLayer[]) {
+  const rows = layers.map(bandRows);
+  const distance = ({ top, bottom }: { top: number; bottom: number }) =>
+    bottom < -1 ? -1 - bottom : top > 0 ? top : 0;
+  const order = layers.map((_, k) => k).sort((a, b) => distance(rows[a]!) - distance(rows[b]!) || a - b);
+  const placed: number[] = [];
+  return order.map((k) => {
+    const { top, bottom } = rows[k]!;
+    const astride = top <= 0 && bottom >= -1;
+    const on = astride
+      ? null
+      : (placed.find((j) => rows[j]!.top === bottom + 1 || rows[j]!.bottom + 1 === top) ?? null);
+    placed.push(k);
+    return { band: k, on };
+  });
+}
+
 /**
  * Sky `name` laid from `bands` by chosen lines ([Sky baking](../../../docs/original-road-data.md#sky-baking)): each
  * band its copies a turn (`bandCopies`) chosen to the sky's 1504 columns and its rows each way from the horizon at its
- * scale (`bandScale`) times its pixels' `aspect`, its `middle` over the facing band's; the ramp's rows at `aspect` alone,
+ * scale (`bandScale`) times its pixels' `aspect`, from the horizon or from the edge of the band it touches as placed
+ * (`bandBases`), its `middle` over the facing band's; the ramp's rows at `aspect` alone,
  * `below` every row below the horizon; the ramp, then each band over it in its order; drawn as a tile picture as the
  * skies command draws one.
  */
@@ -124,8 +159,11 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
   const wrap = (x: number) => ((x % SKY_WIDTH) + SKY_WIDTH) % SKY_WIDTH;
   const facing = layers[bands.facing];
   const facingMiddle = facing ? facing.middle * bandScale(facing.width) : 0;
-  // Each band's picture column at each of the sky's columns, and its row at each of the sky's rows.
-  const laid = layers.map((layer) => {
+  // Each band's picture column at each of the sky's columns, and its row at each of the sky's rows, in the order of
+  // their bases.
+  const based = new Map<number, { readonly rows: Int32Array }>();
+  const laidBands = bandBases(layers).map(({ band, on }) => {
+    const layer = layers[band]!;
     const copies = bandCopies(layer.width);
     const height = layer.pixels.length / layer.width;
     const turn = copies * layer.width;
@@ -143,9 +181,31 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
       const row = height - 1 - (layer.bottom - r);
       return row >= 0 && row < height ? tiled.subarray(row * turn, (row + 1) * turn) : empty;
     };
-    const rows = skyRows(scale * aspect, turn, bandRow);
-    return { layer, height, column: (x: number) => columns[wrap(x - shift)]! % layer.width, rows };
+    // Based on the horizon, its rows about it; on a band it touches, about the sky's row where that band's edge is.
+    const { top, bottom } = bandRows(layer);
+    const base = (() => {
+      if (on === null) return { y: SKY_HORIZON, r: 0 };
+      const other = bandRows(layers[on]!);
+      const shown = based.get(on)!.rows;
+      if (other.top === bottom + 1) {
+        const y = shown.findIndex((r) => r >= other.top && r <= other.bottom);
+        return y < 0 ? { y: SKY_HORIZON, r: 0 } : { y, r: other.top };
+      }
+      let y = SKY_HEIGHT - 1;
+      while (y >= 0 && !(shown[y]! >= other.top && shown[y]! <= other.bottom)) y--;
+      return y < 0 ? { y: SKY_HORIZON, r: 0 } : { y: y + 1, r: top };
+    })();
+    const about = skyRows(scale * aspect, turn, (r) => bandRow(base.r + r));
+    const rows = new Int32Array(SKY_HEIGHT).fill(NO_ROW);
+    for (let y = 0; y < SKY_HEIGHT; y++) {
+      const k = y - base.y + SKY_HORIZON;
+      if (k >= 0 && k < SKY_HEIGHT) rows[y] = base.r + about[k]!;
+    }
+    based.set(band, { rows });
+    return { band, layer, height, column: (x: number) => columns[wrap(x - shift)]! % layer.width, rows };
   });
+  // Laid in the original's order.
+  const laid = laidBands.sort((a, b) => a.band - b.band);
   const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : below);
   const rampRows = skyRows(aspect, 1, (r) => [rampColor(r)]);
   const pixels = new Uint32Array(SKY_WIDTH * SKY_HEIGHT);
@@ -176,6 +236,7 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
  */
 export class SkyBandsReport {
   readonly #widths = new Set<number>();
+  readonly #stacked = new Map<string, number>();
   readonly #laid = new Map<string, { readonly bands: SkyBands; readonly aspect: number }>();
   #below: { sidesDiffer: SkyGround[]; noGround: number; reshown: number } | null = null;
 
@@ -197,6 +258,12 @@ export class SkyBandsReport {
       if (ground.left !== null && ground.right !== null && ground.left !== ground.right) below.sidesDiffer.push(ground);
       if (ground.left === null && ground.right === null) below.noGround++;
       for (const layer of bands.layers) this.#widths.add(layer.width);
+      for (const { band, on } of bandBases(bands.layers))
+        if (on !== null) {
+          const [a, b] = [bandRows(bands.layers[band]!), bandRows(bands.layers[on]!)];
+          const key = `${a.top}..${a.bottom} on ${b.top}..${b.bottom}`;
+          this.#stacked.set(key, (this.#stacked.get(key) ?? 0) + 1);
+        }
       const sky = bakeSky(name, bands, aspect, skyBelow(ground, bands.ramp.rows[0]!));
       outputs.file(`images/${name}.json`, JSON.stringify(sky));
     }
@@ -212,6 +279,14 @@ export class SkyBandsReport {
         copies: bandCopies(width),
         scale: Math.round(bandScale(width) * 1000) / 1000,
       }));
+  }
+
+  /**
+   * The pairs of bands laid one on the other (`bandBases`), by their original rows from the horizon, each with the
+   * skies that lay it.
+   */
+  get stacked() {
+    return [...this.#stacked].map(([pair, skies]) => ({ pair, skies }));
   }
 
   /** What `write` found of the colors below the skies' horizons; null before it. */

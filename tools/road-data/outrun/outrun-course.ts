@@ -191,6 +191,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       skies: rows.flat().map(skyName),
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       account: outrunAccount(programs.main, {
         stages: rows.flat().map((number) => stages.get(number)!),
         far: new Set(farColors(programs, clock).map((c) => c.index)),

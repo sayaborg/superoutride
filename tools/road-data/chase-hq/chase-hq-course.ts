@@ -1077,6 +1077,7 @@ export function chaseHqCourses(set: RomSet) {
       skies: skies.size,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       // The things' pictures: how many, and the most colors one drew.
       things: {
         pictures: boards.length,

@@ -89,6 +89,24 @@ test("a band's place below the horizon scales as its rows do", () => {
   assert.equal(skyRow(sky, 320 - 12)[0], GREEN);
 });
 
+test('a band that touches another in the original lies on it as laid, whatever their scales', () => {
+  // Red, 2048 pixels (scale 0.734), 20 rows down to the horizon; blue, 1504 pixels (scale 1), 10 rows on it. Each at its
+  // own scale from the horizon would leave the ramp between them; blue lies on red as red is laid, 10 rows tall.
+  const low = band(2048, () => RED, {}, 20);
+  const high = band(1504, () => BLUE, { bottom: -21 }, 10);
+  for (const layers of [
+    [low, high],
+    [high, low],
+  ]) {
+    const sky = bakeSky('test', { layers, facing: 0, ramp }, 1, 0);
+    const column = Array.from({ length: 320 }, (_, y) => skyRow(sky, y)[0]);
+    const red = column.indexOf(RED);
+    assert.equal(column[red - 1], BLUE, 'no ramp between them');
+    assert.equal(column.filter((c) => c === BLUE).length, 10);
+    assert.equal(column[red - 11], GREEN);
+  }
+});
+
 test('a sky of no band is its ramp', () => {
   const sky = bakeSky('test', { layers: [], facing: 0, ramp }, 1, 0);
   assert.equal(skyRow(sky, 0)[700], GREEN);

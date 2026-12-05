@@ -565,6 +565,7 @@ export function polePositionIICourses(set: RomSet) {
       account,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       names,
       speedFactor: factor,
       intervalMetres: round3(metres),

@@ -387,6 +387,7 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       skies: skies.length,
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,
+      skyStacked: built.skyBands.stacked,
       account: built.account,
     },
   };

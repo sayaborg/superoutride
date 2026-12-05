@@ -1490,9 +1490,16 @@ The sky is laid in four steps, by [chosen lines](#chosen-lines), no colors mixed
 1. **Columns.** A band's copies, side by side, are chosen to the sky's 1504 columns, its middle laid at the facing
    band's middle's column (its middle × its scale), so that the bands lie against one another as their middles place
    them. The copies wrap round the turn; an edge that does not wrap shows as the original shows it.
-2. **Rows.** A band's rows each way from the horizon are chosen to 320 at its scale times the original's pixel aspect a
-   row (Sega's 15/14), its bottom row's place below the horizon scaled alike; the ramp's rows at the pixel aspect alone:
-   as many as the nearest whole number gives 320 of, one more where they give fewer, the 320 nearest the horizon kept.
+2. **Rows.** A band's rows each way from its base are chosen to 320 at its scale times the original's pixel aspect a
+   row (Sega's 15/14), its bottom row's place from the base scaled alike; the ramp's rows from the horizon at the pixel
+   aspect alone: as many as the nearest whole number gives 320 of, one more where they give fewer, the 320 nearest the
+   base kept. Bands that touch in the original stay touching (K, 2026-12-05; `bandBases`): two bands touch where one's
+   last row is the row before the other's first. The bands are based nearest the horizon first (a band's distance the
+   rows between it and the horizon); a band across the horizon or touching it is based on the horizon; any other band
+   that touches a band based before it is based on that band's edge as laid, its own rows from there at its own scale,
+   so that no row of what lies under them opens between them; any other is based on the horizon. Bands that overlap or
+   lie apart stay each on the horizon. Each conversion's report lists the pairs laid one on the other by their rows
+   from the horizon (`skyStacked`).
 3. **Bands.** The ramp, then each band over it in its order; a band's transparent pixels, and every row above a band
    its scale shrinks, show what lies under it.
 4. **Tiles.** The pixels are drawn as a tile picture as the skies command draws one (each 8 × 8 tile its 15 most

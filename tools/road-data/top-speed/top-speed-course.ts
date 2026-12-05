@@ -1169,6 +1169,7 @@ export function topSpeedCourses(set: RomSet) {
       skies: skies.size,
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       courses,
     },
   };

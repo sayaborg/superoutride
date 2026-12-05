@@ -825,6 +825,7 @@ export function continentalCircusCourses(set: RomSet) {
       account: continentalCircusAccount(accountCourses, described, bankWords),
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
       laps: LAPS,
       lateralMetres: Number(lateral.toPrecision(5)),
       // Its things' pictures: how many, those joined of several descriptions, and the most body parts one has.
