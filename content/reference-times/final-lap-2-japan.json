@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "a9581b49d01394ffbbdd0ff40997bdbd51f975553e4fa0c4429470eee47579dc",
+  "courseBuildSha256": "a4bbc07f1f6dbc4e1e2167b485525761f8d111c1b7b011e4e363d7ff70626672",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
-      "initialSeconds": 101.1595804840131,
-      "after": [["japan-GOAL", [97.56831850949001, 97.48495178214353, 97.55791130480765]]]
+      "initialSeconds": 101.01941071065436,
+      "after": [["japan-GOAL", [97.39465702926658, 97.35005028932693, 97.41608696258055]]]
     }
   ]
 }
