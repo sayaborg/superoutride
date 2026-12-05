@@ -12,6 +12,7 @@ import { enduroRacerInputs } from './enduro-racer-screen-frames.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { backgroundScroll, stageSky } from './enduro-racer-backgrounds.js';
 import { pathHeadings } from '../shared/heading-plan.js';
+import { columnsComing, headingWords } from './enduro-racer-columns.js';
 import {
   assembleEnduroRacerPrograms,
   assembleEnduroRacerSprites,
@@ -80,7 +81,21 @@ export function enduroRacerCourse(set: RomSet) {
     throw romDiffers('The scenery has no CHECK banner at each stage after the first, or no GOAL board');
   const water = readFords(main);
   if (water.some((w) => w.frame !== 0)) throw romDiffers('A ford is not of frame 0');
-  const skyChanges = readBackgroundChanges(programs, run.count, run.positions);
+  // Each stage's change of background: one that comes in column by column ends where both layers show only its
+  // columns, followed from its stage's start over the stage with the scrolls as last drawn whole (`columnsComing`).
+  const changes = readBackgroundChanges(programs, run.count, run.positions);
+  const cameraHeadings = headingWords(sub, { x: paths.flatMap((q) => q.x), y: paths.flatMap((q) => q.y) });
+  const word = (p: number) => cameraHeadings[p]!;
+  const comings = changes.map((c) => {
+    if (!c.byColumn) return null;
+    const base = Math.max(0, ...changes.filter((d) => !d.byColumn && d.at <= c.at).map((d) => d.at));
+    return {
+      stage: c.stage,
+      at: c.at,
+      ...columnsComing(programs, c.stage, c.at, base, c.at + run.positions - 1, word),
+    };
+  });
+  const skyChanges = changes.map((c, k) => ({ ...c, done: comings[k]?.done ?? null }));
   const camera = cameraDistance(CAMERA_DEFINITION);
   const yawOrigin = skyYawOrigin(backgroundScroll(programs).middle, bandTurn(BACK_WIDTH));
   const stages = Array.from({ length: run.count }, (_, s) => {
@@ -192,6 +207,7 @@ export function enduroRacerCourse(set: RomSet) {
     kept: joining.kept,
     unlayered: joining.unlayered,
     loweredBy,
+    backgroundColumns: comings.filter((c) => c !== null),
     skies,
     skyBands,
     hitWidth: hit * unit,
@@ -256,6 +272,11 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       finish: round1(stationOf(built.finish)),
       pastFinish: round1(built.path.length - stationOf(built.finish)),
       yawOrigin: round3(built.yawOrigin),
+      // How each stage's background that comes in column by column comes in, by position, and its stretch of road.
+      backgroundColumns: built.backgroundColumns.map((c) => ({
+        ...c,
+        metres: c.done === null ? null : round3((c.done - c.at) * built.metres),
+      })),
       // The jumps' shape, and how they join.
       jumps: Object.fromEntries(
         Object.entries(built.jumps).map(([k, v]) => [k, typeof v === 'number' ? round3(v) : v]),

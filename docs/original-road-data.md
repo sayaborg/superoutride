@@ -1555,11 +1555,13 @@ lap are laid as its sky's changes ([its skies](final-lap-2-road-data.md#its-skie
 ### Skies that come in as the road turns
 
 Where an original draws its new background column by column as each column scrolls into view, the new sky comes in as
-the heading turns, not over a time: its change runs from where the original begins it until the heading has turned as
-far as the screen's width of the layer it takes, or to the next change of sky, or the Section's end, whichever comes
-first (`turnedBy`, `screenTurn` in `shared/sky-turn`). The screen's width turns `2π × screen ÷ width` of a layer `width`
-pixels a turn wide. FINAL LAP 2 takes its front's 36 columns ([its skies](final-lap-2-road-data.md#its-skies)); ENDURO
-RACER its back layer's 320 pixels of 1536, the slower of its two ([its course](enduro-racer-road-data.md#enduro-racers-course)).
+the heading turns, not over a time. Where the program's way of drawing its columns is read, the change runs from where
+it begins to where the screen shows only the new columns, as the original's columns are followed along its positions
+(ENDURO RACER, [its course](enduro-racer-road-data.md#enduro-racers-course)). Otherwise it runs until the heading has
+turned as far as the screen's width of the layer it takes, or to the next change of sky, or the Section's end,
+whichever comes first (`turnedBy`, `screenTurn` in `shared/sky-turn`); the screen's width turns `2π × screen ÷ width`
+of a layer `width` pixels a turn wide. FINAL LAP 2 takes its front's 36 columns ([its
+skies](final-lap-2-road-data.md#its-skies)).
 
 ### The grid
 

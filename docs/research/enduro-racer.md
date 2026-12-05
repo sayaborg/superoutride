@@ -124,15 +124,27 @@ by research decryption, not in the repository.
   0xCEE4, its routine M 0xCF24) first runs, its tick count $18 zero, M 0xCFAA calls M 0xD4B0, whose end (M 0xD570 to
   0xD57C), with the flag clear, draws both layers at once.
 - **A background's change, by columns:** at each stage's start (the position mod 2048 below 2, M 0xD6F4 to 0xD71E)
-  `st.b $41F3A` sets the background object's $3a. Each tick the scrolls' column (64 units) is compared with the last
-  (M 0xD0FC front, from $20; M 0xD150 back, from $24), and a column coming into view is drawn from its layer's table.
-  M 0xD2C2 and 0xD2CE leave stages 3 and 4 (the stage word 2 and 3) alone; otherwise, with $3a set (M 0xD2DA), when the
-  front's column index $12 is 7 or 0x1B, $20 turns to the stage's front table ($D668) and $3b is set; M 0xD346 does the
-  same for the back (its columns 0xB or 0xE, $D67C), and for stage 5 (the stage word 4) sets bit 0 of $3e, its back
-  layer's rise (M 0xD464). So stage 2's and stage 5's backgrounds come in column by column as the heading turns them
-  into view, each layer from its next column of those two. The back's scroll turns 0x600 units a turn (1536 pixels),
-  the front's 0x800 (2048): the back brings a screen's width in over 2π × 320 / 1536, 75°.
-- **Stage 2's mountains** fade in as they come (positions about 2068 to 2300); the routine that fades them is not found.
+  `st.b $41F3A` sets the background object's $3a. The front's scroll $6 (0x800 units a turn) and the back's $A (0x600)
+  give their column numbers $E and $10, the scroll ÷ 64 (M 0xCFC8, 0xCFFE). Each tick each is compared with the last,
+  $12 and $14 (M 0xD070, 0xD0AE): the last less the new 1 (or 0xE1, 0xE9 round the ring) is direction 4 (M 0xD0FC,
+  0xD150, d1 = 4), −1 (or 0x1F, 0x17) direction 0 (0xD102, 0xD156); the column drawn is the table's long at
+  8 × the last number + d1 into the map's slot 0xD628 + 8 × (the last number & 7) + d1. Then for the front M 0xD2C2:
+  nothing in stages 3 and 4 (the stage word 2 and 3); while $3a is set the column is the empty 0xD3CA (its words 0) and
+  $3b is set; when the last number is 7 (direction 0) or 0x1B (direction 4), $3a is cleared and $20 takes the new
+  stage's table from 0xD668, the column drawn its. For the back M 0xD346: while $3b is set and the last number less 5
+  is below 0x10, the column is the empty one; when it is 0xB (direction 0) or 0xE (direction 4), $3b is cleared and
+  $24 takes 0xD67C's, and for stage 5 (the stage word 4) bit 0 of $3e is set, its back layer's rise (M 0xD464). So the
+  screen shows the last stage's columns, empty ones, then the new stage's, each layer's new picture from the same
+  column every time. Followed along the positions, the columns drawn never lie where the screen shows them.
+- **The scrolls and the heading:** the front's scroll takes the heading word's change and the back's three quarters
+  of its opposite (M 0xCF24 to 0xCFA0), each a quarter of what is left a tick; the heading word is the sum of the
+  path's four vectors from the road position (S 0x097E to 0x09A4) as S 0x0A90 reckons it, 0x100 × x ÷ y under an
+  eighth of a turn, 0x200 less 0x100 × y ÷ x over it.
+- **Stage 2 against MAME:** followed by the positions alone, the change ends at 2379 (front 2263, back 2379); the
+  auditor's MAME run saw the mountains changed by 2332 to 2359. The screen's window on the back layer, moved as far as
+  the drawn columns allow (−65 to +53 pixels), moves the end by −17 to +14 positions; the quarter a tick makes the original's later, not
+  earlier. The difference is not found.
+- **Stage 2's mountains** fade as the empty columns come in; whether a color changes too is not known.
 
 ## Signs
 

@@ -8243,7 +8243,7 @@
           "name": "STAGE 2",
           "background": { "image": "enduror-2-sky", "horizonY": 320, "yawOrigin": 97.688807 },
           "window": null,
-          "transition": 174
+          "transition": 392.296296
         }
       ],
       "gates": [
@@ -41883,7 +41883,7 @@
           "name": "STAGE 5",
           "background": { "image": "enduror-5-sky", "horizonY": 320, "yawOrigin": 98.635255 },
           "window": null,
-          "transition": 142
+          "transition": 338.962963
         }
       ],
       "gates": [

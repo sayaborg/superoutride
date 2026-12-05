@@ -66,6 +66,20 @@ export function readLayer(main: Uint8Array, stage: number, which: 'front' | 'bac
   return { record, table, rows, a, b, columns };
 }
 
+/** Stage s's layer's columns' table, and a column pointer's place in its picture (its columns by address, from 0). */
+export function readLayerTable(main: Uint8Array, stage: number, which: 'front' | 'back') {
+  const { table, a } = readLayer(main, stage, which);
+  const sorted = [...a].sort((x, y) => x - y);
+  return {
+    table,
+    place(pointer: number) {
+      const at = sorted.indexOf(pointer);
+      if (at < 0) throw romDiffers(`Stage ${stage + 1}'s ${which} layer's table names a column not its own`);
+      return at;
+    },
+  };
+}
+
 /** Stage s's back layer's vertical offset, rows: the signed word at 0xD0F2 + 2s. */
 export const readBackOffset = (main: Uint8Array, stage: number) => sword(main, BACK_OFFSETS + 2 * stage);
 
@@ -108,10 +122,16 @@ const RAMP_ROWS = 48;
  * `move.w #$64, $a(a5)` at M 0xD4B0 and 0xD4C0), the back's then taking three quarters of the front's turn; at the
  * screen's middle, where the road vanishes, the back layer's pixel `middle` and the front's `front` (`layerMiddles`).
  */
-export function backgroundScroll({ mainInstructions }: EnduroRacerPrograms) {
+export function backgroundScroll(programs: EnduroRacerPrograms) {
+  const { front, back } = firstScrolls(programs);
+  return layerMiddles(LAYER_MIDDLE, front, back);
+}
+
+/** Both layers' scrolls where the background is drawn whole (M 0xD4B0 and 0xD4C0). */
+export function firstScrolls({ mainInstructions }: EnduroRacerPrograms) {
   const [front] = instruction(mainInstructions, 0xd4b0, [0x3b7c, null, 0x0006], "the front layer's first scroll");
   const [back] = instruction(mainInstructions, 0xd4c0, [0x3b7c, null, 0x000a], "the back layer's first scroll");
-  return layerMiddles(LAYER_MIDDLE, front!, back!);
+  return { front: front!, back: back! };
 }
 
 /**

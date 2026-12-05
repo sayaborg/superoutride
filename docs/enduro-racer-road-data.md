@@ -292,13 +292,29 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   (stage 3's, hill 0x18's hold end, 4068) set $42C16. Where $42C16 is set, as it counts down from M 0xD41A, 0xFE clears
   both layers' rows (M 0xD4B0, the stage's backgrounds, stage 2 for the running stage 1 at M 0xD4DE), 0xFD draws the
   front layer's 64 columns (M 0xD582) and 0xFC the back layer (M 0xD5CA), one a tick: stage 3's and 4's come in at once
-  (`transition` 0, [Sky baking](original-road-data.md#sky-baking)). Elsewhere, while $3a is set, each column the scroll
-  brings into view (M 0xD0FC front, M 0xD150 back) is the next stage's, the front's from its column 7 or 0x1B
-  (M 0xD2DA), the back's from its column 0xB or 0xE (M 0xD346); stages 3 and 4 do not (M 0xD2C2, 0xD2CE). So stage 2's
-  and 5's come in [as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns), over the back
-  layer's screen, 320 of its 1536 pixels a turn, 75°; the road's and the ground's colors still change at the stage's
-  start. Stage 2's mountains fade in as they come (about positions 2068 to 2300), a screen effect the board makes
-  (`effect`), not made; the routine that fades them is not found, so the account has no row for it. At a stage's start heading,
+  (`transition` 0, [Sky baking](original-road-data.md#sky-baking)). Elsewhere stage 2's and 5's come in column by column,
+  as the program draws its columns (`columnsComing`), from the stage's start, where its Section begins: the scrolls,
+  their first (0x64) where the background was last drawn whole (the race's start, or the last change at once), follow
+  the camera's heading word (S 0x0A90: the path's four heading vectors from the position, 0x800 a turn clockwise by
+  its slope in each eighth), the front's the word's turn (M 0xCF24), the back's three quarters of its opposite (M
+  0xCF5E), each by the position alone (the program's quarter a tick to what is left is not followed); each time a
+  layer's scroll passes a column, 64 of its pixels (its units ÷ 64, the front's 32 columns, the back's 24), the
+  column it brings in (M 0xD0FC front, 0xD150 back, direction 0 where the number rises, 4 where it falls) lands at its
+  place in the layer's picture (its table's pointer among the layer's columns) and is, in the program's order: while
+  $3a is set, the front's the empty column 0xD3CA, $3b then set (M 0xD2E2, 0xD2EC), until its number is 7 (direction
+  0) or 0x1B (direction 4), where $3a is cleared and the front takes the new stage's table (0xD668); while $3b is set,
+  the back's numbered 5 to 0x14 the empty column (M 0xD34E, 0xD35C), until its number is 0xB (direction 0) or 0xE
+  (direction 4), where the back takes the new stage's table (0xD67C); otherwise its table's. Stages 3 and 4 do not
+  (M 0xD2C2, 0xD2CE). The screen shows 320 pixels about each layer's middle (below); no column is drawn where the
+  screen shows it. The change's `transition` runs from the stage's start to where every column both layers show is
+  the new stage's, on across the Sections that begin with its sky ([Image
+  assets](image-assets.md#background-transitions)); where they are not by its stage's end, to its Section's end. The
+  sky changes from the last stage's to the new by lines over it; the empty columns' picture is not made: they are a
+  screen effect the program makes (`effect`), as are stage 2's mountains fading. The road's and the ground's colors
+  still change at the stage's start. The conversion's report lists each such change (`backgroundColumns`): each
+  layer's column number and first direction at the start, and the positions where its first empty and first new
+  column come in and where it shows only the new.
+  At a stage's start heading,
   every stage's the same, both layers' scrolls start at 0x64 (M 0xD4B0 and 0xD4C0), and the hardware shows a layer's
   pixel 1893.5 − its scroll at the screen's middle (`LAYER_MIDDLE`, [`layerMiddles`](original-road-data.md#sky-baking)),
   so the original's road vanishes at its back layer's pixel 1281.5 of 1536, here 1281.5 × 1504 / 1536 of the sky's 1504:
