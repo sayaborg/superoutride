@@ -97,7 +97,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 24;
+export const TOP_SPEED_CONVERSION_VERSION = 25;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -183,14 +183,21 @@ export function topSpeedCourses(set: RomSet) {
   // the run ends, its things put out by the stage after the fifth and its section 0.
   const past = recordsPastGoal(sub).slice(0, thingSight(sub) / RECORD_UNITS);
   const pastThings = past.map((record) => ({ record, stage: stagePast(sub, STAGES - 1), section: 0 }));
-  // Each course's placements, the camera's record five behind the one it spawns (its section and color set).
+  // Each course's placements, the camera's record five behind the one it spawns (its section, for a gantry), and the
+  // color set of the record before the camera's: the main program writes the word from its section (M 0x48DE to
+  // 0x48EA), which on the frame the camera enters a section still holds the section before's. The start puts out the
+  // camera's record and the four ahead at once (S 0x666A to 0x66BC), then a record's as the camera enters the record
+  // five behind it (S 0x6596 to 0x65D0): the camera, starting in record 0, never puts out record 5's.
   const spawned = TOP_SPEED_ROUTES.map((route) => {
     const recs = [...courseRecords(courseSections(stages, route.forks)), ...pastThings];
     return recs.flatMap((r, i) => {
+      if (i === SPAWN_AHEAD) return [];
       const camera = recs[Math.max(0, i - SPAWN_AHEAD)]!;
-      return place(r.record, r.stage, r.section, camera.section, colorSet(main, camera.stage, camera.section)).map(
-        (p) => ({ record: i, ...p }),
-      );
+      const set = recs[Math.max(0, i - SPAWN_AHEAD - 1)]!;
+      return place(r.record, r.stage, r.section, camera.section, colorSet(main, set.stage, set.section)).map((p) => ({
+        record: i,
+        ...p,
+      }));
     });
   });
   // A thing's picture: the next descriptor's where it stands left of P and has one (S 0x16634 to 0x1664A).
@@ -233,9 +240,12 @@ export function topSpeedCourses(set: RomSet) {
     return roads.map((n) =>
       stages[n.stage]!.sections[n.section]!.records.slice(0, branchRecords(sub)).flatMap((record, i) => {
         const camera = recs[n.from - SPAWN_AHEAD + i]!;
-        return place(record, n.stage, n.section, camera.section, colorSet(main, camera.stage, camera.section)).map(
-          (p) => ({ ...picturedOf(p), record: i, at: i * RECORD_UNITS + p.ahead }),
-        );
+        const set = recs[n.from - SPAWN_AHEAD + i - 1]!;
+        return place(record, n.stage, n.section, camera.section, colorSet(main, set.stage, set.section)).map((p) => ({
+          ...picturedOf(p),
+          record: i,
+          at: i * RECORD_UNITS + p.ahead,
+        }));
       }),
     );
   });

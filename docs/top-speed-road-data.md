@@ -324,6 +324,12 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     0x1689E) begins the road's dark lines (M 0x3A0C), to the far deck, whose line ends them; the sky stays (an estimate,
     not confirmed: the road alone is taken as dark there, which a run of both programs under an overpass would confirm).
 
+  The start puts out the things of the camera's record and the four ahead of it at once (S 0x666A to 0x66BC); from
+  then on a record's are put out as the camera enters the record five behind it (S 0x6596 to 0x65D0), so the camera,
+  starting in record 0, never puts out record 5's. A thing's color set is the word the main program writes from its
+  section (M 0x48DE to 0x48EA), which on the frame the camera enters a section still holds the section before's: the
+  things the camera's first record of a section puts out take the record before's color set.
+
   A thing left of P whose head's byte 6 bit 7 is set shows the next descriptor (S 0x16634). A thing's pieces of a
   fixed width (type 1: its wall continued outward, a negative offset its pixels and any other its step of 0, 0x80,
   0x100 or 0x180 pixels, S 0x16A30 to 0x16A44) are drawn once in its picture at their full size, as a tunnel's mouth is
