@@ -3535,12 +3535,20 @@
           "id": "underpass-1-left",
           "knots": [
             {
+              "at": { "joint": "s72", "offset": 46.258595107 },
+              "lateral": -6.098354
+            },
+            {
               "at": { "joint": "s72", "offset": 47.657931107 },
-              "lateral": -5.398686
+              "lateral": -4.699018
             },
             {
               "at": { "joint": "s72", "offset": 64.146041107 },
-              "lateral": -5.398686
+              "lateral": -4.699018
+            },
+            {
+              "at": { "joint": "s72", "offset": 65.545377107 },
+              "lateral": -6.098354
             }
           ]
         },
@@ -3548,12 +3556,20 @@
           "id": "underpass-1-right",
           "knots": [
             {
+              "at": { "joint": "s72", "offset": 46.258595107 },
+              "lateral": 13.677415
+            },
+            {
               "at": { "joint": "s72", "offset": 47.657931107 },
-              "lateral": 12.977747
+              "lateral": 12.278079
             },
             {
               "at": { "joint": "s72", "offset": 64.146041107 },
-              "lateral": 12.977747
+              "lateral": 12.278079
+            },
+            {
+              "at": { "joint": "s72", "offset": 65.545377107 },
+              "lateral": 13.677415
             }
           ]
         }
@@ -30464,15 +30480,15 @@
       "walls": [
         {
           "boundary": "underpass-1-left",
-          "start": { "joint": "s72", "offset": 47.657931107 },
-          "end": { "joint": "s72", "offset": 64.146041107 },
+          "start": { "joint": "s72", "offset": 46.258595107 },
+          "end": { "joint": "s72", "offset": 65.545377107 },
           "solid": { "freeStart": 1.399335965433675, "freeEnd": 1.399335965433675 },
           "strips": []
         },
         {
           "boundary": "underpass-1-right",
-          "start": { "joint": "s72", "offset": 47.657931107 },
-          "end": { "joint": "s72", "offset": 64.146041107 },
+          "start": { "joint": "s72", "offset": 46.258595107 },
+          "end": { "joint": "s72", "offset": 65.545377107 },
           "solid": { "freeStart": 1.399335965433675, "freeEnd": 1.399335965433675 },
           "strips": []
         }

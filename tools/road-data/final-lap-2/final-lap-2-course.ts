@@ -381,12 +381,14 @@ export function finalLap2Courses(set: RomSet) {
   const reachUnits = underpassReach(p);
   const carLimits = limitsReader(p);
   const opening = underpassOpening(p) * lateral;
-  // The walls' parts: from the opening's edge out to the picture's colored columns, either side.
+  // The walls' parts: from the opening's edge, their inner face, out to the picture's colored columns, either side.
   const walls = underpassBoard
     ? [
-        { across: (underpassBoard.reach[0] - opening) / 2, width: -opening - underpassBoard.reach[0] },
-        { across: (opening + underpassBoard.reach[1]) / 2, width: underpassBoard.reach[1] - opening },
-      ].filter((part) => part.width > 0)
+        { face: -opening, outer: underpassBoard.reach[0] },
+        { face: opening, outer: underpassBoard.reach[1] },
+      ]
+        .map((part) => ({ ...part, width: Math.abs(part.outer - part.face) }))
+        .filter((part) => part.width > 0)
     : [];
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
@@ -413,7 +415,8 @@ export function finalLap2Courses(set: RomSet) {
     const lane = across.width / 2;
     // Each underpass: its picture and its bands once, where the lap as laid passes under itself (K, 2026-12-04), the
     // lower of its crossing's two passages; and the stretch the master hits its walls over, moved with it, each wall a
-    // line along its part's middle, its ends the part.
+    // line along its part's inner face (K, 2026-12-05), led in from the part's outer edge over its width before and
+    // after the stretch, its ends there free and as thick as the part.
     const crossed = crossings(pieces, length, PASSAGE_STEP);
     const heightAt = profileOf(road.bends, [], road.kinks).height;
     const placed = underpasses[c]!.map((o) => {
@@ -427,10 +430,17 @@ export function finalLap2Courses(set: RomSet) {
     const wallLines = placed.flatMap(({ o, from, to }, k) =>
       walls.map((part, j) => ({
         id: `underpass-${k + 1}-${j ? 'right' : 'left'}`,
-        knots: [from, to].map((at) => [at, o.x * lateral + part.across] as const),
+        knots: (
+          [
+            [from - part.width, part.outer],
+            [from, part.face],
+            [to, part.face],
+            [to + part.width, part.outer],
+          ] as const
+        ).map(([at, across]) => [at, o.x * lateral + across] as const),
         free: part.width,
-        from,
-        to,
+        from: from - part.width,
+        to: to + part.width,
       })),
     );
     // Its limits, the program's ([FINAL LAP 2's road
@@ -633,7 +643,7 @@ export function finalLap2Courses(set: RomSet) {
         replaced: round3(underpassBoard.replaced),
         reach: underpassBoard.reach.map(round3),
         opening: round3(opening),
-        walls: walls.map((w) => ({ across: round3(w.across), width: round3(w.width) })),
+        walls: walls.map((w) => ({ face: round3(w.face), outer: round3(w.outer), width: round3(w.width) })),
         // Its bank's band and window, pixels high, and its band's boards.
         bank: underpassBoard.bank,
         bands: underpassBoard.bands.map((b) => ({ name: b.name, width: round3(b.width) })),

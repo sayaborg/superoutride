@@ -448,12 +448,16 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   **Its place.** The picture and its band's two boards are laid once, where the lap as laid passes under itself (K,
   2026-12-04): of the two passages where it crosses itself (`crossings`, 2,580.1 m and 4,928.2 m), the lower before
   the vertical curves (5.31 m against 5.87 m), 2,580.1 m, 87.6 m after its table's place. Its walls' stretch moves with
-  it, the metres its 0x190 units span either side of its table's place (2,571.9 m to 2,588.3 m): each wall an invisible
-  solid wall (`walls` of `layCourse`) along the middle of its part, its ends free and as thick as the part (1.40 m), so
-  that a car on the shoulder meets the part's whole width at the stretch's start and, within it, its side passes the
-  part's middle no further. The course's limits there are −6.45 m and 10.19 m from P and the opening −4.70 m to 12.28
-  m: the right limit lies within it, so no car reaches the right wall; between the left limit and the left part's outer
-  edge (−6.10 m) lie 0.35 m, narrower than a car, so none passes outside the walls.
+  it, the metres its 0x190 units span either side of its table's place (2,571.9 m to 2,588.3 m). Each wall is an
+  invisible solid wall (`walls` of `layCourse`) along its part's inner face, the opening's edge, over that stretch (K,
+  2026-12-05): the original hits the car's centre where it lies 0x15E0 laterals from the object, this course the car's
+  side at the picture's face, so no car runs into the picture. Before and after the stretch it is led in, over the
+  part's width (1.40 m, from 2,570.5 m and to 2,589.7 m), from the part's outer edge, its ends there free and as thick
+  as the part, so that a car on the shoulder is turned in along the lead-in. The course's limits there are −6.45 m and
+  10.19 m from P and the opening −4.70 m to 12.28 m: the left face lies 1.75 m within the left limit, so the way
+  between the walls is the left face to the right limit, 14.89 m (it was the left part's middle, −5.40 m, to it, 15.59
+  m); the right limit lies within the opening, so no car reaches the right wall; between the left limit and the left
+  part's outer edge (−6.10 m) lie 0.35 m, which the lead-in's end closes, so none passes outside the walls.
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
