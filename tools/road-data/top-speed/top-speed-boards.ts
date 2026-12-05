@@ -13,6 +13,7 @@ import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces } from '../shared/joined-pictures.js';
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid, pictureParts } from '../shared/sprite-rules.js';
+import { mouthWindow } from '../shared/tunnel-window.js';
 import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMap } from './top-speed-sprites.js';
 import { SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
 
@@ -98,6 +99,85 @@ export function topSpeedBoards(
         image: courseImageFile(master),
       };
     });
+}
+
+/** A tunnel mouth's pair: its left and right descriptors as shown, and its right one's point `apart` pixels right of the left's. */
+export interface MouthPair {
+  readonly left: number;
+  readonly right: number;
+  readonly apart: number;
+}
+
+/** A mouth pair's window's name: `topspeed-<left>-<right>-<apart>-window`. */
+export const mouthWindowName = (pair: MouthPair) =>
+  `${thingName(pair.left)}-${String(pair.right).padStart(3, '0')}-${Math.round(pair.apart)}-window`;
+
+/**
+ * Each tunnel mouth's window ([Tunnels](../../../docs/content-and-gameplay.md#tunnels)), a pixel `pixel` metres across
+ * and down: its left and right descriptors' pieces laid as one, the right one's point `apart` pixels right of the
+ * left's, as they stand beside the road; its opening the clear pixels about the middle between their points on the
+ * ground (`mouthWindow`); its colors not drawn, one palette of one color; its base point that middle on the ground.
+ */
+export function topSpeedMouthWindows(
+  main: Uint8Array,
+  sub: Uint8Array,
+  gfx: Uint8Array,
+  pairs: readonly MouthPair[],
+  pixel: number,
+) {
+  const texels = texelsAPixel(pixel, PIXEL_ASPECT);
+  const windowPalette = { name: 'window', colors: [0, ...Array<number>(15).fill(0x7fff)] };
+  return pairs.map((pair) => {
+    const name = mouthWindowName(pair);
+    const pieces = [
+      { index: pair.left, x: 0 },
+      { index: pair.right, x: pair.apart },
+    ].flatMap(({ index, x }) => {
+      const thing = topSpeedThing(sub, index);
+      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
+      return thing.pieces
+        .filter((p) => p.type !== SCREEN_WIDE)
+        .map((p) => {
+          const pens = topSpeedBigSprite(gfx, map, p.sprite);
+          return {
+            unit: name,
+            s: 0,
+            pixels: {
+              width: BIG_SPRITE,
+              height: BIG_SPRITE,
+              pixels: Uint8Array.from({ length: pens.length }, (_, at) => {
+                const [px, py] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
+                return pens[(p.flipY ? BIG_SPRITE - 1 - py : py) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - px : px)]!;
+              }),
+            },
+            pixel,
+            aspect: PIXEL_ASPECT,
+            left: (p.x + x) * pixel,
+            bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
+            floats: false,
+            joins: true,
+            order: 0,
+          };
+        });
+    });
+    const laid = croppedPieces(layPieces(pieces.map((p, k) => ({ ...p, order: pieces.length - 1 - k }))));
+    const face = {
+      width: laid.width,
+      height: laid.height,
+      pixels: laid.owner.map((k) => (k >= 0 ? 1 : 0)),
+    };
+    const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
+    const middle = -laid.left / pixel + pair.apart / 2;
+    const { picture: source, x } = mouthWindow(face, middle, laid.height - 1 - ground);
+    const parts = pictureParts(source, undefined, {
+      base: source.height - 1,
+      reason: "the mouth's middle on the ground",
+    });
+    const grid = partsOnGrid(source, parts, texels.across, texels.down);
+    const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
+    const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
+    return { ...pair, name, width: source.width, height: source.height, image: courseImageFile(master) };
+  });
 }
 
 /**

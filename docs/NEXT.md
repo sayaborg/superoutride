@@ -147,12 +147,9 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 
 K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen from before
 its knot ([Tunnels](content-and-gameplay.md#tunnels)). It replaces the passages (K, 2026-11-06), and the renderer
-draws no tunnel sides or ceilings. The format and the renderer are on main (TW-1). What remains, the old passages
-being removed in the stage's last PR:
+draws no tunnel sides or ceilings. The format and the renderer (TW-1), and CHASE H.Q.'s and TOP SPEED's tunnels
+(TW-2), are on main. What remains, the old passages being removed in the stage's last PR:
 
-- **TW-2.** CHASE H.Q. (the inside's color, palette row 127 at M 0x2D6B2, 0x010C; no passages) and TOP SPEED (sky set
-  0; no `top-speed-sky-*-0` images or `inTunnel` change; its mouths placed), with the account's row for the inside's
-  color.
 - **TW-3.** CONTINENTAL CIRCUS (a tunnel if bit 3 of 0x845B0 makes its sky one color, else its things once each) and
   FINAL LAP 2 JAPAN's underpass (once, at its crossing, with its walls), then `passage-steps.ts`, its tests and the
   passage documentation deleted.

@@ -46,6 +46,8 @@ export interface TopSpeedPlacement {
   readonly bank?: true;
   /** A roadside thing, by the record's byte 4 or 5 (S 0x6812), not by its event or its byte 7. */
   readonly roadside?: true;
+  /** A tunnel's mouth, its left or its right side (S 0x6A60 to 0x6AA8). */
+  readonly mouth?: 'left' | 'right';
 }
 
 /** A section's records. */
@@ -240,8 +242,11 @@ export function topSpeedPlacements(sub: Uint8Array) {
     out.splice(0, out.length, ...out.map((p) => ({ ...p, roadside: true as const })));
     // A tunnel's mouths, met by no car (its walls its limits), beside the outermost lanes' centres.
     if (record.event === TUNNEL && record.parameter && record.parameter < t.inside) {
+      const first = out.length;
       place(record.parameter, t.mouthPattern >> 3, leftmost(record.mask, t.mouthLeft), () => null);
       place(record.parameter + t.mouthPair, t.mouthPattern >> 3, rightmost(record.mask, t.mouthRight), () => null);
+      for (let k = first; k < out.length; k++)
+        out[k] = { ...out[k]!, mouth: out[k]!.code === record.parameter ? 'left' : 'right' };
     }
     // A tunnel's lamps, met by no car.
     if (record.event === TUNNEL && record.parameter >= t.inside) {

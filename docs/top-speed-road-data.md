@@ -103,7 +103,8 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   in force (M 0x4752 to 0x482E). Changes that overlap are one (`joinedChanges`). Each Section takes the sky in force at
   its start and each change within it, the road's bands and the ground taking each change's colors in pairs over it
   (`colorStretches`, `placedStretches`). The courses change 21 to 26 times, over 5.9 to 65.2 m, the longest the
-  bands' wipe; five of the changes begin 12.3 m before a tunnel's walls, where its dark sky comes at once.
+  bands' wipe. A change within a tunnel is no knot: the tunnel's far mouth's knot takes the sky in force there
+  ([Its tunnels](#top-speeds-courses)).
 - **Its forks.** While the camera's record or one of the five after it in its section is a fork's (its join 3,
   M 0x5B0A to 0x5B62), and on until the road not taken is gone (M 0x5A08 to 0x5A54, 0x5FF0), the main program draws
   each half by a fork picture (M 0x3FAC, 0x4198; `topSpeedForkPicture`): the half as it is, but at its P, in place of
@@ -132,13 +133,21 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   28.4 m from the branch's start, as every change of its lanes does, where the original's half there is the road not
   taken: a replacement that cannot be avoided, as the format's Link joins roads of the same lanes alone (K, 2026-11-08).
   The things of the branch not taken stand beside it ([Beside a road not taken](#its-things)).
-- **Its tunnels.** Where a tunnel's walls hold the car ([Its road across](#its-road-across)), the road and the sky are
-  dark (an estimate, not confirmed: the dark is taken over the walls, which a run of both programs through a tunnel
-  would confirm), at once at their ends as a place's colors are ([Sky baking](original-road-data.md#sky-baking)): the
-  original darkens the road's lines between its tunnel mouths' sprites' lines on the screen (M 0x3A0C, the sub program
-  listing them, S 0x1689E), ORing 0xFFE0 into their raster words, which MAME's description reads as each pen's tunnel
-  pen, 10 on, with no other shades (a dark surface, a black ground, an orange inner band, grey lines and outer band, the
-  dashes kept); and turns the sky's lines to the black color set 0 by the sub program's flags (M 0x85F8 to 0x864A).
+- **Its tunnels.** A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its near mouth (its
+  record's parameter below 0x48, its walls its second half) and the far mouth after it (0x48 to 0x4F, its walls its
+  first half), each a left and a right thing placed once ([Where it stands](#its-things)). A mouth's window is the
+  opening of its left and right descriptors' pieces laid as one, the right's point as many pixels right of the left's
+  as they stand apart (`topSpeedMouthWindows`, `topspeed-<left>-<right>-<pixels apart>-window`), at the middle between
+  them. The inside's color is the sky's color set 0, to which the sub program's flags turn the sky's lines in a tunnel
+  (M 0x85F8 to 0x864A): every pen of its band lines black, 0 (M 0xB9BC0, `topSpeedInsideColor`). Course A's tunnels lie
+  at 8,650.6 to 8,773.5 m, 9,068.3 to 9,314.1, 9,780.9 to 10,124.9, 15,972.7 to 16,071.0, 17,348.7 to 17,447.0 and
+  18,847.5 to 19,044.1; B has A's first five; C and D eleven and ten, from 8,650.6 to 18,135.0 and to 19,019.5 m. Where a
+  tunnel's walls hold the car ([Its road across](#its-road-across)), the road is dark (an estimate, not confirmed: the
+  dark is taken over the walls, which a run of both programs through a tunnel would confirm), at once at their ends as
+  a place's colors are ([Sky baking](original-road-data.md#sky-baking)): the original darkens the road's lines between
+  its tunnel mouths' sprites' lines on the screen (M 0x3A0C, the sub program listing them, S 0x1689E), ORing 0xFFE0
+  into their raster words, which MAME's description reads as each pen's tunnel pen, 10 on, with no other shades (a
+  dark surface, a black ground, an orange inner band, grey lines and outer band, the dashes kept).
 - **Its bands.** As the road picture draws them ([Its road picture](#its-road-picture)): its body over its lanes, each
   edge's inner band from 0.073 m within the lanes to 0.219 m beyond them and its outer band on to 0.535 m, the ground
   beyond, and its lines 0.146 m wide about its lanes' sides within; at P the right half's line, its right half where
@@ -397,23 +406,25 @@ things the original puts out (`branchRecords`):
   ([Beside a road not taken](#its-things)), `off-course` beyond it, `empty` where its descriptor has no piece, and
   `unread` where it is a bank.
 - **Its bands' pictures** (M 0x8E62) and **bands' colors** (M 0x86F4): the horizon and cloud pictures and the color
-  sets its courses' records take, set 0 where a course has a tunnel; placed where one of its skies shows it ([Its
-  skies](#its-skies)).
+  sets its courses' records take; placed where one of its skies shows it ([Its skies](#its-skies)).
 - **Its sky changes** (M 0x890C): its courses' change records, each placed.
 - **Its road's and ground's colors** (M 0x47D6): the surface and ground colors its records' color sets and fields
   give, but on a change record and the one after it, which hold those before; placed where a change's colors are
   theirs.
-- **Its tunnels** (S 0x58F2): its records of event 3, each placed as its walls and dark road.
+- **Its tunnels** (S 0x6A60): its near mouths, placed where a near mouth and the far mouth after it are a tunnel's two
+  knots; and **the tunnel's inside color** (M 0xB9BC0), color set 0's 128 words, placed where a course has a tunnel.
+  The mouths are its events' things, each placed.
 - **Its overpasses' dark road** (M 0x3A0C): its records of event 4, placed where a near and a far deck bound the dark
   road.
 
-Its sky changes and passages are its records' own bytes; it has a table of every kind.
+Its sky changes and tunnels are its records' own bytes; it has a table of every kind.
 
 ## TOP SPEED's conversion
 
 `top-speed-course` writes the four courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d`), their
-32 skies (`top-speed-sky-<horizon>-<clouds>-<set>`, set 0 a tunnel's) and their things'
-pictures and bands (`topspeed-<index>`, `topspeed-<index>-across`) to `content/originals/images/` (`top-speed-course`; its conversion's version 23).
+27 skies (`top-speed-sky-<horizon>-<clouds>-<set>`), their things' pictures and bands (`topspeed-<index>`,
+`topspeed-<index>-across`) and their mouths' 10 windows to `content/originals/images/` (`top-speed-course`; its
+conversion's version 23).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m
 (0x260) into its first section ([The start](#its-course-tables)); its plan by the turn the instructions give, its
@@ -421,5 +432,5 @@ radii 64.6 to 210.8 m ([Its plan](#its-plan)); a raster word's bits as MAME's de
 taken's slide and its fork's gap each a pixel taken at the nearest line ([its stripes, its forks and its roads not
 taken](#top-speeds-courses)); and its cloud picture changed where a change record is a tunnel's ([Its
 skies](#its-skies)). Two readings are closed as estimates, not confirmed, each with the run that would confirm it
-where it is stated: its tunnels' road and sky dark over their walls ([Its tunnels](#top-speeds-courses)), and under an
+where it is stated: its tunnels' road dark over their walls ([Its tunnels](#top-speeds-courses)), and under an
 overpass the road alone dark ([Where it stands](#its-things)).

@@ -99,7 +99,7 @@ export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly
  * with its parameter 0 or 0x50 or more walls all of it, 0x48 to 0x4F its first half and any other its second (S 0x58F2
  * to 0x5934, the position's bits 12 to 8 against 0x10).
  */
-function walls(sub: Uint8Array): (record: TopSpeedRecord) => readonly [number, number] | undefined {
+export function tunnelWalls(sub: Uint8Array): (record: TopSpeedRecord) => readonly [number, number] | undefined {
   instruction(sub, 0x6338, [0x0201, 0x00e0, 0x0c01, TUNNEL << 5], "a tunnel's event (andi.b, cmpi.b #$60)");
   const [whole] = instruction(sub, 0x58f8, [0x0c00, null], 'a parameter walling the whole record (cmpi.b)');
   const [first] = instruction(sub, 0x5900, [0x0c00, null], 'a parameter walling its first half (cmpi.b)');
@@ -133,7 +133,7 @@ export interface LimitStretch {
 export function limitStretches(sub: Uint8Array, records: readonly CourseRecord[]): LimitStretch[] {
   const [beyond] = instruction(sub, 0x6354, [0x0681, 0xf220, null], "the limits beyond the lanes' centres (addi.l)");
   const [wall] = instruction(sub, 0x75ee, [0x0681, 0xfe20, null], "a tunnel's walls (addi.l)");
-  const walled = walls(sub);
+  const walled = tunnelWalls(sub);
   const metres = lateralMetres(sub);
   const out: LimitStretch[] = [];
   const push = (from: number, to: number, record: TopSpeedRecord, w: number) => {

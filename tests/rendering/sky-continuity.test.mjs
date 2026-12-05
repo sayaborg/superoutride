@@ -55,7 +55,8 @@ test('the sky moves only as the camera turns: across the yaw wrap, Section borde
       };
     };
     const compare = (a, b) => {
-      if (a.image !== b.image) return;
+      // A background of one color (a tunnel's inside) has no picture to move.
+      if (a.image !== b.image || !a.image) return;
       const width = a.image.width;
       let moved = b.x - a.x;
       moved -= width * Math.round(moved / width);

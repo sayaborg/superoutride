@@ -10,7 +10,8 @@
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { instruction, word } from '../cpu/program-words.js';
-import { contractUnmet } from '../shared/conversion-errors.js';
+import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
+import { mouthWindow } from '../shared/tunnel-window.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, type Laid } from '../shared/joined-pictures.js';
 import { boardColors, namedBoardMaster, paletteName, texelsAPixel, TRANSPARENT_PENS } from '../shared/pixel-grid.js';
@@ -42,8 +43,26 @@ function startColors(main: Uint8Array) {
     "the palette's colors (movea.l, move.w, add.w, adda.w)",
   );
   const table = high * 0x10000 + low;
-  return (line: number) =>
-    Array.from({ length: PENS }, (_, pen) => rgb555Of(word(main, table + 2 * (line * PENS + pen))));
+  return Object.assign(
+    (line: number) => Array.from({ length: PENS }, (_, pen) => rgb555Of(word(main, table + 2 * (line * PENS + pen)))),
+    { table },
+  );
+}
+
+/**
+ * A tunnel's inside color ([Tunnels](../../../docs/original-road-data.md#tunnels)): the color of its far mouths'
+ * pieces' palette line as the main program fades it in, the one line all of them are drawn in and its 15 pens one
+ * color; with the line, where it is read (its pen 0's word) and its pens' words.
+ */
+export function chaseHqInsideColor(main: Uint8Array, farMouths: readonly number[]) {
+  const things = chaseHqThings(main);
+  const lines = new Set(farMouths.flatMap((kind) => things(kind).map((p) => p.line)));
+  if (lines.size !== 1) throw romDiffers(`The far mouths' pieces are drawn in ${lines.size} palette lines`);
+  const [line] = lines as Set<number>;
+  const colors = startColors(main);
+  const pens = colors(line!).slice(1);
+  if (pens.some((c) => c !== pens[0])) throw romDiffers(`The far mouths' palette line ${line} is not one color`);
+  return { color: pens[0]!, line: line!, address: colors.table + 2 * line! * PENS, words: pens.length };
 }
 
 /** The sprites (OBJ A and the spritemap, `assembleChaseHqSprites`). */
@@ -203,8 +222,9 @@ export function chaseHqBands(
  * each kind's pieces in the order they are drawn, each its sprite's picture as drawn (`chasehq-sprite-<sprite>`, its
  * pens its line's colors, a palette a line), its middle `across` metres right of the thing's point and its base row's
  * bottom `groundOffset` metres up, with its colored columns from its middle; each kind's face, its pieces laid at their
- * full size (its pixels 1 where colored), its point `x` pixels from its left and `base` above its bottom edge, for its
- * passage's steps; and each sprite's image once.
+ * full size (its pixels 1 where colored), its point `x` pixels from its left and `base` above its bottom edge; each
+ * kind's window, its face's opening (`mouthWindow`) as an image (`chasehq-<kind>-window`); and each sprite's image
+ * once.
  */
 export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: readonly number[], pixel: number) {
   const d = drawing(main, sprites, pixel);
@@ -247,15 +267,41 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
       ] as const;
     }),
   );
+  const faces = new Map(
+    [...placed.keys()].map((kind) => {
+      const laid = d.laidOf(thingName(kind), d.things(kind));
+      const picture = { width: laid.width, height: laid.height, pixels: laid.owner.map((k) => (k >= 0 ? 1 : 0)) };
+      return [kind, { picture, x: -laid.left / pixel, base: laid.height - 1 - d.groundRow(laid) }] as const;
+    }),
+  );
+  // A window's colors are not drawn: one palette of one color.
+  const windowPalette = { name: 'window', colors: [0, ...Array<number>(PENS - 1).fill(0x7fff)] };
+  const windows = new Map(
+    [...faces].map(([kind, face]) => {
+      const name = `${thingName(kind)}-window`;
+      const { picture: source, x } = mouthWindow(face.picture, face.x, face.base);
+      const parts = pictureParts(source, undefined, {
+        base: source.height - 1,
+        reason: "the mouth's point on the ground",
+      });
+      const grid = partsOnGrid(source, parts, d.texels.across, d.texels.down);
+      const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
+      const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
+      return [
+        kind,
+        {
+          name,
+          width: source.width,
+          height: source.height,
+          image: courseImageFile(master),
+        },
+      ] as const;
+    }),
+  );
   return {
-    faces: new Map(
-      [...placed.keys()].map((kind) => {
-        const laid = d.laidOf(thingName(kind), d.things(kind));
-        const picture = { width: laid.width, height: laid.height, pixels: laid.owner.map((k) => (k >= 0 ? 1 : 0)) };
-        return [kind, { picture, x: -laid.left / pixel, base: laid.height - 1 - d.groundRow(laid) }] as const;
-      }),
-    ),
-    images: [...images.values()].map((i) => i.image),
+    faces,
+    windows,
+    images: [...images.values(), ...windows.values()].map((i) => i.image),
     kinds: new Map(
       [...placed].map(([kind, pieces]) => [
         kind,

@@ -42602,8 +42602,8 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-0-2-0", "horizonY": 320, "yawOrigin": 47.010109 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-057-056-470-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -43665,7 +43665,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 47.010109 },
-          "window": null,
+          "window": { "image": "topspeed-079-080-470-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -48012,8 +48012,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-0-2-0", "horizonY": 320, "yawOrigin": 334.960145 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-055-054-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -48667,7 +48667,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 324.501161 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -49049,8 +49049,8 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-0-2-0", "horizonY": 320, "yawOrigin": 260.692567 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-059-058-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -49703,7 +49703,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 260.692567 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -51004,8 +51004,8 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-0-2-0", "horizonY": 320, "yawOrigin": 197.938661 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-057-056-470-window", "lateral": 1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -52338,7 +52338,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 197.938661 },
-          "window": null,
+          "window": { "image": "topspeed-079-080-470-window", "lateral": 1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -58480,8 +58480,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 201.102723 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-055-054-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -59325,7 +59325,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-1-3-5", "horizonY": 320, "yawOrigin": 181.063661 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -59728,8 +59728,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 330.301942 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-059-058-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -60407,9 +60407,9 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 22.400734 },
+          "background": { "color": 0 },
           "window": null,
-          "transition": 5.926747
+          "transition": 0
         }
       ],
       "gates": []
@@ -61418,7 +61418,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-1-3-6", "horizonY": 320, "yawOrigin": 69.861672 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-251-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -62328,8 +62328,8 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 311.493348 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-059-058-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -63036,7 +63036,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-1-3-6", "horizonY": 320, "yawOrigin": 322.303895 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -63421,8 +63421,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 49.295265 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-127-126-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -63862,7 +63862,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "top-speed-sky-1-3-0", "horizonY": 320, "yawOrigin": 60.017922 },
+          "background": { "color": 0 },
           "window": null,
           "transition": 0
         }
@@ -67600,7 +67600,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-1-3-6", "horizonY": 320, "yawOrigin": 60.017922 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-251-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         },
         {
@@ -93528,8 +93528,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
-          "background": { "image": "top-speed-sky-2-2-0", "horizonY": 320, "yawOrigin": 199.25702 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-059-058-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -94548,7 +94548,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "top-speed-sky-2-2-9", "horizonY": 320, "yawOrigin": 249.794129 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-360-window", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -107145,8 +107145,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
-          "background": { "image": "top-speed-sky-2-3-0", "horizonY": 320, "yawOrigin": 95.633973 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-127-126-251-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -108122,7 +108122,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "top-speed-sky-2-3-9", "horizonY": 320, "yawOrigin": 85.438661 },
-          "window": null,
+          "window": { "image": "topspeed-090-091-251-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -109637,8 +109637,8 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
-          "background": { "image": "top-speed-sky-2-3-0", "horizonY": 320, "yawOrigin": 158.651551 },
-          "window": null,
+          "background": { "color": 0 },
+          "window": { "image": "topspeed-057-056-470-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -110981,7 +110981,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "top-speed-sky-2-3-9", "horizonY": 320, "yawOrigin": 200.487489 },
-          "window": null,
+          "window": { "image": "topspeed-079-080-470-window", "lateral": -1.8, "groundOffset": 0 },
           "transition": 0
         }
       ],

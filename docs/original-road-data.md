@@ -1438,6 +1438,24 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   screen (the near plane's, or g × f ÷ the horizon's row), a step at most t × D ÷ g, the steps the fewest of equal
   length within the least. A board is drawn at its base point's depth, so a vehicle's heading and lateral do not enter.
 
+### Tunnels
+
+An original's tunnel is two knots with windows ([Tunnels](content-and-gameplay.md#tunnels); K, 2026-12-04), at its near
+mouth and at the far mouth after it, each mouth placed once as the thing it is; a near mouth with no far mouth after it
+stops the conversion (`contractUnmet`).
+
+- **The window.** A mouth's pieces laid as one have an opening: the clear pixels joined to the mouth's point in its row
+  on the ground, side to side and up, that row and those above it (`mouthWindow`). Colored pixels must close it left,
+  right and above, or the conversion stops (`contractUnmet`). The window's picture is the opening cropped, one color
+  not drawn, its base point the mouth's point on the ground, and it stands at the mouth's lateral on the road.
+- **The inside's color** is the color the original shows inside in place of its sky, read from its display; one color,
+  or the conversion stops (`romDiffers`).
+- **Its sky.** A sky change within a tunnel is no knot: the far mouth's knot takes the sky in force there, with its
+  Section's `yawOrigin`. A Section that begins within a tunnel begins with the inside's color and no window. The road's
+  dark colors, the walls' limits and the Sections' cuts are the original's chapter's.
+- **Its account.** A tunnel is placed where its two knots are; the inside's color is a row of its own, its words placed
+  where a course has a tunnel ([The read account](#the-read-account)).
+
 ### Lying boards
 
 What lies on the ground is a board at the original's anchor (the middle of its picture, H/2 − 0.5, for OUTRUN's and

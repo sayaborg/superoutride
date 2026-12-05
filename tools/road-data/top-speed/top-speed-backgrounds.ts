@@ -75,6 +75,20 @@ function tables(main: Uint8Array) {
   return { descriptors, lines, sharedPens: 0x861c + shared, horizonPens };
 }
 
+/**
+ * A tunnel's inside color ([Tunnels](../../../docs/original-road-data.md#tunnels)): its sky's color set 0, the set its
+ * tunnels show, every pen of every sky line in it one color; with where its first line's are read and how many words.
+ */
+export function topSpeedInsideColor(main: Uint8Array) {
+  const t = tables(main);
+  const words = [...t.lines.values()].flatMap((at) =>
+    Array.from({ length: PENS }, (_, pen) => word(main, at(0) + 2 * pen)),
+  );
+  if (words.some((w) => w !== words[0])) throw romDiffers("TOP SPEED's color set 0 is not one color");
+  const first = Math.min(...[...t.lines.values()].map((at) => at(0)));
+  return { color: rgb555Of(words[0]!), word: words[0]!, address: first, words: words.length };
+}
+
 /** A band's descriptor (16 bytes): its picture, its palette line and its rows. */
 const descriptor = (main: Uint8Array, at: number) => ({
   source: word(main, at) * 0x10000 + word(main, at + 2),

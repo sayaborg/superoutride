@@ -35,6 +35,7 @@ import {
   skyChanges,
   SKY_MIDDLE,
   SKY_TURN,
+  topSpeedInsideColor,
   topSpeedSky,
   wipeTicks,
 } from './top-speed-backgrounds.js';
@@ -52,7 +53,7 @@ import {
   roadsNotTaken,
   maskChanges,
   spanLimits,
-  tunnelRecord,
+  tunnelWalls,
 } from './top-speed-road-across.js';
 import {
   fadeTicks,
@@ -66,7 +67,14 @@ import {
   topSpeedRoadPicture,
 } from './top-speed-road-picture.js';
 import { assembleTopSpeedMain, assembleTopSpeedSub, assembleTopSpeedTiles } from './top-speed-rom.js';
-import { topSpeedBands, topSpeedBoards, waterColors } from './top-speed-boards.js';
+import {
+  mouthWindowName,
+  topSpeedBands,
+  topSpeedBoards,
+  topSpeedMouthWindows,
+  waterColors,
+  type MouthPair,
+} from './top-speed-boards.js';
 import { branchRecords, OVERPASS, stagePast, topSpeedPlacements, type TopSpeedHit } from './top-speed-objects.js';
 import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { assembleTopSpeedSprites, BIG_SPRITE } from './top-speed-sprites.js';
@@ -352,6 +360,31 @@ export function topSpeedCourses(set: RomSet) {
   );
   for (const b of bankBands.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
+  // Its tunnels' mouths ([Tunnels](../../../docs/original-road-data.md#tunnels)): each record's left and right mouth
+  // placed together, their window the opening between them, as far apart as they stand; its tunnels' inside, its sky's
+  // color set 0.
+  const pixels = pixelLaterals(sub, STANDING_CURVE);
+  const mouthsOf = placed.map((things) =>
+    things.flatMap((left) => {
+      if (left.mouth !== 'left') return [];
+      const right = things.find((t) => t.mouth === 'right' && t.record === left.record && t.ahead === left.ahead);
+      if (!right) throw contractUnmet(`TOP SPEED's tunnel mouth at record ${left.record} has no right side`);
+      const pair: MouthPair = { left: left.shown, right: right.shown, apart: (right.lateral - left.lateral) / pixels };
+      return [{ record: left.record, ahead: left.ahead, lateral: (left.lateral + right.lateral) / 2, pair }];
+    }),
+  );
+  const windows = new Map(
+    topSpeedMouthWindows(
+      main,
+      sub,
+      sprites,
+      [...new Map(mouthsOf.flat().map((m) => [mouthWindowName(m.pair), m.pair])).values()],
+      pixel,
+    ).map((w) => [w.name, w]),
+  );
+  for (const w of windows.values()) outputs.file(w.image.path, w.image.bytes);
+  const inside = topSpeedInsideColor(main);
+  const walledBy = tunnelWalls(sub);
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
   // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses' records reach, the
@@ -376,7 +409,7 @@ export function topSpeedCourses(set: RomSet) {
     read: { pictures: new Set<string>(), sets: new Set<number>(), colors: new Set<string>() },
     shown: { pictures: new Set<string>(), sets: new Set<number>(), colors: new Set<string>() },
     changes: 0,
-    tunnels: 0,
+    tunnels: { records: 0, placed: 0 },
     overpasses: { records: 0, dark: 0 },
   };
   const countThing = (p: Thing, why: NotPlacedReason | 'placed') => counted.things[tableOf(p)].push(why);
@@ -654,6 +687,20 @@ export function topSpeedCourses(set: RomSet) {
     );
     const tunnels = along.filter((x) => x.walled);
     const inTunnel = (s: number) => tunnels.some((t) => s >= t.from - 1e-9 && s < t.to - 1e-9);
+    // Its tunnels: each near mouth and the far mouth after it (a far mouth's record walled over its first half), each
+    // placed once, their windows its knots.
+    const mouths = mouthsOf[course]!.map((m) => ({
+      ...m,
+      s: back + m.record * RECORD_METRES + m.ahead * POSITION_METRES,
+      exit: walledBy(records[m.record]!.record)?.[0] === 0,
+      window: windows.get(mouthWindowName(m.pair))!,
+    }));
+    const tunnelled = mouths.flatMap((entry, i) => {
+      if (entry.exit) return [];
+      const exit = mouths[i + 1];
+      if (!exit?.exit) throw contractUnmet(`${name}'s tunnel's near mouth at ${round1(entry.s)} m has no far one`);
+      return [{ entry, exit }];
+    });
     const tunnelEnds = [...tunnels, ...under].flatMap((t) => [t.from, t.to]);
     // Its changes (Sky baking): its start's sky and colors, then each record whose sky (its pictures or its color set)
     // or the road's and ground's colors in force (its color set's and field's) differ from the record's before, from its
@@ -690,36 +737,28 @@ export function topSpeedCourses(set: RomSet) {
       .map((c) => ({ at: back + c.record * RECORD_METRES, length: c.ticks * tickMetres }));
     const joined = joinedChanges(recordStates, recordChanges);
     const changeRuns = colorStretches(joined.colors, joined.changes, 0, length);
-    // Its tunnels' and its overpasses' dark road and its tunnels' dark sky (color set 0) are a place's colors, at once
-    // at their ends; so is a hill's (`hills`).
+    // Its tunnels' and its overpasses' dark road are a place's colors, at once at their ends; so is a hill's (`hills`).
     const darkAt = (s: number) => inTunnel(s) || under.some((u) => s >= u.from - 1e-9 && s < u.to - 1e-9);
-    const skyImage = (c: State, s: number) => skyName(c.a, c.b, inTunnel(s) ? 0 : c.sky);
+    const skyImage = (c: State) => skyName(c.a, c.b, c.sky);
     const skyKnots = [
       ...changeRuns
         .filter((t, i) => i === 0 || t.before !== null || changeRuns[i - 1]!.colors !== t.colors)
         .map((t, i) => ({ s: t.from, state: t.colors, transition: i === 0 || t.before === null ? 0 : t.to - t.from })),
-      ...tunnelEnds.map((s) => ({
-        s,
-        state: changeRuns.find((t) => t.from <= s + 1e-9 && s < t.to - 1e-9)!.colors,
-        transition: 0,
-      })),
     ]
-      .sort((x, y) => x.s - y.s)
-      .map((k) => ({ ...k, image: skyImage(k.state, k.s) }))
+      .map((k) => ({ ...k, image: skyImage(k.state) }))
       .filter((k, i, all) => i === 0 || k.transition > 0 || k.image !== all[i - 1]!.image);
     for (const k of skyKnots) {
       skies.add(k.image);
       const sky = k.state;
-      skyBands.lay(k.image, () => topSpeedSky(main, tiles, sky.a, sky.b, inTunnel(k.s) ? 0 : sky.sky), 1);
+      skyBands.lay(k.image, () => topSpeedSky(main, tiles, sky.a, sky.b, sky.sky), 1);
     }
     for (const c of recordSkies) {
       counted.read.pictures.add(`horizon ${c.a}`).add(`clouds ${c.b}`);
       counted.read.sets.add(c.set);
     }
-    if (tunnels.length) counted.read.sets.add(0);
     for (const k of skyKnots) {
       counted.shown.pictures.add(`horizon ${k.state.a}`).add(`clouds ${k.state.b}`);
-      counted.shown.sets.add(inTunnel(k.s) ? 0 : k.state.sky);
+      counted.shown.sets.add(k.state.sky);
     }
     const colorsOf = (c: { readonly set: number; readonly scene: number }) =>
       [roadColors.surface(c.set, c.scene), ground(c.set, c.scene)].join();
@@ -728,7 +767,8 @@ export function topSpeedCourses(set: RomSet) {
     });
     for (const c of joined.colors) counted.shown.colors.add(colorsOf(c));
     counted.changes += records.filter((r, i) => skyChange(r.record.scene) && i + 1 < records.length).length;
-    counted.tunnels += records.filter((r) => tunnelRecord(r.record)).length;
+    counted.tunnels.records += mouths.filter((m) => !m.exit).length;
+    counted.tunnels.placed += tunnelled.length;
     counted.overpasses.records += records.filter((r) => r.record.event === OVERPASS).length;
     counted.overpasses.dark += under.length;
     const path = new CoursePath(pieces);
@@ -1000,14 +1040,47 @@ export function topSpeedCourses(set: RomSet) {
         const [l, r] = [(set[0]! - 3) * LANE_METRES, (set.at(-1)! - 3 + 1) * LANE_METRES];
         const turned = ((path.pose(span.from).heading - path.pose(back).heading) * 180) / Math.PI;
         const yaw = micrometre(sectionYawOrigin(yawOrigin, turned));
-        const environment = (k: (typeof skyKnots)[number], s: number): EnvironmentDocument => ({
-          at: positionAt(s),
-          name: `STAGE ${recordAt(at(s)).stage + 1}`,
-          background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw },
-          window: null,
-          transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
+        // Its environments: the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near
+        // mouth's the inside's color and the far mouth's the sky in force there, each with its mouth's window.
+        const skyAt = (s: number) => [...skyKnots].reverse().find((k) => k.s <= s + 1e-6)!;
+        const within = (s: number) => tunnelled.find((t) => s > t.entry.s + 1e-6 && s < t.exit.s - 1e-6);
+        const sky = (k: (typeof skyKnots)[number]) => ({ image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw });
+        const windowOf = (mouth: (typeof mouths)[number]) => ({
+          image: mouth.window.name,
+          lateral: (mouth.lateral - P) * metresAcross,
+          groundOffset: 0,
         });
-        const inForce = [...skyKnots].reverse().find((k) => k.s <= span.from + 1e-6)!;
+        type Knot = {
+          s: number;
+          background: EnvironmentDocument['background'];
+          window: EnvironmentDocument['window'];
+          transition: number;
+        };
+        const knots: Knot[] = [
+          ...skyKnots
+            .filter((k) => !within(k.s))
+            .map((k) => ({ s: k.s, background: sky(k), window: null, transition: micrometre(k.transition) })),
+          ...tunnelled.flatMap((t) => [
+            { s: t.entry.s, background: { color: inside.color }, window: windowOf(t.entry), transition: 0 },
+            { s: t.exit.s, background: sky(skyAt(t.exit.s)), window: windowOf(t.exit), transition: 0 },
+          ]),
+        ].sort((a, b) => a.s - b.s);
+        // At the Section's start, the knot in force there: a change begun in a Section before continues into this
+        // one, which begins with its new sky; within a tunnel, the inside without a window.
+        const before = [...knots].reverse().find((k) => k.s <= span.from + 1e-6)!;
+        const opening: Knot =
+          before.s >= span.from - 1e-6
+            ? before
+            : within(span.from)
+              ? { s: span.from, background: { color: inside.color }, window: null, transition: 0 }
+              : { ...before, s: span.from, window: null, transition: 0 };
+        const environment = (k: Knot): EnvironmentDocument => ({
+          at: positionAt(k.s),
+          name: `STAGE ${recordAt(at(k.s)).stage + 1}`,
+          background: k.background,
+          window: k.window,
+          transition: k.transition,
+        });
         return {
           lanes: laneDocs,
           centerLane,
@@ -1060,8 +1133,8 @@ export function topSpeedCourses(set: RomSet) {
           ],
           limits: spanLimits(along, span.from, span.to, groundSides),
           environments: [
-            environment(inForce, span.from),
-            ...skyKnots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map((k) => environment(k, k.s)),
+            environment(opening),
+            ...knots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map(environment),
           ],
         };
       },
@@ -1128,6 +1201,8 @@ export function topSpeedCourses(set: RomSet) {
       })),
       heights: { factor: round3(factor), departs: round3(departs), ...curveReport(laid.heights) },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
+      // Its tunnels, metres: each near mouth's and far mouth's knot, and their windows.
+      windows: tunnelled.map((t) => [round1(t.entry.s), round1(t.exit.s), t.entry.window.name, t.exit.window.name]),
       ground: groundSides.left.map(([s, m]) => [round1(s), m]),
     };
   });
@@ -1151,7 +1226,18 @@ export function topSpeedCourses(set: RomSet) {
       read: 'M 0x47D6',
       ...readShown(counted.read.colors, counted.shown.colors),
     }),
-    accountRow({ table: 'tunnels', read: 'S 0x58F2', records: counted.tunnels, placed: counted.tunnels }),
+    accountRow({
+      table: 'tunnels',
+      read: 'S 0x6A60',
+      records: counted.tunnels.records,
+      placed: counted.tunnels.placed,
+    }),
+    accountRow({
+      table: "the tunnel's inside color",
+      read: `M 0x${inside.address.toString(16).toUpperCase()}`,
+      records: inside.words,
+      placed: counted.tunnels.placed ? inside.words : 0,
+    }),
     accountRow({
       table: "overpasses' dark road",
       read: 'M 0x3A0C',
@@ -1170,6 +1256,9 @@ export function topSpeedCourses(set: RomSet) {
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
       skyStacked: skyBands.stacked,
+      // Its tunnels' inside: its color, its word and where its first is read; and its windows' pictures, pixels.
+      inside: { color: inside.color, word: inside.word, read: `M 0x${inside.address.toString(16).toUpperCase()}` },
+      windows: [...windows.values()].map((w) => ({ name: w.name, width: w.width, height: w.height })),
       courses,
     },
   };

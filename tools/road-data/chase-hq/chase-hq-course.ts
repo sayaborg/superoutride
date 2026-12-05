@@ -46,7 +46,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
-import { chaseHqBands, chaseHqBoards, chaseHqKeptPieces } from './chase-hq-boards.js';
+import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqKeptPieces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
@@ -89,9 +89,7 @@ import {
   type ChaseHqRecord,
 } from './chase-hq-road.js';
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
-import { passageSteps } from '../shared/passage-steps.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
-import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
 export const CHASE_HQ_CONVERSION_VERSION = 20;
@@ -134,25 +132,6 @@ function keptBody(hit: ChaseHqHit | null, at: number, metres: number, colored: r
     return b - a > 1e-6 ? [{ across: (a + b) / 2, width: b - a }] : [];
   });
   return parts.length ? parts : null;
-}
-
-/**
- * A face's opening, pixels either side of its point: in its row on the ground, the clear columns about its point out to
- * its nearest colored ones.
- */
-function openingOf(face: {
-  readonly picture: { readonly width: number; readonly height: number; readonly pixels: ArrayLike<number> };
-  readonly x: number;
-  readonly base: number;
-}) {
-  const { width, height, pixels } = face.picture;
-  const row = (height - 1 - Math.round(face.base)) * width;
-  const point = Math.floor(face.x);
-  if (pixels[row + point]) throw contractUnmet("A tunnel's mouth has no opening at its point");
-  let [left, right] = [point, point];
-  while (left > 0 && !pixels[row + left - 1]) left--;
-  while (right < width - 1 && !pixels[row + right + 1]) right++;
-  return Math.min(face.x - left, right + 1 - face.x);
 }
 
 /** A tunnel's far mouth: its kind's bit 3, as the mouths' composers test it (M 0x45206, 0x4678E). */
@@ -207,6 +186,11 @@ export function chaseHqCourses(set: RomSet) {
     ...chaseHqBands(main, sprites, kindsOf('bank'), pixel, true),
   ];
   const kept = chaseHqKeptPieces(main, sprites, kindsOf('mouth'), pixel);
+  // Its tunnels' inside: its far mouths' palette line's one color.
+  const inside = chaseHqInsideColor(
+    main,
+    kindsOf('mouth').filter((kind) => kind & EXIT_MOUTH),
+  );
   for (const image of [...boards.map((b) => b.image), ...bands.flatMap((b) => b.images), ...kept.images])
     outputs.file(image.path, image.bytes);
   const boardOf = new Map(boards.map((b) => [b.kind, b]));
@@ -272,7 +256,7 @@ export function chaseHqCourses(set: RomSet) {
     // The palettes the stages' changes show, before any is joined with the next.
     changed: new Set<number>(),
     changes: 0,
-    tunnels: 0,
+    tunnels: { records: 0, placed: 0 },
     dirt: 0,
     gates: { records: 0, dark: 0 },
   };
@@ -336,29 +320,17 @@ export function chaseHqCourses(set: RomSet) {
     })
       .filter((t) => onCourse(t.s))
       .sort((a, b) => a.s - b.s || a.lateral - b.lateral);
-    // Its tunnels as passages ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
-    // each entry mouth's face laid again at equal steps as far as its exit mouth, so fine that the eye sees nothing
-    // through them (`passageSteps`), its opening the clear columns about its point in its row on the ground; each step
-    // its pieces with no body, the tunnel's walls its course limits.
+    // Its tunnels ([Tunnels](../../../docs/original-road-data.md#tunnels)): each near mouth and the far mouth after it,
+    // each mouth placed once, their windows its knots.
     const mouths = things.filter((t) => t.across === 'mouth');
-    const passages = mouths.flatMap((entry, i) => {
+    const tunnels = mouths.flatMap((entry, i) => {
+      if (entry.kind & EXIT_MOUTH) return [];
       const exit = mouths[i + 1];
-      if (entry.kind & EXIT_MOUTH || !exit || !(exit.kind & EXIT_MOUTH)) return [];
-      const face = kept.faces.get(entry.kind)!;
-      const opening = openingOf(face);
-      const { steps, step } = passageSteps(
-        face.picture,
-        { x: face.x, base: face.base, half: opening },
-        pixel * PIXEL_ASPECT,
-        exit.s - entry.s,
-      );
-      return Array.from({ length: steps - 1 }, (_, k) => ({
-        ...entry,
-        s: entry.s + (k + 1) * step,
-        sprites: entry.sprites.map((sprite) => ({ ...sprite, body: null })),
-      }));
+      if (!exit || !(exit.kind & EXIT_MOUTH))
+        throw contractUnmet(`A tunnel's near mouth at ${round1(entry.s)} m has no far one`);
+      return [{ entry, exit }];
     });
-    const standing = [...things, ...passages].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
+    const standing = things;
     const crossed = crossings(pieces, back + goal, STEP_METRES);
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
     // grade a step, which they are compared with.
@@ -547,7 +519,9 @@ export function chaseHqCourses(set: RomSet) {
         return darkRecord(r) || gated ? 'dark' : 'lit';
       };
     const places = [placesOf(records, true), placesOf(other, false)];
-    counted.tunnels += records.filter(darkRecord).length;
+    // A tunnel is placed where its two knots are: as many as its records' dark stretches.
+    counted.tunnels.records += runsOf(records, darkRecord).length;
+    counted.tunnels.placed += tunnels.length;
     counted.dirt += records.filter(dirtRecord).length;
     counted.gates.records += records.filter((r) => r.event === GATE).length;
     counted.gates.dark += gates.length;
@@ -946,15 +920,47 @@ export function chaseHqCourses(set: RomSet) {
         );
         const turned = ((path.pose(span.from).heading - path.pose(back).heading) * 180) / Math.PI;
         const yaw = micrometre(sectionYawOrigin(yawOrigin, turned));
-        const environment = (k: (typeof skyKnots)[number], s: number): EnvironmentDocument => ({
-          at: positionAt(s),
-          name: `STAGE ${stage + 1}`,
-          background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw },
-          window: null,
-          // A change begun in a Section before continues into this one, which begins with its new sky.
-          transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
+        // Its environments: the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near
+        // mouth's the inside's color and the far mouth's the sky in force there, each with its mouth's window.
+        const skyAt = (s: number) => [...skyKnots].reverse().find((k) => k.s <= s + 1e-6)!;
+        const within = (s: number) => tunnels.find((t) => s > t.entry.s + 1e-6 && s < t.exit.s - 1e-6);
+        const sky = (k: (typeof skyKnots)[number]) => ({ image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw });
+        const windowOf = (mouth: (typeof things)[number]) => ({
+          image: kept.windows.get(mouth.kind)!.name,
+          lateral: mouth.lateral,
+          groundOffset: 0,
         });
-        const inForce = [...skyKnots].reverse().find((k) => k.s <= span.from + 1e-6)!;
+        type Knot = {
+          s: number;
+          background: EnvironmentDocument['background'];
+          window: EnvironmentDocument['window'];
+          transition: number;
+        };
+        const knots: Knot[] = [
+          ...skyKnots
+            .filter((k) => !within(k.s))
+            .map((k) => ({ s: k.s, background: sky(k), window: null, transition: micrometre(k.transition) })),
+          ...tunnels.flatMap((t) => [
+            { s: t.entry.s, background: { color: inside.color }, window: windowOf(t.entry), transition: 0 },
+            { s: t.exit.s, background: sky(skyAt(t.exit.s)), window: windowOf(t.exit), transition: 0 },
+          ]),
+        ].sort((a, b) => a.s - b.s);
+        // At the Section's start, the knot in force there: a change begun in a Section before continues into this
+        // one, which begins with its new sky; within a tunnel, the inside without a window.
+        const before = [...knots].reverse().find((k) => k.s <= span.from + 1e-6)!;
+        const first: Knot =
+          before.s >= span.from - 1e-6
+            ? before
+            : within(span.from)
+              ? { s: span.from, background: { color: inside.color }, window: null, transition: 0 }
+              : { ...before, s: span.from, window: null, transition: 0 };
+        const environment = (k: Knot): EnvironmentDocument => ({
+          at: positionAt(k.s),
+          name: `STAGE ${stage + 1}`,
+          background: k.background,
+          window: k.window,
+          transition: k.transition,
+        });
         const sprites: SpriteDocument[] = standing
           .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
           .flatMap((t) =>
@@ -985,8 +991,8 @@ export function chaseHqCourses(set: RomSet) {
             ground,
           },
           environments: [
-            environment(inForce, span.from),
-            ...skyKnots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map((k) => environment(k, k.s)),
+            environment(first),
+            ...knots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map(environment),
           ],
           sprites,
         };
@@ -1033,8 +1039,8 @@ export function chaseHqCourses(set: RomSet) {
       things: things.length,
       bodies: things.filter((t) => t.sprites.some((sprite) => sprite.body)).length,
       kinds: new Set(things.map((t) => t.kind)).size,
-      // Its tunnels' passages' steps between their mouths.
-      passageSteps: passages.length,
+      // Its tunnels, metres: each near mouth's and far mouth's knot.
+      windows: tunnels.map((t) => [round1(t.entry.s), round1(t.exit.s)]),
     };
   });
   skyBands.write(outputs);
@@ -1059,7 +1065,18 @@ export function chaseHqCourses(set: RomSet) {
     }),
     accountRow({ table: "stages' edge colors", read: 'M 0xE46', records: STAGES, placed: STAGES }),
     accountRow({ table: 'dirt road', read: 'S 0x4ED2', records: counted.dirt, placed: counted.dirt }),
-    accountRow({ table: 'tunnels', read: 'S 0x340C', records: counted.tunnels, placed: counted.tunnels }),
+    accountRow({
+      table: 'tunnels',
+      read: 'S 0x340C',
+      records: counted.tunnels.records,
+      placed: counted.tunnels.placed,
+    }),
+    accountRow({
+      table: "the tunnel's inside color",
+      read: `M 0x${inside.address.toString(16).toUpperCase()}`,
+      records: inside.words,
+      placed: counted.tunnels.placed ? inside.words : 0,
+    }),
     accountRow({
       table: "gates' dark road",
       read: 'M 0x45A30',
@@ -1083,8 +1100,11 @@ export function chaseHqCourses(set: RomSet) {
         pictures: boards.length,
         mostColors: Math.max(...boards.map((b) => b.distinct)),
         bands: bands.length,
-        keptPieces: kept.images.length,
+        keptPieces: kept.images.length - kept.windows.size,
       },
+      // Its tunnels' inside: its color, its palette line and where that is read; and its windows' pictures, pixels.
+      inside: { color: inside.color, line: inside.line, read: `M 0x${inside.address.toString(16).toUpperCase()}` },
+      windows: [...kept.windows].map(([kind, w]) => ({ kind: kind.toString(16), width: w.width, height: w.height })),
       courses,
     },
   };

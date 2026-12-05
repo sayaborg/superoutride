@@ -279,14 +279,15 @@ Each course's things stand where its main program places them (`chase-hq-objects
   own side, the others by nothing. A middle, the concrete across the road, is a band across the road
   ([Strips](original-road-data.md#strips)): its picture once and the columns of its outermost piece beyond each edge
   (`chasehq-<kind>-band`, `-band-mirrored`), floating where the original draws it, the bands as much higher as their
-  last row lies above the picture's. A tunnel is a passage ([Things of several
-  pieces](original-road-data.md#things-of-several-pieces)): its entry mouth (its kind's bit 3 clear, as the mouths'
-  composers test it, M 0x45206, 0x4678E) is laid again at equal steps as far as its exit mouth, so fine that the eye
-  sees nothing through them (`passageSteps`), its opening the clear columns about its point in its row on the ground;
-  each step is its pieces with no body, the tunnel's walls its course limits: 19 to 595 steps a course, 0.8 to 12.7 m
-  apart. A Section holds at most `spritePlacements` sprites expanded, so in a long passage a Section is cut at a
-  record's start where the sprites since the cut before would pass it: stage 2
-  left gains a Section.
+  last row lies above the picture's. A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its
+  near mouth (its kind's bit 3 clear, as the mouths' composers test it, M 0x45206, 0x4678E) and the far mouth after it,
+  each placed once, the tunnel's walls its course limits. A mouth's window is the opening of its pieces laid as one
+  (`chasehq-<kind>-window`); the inside's color is its far mouths' palette line's (M 0x2D6B2, line 127: 15 words, each
+  0x010C, RGB555 0x3100), which every far mouth's pieces use alone (`chaseHqInsideColor`), the near mouths' lines 129
+  and 130. Its tunnels: stage 1 3,466.1 to 3,883.7 m, stage 2 2,655.3 to 3,122.1, stage 3 3,662.6 to 4,006.6, stage 4
+  1,795.3 to 2,114.7 and 2,606.1 to 2,900.9, stage 5 2,188.4 to 2,483.3 and 2,753.5 to 2,999.2. A Section holds at most
+  `spritePlacements` sprites expanded, so a Section is cut at a record's start where the sprites since the cut before
+  would pass it.
 
 ## CHASE H.Q.'s read account
 
@@ -304,23 +305,26 @@ courses' records, from each stage's start to its goal's record's end:
 - **Its road palette** (M 0xF20): the road palette entries its courses' records name; placed where a change's colors
   are its, and `effect` where a change joined to the next is the only one that takes it: the original fades through it
   between the two, where this game mixes from the colors before the first to those after the last.
-- **Its stages' edge colors** (M 0xE46), a record a stage, and **its dirt road** (S 0x4ED2) and **tunnels** (S 0x340C),
-  its courses' records of kind 6 and of event 3: each placed.
+- **Its stages' edge colors** (M 0xE46), a record a stage, and **its dirt road** (S 0x4ED2), its courses' records of
+  kind 6: each placed.
+- **Its tunnels** (S 0x340C): its courses' runs of tunnel records (event 3), placed where a near mouth and the far
+  mouth after it are a tunnel's two knots; and **the tunnel's inside color** (M 0x2D6B2), its palette line's 15 words,
+  placed where a course has a tunnel.
 - **Its gates' dark road** (M 0x45A30): its courses' gates' records (event 4), placed where its gate's middles stand on
   its course.
 
-Its sky changes, road colors and passages are its records' own bytes; it has a table of every kind.
+Its sky changes, road colors and tunnels are its records' own bytes; it has a table of every kind.
 
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
-(`chase-hq-sky-<set>-<mode>-<scene>`) and their 181 things' pictures (`chasehq-<kind>`) to `content/originals/images/`
-(`chase-hq-course`; its conversion's version 19).
+(`chase-hq-sky-<set>-<mode>-<scene>`), their 181 things' pictures (`chasehq-<kind>`) and their mouths' 11 windows
+(`chasehq-<kind>-window`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 19).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road
 across](#its-road-across)); its things with no shadow, a body on its side of P where only that side is hit and with no
-depth, its tunnels' mouths' pieces kept pieces, and a long passage's Section cut at a record's start ([its
+depth, its tunnels' mouths' pieces kept pieces, and a Section cut at a record's start where its sprites would pass its limit ([its
 objects](#chase-hqs-objects)). Two readings are closed as estimates, not confirmed, each with the run that would
 confirm it where it is stated ([Its road across](#its-road-across)): its tunnels dark over their records, and its
 lines' colors in banks 3 and 7 set by no program after the palette's start.
