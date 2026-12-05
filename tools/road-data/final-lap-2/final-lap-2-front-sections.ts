@@ -101,6 +101,46 @@ export function sectionFronts(
       middle: LAYER_TILE * (motion.line - motion.middle - first),
     };
   });
+  // A section whose screen shows more columns than a turn, two of its lists' columns a turn apart differing, has two
+  // skies (K, 2026-12-05): the turn of its columns on its start's side, and the turn on its end's side, coming in at
+  // once where the screen's middle column is the middle of the columns both hold, which the index passes once; one
+  // passing it more often keeps its one sky. The screen shows the index's column to the index less the left edge's.
+  const tiles = (section: number, k: number) => front.words([front.address(section, k)]).join();
+  const turnFrom = (f: SectionFront, first: number): SectionFront => ({
+    ...f,
+    first,
+    columns: Array.from({ length: columnsATurn }, (_, k) => front.address(f.section, first + k)),
+    middle: LAYER_TILE * (motion.line - motion.middle - first),
+  });
+  const splits = fronts.flatMap((f) => {
+    const to = starts[f.section + 1] ?? LAP_UNITS;
+    const [lo, hi] = [Math.floor(f.indices[0]) - motion.left, Math.ceil(f.indices[1])];
+    const beyond = Array.from({ length: Math.max(0, hi - lo + 1 - columnsATurn) }, (_, k) => lo + k);
+    if (
+      !beyond.some(
+        (k) =>
+          front.address(f.section, k) !== null &&
+          front.address(f.section, k + columnsATurn) !== null &&
+          tiles(f.section, k) !== tiles(f.section, k + columnsATurn),
+      )
+    )
+      return [];
+    const target = (lo + hi) / 2 + motion.middle;
+    const passes: number[] = [];
+    for (let u = f.from; u + SAMPLE_UNITS <= to; u += SAMPLE_UNITS) {
+      const [a, b] = [index(u) - target, index(u + SAMPLE_UNITS) - target];
+      if (a === 0 || a * b < 0) passes.push(u + (SAMPLE_UNITS * a) / (a - b));
+    }
+    if (passes.length !== 1) return [];
+    const [high, low] = [turnFrom(f, hi - columnsATurn + 1), turnFrom(f, lo)];
+    return [
+      index(f.from) > target
+        ? { first: high, second: low, at: passes[0]! }
+        : { first: low, second: high, at: passes[0]! },
+    ];
+  });
+  for (const { first } of splits) fronts[first.section] = first;
+  const seconds = splits.map(({ second, at }) => ({ at, front: second }));
   // Each change: its start, and the positions over which the heading turns the screen's columns.
   // The front, its columns a turn at `columnsARadian`, scrolled by the screen's columns.
   const reach = screenTurn(SCREEN_FRONT_COLUMNS, 2 * Math.PI * columnsARadian);
@@ -109,7 +149,7 @@ export function sectionFronts(
     from,
     to: turnedBy(heading, from, starts[section + 1] ?? LAP_UNITS, reach, SAMPLE_UNITS),
   }));
-  return { columnsATurn, columnsARadian, fronts, changes };
+  return { columnsATurn, columnsARadian, fronts, seconds, changes };
 }
 
 /**
@@ -121,9 +161,13 @@ export function sectionFronts(
 export function frontWords(
   front: FinalLap2Front,
   motion: FrontMotion,
-  planned: Pick<ReturnType<typeof sectionFronts>, 'columnsATurn' | 'fronts'>,
+  planned: Pick<ReturnType<typeof sectionFronts>, 'columnsATurn' | 'fronts' | 'seconds'>,
 ) {
-  const taken = new Set(planned.fronts.flatMap((f) => f.columns.filter((at): at is number => at !== null)));
+  const taken = new Set(
+    [...planned.fronts, ...planned.seconds.map((s) => s.front)].flatMap((f) =>
+      f.columns.filter((at): at is number => at !== null),
+    ),
+  );
   const tiles = (at: number) => front.words([at]).join();
   const turn = 2 * planned.columnsATurn;
   const words = Array.from({ length: front.listed }, (_, i) => front.address(0, i));

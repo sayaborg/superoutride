@@ -468,15 +468,17 @@ export function finalLap2Courses(set: RomSet) {
     const front = finalLap2Front(p, c);
     const planned = sectionFronts(front, motion, lap.intervals, scale);
     const images = new Map<string, string>();
-    const imageOf = planned.fronts.map((f) => {
+    const imageFor = (f: (typeof planned.fronts)[number], name: string) => {
       const key = `${f.middle}:${f.columns.join()}`;
       if (!images.has(key)) {
-        const name = `${id}-sky-${f.section}`;
         images.set(key, name);
         skyBands.lay(name, () => finalLap2Sky(p, c, front, f.columns, f.middle), PIXEL_ASPECT);
       }
       return images.get(key)!;
-    });
+    };
+    const imageOf = planned.fronts.map((f) => imageFor(f, `${id}-sky-${f.section}`));
+    // A section's second sky, at once where it comes in ([its skies](../../../docs/final-lap-2-road-data.md#its-skies)).
+    const secondOf = planned.seconds.map((s) => imageFor(s.front, `${id}-sky-${s.front.section}-end`));
     const at = (u: number) => station(u % LAP_UNITS);
     const lineSection = front.starts.filter((u) => u <= line).length - 1;
     const changes = planned.changes
@@ -485,6 +487,7 @@ export function finalLap2Courses(set: RomSet) {
         at: at(from),
         length: (at(to) - at(from) + length) % length,
       }))
+      .concat(planned.seconds.map((s, k) => ({ image: secondOf[k]!, at: at(s.at), length: 0 })))
       .sort((a, b) => a.at - b.at)
       .filter((change, k, all) => change.image !== (k ? all[k - 1]!.image : imageOf[lineSection]));
     const joined = joinedChanges(
@@ -585,6 +588,14 @@ export function finalLap2Courses(set: RomSet) {
           // Its indices whose word lies outside the course's lists or on their end, drawn as no column.
           none: f.columns.flatMap((at, k) => (at === null ? [f.first + k] : [])),
           image: imageOf[f.section],
+        })),
+        // Each section's second sky: where it comes in, its first index and its image.
+        seconds: planned.seconds.map((s, k) => ({
+          section: s.front.section,
+          at: round1(at(s.at)),
+          first: s.front.first,
+          none: s.front.columns.flatMap((at, j) => (at === null ? [s.front.first + j] : [])),
+          image: secondOf[k],
         })),
         skies: skies.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
       },

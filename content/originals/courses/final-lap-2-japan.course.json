@@ -37121,6 +37121,13 @@
           "background": { "image": "final-lap-2-japan-sky-9", "horizonY": 320, "yawOrigin": 200.154291 },
           "window": null,
           "transition": 0
+        },
+        {
+          "at": { "joint": "c16", "offset": -54.453679102 },
+          "name": "JAPAN",
+          "background": { "image": "final-lap-2-japan-sky-9-end", "horizonY": 320, "yawOrigin": 200.154291 },
+          "window": null,
+          "transition": 0
         }
       ],
       "gates": []
@@ -49336,7 +49343,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "JAPAN",
-          "background": { "image": "final-lap-2-japan-sky-9", "horizonY": 320, "yawOrigin": 62.252318 },
+          "background": { "image": "final-lap-2-japan-sky-9-end", "horizonY": 320, "yawOrigin": 62.252318 },
           "window": null,
           "transition": 0
         },

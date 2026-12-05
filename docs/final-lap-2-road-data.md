@@ -321,6 +321,14 @@ each, red, green and blue, each word's high byte the color's eight bits.
   the middle of the index range its list shows on the lap as laid, the range of every section drawing the same list;
   sections with the same columns share a sky. Its middle is the column the screen's middle shows at the line's heading,
   the line's index less 20.
+- **A section wider than a turn** (K, 2026-12-05). A section whose screen shows more columns than a turn (from its
+  least index less 41 to its most), two of its lists' columns a turn apart differing, has two skies: the turn of its
+  columns on the side its section begins, and the turn on the other, which comes in at once (the screen's columns the
+  same in both) where the screen's middle column is the middle of the columns both hold. A section whose index passes
+  that place more than once keeps its one sky. JAPAN's section 9 alone: its index falls from 99.5 to −35.0, its screen
+  showing columns −76 to 100, 177; its skies columns −43 to 100 and −76 to 67, the second from 4,029.4 m
+  (`final-lap-2-japan-sky-9-end`). USA's section 1 shows 377 columns, but its list repeats its columns a turn apart, so
+  its one sky shows them.
 - **The changes.** A section's sky comes in where the section begins, at its position on the lap as laid, over the
   stretch along which the heading turns as far as the screen's 36 columns of the front, or until the next section
   begins ([Skies that come in as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns)); the change back to section 0's sky at the line is one too. Changes that overlap are joined
@@ -332,7 +340,7 @@ each, red, green and blue, each word's high byte the color's eight bits.
 
 | Course | Columns a turn | Front's scale | Sections | Skies | Index range on the lap |
 | ------ | -------------- | ------------- | -------- | ----- | ---------------------- |
-| JAPAN  | 144            | 1.306         | 13       | 13    | −38 to 120             |
+| JAPAN  | 144            | 1.306         | 13       | 14    | −38 to 120             |
 | MONACO | 185            | 1.016         | 9        | 9     | 21 to 223              |
 | ITALY  | 239            | 0.787         | 5        | 5     | 38 to 277              |
 | USA    | 334            | 0.563         | 2        | 1     | 38 to 372              |
@@ -470,12 +478,10 @@ row a table summed over the four courses, each read where the master (M) or the 
 - **Face 0's first tiles** (M 0x2EE0): the table at 0x2F3C, a word a course, each placed as its back layer ([its
   skies](#its-skies)).
 - **The front's lists** (S 0x2030): each course's block's words from the end of its 16 offsets to its last list's
-  0xFFFF, each placed where a section's sky takes it ([its skies](#its-skies)) or where its column's tiles repeat, a
-  turn on or back, a column a sky takes (USA's 40 at either end of its one list); `off-course`, a column no section's
-  screen shows on the lap, from its index's least less the left edge's 41 columns to its most (MONACO's 52 and ITALY's
-  12, past their lists' last sections' reach); `unread`, JAPAN's 14 columns section 9's screen shows at its left edge
-  near its least index (−35), 74 to 61 columns before its list, which its sky's turn of 144 columns has no room for: a
-  front wider than a turn needs a rule of its own (`frontWords`).
+  0xFFFF, each placed where a section's sky takes it, its second sky's among them ([its skies](#its-skies)), or where
+  its column's tiles repeat, a turn on or back, a column a sky takes (USA's 40 at either end of its one list);
+  `off-course`, a column no section's screen shows on the lap, from its index's least less the left edge's 41 columns
+  to its most (MONACO's 52 and ITALY's 12, past their lists' last sections' reach) (`frontWords`).
 - **The front's sections** (M 0x64E0): each course's words from the long at 0x157D2 + 4c to its 0, each the position
   over 4 where the front's next section begins, each placed as a change of its course's sky.
 - **The palette list, every set's** (M 0x374A): the list at 0x386C, a load each; placed, the loads of the road's
