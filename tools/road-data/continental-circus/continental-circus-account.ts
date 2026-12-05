@@ -9,8 +9,6 @@ import { COMMAND, type LapRecord } from './continental-circus-road.js';
 import { THING_TYPE, type ContinentalCircusThing } from './continental-circus-things.js';
 import type { Zone } from './continental-circus-zones.js';
 
-/** The commands that place a thing (S 0xC112, 0xC27E, 0xC19E). */
-const THING_COMMANDS: readonly number[] = [COMMAND.thing, COMMAND.pitThing, COMMAND.finishThing];
 /** A course's sky pictures, its 16 bytes at M 0xDE92: BG1's upper and lower pictures and BG0's band (M 0x7718). */
 const SKY_PICTURES = 3;
 /**
@@ -52,7 +50,8 @@ export function continentalCircusAccount(
 ) {
   const of = (records: readonly LapRecord[], commands: readonly number[]) =>
     records.filter((r) => commands.includes(r.command));
-  // The records before a line are read in the race's first lap and by no part of the conversion.
+  // The records before a line but its things (placed at its stations) are read in the race's first lap and by no part of
+  // the conversion.
   const beforeLine = (commands: readonly number[]) =>
     courses.flatMap((course) => of(course.before, commands).map(() => 'unread' as const));
   // A station's description is placed while one of its address the course lays there is left; one that draws no piece,
@@ -73,7 +72,6 @@ export function continentalCircusAccount(
           });
         }),
       ),
-      ...beforeLine(THING_COMMANDS),
     ],
     (key) => key,
   );

@@ -341,8 +341,12 @@ Its pictures are read as follows (`continental-circus-sprites`, `continental-cir
   chunks 16 × 8 pixels: a sprite is 8 × 16 chunks, 128 × 128 pixels at its full size, its chunks the 128 words of the
   spritemap ROM (b33-07.64) from 128 × its code, its tiles 64 bytes from the four OBJ ROMs, each a 16-bit word of every
   8 bytes, b33-06 the first (MAME's description). Its colors are the palette lines the main program loads at its start
-  (entries 0 to 0xBFF from the table at M 0xAD70, M 0xEC8); the colors it writes after, its own car's wheels' among
-  them (M 0x1052), are not taken, as colors that move are held at the start's.
+  (entries 0 to 0xBFF from the table at M 0xAD70, M 0xEC8), but the start's lamps' line 0x93 as the race takes it:
+  M 0x10D6 loads that line (entries 0x930 to 0x93F) again from its table at M 0x112A each time the lamps' word $5AE
+  changes, which the sub program sets to 1, 2 and 3 a sound and some frames apart (S 0x9148 to 0x9180), the left, the
+  middle and the right lamp lit; both programs start the race when it is 3 (M 0x345E, S 0x934E), so the line is held at
+  state 3's, the right lamp lit (K, 2026-12-05: a thing in place has one fixed frame). The other colors it writes after,
+  its own car's wheels' among them (M 0x1052), are not taken, as colors that move are held at the start's.
 - **A description** (S 0xC112 to 0xC184): a word, its type; four longs, its lateral and its height (lateral units, the
   road's half width 0x40000, up negative) and the upper and lower bounds of the car's x it hits; a word of flags, bit
   14 its sprites' flip across and, on a side face, bit 15 the road over it (S 0x6D6A); its columns and rows less one;
@@ -521,10 +525,14 @@ tables, each a row summed over the eight courses:
   lays that road as its own, crosses itself within the zone. JAPAN's lap crosses itself at 2,428.6 m, 3.3 m before its
   zone, so its side pieces are unread.
 
-A record before a line is read by no part of the conversion: each course's stream holds one, a standing thing
-(description 0x28000, sprites 506 and 507 at lateral −264, its pieces 224 units up) at running position 100 from the
-stream's start, which the race reads on its first lap alone, so that it stands ahead of the grid until the car first
-passes it. Laying it needs a thing shown on a course's first lap alone, which no rule gives: `unread`. Its passages are its things' (its ceilings, its tunnels'
+Each course's stream holds one thing record before its line, the start's lamps (description 0x28000, a standing
+thing, sprites 506 and 507 at lateral −264, its pieces 224 units up), at running position 100 from the stream's
+start, which the race reads on its first lap alone. It is placed as the lap's things are, at its place before the line
+as its own car's start is laid (its stream's running position less the line's, from the lap's end), 1.4 to 3.6 m
+before the line, where the lap's own signal stands (0x28022, the lamps over their post, sprite 505), so that the two
+are one picture (`contcirc-joined-28000`), in its line's colors with the right lamp lit (`spriteColors`): the original
+shows the first on the first lap alone, this course on every lap (K, 2026-12-05). The records before a line but its things are
+read by no part of the conversion. Its passages are its things' (its ceilings, its tunnels'
 starts and ends) and its zones' side pieces. It has no sky changes: each course's sky is set once at the race's start.
 
 ## Its conversion

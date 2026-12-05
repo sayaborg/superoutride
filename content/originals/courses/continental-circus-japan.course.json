@@ -12411,10 +12411,10 @@
         },
         {
           "kind": "sprite",
-          "image": "contcirc-28022",
+          "image": "contcirc-joined-28000",
           "palette": "p147",
           "at": { "joint": "end", "offset": -3.035421853 },
-          "lateral": -8.440137,
+          "lateral": -6.397688,
           "groundOffset": 0,
           "body": null
         }

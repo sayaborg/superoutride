@@ -403,7 +403,18 @@ export function continentalCircusCourses(set: RomSet) {
     // Its stations' things, and its bands fixed on the screen ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)):
     // each side face and ceiling a band of its own; a tunnel's start whose thing spans the road's centre (JAPAN's
     // bridge) that thing and its station's side faces one band across the road; and each zone of the zone task's side face's kind that face, its zone's end less its `nearer` positions.
-    const stations = lapThings(lap.records, pits, name).map((t) => ({ ...t, groups: joined(t.addresses) }));
+    // Its things before its line, which the race reads on its first lap alone (the start's lamps), each at its place
+    // before the line as its own car's start is laid, on every lap (K, 2026-12-05).
+    const before = beforeItsLine(sub, c);
+    const lamps = before
+      .filter((r) => THING_COMMANDS.includes(r.command))
+      .map((r) => ({ ...r, at: lap.length - (lap.start - r.at) }));
+    if (lamps.some((r) => !(r.at > 0 && r.at < lap.length)))
+      throw contractUnmet(`${name}'s thing before its line lies off its lap`);
+    const stations = lapThings([...lap.records, ...lamps], pits, name).map((t) => ({
+      ...t,
+      groups: joined(t.addresses),
+    }));
     const spans = (group: readonly number[]) =>
       group.some((a) =>
         described(a).pieces.some((p) => -BIG_SPRITE < described(a).lateral + p.x && described(a).lateral + p.x <= 0),
@@ -452,7 +463,7 @@ export function continentalCircusCourses(set: RomSet) {
     const account = {
       name,
       records: lap.records,
-      before: beforeItsLine(sub, c),
+      before,
       stations: stations.map((t) => ({ addresses: t.addresses, laid: laidAt(t.at) })),
       zones: lapZoneList.map((zone) => ({
         zone,
