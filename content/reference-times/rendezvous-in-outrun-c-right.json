@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "5f86c6bd6e018f329348f9783d1e4c65c2db6bafb7e03a5e5fac2cbdecfa72cc",
+  "courseBuildSha256": "b1a50407ffdcaf9f76665f06aeb2b0f2c4d90b0460934de8bd02ea214c309d4c",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -11,9 +11,9 @@
       "after": [
         ["COCONUT BEACH-CP", [87.97246981535771]],
         ["DEVIL'S CANYON-CP", [93.07574347704241]],
-        ["CLOUDY MOUNTAIN-CP", [91.27162122593049]],
-        ["WHEAT FIELD-CP", [99.12523404736908]],
-        ["DESOLATION HILL-CP", [83.15861835486618]]
+        ["CLOUDY MOUNTAIN-CP", [105.63984726502477]],
+        ["WHEAT FIELD-CP", [100.62140938399602]],
+        ["DESOLATION HILL-CP", [82.05631572715424]]
       ]
     }
   ]

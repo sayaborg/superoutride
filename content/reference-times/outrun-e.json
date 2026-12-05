@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "69e71485d77a6155ecd1e8d873c3e4c818d2dfb330062a0a2ffd1baf95a6277f",
+  "courseBuildSha256": "d114f104a7f8cdf2637305e1160911f0fc530c95a7309916e81d38199cc85ffd",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -10,9 +10,9 @@
       "initialSeconds": 98.23551073502286,
       "after": [
         ["DEVIL'S CANYON-CP", [93.84967564444823]],
-        ["CLOUDY MOUNTAIN-CP", [91.59896418424475]],
-        ["SEASIDE TOWN-CP", [88.26874793901027]],
-        ["LAKESIDE-CP", [68.75155932677023]]
+        ["CLOUDY MOUNTAIN-CP", [107.96982642176764]],
+        ["SEASIDE TOWN-CP", [88.27706653478441]],
+        ["LAKESIDE-CP", [68.76276033389905]]
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "9eab3fdf61ab83ce21fe38b027df129ad05a3dc00e2e8514252b27a2dbafb735",
+  "courseBuildSha256": "06dac8d14e67f9d863ca839c08ae6e7f841afffd0cb0dab2cb776cf02c0de398",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -9,11 +9,11 @@
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
       "initialSeconds": 19.061276410680186,
       "after": [
-        ["COCONUT BEACH-CP", [87.87697981997891]],
-        ["GATEWAY-CP", [90.84101382270633]],
-        ["ALPS-CP", [89.54604469188783]],
-        ["WHEAT FIELD-CP", [99.28280939599262]],
-        ["AUTOBAHN-CP", [85.25474721275862]]
+        ["COCONUT BEACH-CP", [87.87697981997903]],
+        ["GATEWAY-CP", [93.79662526780757]],
+        ["ALPS-CP", [89.5577570304485]],
+        ["WHEAT FIELD-CP", [99.571271796688]],
+        ["AUTOBAHN-CP", [85.3594820098237]]
       ]
     }
   ]

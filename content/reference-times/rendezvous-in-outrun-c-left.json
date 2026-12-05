@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "e2f4c9d3cbb5383d225fd9d5d8fb8f57f0aea411bc42a6b7721b199af25fadc1",
+  "courseBuildSha256": "a49a811788a542e042c2458c4b2248ab71ff1b94051bef8e1366322a20fbfbb2",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -9,11 +9,11 @@
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
       "initialSeconds": 19.062418973019298,
       "after": [
-        ["COCONUT BEACH-CP", [87.9324166427709]],
-        ["GATEWAY-CP", [91.08207211016901]],
-        ["DESERT-CP", [90.95210492222995]],
-        ["OLD CAPITAL-CP", [89.20033653204592]],
-        ["DESOLATION HILL-CP", [83.12936480101376]]
+        ["COCONUT BEACH-CP", [87.93241664277102]],
+        ["GATEWAY-CP", [93.79357696339636]],
+        ["DESERT-CP", [90.94147423482877]],
+        ["OLD CAPITAL-CP", [89.19993400691078]],
+        ["DESOLATION HILL-CP", [81.47519784531846]]
       ]
     }
   ]
