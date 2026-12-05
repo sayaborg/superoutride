@@ -126,6 +126,9 @@ through [its camera](#its-camera) (K, 2026-12-04).
   limit (K, 2026-12-05: one factor for the original, as CHASE H.Q.'s). Only its shape within the part is taken: it is
   laid on from the height where the part starts, kinking there and where it ends by the difference between its grade and
   the grades either side.
+- **STAGE 4, a trial.** For K to drive in DEV (CR-6, K, 2026-12-05), STAGE 4's two roads are read from their tables at
+  factor 1 and keep no vertical radii: its heights are its tables' own, its 13 climbs of 16° each kinking up at once and
+  arcing back to level, to +402 m at its goal. The other stages are as above.
 - **Their joins.** Each piece is laid whole from its part's start and cut only where its road ends, as OUTRUN's tables
   and ENDURO RACER's cycles are: its cells reach past the part's end, and where they reach into the next part's, the
   two parts' grade changes add. The course's road then keeps its vertical radii by [the vertical curves'
