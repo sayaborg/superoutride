@@ -225,7 +225,7 @@ export function ciscoHeatSpritePalette(main: Uint8Array, stage: number): readonl
 }
 
 /**
- * A car's straight picture's width, units across (K, 2026-11-09: its scale across), `frames` its frames' table: the
+ * A car's straight picture's width, units across (its vehicles' scale), `frames` its frames' table: the
  * sedan's (the player's +0x40 where it chooses it, M 0x5CDC) or the other car's (M 0x5D4C). Its rear frame is the first
  * the cars take by their angle (the table at the `lea` at M 0xCE52, a frame a word, the frames' table's long at twice
  * it), a descriptor whose colored columns (pens other than 0 and 15) it spans; a car's zoom at a distance is its

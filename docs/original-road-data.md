@@ -1781,7 +1781,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
   check them where possible (K's video, the clock against frames).
 - Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-03), in three forms:
   - A four-wheeler's road with lane lines (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q. and CISCO HEAT): a lane of
-    3.6 m (`LANE_METRES`); CISCO HEAT's inner lane takes it with Stage CR's CR-3, its own car's scale until then
+    3.6 m (`LANE_METRES`); CISCO HEAT, with two lane widths, takes it for its inner lane, between two lines
     ([its chapter](cisco-heat-road-data.md)).
   - A four-wheeler's road with no lane lines, a circuit (POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2): the
     road the original usually draws, four such lanes, 14.4 m (`CIRCUIT_ROAD_METRES`); where its road narrows or widens

@@ -4,6 +4,7 @@
  * its heights read back from its screen, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { requireInput } from '../../authoring/authoring-error.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -99,8 +100,19 @@ const TOGETHER = 100;
 /** Positions between a board's trial places on the street ahead. */
 const BOARD_STEP = 4;
 
-/** Its own car, the sedan: the Ford LTD Crown Victoria of 1990's width, metres (Edmunds). */
+/** Its own car, the sedan: the Ford LTD Crown Victoria of 1990's width, metres (Edmunds), its vehicles' scale. */
 const CAR_METRES = 1.969;
+
+/**
+ * Its standing vehicles' descriptors, by their pictures: cars, vans, pickups, trucks, buses, a motorcycle and a cable
+ * car, which keep their size at its own car's scale, only their places across laid at its scale across (K, 2026-12-02).
+ */
+const VEHICLES: ReadonlySet<number> = new Set([
+  0x0324, 0x0330, 0x033c, 0x0348, 0x036c, 0x0378, 0x0e4c, 0x0e64, 0x0e70, 0x0e7c, 0x0ef4, 0x11c4, 0x11d0, 0x11dc,
+  0x123c, 0x1248, 0x1254, 0x27c0, 0x27cc, 0x2808, 0x2814, 0x2820, 0x282c, 0x2838, 0x2844, 0x45c0, 0x45e4, 0x45f0,
+  0x45fc, 0x4608, 0x4614, 0x462c, 0x4650, 0x465c, 0x56b8, 0x56c4, 0x56d0, 0x56dc, 0x56e8, 0x56f4, 0x5718, 0x5730,
+  0x573c, 0x5748, 0x5754, 0x5760, 0x5838, 0x5844,
+]);
 
 /** Its screen's pixel's width over its height: 256 × 224 shown at 4:3. */
 const PIXEL_ASPECT = 7 / 6;
@@ -294,13 +306,16 @@ export function ciscoHeatCourses(set: RomSet) {
   const tiles = [set.data(CISCO_HEAT_TILE_ROMS[0]!), set.data(CISCO_HEAT_TILE_ROMS[1]!)] as const;
   const metres = positionMetres(main);
   const sprites = assembleCiscoHeatSprites(set);
-  // Its scale across: its own car's straight picture as wide as the sedan (K, 2026-11-09).
-  const CAR_UNITS = carUnits(main, sedanFrames(main), (tile, x, y) => spritePen(sprites, tile, x, y));
-  const ACROSS = CAR_METRES / CAR_UNITS;
-  const outputs = new OriginalOutputs();
-  const board = ciscoHeatSkies();
   // Its most common picture's lanes, which its two roads keep wherever they go.
   const lanes = lanesOverTwoRoads(ciscoHeatLanePicture(programOf(2), rom));
+  // Its scale across: its inner lane, from its centre line's middle to its lane line's, a lane (K, 2026-12-02).
+  const ACROSS = LANE_METRES / lanes.line;
+  // Its vehicles' scale: its own car's straight picture as wide as the sedan.
+  const CAR_UNITS = carUnits(main, sedanFrames(main), (tile, x, y) => spritePen(sprites, tile, x, y));
+  const VEHICLE_ACROSS = CAR_METRES / CAR_UNITS;
+  const acrossOf = (o: CiscoHeatObject) => (VEHICLES.has(o.descriptor) ? VEHICLE_ACROSS : ACROSS);
+  const outputs = new OriginalOutputs();
+  const board = ciscoHeatSkies();
   // Its heights read back from its screen, each stage's road in its parts.
   const screen = readCiscoHeatScreen(cpus[0]);
   const parts = ciscoHeatStageRoads(main, cpus, metres);
@@ -309,9 +324,9 @@ export function ciscoHeatCourses(set: RomSet) {
   const skyBands = new SkyBandsReport();
   // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
   // mirroring, in its stage's sprites' palette; a sprite's pixel at its own size `pixel` units across, and a unit up a
-  // screen pixel's height over its width of a unit across, as its pictures are drawn.
+  // screen pixel's height over its width of a unit across, as its pictures are drawn; a vehicle's at its own scale.
   const pixel = spritePixelUnits(main);
-  const UP = ACROSS / PIXEL_ASPECT;
+  const upOf = (o: CiscoHeatObject) => acrossOf(o) / PIXEL_ASPECT;
   const boardOf = (o: CiscoHeatObject) => {
     const d = ciscoHeatDescriptor(main, o.descriptor);
     return {
@@ -325,6 +340,7 @@ export function ciscoHeatCourses(set: RomSet) {
     };
   };
   const uses = boardUses();
+  const vehicles = boardUses();
   // Its read account, a row a table: the sky's rows, then each stage's.
   const ramp = skyRamp(programOf(2), board, stagePalettes(main, 0)[1]).rows.length;
   const account: AccountRow[] = [
@@ -340,11 +356,18 @@ export function ciscoHeatCourses(set: RomSet) {
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
-      uses.add(boardOf(o), stage, o.color, entry);
+      (VEHICLES.has(o.descriptor) ? vehicles : uses).add(boardOf(o), stage, o.color, entry);
     }
     return { all, plain };
   });
-  const boards = new Map(zoomBoards(sprites, uses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT).map((b) => [b.name, b]));
+  const boards = new Map(
+    [
+      ...zoomBoards(sprites, uses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT),
+      ...zoomBoards(sprites, vehicles.uses(), pixel * VEHICLE_ACROSS, 1 / PIXEL_ASPECT),
+    ].map((b) => [b.name, b]),
+  );
+  const paletteOf = (o: CiscoHeatObject, stage: number) =>
+    (VEHICLES.has(o.descriptor) ? vehicles : uses).paletteOf(boardOf(o).name, stage, o.color);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
   const courses = Array.from({ length: STAGES }, (_, stage) => {
     const [id, name] = [idOf(stage), nameOf(stage)];
@@ -598,7 +621,8 @@ export function ciscoHeatCourses(set: RomSet) {
             return [];
           }
           const place = ciscoHeatPlace(main, o, pixel);
-          const lift = place.bottom * UP;
+          const lift = place.bottom * upOf(o);
+          const scale = acrossOf(o);
           const board = boards.get(boardOf(o).name);
           // A sprite of its shadow alone, which draws no board.
           if (!board) {
@@ -616,12 +640,15 @@ export function ciscoHeatCourses(set: RomSet) {
             {
               s: station(p),
               image: board.name,
-              palette: uses.paletteOf(board.name, stage, o.color),
-              lateral: (to ? to.lateral : bend(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral)) * ACROSS,
+              palette: paletteOf(o, stage),
+              // A vehicle at its own scale about its picture's middle, laid at the scale across.
+              lateral:
+                (to ? to.lateral : bend(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral)) * ACROSS +
+                (place.width / 2) * (ACROSS - scale),
               groundOffset: lift,
               body:
                 meets && meets.to > meets.from
-                  ? [{ across: ((meets.from + meets.to) / 2) * ACROSS, width: (meets.to - meets.from) * ACROSS }]
+                  ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
                   : null,
             },
           ];
@@ -688,7 +715,7 @@ export function ciscoHeatCourses(set: RomSet) {
       objects: {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
-        bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * UP)),
+        bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * upOf(o))),
       },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
     };

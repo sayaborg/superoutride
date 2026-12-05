@@ -2101,7 +2101,7 @@ K's decisions (2026-12-02):
   side, and K decides what is fixed.
 - **Its yellow lines** are the lines of its outer lanes.
 - **Its scale across** is a lane of 3.6 m where traffic runs in lanes; CISCO HEAT's lanes are of two widths, so its
-  inner lane, between two lines, is 3.6 m (CR-3).
+  inner lane, between two lines, is 3.6 m.
 
 K's decisions (2026-12-03), from CR-1's list of what differs:
 
@@ -2126,32 +2126,30 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 Its work:
 
 - **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **CR-4** reads its screen again (K, 2026-12-04; CR-2c's code is 06544b32 on `claude/blissful-davinci-6yi3uw`): its
-  rows under its level marks (`rowsAt` and the reading's camera), each profile record from its table's height where it
-  starts, and its last part's grade free at the road's end, held past it (an open piece); and what the stage auditor
-  found (2026-12-04): the main CPU's pitch $C00C0 (M 0xF0222), which R1 0x15EA takes from the road's
-  ($C005C − $C00C0), is left out of `rowsAt` and of row-ticks' run of its code.
-- **Its heights, after CR-4** (K decides then): its pieces by Stage SR's rule, L* from three starts and the flattest
-  road checked from two; its least vertical radii half the others' (K, 2026-12-04, taken out of Stage SR), a crest's
-  250 m (a car at about 178 km/h just weightless on it) and a dip's 25 m (a descent at the grade limit back to level
-  within 10 m), both its screen's solve's bounds and its vertical curves'.
+- **CR-5**, its heights (K, 2026-12-04 and 2026-12-05, from CR-4's reading of its screen):
+  - Under records marked level its road is its tables' road, read as the other 3D-road originals' are: one factor to
+    keep it within 30 % and the nearest road within its vertical radii (convex 250 m, concave 25 m); only its shape
+    within each stretch is taken, laid on from the height where the stretch starts.
+  - Its stretches not marked level are read from its screen by Stage SR's rule, through this game's camera, its width
+    its own row step (the part of a row its program holds a line's row in, read by running its code), in place of
+    `PVI_ROWS`; its parts cut where its level marks change; `rowsAt` keeps its camera level where its records are.
+  - It is checked whether its program passes its rows through a smoothing after it lays them, as OUTRUN's does.
+  - Before it starts, its design goes to K: its factor, each stretch's heights before and after, its unmarked
+    stretches' L* and a check from its two starting points; it stops and reports a piece that will not solve or
+    splits. It also reads why its two roads lie 470 units apart, not 613, on STAGE 4 from 239,000 to 248,000.
+  - Its two roads lie apart as its plan lays them, in metres, not widened (K, 2026-12-04); its crossing roads may
+    meet (K, 2026-12-03).
 - **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
   its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
   rounding turned it from −14.5 % to −25 % under the rule before.
 - **OUTRUN's horizon** (the stage auditor, 2026-12-04): no tool reads its row, 0xE0 less the window's farthest word ÷
   16 (S 0x14B0–0x14C4; TURBO OUTRUN's S 0x140A); its chapter and the screen's reading assume it.
-- **CR-3**, after CR-2, lays its inner lane, from its centre line's middle to its lane line's, at 3.6 m in place of its
-  sedan's width, its other widths with it: 3.6 m a lane wherever traffic runs in lanes is one constant shared by every
-  original that keeps it, `LANE_METRES` in `shared-constants`, to which TOP SPEED's and CHASE H.Q.'s own 3.6 m are
-  pointed too, and its crossings at 45° are checked again.
-
 - **STAGE 5's bridge** (K, 2026-12-04, passed on by Stage RU): at 9.0 to 9.3 km on STAGE 5 the original's upper
   deck, its other road, covers the road overhead; this is how its two roads' heights are drawn, not a tunnel, and is
   read with them.
 
-CR-2 and CR-3 change CISCO HEAT's courses, laid on the fix of its cut (Stage GG's GG-1), which is on main. CISCO
-HEAT's pieces stay as solved within ±25 %, a road within the grades' limit of ±30 % too (K, 2026-12-04): Stage SR
-does not touch them, and how they are solved again is decided once CR-4 has read its screen again.
+CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1). Its pieces stay as solved within ±25 %, a road
+within the grades' limit of ±30 % too (K, 2026-12-04), until CR-5.
 
 ## Stage DT — DRIFT TUNED trial vehicles
 

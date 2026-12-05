@@ -233,6 +233,8 @@ export function lanesOverTwoRoads(picture: RoadPicture) {
     lanesAt,
     lanesAlong,
     breaks,
+    /** Its lane lines' middle, units from a road's centre: its inner lane's width, between two lines. */
+    line,
     /** A road's centre lies this far inside its outer lane's outer edge. */
     inside,
     /** The roads are one road, with no median, at widths up to this. */
