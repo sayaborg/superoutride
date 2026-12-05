@@ -51,10 +51,8 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const tiles = assembleTiles(set);
   // The roads' lines and edges as this conversion draws them are the road ROM's.
   checkRoadRom(set);
-  const rows = readStages(programs.main);
-  const stages = new Map(rows.flat().map((number) => [number, readStage(programs, number)]));
-  const fork = readForkStretch(programs);
-  const goals = readGoalStretches(programs);
+  const inputs = outrunRouteInputs(programs);
+  const { rows, stages, fork, goals, clock } = inputs;
   const names = new Set(
     [...stages.values(), fork, ...goals.stretches].flatMap((s) =>
       s.widthsHeights.filter((p) => p.kind === 0).map((p) => p.value),
@@ -62,20 +60,9 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   );
   const tables = new Map([...names].map((n) => [n, readHeightTable(programs.sub, n, OUTRUN_HEIGHT_TABLES)]));
   const nameOf = (stage: Stage) => OUTRUN_NAMES.get(stage.number)!;
-  const clock = readClock(programs);
   const kmh = readTopKmh(programs);
   const distances = lineDistances(programs, clock);
   const ahead = (line: number) => lineAhead(distances, line);
-  const inputs = {
-    rows,
-    stages,
-    fork,
-    goals,
-    goalOf: (row: number, column: number) => goalNumber(programs.main, row, column),
-    idOf: (stage: Stage) => slug(nameOf(stage)),
-    startWidth: readStartWidth(programs.main),
-    clock,
-  };
   // What lies on the ground, its materials beneath it, and each board's width and reach across.
   const { uses } = outrunSceneryUses(programs);
   const words = assembleSprites(set);
@@ -278,6 +265,21 @@ export function outrunSceneryUses(programs: OutrunPrograms) {
 }
 
 /** A stage's name as it lies in its images' and Sections' names. */
+/** What OUTRUN's roads are built from (`routeSpans`): its stages, fork and goal stretches, as its programs give them. */
+export function outrunRouteInputs(programs: OutrunPrograms) {
+  const rows = readStages(programs.main);
+  return {
+    rows,
+    stages: new Map(rows.flat().map((number) => [number, readStage(programs, number)])),
+    fork: readForkStretch(programs),
+    goals: readGoalStretches(programs),
+    goalOf: (row: number, column: number) => goalNumber(programs.main, row, column),
+    idOf: (stage: Stage) => slug(OUTRUN_NAMES.get(stage.number)!),
+    startWidth: readStartWidth(programs.main),
+    clock: readClock(programs),
+  };
+}
+
 export const slug = (name: string) => name.toLowerCase().replace(/'/g, '').replace(/ /g, '-');
 
 /** Stage `number`'s sky image. */

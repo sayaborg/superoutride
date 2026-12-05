@@ -203,24 +203,22 @@ export function layTurboOutrun(inputs: LayoutInputs) {
   const cuts = pieces.slice(1).map((p) => p.from);
 
   // The profile: the leg's tables run at the speed by their screen's pieces, as the original runs a leg on from its
-  // GO to its stop, from 0 at the course's start, a piece reaching past the road's end ending there.
+  // GO to its stop, from 0 at the course's start, a piece reaching past the road's end ending there. Its legs run no
+  // kind 4 table, so lie on no climb.
   const end = station(total);
-  const grades = tableGrades(
-    tableRuns(
-      course.flatMap(({ stage, run, start }) =>
-        takenAt(stage.widthsHeights)
-          .filter((p) => p.kind === 0 && p.position < run.end)
-          .map((p) => ({ ...p, position: start + p.position })),
-      ),
-      inputs.tables,
-      () => inputs.kmh,
-      clock,
+  const legRuns = tableRuns(
+    course.flatMap(({ stage, run, start }) =>
+      takenAt(stage.widthsHeights)
+        .filter((p) => p.kind === 0 && p.position < run.end)
+        .map((p) => ({ ...p, position: start + p.position })),
     ),
-    inputs.kmh,
-    station,
-    end,
-    { clock, distances: inputs.distances },
+    inputs.tables,
+    () => inputs.kmh,
+    clock,
   );
+  const raising = legRuns.find((r) => r.table.kind === 4);
+  if (raising) throw romDiffers(`TURBO OUTRUN's leg runs kind 4 table ${raising.number}, whose climb is not read`);
+  const grades = tableGrades(legRuns, inputs.kmh, station, end, { clock, distances: inputs.distances }, []);
   const { changes } = grades;
   // Each row of boards a dip across the whole road.
   const startOf = (stage: number) => course.find((c) => c.stage.number === stage)!.start;

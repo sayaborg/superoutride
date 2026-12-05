@@ -32,6 +32,12 @@ import { readHeightTable, type HeightTable } from './out-run-hardware/road-table
 import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
 import { cellPositionsOf, closedCellPositions, type PieceFrames } from './shared/screen-frames.js';
 import { outrunFrames } from './out-run-hardware/screen-frames.js';
+import { climbBeneath, climbsAlong, tableRuns, type Climb } from './out-run-hardware/hills.js';
+import { enteredRoad, roadPoints, routeSpans } from './outrun/outrun-layout.js';
+import { outrunRouteInputs } from './outrun/outrun-course.js';
+import { OUTRUN_ROAD_SETS } from './outrun/outrun-constants.js';
+import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
+import { cameraDistance } from '../../src/view/camera.js';
 import {
   enduroRacerCycleFrames,
   enduroRacerHillFrames,
@@ -105,6 +111,8 @@ export interface WrittenPiece {
   readonly levelLook: number | null;
   readonly rise: number;
   readonly steepest: number;
+  /** The long climbs it lies on, one a place it runs, each a grade at each of its borders (`PieceFrames`). */
+  readonly beneath?: readonly (readonly number[])[];
 }
 
 /**
@@ -184,6 +192,7 @@ export function solveWritten(
     levelLook,
     rise: round(h[h.length - 1]!, RISE_PLACES),
     steepest: round(100 * Math.max(...stretch.map(Math.abs)), STEEPEST_PLACES),
+    ...(frames.beneath ? { beneath: frames.beneath.map((c) => c.map((v) => round(v, GRADE_PLACES))) } : {}),
   };
   return { piece, looks, ...(starts ? { starts } : {}) };
 }
@@ -256,6 +265,57 @@ interface OutrunTask {
   readonly runAt: number;
   /** The original whose program it runs by. */
   readonly original: 'outrun' | 'turbo-outrun';
+  /** Where it runs on its original's roads, road positions, with the climbs each road lies on (`outrunPlaces`). */
+  readonly places: readonly Place[];
+}
+
+/** Where a table runs on a road: its run's start, road positions, and the road's climbs (`climbsAlong`). */
+interface Place {
+  readonly start: number;
+  readonly climbs: readonly Climb[];
+}
+
+/**
+ * Where each of OUTRUN's tables runs on its roads (`OUTRUN_ROAD_SETS`), by its task's key, each road entered and its
+ * tables run as its course lays them (`enteredRoad`, `roadPoints`, `tableRuns`), with the climbs its kind 4 tables make
+ * at the top speed (`climbsAlong`). TURBO OUTRUN's legs run no kind 4 table.
+ */
+function outrunPlaces(outrun: OutrunPrograms, tables: (n: number) => HeightTable, kmh: number) {
+  const inputs = outrunRouteInputs(outrun);
+  const { clock } = inputs;
+  const places = new Map<string, Place[]>();
+  for (const route of OUTRUN_ROAD_SETS.flatMap((set) => set.routes)) {
+    const { road } = enteredRoad(routeSpans(route, inputs), cameraDistance(CAMERA_DEFINITION));
+    const { points, resets, end } = roadPoints(road);
+    const named = new Map(points.filter((p) => p.kind === 0).map((p) => [p.value, tables(p.value)]));
+    named.set(0, tables(0));
+    const climbs = climbsAlong(points, resets, end, named, clock, kmh);
+    for (const run of tableRuns(points, named, () => kmh, clock)) {
+      const key = heldKind(run.table.kind) ? `${run.number}@${kmh}` : `${run.number}`;
+      places.set(key, [...(places.get(key) ?? []), { start: run.start, climbs }]);
+    }
+  }
+  return places;
+}
+
+/**
+ * The climbs a piece lies on (`PieceFrames`' `beneath`): at each of its `places` its stretch's grade beneath each own
+ * border, its stretch from the camera's place when the table starts; the places' distinct ones, none where all are
+ * level.
+ */
+function beneathOf(places: readonly Place[], frames: PieceFrames, clock: ProgramClock) {
+  const metres = positionMetres(clock);
+  const borders = frames.b - frames.a + 1;
+  const all = places.map((p) =>
+    climbBeneath(
+      p.climbs,
+      p.start - cameraDistance(CAMERA_DEFINITION) / metres,
+      (borders - 1) * frames.cellPositions,
+      borders,
+    )!,
+  );
+  const distinct = all.filter((c, k) => all.findIndex((d) => JSON.stringify(d) === JSON.stringify(c)) === k);
+  return distinct.some((c) => c.some((g) => g !== 0)) ? distinct : undefined;
 }
 
 /**
@@ -271,6 +331,9 @@ function outrunTasks(outrun: OutrunPrograms, turbo: TurboOutrunPrograms): Outrun
   const outrunKmh = readTopKmh(outrun),
     turboKmh = readConstants(turbo.main).topSpeed;
   const tasks = new Map<string, OutrunTask>();
+  const outrunTables = (n: number) => readHeightTable(outrun.sub, n, OUTRUN_HEIGHT_TABLES);
+  const turboTables = (n: number) => readHeightTable(turbo.sub, n, TURBO_OUTRUN_HEIGHT_TABLES);
+  const places = outrunPlaces(outrun, outrunTables, outrunKmh);
   const add = (
     table: number,
     tables: (n: number) => HeightTable,
@@ -284,10 +347,17 @@ function outrunTasks(outrun: OutrunPrograms, turbo: TurboOutrunPrograms): Outrun
     const held = heldKind(kind);
     const key = held ? `${table}@${top}` : `${table}`;
     if (!tasks.has(key))
-      tasks.set(key, { table, ...(held ? { kmh: top } : {}), tables, clock, distances, runAt: top, original });
+      tasks.set(key, {
+        table,
+        ...(held ? { kmh: top } : {}),
+        tables,
+        clock,
+        distances,
+        runAt: top,
+        original,
+        places: original === 'outrun' ? (places.get(key) ?? []) : [],
+      });
   };
-  const outrunTables = (n: number) => readHeightTable(outrun.sub, n, OUTRUN_HEIGHT_TABLES);
-  const turboTables = (n: number) => readHeightTable(turbo.sub, n, TURBO_OUTRUN_HEIGHT_TABLES);
   for (const n of outrunNamed) add(n, outrunTables, outrunClock, outrunDistances, outrunKmh, 'outrun');
   for (const n of turboNamed) add(n, turboTables, turboClock, turboDistances, turboKmh, 'turbo-outrun');
   return [...tasks.values()].sort((x, y) => x.table - y.table || (x.kmh ?? 0) - (y.kmh ?? 0));
@@ -457,7 +527,9 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           take: () => {
             if (!which.table(t.table, name, t.kmh)) return keptPiece('outrun', name);
             const inputs = tableInputs(t.tables(t.table), t.clock, t.distances, t.kmh);
-            const frames = outrunFrames(t.tables, t.table, t.runAt, t.clock, t.distances);
+            const read = outrunFrames(t.tables, t.table, t.runAt, t.clock, t.distances);
+            const beneath = beneathOf(t.places, read, t.clock);
+            const frames = beneath ? { ...read, beneath } : read;
             return take(
               'outrun',
               { piece: name, inputs },

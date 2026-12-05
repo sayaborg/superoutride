@@ -4,8 +4,8 @@
  * distances are fitted, to the stripes the original draws (`readLineDistances`).
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { phaseUnit, type ProgramClock, type HeightCounts } from './clock.js';
-import { driveTable, levelWords } from './height-procedure.js';
+import { phaseGains, phaseUnit, type ProgramClock, type HeightCounts } from './clock.js';
+import { driveTable, level, levelWords, procedureTick } from './height-procedure.js';
 import { instruction, word } from '../cpu/program-words.js';
 import type { HeightTable, WidthHeightPoint } from './road-tables.js';
 import { GAME_CAMERA, originalRowsARow } from '../shared/screen-measure.js';
@@ -246,6 +246,95 @@ export function tableRuns(
     });
   }
   return runs;
+}
+
+/**
+ * The grade a raised horizon's base is read as (K, 2026-12-05): kind 4's base 0x360 against the level 0x240 (table 131's
+ * word, S 0x219E), a long uniform climb of 13.36 % ([Hills](../../../docs/original-road-data.md#hills)).
+ */
+export const RAISED = Object.freeze({ base: 0x360, grade: 0.1336 });
+
+/**
+ * A long climb: a kind 4 table raising the horizon's base, read as a uniform grade (`RAISED`), its grade rising over
+ * its table's run (`rises`, from where the table starts to where the base reaches its word) and falling over the run of
+ * the one that brings the base back (`falls`), road positions.
+ */
+export interface Climb {
+  readonly grade: number;
+  readonly rises: readonly [number, number];
+  readonly falls: readonly [number, number];
+}
+
+/**
+ * A road's climbs at a steady `kmh`, tick by tick as the originals run (the original's code run so gives the same
+ * positions): each stretch from its position 0 (its end the next one's start, `resets`), its 16.16 position advancing
+ * kmh × step a tick to the road's `end`; the main program takes one of its points a tick where the stretch's whole
+ * position reaches it (M 0xB862), a height point asking for its table where none is asked (0x260066, `$66`); then the
+ * procedure's tick (`procedureTick`) at the phase word's gain. A kind 4 table rises where it starts (the table running,
+ * $722, becomes it) and its base, moved, ends the rise; the next one that brings the base back to the level falls.
+ */
+export function climbsAlong(
+  points: readonly WidthHeightPoint[],
+  resets: readonly number[],
+  end: number,
+  tables: ReadonlyMap<number, HeightTable>,
+  clock: ProgramClock,
+  kmh: number,
+): Climb[] {
+  const read = tableOf(tables);
+  const s = level(clock.heights.level);
+  const gains = phaseGains(clock, kmh);
+  const moves: { from: number; to: number; base: number }[] = [];
+  let moving: number | null = null;
+  const starts = [0, ...resets.filter((r) => r < end)];
+  starts.forEach((from, k) => {
+    const to = Math.min(starts[k + 1] ?? end, end);
+    const own = points.filter((p) => p.position >= from && p.position < to);
+    let next = 0;
+    for (let at = 0; from + Math.floor(at / 65536) < to;) {
+      at += kmh * clock.step;
+      const position = at / 65536;
+      if (next < own.length && own[next]!.position - from <= Math.floor(position)) {
+        const point = own[next++]!;
+        if (point.kind === 0 && s.pending === 0) s.pending = point.value;
+      }
+      const [base, table] = [s.base, s.table];
+      procedureTick(s, gains.next().value, clock.heights, read);
+      if (s.table !== table && s.kind === 4) moving = from + position;
+      if (s.base !== base) {
+        moves.push({ from: moving ?? from + position, to: from + position, base: s.base });
+        moving = null;
+      }
+    }
+  });
+  const climbs: Climb[] = [];
+  for (let k = 0; k < moves.length; k += 2) {
+    const [rise, fall] = [moves[k]!, moves[k + 1]];
+    if (rise.base !== RAISED.base || fall?.base !== clock.heights.level)
+      throw romDiffers(`A kind 4 table moves the horizon's base to 0x${rise.base.toString(16)} and not back`);
+    climbs.push({ grade: RAISED.grade, rises: [rise.from, rise.to], falls: [fall.from, fall.to] });
+  }
+  return climbs;
+}
+
+/** The climbs' grade at road position `position`: rising linearly over each one's rise and falling over its fall. */
+export function climbGrade(climbs: readonly Climb[], position: number): number {
+  const part = ([from, to]: readonly [number, number]) => Math.min(1, Math.max(0, (position - from) / (to - from)));
+  return climbs.reduce((sum, c) => sum + c.grade * (part(c.rises) - part(c.falls)), 0);
+}
+
+/**
+ * The climbs' grade beneath a stretch from road position `from`, `length` positions long, at each of its `borders`
+ * evenly apart; none where it is asked for no borders and a climb meets it.
+ */
+export function climbBeneath(
+  climbs: readonly Climb[],
+  from: number,
+  length: number,
+  borders: number,
+): number[] | undefined {
+  if (borders === 0) return climbs.some((c) => from < c.falls[1] && from + length > c.rises[0]) ? undefined : [];
+  return Array.from({ length: borders }, (_, i) => climbGrade(climbs, from + (i * length) / (borders - 1)));
 }
 
 /** A window's rows, nearest line first: its words are `rowWords`ths of a row above the bottom row. */

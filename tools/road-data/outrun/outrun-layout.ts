@@ -39,7 +39,7 @@ import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
-import { tableRuns } from '../out-run-hardware/hills.js';
+import { climbsAlong, tableRuns } from '../out-run-hardware/hills.js';
 import { overlaps } from '../shared/screen-pieces.js';
 import { tableGrades } from '../out-run-hardware/table-grades.js';
 import { bandTurn, sectionYawOrigin, skyYawOrigin } from '../shared/sky-baking.js';
@@ -419,9 +419,46 @@ function layRoad(spans: readonly RoadSpan[]): Laid[] {
 }
 
 /**
+ * A road's spans, its first entered ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the
+ * camera's distance before GO, a started road's its start's own road, COCONUT BEACH's a straight at its start's width;
+ * and behind it, a straight as far as the grids reach behind GO, the camera's distance behind their last slots. With
+ * GO's position.
+ */
+export function enteredRoad(spans: readonly RoadSpan[], cameraDistance: number) {
+  const [first] = spans;
+  const { clock } = first!.span;
+  const camera = cameraDistance / positionMetres(clock);
+  const back = gridReach(startGrids(first!.span, 0, 0)) / positionMetres(clock);
+  const go = camera + back;
+  const entered = withEntry(
+    first!.go === undefined ? first!.span : sliceSpan(first!.span, first!.go - camera, first!.span.length),
+    first!.go === undefined ? go : back,
+  );
+  return { road: [{ ...first!, span: entered }, ...spans.slice(1)], go };
+}
+
+/**
+ * A road's height points, its stretches' ends (where the original's road position starts again, `resets`) and its
+ * end, by road position: its spans' in their order.
+ */
+export function roadPoints(spans: readonly RoadSpan[]) {
+  const starts = spans.map((_, k) => spans.slice(0, k).reduce((sum, m) => sum + m.span.length, 0));
+  return {
+    points: spans.flatMap(({ span }, k) =>
+      span.heights.flatMap((piece) =>
+        piece.points.map((p) => ({ ...p, position: starts[k]! + piece.from + p.position })),
+      ),
+    ),
+    resets: spans.flatMap(({ span }, k) => span.resets.map((r) => starts[k]! + r)),
+    end: starts.at(-1)! + spans.at(-1)!.span.length,
+  };
+}
+
+/**
  * A laid road's profile, by road station: its height points' tables run along the whole road, each by its screen's
- * piece (`tableGrades`), a change running past either end left out; bends broken at its Sections' cuts. With its end,
- * the pieces' own profile and overlaps.
+ * piece (`tableGrades`), on the long climbs its kind 4 tables make at the original's top speed (`climbsAlong`), a
+ * change running past either end left out; bends broken at its Sections' cuts. With its end, the pieces' and climbs'
+ * own profile and overlaps.
  */
 function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' | 'distances' | 'kmh'>) {
   const last = laid.at(-1)!;
@@ -437,13 +474,15 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
     return stationOf(l, Math.min(position - starts[k]!, l.road.span.length));
   };
   // The road's height points in its order, by road position: run by one `tableRuns`, as the original runs on.
-  const points = laid.flatMap((l, k) =>
-    l.road.span.heights.flatMap((piece) =>
-      piece.points.map((p) => ({ ...p, position: starts[k]! + piece.from + p.position })),
-    ),
-  );
-  const runs = tableRuns(points, options.tables, () => options.kmh, clock);
-  const grades = tableGrades(runs, options.kmh, stationAt, end, { clock, distances: options.distances });
+  const road = roadPoints(laid.map((l) => l.road));
+  const runs = tableRuns(road.points, options.tables, () => options.kmh, clock);
+  const climbs = climbsAlong(road.points, road.resets, road.end, options.tables, clock, options.kmh);
+  const pieces = tableGrades(runs, options.kmh, stationAt, end, { clock, distances: options.distances }, climbs);
+  const climbing = climbs.flatMap((c) => [
+    { from: stationAt(c.rises[0]), to: stationAt(c.rises[1]), change: c.grade },
+    { from: stationAt(c.falls[0]), to: stationAt(c.falls[1]), change: -c.grade },
+  ]);
+  const grades = { ...pieces, changes: [...pieces.changes, ...climbing] };
   const cutStations = laid.flatMap((l) => l.origins).slice(1);
   const heights: RoadHeights = {
     road: { bends: grades.changes.filter((c) => c.from >= 0 && c.to <= end).map(bendOf), kinks: [] },
@@ -474,18 +513,9 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
 export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   const { clock } = spans[0]!.span;
   const along = alongAt(clock);
-  // The road's entry ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the camera's distance
-  // before GO, a started road's its start's own road, COCONUT BEACH's a straight at its start's width; and behind it, a
-  // straight as far as the grids reach behind GO, the camera's distance behind their last slots.
-  const [first] = spans;
-  const camera = options.cameraDistance / positionMetres(clock);
-  const back = gridReach(startGrids(first!.span, 0, 0)) / positionMetres(clock);
-  const go = camera + back;
-  const entered = withEntry(
-    first!.go === undefined ? first!.span : sliceSpan(first!.span, first!.go - camera, first!.span.length),
-    first!.go === undefined ? go : back,
-  );
-  const laid = layRoad([{ ...first!, span: entered }, ...spans.slice(1)]);
+  const { road, go } = enteredRoad(spans, options.cameraDistance);
+  const entered = road[0]!.span;
+  const laid = layRoad(road);
   const { end, heights, profile: canon, screenProfile, overlaps, origins } = roadProfile(laid, options);
 
   // The objects along the whole road, by road position.

@@ -118,6 +118,7 @@ export class UnsettledSolve extends Error {
 function inner(
   cost: CostWithGradient,
   x: Float64Array,
+  bounds: Pick<BoxOptions, 'lower' | 'upper'>,
   progress: BoxOptions['progress'],
   stage: string,
   round: number,
@@ -125,8 +126,7 @@ function inner(
 ): Float64Array {
   const result = minimiseInBox(cost, x, {
     ...INNER,
-    lower: -GRADE_LIMIT,
-    upper: GRADE_LIMIT,
+    ...bounds,
     ...(progress && { progress }),
   });
   if (!result.limited) return result.x;
@@ -146,6 +146,11 @@ export interface PieceShape {
   readonly b: number;
   readonly repeats?: number;
   readonly closed?: boolean;
+  /**
+   * The long climbs the piece lies on, one at each place it runs, each its grade at each of the piece's own borders
+   * (`a` to `b`): the piece's grade and each climb's together within `GRADE_LIMIT`. None where it lies on none.
+   */
+  readonly beneath?: readonly (readonly number[])[];
 }
 
 /** How fast a road's grade may change, a metre: falling over a crest, rising through a dip. */
@@ -155,18 +160,23 @@ export interface GradeRates {
 }
 
 /**
- * A piece's unknowns: its grades on its stretch's borders that are free, each within `GRADE_LIMIT`. Its own borders are
+ * A piece's unknowns: its grades on its stretch's borders that are free, each within `GRADE_LIMIT` with the climb
+ * beneath it (`lower`, `upper`). Its own borders are
  * the measure's or, `repeats` given, its stretch's, laid that many times along the measure's, the road level past them.
  * Its grade is 0 at its ends and outside them; a lap's (`closed`) is free at its start and its end's the same. `toG` gives the measure's borders' grades,
  * `toX` a gradient by them as the unknowns', `fromG` the unknowns from the measure's grades, and `own` the piece's
  * stretch's grades.
  */
 function unknowns(shape: PieceShape, edges: number) {
-  const { a, b, repeats, closed = false } = shape;
+  const { a, b, repeats, closed = false, beneath } = shape;
   const borders = repeats ? b : edges;
   // The piece's own border of each unknown, and the own borders holding it.
   const first = closed ? a : a + 1;
   const n = b - first;
+  const climbs = beneath ?? [[]];
+  const under = (i: number) => climbs.map((c) => c[first + i - a] ?? 0);
+  const lower = Float64Array.from({ length: n }, (_, i) => Math.max(...under(i).map((c) => -GRADE_LIMIT - c)));
+  const upper = Float64Array.from({ length: n }, (_, i) => Math.min(...under(i).map((c) => GRADE_LIMIT - c)));
   const ownOf = (g: Float64Array) => {
     const o = new Float64Array(borders + 1);
     for (let i = 0; i < n; i++) o[first + i] = g[i]!;
@@ -194,9 +204,9 @@ function unknowns(shape: PieceShape, edges: number) {
     return x;
   };
   const fromG = (g: Float64Array) =>
-    Float64Array.from({ length: n }, (_, i) => Math.min(GRADE_LIMIT, Math.max(-GRADE_LIMIT, g[first + i]!)));
+    Float64Array.from({ length: n }, (_, i) => Math.min(upper[i]!, Math.max(lower[i]!, g[first + i]!)));
   const own = (g: Float64Array) => ownOf(fromG(g)).slice(a, b + 1);
-  return { n, toG, toX, fromG, own };
+  return { n, toG, toX, fromG, own, bounds: { lower, upper } };
 }
 
 /** ∫ g² along a stretch's grades `o`, linear in each cell `cell` long, and its gradient by them. */
@@ -309,6 +319,7 @@ export function bestLook(
     x = inner(
       cost,
       x,
+      u.bounds,
       trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
       'The best look',
       round,
@@ -413,6 +424,7 @@ export function flattestWithin(
         return { cost: q + (p * p - mu * mu) / (2 * rho) + extra, gradient: all };
       },
       x,
+      u.bounds,
       trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
       'The flattest road',
       round,

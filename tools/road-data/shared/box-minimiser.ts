@@ -1,5 +1,5 @@
 /**
- * A minimiser of a smooth cost over a box, every variable within [lower, upper], for the grades' rule's solve
+ * A minimiser of a smooth cost over a box, each variable within its [lower, upper], for the grades' rule's solve
  * ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)): the two-metric
  * projection method (Bertsekas 1982) with a limited-memory quasi-Newton metric on the free variables. Each iteration
  * holds the variables at a bound that the gradient pushes outward (within ε of it, ε the projected step's size), steps
@@ -21,8 +21,9 @@ export interface BoxResult {
 
 /** When the minimiser stops and how much it remembers. */
 export interface BoxOptions {
-  readonly lower: number;
-  readonly upper: number;
+  /** Each variable's bounds. */
+  readonly lower: Float64Array;
+  readonly upper: Float64Array;
   /** Iterations, and cost evaluations (checked after each iteration). */
   readonly iterations: number;
   readonly evaluations: number;
@@ -87,10 +88,12 @@ function quasiNewton(q: Float64Array, free: Uint8Array, memory: Corrections): Fl
   return r.map((v) => -v);
 }
 
-/** The minimiser of `cost` from `x0` within [lower, upper] for every variable. */
+/** The minimiser of `cost` from `x0` within [lower, upper] for each variable. */
 export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options: BoxOptions): BoxResult {
   const { lower, upper } = options;
-  const clamp = (v: number) => Math.min(upper, Math.max(lower, v));
+  const clamp = (v: number, i: number) => Math.min(upper[i]!, Math.max(lower[i]!, v));
+  let width = 0;
+  for (let i = 0; i < x0.length; i++) width = Math.max(width, upper[i]! - lower[i]!);
   let x: Float64Array = Float64Array.from(x0, clamp);
   let at = cost(x);
   let evaluations = 1;
@@ -99,11 +102,11 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
     const g = at.gradient;
     // The projected gradient step's size, and the held set within ε of it.
     let size = 0;
-    for (let i = 0; i < x.length; i++) size = Math.max(size, Math.abs(clamp(x[i]! - g[i]!) - x[i]!));
+    for (let i = 0; i < x.length; i++) size = Math.max(size, Math.abs(clamp(x[i]! - g[i]!, i) - x[i]!));
     if (size <= options.gradientTolerance) return { x, limited: false };
     const near = Math.min(NEAR, size);
     const free = Uint8Array.from(x, (v, i) =>
-      (v - lower <= near && g[i]! > 0) || (upper - v <= near && g[i]! < 0) ? 0 : 1,
+      (v - lower[i]! <= near && g[i]! > 0) || (upper[i]! - v <= near && g[i]! < 0) ? 0 : 1,
     );
     // The direction: quasi-Newton on the free variables, steepest descent on the held ones; the steepest descent alone
     // where that does not descend.
@@ -119,11 +122,11 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
     // 10⁸ is beyond them).
     let largest = 0;
     for (let i = 0; i < d.length; i++) largest = Math.max(largest, Math.abs(d[i]!));
-    let step = memory.s.length ? 1 : Math.min(1, (upper - lower) / largest);
+    let step = memory.s.length ? 1 : Math.min(1, width / largest);
     let next: Float64Array | null = null;
     let nextAt: ReturnType<CostWithGradient> | null = null;
     for (let h = 0; h < HALVINGS && evaluations < options.evaluations; h++, step /= 2) {
-      const trial = Float64Array.from(x, (v, i) => clamp(v + step * d[i]!));
+      const trial = Float64Array.from(x, (v, i) => clamp(v + step * d[i]!, i));
       const trialAt = cost(trial);
       evaluations++;
       let decrease = 0;
