@@ -294,7 +294,7 @@ declaring no material beyond after the Section's own Strips; the domain and the 
 edges as above, so the domain is one-to-one by construction. The clip line is a polyline through the clearance less the
 reach and `CLEARANCE_TOLERANCE_METERS` (1 cm), sampled at the plan's and the slabs' ends, at cells no longer than the
 extent asked for and turning at most five degrees, and halved wherever the clearance lies more than that tolerance below
-its chord; each sample's lateral is written to the micrometre (`JOIN_TOLERANCE_METERS`), as the format writes laterals,
+its chord; each sample's lateral is written to the micrometre (`FORMAT_STEP_METERS`), as the format writes laterals,
 so that an arc of a lane's least radius (`leastLaneRadius`) leaves its lane's edge on the line as written. The
 material's continuity is the document's, checked on its table before the clips: where the clip line crosses another
 edge, the two meet only to rounding. Colour is not clipped, so the picture does not change. Lanes are not clipped: a

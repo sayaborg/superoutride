@@ -1,6 +1,6 @@
 import { normalFromHeading, tangentFromHeading } from '../core/math.js';
 import { samplePlanPath, type CompiledPlanSegment, type PlanPath, type PlanPathSample } from './geometry/plan-path.js';
-import { JOIN_TOLERANCE_METERS, MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
+import { FORMAT_STEP_METERS, MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
 import { stripEdgeAt, stripSlabAt, type StripPiece } from './strip-slabs.js';
 import type { StripMaterial } from './strip-material.js';
 import type { SurfaceMaterial } from './surface-material.js';
@@ -190,10 +190,10 @@ export function sampleClearance(
 }
 
 /**
- * A lateral as the format writes it, to the micrometre (`JOIN_TOLERANCE_METERS`): its whole micrometres over their count
+ * A lateral as the format writes it, to the micrometre (`FORMAT_STEP_METERS`): its whole micrometres over their count
  * a metre, the nearest double to the written decimal.
  */
-const written = (lateral: number) => Math.round(lateral / JOIN_TOLERANCE_METERS) / (1 / JOIN_TOLERANCE_METERS);
+const written = (lateral: number) => Math.round(lateral / FORMAT_STEP_METERS) / (1 / FORMAT_STEP_METERS);
 
 /**
  * The material table's clips ([Architecture](../../docs/architecture.md#plan-authority)): on each side, where the

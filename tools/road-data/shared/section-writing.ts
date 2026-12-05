@@ -18,6 +18,7 @@ import {
   type PlanSegmentGeometry,
 } from '../../../src/course/geometry/plan-path.js';
 import { createPlanClearance } from '../../../src/course/plan-clearance.js';
+import { FORMAT_STEP_METERS } from '../../../src/course/course-coordinate-domain.js';
 import { stretchColor, type ColorStretch } from './color-stretches.js';
 import { GATE_ROOM, PASSAGE_STEP, WRITTEN_SLACK, END_SNAP } from './shared-constants.js';
 import type {
@@ -31,8 +32,9 @@ import type {
   StripDocument,
 } from '../../../src/course/course-document.js';
 
-/** A written station, length or lateral: to the micrometre, as the course format holds them. */
-export const micrometre = (value: number) => Number((Math.round(value / 1e-6) * 1e-6).toFixed(6));
+/** A written station, length or lateral: to the micrometre (`FORMAT_STEP_METERS`), as the course format holds them. */
+export const micrometre = (value: number) =>
+  Number((Math.round(value / FORMAT_STEP_METERS) * FORMAT_STEP_METERS).toFixed(6));
 
 /**
  * A sprite element as the originals write one: picture `image` in `palette` at `at`, `lateral` metres right and

@@ -283,8 +283,9 @@ pass through (for looks only), or `{freeStart, freeEnd}` for a solid one, which 
 wall is solid too. Each solid end, at `start`
 and at `end`, either joins another barrier line — it lies on a course limit, or on another solid wall from its `start`
 through its `end`, ends included — and is then null, or is declared free with its thickness, positive metres. Compilation
-checks every solid end once, within `JOIN_TOLERANCE_METERS` (1e-6 m, reading one line through two compiled readers): an
-end declared joined that joins nothing, or declared free that joins a line, is `invalid_wall`. Authors join lines by
+checks every solid end once, within `FORMAT_STEP_METERS` (1e-6 m, the step to which the format writes lengths, so that
+lengths differing by less, as reading one line through two compiled readers can leave them, are the same): an end
+declared joined that joins nothing, or declared free that joins a line, is `invalid_wall`. Authors join lines by
 referring to the same Boundary (a slanted lead-in's knot refers to the outer Boundary the material's edge follows), so
 editing one keeps them joined; a guardrail so joined to the course limit at both ends leaves no way behind it.
 
@@ -680,9 +681,9 @@ measuring the resolved form are separate: points written in sequences (knots, ve
 they resolve to, the lines and the profile, never against a renumbered neighbour; and a plan is the same only when its
 centreline, sampled every 2 m, is (a radius or a turn changes it while keeping every length). The centreline and the road height are compared at
 samples 2 m apart, an author value: their shift is the largest difference at the samples, an approximation that a
-difference between samples can exceed, not a bound. A shift within `JOIN_TOLERANCE_METERS` (1e-6 m), the arithmetic of reading
-one form through two compilations, is none (`readShift`), for form operations too: a plan whose centreline moves no
-more is the same, and tolerance 0 means the same within it. The second, `applyCleaning`, applies the chosen candidates as one
+difference between samples can exceed, not a bound. A shift within `FORMAT_STEP_METERS` (1e-6 m), the format's step,
+as reading one form through two compilations can leave it, is none (`readShift`), for form operations too: a plan whose
+centreline moves no more is the same, and tolerance 0 means the same within it. The second, `applyCleaning`, applies the chosen candidates as one
 edit, returning the shift and each changed Section's centreline shift (the old centreline's largest distance from the
 new one) and length change. Every applied candidate changes the course's identity, so the measured products become
 stale; the driving changes only when the shift is not 0.

@@ -6,7 +6,7 @@ import type { CompiledCoursePosition } from '../course-geometry.js';
 import type { CourseBarrierLine } from '../course-barriers.js';
 import type { CourseObject } from '../course-objects.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
-import { JOIN_TOLERANCE_METERS, materialOuterEdges } from '../course-coordinate-domain.js';
+import { FORMAT_STEP_METERS, materialOuterEdges } from '../course-coordinate-domain.js';
 import type { StripMaterial } from '../strip-material.js';
 import type { StripGround } from '../strip-ground.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
@@ -86,7 +86,7 @@ export async function compileCourseWalls(
 
 /**
  * The ends of the solid walls. An end joins a barrier line — a course limit or another solid wall, from its start
- * through its end — when it lies on it within `JOIN_TOLERANCE_METERS`; an end declared free becomes a fixed object of its
+ * through its end — when it lies on it within `FORMAT_STEP_METERS`; an end declared free becomes a fixed object of its
  * thickness and unlimited height. Every end is one or the other: an undeclared end that joins nothing, or a declared
  * free end that joins a line, is `invalid_wall`. `lines` are the barriers, the solid walls first in order.
  */
@@ -108,10 +108,7 @@ export function compileWallEnds(
       const l = courseBoundaryAt(wall.boundary, s);
       const joined = lines.some(
         (other, at) =>
-          at !== line &&
-          s >= other.start &&
-          s <= other.end &&
-          Math.abs(other.lateralAt(s) - l) <= JOIN_TOLERANCE_METERS,
+          at !== line && s >= other.start && s <= other.end && Math.abs(other.lateralAt(s) - l) <= FORMAT_STEP_METERS,
       );
       requireCourse(
         joined !== (free !== null),

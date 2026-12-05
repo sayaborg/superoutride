@@ -10,12 +10,12 @@ import { CourseInputError } from './course-diagnostics.js';
 export const MAXIMUM_VEHICLE_REACH = 4;
 
 /**
- * Metres: how close a solid wall's end must lie to a course limit or another solid wall to join it. It absorbs only the
- * arithmetic of reading one line through two compiled readers; authors join lines by referring to the same Boundary.
- * Form and cleaning operations read a shift within it as none, for the same arithmetic (`readShift`). It is the step
- * to which the format writes laterals, the micrometre, to which the plan's clearance writes its clip line.
+ * Metres: the step to which the format writes lengths, the micrometre; lengths that differ by less are the same. So a
+ * solid wall's end joins a course limit or another solid wall it lies within it of, reading one line through two
+ * compiled readers (authors join lines by referring to the same Boundary); form and cleaning operations read a shift
+ * within it as none (`readShift`); and the plan's clearance writes its clip line to it.
  */
-export const JOIN_TOLERANCE_METERS = 1e-6;
+export const FORMAT_STEP_METERS = 1e-6;
 
 export interface CompiledPlanLateralDomain {
   readonly stations: readonly number[];

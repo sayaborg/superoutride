@@ -1,4 +1,4 @@
-import { JOIN_TOLERANCE_METERS } from '../../src/course/course-coordinate-domain.js';
+import { FORMAT_STEP_METERS } from '../../src/course/course-coordinate-domain.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { readCourseDocument } from '../../src/course/course-document.js';
 import type { CourseJoints } from '../../src/course/course-geometry.js';
@@ -122,10 +122,10 @@ function lineShift(a: ResolvedLine, b: ResolvedLine): number {
 }
 
 /**
- * A measured shift as form and cleaning operations report it: one within `JOIN_TOLERANCE_METERS`, the arithmetic of
- * reading one line through two compiled readers, is none.
+ * A measured shift as form and cleaning operations report it: one within `FORMAT_STEP_METERS`, the format's step,
+ * is none: lengths that differ by less are the same.
  */
-export const readShift = (shift: number) => (shift <= JOIN_TOLERANCE_METERS ? 0 : shift);
+export const readShift = (shift: number) => (shift <= FORMAT_STEP_METERS ? 0 : shift);
 
 /**
  * How far a Section's resolved elements move from one reading to another, pair by pair in their order (repeats as
