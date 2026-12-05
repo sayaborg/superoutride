@@ -1,4 +1,4 @@
-import { JOIN_TOLERANCE_METERS } from '../../src/course/compiler/course-walls.js';
+import { JOIN_TOLERANCE_METERS } from '../../src/course/course-coordinate-domain.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { readCourseDocument } from '../../src/course/course-document.js';
 import type { CourseJoints } from '../../src/course/course-geometry.js';

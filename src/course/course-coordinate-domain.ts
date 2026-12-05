@@ -9,6 +9,13 @@ import { CourseInputError } from './course-diagnostics.js';
  */
 export const MAXIMUM_VEHICLE_REACH = 4;
 
+/**
+ * Metres: how close a solid wall's end must lie to a course limit or another solid wall to join it. It absorbs only the
+ * arithmetic of reading one line through two compiled readers; authors join lines by referring to the same Boundary.
+ * Form and cleaning operations read a shift within it as none, for the same arithmetic (`readShift`).
+ */
+export const JOIN_TOLERANCE_METERS = 1e-6;
+
 export interface CompiledPlanLateralDomain {
   readonly stations: readonly number[];
   lateralAt(s: number, out: Writable<{ left: number; right: number }>): { left: number; right: number };

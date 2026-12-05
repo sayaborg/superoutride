@@ -6,19 +6,12 @@ import type { CompiledCoursePosition } from '../course-geometry.js';
 import type { CourseBarrierLine } from '../course-barriers.js';
 import type { CourseObject } from '../course-objects.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
-import { materialOuterEdges } from '../course-coordinate-domain.js';
+import { JOIN_TOLERANCE_METERS, materialOuterEdges } from '../course-coordinate-domain.js';
 import type { StripMaterial } from '../strip-material.js';
 import type { StripGround } from '../strip-ground.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
 import { compileCourseStripColor } from './course-strip-ground.js';
 import type { WorkSlices } from '../../core/work-slices.js';
-
-/**
- * Metres: how close a solid wall's end must lie to a course limit or another solid wall to join it. It absorbs only the
- * arithmetic of reading one line through two compiled readers; authors join lines by referring to the same Boundary.
- * Form and cleaning operations read a shift within it as none, for the same arithmetic (`readShift`).
- */
-export const JOIN_TOLERANCE_METERS = 1e-6;
 
 /**
  * A wall resolved on its Section: its Boundary and station interval with the authored record, and its picture as a color
