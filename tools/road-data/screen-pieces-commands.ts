@@ -14,7 +14,12 @@ import { atomicWrite } from '../course/authoring-io.js';
 import { positionMetres, type ProgramClock } from './out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from './enduro-racer/enduro-racer-rom.js';
 import { positionMetres as enduroRacerPositionMetres, readStages } from './enduro-racer/enduro-racer-road.js';
-import { CYCLE, readEnduroRacerScreen, type EnduroRacerScreen } from './enduro-racer/enduro-racer-screen.js';
+import {
+  CYCLE,
+  readEnduroRacerScreen,
+  ROW_PARTS as ENDURO_RACER_ROW_PARTS,
+  type EnduroRacerScreen,
+} from './enduro-racer/enduro-racer-screen.js';
 import { assemblePrograms, type OutrunPrograms, OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import {
   lineDistances,
@@ -59,7 +64,12 @@ import {
 import { LOOK_PLACES, PVI_ROWS, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
 import { assembleFinalLap2, FINAL_LAP_2_ROMS } from './final-lap-2/final-lap-2-rom.js';
 import { intervalMetres, LAP_UNITS, readNames, readSlopeTables } from './final-lap-2/final-lap-2-road.js';
-import { finalLap2Inputs, finalLap2LapFrames, readProjection } from './final-lap-2/final-lap-2-screen-frames.js';
+import {
+  finalLap2Inputs,
+  finalLap2LapFrames,
+  readProjection,
+  ROW_PARTS as FINAL_LAP_2_ROW_PARTS,
+} from './final-lap-2/final-lap-2-screen-frames.js';
 import { assembleCiscoHeatMain, assembleCiscoHeatRoadCpu, CISCO_HEAT_ROMS } from './cisco-heat/cisco-heat-rom.js';
 import { positionMetres as ciscoHeatPositionMetres } from './cisco-heat/cisco-heat-road.js';
 import {
@@ -108,8 +118,8 @@ export interface SolveRule {
 }
 
 /**
- * An original's rule: its look held within `width` rows of L* (OUTRUN's and TURBO OUTRUN's their row step, the others'
- * half a row, `PVI_ROWS`); its least vertical radii's grade rates (`VERTICAL_RADII`), over a crest falling and through a
+ * An original's rule: its look held within `width` rows of L*, its original's row step (OUTRUN's and TURBO OUTRUN's
+ * `rowWords`, ENDURO RACER's and FINAL LAP 2's `ROW_PARTS`; CISCO HEAT's half a row, `PVI_ROWS`); its least vertical radii's grade rates (`VERTICAL_RADII`), over a crest falling and through a
  * dip rising, none where it has none; from two starts where `twoStarts`.
  */
 export function ruleOf(original: keyof typeof VERTICAL_RADII, width: number, twoStarts: boolean): SolveRule {
@@ -469,7 +479,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
                 { piece: 'cycle', inputs, cycles: 1 },
                 enduroRacerCycleFrames(screen, metres),
                 kepts.get('enduro-racer/cycle'),
-                ruleOf('enduro-racer', PVI_ROWS, starts),
+                ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),
               )
             : keptPiece('enduro-racer', 'cycle'),
       };
@@ -486,7 +496,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
               { piece: name, inputs, cycles },
               frames,
               kepts.get(`enduro-racer/${name}`),
-              ruleOf('enduro-racer', PVI_ROWS, starts),
+              ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),
             );
           },
         };
@@ -505,7 +515,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             head,
             lap,
             kepts.get(`final-lap-2/${name}`),
-            ruleOf('final-lap-2', PVI_ROWS, starts),
+            ruleOf('final-lap-2', 1 / FINAL_LAP_2_ROW_PARTS, starts),
           );
         },
       }));

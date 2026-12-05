@@ -12,6 +12,12 @@ import { ROAD_LINE_OFFSET } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { INTERVAL_UNITS, INTERVALS, LAP_UNITS } from './final-lap-2-road.js';
 
+/**
+ * The parts of a row the slave holds a line's row in: its 0x1608 lays one line a row, and its 0x21A8 copies line n to
+ * one word of the road's line memory, one screen row (`readProjection`), so its row step is a whole row.
+ */
+export const ROW_PARTS = 1;
+
 /** The slave's road lines' projection, as its 0x1608 lays them. */
 export interface Projection {
   /** The nearest line's depth, and the depth past which no line lies. */

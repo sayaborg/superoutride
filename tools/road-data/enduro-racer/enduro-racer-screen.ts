@@ -224,6 +224,12 @@ export const inStage3 = (position: number, stagePositions: number) => Math.floor
 export const LEVEL_WORDS: Int16Array = Int16Array.from({ length: WORDS }, () => LEVEL_WORD);
 
 /**
+ * The parts of a row the program holds a segment's ends in (S 0x6E6): d1 = ((bottom − top) × 128) ÷ d2, each end summed
+ * in 128ths of a row (`lineRows`), so its row step is 1/128 row.
+ */
+export const ROW_PARTS = 128;
+
+/**
  * Each laid line's row (`ROAD_LINES`, near to far) for 16 words (S 0x6E6): the road from `top` to `bottom` in 16
  * segments, the farthest first. Σ the words' 16-bit sum; d2 = Σ shifted right 6 bits (1 where 0); d1 = ((bottom − top)
  * × 128) ÷ d2 to a signed 16-bit value; segment j spans s16((word j × d1) shifted right 6 bits) ÷ 128 rows; line r in
@@ -233,9 +239,9 @@ export function lineRows(words: Int16Array, top: number, bottom: number): Float6
   let sum = 0;
   for (const w of words) sum = s16(sum + w);
   const d2 = sum >> 6 || 1;
-  const d1 = s16(Math.trunc(((bottom - top) * 128) / d2));
+  const d1 = s16(Math.trunc(((bottom - top) * ROW_PARTS) / d2));
   const ends = [0];
-  for (const w of words) ends.push(ends.at(-1)! + s16(Math.floor((w * d1) / 64)) / 128);
+  for (const w of words) ends.push(ends.at(-1)! + s16(Math.floor((w * d1) / 64)) / ROW_PARTS);
   const y = ends.map((e) => top + e);
   return ROAD_LINES.map((r) => {
     const j = Math.min(WORDS - 1, Math.floor((r - 1) / 8)),
