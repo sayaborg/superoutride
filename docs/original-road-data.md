@@ -648,7 +648,9 @@ boards, each on the road or at its height above it; its skies, each from the sta
 original places them (CONTINENTAL CIRCUS's); its finish at its line, and its start gate in the
 Section returning to it by [the grid](#the-grid), each slot within its limits, a slot in a lane at its lane's centre;
 and a surface's Strip may reach beyond the road, its ground's second shade as far as its limits, or follow a line
-along the lap (CONTINENTAL CIRCUS's pit lanes), a Boundary in each Section it reaches.
+along the lap (CONTINENTAL CIRCUS's pit lanes), a Boundary in each Section it reaches; and an invisible solid wall may
+follow such a line within one Section (FINAL LAP 2's underpass's), its ends free, or the conversion stops
+(`contractUnmet`).
 
 ### Places and patterns
 
@@ -1431,12 +1433,6 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   the conversion.
 - **Its name.** POLE POSITION II's keep its things' names; the other originals' are
   `<original>-joined-<its first drawn piece's id>`.
-- **A passage.** A thing a vehicle passes through along a stretch, a tunnel or a bridge an original draws as one face,
-  is its picture laid again at equal steps over the stretch, so fine that the eye at the player's height sees nothing
-  through them (K, 2026-11-06, `passageSteps`): in each column of its opening whose edge lies above the eye, g that
-  edge's height above the eye, t the picture's colored rows above it and D the nearest depth at which it is on the
-  screen (the near plane's, or g × f ÷ the horizon's row), a step at most t × D ÷ g, the steps the fewest of equal
-  length within the least. A board is drawn at its base point's depth, so a vehicle's heading and lateral do not enter.
 
 ### Tunnels
 

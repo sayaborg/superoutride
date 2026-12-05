@@ -8,7 +8,7 @@ import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
-import { VERTICAL_RADII } from '../shared/shared-constants.js';
+import { PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
@@ -47,7 +47,7 @@ import {
 } from './final-lap-2-scenery.js';
 import { finalLap2Boards, underpassBoards } from './final-lap-2-boards.js';
 import { limitsReader, type StepLimits } from './final-lap-2-limits.js';
-import { passageSteps } from '../shared/passage-steps.js';
+import { crossings } from '../shared/overpasses.js';
 import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
@@ -411,18 +411,28 @@ export function finalLap2Courses(set: RomSet) {
     // The narrowest road and where it lies, and where its middle lies farthest from P.
     const narrowest = left.reduce((k, x, j) => (x > left[k]! ? j : k), 0);
     const lane = across.width / 2;
-    // Each underpass's passage: its picture and its bands again at equal steps over the stretch where its walls hit, on
-    // the lap as laid, so fine that the eye sees nothing through them (`passageSteps`); each its walls.
-    const passages = underpasses[c]!.map((o) => {
-      const [from, to] = [-1, 1].map((side) => station(o.step * STEP_UNITS + side * reachUnits.walls));
-      const steps = passageSteps(
-        underpassBoard!.source,
-        { x: underpassBoard!.layout.x, base: underpassBoard!.layout.y, half: opening / pixel.object },
-        pixel.object * PIXEL_ASPECT,
-        to! - from!,
-      );
-      return { o, from: from!, to: to!, steps };
+    // Each underpass: its picture and its bands once, where the lap as laid passes under itself (K, 2026-12-04), the
+    // lower of its crossing's two passages; and the stretch the master hits its walls over, moved with it, each wall a
+    // line along its part's middle, its ends the part.
+    const crossed = crossings(pieces, length, PASSAGE_STEP);
+    const heightAt = profileOf(road.bends, [], road.kinks).height;
+    const placed = underpasses[c]!.map((o) => {
+      if (crossed.length !== 1)
+        throw contractUnmet(`FINAL LAP 2's ${names[c]} has an underpass but crosses itself ${crossed.length} times`);
+      const s = crossed[0]!.reduce((x, y) => (heightAt(y) < heightAt(x) ? y : x));
+      const table = station(o.step * STEP_UNITS);
+      const [from, to] = [-1, 1].map((side) => s + station(o.step * STEP_UNITS + side * reachUnits.walls) - table);
+      return { o, s, table, from: from!, to: to! };
     });
+    const wallLines = placed.flatMap(({ o, from, to }, k) =>
+      walls.map((part, j) => ({
+        id: `underpass-${k + 1}-${j ? 'right' : 'left'}`,
+        knots: [from, to].map((at) => [at, o.x * lateral + part.across] as const),
+        free: part.width,
+        from,
+        to,
+      })),
+    );
     // Its limits, the program's ([FINAL LAP 2's road
     // across](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)): each step's at its start, straight
     // between.
@@ -444,14 +454,14 @@ export function finalLap2Courses(set: RomSet) {
           body: half === null ? null : Math.min(2 * half * lateral, board.colored),
         };
       }),
-      ...passages.flatMap(({ o, from, steps }) =>
-        Array.from({ length: steps.boards }, (_, k) => {
-          const at = from + steps.step * k;
-          return [
-            { image: underpassBoard!.name, body: walls.length ? walls : null },
-            ...underpassBoard!.bands.map((b) => ({ image: b.name, body: null })),
-          ].map((board) => ({ s: at, lateral: o.x * lateral, palette: paletteName(0), ...board }));
-        }).flat(),
+      ...placed.flatMap(({ o, s }) =>
+        [underpassBoard!, ...underpassBoard!.bands].map((board) => ({
+          s,
+          lateral: o.x * lateral,
+          image: board.name,
+          palette: paletteName(0),
+          body: null,
+        })),
       ),
     ];
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
@@ -512,6 +522,8 @@ export function finalLap2Courses(set: RomSet) {
       // The skies' pixel 0, the line's heading, at the camera's centre at the course's start.
       skyYawOrigin: skyYawOrigin(0, bandTurn(BACK_WIDTH)),
       objects,
+      lines: wallLines.map(({ id, knots }) => ({ id, knots })),
+      walls: wallLines.map(({ id, from, to, free }) => ({ line: id, from, to, free })),
       limits,
       lane,
       leastLaneRadius: laneRadius(lane),
@@ -534,18 +546,17 @@ export function finalLap2Courses(set: RomSet) {
       pictureEdge: round3(across.edge),
       limits: limitsReport(stepLimits, limits, lateral, station, length, objects, across.edge),
       objects: scenery[c]!.length,
-      underpasses: passages.map(({ o, from, to, steps }) => ({
-        at: round3(station(o.step * STEP_UNITS)),
+      // Where it crosses itself, its two passages' stations and heights before the vertical curves, metres.
+      passagesCrossing: crossed.map((x) => ({ at: x.map(round1), heights: x.map((s) => round3(heightAt(s))) })),
+      underpasses: placed.map(({ o, s, table, from, to }) => ({
+        at: round3(s),
+        // Its table's station, and how far it moved from it.
+        table: round3(table),
+        moved: round3(s - table),
         lateral: round3(o.x * lateral),
-        // Its passage: where its walls hit, and its sound; its boards' step and count, and what sets the step (metres).
-        passage: [round3(from), round3(to)],
-        sound: [-1, 1].map((side) => round3(station(o.step * STEP_UNITS + side * reachUnits.sound))),
-        step: round3(steps.step),
-        boards: steps.boards,
-        g: round3(steps.g),
-        t: round3(steps.t),
-        D: round3(steps.D),
-        most: round3(steps.d),
+        // Where its walls hit, and its sound, metres.
+        walls: [round3(from), round3(to)],
+        sound: [-1, 1].map((side) => round3(s + station(o.step * STEP_UNITS + side * reachUnits.sound) - table)),
       })),
       gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       heights: {

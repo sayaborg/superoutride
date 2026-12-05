@@ -110,11 +110,22 @@ export function layCourse(options: {
   /** The road's surface drawn over its bands, as its picture draws it (FINAL LAP 2's), in its order. */
   readonly surface?: readonly SurfaceStrip[];
   /**
-   * Lines along the lap the surface's Strips may follow (CONTINENTAL CIRCUS's pit lanes): each a Boundary `id`, its
+   * Lines along the lap the surface's Strips or walls may follow (CONTINENTAL CIRCUS's pit lanes, FINAL LAP 2's
+   * underpass's walls): each a Boundary `id`, its
    * laterals, metres right of P, at stations of the lap, straight between, written in each Section it reaches with its
    * knots within and its laterals where the Section cuts it.
    */
   readonly lines?: readonly { readonly id: string; readonly knots: readonly (readonly [number, number])[] }[];
+  /**
+   * Invisible solid walls (FINAL LAP 2's underpass's): each along the line `line` of `lines` from and to stations of the
+   * lap, within one Section, its ends free and `free` metres thick.
+   */
+  readonly walls?: readonly {
+    readonly line: string;
+    readonly from: number;
+    readonly to: number;
+    readonly free: number;
+  }[];
   /** The sky's yaw origin at the course's start, degrees. */
   readonly skyYawOrigin: number;
   /**
@@ -173,6 +184,9 @@ export function layCourse(options: {
     checkpoints.map((c) => c.s),
   );
   const ends = [...starts.slice(1), length];
+  const walls = options.walls ?? [];
+  if (walls.some((w) => !(w.from < w.to) || !starts.some((a, i) => w.from >= a && w.to <= ends[i]!)))
+    throw contractUnmet(`${name}'s walls do not each lie within a Section`);
   // The grids from the line, in the last Section.
   const grids: StartGrids = {
     origin: { s: length, lateral: 0 },
@@ -303,7 +317,15 @@ export function layCourse(options: {
               ),
             ),
         ],
-        walls: [],
+        walls: walls
+          .filter((w) => w.from >= from && w.to <= to)
+          .map((w) => ({
+            boundary: w.line,
+            start: at(w.from),
+            end: positionAt(w.to),
+            solid: { freeStart: w.free, freeEnd: w.free },
+            strips: [],
+          })),
         sprites: repeated(
           options.objects
             .filter((o) => o.s >= from && (o.s < to || (last && o.s <= to)))

@@ -386,11 +386,11 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   the middle, the sign (0xE20 on and 0xE50 on, color 0xA); beside the lower, 0xB2C twice at either end; the beam (0xE80,
   0xE84, 0xE88 twelve times, 0x4E84, 0x4E80); three rows of the walls, two sprites at either end (0xE8C on from the
   left, 0x4E8C on from the right); all but the sign in color 0xC. It stands at its step's curve table position, its
-  lateral 3.79 m right of P (2,500 laterals): on JAPAN at 2,492.5 m, 152 m before the crossing's first passage at
-  2,644 m. The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
+  lateral 3.79 m right of P (2,500 laterals): on JAPAN at 2,492.5 m, before the crossing where it is laid
+  ([its place](#final-lap-2s-objects), below). The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
   object's each over 4 (`lsr.l #2`, `underpassReach`): within 0x64 of each other, 0x190 units (JAPAN's 2,484.3 to
   2,500.8 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
-  object's (`underpassOpening`), so its walls are two body parts, from that, 8.49 m, out to its colored columns, 1.40 m
+  object's (`underpassOpening`), so its walls are two parts, from that, 8.49 m, out to its colored columns, 1.40 m
   each; within 0x258, 0x960 units (2,443.1 to 2,544.2 m), it writes 0x80 to 0x460814, as the walls' hit writes
   0x460812 (the sound's), clearing it beyond.
 
@@ -437,18 +437,15 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   edge: each stands where the picture does (its station and lateral, its base point the picture's, outside the band),
   its bottom row the picture's.
 
-  **Its passage.** The picture and its band's two boards are one group, laid at equal steps from 0x190 units before its
-  place to 0x190 after (2,484.3 m to 2,500.8 m on the lap as laid), each with the walls: the steps so fine that the
-  eye at the player's height (`CAMERA_DEFINITION`) sees nothing through them (`passageSteps`). Only the opening's top
-  edge can show between two groups (beside it the band goes on beyond the walls): in each column of the opening above
-  the eye, g its height above the eye, t the picture's colored rows above it and D the nearest depth at which it is on
-  the screen (the near plane's, 2.5 m, or g × f ÷ the horizon's row), a step at most t × D ÷ g. The least is at the
-  opening's ends, beside the sign: g 2.10 m, t 2.09 m (the beam and the band), D 4.19 m, at most 4.17 m; so 4 steps of
-  4.12 m, 5 groups. A board is drawn at its base point's depth, so the car's heading and lateral do not enter. The
-  course's limits there are −6.45 m and 10.19 m from P and the opening −4.70 m to 12.28 m: the right limit lies within
-  it, so no car reaches the right wall; a car on the left shoulder meets the left wall (−6.10 m to −4.70 m), as the
-  original's does, its walls' stretch within its limit, and pushes it back; between the left limit and the wall's outer
-  edge lie 0.35 m, narrower than a car, so none passes outside the walls.
+  **Its place.** The picture and its band's two boards are laid once, where the lap as laid passes under itself (K,
+  2026-12-04): of the two passages where it crosses itself (`crossings`, 2,580.1 m and 4,928.2 m), the lower before
+  the vertical curves (5.31 m against 5.87 m), 2,580.1 m, 87.6 m after its table's place. Its walls' stretch moves with
+  it, the metres its 0x190 units span either side of its table's place (2,571.9 m to 2,588.3 m): each wall an invisible
+  solid wall (`walls` of `layCourse`) along the middle of its part, its ends free and as thick as the part (1.40 m), so
+  that a car on the shoulder meets the part's whole width at the stretch's start and, within it, its side passes the
+  part's middle no further. The course's limits there are −6.45 m and 10.19 m from P and the opening −4.70 m to 12.28
+  m: the right limit lies within it, so no car reaches the right wall; between the left limit and the left part's outer
+  edge (−6.10 m) lie 0.35 m, narrower than a car, so none passes outside the walls.
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
@@ -469,7 +466,7 @@ row a table summed over the four courses, each read where the master (M) or the 
 - **Objects (class 3)** (M 0xD778): each course's entries of class 3 from its table at 0x11900 to the place with its
   bit 15 set ([its objects](#final-lap-2s-objects)), each placed as its kind's board; a kind whose picture shows
   nothing (118, 119) is `empty`.
-- **The underpass (class 5)** (M 0xD778): the same lists' entries of class 5, each placed as the underpass's passage.
+- **The underpass (class 5)** (M 0xD778): the same lists' entries of class 5, each placed as the underpass.
 - **Face 0's first tiles** (M 0x2EE0): the table at 0x2F3C, a word a course, each placed as its back layer ([its
   skies](#its-skies)).
 - **The front's lists** (S 0x2030): each course's block's words from the end of its 16 offsets to its last list's

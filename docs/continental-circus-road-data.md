@@ -458,6 +458,11 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   that end lies within a nearer range (S 0x2EA2, 0x2EF6, 0x2F84 to 0x2F90). It is laid as a side face at its zone's end
   less 0x3E8 positions, where the original draws it over that nearer range (the original draws it at its farthest ahead
   of the car while the end lies farther, which no board does), `contcirc-zone-8003`.
+- **No tunnel.** MONACO's tunnel and JAPAN's bridge keep the sky (K, 2026-12-05): the sub program sets bit 3 of
+  0x845B0 at a tunnel's start (S 0x2C1A) and clears it at its end (S 0x2CB4), each with its sound, and the display reads
+  it once, at S 0x5922 (`btst #3`), to leave out four sprites of code 0x42A while it is set; the main program, which
+  writes the sky, never reads it. Neither is a [tunnel](original-road-data.md#tunnels): the sky is not changed, and
+  each thing and band of either (its starts and ends, its side faces and ceilings) is laid once, at its station.
 - **Ceilings** (type −1, S 0x6DCE: three columns 0x80 pixels apart on the screen at their full size on both axes, its
   top at its height, never hit) are bands across the road at the original's height (K, 2026-11-06): its picture its
   three columns from its lateral rightward, its bands both its outer column, the left one mirrored, with no body.
@@ -466,12 +471,9 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   laid. Its face, the descriptions of its tunnel's start's station (type 5) whose thing spans the road's centre, with
   that station's two side faces, is one band across the road (`contcirc-joined-31250`), its two edges and its span
   between them: its pieces drawn once, the side faces drawn over the face as the sprite list draws them, its bands the
-  right side face's outer column and its mirror. It is a passage ([Things of several
-  pieces](original-road-data.md#things-of-several-pieces)): laid again at equal steps from its station to its tunnel's
-  end's (type 6), so fine that the eye at the player's height sees nothing through them (`passageSteps`), its opening the
-  clear columns about its point on the ground (±7.52 m), the far edge the side faces the original draws there; its body
-  on its first step alone, its side faces' hits (the stretch its tunnel's start
-  and end bound, where its dark road, the zone, lies 0x258 positions later). The things under it (0x3126E, 0x3128C,
+  right side face's outer column and its mirror. It is laid once, at its station, as the ROM places it (K,
+  2026-12-05), with its body, its side faces' hits; its far edge is the side faces the original draws at its tunnel's
+  end (type 6). The things under it (0x3126E, 0x3128C,
   their lamps, 9.4 m either side of P) stand within its walls, beyond its opening, with their bodies.
 
 | Course | Band                                      | Metres from the line |
@@ -480,7 +482,7 @@ at its depth so that the nearer road hides it, as the original draws the road ov
 | MONACO | side face 0x29C44, its tunnel's mouth     | 1,495.9              |
 | MONACO | 30 ceilings 0x29C98, 12.4 m apart         | 1,508.8 to 1,867.6   |
 | MONACO | zone 0x8003's side face                   | 1,865.1              |
-| JAPAN  | its bridge, 10 steps 3.97 m apart         | 2,428.9 to 2,464.6   |
+| JAPAN  | its bridge                                | 2,428.9              |
 | JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,468.6              |
 | JAPAN  | side faces 0x3132C, 0x3135E               | 4,934.4              |
 
@@ -536,7 +538,7 @@ colors](#its-roads-colors)) and in its skies, whose pictures' copy at column 32 
 skies](#its-skies)); its pit lanes from their records' places less 0x2FD and their centres through every fourth sample
 ([Its pit lanes](#its-pit-lanes)); its pit lanes' things placed whatever the word 0x84590, with no body, its things'
 bodies fixed, and its checkpoints at their things' stations ([Its things placed](#its-things-placed)); its side faces
-hit, its zone's side face at its zone's end less 0x3E8 positions, and JAPAN's bridge's body on its first step alone
+hit, its zone's side face at its zone's end less 0x3E8 positions, and JAPAN's bridge's body at its station
 ([Its bands](#its-bands)). Three readings are closed as estimates, not confirmed, each with what would confirm it where
 it is stated: its rises' resolution, 1.5 units a sample ([Its heights](#its-courses-laid)); its skies' facing at the
 start ([Their facing](#its-skies)); and the 0x12C its program adds at a checkpoint read as time ([Its

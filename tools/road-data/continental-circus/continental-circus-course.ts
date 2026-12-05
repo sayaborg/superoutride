@@ -11,7 +11,6 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { crossings } from '../shared/overpasses.js';
 import { PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
-import { passageSteps } from '../shared/passage-steps.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
@@ -353,25 +352,6 @@ const bandOf = (t: ContinentalCircusThing, name = stemOf([t.address])): BandOf =
   sides: sideOf(t),
 });
 
-/**
- * A passage's face's opening ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
- * the clear columns about its point `x` in its row on the ground (`base` rows above its bottom edge), pixels either side.
- */
-function openingOf(face: {
-  readonly picture: { readonly width: number; readonly height: number; readonly pixels: ArrayLike<number> };
-  readonly x: number;
-  readonly base: number;
-}) {
-  const { width, height, pixels } = face.picture;
-  const row = (height - 1 - Math.round(face.base)) * width;
-  const point = Math.floor(face.x);
-  if (pixels[row + point]) throw contractUnmet("A passage's face has no opening at its point");
-  let [left, right] = [point, point];
-  while (left > 0 && !pixels[row + left - 1]) left--;
-  while (right < width - 1 && !pixels[row + right + 1]) right++;
-  return Math.min(face.x - left, right + 1 - face.x);
-}
-
 /** CONTINENTAL CIRCUS's courses, from the ROM set: each one's document and report. */
 export function continentalCircusCourses(set: RomSet) {
   const [main, sub, tiles] = [
@@ -420,8 +400,7 @@ export function continentalCircusCourses(set: RomSet) {
       throw contractUnmet(`${name}'s zone lies in a pit lane`);
     // Its stations' things, and its bands fixed on the screen ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)):
     // each side face and ceiling a band of its own; a tunnel's start whose thing spans the road's centre (JAPAN's
-    // bridge) that thing and its station's side faces one band across the road, a passage as far as the tunnel's end;
-    // and each zone of the zone task's side face's kind that face, its zone's end less its `nearer` positions.
+    // bridge) that thing and its station's side faces one band across the road; and each zone of the zone task's side face's kind that face, its zone's end less its `nearer` positions.
     const stations = lapThings(lap.records, pits, name).map((t) => ({ ...t, groups: joined(t.addresses) }));
     const spans = (group: readonly number[]) =>
       group.some((a) =>
@@ -429,16 +408,13 @@ export function continentalCircusCourses(set: RomSet) {
       );
     const isOf = (type: number) => (t: { addresses: readonly number[] }) =>
       t.addresses.some((a) => described(a).type === type);
-    const passages = stations.flatMap((t) => {
+    const bridges = stations.flatMap((t) => {
       const face = isOf(THING_TYPE.tunnelStart)(t) ? t.groups.find(spans) : undefined;
       if (!face) return [];
-      const end = stations.find((u) => u.at > t.at && isOf(THING_TYPE.tunnelEnd)(u));
-      if (!end) throw contractUnmet(`${name}'s passage at ${t.at} has no tunnel's end`);
       const addresses = t.addresses.filter((a) => face.includes(a) || described(a).type === THING_TYPE.sideFace);
       return [
         {
           at: t.at,
-          to: end.at,
           face,
           band: { name: stemOf(addresses), described: addresses.map(described), sides: 'both' as const },
         },
@@ -446,18 +422,18 @@ export function continentalCircusCourses(set: RomSet) {
     });
     const things = stations.map((t) => ({
       ...t,
-      things: t.groups.filter((g) => !passages.some((p) => p.at === t.at && p.face === g)),
+      things: t.groups.filter((g) => !bridges.some((p) => p.at === t.at && p.face === g)),
     }));
     const screenBands = [
       ...stations.flatMap((t) =>
         t.addresses
           .map(described)
           .filter(
-            (d) =>
-              d.type <= THING_TYPE.sideFace && !passages.some((p) => p.at === t.at && p.band.described.includes(d)),
+            (d) => d.type <= THING_TYPE.sideFace && !bridges.some((p) => p.at === t.at && p.band.described.includes(d)),
           )
           .map((d) => ({ at: t.at, band: bandOf(d) })),
       ),
+      ...bridges.map(({ at, band }) => ({ at, band })),
       ...lapZoneList
         .filter((z) => z.kind === zoneFace.kind)
         .map((z) => ({
@@ -469,9 +445,7 @@ export function continentalCircusCourses(set: RomSet) {
     // whether its side piece is laid; and the records before its line.
     const laidAt = (at: number) => [
       ...things.filter((t) => t.at === at).flatMap((t) => t.things.flat()),
-      ...[...screenBands, ...passages]
-        .filter((b) => b.at === at)
-        .flatMap((b) => b.band.described.map((d) => d.address)),
+      ...screenBands.filter((b) => b.at === at).flatMap((b) => b.band.described.map((d) => d.address)),
     ];
     const account = {
       name,
@@ -496,7 +470,7 @@ export function continentalCircusCourses(set: RomSet) {
       zones,
       pits,
       things,
-      fixed: { screenBands, passages },
+      screenBands,
       account,
     };
   });
@@ -517,7 +491,7 @@ export function continentalCircusCourses(set: RomSet) {
       main,
       sub,
       sprites,
-      laps.flatMap((l) => [...l.fixed.screenBands, ...l.fixed.passages].map((b) => b.band)),
+      laps.flatMap((l) => l.screenBands.map((b) => b.band)),
       pixelMetres,
       lateral,
     ).map((b) => [b.name, b]),
@@ -534,7 +508,7 @@ export function continentalCircusCourses(set: RomSet) {
   const levels = pitLaneLevels(main, attributes.openWords);
   const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
   const accountCourses: AccountCourse[] = [];
-  const courses = laps.map(({ id, c, name, lap, laid, station, heights, inputs, zones, pits, things, fixed }) => {
+  const courses = laps.map(({ id, c, name, lap, laid, station, heights, inputs, zones, pits, things, screenBands }) => {
     const { length, scale, report } = laid;
     const pieces = curvePlan(laid.intervals, scale);
     const model = inputs.model;
@@ -674,10 +648,8 @@ export function continentalCircusCourses(set: RomSet) {
         };
       }),
     );
-    // Its bands at their stations, each its picture, with its body, and its bands beyond its edges; a passage's at equal
-    // steps from its start as far as its tunnel's end, so fine that the eye sees nothing through them (`passageSteps`),
-    // its body on its first, at its start.
-    const bandsAt = (at: number, name: string, withBody: boolean) => {
+    // Its bands at their stations, each its picture, with its body, and its bands beyond its edges.
+    const bandsAt = (at: number, name: string) => {
       const band = bandBoards.get(name)!;
       return band.names.map((image, k) => ({
         s: at,
@@ -685,22 +657,10 @@ export function continentalCircusCourses(set: RomSet) {
         height: band.groundOffset + (k ? band.rise : 0),
         image,
         palette: band.palette,
-        body: k === 0 && withBody ? band.body : null,
+        body: k === 0 ? band.body : null,
       }));
     };
-    const { screenBands, passages } = fixed;
-    const steps = passages.map((p) => {
-      const { face } = bandBoards.get(p.band.name)!;
-      const [from, to] = [station(p.at), station(p.to)];
-      const laid = passageSteps(face.picture, { ...face, half: openingOf(face) }, pixelMetres * UP, to - from);
-      return { from, ...laid, name: p.band.name };
-    });
-    const bandObjects = [
-      ...screenBands.flatMap((b) => bandsAt(station(b.at), b.band.name, true)),
-      ...steps.flatMap((p) =>
-        Array.from({ length: p.steps }, (_, k) => bandsAt(p.from + k * p.step, p.name, k === 0)).flat(),
-      ),
-    ];
+    const bandObjects = screenBands.flatMap((b) => bandsAt(station(b.at), b.band.name));
     const checkpoints = things
       .filter((t) => t.addresses.some((a) => described(a).type === THING_TYPE.checkpoint))
       .map((t, k) => ({ id: `${id}-CP${k + 1}`, s: station(t.at) }));
@@ -787,15 +747,12 @@ export function continentalCircusCourses(set: RomSet) {
         bodies: objects.filter((o) => o.body).length,
         checkpoints: checkpoints.map((k) => round1(k.s)),
       },
-      // Its bands: each its image, station, metres from the line, and whether it has a body; its passages' steps.
-      bands: [
-        ...screenBands.map((b) => ({
-          image: b.band.name,
-          at: round1(station(b.at)),
-          body: !!bandBoards.get(b.band.name)!.body,
-        })),
-        ...steps.map((p) => ({ image: p.name, at: round1(p.from), steps: p.steps, step: round3(p.step) })),
-      ],
+      // Its bands: each its image, station, metres from the line, and whether it has a body.
+      bands: screenBands.map((b) => ({
+        image: b.band.name,
+        at: round1(station(b.at)),
+        body: !!bandBoards.get(b.band.name)!.body,
+      })),
       startFromLine: round3(-start),
       gridFromLine: [course.grid[0]!, course.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       // Its heights as laid, within its vertical curves.

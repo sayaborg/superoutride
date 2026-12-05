@@ -145,14 +145,12 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 
 ## Stage TW — Tunnels through windows
 
-K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen from before
-its knot ([Tunnels](content-and-gameplay.md#tunnels)). It replaces the passages (K, 2026-11-06), and the renderer
-draws no tunnel sides or ceilings. The format and the renderer (TW-1), and CHASE H.Q.'s and TOP SPEED's tunnels
-(TW-2), are on main. What remains, the old passages being removed in the stage's last PR:
-
-- **TW-3.** CONTINENTAL CIRCUS (a tunnel if bit 3 of 0x845B0 makes its sky one color, else its things once each) and
-  FINAL LAP 2 JAPAN's underpass (once, at its crossing, with its walls), then `passage-steps.ts`, its tests and the
-  passage documentation deleted.
+Finished. K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen
+from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides or ceilings.
+CHASE H.Q.'s and TOP SPEED's tunnels are laid so ([Tunnels](original-road-data.md#tunnels)). CONTINENTAL CIRCUS keeps
+its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things are laid once each at their stations.
+FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its walls' stretch with it. The passages
+(K, 2026-11-06) are gone.
 
 ## Stage NSR — The NSR500 of 1984 and SUPER HANG-ON's one-make
 
