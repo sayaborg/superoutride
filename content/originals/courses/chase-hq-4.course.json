@@ -1056,51 +1056,6 @@
           "kind": "sprite",
           "image": "chasehq-319",
           "palette": "p149",
-          "at": { "joint": "c3", "offset": 0 },
-          "lateral": -19.508108,
-          "groundOffset": 0.032645,
-          "body": [{ "across": 0, "width": 8.2, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-339",
-          "palette": "p149",
-          "at": { "joint": "c3", "offset": 0 },
-          "lateral": 13.475676,
-          "groundOffset": 0.032645,
-          "body": [{ "across": 0, "width": 8.2, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-339",
-          "palette": "p149",
-          "at": { "joint": "c3", "offset": 8.445822 },
-          "lateral": 13.475676,
-          "groundOffset": 0.032645,
-          "body": [{ "across": 0, "width": 8.2, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-341",
-          "palette": "p128",
-          "at": { "joint": "c3", "offset": 11.51703 },
-          "lateral": -11.675676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.175, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-339",
-          "palette": "p149",
-          "at": { "joint": "c4", "offset": -7.67802 },
-          "lateral": 13.475676,
-          "groundOffset": 0.032645,
-          "body": [{ "across": 0, "width": 8.2, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-319",
-          "palette": "p149",
           "at": { "joint": "c4", "offset": 0 },
           "lateral": -19.508108,
           "groundOffset": 0.032645,
@@ -6656,12 +6611,30 @@
         },
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 0 },
+          "lateral": 0,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-3ab",
           "palette": "p068",
           "at": { "joint": "c0", "offset": 2.303406 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [{ "across": 0.19375, "width": 0.3875, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 2.303406 },
+          "lateral": 1.426014,
+          "groundOffset": 0,
+          "body": null
         },
         {
           "kind": "sprite",
@@ -6674,12 +6647,30 @@
         },
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 4.606812 },
+          "lateral": 2.009797,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-3ab",
           "palette": "p068",
           "at": { "joint": "c0", "offset": 6.910218 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [{ "across": 0.19375, "width": 0.3875, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 6.910218 },
+          "lateral": 2.453716,
+          "groundOffset": 0,
+          "body": null
         },
         {
           "kind": "sprite",
@@ -6692,12 +6683,30 @@
         },
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 9.981426 },
+          "lateral": 2.940203,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-3ab",
           "palette": "p068",
           "at": { "joint": "end", "offset": -12.284831999999996 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [{ "across": 0.19375, "width": 0.3875, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -12.284831999999996 },
+          "lateral": 3.250338,
+          "groundOffset": 0,
+          "body": null
         },
         {
           "kind": "sprite",
@@ -6710,12 +6719,30 @@
         },
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -9.981426 },
+          "lateral": 3.530068,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-3ab",
           "palette": "p068",
           "at": { "joint": "end", "offset": -7.67802 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [{ "across": 0.19375, "width": 0.3875, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -7.67802 },
+          "lateral": 3.788514,
+          "groundOffset": 0,
+          "body": null
         },
         {
           "kind": "sprite",
@@ -6728,12 +6755,30 @@
         },
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -4.606812 },
+          "lateral": 4.101689,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-3ab",
           "palette": "p068",
           "at": { "joint": "end", "offset": -2.303406 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [{ "across": 0.19375, "width": 0.3875, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -2.303406 },
+          "lateral": 4.317568,
+          "groundOffset": 0,
+          "body": null
         }
       ],
       "environments": [
@@ -12602,6 +12647,51 @@
       "sprites": [
         {
           "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 0 },
+          "lateral": 4.521284,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 2.303406 },
+          "lateral": 4.715878,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 4.606812 },
+          "lateral": 4.898311,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 6.910218 },
+          "lateral": 5.071622,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 9.981426 },
+          "lateral": 5.290541,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
           "image": "chasehq-sprite-123",
           "palette": "p130",
           "at": { "joint": "c0", "offset": 12.284832 },
@@ -12898,6 +12988,51 @@
           "body": null
         },
         {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 12.284832 },
+          "lateral": 5.445608,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 14.588238 },
+          "lateral": 5.594595,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 16.891644 },
+          "lateral": 5.7375,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 19.962852 },
+          "lateral": 5.919932,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 22.266258 },
+          "lateral": 6.050676,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
           "kind": "repeat",
           "every": 8.445822,
           "count": 3,
@@ -13088,6 +13223,366 @@
               "body": null
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 24.569664 },
+          "lateral": 6.178378,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 26.87307 },
+          "lateral": 6.3,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 29.176476 },
+          "lateral": 6.418581,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 31.479882 },
+          "lateral": 6.531081,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 34.55109 },
+          "lateral": 6.677027,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 36.854496 },
+          "lateral": 6.783446,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 39.157903 },
+          "lateral": 6.883784,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 41.461309 },
+          "lateral": 6.984122,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 44.532517 },
+          "lateral": 7.111824,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 46.835923 },
+          "lateral": 7.203041,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 49.139329 },
+          "lateral": 7.291216,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 51.442735 },
+          "lateral": 7.376351,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 53.746141 },
+          "lateral": 7.461486,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 56.049547 },
+          "lateral": 7.543581,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 59.120755 },
+          "lateral": 7.646959,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 61.424161 },
+          "lateral": 7.722973,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 63.727567 },
+          "lateral": 7.795946,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 66.030973 },
+          "lateral": 7.865878,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 69.102181 },
+          "lateral": 7.960135,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 71.405587 },
+          "lateral": 8.023986,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 73.708993 },
+          "lateral": 8.087838,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 76.012399 },
+          "lateral": 8.151689,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 78.315805 },
+          "lateral": 8.2125,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 80.619211 },
+          "lateral": 8.27027,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 83.690419 },
+          "lateral": 8.346284,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 85.993825 },
+          "lateral": 8.397973,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 88.297231 },
+          "lateral": 8.452703,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 90.600637 },
+          "lateral": 8.501351,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 93.671845 },
+          "lateral": 8.568243,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 95.975251 },
+          "lateral": 8.613851,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 98.278657 },
+          "lateral": 8.659459,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 100.582063 },
+          "lateral": 8.702027,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 102.885469 },
+          "lateral": 8.744595,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 105.188875 },
+          "lateral": 8.784122,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 108.260083 },
+          "lateral": 8.835811,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c0", "offset": 110.563489 },
+          "lateral": 8.872297,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c1", "offset": -108.260083 },
+          "lateral": 8.908784,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c1", "offset": -105.956677 },
+          "lateral": 8.94223,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c1", "offset": -102.885469 },
+          "lateral": 8.984797,
+          "groundOffset": 0,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-38b",
+          "palette": "p068",
+          "at": { "joint": "c1", "offset": -100.582063 },
+          "lateral": 9.015203,
+          "groundOffset": 0,
+          "body": null
         },
         {
           "kind": "sprite",
@@ -21426,39 +21921,129 @@
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "s18", "offset": 11.517031 },
-          "lateral": -15.275676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-319",
+          "palette": "p149",
+          "at": { "joint": "s18", "offset": 0 },
+          "lateral": -19.508108,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "s18", "offset": 11.517031 },
-          "lateral": 11.675676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "s18", "offset": 0 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "end", "offset": -13.052634 },
-          "lateral": -15.275676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "s18", "offset": 0 },
+          "lateral": 9.875676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "end", "offset": -13.052634 },
-          "lateral": 11.675676,
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "s18", "offset": 8.445823 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "s18", "offset": 8.445823 },
+          "lateral": 9.875676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "s18", "offset": 16.891645 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "s18", "offset": 16.891645 },
+          "lateral": 9.875676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-31a",
+          "palette": "p150",
+          "at": { "joint": "end", "offset": -24.569664 },
+          "lateral": -19.508108,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "end", "offset": -24.569664 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "end", "offset": -24.569664 },
+          "lateral": 9.875676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "end", "offset": -16.123842 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "end", "offset": -16.123842 },
+          "lateral": 9.875676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "end", "offset": -7.67802 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "end", "offset": -7.67802 },
+          "lateral": 9.875676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
         }
       ],
       "environments": [
@@ -22271,6 +22856,24 @@
       "walls": [],
       "sprites": [
         {
+          "kind": "sprite",
+          "image": "chasehq-31a",
+          "palette": "p150",
+          "at": { "joint": "c0", "offset": 0 },
+          "lateral": -19.508108,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 0 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 24.569664,
           "count": 6,
@@ -22395,75 +22998,219 @@
         },
         {
           "kind": "sprite",
-          "image": "chasehq-342",
-          "palette": "p128",
-          "at": { "joint": "c0", "offset": 11.51703 },
-          "lateral": -11.675676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.175, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-342",
-          "palette": "p128",
-          "at": { "joint": "c0", "offset": 11.51703 },
+          "image": "chasehq-376",
+          "palette": "p146",
+          "at": { "joint": "c0", "offset": 0 },
           "lateral": 11.675676,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.175, "movable": null }]
+          "body": [{ "across": 0, "width": 2.1, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c0", "offset": 36.086694 },
-          "lateral": -15.275676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 8.445822 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c0", "offset": 36.086694 },
-          "lateral": 15.275676,
+          "image": "chasehq-376",
+          "palette": "p146",
+          "at": { "joint": "c0", "offset": 8.445822 },
+          "lateral": 11.675676,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "body": [{ "across": 0, "width": 2.1, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c1", "offset": -37.622298 },
-          "lateral": -15.275676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 16.891644 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c1", "offset": -37.622298 },
-          "lateral": 15.275676,
+          "image": "chasehq-376",
+          "palette": "p146",
+          "at": { "joint": "c0", "offset": 16.891644 },
+          "lateral": 11.675676,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "body": [{ "across": 0, "width": 2.1, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c1", "offset": -13.052634 },
-          "lateral": -15.275676,
-          "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "image": "chasehq-319",
+          "palette": "p149",
+          "at": { "joint": "c0", "offset": 24.569664 },
+          "lateral": -19.508108,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "chasehq-357",
-          "palette": "p181",
-          "at": { "joint": "c1", "offset": -13.052634 },
-          "lateral": 15.275676,
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 24.569664 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "c0", "offset": 24.569664 },
+          "lateral": 13.475676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 33.015486 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "c0", "offset": 33.015486 },
+          "lateral": 13.475676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c0", "offset": 41.461309 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-339",
+          "palette": "p149",
+          "at": { "joint": "c0", "offset": 41.461309 },
+          "lateral": 13.475676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 8.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-31a",
+          "palette": "p150",
+          "at": { "joint": "c1", "offset": -49.139328 },
+          "lateral": -19.508108,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 4.05, "movable": null }]
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c1", "offset": -49.139328 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "c1", "offset": -49.139328 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c1", "offset": -40.693506 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "c1", "offset": -40.693506 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c1", "offset": -32.247684 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33a",
+          "palette": "p150",
+          "at": { "joint": "c1", "offset": -32.247684 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-31b",
+          "palette": "p151",
+          "at": { "joint": "c1", "offset": -24.569664 },
+          "lateral": -19.508108,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.35, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-353",
+          "palette": "p141",
+          "at": { "joint": "c1", "offset": -24.569664 },
+          "lateral": -11.675676,
+          "groundOffset": 0.032645,
+          "body": [{ "across": 0, "width": 1.925, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33b",
+          "palette": "p151",
+          "at": { "joint": "c1", "offset": -24.569664 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.35, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33b",
+          "palette": "p151",
+          "at": { "joint": "c1", "offset": -16.123842 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.35, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "chasehq-33b",
+          "palette": "p151",
+          "at": { "joint": "c1", "offset": -7.67802 },
+          "lateral": 13.475676,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 8.35, "movable": null }]
         },
         {
           "kind": "sprite",
