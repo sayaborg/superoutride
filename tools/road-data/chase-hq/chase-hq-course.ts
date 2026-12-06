@@ -92,12 +92,17 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 20;
+export const CHASE_HQ_CONVERSION_VERSION = 21;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
 /** A stage's course's side, the branch of its fork its class runs. */
 const sideOf = (stage: number) => (CHASE_HQ_SIDES[stage] === 'R' ? 'right' : 'left');
+/**
+ * The records a record's things are put out ahead of the camera (M 0x8F44); at a stage's start the camera's record's
+ * and the five after it at once (M 0x8FD6 to 0x902E).
+ */
+const SPAWN_AHEAD = 6;
 /** The sky's picture of a far set, a background mode and a scene. */
 const skyName = (set: number, mode: number, scene: number) => `chase-hq-sky-${set}-${mode}-${scene}`;
 
@@ -166,17 +171,35 @@ export function chaseHqCourses(set: RomSet) {
   // The things each course's records place, and their kinds' pictures, a pixel at its full size by the projection.
   const place = chaseHqPlacements(main);
   const metresAcross = lateralMetres(main);
-  const courseThings = Array.from({ length: STAGES }, (_, stage) =>
-    courseRecords(stage, sideOf(stage)).flatMap((r, k) =>
-      place(r.road, r.index, r.record).map((thing) => ({ ...thing, record: k })),
-    ),
-  );
+  // A record's things, put out as the camera enters the record six behind it, from the table of the road the camera
+  // is on (0x10A019, turned to the chase road as the camera enters it, M 0x8F12 to 0x8F24); none of record 6's, as the
+  // camera starts in record 0.
+  const spawned = (recs: ReturnType<typeof courseRecords>, k: number) =>
+    k === SPAWN_AHEAD
+      ? []
+      : place(recs[Math.max(0, k - SPAWN_AHEAD)]!.road, recs[k]!.index, recs[k]!.record).map((thing) => ({
+          ...thing,
+          record: k,
+        }));
+  const courseThings = Array.from({ length: STAGES }, (_, stage) => {
+    const recs = courseRecords(stage, sideOf(stage));
+    return recs.flatMap((_, k) => spawned(recs, k));
+  });
+  // The things of the fork's branch not taken: its first six records', put out as the course's are (M 0x9006 to
+  // 0x9020, 0x9052 to 0x9098).
+  const notTakenThings = Array.from({ length: STAGES }, (_, stage) => {
+    const recs = courseRecords(stage, sideOf(stage));
+    const others = courseRecords(stage, sideOf(stage) === 'left' ? 'right' : 'left');
+    const fork = others.findIndex((r, k) => r.road !== recs[k]!.road || r.section !== recs[k]!.section);
+    if (fork <= SPAWN_AHEAD) throw contractUnmet(`STAGE ${stage + 1}'s fork lies within the start's records`);
+    return others.slice(fork, fork + SPAWN_AHEAD).flatMap((_, j) => spawned(others, fork + j));
+  });
   // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth, larger than a picture may be, its
   // pieces.
   const sprites = assembleChaseHqSprites(set);
   const pixel = chaseHqPixelLaterals(main) * metresAcross;
   const kindsOf = (across?: 'gate' | 'mouth' | 'bank') =>
-    courseThings
+    [...courseThings, ...notTakenThings]
       .flat()
       .filter((thing) => thing.across === across)
       .map((thing) => thing.kind);
@@ -330,7 +353,6 @@ export function chaseHqCourses(set: RomSet) {
         throw contractUnmet(`A tunnel's near mouth at ${round1(entry.s)} m has no far one`);
       return [{ entry, exit }];
     });
-    const standing = things;
     const crossed = crossings(pieces, back + goal, STEP_METRES);
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
     // grade a step, which they are compared with.
@@ -363,6 +385,40 @@ export function chaseHqCourses(set: RomSet) {
     const narrowing = station(forkSteps - Math.round(masks.lanes.smoothing / STEP_METRES));
     const notTakenAt = (k: number) => station(forkSteps + (k * notTaken.step) / STEP_METRES);
     const forkEnd = notTakenAt(notTaken.steps);
+    /** The road not taken's P at station `s`, metres right of the course's, straight between its table's steps. */
+    const offsetAt = (s: number) => {
+      const k = (s - forkAt) / (notTakenAt(1) - forkAt),
+        k0 = Math.floor(k + 1e-9);
+      return notTaken.offset(k0) + (notTaken.offset(k0 + 1) - notTaken.offset(k0)) * (k - k0);
+    };
+    // The things beside the road not taken, those on it as it is drawn, each at its lateral from that road's P, its
+    // picture with no body: the car, held within its limits, reaches none, and one whose hit lies within them is
+    // reported (`reached`).
+    const notTakenRecord = notTakenThings[stage]![0]?.record;
+    if (notTakenRecord !== undefined && Math.abs(notTakenRecord * RECORD_METRES - (forkAt - back)) > 1e-6)
+      throw contractUnmet(`STAGE ${stage + 1}'s road not taken is not drawn from its branch's first record`);
+    const reached: { at: number; lateral: number; image: string }[] = [];
+    const besideThings = notTakenThings[stage]!.flatMap((thing) => {
+      const s = back + thing.record * RECORD_METRES + thing.ahead * POSITION_METRES;
+      const drawn = s >= forkAt - 1e-6 && s <= forkEnd + 1e-6;
+      (thing.table ? counted.tableThings : counted.eventThings).push(drawn);
+      if (!drawn) return [];
+      const lateral = offsetAt(s) + thing.lateral * metresAcross;
+      const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null }));
+      const [limitLeft, limitRight] = recordLimits(main, recordAt(at(s)));
+      const half = (thing.hit?.half ?? 0) * metresAcross;
+      if (
+        thing.hit?.middles.some(
+          (m) =>
+            Math.min(limitRight, lateral + m * metresAcross + half) -
+              Math.max(limitLeft, lateral + m * metresAcross - half) >
+            1e-6,
+        )
+      )
+        reached.push({ at: round1(s), lateral: round3(lateral), image: sprites[0]?.image ?? '' });
+      return [{ s, lateral, kind: thing.kind, record: thing.record, across: thing.across, hit: thing.hit, sprites }];
+    });
+    const standing = [...things, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
     // Its Sections' cuts: where its limits change and where the fork narrows; and in a long passage at a record's start
     // where the sprites since the cut before would pass the Section's `spritePlacements`, expanded.
     const firstCuts = [...limitsCut.map(recordStation), narrowing];
@@ -726,12 +782,6 @@ export function chaseHqCourses(set: RomSet) {
       frame: SectionFrame,
     ) => {
       const { positionAt } = frame;
-      const kOf = (s: number) => (s - forkAt) / (notTakenAt(1) - forkAt);
-      const offsetAt = (s: number) => {
-        const k = kOf(s),
-          k0 = Math.floor(k + 1e-9);
-        return notTaken.offset(k0) + (notTaken.offset(k0 + 1) - notTaken.offset(k0)) * (k - k0);
-      };
       // Every edge is straight between the table's steps, on which the lanes' steps lie.
       const knots = [
         a,
@@ -1035,8 +1085,9 @@ export function chaseHqCourses(set: RomSet) {
       // How many of its records' changes joined the change before them, as one.
       joined: recordChanges.length - changes.colors.length,
       ground: ground.left.map(([s, m]) => [round1(s), m]),
-      // Its things, those with a body, and its kinds.
+      // Its things, those with a body, and its kinds; those beside its road not taken, and any the car would reach.
       things: things.length,
+      notTaken: { things: besideThings.length, reached },
       bodies: things.filter((t) => t.sprites.some((sprite) => sprite.body)).length,
       kinds: new Set(things.map((t) => t.kind)).size,
       // Its tunnels, metres: each near mouth's and far mouth's knot.

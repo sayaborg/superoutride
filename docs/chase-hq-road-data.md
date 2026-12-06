@@ -139,7 +139,8 @@ the course's edge band to the road not taken's lanes; beyond them its colors alo
 record, where the course's lanes narrow (K, 2026-11-08), the road keeps the one picture the original draws until its
 mask changes, its body across its whole mask in metres and its material the road's to the limits, so that the road not
 taken begins where that picture's other side was and no ground shows between them. Where a fork lies in a tunnel, the
-road not taken lies wholly beyond its walls, its colors alone.
+road not taken lies wholly beyond its walls, its colors alone. The things of its first six records stand beside it
+([When they come out](#chase-hqs-objects)).
 
 Its road is striped by bank (`partedStrips`): a row's bank is its place on the road, eight a record from the stage's
 start, 3.07 m each (`bankPositions`, S 0x348C), written to the whole line and to both roads alike, so that its colors
@@ -233,8 +234,19 @@ Each course's things stand where its main program places them (`chase-hq-objects
   positions, where the composer draws it 42, 52, 89 and 135 rows above it and then past the screen's top; near the car
   both pass overhead. The original's banks keep the screen's middle however the road turns and take no hill, where the
   bands follow the road; the 32 rows it lifts them whatever their distance are not laid, and a band is as tall as its
-  distance draws it, not twice. A course stands 2,822 to 3,120 things of 50 to 84 kinds; those placed
+  distance draws it, not twice. A course stands 2,826 to 3,114 things of 50 to 84 kinds; those placed
   before the road laid on back or past its end are left out.
+- **When they come out.** The main program puts out a record's things six records ahead of the camera: at a stage's
+  start the camera's record's and the five after it at once (M 0x8FD6 to 0x902E), then a record's as the camera enters
+  the record six behind it (M 0x8F3A to 0x8F44), so the camera, starting in record 0, never puts out record 6's. Each
+  record's table is the road's the camera is on (0x10A019), which turns to the chase road only as the camera enters it
+  (M 0x8F12 to 0x8F24): the chase road's first six records take the approach road's table's entries for section 0's
+  first six records, laid by the chase road's own records. Where the record put out lies past its section's end and its
+  two next sections differ (M 0x9006 to 0x9020, 0x9052 to 0x9098), both branches' are put out: a course places the
+  first six records' things of the branch it does not take on its road not taken ([Its road
+  across](#its-road-across)), each at its lateral from that road's P, its picture with no body. The courses place 48,
+  23, 48, 60 and 46 such things; those whose hit lies within the course's limits, the posts along the road not taken's
+  P where it leaves the course's, are reported (`notTaken.reached`).
 - **Pictures.** A kind's picture is its pieces at their full size ([research notes](research/chase-hq.md#things)), laid
   in the order its sprite list is drawn, from the last entry, so its first piece is over those after it. Each piece is
   in its palette line's colors as the program fades them in (M 0x1484: entry e's word at 0x2C6D2 + 2e), pen 0
@@ -318,8 +330,8 @@ Its sky changes, road colors and tunnels are its records' own bytes; it has a ta
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
-(`chase-hq-sky-<set>-<mode>-<scene>`), their 181 things' pictures (`chasehq-<kind>`) and their mouths' 11 windows
-(`chasehq-<kind>-window`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 19).
+(`chase-hq-sky-<set>-<mode>-<scene>`), their 182 things' pictures (`chasehq-<kind>`) and their mouths' 11 windows
+(`chasehq-<kind>-window`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 21).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road
