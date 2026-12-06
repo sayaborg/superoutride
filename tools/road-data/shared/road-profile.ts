@@ -117,6 +117,11 @@ export const bendOf = ({ from, to, change }: Change): Bend => ({ from, to, curva
 
 /** A curve is written this much shorter at each end, so curves that meet stay apart through rounding, metres. */
 const CURVE_GAP = WRITTEN_SLACK;
+/**
+ * A kink on a cut between two Sections is written this far into the second, metres: a seam joins one grade, the grade
+ * before the kink.
+ */
+const KINK_PAST_SEAM = 0.01;
 
 /**
  * The stations of `road`'s lowest and highest points over `[0, lap)`, each the first from its start of equal ones: at a
@@ -159,25 +164,22 @@ export function withinRise(road: Pick<Profile, 'bends' | 'kinks'>, lap: number, 
  * its first and last knots' heights.
  */
 function tangentsMeet(
-  profile: Profile,
+  [g0, g2]: readonly [number, number],
   from: number,
-  to: number,
   size: number,
   knots: readonly { readonly y: number }[],
 ) {
-  const [g0, g2] = [profile.grade(from), profile.grade(to)];
   return (knots.at(-1)!.y - knots[0]!.y + g0 * from - g2 * (from + size)) / (g0 - g2);
 }
 
 /** Whether a Section's one bend leaves its curve no room: its ends' tangents meet beyond its nearer end's reach. */
 function onlyBendMeetsBeyond(
-  profile: Profile,
+  grades: readonly [number, number],
   from: number,
-  to: number,
   size: number,
   knots: readonly { readonly y: number }[],
 ) {
-  const s = tangentsMeet(profile, from, to, size, knots);
+  const s = tangentsMeet(grades, from, size, knots);
   return !(2 * Math.min(s - from, from + size - s) - 2 * CURVE_GAP >= 0);
 }
 
@@ -195,7 +197,17 @@ export function sectionProfile(
   joinsAfter: boolean,
   size = to - from,
 ) {
+  // The grade at each cut, the grade before a kink on it: a kink on the cut that starts a Section joined before is
+  // written just past it, a knot of no curve on that grade. A kink at 0 is the road's grade at its start, a lap's too.
+  const kinkOn = (at: number) =>
+    at <= 1e-6 ? 0 : profile.kinks.reduce((sum, k) => (Math.abs(k.at - at) <= 1e-6 ? sum + k.change : sum), 0);
+  const grades = [profile.grade(from) - (joinsBefore ? kinkOn(from) : 0), profile.grade(to) - kinkOn(to)] as const;
   const knots = [{ s: from, y: profile.height(from), curveLength: 0 }];
+  const pastSeam = joinsBefore && kinkOn(from) !== 0;
+  if (pastSeam) {
+    const past = computedValue(from + KINK_PAST_SEAM);
+    knots.push({ s: past, y: profile.height(from) + grades[0] * (past - from), curveLength: 0 });
+  }
   for (const { from: a, to: b } of profile.bends) {
     // A bend broken at a cut ends where the Section does, but for its station's rounding.
     if (a < from - 1e-6 || b > to + 1e-6) continue;
@@ -212,16 +224,27 @@ export function sectionProfile(
   for (const { at } of profile.kinks)
     if (at > from + 1e-6 && at < to - 1e-6) knots.push({ s: computedValue(at), y: profile.height(at), curveLength: 0 });
   knots.sort((p, q) => p.s - q.s);
+  // A curve that would reach back over a kink past the seam, as long as the room after the kink leaves it.
+  if (pastSeam && knots[2]) {
+    const room = micrometre(2 * (knots[2].s - knots[1]!.s) - 2 * CURVE_GAP);
+    knots[2] = { ...knots[2], curveLength: Math.max(0, Math.min(knots[2].curveLength, room)) };
+  }
+  // A kink past the seam and nothing else within, on a Section joined at both ends: a second knot halfway on, on the
+  // end's tangent, so that both grades hold and the stretch between them takes the kink's height past the seam.
+  if (pastSeam && joinsAfter && knots.length === 2) {
+    const half = computedValue((knots[1]!.s + to) / 2);
+    knots.push({ s: half, y: profile.height(half), curveLength: 0 });
+  }
   knots.push({ s: to, y: profile.height(to), curveLength: 0 });
   // One bend over a whole Section whose ends' tangents meet beyond it changes no grade but by rounding: no knot.
-  if (knots.length === 3 && joinsBefore && joinsAfter && onlyBendMeetsBeyond(profile, from, to, size, knots))
+  if (!pastSeam && knots.length === 3 && joinsBefore && joinsAfter && onlyBendMeetsBeyond(grades, from, size, knots))
     knots.splice(1, 1);
   const n = knots.length;
   if (n === 2 && joinsBefore && joinsAfter && size !== to - from) {
     // One grade over the whole Section, written longer or shorter than its stations: a knot of no curve on each end's
     // tangent, a third of the way in from it, so both grades hold and the height between them takes the difference.
     const [y0, y1] = [knots[0]!.y, knots[1]!.y];
-    const [g0, g1] = [profile.grade(from), profile.grade(to)];
+    const [g0, g1] = grades;
     const [a, b] = [computedValue(size / 3), computedValue((2 * size) / 3)];
     return [
       knots[0]!,
@@ -230,20 +253,20 @@ export function sectionProfile(
       knots[1]!,
     ];
   }
-  if (n === 3 && joinsBefore && joinsAfter) {
+  if (n === 3 && joinsBefore && joinsAfter && !pastSeam) {
     // One bend over the whole Section: its knot where the tangents at both its ends meet, so both grades hold.
-    const s = tangentsMeet(profile, from, to, size, knots);
+    const s = tangentsMeet(grades, from, size, knots);
     // Its curve as long as the nearer end leaves room for, as the Section is written.
     const room = micrometre(2 * Math.min(s - from, from + size - s) - 2 * CURVE_GAP);
     // On the start's tangent; but on the end's at its station as written where that station's step would tip the
     // end's grade beyond a seam's tolerance, as it does a knot very near the end.
-    const onStart = knots[0]!.y + profile.grade(from) * computedValue(s - from);
+    const onStart = knots[0]!.y + grades[0] * computedValue(s - from);
     const after = computedValue(size) - computedValue(s - from);
-    const tipped = Math.abs((knots[2]!.y - onStart) / after - profile.grade(to)) > COURSE_LINK_RECIPE.gradeTolerance;
+    const tipped = Math.abs((knots[2]!.y - onStart) / after - grades[1]) > COURSE_LINK_RECIPE.gradeTolerance;
     knots[1] = {
       ...knots[1]!,
       s,
-      y: tipped ? knots[2]!.y - profile.grade(to) * after : onStart,
+      y: tipped ? knots[2]!.y - grades[1] * after : onStart,
       curveLength: Math.min(knots[1]!.curveLength, room),
     };
     return knots;
@@ -251,8 +274,8 @@ export function sectionProfile(
   // On the tangents as the stations are written, offsets from `from` to the step of computed values, so that the grades
   // hold however near the knot lies.
   const offset = (s: number) => computedValue(s - from);
-  if (n > 2 && joinsBefore) knots[1]!.y = knots[0]!.y + profile.grade(from) * offset(knots[1]!.s);
+  if (n > 2 && joinsBefore) knots[1]!.y = knots[0]!.y + grades[0] * offset(knots[1]!.s);
   if (n > 2 && joinsAfter)
-    knots[n - 2]!.y = knots[n - 1]!.y - profile.grade(to) * (computedValue(size) - offset(knots[n - 2]!.s));
+    knots[n - 2]!.y = knots[n - 1]!.y - grades[1] * (computedValue(size) - offset(knots[n - 2]!.s));
   return knots;
 }

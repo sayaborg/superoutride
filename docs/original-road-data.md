@@ -1119,7 +1119,9 @@ curves](#vertical-curves)' radii, and its jumps and dips on them, in that order,
   fitted between its ends, so joined Sections' heights and grades agree; a Section joined at both ends whose one stretch
   spans it has its knot where the tangents at its two cuts meet, on the first cut's tangent or, where its station's step
   as written would tip the second's grade beyond a seam's tolerance, on the second's, so both grades hold, and none
-  where they meet beyond the room its curve has, its grades differing by rounding alone.
+  where they meet beyond the room its curve has, its grades differing by rounding alone. A seam joins one grade, so a
+  kink on a cut between two Sections is written 1 cm into the second, a knot of no curve on the grade before it, the
+  seam on that grade, the stretch after it taking the height the kink gains past the seam.
 
 COCONUT BEACH's profile against the original's is OUTRUN's ([COCONUT BEACH's
 profile](outrun-road-data.md#coconut-beachs-profile)).
