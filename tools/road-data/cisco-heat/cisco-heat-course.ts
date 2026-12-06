@@ -422,9 +422,11 @@ export function ciscoHeatCourses(set: RomSet) {
   const parts = ciscoHeatStageRoads(main, cpus, metres);
   const tables = tableFactor(parts, screen, metres);
   const readRoad = readRoads(parts, metres, tables.factor, (r) => ciscoHeatInputs(screen, r, r.from, r.to, metres));
-  // A trial for K to drive (CR-6, K 2026-12-05): STAGE 4's road as its tables lay it, factor 1, no vertical radii.
-  const TRIAL_STAGE = 3;
-  const readTableRoad = readRoads(parts, metres, 1, (r) => ciscoHeatInputs(screen, r, r.from, r.to, metres));
+  // A trial for K to drive (CR-8, K 2026-12-06; K decides after driving it): STAGE 4's road read from its tables at
+  // twice their grades, its angles' sines, as the original's road CPU draws its far road about twice as high (CR-7), and
+  // laid without the vertical radii.
+  const TRIAL = { stage: 3, factor: 2 } as const;
+  const readTrialRoad = readRoads(parts, metres, TRIAL.factor, (r) => ciscoHeatInputs(screen, r, r.from, r.to, metres));
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
   // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
@@ -482,7 +484,7 @@ export function ciscoHeatCourses(set: RomSet) {
       roadTables(programOf(1), CISCO_HEAT_TABLES, 1, stage, end),
       roadTables(programOf(2), CISCO_HEAT_TABLES, 2, stage, end),
     ] as const;
-    const readOf = stage === TRIAL_STAGE ? readTableRoad : readRoad;
+    const readOf = stage === TRIAL.stage ? readTrialRoad : readRoad;
     const read = [readOf(stage, 1), readOf(stage, 2)] as const;
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
     // Its skies: each plane's scene in force at its level, with the ramp's first set, and its last from where its fade
@@ -551,7 +553,7 @@ export function ciscoHeatCourses(set: RomSet) {
       id,
       name,
       planLimits: PLAN_LIMITS,
-      radii: stage === TRIAL_STAGE ? null : VERTICAL_RADII['cisco-heat'],
+      radii: stage === TRIAL.stage ? null : VERTICAL_RADII['cisco-heat'],
       rightAngles: corners,
       acrossKinds: ACROSS_KINDS,
       roads,
