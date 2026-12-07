@@ -6,7 +6,7 @@
  * road; each Section is written with its lanes, verges, strips (the roads' surfaces, lines and edges as the original
  * draws two roads), objects, gates and skies.
  */
-import { GATE_ROOM, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GATE_ROOM, GRADE_LIMIT, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -485,6 +485,7 @@ function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' 
     length: end,
     lap: false,
     radii: VERTICAL_RADII['outrun'],
+    limit: GRADE_LIMIT,
   };
   return {
     end,

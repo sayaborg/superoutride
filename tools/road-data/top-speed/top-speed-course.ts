@@ -4,7 +4,7 @@
  * plan, heights, lanes, limits, bands and materials as its programs give them, a checkpoint at each stage's end, its
  * skies in their Sections and its things; its road laid on past its goal as far as the original draws a thing from it.
  */
-import { VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type { EnvironmentDocument, LaneDocument, Lateral } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
@@ -857,6 +857,7 @@ export function topSpeedCourses(set: RomSet) {
       reach,
       road: { bends: [], kinks },
       radii: VERTICAL_RADII['top-speed'],
+      limit: GRADE_LIMIT,
       grids: stand(back + go),
       checkpoints: Array.from({ length: STAGES - 1 }, (_, k) => ({
         id: `${id}-CP${k + 1}`,

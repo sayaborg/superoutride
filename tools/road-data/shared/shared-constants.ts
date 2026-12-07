@@ -12,7 +12,7 @@ export const LANE_METRES = 3.6;
 export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
 /**
  * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
- * steepest streets' grade.
+ * steepest streets' grade. Every original's for now, the vertical curves' rule's held grade (K, 2026-12-06).
  */
 export const GRADE_LIMIT = 0.3;
 /** The least radii a road bends up and down at, metres: a crest's and a dip's. */

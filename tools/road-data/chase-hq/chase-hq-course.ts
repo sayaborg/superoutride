@@ -4,7 +4,7 @@
  * laid by `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, its skies
  * and its things in their Sections.
  */
-import { VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type {
   CoursePosition,
   EnvironmentDocument,
@@ -876,6 +876,7 @@ export function chaseHqCourses(set: RomSet) {
       reach,
       road: rises,
       radii: VERTICAL_RADII['chase-hq'],
+      limit: GRADE_LIMIT,
       grids: stand(back),
       checkpoints: [],
       finish: { id: `${id}-GOAL`, s: back + goal },

@@ -205,6 +205,8 @@ export interface BoardStage {
   readonly checkpoint: number | null;
   /** Its original's least vertical radii (`VERTICAL_RADII`), or none. */
   readonly radii: VerticalRadii | null;
+  /** Its original's grade limit (`GRADE_LIMIT`). */
+  readonly limit: number;
   /** A road position and a unit across, metres. */
   readonly metres: number;
   readonly across: number;
@@ -836,6 +838,7 @@ export function layBoardCourse(stage: BoardStage) {
     reach,
     road: { bends, kinks },
     radii: stage.radii,
+    limit: stage.limit,
     grids: stand(station(grid[0]!.position)),
     checkpoints: stage.checkpoint === null ? [] : [{ id: `${id}-CP1`, s: station(stage.checkpoint) }],
     finish: { id: `${id}-GOAL`, s: station(goal) },

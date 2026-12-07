@@ -4,7 +4,7 @@
  * its heights read back from its screen, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { requireInput } from '../../authoring/authoring-error.js';
-import { LANE_METRES } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, LANE_METRES } from '../shared/shared-constants.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -554,6 +554,7 @@ export function ciscoHeatCourses(set: RomSet) {
       name,
       planLimits: PLAN_LIMITS,
       radii: stage === TRIAL.stage ? null : VERTICAL_RADII['cisco-heat'],
+      limit: GRADE_LIMIT,
       rightAngles: corners,
       acrossKinds: ACROSS_KINDS,
       roads,

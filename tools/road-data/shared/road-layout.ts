@@ -81,6 +81,8 @@ export interface RoadLayout {
   /** Its heights' changes of grade, and the least radii its road bends at, or none where it takes no such rule. */
   readonly road: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
   readonly radii: VerticalRadii | null;
+  /** Its original's grade limit (`GRADE_LIMIT`), the vertical curves' rule's. */
+  readonly limit: number;
   /** Its start's grids, which lie in its first Section, and its gates. */
   readonly grids: StartGrids;
   readonly checkpoints: readonly CourseGate[];
@@ -120,6 +122,7 @@ export function layRoad(options: RoadLayout): {
     length,
     lap: false,
     radii: options.radii,
+    limit: options.limit,
   };
   const write = (profile: Profile): CourseDocument => {
     const linkLanes: string[] = [];

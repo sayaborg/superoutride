@@ -90,6 +90,8 @@ export function layCourse(options: {
   readonly road?: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
   /** Its original's least vertical radii (`VERTICAL_RADII`). */
   readonly radii: VerticalRadii;
+  /** Its original's grade limit (`GRADE_LIMIT`), the vertical curves' rule's. */
+  readonly limit: number;
   /** The lap's mean interval, metres: its stripes' unit. */
   readonly interval: number;
   /** The start line's rows, from and to stations of the lap, each its road across. */
@@ -215,6 +217,7 @@ export function layCourse(options: {
     length,
     lap: true,
     radii: options.radii,
+    limit: options.limit,
   };
   const write = (profile: Profile): CourseDocument => {
     const sections: SectionDocument[] = starts.map((from, i) => {

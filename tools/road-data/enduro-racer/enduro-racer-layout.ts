@@ -4,7 +4,13 @@
  * jumps' mounds, its Sections cut where its road comes near itself, each written with its
  * lanes, strips, objects, gates and sky.
  */
-import { VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII, WRITTEN_SLACK } from '../shared/shared-constants.js';
+import {
+  GRADE_LIMIT,
+  VECTOR_RESOLUTION,
+  VECTOR_UNIT,
+  VERTICAL_RADII,
+  WRITTEN_SLACK,
+} from '../shared/shared-constants.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -217,6 +223,7 @@ export function layCourse(inputs: CourseInputs) {
     length: end,
     lap: false,
     radii: VERTICAL_RADII['enduro-racer'],
+    limit: GRADE_LIMIT,
   };
   const profile = laidProfile(heights);
   /** The course with `profile` its heights. */

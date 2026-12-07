@@ -22,7 +22,7 @@ import { PATH_POSITIONS, type TurboOutrunStage } from './turbo-outrun-road.js';
 import { roadWidths, takenAt, type HeightTable, type WidthHeightPoint } from '../out-run-hardware/road-tables.js';
 import { monotoneCubic, writtenAt } from '../shared/monotone-cubic.js';
 import type { StageRun } from './turbo-outrun-scenery.js';
-import { VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { UNIT_METRES, ROAD_HALF } from '../out-run-hardware/constants.js';
 
 /** A stage on the course: where its position 0 lies on the course's positions, and the positions of its own it spans. */
@@ -232,6 +232,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     length: end,
     lap: false,
     radii: VERTICAL_RADII['turbo-outrun'],
+    limit: GRADE_LIMIT,
   };
   const profile = laidProfile(heights);
 
