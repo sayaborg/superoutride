@@ -1232,7 +1232,11 @@ road not taken and is seen to go off along its picture (K, 2026-12-02); second, 
 head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the GOAL:
 one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the GTO, the Countach,
 the 911 Turbo and the Turbo Esprit (10, 22, 34 and 46 m behind the player), each appearing as its place first holds
-it, and they drive to the goal.
+it, and they drive to the goal. In every class each rival of stages 1 to 4, named by its vehicle, says a line as it
+joins and another as it parts (K, 2026-12-07): the Turbo Esprit "Hey there! Mind if I tag along?" and "This is me. Take
+it easy, mate."; the 911 Turbo "Nice car. Let's see what it can do." and "Good drive. Until next time."; the Countach
+"Ciao, bello! Room for one more?" and "Arrivederci! Don't miss me too much!"; the GTO "Some roads are too good to drive
+alone." and "Keep the sunset for me. Ciao.". At stage 5 the GTO's entry alone says one, as ALL: "Miss us?"; none parts.
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track

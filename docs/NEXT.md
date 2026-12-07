@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads)'s RO-3; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -155,7 +155,7 @@ K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's 
 - SM-3, done: an entry's join and part messages (series version 24,
   [Series documents](content-and-gameplay.md#series-documents)), two centred lines on rows 10 and 11, the speaker
   ornate small SUNSET over the line ornate small WHITE, 3 s each for now, one at a time in order
-  ([Browser](browser.md#hud)). No series has messages yet: RENDEZVOUS IN OUTRUN's come with Stage RO.
+  ([Browser](browser.md#hud)). RENDEZVOUS IN OUTRUN's are Stage RO's.
 
 For K to look at in DEV: where the distance stands; the messages' rows, colors and 3 s (with Stage RO's texts).
 
@@ -170,7 +170,10 @@ K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on the
   from the fork Section's start (53 to 55 m in, 62 to 73 m before the road closes, at 30 and 60 m/s), stage 5's queue
   GTO, COUNTACH, 911, ESPRIT 10, 22, 34 and 46 m behind; a rival parts at its last stage's fork whichever of it and the
   player passes first, leaving at once when the player does.
-- Next PR: RO-3, the rivals' join and part messages, the same in all six classes.
+- RO-3, done: the rivals' join and part messages, the same in all six classes; at stage 5 the GTO's alone, as ALL.
+
+For K to look at in DEV: the appearances (stage 1's place, 10 m behind, 8 m/s faster, stage 5's queue), the partings
+both ways, and the messages.
 
 ## Stage TW — Tunnels through windows
 

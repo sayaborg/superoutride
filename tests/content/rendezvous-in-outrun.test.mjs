@@ -8,6 +8,10 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { trafficDraw, weightedCandidate } from '../../src/race/traffic.js';
+import { runMessages } from '../../src/race/run-setup.js';
+import { createRunMessages } from '../../src/shell/run-messages.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
+import { HUD_DURATIONS } from '../../src/shell/run-hud.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
 const content = await readDeliveredContent();
@@ -110,5 +114,54 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   for (const [vehicle, count] of counts) {
     const expected = (draws * (bikes.includes(vehicle) ? 1 : 3)) / 24;
     assert.ok(Math.abs(count - expected) < expected * 0.1, `${vehicle}: ${count} of ${draws}, about ${expected}`);
+  }
+});
+
+test('every class shows the same messages: each stage 1 to 4 rival, by its name, joins and parts; at 5 all say one', () => {
+  const lines = {
+    TURBO_ESPRIT_1984: ['Hey there! Mind if I tag along?', 'This is me. Take it easy, mate.'],
+    '911_TURBO_3_3_1986': ["Nice car. Let's see what it can do.", 'Good drive. Until next time.'],
+    COUNTACH_5000_QV_1985: ['Ciao, bello! Room for one more?', "Arrivederci! Don't miss me too much!"],
+    FERRARI_GTO_1984: ['Some roads are too good to drive alone.', 'Keep the sunset for me. Ciao.'],
+  };
+  const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
+  const nameOf = (id) => {
+    const { manufacturer, model } = vehicleOf(id).listing.metadata;
+    return `${manufacturer} ${model}`;
+  };
+  for (const runClass of series.classes) {
+    // Each rival joins and parts in turn, the four of stage 5 joining together: the run shows each message for its
+    // time, one at a time, in that order.
+    const rivals = runClass.entries.slice(1);
+    const entries = rivals.map((entry, i) => ({
+      id: `r${i}`,
+      messages: runMessages(entry.messages, vehicleOf(entry.vehicle)),
+    }));
+    const ids = rivals.map((_, i) => `r${i}`);
+    const events = [
+      ...ids.slice(0, 4).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [{ competitorId: id, kind: 'part' }]]),
+      ids.slice(4).map((id) => ({ competitorId: id, kind: 'join' })),
+    ];
+    const shown = [];
+    const messages = createRunMessages(entries);
+    const steps = Math.round(HUD_DURATIONS.message / SIM_DT);
+    for (const step of events) {
+      messages.step(step);
+      for (let k = 0; k < steps; k++) {
+        if (messages.shown && shown.at(-1) !== messages.shown) shown.push(messages.shown);
+        messages.step([]);
+      }
+    }
+    assert.deepEqual(
+      shown.map(({ speaker, text }) => [speaker, text]),
+      [
+        ...Object.entries(lines).flatMap(([id, [join, part]]) => [
+          [nameOf(id), join],
+          [nameOf(id), part],
+        ]),
+        ['ALL', 'Miss us?'],
+      ],
+      runClass.title,
+    );
   }
 });
