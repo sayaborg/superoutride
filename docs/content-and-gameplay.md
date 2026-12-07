@@ -870,7 +870,7 @@ input revving the engine and nothing else, and its rival, which stands on no gri
 `READY_SECONDS` after READY begins it draws level with the player, on the racing line held at the offset that takes it
 through the grid slot beside the player's (the one after it, or before the last). Until then the rule places it at each
 step, at that speed along that line, from where it would be once the Route reaches so far back: on a road too short
-behind the player it appears at the Route's start as late as that needs, and its distance (`rivalGap`) is where it
+behind the player it appears at the Route's start as late as that needs, and its distance (`approachGap`) is where it
 would be. From the step it draws level its driver drives it from its top speed, with every contact of a moving field
 and nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit
 through their last `READY_SECONDS`. At GO the rival joins the race's progress from where it stands, as an entry

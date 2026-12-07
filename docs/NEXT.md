@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage SM](#stage-sm--standing-marker-and-messages)'s SM-2 and SM-3, under Stage RO; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -142,6 +142,19 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage SM — Standing, marker and messages
+
+K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's changes, stands on it.
+
+- SM-1, done: one opponent, of the competitors present the one ranked just above the player (second when the player
+  leads), and its distance under POS's value, `+` ahead and `-` behind
+  ([HUD](product.md#9-hud), [Browser](browser.md#hud)); the RIVAL distance line is gone. STAGE leaves POS's row no
+  room, so the distance stands under the value, from its left (row 3, ornate small, WHITE).
+- SM-2: the marker over the opponent, RIVAL in a DUEL and its rank's ordinal in a RACE.
+- SM-3: an entry's join and part messages, two centred lines.
+
+For K to look at in DEV: where the distance stands.
 
 ## Stage TW — Tunnels through windows
 

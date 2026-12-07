@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { writeHud } from '../../src/shell/run-hud.js';
+
+/** A text layer that records each line written, by row and column. */
+function recordingText() {
+  const lines = [];
+  return {
+    lines,
+    write: (column, row, line, palette, font = 'normal') => lines.push({ column, row, line, palette, font }),
+    put() {},
+  };
+}
+
+const tires = { load: 1, slidingFraction: 0 };
+/** The HUD facts of a running LINEAR race at 10 s, `race` overriding its race facts. */
+function facts(race = {}) {
+  return {
+    race: {
+      events: [],
+      simulationSeconds: 10,
+      slowDown: 0,
+      stage: 1,
+      nextParting: null,
+      lap: 1,
+      lapCount: null,
+      courseType: 'LINEAR',
+      standing: { rank: 1, count: 1 },
+      nextRankLimit: null,
+      opponent: null,
+      approachGap: null,
+      outcome: { status: 'RUNNING', cause: null, endSeconds: null },
+      clock: { elapsedSeconds: 10, deadlineSeconds: null, lastExtension: null },
+      countdown: { signalLamps: 0 },
+      player: { id: 'player', crossingSeconds: [], lapStartSeconds: 0, lastLapSeconds: null, bestLapSeconds: null },
+      ...race,
+    },
+    player: {
+      speed: 30,
+      form: 'car',
+      frontSteerAngle: 0,
+      tires: { front: tires, rear: tires },
+      control: { steering: 0, throttle: 1, brake: 0, frontBrakeApplied: 1, rearBrakeApplied: 1 },
+      powertrain: { gear: 3, shiftSeconds: null, effectiveOpening: 1, engineRpm: 5000, fuelCut: false },
+    },
+    camera: { heldAtLimit: 0 },
+    run: {
+      courseName: 'COURSE',
+      rules: 'FREE PLAY',
+      redlineRpm: 7000,
+      steeringPicture: {
+        name: 'wheel',
+        first: 0,
+        palette: 0,
+        frames: 32,
+        step: Math.PI / 16,
+        upright: 0,
+        turn: 'full',
+      },
+      gearNames: null,
+      slowDown: false,
+    },
+    record: null,
+    split: null,
+  };
+}
+const shown = (race) => {
+  const text = recordingText();
+  writeHud(facts(race), text, false);
+  return text.lines;
+};
+const lineAt = (lines, column, row) => lines.find((l) => l.column === column && l.row === row)?.line ?? null;
+
+test('POS shows the standing and, under its value, the signed distance to the opponent (K, 2026-12-07)', () => {
+  const cases = [
+    [{ rank: 1, count: 2 }, { id: 'r', rank: 2, gap: -200.4 }, '1/2', '-200M'],
+    [{ rank: 3, count: 5 }, { id: 'r', rank: 2, gap: 39.6 }, '3/5', '+40M'],
+    [{ rank: 2, count: 2 }, { id: 'r', rank: 1, gap: 0.3 }, '2/2', '0M'],
+  ];
+  for (const [standing, opponent, value, gap] of cases) {
+    const lines = shown({ standing, opponent });
+    assert.equal(lineAt(lines, 21, 1), 'POS');
+    assert.equal(lineAt(lines, 25, 1), value);
+    // Under the value, from its left: STAGE leaves no room beside it.
+    assert.equal(lineAt(lines, 25, 3), gap);
+  }
+  // No line of the old RIVAL distance.
+  assert.ok(
+    shown({ standing: { rank: 1, count: 2 }, opponent: { id: 'r', rank: 2, gap: 5 } }).every(
+      (l) => !/RIVAL/.test(l.line),
+    ),
+  );
+});
+
+test('alone, no POS and no distance; before a CHASE rival appears, its distance alone', () => {
+  const alone = shown();
+  assert.equal(lineAt(alone, 21, 1), null);
+  assert.equal(lineAt(alone, 25, 3), null);
+  const chase = shown({ approachGap: -480.2, outcome: { status: 'READY', cause: null, endSeconds: null } });
+  assert.equal(lineAt(chase, 21, 1), null);
+  assert.equal(lineAt(chase, 25, 3), '-480M');
+});

@@ -90,6 +90,7 @@ export const HUD_LAYOUT = Object.freeze({
   elapsed: [11, 1],
   positionLabel: [21, 1],
   positionValue: [25, 1],
+  positionGap: [25, 3],
   stageLabel: [31, 1],
   stageValue: [38, 1],
   lapLabel: [1, 4],
@@ -98,7 +99,6 @@ export const HUD_LAYOUT = Object.freeze({
   bestTime: [10, 5],
   parting: [18, 3],
   pass: [27, 4],
-  rival: [24, 5],
   extend: ['center', 7],
   split: ['center', 7],
   slowDown: ['center', 8],
@@ -244,6 +244,11 @@ const extended = ({ clock }: RaceFacts) => {
     extension !== null && extension.ms > 0 && clock.elapsedSeconds <= extension.atSeconds + HUD_DURATIONS.extension
   );
 };
+/** A distance in whole metres, signed: `+40M` ahead, `-200M` behind, `0M` level. */
+const formatGap = (metres: number) => {
+  const rounded = Math.round(metres);
+  return `${rounded > 0 ? '+' : rounded < 0 ? '-' : ''}${Math.abs(rounded)}M`;
+};
 const beforeGo = ({ outcome }: RaceFacts) => outcome.status === 'WAITING' || outcome.status === 'READY';
 const ended = ({ outcome }: RaceFacts) => outcome.status === 'GOAL' || outcome.status === 'GAME_OVER';
 
@@ -343,10 +348,11 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     write: ({ race }, text) => writeArrow(text, 'parting', race.nextParting === 'left' ? 'LEFT' : 'RIGHT'),
   },
   {
-    // The one rival's distance (K, 2026-11-19), negative while it is behind: the marked rival's, by the same condition,
-    // and from READY a CHASE rival's before it appears, where it would be (K, 2026-11-20).
-    when: ({ race }) => race.rivalGap !== null,
-    write: ({ race }, text) => write(text, 'rival', `RIVAL ${Math.round(race.rivalGap!)}M`, small('WHITE')),
+    // The distance to the opponent (K, 2026-12-07) under POS's value, which STAGE leaves no room beside: `+` while it
+    // is ahead, `-` behind; from READY, a CHASE rival's before it appears, where it would be, under no POS.
+    when: ({ race }) => (race.opponent?.gap ?? race.approachGap) !== null,
+    write: ({ race }, text) =>
+      write(text, 'positionGap', formatGap(race.opponent?.gap ?? race.approachGap!), small('WHITE')),
   },
   {
     // The speed in km/h, right-aligned segment digits; a missing leading digit is unlit.

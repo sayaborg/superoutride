@@ -472,7 +472,8 @@ async function assembleCourseRun(
     puffSprites.push(...explosionSprites([observations.player, ...otherVehicles], scene.world.coordinates));
     // The renderer reads no clock; with DEV its caller times the scene render for the performance HUD.
     const renderStarted = performanceHud ? performance.now() : 0;
-    // The one rival's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD.
+    // The marked opponent's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD. A race
+    // of one rival marks it.
     const marked = scene.render(
       shell.framebuffer,
       playerAsOther || !explosionShowsVehicle(page.explosion.script, observations.player.contactResponse)
@@ -486,7 +487,7 @@ async function assembleCourseRun(
       puffSprites,
       observations.knocked,
       measurements,
-      playerAsOther ? null : race.loneRivalId,
+      playerAsOther || race.standing.count !== 2 ? null : race.opponent!.id,
     );
     const renderMilliseconds = performanceHud ? performance.now() - renderStarted : 0;
     return {

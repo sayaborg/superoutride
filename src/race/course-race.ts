@@ -935,14 +935,16 @@ export function createCourseRace(options: {
     stepObservation.recovered = player.body.recovered;
   };
 
-  // The only rival present, while it takes part in the player's STAGE.
-  const loneRival = () => {
-    const present = rivals.filter((c) => c.present);
-    if (present.length !== 1) return null;
-    const [rival] = present;
-    const stage = playerGates + 1;
-    return rival!.stages === null || (stage >= rival!.stages.first && stage <= rival!.stages.last) ? rival! : null;
-  };
+  // The competitors present, ranked (`rankRaceProgress`), the player first among equals: the one ranking POS and the
+  // opponent read.
+  const ranking = () =>
+    rankRaceProgress(
+      [player, ...rivals.filter((c) => c.present)].map((c) => ({
+        competitorId: c.id,
+        s: c.progress.s,
+        finishSeconds: c.finishSeconds,
+      })),
+    );
 
   return Object.freeze({
     player,
@@ -995,11 +997,21 @@ export function createCourseRace(options: {
      * standing every display reads.
      */
     get standing(): { readonly rank: number; readonly count: number } {
-      const present = [player, ...rivals.filter((c) => c.present)];
-      const standings = rankRaceProgress(
-        present.map((c) => ({ competitorId: c.id, s: c.progress.s, finishSeconds: c.finishSeconds })),
-      );
-      return { rank: standings.find((s) => s.competitorId === player.id)!.rank, count: present.length };
+      const standings = ranking();
+      return { rank: standings.find((s) => s.competitorId === player.id)!.rank, count: standings.length };
+    },
+    /**
+     * The player's opponent (K, 2026-12-07), which the view marks and the HUD measures to: of the competitors present,
+     * the one ranked just above the player, or second when the player leads; its rank, and its Route station less the
+     * player's in metres, positive while it is ahead and negative behind. Null when the player is alone.
+     */
+    get opponent(): { readonly id: string; readonly rank: number; readonly gap: number } | null {
+      const standings = ranking();
+      const at = standings.findIndex((s) => s.competitorId === player.id);
+      const other = standings[at === 0 ? 1 : at - 1];
+      if (!other) return null;
+      const c = rivals.find((rival) => rival.id === other.competitorId)!;
+      return { id: c.id, rank: other.rank, gap: c.actor.vehicle.course.s - player.actor.vehicle.course.s };
     },
     /**
      * The rank limit N of the player's next race gate: the player fails there when N other competitors cross it first.
@@ -1010,21 +1022,10 @@ export function createCourseRace(options: {
       return next && Object.hasOwn(rankLimits, next.landmark.id) ? rankLimits[next.landmark.id]! : null;
     },
     /**
-     * The race's one rival (K, 2026-11-19), which the view marks and the HUD measures to: the only rival present, while
-     * it takes part in the player's STAGE (its stage interval holds it, or it has none). Null in a race of no rival or
-     * several.
+     * A CHASE rival's Route station less the player's from READY until it appears, where it would be on a road reaching
+     * so far back (K, 2026-11-20); null otherwise.
      */
-    get loneRivalId(): string | null {
-      return loneRival()?.id ?? null;
-    },
-    /**
-     * The one rival's (`loneRivalId`) Route station less the player's, in metres: positive while it is ahead, negative
-     * behind; from READY, a CHASE rival's before it appears too, where it would be on a road reaching so far back. Null
-     * without one.
-     */
-    get rivalGap(): number | null {
-      const rival = loneRival();
-      if (rival) return rival.actor.vehicle.course.s - player.actor.vehicle.course.s;
+    get approachGap(): number | null {
       return chaser && !chaser.appeared && startPhase.status === 'READY'
         ? chaseS() - player.actor.vehicle.course.s
         : null;
@@ -1149,8 +1150,8 @@ export type RaceFacts = Pick<
   | 'courseType'
   | 'standing'
   | 'nextRankLimit'
-  | 'loneRivalId'
-  | 'rivalGap'
+  | 'opponent'
+  | 'approachGap'
   | 'outcome'
 > & {
   readonly clock: Pick<CourseRace['clock'], 'elapsedSeconds' | 'deadlineSeconds' | 'lastExtension'>;

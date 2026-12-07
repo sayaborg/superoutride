@@ -89,11 +89,11 @@ test('the view assembles fifteen rival sprites from race observations', async ()
   assert.ok(sprites.every((s) => s.asset && Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.z)));
 });
 
-test('a race of one rival marks it where the frame shows it and measures to it; a race of two does neither', async () => {
+test('the opponent is the competitor just above the player, or second when the player leads; the frame marks it', async () => {
   const { course, scene, compiledVehicle } = await setup();
   const id = compiledVehicle.vehicleDefinition.compiledVehicle.id;
-  const raceOf = (rivals) => {
-    const field = fieldClass(course, id, { rivals });
+  const raceOf = (rivals, playerSlot = 'last') => {
+    const field = { ...fieldClass(course, id, { rivals }), playerSlot };
     const configuration = compileRunConfiguration({ mode: 'RACE', vehicleId: id, color: null }, course, field, {
       vehicles: definitions.vehicles,
     });
@@ -104,9 +104,8 @@ test('a race of one rival marks it where the frame shows it and measures to it; 
   };
   const race = raceOf(1);
   race.start();
-  // The rival stands in the slot in front of the player: marked, and measured ahead of it.
-  assert.equal(race.loneRivalId, race.rivals[0].id);
-  assert.ok(race.rivalGap > 0);
+  // The rival stands in the slot in front of the player: the opponent, first and measured ahead of it.
+  assert.deepEqual([race.opponent.id, race.opponent.rank, race.opponent.gap > 0], [race.rivals[0].id, 1, true]);
   const frame = createLogicalFrame();
   const rig = createCameraRig();
   const pictures = createRaceSprites(definitions.vehicles, () => true);
@@ -121,7 +120,7 @@ test('a race of one rival marks it where the frame shows it and measures to it; 
       [],
       [],
       null,
-      race.loneRivalId,
+      race.opponent.id,
     );
   };
   // On the grid it stands beside the camera's view, off the frame: no marker.
@@ -135,13 +134,24 @@ test('a race of one rival marks it where the frame shows it and measures to it; 
   assert.ok(shown && Number.isFinite(shown.x) && shown.top < frame.height, 'the rival comes into view');
   // A picture the frame does not draw is not found.
   const camera = updateCamera(rig, scene.world, race.observe().player, CAMERA_DEFINITION, 'FACING');
-  assert.equal(scene.render(frame, null, camera, [], [], [], null, race.loneRivalId), null);
+  assert.equal(scene.render(frame, null, camera, [], [], [], null, race.opponent.id), null);
   // The marker stands within the frame wherever the picture is.
   const text = createTextLayer(await loadTextTiles(definitionContent));
   for (const at of [shown, { x: -50, top: -100 }, { x: 400, top: 500 }])
     assert.doesNotThrow(() => drawRivalMarker(frame, text, at));
-  // With two rivals, none is the race's one rival.
+  // With two rivals ahead of it on the grid, the player's opponent is the second, the one just above it.
   const two = raceOf(2);
   two.start();
-  assert.deepEqual([two.loneRivalId, two.rivalGap], [null, null]);
+  assert.deepEqual([two.standing.rank, two.opponent.rank, two.opponent.gap > 0], [3, 2, true]);
+  const second = two.rivals.find((rival) => rival.id === two.opponent.id);
+  const first = two.rivals.find((rival) => rival.id !== two.opponent.id);
+  assert.ok(first.progress.s > second.progress.s);
+  // Leading on the grid, the player's opponent is the second, behind it.
+  const leading = raceOf(2, 'first');
+  leading.start();
+  assert.deepEqual([leading.standing.rank, leading.opponent.rank, leading.opponent.gap < 0], [1, 2, true]);
+  // Alone, the player has none.
+  const alone = raceOf(0);
+  alone.start();
+  assert.equal(alone.opponent, null);
 });

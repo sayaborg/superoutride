@@ -773,8 +773,8 @@ events](content-and-gameplay.md#race-time-and-events)), typed as the race's `Rac
 mechanics, and the HUD the player's competitor observation and the camera's observation of its yaw limit; the race
 gives the STAGE and the LAP. It is one table of
 independent elements, each with its condition and what it writes; the table alone decides which show, from the
-Run's rules (the clock, the course type) and race facts (two or more competitors ranked, the next gate's rank limit, the stage
-rival ahead). Traffic is not counted: POS and every other count read the competitors only. The run's sound effects read
+Run's rules (the clock, the course type) and race facts (two or more competitors ranked, the next gate's rank limit, the
+opponent). Traffic is not counted: POS and every other count read the competitors only. The run's sound effects read
 the same race facts, their crossing events included ([Audio](audio.md#sound-effects)), and nothing else of the race. Another table holds every element's place in the 40×30 grid, so moving one changes only its numbers.
 The course's display name before GO is the course index's, centred on row 10, which holds the course texts' 40
 characters.
@@ -782,8 +782,9 @@ characters.
 | Rows  | Elements                                                                                                                                                                    |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, STAGE n                                                                            |
+| 3     | Ornate small, from column 25 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                                             |
 | 3–6   | Columns 18–21: the 4×4-tile road arrow, steady, pointing the side of the next parting while no gate comes before it                                                         |
-| 4–5   | Ornate small: LAP x/y (LAP x without a lap count) and the lap's time, BEST and the best lap (`-'--"---` before one), PASS n until the ending, RIVAL nM                      |
+| 4–5   | Ornate small: LAP x/y (LAP x without a lap count) and the lap's time, BEST and the best lap (`-'--"---` before one), PASS n until the ending                                |
 | 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                                          |
 | 7     | Ornate small: TIME ATTACK with a record, the difference from the record run for 2 s after each compared crossing                                                            |
 | 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down))                        |
@@ -800,17 +801,19 @@ characters.
 Rows 1–2 hold each label with its value beside it: TIME in columns 1–4 with the seconds right-aligned to column 8,
 race time from column 11, POS from column 21 with its value from column 25, and STAGE from column 31 with its number
 right-aligned to column 38. Their styles: TIME and the seconds WHITE, the seconds RED under 10 s and SUNSET after an
-extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST, PASS and RIVAL WHITE; the difference
-from the record run GREEN or RED. A two-row line keeps its anchor and first row, and the line under it moves down a
-row: GAME OVER's cause stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
+extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST, PASS and the distance WHITE; the
+difference from the record run GREEN or RED. A two-row line keeps its anchor and first row, and the line under it moves
+down a row: GAME OVER's cause stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
 large font in the race's styles (the rank SUNSET); its other lines, its items, the menus and the other screens keep
 the normal font.
 
-The race's one rival ([product](product.md#9-hud); `loneRivalId`: the only rival present, while it takes part in the
-player's stage) has RIVAL nM, its route station less the player's rounded to the metre, negative behind, and its
-marker; a CHASE's rival has RIVAL nM from READY's beginning, before it appears where it would be (K, 2026-11-20), and its
-marker once drawn ([rival marker](../src/view/rival-marker.ts)). The renderer finds where the frame still shows any pixel of the
-rival's picture (`ShownPicture`: the picture drawn alone over its bounds, and kept where the frame's pixel is still its
+The opponent ([product](product.md#9-hud); `opponent`: of the competitors present, the one ranked just above the
+player, or second when the player leads; K, 2026-12-07) has its distance under POS's value, its route station less
+the player's rounded to the metre, signed `+` ahead and `-` behind; STAGE leaves the row of POS no room for it. A
+CHASE's rival has its distance (`approachGap`) from READY's beginning, before it appears where it would be (K,
+2026-11-20). In a race of one rival the opponent has its marker once drawn
+([rival marker](../src/view/rival-marker.ts)). The renderer finds where the frame still shows any pixel of the rival's
+picture (`ShownPicture`: the picture drawn alone over its bounds, and kept where the frame's pixel is still its
 own) once what lies between has been drawn, the nearer ground past a crest, a wall or a picture between, and before the
 player's own picture, which never hides it. A rival beyond what the frame draws, or off it, has no marker. The
 marker is RIVAL over a `▼` in the normal font, YELLOW with the font's shadow, 40×16 pixels at any distance, the arrow

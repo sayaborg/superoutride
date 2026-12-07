@@ -101,14 +101,15 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   run.start();
   // From READY the gap is measured: its top speed for READY_SECONDS behind.
   const top = setup.mechanicsOf(chaser.vehicle).speedCap;
-  assert.ok(Math.abs(run.rivalGap + top * READY_SECONDS) < 1e-6);
+  assert.ok(Math.abs(run.approachGap + top * READY_SECONDS) < 1e-6);
+  assert.equal(run.opponent, null);
   const [rival] = run.rivals;
   // It comes at full throttle, no lamp lit and the player held where it stands, until it draws level.
   let steps = 0;
   while (at(rival) < at(run.player) || !rival.present) {
     assert.ok(steps++ < 600, 'the rival passes within ten seconds');
     assert.deepEqual([run.outcome.status, run.countdown.signalLamps, at(run.player)], ['READY', 0, from]);
-    assert.ok(run.rivalGap < 0);
+    assert.ok((run.opponent?.gap ?? run.approachGap) < 0);
     run.advance(null);
   }
   // It draws level when READY_SECONDS have passed, as near as its speed holds at full throttle.
@@ -125,7 +126,8 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   assert.equal(lamps.filter((lit) => lit === 0).length + 1, Math.round((seconds - READY_SECONDS) / SIM_DT));
   assert.deepEqual([...new Set(lamps)], [0, 1, 2, 3]);
   assert.equal(run.clock.elapsedSeconds, 0);
-  assert.ok(at(rival) > from && run.rivalGap > 0 && run.loneRivalId === rival.id);
+  assert.ok(at(rival) > from && run.approachGap === null);
+  assert.deepEqual([run.opponent.id, run.opponent.rank, run.opponent.gap > 0], [rival.id, 1, true]);
   // From GO both run, and the rival's crossings count in race time from where it stood at GO.
   let crossed = false;
   for (let i = 0; i < 3000 && !crossed; i++) {
