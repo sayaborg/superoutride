@@ -1067,19 +1067,22 @@ stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/r
 - **Solved exactly.** The answer on stations at most 0.5 m apart and about each kink within its curve is solved
   exactly for them by dynamic programming on the cost's derivative within the limit (whose walls leave steps in it); its
   runs of edges at a radius show where the chains lie, and each chain is then solved on the road's own heights by
-  Newton's method, to its stations' rounding (10⁻¹⁵ of the road's length). A chain that cannot be solved is parted at
-  its joins, then joined with its nearer neighbour; chains that meet are joined; a tight bend or kink no chain holds is
-  given one. The step is no part of the answer (halving it moves the road by less than a µm).
+  Newton's method, to its stations' rounding (10⁻¹⁵ of the road's length); stations nearer than a µm are one there.
+  Where the stations are too far apart to show the chains (a chain that cannot be solved, two that meet, one on the
+  wrong side of the road, a tight bend or kink no chain holds), they are made eight times finer about that place and
+  the chains found and solved again, until none is in doubt; a place still in doubt on stations finer than 0.1 mm stops
+  the conversion. The stations are no part of the answer (halving them moves the road by less than a µm).
 - **Ends.** A chain reaching the road's start chooses the grade there (a kink at 0); the road's end keeps its height.
   Where a chain ends, its grade meets the road's to rounding, and no kink of rounding's size is laid there.
 - **Lap.** A closed road (a circuit's lap, `verticalCurvesLap`) is cut where the rule leaves the road as it is (the
   middle of its longest such run, found on the lap laid three times and its middle one taken), taken as one road and
   turned back, so that it still closes in height and grade; a lap the rule bends all round stops the conversion, as
   does a lap the limit holds so that it no longer closes in height.
-- **Checks.** The conversion stops where the answer leaves a bend or kink tighter than the radii or a grade beyond
-  the limit, where a stretch does not keep the road's rise or the road outside the chains is not the held road to a
-  µm, and where the answer is not the nearest: along a crest's stretch the laid road lies at or below the road, along
-  a dip's at or above it, from the stretch's start (its conditions).
+- **Checks.** The answer is checked by the rule's own conditions, not by how it was found, and the conversion stops
+  where one fails: a bend or kink tighter than the radii or a grade beyond the limit; a stretch not bent at its radius
+  all along it or not keeping the road's rise; outside the chains, a grade not the held road's or a height not the
+  held road's to a µm; and an answer not the nearest: along a crest's stretch the laid road lies at or below the road,
+  along a dip's at or above it, from the stretch's start. Together they are the conditions of the nearest road.
 
 Where a road crosses itself, its passages move with the rule (K, 2026-12-03): this game draws neither passage to the
 other, so how they lie one above the other is not asked.

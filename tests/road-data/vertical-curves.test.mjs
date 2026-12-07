@@ -170,3 +170,71 @@ test('a lap the limit holds so that it no longer closes in height stops the conv
   assert.ok(Math.abs(p.height(lap)) < 1e-9);
   assert.throws(() => verticalCurvesLap(p, lap, radii, GRADE_LIMIT), /no longer closes/);
 });
+
+/**
+ * Whether `q` is the rule's answer for `p` over `[0, length]`, by the rule's own conditions: its grade within the limit
+ * and its bends within the radii; outside its curves its grade the road's held within the limit; each curve keeping
+ * the road's rise over it, a crest's laid road at or below the road along it and a dip's at or above it, from its start.
+ */
+const keepsTheRule = (p, q, length, radii, limit) => {
+  const [fall, rise] = [1 / radii.crest, 1 / radii.dip];
+  for (const b of q.bends) assert.ok(b.curvature >= -fall * (1 + 1e-9) && b.curvature <= rise * (1 + 1e-9));
+  assert.ok(q.kinks.every((k) => k.at === 0 || Math.abs(k.change) < 1e-9));
+  // The curves, adjacent bends of one radius one.
+  const laid = [];
+  for (const b of q.bends
+    .filter((b) => b.curvature === -fall || b.curvature === rise)
+    .sort((x, y) => x.from - y.from)) {
+    const last = laid.at(-1);
+    if (last && last.to === b.from && last.curvature === b.curvature) last.to = b.to;
+    else laid.push({ ...b });
+  }
+  const clip = (g) => Math.max(-limit, Math.min(limit, g));
+  for (let s = 0; s <= length; s += 0.05) {
+    assert.ok(Math.abs(q.grade(s)) <= limit + 1e-9);
+    if (!laid.some((c) => s >= c.from && s <= c.to))
+      assert.ok(Math.abs(q.grade(s) - clip(p.grade(s))) < 1e-8, `at ${s}`);
+  }
+  for (const c of laid) {
+    const above = (s) => q.height(s) - q.height(c.from) - (p.height(s) - p.height(c.from));
+    assert.ok(Math.abs(above(c.to)) < 1e-6, `rise over ${c.from} to ${c.to}`);
+    for (let s = c.from; s <= c.to; s += Math.min(0.05, (c.to - c.from) / 8))
+      assert.ok(c.curvature < 0 ? above(s) <= 1e-6 : above(s) >= -1e-6, `side about ${s}`);
+  }
+  return laid;
+};
+
+test('a grade wave whose curves need stretches shorter than the stations is solved: SPAIN about 2,056.6 m', () => {
+  // A grade wave of 9 % and 36 m, as CONTINENTAL CIRCUS SPAIN's about 2,056.6 m: bends 0.83 m long with one 0.07 m long
+  // and 1.3 times as tight between, twice; at a crest's 600 m and a dip's 60 m its crests are long and its dips just
+  // tighter, and its stations meet nearer than a micrometre where its second wave begins.
+  const [start, period, amplitude] = [100.5, 36, 0.09];
+  const bends = [];
+  for (let s = start, k = 0; s < start + 2 * period - 1e-9; k++) {
+    const to = Math.min(start + 2 * period, s + (k % 2 ? 0.07 : 0.83));
+    const slope = ((2 * Math.PI * amplitude) / period) * Math.cos((2 * Math.PI * ((s + to) / 2 - start)) / period);
+    bends.push({ from: s, to, curvature: slope * (k % 2 ? 1.3 : 1) });
+    s = to;
+  }
+  const p = profileOf(bends, [], []);
+  const wide = { crest: 600, dip: 60 };
+  const q = verticalCurves(p, 400, wide, GRADE_LIMIT);
+  const laid = keepsTheRule(p, q, 400, wide, GRADE_LIMIT);
+  assert.ok(laid.some((c) => c.to - c.from < 0.5));
+});
+
+test('a saw of ten teeth, each a kink up to 55 % and back to level over 250 m, within a 60 % limit', () => {
+  // Stage CR's shape: a crest's 100 m and a dip's 10 m.
+  const steep = { crest: 100, dip: 10 };
+  const teeth = Array.from({ length: 10 }, (_, k) => 100 + 250 * k);
+  const p = road(
+    teeth.map((at) => [at, at + 250, -0.55]),
+    teeth.map((at) => [at, 0.55]),
+  );
+  const length = 100 + 250 * 10 + 100;
+  const q = verticalCurves(p, length, steep, 0.6);
+  const laid = keepsTheRule(p, q, length, steep, 0.6);
+  // Each tooth's kink a dip's curve about it; the road's end at its height, no grade held.
+  assert.equal(laid.filter((c) => c.curvature > 0).length, 10);
+  assert.ok(Math.abs(q.height(length) - p.height(length)) < 1e-6);
+});

@@ -99,9 +99,7 @@ export function verticalCurves(
 ): Profile {
   const held = bounded(road, length, limit);
   if (!tighter(held, length, radii)) return held;
-  const nodes = stations(road, length, step, radii, breaksOf(held, road));
-  const grades = discrete(nodes, radii, boxOf(held, road, limit));
-  const chains = solveChains(road, held, length, radii, limit, found(nodes, grades, radii));
+  const chains = solveChains(road, held, length, radii, limit, step);
   const laid = layChains(held, length, chains, radii);
   certify(road, held, laid, length, chains, radii, limit);
   return laid;
@@ -363,6 +361,9 @@ function edge(nodes: readonly Node[], grades: Float64Array, i: number, radii: Ve
   return d > 0 ? 'free' : 'within';
 }
 
+/** Whether an edge has length: its nodes no nearer than a profile's shortest curve, else one station, as a kink's. */
+const long = (a: Node, b: Node) => b.s - a.s > SHORTEST;
+
 /**
  * The chains the nodes' grades show: runs of edges at a radius, a kink's edge of no length within the run about it;
  * runs of either kind one free edge apart one chain, their join within that edge (the nodes' grades cannot join two
@@ -371,11 +372,12 @@ function edge(nodes: readonly Node[], grades: Float64Array, i: number, radii: Ve
 function found(nodes: readonly Node[], grades: Float64Array, radii: VerticalRadii): Chain[] {
   const runs: { kind: 'crest' | 'dip'; from: number; to: number; first: number; last: number }[] = [];
   for (let i = 1; i < nodes.length; i++) {
-    const e = edge(nodes, grades, i, radii);
+    // An edge of no length is within the run about it, as a kink's.
+    const e = long(nodes[i - 1]!, nodes[i]!) ? edge(nodes, grades, i, radii) : 'within';
     if (e === 'within' || e === 'free') continue;
     const run = runs.at(-1);
     // A kink's edges of no length between the run's last edge and this one leave it one run.
-    const joined = run && run.kind === e && nodes.slice(run.last, i).every((n, k, a) => k === 0 || n.s === a[k - 1]!.s);
+    const joined = run && run.kind === e && nodes.slice(run.last, i).every((n, k, a) => k === 0 || !long(a[k - 1]!, n));
     if (run && joined) [run.to, run.last] = [nodes[i]!.s, i];
     else runs.push({ kind: e, from: nodes[i - 1]!.s, to: nodes[i]!.s, first: i - 1, last: i });
   }
@@ -385,7 +387,7 @@ function found(nodes: readonly Node[], grades: Float64Array, radii: VerticalRadi
     const chain = chains.at(-1);
     // One edge of length between them: the edge from the last run's last node to this run's first.
     const apart = before
-      ? nodes.slice(before.last, run.first + 1).filter((n, i, a) => i > 0 && n.s > a[i - 1]!.s).length
+      ? nodes.slice(before.last, run.first + 1).filter((n, i, a) => i > 0 && long(a[i - 1]!, n)).length
       : 0;
     if (chain && before && before.kind !== run.kind && apart <= 1) {
       chain.ends[chain.ends.length - 1] = (before.to + run.from) / 2;
@@ -402,28 +404,26 @@ function found(nodes: readonly Node[], grades: Float64Array, radii: VerticalRadi
 }
 
 /**
- * Chains `a` and `b`, `a` the first, as one: a stretch of each of one kind one, else joined midway between them, kept
- * between the stretches either side.
+ * How much finer the stations are made about a place in doubt, each time it is found: no part of the answer, which the
+ * stations only find.
  */
-function join(a: Chain, b: Chain): Chain {
-  const same = a.rates.at(-1)! === b.rates[0]!;
-  const [low, high] = [a.ends.at(-2)!, b.ends[1]!];
-  const middle = Math.min(Math.max((a.ends.at(-1)! + b.ends[0]!) / 2, low + SHORTEST), high - SHORTEST);
-  const ends = [...a.ends.slice(0, -1), ...(same ? [] : [middle]), ...b.ends.slice(1)];
-  return {
-    ends,
-    rates: [...a.rates, ...(same ? b.rates.slice(1) : b.rates)],
-    ...(a.start === undefined ? {} : { start: a.start }),
-  };
+const FINER = 8;
+/** The finest stations, metres: a place in doubt on stations finer than this is not solved. */
+const FINEST = 1e-4;
+
+/** A part of the road `[from, to]` whose stations lie at most `step` apart. */
+interface Finer {
+  readonly from: number;
+  readonly to: number;
+  readonly step: number;
 }
 
 /**
- * Each chain solved exactly on the road's heights, from the guesses: a chain that cannot be solved alone joined with
- * its nearer neighbour, chains that meet or overlap joined, and a bend or kink tighter than the radii that no chain
- * holds given a stretch of its own about it, each solved again, until all are solved apart and hold every one. A
- * chain's grade starts at the held road's where it starts (or at its own at the road's start), runs at each stretch's
- * rate to its end, and each stretch keeps the road's own rise over it: ∫(laid − road grade) = 0 over it; it ends where
- * its grade meets the held road's (or at the road's end).
+ * The chains, each solved exactly on the road's heights (`newton`) from where the stations' grades (`discrete`) show
+ * it (`found`). Where one cannot be solved, two meet, one leaves the road on the wrong side (`wrongSide`) or a bend or
+ * kink tighter than the radii lies outside them all (`uncovered`), the stations there are not fine enough to show the
+ * chains: about that place they are made `FINER` and all are found and solved again, until none is in doubt; a place
+ * still in doubt on stations finer than `FINEST` stops the conversion.
  */
 function solveChains(
   road: Profile,
@@ -431,115 +431,93 @@ function solveChains(
   length: number,
   radii: VerticalRadii,
   limit: number,
-  guesses: readonly Chain[],
+  step: number,
 ): Chain[] {
-  let pending = [...guesses];
-  // The chains parted already: joined again where they cannot be solved apart.
-  const split = new Set<Chain>();
-  for (let round = 0; round < 10000; round++) {
-    pending.sort((a, b) => a.ends[0]! - b.ends[0]!);
-    const solved = pending.map((c) => solveChain(road, held, length, c, radii, limit));
-    const failed = solved.findIndex((c) => c === null);
-    if (failed >= 0) {
-      // A chain of several stretches that cannot be solved: apart at its joins first, as the road may run between them.
-      const parts = pending[failed]!;
-      if (parts.rates.length > 1 && !split.has(parts)) {
-        const pieces: Chain[] = parts.rates.map((rate, j) => {
-          const [a, b] = [parts.ends[j]!, parts.ends[j + 1]!];
-          const pad = (b - a) / 8;
-          return {
-            ends: [j === 0 ? a : a + pad, j === parts.rates.length - 1 ? b : b - pad],
-            rates: [rate],
-            ...(j === 0 && parts.start !== undefined ? { start: parts.start } : {}),
-          };
-        });
-        pieces.forEach((piece) => split.add(piece));
-        pending.splice(failed, 1, ...pieces);
-        continue;
-      }
-      if (pending.length === 1) break;
-      const gap = (k: number) =>
-        k < 0 || k + 1 >= pending.length ? Infinity : pending[k + 1]!.ends[0]! - pending[k]!.ends.at(-1)!;
-      const k = gap(failed - 1) < gap(failed) ? failed - 1 : failed;
-      pending.splice(k, 2, join(pending[k]!, pending[k + 1]!));
-      continue;
+  const [box, breaks] = [boxOf(held, road, limit), breaksOf(held, road)];
+  const finer: Finer[] = [];
+  for (;;) {
+    const extra = finer.flatMap((f) => {
+      const n = Math.ceil((f.to - f.from) / f.step);
+      return Array.from({ length: n + 1 }, (_, i) => f.from + ((f.to - f.from) * i) / n);
+    });
+    const nodes = stations(road, length, step, radii, [...breaks, ...extra]);
+    const guesses = found(nodes, discrete(nodes, radii, box), radii);
+    const chains = guesses.map((guess) => newton(road, held, length, guess, radii, limit));
+    const doubts = doubtful(road, held, length, radii, guesses, chains);
+    if (!doubts.length) return chains as Chain[];
+    for (const [from, to] of doubts) {
+      // Its stations' step there now: the finest of the parts made finer about it, else the step.
+      const now = Math.min(step, ...finer.filter((f) => f.from < to && f.to > from).map((f) => f.step)) / FINER;
+      if (now < FINEST)
+        throw contractUnmet(`The vertical curves' rule finds no stretches about ${Math.round((from + to) / 2)} m`);
+      const margin = (to - from) / 4 + 2 * FINER * now;
+      finer.push({ from: Math.max(0, from - margin), to: Math.min(length, to + margin), step: now });
     }
-    const chains = solved as Chain[];
-    const meet = chains.findIndex((c, k) => k + 1 < chains.length && c.ends.at(-1)! >= chains[k + 1]!.ends[0]!);
-    if (meet >= 0) {
-      pending = [...chains];
-      pending.splice(meet, 2, join(chains[meet]!, chains[meet + 1]!));
-      continue;
-    }
-    // A chain whose stretch leaves the road on the wrong side is no nearest road: two chains, parted at its join there.
-    const wrong = chains.findIndex((c) => wrongSide(road, held, c) > 0);
-    if (wrong >= 0) {
-      const c = chains[wrong]!;
-      const j = wrongSide(road, held, c);
-      const gap = Math.min(c.ends[j]! - c.ends[j - 1]!, c.ends[j + 1]! - c.ends[j]!) / 4;
-      pending = [...chains];
-      pending.splice(
-        wrong,
-        1,
-        { ...c, ends: [...c.ends.slice(0, j), c.ends[j]! - gap], rates: c.rates.slice(0, j) },
-        { ends: [c.ends[j]! + gap, ...c.ends.slice(j + 1)], rates: c.rates.slice(j) },
-      );
-      continue;
-    }
-    const outside = uncovered(held, length, radii, chains);
-    if (outside.length) {
-      pending = [...chains, ...outside].sort((a, b) => a.ends[0]! - b.ends[0]!);
-      continue;
-    }
-    return chains;
   }
-  throw contractUnmet("The vertical curves' rule finds no stretches");
 }
 
 /**
- * Where a chain of more than one stretch leaves the road on the wrong side (a crest's laid road above it, a dip's below,
- * by more than a micrometre): the join nearest it, the first stretch's own (0) where it keeps to its side.
+ * The places where the chains solved (`chains`, none where a guess could not be solved) are in doubt, each its first
+ * and last station: a guess not solved; two chains that meet; a chain on the wrong side of the road; a bend or kink
+ * tighter than the radii outside every chain.
  */
-function wrongSide(road: Profile, held: Profile, chain: Chain): number {
-  if (chain.rates.length < 2) return 0;
+function doubtful(
+  road: Profile,
+  held: Profile,
+  length: number,
+  radii: VerticalRadii,
+  guesses: readonly Chain[],
+  chains: readonly (Chain | null)[],
+): [number, number][] {
+  const span = (c: Chain): [number, number] => [c.ends[0]!, c.ends.at(-1)!];
+  const doubts: [number, number][] = [];
+  chains.forEach((chain, k) => {
+    if (!chain) return void doubts.push(span(guesses[k]!));
+    const next = chains[k + 1];
+    if (next && chain.ends.at(-1)! >= next.ends[0]!) doubts.push([chain.ends[0]!, next.ends.at(-1)!]);
+    if (wrongSide(road, held, chain)) doubts.push(span(chain));
+  });
+  return doubts.length ? doubts : uncovered(held, length, radii, chains as Chain[]);
+}
+
+/**
+ * Whether a chain leaves the road on the wrong side somewhere (a crest's laid road above it, a dip's below, from the
+ * stretch's start, by more than a micrometre), so that it is no nearest road.
+ */
+function wrongSide(road: Profile, held: Profile, chain: Chain): boolean {
   let v = chain.start ?? held.grade(chain.ends[0]!);
-  let above = 0;
   for (let j = 0; j < chain.rates.length; j++) {
     const [a, b, rate] = [chain.ends[j]!, chain.ends[j + 1]!, chain.rates[j]!];
     const n = Math.max(2, Math.ceil((b - a) / (STEP / 4)));
     for (let i = 1; i < n; i++) {
       const x = a + ((b - a) * i) / n;
-      const d = above + v * (x - a) + (rate * (x - a) ** 2) / 2 - (road.height(x) - road.height(a));
-      if (rate < 0 ? d > 1e-6 : d < -1e-6) return x - a < b - x && j > 0 ? j : Math.min(j + 1, chain.rates.length - 1);
+      const d = v * (x - a) + (rate * (x - a) ** 2) / 2 - (road.height(x) - road.height(a));
+      if (rate < 0 ? d > 1e-6 : d < -1e-6) return true;
     }
-    above += v * (b - a) + (rate * (b - a) ** 2) / 2 - (road.height(b) - road.height(a));
     v += rate * (b - a);
   }
-  return 0;
+  return false;
 }
 
 /**
- * The bends and kinks within `[0, length]` tighter than the radii that lie outside every chain, each a stretch's first
- * guess about it: its curve as long as the radius makes its change of grade.
+ * The bends and kinks within `[0, length]` tighter than the radii outside every chain, each with the curve its change
+ * makes at its radius about it.
  */
-function uncovered(road: Profile, length: number, radii: VerticalRadii, chains: readonly Chain[]): Chain[] {
+function uncovered(road: Profile, length: number, radii: VerticalRadii, chains: readonly Chain[]): [number, number][] {
   const [fall, rise] = [1 / radii.crest, 1 / radii.dip];
   const held = (a: number, b: number) => chains.some((c) => a >= c.ends[0]! && b <= c.ends.at(-1)!);
-  const guess = (from: number, to: number, change: number): Chain => {
-    const kind = change < 0 ? 'crest' : 'dip';
-    const half = (Math.abs(change) * (kind === 'crest' ? radii.crest : radii.dip)) / 2 + (to - from) / 2;
-    const middle = (from + to) / 2;
-    const [a, b] = [Math.max(0, middle - half), Math.min(length, middle + half)];
-    return { ends: [a, b], rates: [rateOf(radii, kind)], ...(a === 0 ? { start: road.grade(0) } : {}) };
+  const about = (from: number, to: number, change: number): [number, number] => {
+    const curve = Math.abs(change) * (change < 0 ? radii.crest : radii.dip);
+    return [Math.max(0, from - curve), Math.min(length, to + curve)];
   };
   return [
     ...road.bends
       .filter((b) => (b.curvature < -fall || b.curvature > rise) && b.to > 0 && b.from < length)
       .filter((b) => !held(Math.max(0, b.from), Math.min(length, b.to)))
-      .map((b) => guess(Math.max(0, b.from), Math.min(length, b.to), b.curvature * (b.to - b.from))),
+      .map((b) => about(Math.max(0, b.from), Math.min(length, b.to), b.curvature * (b.to - b.from))),
     ...road.kinks
       .filter((k) => !negligible(k.change, radii) && k.at > 0 && k.at < length && !held(k.at, k.at))
-      .map((k) => guess(k.at, k.at, k.change)),
+      .map((k) => about(k.at, k.at, k.change)),
   ];
 }
 
@@ -567,78 +545,11 @@ function residuals(road: Profile, held: Profile, length: number, chain: Chain, x
 }
 
 /**
- * A chain solved: its unknowns (its start's station, or its grade there at the road's start; its stretches' joins; its
- * end's station, but at the road's end) by Newton's method from the guess, its Jacobian by differences, each step
- * halved until the residuals fall; the answer meeting the equations to rounding (`met`), each stretch longer than a profile's
- * shortest curve, no end within a bend tighter than the radii, else none. A guess that fails is tried again with its
- * ends moved out, then with an end on a kink moved either side of it, then with a stretch of a kink's own kind at an
- * end that stalls on it.
+ * A chain solved from the guess `chain`: its unknowns (its start's station, or its grade there at the road's start; its
+ * stretches' joins; its end's station, but at the road's end) by Newton's method, its Jacobian by differences, each step
+ * halved until the residuals fall; the answer meeting the equations to rounding (`met`), each stretch longer than a
+ * profile's shortest curve, no end within a bend tighter than the radii and its grade within the limit, else none.
  */
-function solveChain(
-  road: Profile,
-  held: Profile,
-  length: number,
-  chain: Chain,
-  radii: VerticalRadii,
-  limit: number,
-): Chain | null {
-  const tried = newton(road, held, length, chain, radii, limit);
-  if (tried.solved) return tried.solved;
-  // A guess too tight about where the road bends tighter: its ends moved out, keeping its joins.
-  const span = chain.ends.at(-1)! - chain.ends[0]!;
-  for (const f of [0.5, 1, 2]) {
-    const ends = chain.ends.map((e, j) =>
-      j === 0 && chain.start === undefined
-        ? Math.max(0, e - f * span)
-        : j === chain.ends.length - 1
-          ? Math.min(length, e + f * span)
-          : e,
-    );
-    const wide = newton(road, held, length, { ...chain, ends }, radii, limit).solved;
-    if (wide) return wide;
-  }
-  // An end guessed on a kink, where its equations jump: guesses either side of it.
-  const onKink = (s: number) => held.kinks.some((q) => Math.abs(q.at - s) <= SHORTEST);
-  const last = chain.rates.length;
-  for (const d of [0.01, -0.01, 0.5, -0.5])
-    for (const i of [0, last]) {
-      if (i === 0 ? chain.start !== undefined : chain.ends[i]! >= length) continue;
-      if (!onKink(chain.ends[i]!) && !onKink(tried.ends[i]!)) continue;
-      const ends = chain.ends.map((e, j) => (j === i ? e + d : e));
-      if (ends.some((e, j) => j > 0 && e <= ends[j - 1]!)) continue;
-      const either = newton(road, held, length, { ...chain, ends }, radii, limit).solved;
-      if (either) return either;
-    }
-  // Stalled with an end on a kink, where its equations jump: the kink takes a stretch of its own kind there, its curve
-  // shorter than the stations could find.
-  const kinkAt = (s: number) => held.kinks.find((q) => Math.abs(q.at - s) <= SHORTEST && !negligible(q.change, radii));
-  const [a, b] = [tried.ends[0]!, tried.ends.at(-1)!];
-  const [before, after] = [chain.start === undefined ? kinkAt(a) : undefined, b < length ? kinkAt(b) : undefined];
-  if (!before && !after) return null;
-  const curve = (q: Kink) => Math.abs(q.change) * (q.change < 0 ? radii.crest : radii.dip);
-  const kind = (q: Kink) => rateOf(radii, q.change < 0 ? 'crest' : 'dip');
-  let ends = [...tried.ends],
-    rates = [...chain.rates];
-  if (before && kind(before) !== rates[0]) {
-    ends = [before.at - curve(before) / 2, before.at + curve(before) / 2, ...ends.slice(1)];
-    rates = [kind(before), ...rates];
-  }
-  if (after && kind(after) !== rates.at(-1)) {
-    ends = [...ends.slice(0, -1), after.at - curve(after) / 2, after.at + curve(after) / 2];
-    rates = [...rates, kind(after)];
-  }
-  if (rates.length === chain.rates.length || ends.some((e, i) => i > 0 && e <= ends[i - 1]!)) return null;
-  return newton(
-    road,
-    held,
-    length,
-    { ends, rates, ...(chain.start === undefined ? {} : { start: chain.start }) },
-    radii,
-    limit,
-  ).solved;
-}
-
-/** `solveChain`'s Newton's method from the guess `chain`. */
 function newton(
   road: Profile,
   held: Profile,
@@ -646,7 +557,7 @@ function newton(
   chain: Chain,
   radii: VerticalRadii,
   limit: number,
-): { solved: Chain | null; ends: number[] } {
+): Chain | null {
   const k = chain.rates.length;
   const fixedStart = chain.start !== undefined;
   const reachesEnd = chain.ends.at(-1)! >= length;
@@ -720,8 +631,8 @@ function newton(
     [ends[0]!, ends.at(-1)!].some(within) ||
     grades.some((g) => Math.abs(g) > limit + AT_LIMIT)
   )
-    return { solved: null, ends };
-  return { solved: { ends, rates: [...chain.rates], ...(fixedStart ? { start } : {}) }, ends };
+    return null;
+  return { ends, rates: [...chain.rates], ...(fixedStart ? { start } : {}) };
 }
 
 /** `a x = b` by Gaussian elimination with partial pivoting; null where `a` is singular. */
@@ -808,6 +719,30 @@ function certify(
   const ends = [0, length, ...laid.bends.flatMap((b) => [b.from, b.to]), ...laid.kinks.map((k) => k.at)];
   if (ends.some((s) => s >= 0 && s <= length && Math.abs(laid.grade(s)) > limit + AT_LIMIT))
     throw contractUnmet("The vertical curves' rule left a grade beyond its limit");
+  // Within each stretch the laid road bends at the stretch's radius all along it; outside every chain its grade is the
+  // held road's, but for what each chain's end may leave, of rounding's size (a kink shorter than a profile's curve).
+  const leeway = SHORTEST / Math.min(radii.crest, radii.dip);
+  const stretches = chains.flatMap((c) => c.rates.map((rate, j) => ({ a: c.ends[j]!, b: c.ends[j + 1]!, rate })));
+  for (const b of laid.bends) {
+    const t = stretches.find((t) => b.from >= t.a && b.to <= t.b);
+    if (t ? b.curvature !== t.rate : stretches.some((t) => b.to > t.a && b.from < t.b))
+      throw contractUnmet(`The vertical curves' rule does not bend at its radius about ${Math.round(b.from)} m`);
+  }
+  if (stretches.some((t) => Math.abs(laid.grade(t.b) - laid.grade(t.a) - t.rate * (t.b - t.a)) > leeway))
+    throw contractUnmet("The vertical curves' rule does not bend at its radius all along a stretch");
+  const breaks = [
+    ...new Set([0, length, ...ends, ...held.bends.flatMap((b) => [b.from, b.to]), ...held.kinks.map((k) => k.at)]),
+  ]
+    .filter((s) => s >= 0 && s <= length)
+    .sort((x, y) => x - y);
+  for (const s of breaks.flatMap((s, i) => (i ? [(breaks[i - 1]! + s) / 2, s] : [s]))) {
+    // A chain from the road's start chooses the grade there.
+    if (chains.some((c) => (s > c.ends[0]! || c.start !== undefined) && s >= c.ends[0]! && s < c.ends.at(-1)!))
+      continue;
+    const before = chains.filter((c) => c.ends.at(-1)! <= s).length;
+    if (Math.abs(laid.grade(s) - held.grade(s)) > leeway * (before + 1))
+      throw contractUnmet(`The vertical curves' rule is not the held road at ${Math.round(s)} m`);
+  }
   // The laid road above the held one: what the chains so far have added.
   let offset = 0;
   const moved = (s: number) => Math.abs(laid.height(s) - held.height(s) - offset) > 1e-6;
