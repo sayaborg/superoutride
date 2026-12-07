@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 24,
+  "version": 25,
   "id": "scenario-rules",
   "title": "SCENARIO RULES",
   "description": "A series of the driving scenarios, not delivered.",
@@ -23,7 +23,7 @@
           "color": "silver",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -31,7 +31,7 @@
           "color": "red",
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -39,7 +39,7 @@
           "color": "red",
           "stages": null,
           "slot": 15,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -62,7 +62,7 @@
           "color": "silver",
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -101,7 +101,7 @@
           "color": "silver",
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],

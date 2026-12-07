@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 24,
+  "version": 25,
   "id": "free-play",
   "title": "FREE PLAY",
   "description": "Any course, any machine: alone, through traffic, against a full grid of your own machine, or chasing one down.",
@@ -23,7 +23,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -46,7 +46,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -81,7 +81,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -89,7 +89,7 @@
           "color": null,
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -97,7 +97,7 @@
           "color": null,
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -105,7 +105,7 @@
           "color": null,
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -113,7 +113,7 @@
           "color": null,
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -121,7 +121,7 @@
           "color": null,
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -129,7 +129,7 @@
           "color": null,
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -137,7 +137,7 @@
           "color": null,
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -145,7 +145,7 @@
           "color": null,
           "stages": null,
           "slot": 8,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -153,7 +153,7 @@
           "color": null,
           "stages": null,
           "slot": 9,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -161,7 +161,7 @@
           "color": null,
           "stages": null,
           "slot": 10,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -169,7 +169,7 @@
           "color": null,
           "stages": null,
           "slot": 11,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -177,7 +177,7 @@
           "color": null,
           "stages": null,
           "slot": 12,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -185,7 +185,7 @@
           "color": null,
           "stages": null,
           "slot": 13,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -193,7 +193,7 @@
           "color": null,
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -201,7 +201,7 @@
           "color": null,
           "stages": null,
           "slot": 15,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -224,7 +224,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -232,7 +232,7 @@
           "color": null,
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -240,7 +240,7 @@
           "color": null,
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -248,7 +248,7 @@
           "color": null,
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -256,7 +256,7 @@
           "color": null,
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -264,7 +264,7 @@
           "color": null,
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -272,7 +272,7 @@
           "color": null,
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -280,7 +280,7 @@
           "color": null,
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -288,7 +288,7 @@
           "color": null,
           "stages": null,
           "slot": 8,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -296,7 +296,7 @@
           "color": null,
           "stages": null,
           "slot": 9,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -304,7 +304,7 @@
           "color": null,
           "stages": null,
           "slot": 10,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -312,7 +312,7 @@
           "color": null,
           "stages": null,
           "slot": 11,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -320,7 +320,7 @@
           "color": null,
           "stages": null,
           "slot": 12,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -328,7 +328,7 @@
           "color": null,
           "stages": null,
           "slot": 13,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -336,7 +336,7 @@
           "color": null,
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -344,7 +344,7 @@
           "color": null,
           "stages": null,
           "slot": 15,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -379,7 +379,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -387,12 +387,14 @@
           "color": null,
           "stages": null,
           "slot": null,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
       "playerSlot": "first",
-      "chase": { "seconds": 3 },
+      "chase": {
+        "seconds": 3
+      },
       "rankLimits": {},
       "traffic": null,
       "timeMargin": null,
@@ -410,7 +412,7 @@
           "color": null,
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -418,12 +420,14 @@
           "color": null,
           "stages": null,
           "slot": null,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
       "playerSlot": "first",
-      "chase": { "seconds": 3 },
+      "chase": {
+        "seconds": 3
+      },
       "rankLimits": {},
       "traffic": [
         {

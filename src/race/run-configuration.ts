@@ -82,8 +82,8 @@ export function compileRunConfiguration(
           traffic: null,
           chase: null,
         };
-  // The grid holds the rivals that start from it: the entries with a slot, not those appearing ahead or a CHASE rival,
-  // on the grid of the class's field.
+  // The grid holds the rivals that start from it: the entries with a slot, not those appearing on the road or a CHASE
+  // rival, on the grid of the class's field.
   const formOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!.listing.form;
   const slots = courseStartGrid(
     course.gates,

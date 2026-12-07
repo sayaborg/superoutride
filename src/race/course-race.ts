@@ -77,13 +77,19 @@ export interface RaceEvent {
 }
 
 /**
- * A rival's joining or parting from the run (K, 2026-12-07): `join` as an entry appearing ahead of the player appears,
- * `part` as one reaches its last stage's parting and leaves there.
+ * A rival's joining or parting from the run (K, 2026-12-07): `join` as an entry appearing on the road appears, `part`
+ * as it leaves at its last stage's parting, whichever of it and the player passes there first.
  */
 export interface PresenceEvent {
   readonly competitorId: string;
   readonly kind: 'join' | 'part';
 }
+
+/**
+ * How much faster than the player an entry appearing on the road appears (m/s, K, 2026-12-07, provisional): the same
+ * for every appearance.
+ */
+export const APPEARANCE_CLOSING = 8;
 
 /** A rival's pace and the setter of its driver's utilization. */
 interface RivalPacing {
@@ -175,8 +181,8 @@ export function createCourseRace(options: {
     driving: VehicleDriving | null,
     pacing: RivalPacing | null,
     stages: RunEntry['stages'],
-    /** Whether it appears ahead of the player, absent until then; else it is in the run from the grid. */
-    appearsAhead = false,
+    /** Whether it appears on the road, absent until then; else it is in the run from the grid. */
+    appearsOnRoad = false,
   ) => {
     const body = createPresentVehicle(id, actor, driving, defaultSteering(actor.model), (self, s) =>
       placement.recoveryPlace(self, s),
@@ -197,9 +203,9 @@ export function createCourseRace(options: {
        * Whether the competitor is in the run: one that has not yet appeared or has left is never moved, ranked,
        * judged, drawn or voiced.
        */
-      present: !appearsAhead,
+      present: !appearsOnRoad,
       /** Whether the competitor has entered the run; its leaving is final. */
-      appeared: !appearsAhead,
+      appeared: !appearsOnRoad,
       observer: createRouteProgress(lines, body.vehicle.course),
       get progress() {
         return this.observer.state;
@@ -208,7 +214,7 @@ export function createCourseRace(options: {
        * Race time its current lap began: GO for a competitor on the grid, else its latest FINISH line crossing; null for
        * one that appeared ahead until it first crosses the FINISH line.
        */
-      lapStartSeconds: (appearsAhead ? null : 0) as number | null,
+      lapStartSeconds: (appearsOnRoad ? null : 0) as number | null,
       /** On a CIRCUIT, its fastest complete lap in seconds; null until it completes one, and on other course types. */
       bestLapSeconds: null as number | null,
       /** On a CIRCUIT, its latest complete lap in seconds; null until it completes one, and on other course types. */
@@ -224,7 +230,7 @@ export function createCourseRace(options: {
     };
   };
   // Every competitor drives the model of its entry's vehicle, spawned at its grid slot with the run's start speed,
-  // or, appearing ahead, where and as fast as it appears.
+  // or, appearing on the road, where and as fast as it appears.
   const spawn = (entry: RunEntry, at: { s: number; l: number; initialSpeed: number }): VehicleActor => {
     const model = modelOf(entry.vehicle);
     const vehicle = createVehicle(model, runtime.readers, {
@@ -253,21 +259,21 @@ export function createCourseRace(options: {
   const playerOwnSteering = options.playerSteering
     ? driverSteering(options.playerSteering, playerActor.model)
     : defaultSteering(playerActor.model);
-  // An ahead appearance must lie within the Route the runtime keeps loaded ahead of the player.
+  // An appearance on the road must lie within the Route the runtime keeps loaded behind the player.
   for (const entry of rivalEntries)
-    if (entry.ahead && entry.ahead.distance > runtime.coverage.forwardMeters - runtime.coverage.maximumStepMeters)
-      throw new RangeError(`${entry.id}: an ahead appearance beyond the loaded Route`);
+    if (entry.appears && entry.appears.behind > runtime.coverage.rearMeters - runtime.coverage.maximumStepMeters)
+      throw new RangeError(`${entry.id}: an appearance on the road behind the loaded Route`);
   // RACE rank limits judge the player against every other competitor's crossings.
   const judge = createRankLimitJudge(rankLimits, player.id);
   const rivalDriving = rivalEntries.map(drivingOf);
   const rivals = rivalEntries.map((entry, rivalIndex) => {
-    // A grid rival takes the racing line from its slot; an ahead entry names its lane, read where it appears, and a
-    // CHASE rival takes the line where it appears; until then nothing reads it.
+    // A grid rival takes the racing line from its slot; an entry appearing on the road names its lane, read where it
+    // appears, and a CHASE rival takes the line where it appears; until then nothing reads it.
     const width = modelOf(entry.vehicle).compiledVehicle.footprint;
-    const intent: LaneIntent = { lane: LINE, at: 0, ...(entry.ahead && { width }) };
-    // A grid rival takes the racing line from its slot; an ahead entry when it appears, from its lane.
+    const intent: LaneIntent = { lane: LINE, at: 0, ...(entry.appears && { width }) };
+    // A grid rival takes the racing line from its slot; one appearing on the road when it appears, from its lane.
     const offset = entry.slot ? takeLine(intent, gridRouteS(runtime.route, entry.slot), entry.slot.l) : lineOffset();
-    // Until it appears, an ahead entry's actor waits unmoved at the player's slot; nothing reads it.
+    // Until it appears, an entry appearing on the road waits unmoved at the player's slot; nothing reads it.
     const at = entry.slot ?? playerSlot;
     const { driver, pace, set } = rivalDriving[rivalIndex]!;
     return competitor(
@@ -284,7 +290,7 @@ export function createCourseRace(options: {
       },
       { pace, set },
       entry.stages,
-      entry.ahead !== null,
+      entry.appears !== null,
     );
   });
   const resync = (c: typeof player) => c.observer.resync(c.actor.vehicle.course);
@@ -368,10 +374,11 @@ export function createCourseRace(options: {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;
     return s < cameraS || s - cameraS > view.far;
   };
-  // An entry appearing ahead (K, 2026-12-01) is reached when the player enters its Section in the entry's first stage:
-  // from then it appears its distance ahead of the player on that Section's lane, at the player's speed then, its
-  // progress counting the gates after that station. It waits for a later step while its lane there has no room for it
-  // (`roomy`), its place lies on another vehicle's footprint, or a vehicle behind could not stop for it. On the road
+  // An entry appearing on the road (K, 2026-12-07) is reached when the player passes its point, `at` metres into its
+  // Section, in the entry's first stage: from then it appears `behind` metres behind the player on that Section's lane,
+  // at the player's speed then and `APPEARANCE_CLOSING` more, its progress counting the gates after that station. It
+  // waits for a later step while that place lies short of the Section, its lane there has no room for it (`roomy`), its
+  // place lies on another vehicle's footprint, or a vehicle behind could not stop for it. On the road
   // drivers drive it takes the racing line from its lane's centre; on another road (a road coming in) it keeps its lane
   // as traffic does until that lane is a lane of the road drivers drive (`join`).
   const reached = new Map<(typeof rivals)[number], LaneIntent>();
@@ -388,18 +395,20 @@ export function createCourseRace(options: {
     for (let i = 0; i < rivals.length; i += 1) {
       const c = rivals[i]!;
       const entry = rivalEntries[i]!;
-      if (c.appeared || !entry.ahead) continue;
+      const { appears } = entry;
+      if (c.appeared || !appears) continue;
       let lane = reached.get(c);
       if (!lane) {
-        if (playerGates + 1 !== entry.stages!.first || here?.section.id !== entry.ahead.section) continue;
-        // Its lane as an index of the Section's lanes, at the player's station in the Section.
+        if (playerGates + 1 !== entry.stages!.first || here?.section.id !== appears.section) continue;
+        if (playerS - here.start < appears.at) continue;
+        // Its lane as an index of the Section's lanes, from the Section's start.
         const lanes = here.section.lanes.elements.filter((element) => element.kind === 'lane');
-        const index = lanes.findIndex((element) => element.lane.id === entry.ahead!.lane);
-        lane = { lane: index, at: playerS, width: c.body.driving!.intent.width };
+        const index = lanes.findIndex((element) => element.lane.id === appears.lane);
+        lane = { lane: index, at: here.start, width: c.body.driving!.intent.width };
         reached.set(c, lane);
       }
-      const s = playerS + entry.ahead.distance;
-      if (!laneField.roomy(s, lane)) continue;
+      const s = playerS - appears.behind;
+      if (s < lane.at || !laneField.roomy(s, lane)) continue;
       const own: LaneIntent = { ...lane };
       laneField.carry(own, s);
       const line = c.body.driving!;
@@ -419,7 +428,7 @@ export function createCourseRace(options: {
         s,
         driving.intent,
         line.driver,
-        player.actor.vehicle.speed,
+        player.actor.vehicle.speed + APPEARANCE_CLOSING,
       );
       if (speed === null) continue;
       c.body.driving = driving;
@@ -464,7 +473,9 @@ export function createCourseRace(options: {
       refreshBodies();
     }
   };
-  // A rival with a last stage leaves at that stage's parting by the road not taken (K, 2026-12-02). Once it is in the
+  // A rival with a last stage leaves at that stage's parting, whichever of it and the player passes there first (K,
+  // 2026-12-07). The player first, it leaves the run at once wherever it is. It first, it leaves by the road not taken
+  // (K, 2026-12-02): once it is in the
   // Section that ends at the parting, with the parting within its driver's lookahead, it keeps the lane there where the
   // road not taken's picture begins, held to the parting; at the parting it leaves the run if it is still on the side of
   // the road's middle taken, and otherwise leaves its physics and goes on along the picture's middle at the speed it
@@ -475,14 +486,21 @@ export function createCourseRace(options: {
     (typeof competitors)[number],
     { readonly s: number; readonly way: RoutePicture; lane?: { readonly section: string; readonly index: number } }
   >();
+  // The parting at the start of Section `section` with its road not taken's picture; null where none is left at.
+  const partingAt = (section: CompiledSection) => {
+    const parting = course.gates.intervals.find((i) => i.section === section)?.partings.find((p) => p.at.s === 0);
+    const picture = parting && pictureWay(section, 0);
+    return picture ? { parting: parting!, picture } : null;
+  };
+  // The stages whose parting the player has passed.
+  const playerParted = new Set<number>();
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its picture.
   const partingAhead = (s: number, lookahead: number) => {
     const here = runtime.route.at(s);
     const next = here && runtime.route.occurrences[here.ordinal + 1];
     if (!next || next.start > s + lookahead) return null;
-    const parting = course.gates.intervals.find((i) => i.section === next.section)?.partings.find((p) => p.at.s === 0);
-    const picture = parting && pictureWay(next.section, 0);
-    if (!picture) return null;
+    const { parting, picture } = partingAt(next.section) ?? {};
+    if (!parting || !picture) return null;
     const notTaken: 1 | -1 = parting.side === 'left' ? 1 : -1;
     return { here, s: next.start, way: { ...picture, start: next.start, origin: next.lateralOrigin, notTaken } };
   };
@@ -507,9 +525,21 @@ export function createCourseRace(options: {
   };
   const leave = () => {
     let left = false;
+    const playerS = player.actor.vehicle.course.s;
+    const here = runtime.route.at(playerS);
+    if (here && partingAt(here.section)) playerParted.add(playerGates + 1);
     for (const c of rivals) {
-      if (!c.present || c.stages === null || onPicture.has(c) || joining.has(c)) continue;
+      if (!c.present || c.stages === null || onPicture.has(c)) continue;
       const { s, l } = c.actor.vehicle.course;
+      if (playerParted.has(c.stages.last) && s < playerS) {
+        toParting.delete(c);
+        joining.delete(c);
+        c.present = false;
+        left = true;
+        stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'part' }));
+        continue;
+      }
+      if (joining.has(c)) continue;
       const parting = toParting.get(c);
       if (!parting) {
         // In its last stage, the first parting ahead within the lookahead that has a road not taken's picture.
@@ -619,7 +649,7 @@ export function createCourseRace(options: {
   // the rule places it at each step: from where it is once the Route reaches so far back, on the racing line at the
   // offset that takes it through the slot beside the player's. From the step it draws level with the player it drives,
   // its driver driving it from its top speed, and READY counts the class's seconds. It joins the race's progress at GO
-  // from where it stands, as an entry appearing ahead does: its crossings before GO are outside race time.
+  // from where it stands, as an entry appearing on the road does: its crossings before GO are outside race time.
   const chaseReady = (input: DrivingInput | null) => {
     const c = chaser!,
       s = chaseS();

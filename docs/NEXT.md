@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads)'s RO-2 and RO-3; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads)'s RO-3; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -165,10 +165,12 @@ K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on the
 
 - RO-1, done: its roads, courses, sounds, texts, racing lines and reference times deleted; its classes run `outrun-a`
   to `outrun-e`, `borrowed`; the appearance rule as before, stage 1's rival on `coconut-beach` lane `e` for now.
-- Next PR: RO-2, the appearance at an entry's point, X m behind the player at its speed + Δ, on the road coming in's
-  lane (checked), stage 5's queue GTO, COUNTACH, 911, ESPRIT; the parting at the last stage's fork, whichever passes
-  first.
-- RO-3: the rivals' join and part messages, the same in all six classes.
+- RO-2, done: an entry appears on the road (series version 25, `appears`) once the player passes its point, `behind`
+  metres behind the player at its speed + 8 m/s (`APPEARANCE_CLOSING`), where its lane first holds it; stages 2 to 5
+  from the fork Section's start (53 to 55 m in, 62 to 73 m before the road closes, at 30 and 60 m/s), stage 5's queue
+  GTO, COUNTACH, 911, ESPRIT 10, 22, 34 and 46 m behind; a rival parts at its last stage's fork whichever of it and the
+  player passes first, leaving at once when the player does.
+- Next PR: RO-3, the rivals' join and part messages, the same in all six classes.
 
 ## Stage TW — Tunnels through windows
 
@@ -1060,7 +1062,8 @@ four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). 
   piece on OUTRUN's roads too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage
   RS), more often with the rivals; the RENDEZVOUS-only start road's numbers left with it (Stage RO). To be measured
   again on OUTRUN's roads with the rivals once AP-2 is in.
-- Provisional, K to set in DEV: the name; the appearance's distance, place and speed (Stage RO); stage 5's order; the
+- Provisional, K to set in DEV: the name; the appearances' points, distances behind (10 m; stage 5's 10 to 46 m) and
+  closing speed (8 m/s), stage 1's place (`coconut-beach` lane `e`, 100 m beyond GO) (Stage RO); stage 5's order; the
   motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the
   rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24,
   the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.

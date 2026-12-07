@@ -46,36 +46,41 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
     assert.deepEqual(runClass.vehicles, ['TESTAROSSA']);
     const [player, ...others] = runClass.entries;
     assert.deepEqual(
-      [player.vehicle, player.color, player.stages, player.slot, player.ahead],
+      [player.vehicle, player.color, player.stages, player.slot, player.appears],
       ['TESTAROSSA', 'rosso-corsa', null, 0, null],
     );
     assert.equal(runClass.timeMargin, outrun.classes[k].timeMargin);
-    // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e; stage n's after
-    // it where the road comes in at the fork before stage n, on its centre lane; each from STAGE n to its fork.
+    // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
+    // passes 100 m beyond GO (the grid's front slot, 186 m in); stage n's after it where the road comes in at the fork
+    // before stage n, on its centre lane, from the fork Section's start; each 10 m behind the player, from STAGE n to its
+    // fork.
     const course = document(runClass.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins.length, 4);
     const centre = (section) => (laneIds(section).includes('h') ? 'h' : 'k');
     const at = (n) =>
-      n === 0 ? { section: 'coconut-beach', lane: 'e' } : { section: joins[n - 1].id, lane: centre(joins[n - 1]) };
+      n === 0
+        ? { section: 'coconut-beach', at: 286, lane: 'e' }
+        : { section: joins[n - 1].id, at: 0, lane: centre(joins[n - 1]) };
     // At stage 5 all four come back where the road comes in, one behind another on its centre lane at the car grid's
-    // 12 m: the first met foremost, the last 40 m ahead; they drive to the goal.
+    // 12 m, from the front the GTO, the Countach, the 911 Turbo and the Turbo Esprit; they drive to the goal.
+    const queue = [...rivals].reverse();
     assert.deepEqual(
-      others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.ahead]),
+      others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.appears]),
       [
         ...rivals.map((vehicle, n) => [
           vehicle,
           own(vehicle),
           { first: Math.max(1, n), last: n + 1 },
           null,
-          { distance: 40, ...at(n) },
+          { ...at(n), behind: 10 },
         ]),
-        ...rivals.map((vehicle, n) => [
+        ...queue.map((vehicle, n) => [
           vehicle,
           own(vehicle),
           { first: 4, last: 5 },
           null,
-          { distance: 40 + 12 * (3 - n), ...at(4) },
+          { ...at(4), behind: 10 + 12 * n },
         ]),
       ],
     );

@@ -226,7 +226,7 @@ function drawGrid(
  * A class's card (SELECT CLASS) in `style` (K, 2026-11-19): its title, tagged with its series, its facts in rows, and
  * its starting grid. The grid is the class's field as its RACE starts it with the player in the class's first vehicle
  * (`classGridSlots`), each in its entry's color, the player's in the color its run takes unless chosen otherwise;
- * entries appearing ahead are not on it. A class of any vehicle shows its slots alone, and a class of any course
+ * entries appearing on the road are not on it. A class of any vehicle shows its slots alone, and a class of any course
  * (`course` null) its whole field, which a course's grid may cut.
  */
 export function classPage(

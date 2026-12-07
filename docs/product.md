@@ -92,8 +92,8 @@ the front sixteen. TIME ATTACK starts the player from the first; a class of any 
 as the grid holds.
 
 **Stage interval and appearance.** An entry takes part in a stage interval. An entry starting at the
-first stage stands in its grid slot. An entry joining later appears ahead of the player by its ahead
-distance when the player enters its first stage, moving at its driver's planned speed there. After its
+first stage stands in its grid slot. An entry joining later appears on the road behind the player,
+once the player passes its point in its first stage, a little faster than the player. After its
 last stage ends for the player, the entry leaves as soon as it is out of view. Whole-race rivals, one
 rival per stage and a final all-rival stage are all entries with different intervals.
 

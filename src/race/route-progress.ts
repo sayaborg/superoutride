@@ -13,9 +13,9 @@ export interface RouteRaceEvent {
   readonly finish: boolean;
 }
 /**
- * Linear, branch and circuit races consume the same ordered route lines. A competitor joining at route station
- * `fromS` (one appearing ahead) awaits only the lines after it. Each step proposes the lines its motion crossed, in
- * route order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
+ * Linear, branch and circuit races consume the same ordered route lines. A competitor joining at route station `fromS`
+ * (one appearing on the road) awaits only the lines after it. Each step proposes the lines its motion crossed, in route
+ * order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
  */
 export function createRouteProgress(
   lines: ReturnType<typeof createRouteCrossSections>,

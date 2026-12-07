@@ -69,7 +69,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 24;
+export const SERIES_DOCUMENT_VERSION = 25;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -105,7 +105,7 @@ export interface CompiledSeries {
 
 /**
  * One competitor entry: its vehicle, color, pace ratio and stage interval, and how it appears: a grid slot index, or an
- * appearance ahead of the player. In a class open to every vehicle an entry's vehicle is
+ * appearance on the road (`appears`). In a class open to every vehicle an entry's vehicle is
  * the player's (null), in a color the run's seed draws (null).
  */
 export interface SeriesEntry {
@@ -114,13 +114,13 @@ export interface SeriesEntry {
   /** The stages the entry takes part in, `first` through `last`; null for the whole run. */
   readonly stages: StageInterval | null;
   readonly slot: number | null;
-  readonly ahead: AheadAppearance | null;
+  readonly appears: RoadAppearance | null;
   /** What the entry says as it joins or parts from the run; null for nothing. */
   readonly messages: EntryMessages | null;
 }
 
 /**
- * An entry's messages by event (K, 2026-12-07): `join` as it appears ahead of the player, `part` as it leaves at its last
+ * An entry's messages by event (K, 2026-12-07): `join` as it appears on the road, `part` as it leaves at its last
  * stage's parting; null for nothing.
  */
 export interface EntryMessages {
@@ -135,15 +135,18 @@ export interface EntryMessage {
 }
 
 /**
- * Where an entry appears when the player enters Section `section` in the entry's first stage (K, 2026-12-01): `distance`
- * metres ahead of the player, on that Section's lane `lane`.
+ * Where an entry appears on the road (K, 2026-12-07): once the player passes position `at` of Section `section` in the
+ * entry's first stage, `behind` metres behind the player on that Section's lane `lane`, when the lane there holds it.
  */
-export interface AheadAppearance {
-  readonly distance: number;
+export interface RoadAppearance {
   /** The Section's ID. */
   readonly section: string;
+  /** Metres into the Section: the point the player passes. */
+  readonly at: number;
   /** The ID of a lane of the Section. */
   readonly lane: string;
+  /** Metres behind the player. */
+  readonly behind: number;
 }
 
 /** An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. */
@@ -379,7 +382,7 @@ function readSeries(
               exclusiveMin: true,
             });
       const fixedColors = readBoolean(entry.fixedColors, `${at}/fixedColors`);
-      // On any course nothing depends on the course: no clock, no rank limits and no entry appearing ahead.
+      // On any course nothing depends on the course: no clock, no rank limits and no entry appearing on the road.
       if (course === null)
         requireAdmission(
           timeMargin === null && Object.keys(rankLimits).length === 0 && entries.every((e) => e.stages === null),
@@ -416,9 +419,9 @@ function readSeries(
 }
 
 /**
- * An entry's messages, null or at least one of them: `join` only for an entry appearing ahead, which joins the run, and
- * `part` only for one with a last stage, which it may part at. A speaker is the text tiles' characters, at most a line
- * with its colon; a line at most a line.
+ * An entry's messages, null or at least one of them: `join` only for an entry appearing on the road, which joins the
+ * run, and `part` only for one with a last stage, which it may part at. A speaker is the text tiles' characters, at
+ * most a line with its colon; a line at most a line.
  */
 function readMessages(
   value: unknown,
@@ -434,7 +437,7 @@ function readMessages(
       events[event],
       'invalid_value',
       at,
-      event === 'join' ? 'Only an entry appearing ahead joins the run' : 'Only an entry with a last stage parts',
+      event === 'join' ? 'Only an entry appearing on the road joins the run' : 'Only an entry with a last stage parts',
     );
     const message = readRecord(record[event], at, ['speaker', 'text']);
     return Object.freeze({
@@ -471,7 +474,7 @@ function readEntries(
     path,
     (item, at) => {
       index += 1;
-      const record = readRecord(item, at, ['vehicle', 'color', 'stages', 'slot', 'ahead', 'messages']);
+      const record = readRecord(item, at, ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages']);
       let id: string | null = null,
         color: string | null = null;
       if (candidates === null)
@@ -496,26 +499,26 @@ function readEntries(
       }
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
       const messages = readMessages(record.messages, `${at}/messages`, {
-        join: record.ahead !== null,
+        join: record.appears !== null,
         part: stages !== null,
       });
       // A CHASE class's rival, its second entry, takes part throughout and stands in no slot: it passes from behind.
       if (chase && index === 1) {
         requireAdmission(
-          stages === null && record.slot === null && record.ahead === null,
+          stages === null && record.slot === null && record.appears === null,
           'invalid_value',
           at,
-          'A CHASE rival takes part throughout, with no slot or ahead appearance',
+          'A CHASE rival takes part throughout, with no slot or appearance on the road',
         );
-        return Object.freeze({ vehicle: id, color, stages, slot: null, ahead: null, messages });
+        return Object.freeze({ vehicle: id, color, stages, slot: null, appears: null, messages });
       }
-      // A grid entry stands in a slot from STAGE 1; any other appears ahead of the player in its first stage.
-      if (record.ahead === null) {
+      // A grid entry stands in a slot from STAGE 1; any other appears on the road in its first stage.
+      if (record.appears === null) {
         requireAdmission(
           stages === null || stages.first === 1,
           'invalid_value',
           `${at}/stages/first`,
-          'An entry from a later stage appears ahead',
+          'An entry from a later stage appears on the road',
         );
         const slot = readNumber(record.slot, `${at}/slot`, {
           min: 0,
@@ -529,20 +532,31 @@ function readEntries(
           'Grid entries must be in grid order, one per slot',
         );
         previous = slot;
-        return Object.freeze({ vehicle: id, color, stages, slot, ahead: null, messages });
+        return Object.freeze({ vehicle: id, color, stages, slot, appears: null, messages });
       }
-      requireAdmission(record.slot === null, 'invalid_value', `${at}/slot`, 'An entry appearing ahead has no slot');
-      requireAdmission(stages !== null, 'invalid_value', `${at}/stages`, 'An entry appearing ahead names its stages');
-      const ahead = readRecord(record.ahead, `${at}/ahead`, ['distance', 'section', 'lane']);
+      requireAdmission(
+        record.slot === null,
+        'invalid_value',
+        `${at}/slot`,
+        'An entry appearing on the road has no slot',
+      );
+      requireAdmission(
+        stages !== null,
+        'invalid_value',
+        `${at}/stages`,
+        'An entry appearing on the road names its stages',
+      );
+      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'behind']);
       return Object.freeze({
         vehicle: id,
         color,
         stages,
         slot: null,
-        ahead: Object.freeze({
-          distance: readNumber(ahead.distance, `${at}/ahead/distance`, { min: 0, exclusiveMin: true }),
-          section: readString(ahead.section, `${at}/ahead/section`),
-          lane: readString(ahead.lane, `${at}/ahead/lane`),
+        appears: Object.freeze({
+          section: readString(appears.section, `${at}/appears/section`),
+          at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
+          lane: readString(appears.lane, `${at}/appears/lane`),
+          behind: readNumber(appears.behind, `${at}/appears/behind`, { min: 0, exclusiveMin: true }),
         }),
         messages,
       });
@@ -678,7 +692,7 @@ function courseStageCount(course: CompiledCourse, laps: number): number {
 /**
  * Where Section `id` first begins along a run of the course (laps of a circuit), and the stage it begins in: the
  * route station of its start, the stage (STAGE k runs from the (k−1)-th race gate to the k-th) and the distance from
- * there to the next race gate, which an ahead appearance must fall short of; null where no run reaches it.
+ * there to the next race gate, which an appearance's point must fall short of; null where no run reaches it.
  */
 function sectionPlace(
   course: CompiledCourse,
@@ -760,9 +774,10 @@ export function classOnCourse(
 /**
  * Admit a class against its compiled course and the vehicle catalog: the laps fit the course's lap maximum, every
  * entry's slot is in the grid its field starts from (`courseStartGrid`), a field that is not all bikes has no bike
- * candidate on a course with a bike grid (whose reference run starts from that grid), every ahead entry's Section begins
- * in its first stage, short of the stage's next race gate by more than its distance, and has its lane, and each rank limit names a race gate of the course with N below the field size. The
- * build admits every class; a run admits the class it drives.
+ * candidate on a course with a bike grid (whose reference run starts from that grid), every appearing entry's Section
+ * begins in its first stage, its point short of the stage's next race gate, and has its lane, and each rank limit names
+ * a race gate of the course with N below the field size. The build admits every class; a run admits the class it
+ * drives.
  */
 export function admitSeriesClass(
   settings: CourseClass,
@@ -819,12 +834,12 @@ export function admitSeriesClass(
         `Every run of ${course.id} has ${stageCount} stages`,
       ),
     );
-    // An ahead entry appears in a Section the run reaches in the entry's first stage, on a lane of that Section, short
-    // of the stage's next race gate.
+    // An entry appearing on the road appears in a Section the run reaches in the entry's first stage, on a lane of that
+    // Section, its point short of the stage's next race gate.
     settings.entries.forEach((entry, i) => {
-      if (!entry.ahead) return;
-      const at = `/classes/${index}/entries/${i}/ahead`;
-      const { section, lane, distance } = entry.ahead;
+      if (!entry.appears) return;
+      const at = `/classes/${index}/entries/${i}/appears`;
+      const { section, lane } = entry.appears;
       const place = sectionPlace(course, settings.laps, section);
       requireAdmission(
         place !== null,
@@ -846,9 +861,9 @@ export function admitSeriesClass(
         `${section} of ${course.id} has no lane ${lane}`,
       );
       requireAdmission(
-        distance < place!.room,
+        entry.appears.at < place!.room,
         'invalid_value',
-        `${at}/distance`,
+        `${at}/at`,
         `${section} of ${course.id} begins ${place!.room.toFixed(2)} m before its next race gate`,
       );
     });

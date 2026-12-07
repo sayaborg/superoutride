@@ -13,7 +13,7 @@ export function fieldClass(course, vehicleId, { rivals = 0, laps = 1, traffic = 
       color: null,
       stages: null,
       slot,
-      ahead: null,
+      appears: null,
       messages: null,
     })),
     playerSlot: 'last',

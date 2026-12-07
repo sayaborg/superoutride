@@ -15,7 +15,7 @@ const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSound
 const pictures = await loadScreenPictures(content);
 const music = await loadMusic(content, TEXT_COLUMNS);
 // A trial document: RENDEZVOUS IN OUTRUN's, whose class A has the TESTAROSSA on the grid (entry 0) and rivals
-// appearing ahead, each with its stages (entry 1, the Turbo Esprit, from STAGE 1 to 2).
+// appearing on the road, each with its stages (entry 1, the Turbo Esprit, in STAGE 1).
 const series = JSON.parse(
   readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
 );
@@ -54,7 +54,7 @@ test("a message line holds the text layer's columns", () => {
   assert.equal(MESSAGE_LINE_LENGTH, TEXT_COLUMNS);
 });
 
-test('an entry appearing ahead may say a join and, with a last stage, a part message; a speaker may be left out', () => {
+test('an entry appearing on the road may say a join and, with a last stage, a part message; a speaker may be left out', () => {
   const messages = {
     join: { speaker: 'Tony', text: "Hi! I'm Tony. Catch me if you can." },
     part: { speaker: null, text: line(MESSAGE_LINE_LENGTH) },

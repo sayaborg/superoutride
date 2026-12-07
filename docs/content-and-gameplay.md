@@ -874,7 +874,7 @@ behind the player it appears at the Route's start as late as that needs, and its
 would be. From the step it draws level its driver drives it from its top speed, with every contact of a moving field
 and nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit
 through their last `READY_SECONDS`. At GO the rival joins the race's progress from where it stands, as an entry
-appearing ahead does, its crossings before GO being outside race time, and every run starts at GO with the race
+appearing on the road does, its crossings before GO being outside race time, and every run starts at GO with the race
 clock. The run
 outcome has one owner from GO: RUNNING, then GOAL or GAME_OVER with its cause, `TIME`
 (the deadline expired) or `RANK` (a rank limit failed the player), or ENDED. Moving the field and deciding what
@@ -911,7 +911,8 @@ earned it. The race exposes each competitor's progress (route s,
 accepted finish count, status and next race line), finish time and, on a CIRCUIT, the race time its current lap
 began, its latest lap and its best lap (its fastest complete lap); the laps are null until it completes one. A lap runs
 from GO (for a competitor on the grid) or from a FINISH line crossing to the next FINISH line crossing, both at their
-event times; a competitor that appeared ahead completes its first lap at its second FINISH line crossing. The Route;
+event times; a competitor that appeared on the road completes its first lap at its second FINISH line crossing. The
+Route;
 the lap count and course type. One race function gives a competitor's clock:
 its finish time, else race time. The race also publishes the player's standing, its rank among the competitors
 present by `rankRaceProgress` and their count, which every display reads; the rank limit of the player's next race
@@ -930,8 +931,10 @@ k runs from the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first g
 stage interval is present in the run until the player has crossed its last stage's closing gate and the
 competitor is out of view: behind the camera, or farther from it than the farthest rendered depth, both read from
 the camera window in the Route runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A
-competitor with a last stage whose last stage holds a parting with a road not taken's picture leaves there (K,
-2026-12-02): once it is in the Section that ends at the parting, with the parting within its driver's lookahead (480 m),
+competitor with a last stage whose last stage holds a parting with a road not taken's picture leaves there, whichever
+of it and the player passes there first (K, 2026-12-07). When the player passes first, the competitor, behind it,
+leaves the run in that step wherever it is. When it comes first (K, 2026-12-02): once it is in the Section that ends
+at the parting, with the parting within its driver's lookahead (480 m),
 it keeps the lane of that Section where the picture's middle begins (of the lanes at the Section's end there for its
 vehicle, `roomy`, on the side not taken of their middle, the nearest to it: on a narrow road the outer one) as traffic
 keeps its lane, its lane held to the parting (`until`: where it ends beyond is not its concern). At the parting, still
@@ -943,10 +946,12 @@ ends (where its first edge ends) or when it is out of view, whichever is first. 
 `leaving-*` boundaries, the road not taken's edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without
 them is not left at. A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
-competitor's presence and the player's STAGE. A competitor appearing ahead (K, 2026-12-01: where a road comes in) is
-reached in the step in which the player enters its Section in the entry's first stage, and from then appears in the
-first step it can: at the player's route station plus its ahead distance, on its Section's lane (carried across seams
-as a driver's lane is), moving at the player's speed then, and awaits only the race gates after that station. An
+competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
+in) is reached in the step in which the player, in the entry's first stage and in its Section, has passed its point,
+`at` metres into the Section, and from then appears in the first step it can: at the player's route station less its
+`behind` distance, once that place lies within the Section, on its Section's lane (carried across seams as a driver's
+lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, provisional, the same for every
+appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
 ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
 vehicle ahead to those behind it. A rival appearing on the road drivers drive takes the racing line from its lane's
@@ -960,8 +965,8 @@ the gap Δs and the appearing speed `v`,
 `v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − stopGap − v_b × responseSeconds − v × followSeconds)`,
 the same constraint the drivers plan with. A vehicle behind whose driver passes (a rival, or the player's
 takeover after GOAL) moves aside or matches the new vehicle's speed, and the player avoids it, so neither holds an
-appearance back, however close. Run assembly rejects an ahead distance beyond the Route kept loaded ahead of
-the player (the loading coverage's forward distance less one step).
+appearance back, however close. Run assembly rejects a `behind` distance beyond the Route kept loaded behind
+the player (the loading coverage's rear distance less one step).
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
@@ -970,7 +975,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 24) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 25) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -978,7 +983,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 24,
+  "version": 25,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -999,7 +1004,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
           "color": "silver",
           "stages": null,
           "slot": 14,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -1055,16 +1060,18 @@ in its entry's color rather than its own chosen color. `entries` lists the whole
 catalog vehicle, a color its sprite set declares, `stages` (null for the whole run, or `{first, last}` with `last`
 at least `first` and no later than the stage count of a run of the course: its race gates along its route, times the laps
 on a circuit) and one appearance. A grid entry, taking part from STAGE 1, has a grid `slot` index (0 through 15) and
-`ahead: null`; grid entries are in grid order with strictly increasing slots. An entry appearing ahead of the player
-has `stages`, `slot: null` and `ahead: {distance, section, lane}` (K, 2026-12-01; before it read `{distance, lane}`,
-a lane number, which no series used): a positive distance in metres ahead of the player, the ID of the Section whose
-entry by the player in the entry's first stage brings it, and the ID of a lane of that Section. The Section begins
-in that stage on a run of the course, and its start falls short of the stage's next race gate by more than the
-distance. Every entry has `messages` (K, 2026-12-07; version 24 added it): null, or what the entry says at
+`appears: null`; grid entries are in grid order with strictly increasing slots. An entry appearing on the road has
+`stages`, `slot: null` and `appears: {section, at, lane, behind}` (K, 2026-12-07; version 25 replaced `ahead:
+{distance, section, lane}`, an appearance a distance ahead of the player as it entered the Section): the ID of the
+Section, the point in it, `at` metres (0 or more) into it, whose passing by the player in the entry's first stage brings
+it, the ID of a lane of that Section, and a positive distance in metres behind the player. The Section begins in that
+stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
+2026-12-07; version 24 added it): null, or what the entry says at
 its own events, `{ "join": <message>, "part": <message> }`, each null for nothing and one at least not null. `join`
-shows as an entry appearing ahead appears, so only such an entry has one: a grid entry never joins. `part` shows as an
-entry reaches its last stage's parting and leaves there by the road not taken (a last stage without such a parting
-shows none), so only an entry with `stages` has one. A message is `{ "speaker": <name>, "text": <line> }`: the
+shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `part`
+shows as an entry leaves at its last stage's parting, whichever of it and the player passes there first (a last stage
+without such a parting shows none), so only an entry with `stages` has one. A message is `{ "speaker": <name>, "text":
+<line> }`: the
 speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at most 39
 of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40 columns
 (`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD
@@ -1076,7 +1083,8 @@ RACER's player in the middle of its five); the player's entry, whose color it ta
 vehicle either way. `chase` is a CHASE start (K, 2026-11-20), or null for the field together from the grid at GO:
 `{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player at its top speed, `n` at least
 `READY_SECONDS` (3) so that the lamps count ([race time and events](#race-time-and-events)). A `chase` class has two
-entries: the player's in a grid slot and its rival's, from STAGE 1 to the end, with no slot and no ahead appearance,
+entries: the player's in a grid slot and its rival's, from STAGE 1 to the end, with no slot and no appearance on the
+road,
 as it stands on no grid; a course it runs has a grid slot beside the player's. Like any race it is won by being ahead
 at the goal. Version 21 replaced `start` (`grid` or `chase`, the rival leaving from the slot behind) with `chase`. `rankLimits` maps a race
 gate ID to its rank limit N.
@@ -1097,8 +1105,8 @@ IDs, the vehicle catalog, the screen pictures and the tracks. A course may be ru
 series. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
 its field uses of the grid it starts from (the bike grid when every entry is a bike and the course has one), no bike
 among the candidate vehicles of a field that is not all bikes on a course with a bike grid (below, [Measured
-products](#measured-products)), every ahead entry's Section beginning in its first stage short of the next race gate
-by more than its distance and having its lane, and rank limits naming
+products](#measured-products)), every appearing entry's Section beginning in its first stage, its
+point short of the next race gate, and having its lane, and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
 build admits every class; a Run admits the class it drives.
 
@@ -1214,19 +1222,21 @@ B, C LEFT, C RIGHT, D and E, run [OUTRUN's six roads](outrun-road-data.md#outrun
 lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
 stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
-of 1986, the Countach 5000 QV of 1985 and the GTO of 1984. Stage 1's appears on COCONUT BEACH's lane e (for now); each
-later one where its stage's road comes in, when the player enters the fork Section on the side the road comes in by
-(`*-left-2` or `*-right-2`), 40 m ahead of the player (for now, K to set it in DEV) on the road coming in's centre lane,
-h or k, at the player's speed, as soon as that lane has room for it; at its stage's fork it turns into the road not
-taken and is seen to go off along its picture (K, 2026-12-02; [Race time and events](#race-time-and-events)). At stage
-5's head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the
-GOAL: one behind another on the road coming in's centre lane at the car grid's 12 m, the first met foremost and the
-last 40 m ahead (76, 64, 52 and 40 m), and they drive to the goal.
+of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 10 m behind the player and 8 m/s
+faster ([Race time and events](#race-time-and-events); for now, K to set them in DEV). Stage 1's appears on COCONUT
+BEACH's right road, lane e, once the player passes 100 m beyond GO; each later one where its stage's road comes in,
+once the player passes the start of the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362),
+on the road coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the
+Section). It parts at its stage's fork, whichever of it and the player passes there first: first, it turns into the
+road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. At stage 5's
+head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the GOAL:
+one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the GTO, the Countach,
+the 911 Turbo and the Turbo Esprit (10, 22, 34 and 46 m behind the player), each appearing as its place first holds
+it, and they drive to the goal.
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
-of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track,
-and its courses' race tracks, are OUTRUN's for now. Its roads are its own courses, which no other series runs,
-so it times their racing lines itself (`racingLines: own`), with the TESTAROSSA alone; it borrows none of OUTRUN's.
+of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track
+are OUTRUN's for now.
 
 ## Front end selection document
 
@@ -1264,7 +1274,7 @@ checkpoint clock. The player takes the rearmost grid entry of its vehicle in gri
 that entry's slot and every other grid entry in its own; with `last` it stands in the rearmost of the grid entries'
 slots and the other grid entries, in order, take the slots in front; with `first` it stands in the frontmost and they
 take the slots behind. Each other entry is a rival with its own
-vehicle, color and stage interval; one with an ahead appearance has no slot. The player's color, in RACE
+vehicle, color and stage interval; one appearing on the road has no slot. The player's color, in RACE
 and TIME ATTACK alike, is its entry's when the class fixes colors, otherwise the player's chosen color (the
 player record's color for the vehicle when its sprite set declares it), otherwise the vehicle's default color. A
 class of any course or vehicle (FREE PLAY's) is first put on its course with the player's vehicle (`classOnCourse`).
@@ -1494,7 +1504,7 @@ A rival's lead is its progress along the Route less the player's, the progress t
 positive ahead of the player. Its target utilization (`rivalTargetUtilization`) is the driving definition's
 `roles.rival.utilization` at a lead of 0, `leastUtilization` at `spanMeters` ahead or farther and `mostUtilization` at
 `spanMeters` behind or farther, linear between. Its utilization starts at `utilization`, on the grid and where it
-appears ahead alike, and each running fixed step follows the target as a first-order lag with time constant
+appears on the road alike, and each running fixed step follows the target as a first-order lag with time constant
 `responseSeconds`; after the run ends it holds. It reads the player's progress alone: nothing of the player's vehicle,
 speed or input. Its speed cap is its own vehicle's whole speed cap, whatever its utilization. Each rival drives its own
 driver, whose utilization the race sets each step; the plan reads it in steps of 0.01.
@@ -1534,7 +1544,8 @@ vehicle. Its path is its lane's
 centre: rivals and the player's run driver (the attract demo and the takeover after GOAL) drive the racing line,
 the `LINE` lane, and traffic its lane. A driver of the line drives the line plus its path offset
 ([Path offsets](#path-offsets)), which starts as its lateral's offset from the line where it takes the line (its grid
-slot, the lane an ahead entry appears in, or where the player's run driver takes over). Occupancy, the vehicle
+slot, the lane an entry appearing on the road appears in, or where the player's run driver takes over). Occupancy, the
+vehicle
 ahead and stopping followers read the line plus its offset as they read any lane's centre. [Calibration](calibration.md) lists utilization values and states the utilization's meaning.
 
 The speed plan reads a contiguous 5 m lattice ahead along the path, within the planning domain, up to the lookahead
@@ -2266,7 +2277,8 @@ grid slots, and a map of points of two finite numbers, at least two on its centr
 cards write a course's stages in 10 columns), a unit start direction and a positive length. Every screen that shows a
 course's name or map takes it from the index. A run's rivals
 that start from a grid fit it: at most its slots in use less the player's (`gridRivalCapacity`), which run
-resolution checks (FREE PLAY's rivals, drawn after admission, on either grid) and FREE PLAY's request cuts RIVALS to; RACE entries that appear ahead do not stand in the grid and do not count. The first entry is the default
+resolution checks (FREE PLAY's rivals, drawn after admission, on either grid) and FREE PLAY's request cuts RIVALS to;
+RACE entries that appear on the road do not stand in the grid and do not count. The first entry is the default
 course.
 
 ## Course loading

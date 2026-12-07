@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 24,
+  "version": 25,
   "id": "rendezvous-in-outrun",
   "title": "RENDEZVOUS IN OUTRUN",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -25,7 +25,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -36,10 +36,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -51,10 +52,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -66,10 +68,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "gateway-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -81,55 +84,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "desert-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "wilderness-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "wilderness-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "wilderness-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -141,10 +100,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "wilderness-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wilderness-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wilderness-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wilderness-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 46
           },
           "messages": null
         }
@@ -218,7 +226,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -229,10 +237,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -244,10 +253,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -259,10 +269,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "devils-canyon-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -274,55 +285,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "alps-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "old-capital-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "old-capital-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "old-capital-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -334,10 +301,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "old-capital-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 46
           },
           "messages": null
         }
@@ -411,7 +427,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -422,10 +438,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -437,10 +454,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -452,10 +470,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "gateway-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -467,55 +486,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "desert-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "old-capital-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "old-capital-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "old-capital-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -527,10 +502,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "old-capital-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "old-capital-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 46
           },
           "messages": null
         }
@@ -604,7 +628,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -615,10 +639,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -630,10 +655,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -645,10 +671,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "devils-canyon-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -660,55 +687,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "cloudy-mountain-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "wheat-field-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "wheat-field-left-2",
-            "lane": "h"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "wheat-field-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -720,10 +703,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "wheat-field-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-left-2",
+            "at": 0,
+            "lane": "h",
+            "behind": 46
           },
           "messages": null
         }
@@ -797,7 +829,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -808,10 +840,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -823,10 +856,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-left-2",
-            "lane": "h"
+            "at": 0,
+            "lane": "h",
+            "behind": 10
           },
           "messages": null
         },
@@ -838,10 +872,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "gateway-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -853,55 +888,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "alps-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "wheat-field-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "wheat-field-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "wheat-field-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -913,10 +904,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "wheat-field-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "wheat-field-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 46
           },
           "messages": null
         }
@@ -990,7 +1030,7 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -1001,10 +1041,11 @@
             "last": 1
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach",
-            "lane": "e"
+            "at": 286,
+            "lane": "e",
+            "behind": 10
           },
           "messages": null
         },
@@ -1016,10 +1057,11 @@
             "last": 2
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "coconut-beach-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -1031,10 +1073,11 @@
             "last": 3
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "devils-canyon-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -1046,55 +1089,11 @@
             "last": 4
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "cloudy-mountain-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 76,
-            "section": "seaside-town-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 64,
-            "section": "seaside-town-right-2",
-            "lane": "k"
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "ahead": {
-            "distance": 52,
-            "section": "seaside-town-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
           },
           "messages": null
         },
@@ -1106,10 +1105,59 @@
             "last": 5
           },
           "slot": null,
-          "ahead": {
-            "distance": 40,
+          "appears": {
             "section": "seaside-town-right-2",
-            "lane": "k"
+            "at": 0,
+            "lane": "k",
+            "behind": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "COUNTACH_5000_QV_1985",
+          "color": "giallo-fly",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "seaside-town-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 22
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "seaside-town-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 34
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "TURBO_ESPRIT_1984",
+          "color": "monaco-white",
+          "stages": {
+            "first": 4,
+            "last": 5
+          },
+          "slot": null,
+          "appears": {
+            "section": "seaside-town-right-2",
+            "at": 0,
+            "lane": "k",
+            "behind": 46
           },
           "messages": null
         }

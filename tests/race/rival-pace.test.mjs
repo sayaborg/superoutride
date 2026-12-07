@@ -91,7 +91,7 @@ test('rivals follow the player by one rule, at their vehicles’ whole speed', a
       color,
       stages: null,
       slot,
-      ahead: null,
+      appears: null,
       messages: null,
     })),
     playerSlot: 'last',

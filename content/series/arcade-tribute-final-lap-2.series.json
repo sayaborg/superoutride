@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 24,
+  "version": 25,
   "id": "arcade-tribute-final-lap-2",
   "title": "ARCADE TRIBUTE - FINAL LAP 2",
   "description": "NAMCO, 1990. The sequel to Final Lap: Formula One in Japan, Monaco, Italy and on an American speedway, with up to eight players racing at once on four linked twin cabinets.",
@@ -25,7 +25,7 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -33,7 +33,7 @@
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -41,7 +41,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -49,7 +49,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -57,7 +57,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -65,7 +65,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -73,7 +73,7 @@
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -81,7 +81,7 @@
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -118,7 +118,7 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -126,7 +126,7 @@
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -134,7 +134,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -142,7 +142,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -150,7 +150,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -158,7 +158,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -166,7 +166,7 @@
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -174,7 +174,7 @@
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -211,7 +211,7 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -219,7 +219,7 @@
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -227,7 +227,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -235,7 +235,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -243,7 +243,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -251,7 +251,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -259,7 +259,7 @@
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -267,7 +267,7 @@
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],
@@ -304,7 +304,7 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -312,7 +312,7 @@
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -320,7 +320,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -328,7 +328,7 @@
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -336,7 +336,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -344,7 +344,7 @@
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -352,7 +352,7 @@
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null,
+          "appears": null,
           "messages": null
         },
         {
@@ -360,7 +360,7 @@
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null,
+          "appears": null,
           "messages": null
         }
       ],

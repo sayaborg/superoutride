@@ -9,7 +9,7 @@ import type { RunVehicle } from '../content/run-vehicle.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type {
-  AheadAppearance,
+  RoadAppearance,
   ClassRules,
   EntryMessage,
   EntryMessages,
@@ -32,14 +32,14 @@ export interface EntryVehicle {
 }
 
 /**
- * One competitor's resolved entry: its stable ID, grid slot or ahead appearance, color, stage interval and run
+ * One competitor's resolved entry: its stable ID, grid slot or appearance on the road, color, stage interval and run
  * vehicle.
  */
 export interface RunEntry extends EntryVehicle {
   readonly id: string;
-  /** The grid slot of a competitor taking part from STAGE 1; null for one appearing ahead or a CHASE rival. */
+  /** The grid slot of a competitor taking part from STAGE 1; null for one appearing on the road or a CHASE rival. */
   readonly slot: CompiledGridSlot | null;
-  readonly ahead: AheadAppearance | null;
+  readonly appears: RoadAppearance | null;
   /**
    * A CHASE rival's: the grid slot it passes the player in, the one after the player's (or, after the last, the one
    * before it); null for every other entry.
@@ -131,7 +131,7 @@ export function aloneClass<C extends ClassRules>(runClass: C, vehicleId: string)
   const own = ownEntry(runClass, vehicleId)!;
   return Object.freeze({
     ...runClass,
-    entries: Object.freeze([Object.freeze({ ...own, slot: 0, stages: null, ahead: null, messages: null })]),
+    entries: Object.freeze([Object.freeze({ ...own, slot: 0, stages: null, appears: null, messages: null })]),
     playerSlot: 'first',
     chase: null,
     rankLimits: Object.freeze({}),
@@ -290,10 +290,10 @@ export type RunSetup = ReturnType<typeof resolveRunSetup>;
 
 /**
  * Where a class's RACE starts its field, by its course grid's slot indices, the player in `playerVehicleId`: the
- * player's slot, and each other entry, in entry order, with its slot, null for one appearing ahead. The player takes
- * the rearmost grid entry of its vehicle; `own` keeps every grid entry's slot, `last` gives the player the rearmost of
- * the grid entries' slots and the other grid entries, in order, the slots in front of it, and `first` the frontmost,
- * and them the slots behind it.
+ * player's slot, and each other entry, in entry order, with its slot, null for one appearing on the road. The player
+ * takes the rearmost grid entry of its vehicle; `own` keeps every grid entry's slot, `last` gives the player the
+ * rearmost of the grid entries' slots and the other grid entries, in order, the slots in front of it, and `first` the
+ * frontmost, and them the slots behind it.
  */
 export function classGridSlots<E extends SeriesEntry>(
   runClass: { readonly entries: readonly E[]; readonly playerSlot: SeriesClass['playerSlot'] },
@@ -347,7 +347,7 @@ function classEntries(
     Object.freeze({
       id: 'PLAYER',
       slot: grid[slots.player]!,
-      ahead: null,
+      appears: null,
       beside: null,
       color: playerColor,
       stages: null,
@@ -358,8 +358,8 @@ function classEntries(
       Object.freeze({
         id: rivalId(index),
         slot: slot === null ? null : grid[slot]!,
-        ahead: entry.ahead,
-        beside: slot === null && entry.ahead === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
+        appears: entry.appears,
+        beside: slot === null && entry.appears === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
         color: entry.color ?? drawn[draw++]!.color,
         stages: entry.stages,
         messages: runMessages(entry.messages, rivals[index]!.vehicle.vehicleDefinition),

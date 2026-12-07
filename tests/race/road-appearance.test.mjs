@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
+import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
+import { loadMusic } from '../../src/content/recording-catalog.js';
+import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
+import { admitSeriesClass, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
+import { prepareRun } from '../../src/race/run-preparation.js';
+import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
+import { createCourseScene } from '../../src/view/course-scene.js';
+import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
+import { courseRoadsAt } from '../../src/course/course-lanes.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
+import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
+import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+
+const content = await readDeliveredContent();
+const materials = await loadSurfaceMaterials(content);
+const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const catalog = { vehicles: definitions.vehicles, driving: definitions.driving, materials };
+const series = await loadSeriesCatalog(
+  content,
+  definitions.vehicles,
+  await loadScreenPictures(content),
+  await loadMusic(content, TEXT_COLUMNS),
+);
+const ROADS = ['a', 'b', 'c-left', 'c-right', 'd', 'e'];
+const courses = new Map();
+const courseOf = async (id) => {
+  if (!courses.has(id)) courses.set(id, await loadDeliveredCourse(content, id, materials));
+  return courses.get(id);
+};
+const laneOf = (section, id) => section.lanes.elements.find((e) => e.kind === 'lane' && e.lane.id === id).lane;
+
+/** RENDEZVOUS IN OUTRUN's class `road` without traffic or clock, seed 1, started. */
+async function raceOf(road) {
+  const settings = series.seriesClass('rendezvous-in-outrun', road);
+  const course = await courseOf(settings.course);
+  const runClass = requireLoaded(
+    admitSeriesClass({ ...settings, traffic: null, timeMargin: null }, course, definitions.vehicles, 'test'),
+  );
+  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
+  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const race = createCourseRace({ setup, runtime: scene.runtime });
+  race.start();
+  // The rivals by their entries, the player's first left out.
+  const entries = settings.entries.slice(1);
+  return { settings, course, scene, race, entries, route: scene.runtime.route };
+}
+
+/** Places the player at route station `s` on its own path at `speed`, having swept nothing to get there. */
+function placePlayer({ race, scene }, s, speed) {
+  const { body } = race.player;
+  // Before the run driver first drives it, on the lateral it has.
+  const l = body.driving?.target(s) ?? body.vehicle.course.l;
+  placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s, l, turn: 0, speed });
+  body.previous.s = s;
+  body.previous.l = body.vehicle.course.l;
+}
+
+test('an entry appearing on the road names a Section its first stage reaches, a lane of it and a point before the gate', async () => {
+  const settings = series.seriesClass('rendezvous-in-outrun', 'a');
+  const course = await courseOf(settings.course);
+  const rival = settings.entries[2];
+  const admitted = (entry) =>
+    admitSeriesClass(
+      { ...settings, entries: settings.entries.map((e) => (e === rival ? entry : e)) },
+      course,
+      definitions.vehicles,
+      'test',
+    );
+  assert.ok(admitted(rival).ok);
+  for (const [appears, stages, path] of [
+    [{ ...rival.appears, section: 'nowhere' }, rival.stages, 'section'],
+    [rival.appears, { first: 2, last: 2 }, 'section'],
+    [{ ...rival.appears, lane: 'k' }, rival.stages, 'lane'],
+    [{ ...rival.appears, at: 100000 }, rival.stages, 'at'],
+  ]) {
+    const result = admitted({ ...rival, appears, stages });
+    assert.equal(result.ok, false, JSON.stringify(appears));
+    assert.match(result.diagnostics[0].path, new RegExp(`/entries/2/appears/${path}$`));
+  }
+});
+
+test("stage 1's rival appears once the player passes its point: behind the player on its lane, faster by the closing", async () => {
+  // RENDEZVOUS IN OUTRUN A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
+  const run = await raceOf('a');
+  const { race, route, entries } = run;
+  const [esprit, ...later] = race.rivals;
+  const { appears } = entries[0];
+  assert.deepEqual([appears.section, appears.lane], ['coconut-beach', 'e']);
+  for (let tick = 0; tick < 120 / SIM_DT && !esprit.present; tick++) {
+    race.advance(null);
+    for (const other of later) assert.equal(other.present, false);
+    if (esprit.present) break;
+    const { s } = race.player.actor.vehicle.course;
+    // Until the player passes the point it is absent.
+    assert.ok(route.at(s).section.id !== appears.section || s - route.at(s).start < appears.at + 1);
+  }
+  assert.ok(esprit.present, 'the rival appears');
+  const player = race.player.actor.vehicle;
+  const { course: place, speed } = esprit.actor.vehicle;
+  const occurrence = route.at(place.s);
+  assert.equal(occurrence.section.id, appears.section);
+  assert.ok(player.course.s - occurrence.start >= appears.at);
+  // As it settles on the road (a grade's millimetres).
+  assert.ok(Math.abs(player.course.s - place.s - appears.behind) < 0.01);
+  assert.ok(Math.abs(speed - player.speed - APPEARANCE_CLOSING) < 0.01);
+  // On the right road, at its lane's centre.
+  const at = place.s - occurrence.start;
+  const lane = laneOf(occurrence.section, appears.lane);
+  assert.ok(Math.abs(courseBoundaryAt(lane.center, at) - occurrence.lateralOrigin - place.l) < 1e-6);
+  const roads = courseRoadsAt(occurrence.section.lanes, at);
+  assert.equal(roads.length, 2);
+  assert.ok(roads[1].lanes.includes(lane), 'on the right road');
+});
+
+/**
+ * Where the road an entry's lane lies on closes in its Section: the first station from the Section's start at which
+ * that lane is on the road of the Section's centre lane; the Section's end if it never is.
+ */
+function closing(occurrence, laneId) {
+  const { section } = occurrence;
+  const lane = laneOf(section, laneId);
+  const length = occurrence.end - occurrence.start;
+  for (let at = 0; at < length; at += 0.25) {
+    const road = courseRoadsAt(section.lanes, at).find((r) => r.lanes.includes(lane));
+    if (road?.lanes.includes(section.lanes.center)) return occurrence.start + at;
+  }
+  return occurrence.end;
+}
+
+for (const road of ROADS)
+  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: every rival of stages 2 to 5 appears on the road coming in before it closes, the player at 30 and 60 m/s`, async (t) => {
+    for (const speed of [30, 60]) {
+      const run = await raceOf(road);
+      const { race, route, entries } = run;
+      const waiting = new Map(
+        race.rivals.map((rival, i) => [rival, entries[i]]).filter(([, e]) => e.appears.section !== 'coconut-beach'),
+      );
+      const seen = [];
+      let s = null;
+      for (let tick = 0; tick < 1200 / SIM_DT && waiting.size; tick++) {
+        if (race.outcome.status === 'RUNNING') {
+          s = (s ?? race.player.actor.vehicle.course.s) + speed * SIM_DT;
+          placePlayer(run, s, speed);
+        }
+        race.advance(null);
+        for (const [rival, entry] of waiting) {
+          if (!rival.present) continue;
+          waiting.delete(rival);
+          const place = rival.actor.vehicle.course.s;
+          const occurrence = route.at(place);
+          assert.equal(occurrence.section.id, entry.appears.section);
+          const closes = closing(occurrence, entry.appears.lane);
+          seen.push({ entry, rival, at: place - occurrence.start, left: closes - place });
+          // On the road coming in: its lane is not on the road the player drives.
+          assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
+          // Stage 5's queue: once the last has appeared, from the front GTO, COUNTACH, 911 Turbo, Turbo Esprit.
+          if (entry.stages.first === 4 && entry.appears.behind === 46) {
+            const queue = [...race.rivals]
+              .filter((r, i) => r.present && entries[i].stages.first === 4)
+              .sort((p, q) => q.actor.vehicle.course.s - p.actor.vehicle.course.s)
+              .map((r) => r.actor.model.compiledVehicle.id);
+            assert.deepEqual(queue, [
+              'FERRARI_GTO_1984',
+              'COUNTACH_5000_QV_1985',
+              '911_TURBO_3_3_1986',
+              'TURBO_ESPRIT_1984',
+            ]);
+          }
+        }
+      }
+      assert.equal(waiting.size, 0, `${[...waiting.keys()].map((r) => r.id)} never appeared at ${speed} m/s`);
+      for (const { entry, rival, at, left } of seen)
+        t.diagnostic(
+          `${speed} m/s ${entry.appears.section} ${rival.actor.model.compiledVehicle.id} ` +
+            `appeared ${at.toFixed(1)} m into the Section, ${left.toFixed(1)} m before it closes`,
+        );
+    }
+  });
+
+test("a rival leaves the run at once where the player passes its last stage's parting first", async () => {
+  // RENDEZVOUS IN OUTRUN A: the player holds 30 m ahead of stage 1's Turbo Esprit from its appearance, so that the
+  // player passes COCONUT BEACH's fork first.
+  const run = await raceOf('a');
+  const { race } = run;
+  const [esprit] = race.rivals;
+  const presence = [];
+  let stage = null;
+  for (let tick = 0; tick < 400 / SIM_DT; tick++) {
+    if (esprit.present) {
+      const { s } = esprit.actor.vehicle.course;
+      placePlayer(run, s + 30, esprit.actor.vehicle.speed);
+    }
+    const wasPresent = esprit.present;
+    race.advance(null);
+    presence.push(...race.presenceEvents);
+    if (wasPresent && !esprit.present) {
+      stage = race.stage;
+      // Left behind the player, short of the parting, which the player had just passed.
+      assert.ok(esprit.actor.vehicle.course.s < race.player.actor.vehicle.course.s);
+      break;
+    }
+  }
+  assert.equal(stage, 1, 'it left in STAGE 1');
+  assert.deepEqual(presence, [
+    { competitorId: esprit.id, kind: 'join' },
+    { competitorId: esprit.id, kind: 'part' },
+  ]);
+});

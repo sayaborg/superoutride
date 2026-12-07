@@ -220,7 +220,7 @@ does, and never a record (K, 2026-11-19); so classes on one course are told apar
   cell; slots two rows apart, each half a cell behind the one before; each slot marked by a line across its front and a
   short one at its foot, the player's YELLOW and the others DARK. Every vehicle takes the one scale, from the player
   depth down by 3 % at a time, at which each fits its cell; a cell is at most 32 pixels long and a row 24 tall.
-  Entries appearing ahead are not on it, nor a CHASE's rival, which stands on no grid (K, 2026-11-20).
+  Entries appearing on the road are not on it, nor a CHASE's rival, which stands on no grid (K, 2026-11-20).
 - **The sheet** (SHEET; K, 2026-11-20): `SERIES` along the title's foot; under the grid `COURSE`; `VEHICLE` (every
   model, or `ANY`); `LAPS`; `START`; `RIVALS` (`NONE`, or how many and each model once in the order of its first entry
   with its entries' colors, a color shared by several written once after their count, `UP TO` and `SAME AS YOURS` as

@@ -64,7 +64,7 @@ export function runCourseReference(
         color: null,
         stages: null,
         slot: courseStartGrid(course.gates, entry.listing.form === 'bike').length - 1,
-        ahead: null,
+        appears: null,
         messages: null,
       }),
     ]),
