@@ -154,10 +154,10 @@ K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's 
 - SM-2, done: the marker over the opponent, RIVAL in a DUEL and its rank's ordinal in a RACE (`1st`, `2nd` …).
 - SM-3, done: an entry's join and part messages (series version 24,
   [Series documents](content-and-gameplay.md#series-documents)), two centred lines on rows 10 and 11, the speaker
-  ornate small SUNSET over the line ornate small WHITE, 3 s each for now, one at a time in order
+  ornate small SUNSET over the line ornate small WHITE, 5 s each for now (Stage RO), one at a time in order
   ([Browser](browser.md#hud)). RENDEZVOUS IN OUTRUN's are Stage RO's.
 
-For K to look at in DEV: where the distance stands; the messages' rows, colors and 3 s (with Stage RO's texts).
+For K to look at in DEV: where the distance stands; the messages' rows, colors and 5 s (with Stage RO's texts).
 
 ## Stage RO — RENDEZVOUS IN OUTRUN on OUTRUN's roads
 
@@ -171,9 +171,14 @@ K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on the
   GTO, COUNTACH, 911, ESPRIT 10, 22, 34 and 46 m behind; a rival parts at its last stage's fork whichever of it and the
   player passes first, leaving at once when the player does.
 - RO-3, done: the rivals' join and part messages, the same in all six classes; at stage 5 the GTO's alone, as ALL.
+- RO-4, done (K, 2026-12-07: the rivals joined late): `behind` became `offset` (series version 26), ahead positive and
+  behind negative. Stages 2 to 4's rivals appear 50 m ahead, stage 5's GTO, COUNTACH, 911, ESPRIT 86, 74, 62 and 50 m
+  ahead, each seen on the road coming in joining the player's road; stage 1's stays 10 m behind. A message shows 5 s.
 
-For K to look at in DEV: the appearances (stage 1's place, 10 m behind, 8 m/s faster, stage 5's queue), the partings
-both ways, and the messages.
+Provisional, K to set in DEV: the offsets (stage 1 −10 m; stages 2 to 4 +50 m; stage 5 +86, +74, +62, +50 m), the
+closing speed Δ (8 m/s), stage 1's point (100 m beyond GO) and the messages' 5 s. For K to look at in DEV: the rivals
+seen ahead on the road coming in and joining before the roads become one, stage 5's queue, the partings both ways and
+the messages.
 
 ## Stage TW — Tunnels through windows
 

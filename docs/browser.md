@@ -823,7 +823,7 @@ opponent's rank as an ordinal (`ordinal`: `1st`, `2nd`, `3rd`, `11th`, `21st`; R
 over everything the scene draws, the HUD's text over it. A watched run's onlooker, the attract demo's, draws none.
 
 A rival's messages (K, 2026-12-07; its entry's `messages`, [Series documents](content-and-gameplay.md#series-documents))
-show as the race publishes its joins and parts (`presenceEvents`): each for 3 s of fixed steps
+show as the race publishes its joins and parts (`presenceEvents`): each for 5 s of fixed steps
 (`HUD_DURATIONS.message`, for now), one at a time in the order they came (`createRunMessages`), on rows 10 and 11,
 which READY's course name and session leave once the race runs and no other line takes while it runs.
 

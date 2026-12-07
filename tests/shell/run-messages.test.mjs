@@ -14,7 +14,7 @@ const entries = [
 ];
 const steps = Math.round(HUD_DURATIONS.message / SIM_DT);
 
-test('a message shows for 3 s for now', () => assert.equal(HUD_DURATIONS.message, 3));
+test('a message shows for 5 s for now', () => assert.equal(HUD_DURATIONS.message, 5));
 
 test("a join or part shows its entry's message for its seconds; one without a message shows nothing", () => {
   const messages = createRunMessages(entries);

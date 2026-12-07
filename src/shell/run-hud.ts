@@ -74,7 +74,7 @@ export const HUD_DURATIONS = Object.freeze({
   /** The difference from the record run shows after each gate and lap crossing (race time). */
   split: 2,
   /** A rival's message shows, each in turn (simulation time; K, 2026-12-07: for now, until K looks at it in DEV). */
-  message: 3,
+  message: 5,
 });
 const CAUSE_NAMES: Readonly<Record<GameOverCause, string>> = { TIME: 'TIME UP', RANK: 'RANK OUT' };
 /** The style of each SLOW DOWN stage that shows. */

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 25,
+  "version": 26,
   "id": "rendezvous-in-outrun",
   "title": "RENDEZVOUS IN OUTRUN",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -40,7 +40,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -65,7 +65,7 @@
             "section": "coconut-beach-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -90,7 +90,7 @@
             "section": "gateway-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -115,7 +115,7 @@
             "section": "desert-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -140,7 +140,7 @@
             "section": "wilderness-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -162,7 +162,7 @@
             "section": "wilderness-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -178,7 +178,7 @@
             "section": "wilderness-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -194,7 +194,7 @@
             "section": "wilderness-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }
@@ -283,7 +283,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -308,7 +308,7 @@
             "section": "coconut-beach-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -333,7 +333,7 @@
             "section": "devils-canyon-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -358,7 +358,7 @@
             "section": "alps-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -383,7 +383,7 @@
             "section": "old-capital-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -405,7 +405,7 @@
             "section": "old-capital-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -421,7 +421,7 @@
             "section": "old-capital-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -437,7 +437,7 @@
             "section": "old-capital-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }
@@ -526,7 +526,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -551,7 +551,7 @@
             "section": "coconut-beach-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -576,7 +576,7 @@
             "section": "gateway-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -601,7 +601,7 @@
             "section": "desert-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -626,7 +626,7 @@
             "section": "old-capital-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -648,7 +648,7 @@
             "section": "old-capital-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -664,7 +664,7 @@
             "section": "old-capital-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -680,7 +680,7 @@
             "section": "old-capital-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }
@@ -769,7 +769,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -794,7 +794,7 @@
             "section": "coconut-beach-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -819,7 +819,7 @@
             "section": "devils-canyon-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -844,7 +844,7 @@
             "section": "cloudy-mountain-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -869,7 +869,7 @@
             "section": "wheat-field-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -891,7 +891,7 @@
             "section": "wheat-field-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -907,7 +907,7 @@
             "section": "wheat-field-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -923,7 +923,7 @@
             "section": "wheat-field-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }
@@ -1012,7 +1012,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -1037,7 +1037,7 @@
             "section": "coconut-beach-left-2",
             "at": 0,
             "lane": "h",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1062,7 +1062,7 @@
             "section": "gateway-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1087,7 +1087,7 @@
             "section": "alps-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1112,7 +1112,7 @@
             "section": "wheat-field-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -1134,7 +1134,7 @@
             "section": "wheat-field-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -1150,7 +1150,7 @@
             "section": "wheat-field-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -1166,7 +1166,7 @@
             "section": "wheat-field-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }
@@ -1255,7 +1255,7 @@
             "section": "coconut-beach",
             "at": 286,
             "lane": "e",
-            "behind": 10
+            "offset": -10
           },
           "messages": {
             "join": {
@@ -1280,7 +1280,7 @@
             "section": "coconut-beach-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1305,7 +1305,7 @@
             "section": "devils-canyon-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1330,7 +1330,7 @@
             "section": "cloudy-mountain-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1355,7 +1355,7 @@
             "section": "seaside-town-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 10
+            "offset": 86
           },
           "messages": {
             "join": {
@@ -1377,7 +1377,7 @@
             "section": "seaside-town-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 22
+            "offset": 74
           },
           "messages": null
         },
@@ -1393,7 +1393,7 @@
             "section": "seaside-town-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 34
+            "offset": 62
           },
           "messages": null
         },
@@ -1409,7 +1409,7 @@
             "section": "seaside-town-right-2",
             "at": 0,
             "lane": "k",
-            "behind": 46
+            "offset": 50
           },
           "messages": null
         }

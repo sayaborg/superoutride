@@ -69,7 +69,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 25;
+export const SERIES_DOCUMENT_VERSION = 26;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -136,7 +136,7 @@ export interface EntryMessage {
 
 /**
  * Where an entry appears on the road (K, 2026-12-07): once the player passes position `at` of Section `section` in the
- * entry's first stage, `behind` metres behind the player on that Section's lane `lane`, when the lane there holds it.
+ * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it.
  */
 export interface RoadAppearance {
   /** The Section's ID. */
@@ -145,8 +145,8 @@ export interface RoadAppearance {
   readonly at: number;
   /** The ID of a lane of the Section. */
   readonly lane: string;
-  /** Metres behind the player. */
-  readonly behind: number;
+  /** Metres from the player along the road, ahead positive and behind negative; never 0. */
+  readonly offset: number;
 }
 
 /** An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. */
@@ -546,7 +546,9 @@ function readEntries(
         `${at}/stages`,
         'An entry appearing on the road names its stages',
       );
-      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'behind']);
+      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
+      const offset = readNumber(appears.offset, `${at}/appears/offset`);
+      requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
       return Object.freeze({
         vehicle: id,
         color,
@@ -556,7 +558,7 @@ function readEntries(
           section: readString(appears.section, `${at}/appears/section`),
           at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
           lane: readString(appears.lane, `${at}/appears/lane`),
-          behind: readNumber(appears.behind, `${at}/appears/behind`, { min: 0, exclusiveMin: true }),
+          offset,
         }),
         messages,
       });

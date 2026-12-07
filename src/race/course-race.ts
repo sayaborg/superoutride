@@ -259,10 +259,15 @@ export function createCourseRace(options: {
   const playerOwnSteering = options.playerSteering
     ? driverSteering(options.playerSteering, playerActor.model)
     : defaultSteering(playerActor.model);
-  // An appearance on the road must lie within the Route the runtime keeps loaded behind the player.
-  for (const entry of rivalEntries)
-    if (entry.appears && entry.appears.behind > runtime.coverage.rearMeters - runtime.coverage.maximumStepMeters)
-      throw new RangeError(`${entry.id}: an appearance on the road behind the loaded Route`);
+  // An appearance on the road must lie within the Route the runtime keeps loaded about the player: ahead of it, its
+  // forward distance less one step, behind it its rear distance less one step.
+  for (const entry of rivalEntries) {
+    if (!entry.appears) continue;
+    const { offset } = entry.appears;
+    const { forwardMeters, rearMeters, maximumStepMeters } = runtime.coverage;
+    if ((offset > 0 ? forwardMeters : rearMeters) - maximumStepMeters < Math.abs(offset))
+      throw new RangeError(`${entry.id}: an appearance on the road beyond the loaded Route`);
+  }
   // RACE rank limits judge the player against every other competitor's crossings.
   const judge = createRankLimitJudge(rankLimits, player.id);
   const rivalDriving = rivalEntries.map(drivingOf);
@@ -375,13 +380,13 @@ export function createCourseRace(options: {
     return s < cameraS || s - cameraS > view.far;
   };
   // An entry appearing on the road (K, 2026-12-07) is reached when the player passes its point, `at` metres into its
-  // Section, in the entry's first stage: from then it appears `behind` metres behind the player on that Section's lane,
+  // Section, in the entry's first stage: from then it appears `offset` metres from the player on that Section's lane,
   // at the player's speed then and `APPEARANCE_CLOSING` more, its progress counting the gates after that station. It
-  // waits for a later step while that place lies short of the Section, its lane there has no room for it (`roomy`), its
+  // waits for a later step while that place lies outside the Section, its lane there has no room for it (`roomy`), its
   // place lies on another vehicle's footprint, or a vehicle behind could not stop for it. On the road
   // drivers drive it takes the racing line from its lane's centre; on another road (a road coming in) it keeps its lane
   // as traffic does until that lane is a lane of the road drivers drive (`join`).
-  const reached = new Map<(typeof rivals)[number], LaneIntent>();
+  const reached = new Map<(typeof rivals)[number], { readonly lane: LaneIntent; readonly end: number }>();
   // The rivals keeping their lanes on a road coming in, each with its racing line driving, held until it joins.
   const joining = new Map<(typeof rivals)[number], VehicleDriving>();
   // The step's joins and parts, in order.
@@ -397,18 +402,19 @@ export function createCourseRace(options: {
       const entry = rivalEntries[i]!;
       const { appears } = entry;
       if (c.appeared || !appears) continue;
-      let lane = reached.get(c);
-      if (!lane) {
+      let place = reached.get(c);
+      if (!place) {
         if (playerGates + 1 !== entry.stages!.first || here?.section.id !== appears.section) continue;
         if (playerS - here.start < appears.at) continue;
         // Its lane as an index of the Section's lanes, from the Section's start.
         const lanes = here.section.lanes.elements.filter((element) => element.kind === 'lane');
         const index = lanes.findIndex((element) => element.lane.id === appears.lane);
-        lane = { lane: index, at: here.start, width: c.body.driving!.intent.width };
-        reached.set(c, lane);
+        place = { lane: { lane: index, at: here.start, width: c.body.driving!.intent.width }, end: here.end };
+        reached.set(c, place);
       }
-      const s = playerS - appears.behind;
-      if (s < lane.at || !laneField.roomy(s, lane)) continue;
+      const { lane } = place;
+      const s = playerS + appears.offset;
+      if (s < lane.at || s >= place.end || !laneField.roomy(s, lane)) continue;
       const own: LaneIntent = { ...lane };
       laneField.carry(own, s);
       const line = c.body.driving!;

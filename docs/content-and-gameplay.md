@@ -948,8 +948,9 @@ them is not left at. A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
 in) is reached in the step in which the player, in the entry's first stage and in its Section, has passed its point,
-`at` metres into the Section, and from then appears in the first step it can: at the player's route station less its
-`behind` distance, once that place lies within the Section, on its Section's lane (carried across seams as a driver's
+`at` metres into the Section, and from then appears in the first step it can: at the player's route station plus its
+`offset`, ahead or behind it, once that place lies within the Section, on its Section's lane (carried across seams as
+a driver's
 lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, provisional, the same for every
 appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
@@ -965,8 +966,8 @@ the gap Δs and the appearing speed `v`,
 `v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − stopGap − v_b × responseSeconds − v × followSeconds)`,
 the same constraint the drivers plan with. A vehicle behind whose driver passes (a rival, or the player's
 takeover after GOAL) moves aside or matches the new vehicle's speed, and the player avoids it, so neither holds an
-appearance back, however close. Run assembly rejects a `behind` distance beyond the Route kept loaded behind
-the player (the loading coverage's rear distance less one step).
+appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
+player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
@@ -975,7 +976,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 25) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 26) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -983,7 +984,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 25,
+  "version": 26,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1061,10 +1062,11 @@ catalog vehicle, a color its sprite set declares, `stages` (null for the whole r
 at least `first` and no later than the stage count of a run of the course: its race gates along its route, times the laps
 on a circuit) and one appearance. A grid entry, taking part from STAGE 1, has a grid `slot` index (0 through 15) and
 `appears: null`; grid entries are in grid order with strictly increasing slots. An entry appearing on the road has
-`stages`, `slot: null` and `appears: {section, at, lane, behind}` (K, 2026-12-07; version 25 replaced `ahead:
-{distance, section, lane}`, an appearance a distance ahead of the player as it entered the Section): the ID of the
+`stages`, `slot: null` and `appears: {section, at, lane, offset}` (K, 2026-12-07; version 25 replaced `ahead:
+{distance, section, lane}`, and version 26 its `behind`, a distance behind the player, with `offset`): the ID of the
 Section, the point in it, `at` metres (0 or more) into it, whose passing by the player in the entry's first stage brings
-it, the ID of a lane of that Section, and a positive distance in metres behind the player. The Section begins in that
+it, the ID of a lane of that Section, and its distance from the player in metres along the road, ahead positive and
+behind negative, never 0. The Section begins in that
 stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
 2026-12-07; version 24 added it): null, or what the entry says at
 its own events, `{ "join": <message>, "part": <message> }`, each null for nothing and one at least not null. `join`
@@ -1222,16 +1224,18 @@ B, C LEFT, C RIGHT, D and E, run [OUTRUN's six roads](outrun-road-data.md#outrun
 lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
 stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
-of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 10 m behind the player and 8 m/s
-faster ([Race time and events](#race-time-and-events); for now, K to set them in DEV). Stage 1's appears on COCONUT
-BEACH's right road, lane e, once the player passes 100 m beyond GO; each later one where its stage's road comes in,
-once the player passes the start of the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362),
-on the road coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the
-Section). It parts at its stage's fork, whichever of it and the player passes there first: first, it turns into the
+of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster than the player
+([Race time and events](#race-time-and-events); its places for now, K to set them in DEV). Stage 1's appears on COCONUT
+BEACH's right road, lane e, 10 m behind the player once it passes 100 m beyond GO, and so comes past it on that road,
+about 1 km long. Each later one appears where its stage's road comes in, 50 m ahead of the player once it passes the
+start of the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362), on the road coming in's
+centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the Section), and is seen
+ahead of the player joining its road before the roads become one, about 120 m in (K, 2026-12-07). It parts at its
+stage's fork, whichever of it and the player passes there first: first, it turns into the
 road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. At stage 5's
 head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the GOAL:
 one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the GTO, the Countach,
-the 911 Turbo and the Turbo Esprit (10, 22, 34 and 46 m behind the player), each appearing as its place first holds
+the 911 Turbo and the Turbo Esprit (86, 74, 62 and 50 m ahead of the player), each appearing as its place first holds
 it, and they drive to the goal. In every class each rival of stages 1 to 4, named by its vehicle, says a line as it
 joins and another as it parts (K, 2026-12-07): the Turbo Esprit "Hey there! Mind if I tag along?" and "This is me. Take
 it easy, mate."; the 911 Turbo "Nice car. Let's see what it can do." and "Good drive. Until next time."; the Countach

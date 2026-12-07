@@ -7,7 +7,7 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import { admitSeriesClass, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { admitSeriesClass, compileSeriesCatalog, loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
@@ -17,6 +17,7 @@ import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { readFileSync } from 'node:fs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -87,6 +88,47 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
   }
 });
 
+test('an appearance stands off the player, ahead or behind: an offset of 0 is refused', async () => {
+  const document = JSON.parse(
+    readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
+  );
+  const courseList = [...new Set(document.classes.map((runClass) => runClass.course))];
+  const pictures = await loadScreenPictures(content);
+  const music = await loadMusic(content, TEXT_COLUMNS);
+  const compiled = (offset) =>
+    compileSeriesCatalog(
+      [
+        {
+          id: document.id,
+          path: 'trial.series.json',
+          value: {
+            ...document,
+            classes: document.classes.map((runClass, i) =>
+              i === 0
+                ? {
+                    ...runClass,
+                    entries: runClass.entries.map((e, j) =>
+                      j === 2 ? { ...e, appears: { ...e.appears, offset } } : e,
+                    ),
+                  }
+                : runClass,
+            ),
+          },
+          sha256: '',
+        },
+      ],
+      courseList,
+      definitions.vehicles,
+      pictures,
+      music,
+    );
+  assert.ok(compiled(50).ok);
+  assert.ok(compiled(-10).ok);
+  const result = compiled(0);
+  assert.equal(result.ok, false);
+  assert.match(result.diagnostics[0].path, /\/classes\/0\/entries\/2\/appears\/offset$/);
+});
+
 test("stage 1's rival appears once the player passes its point: behind the player on its lane, faster by the closing", async () => {
   // RENDEZVOUS IN OUTRUN A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
   const run = await raceOf('a');
@@ -109,7 +151,8 @@ test("stage 1's rival appears once the player passes its point: behind the playe
   assert.equal(occurrence.section.id, appears.section);
   assert.ok(player.course.s - occurrence.start >= appears.at);
   // As it settles on the road (a grade's millimetres).
-  assert.ok(Math.abs(player.course.s - place.s - appears.behind) < 0.01);
+  assert.equal(appears.offset, -10);
+  assert.ok(Math.abs(place.s - player.course.s - appears.offset) < 0.01);
   assert.ok(Math.abs(speed - player.speed - APPEARANCE_CLOSING) < 0.01);
   // On the right road, at its lane's centre.
   const at = place.s - occurrence.start;
@@ -158,11 +201,14 @@ for (const road of ROADS)
           const occurrence = route.at(place);
           assert.equal(occurrence.section.id, entry.appears.section);
           const closes = closing(occurrence, entry.appears.lane);
-          seen.push({ entry, rival, at: place - occurrence.start, left: closes - place });
+          const ahead = place - race.player.actor.vehicle.course.s;
+          seen.push({ entry, rival, at: place - occurrence.start, ahead, left: closes - place });
+          // Ahead of the player, its offset from it, as its place there first holds it.
+          assert.ok(ahead > 0 && ahead <= entry.appears.offset + 0.01, `${ahead.toFixed(2)} m ahead`);
           // On the road coming in: its lane is not on the road the player drives.
           assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
           // Stage 5's queue: once the last has appeared, from the front GTO, COUNTACH, 911 Turbo, Turbo Esprit.
-          if (entry.stages.first === 4 && entry.appears.behind === 46) {
+          if (entry.stages.first === 4 && entry.appears.offset === 50) {
             const queue = [...race.rivals]
               .filter((r, i) => r.present && entries[i].stages.first === 4)
               .sort((p, q) => q.actor.vehicle.course.s - p.actor.vehicle.course.s)
@@ -177,10 +223,11 @@ for (const road of ROADS)
         }
       }
       assert.equal(waiting.size, 0, `${[...waiting.keys()].map((r) => r.id)} never appeared at ${speed} m/s`);
-      for (const { entry, rival, at, left } of seen)
+      for (const { entry, rival, at, ahead, left } of seen)
         t.diagnostic(
           `${speed} m/s ${entry.appears.section} ${rival.actor.model.compiledVehicle.id} ` +
-            `appeared ${at.toFixed(1)} m into the Section, ${left.toFixed(1)} m before it closes`,
+            `appeared ${at.toFixed(1)} m into the Section, ${ahead.toFixed(1)} m ahead of the player, ` +
+            `${left.toFixed(1)} m before it closes`,
         );
     }
   });

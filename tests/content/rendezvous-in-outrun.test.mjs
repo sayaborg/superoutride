@@ -56,8 +56,8 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
     assert.equal(runClass.timeMargin, outrun.classes[k].timeMargin);
     // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
     // passes 100 m beyond GO (the grid's front slot, 186 m in); stage n's after it where the road comes in at the fork
-    // before stage n, on its centre lane, from the fork Section's start; each 10 m behind the player, from STAGE n to its
-    // fork.
+    // before stage n, on its centre lane, from the fork Section's start, 50 m ahead of the player (stage 1's 10 m
+    // behind); each from STAGE n to its fork.
     const course = document(runClass.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins.length, 4);
@@ -67,7 +67,8 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
         ? { section: 'coconut-beach', at: 286, lane: 'e' }
         : { section: joins[n - 1].id, at: 0, lane: centre(joins[n - 1]) };
     // At stage 5 all four come back where the road comes in, one behind another on its centre lane at the car grid's
-    // 12 m, from the front the GTO, the Countach, the 911 Turbo and the Turbo Esprit; they drive to the goal.
+    // 12 m, from the front the GTO, the Countach, the 911 Turbo and the Turbo Esprit, 86 to 50 m ahead of the player;
+    // they drive to the goal.
     const queue = [...rivals].reverse();
     assert.deepEqual(
       others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.appears]),
@@ -77,14 +78,14 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
           own(vehicle),
           { first: Math.max(1, n), last: n + 1 },
           null,
-          { ...at(n), behind: 10 },
+          { ...at(n), offset: n === 0 ? -10 : 50 },
         ]),
         ...queue.map((vehicle, n) => [
           vehicle,
           own(vehicle),
           { first: 4, last: 5 },
           null,
-          { ...at(4), behind: 10 + 12 * n },
+          { ...at(4), offset: 86 - 12 * n },
         ]),
       ],
     );
