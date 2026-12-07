@@ -2471,7 +2471,7 @@ Left by the stages that raised them, beside what follows:
   bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
   lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
   grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its road is a circuit's, 14.4 m
-  (Stage RW; K, 2026-12-03). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factor 0.532) by driving in DEV,
+  (Stage RW; K, 2026-12-03). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factor 0.702) by driving in DEV,
   its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is

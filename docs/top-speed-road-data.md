@@ -216,8 +216,10 @@ blending between records. So each record's grade is held straight over its recor
 a kink of no length (`recordKinks`), 8 height units a step a unit of grade, a height unit 2.884 mm (the main program's
 pitch at M 0x75C8 read back through its eye, whose focal length is 266 rows of its 240), a step 0.768 m: 3.0 % a unit
 of grade. Its heights are a 3D road's ([Profile from the original's
-screen](original-road-data.md#profile-from-the-originals-screen)): times one factor, f = min(its lens ratio 266 ÷ 240,
-0.30 ÷ its courses' steepest grade, 10 units' 30.05 %) = 0.998. The [vertical curves](original-road-data.md#vertical-curves) then bend its records' ends. Where a course
+screen](original-road-data.md#profile-from-the-originals-screen)): times one factor, f = its lens ratio 266 ÷ 240 =
+1.108 (K, 2026-12-06; it was 0.998, the limit over 10 units' 30.05 %). The [vertical
+curves](original-road-data.md#vertical-curves) then bend its records' ends; courses C's and D's 33.3 % (10 units) at
+16,894 m, 74 m long, comes out of them at 28.3 %, so the limit moves none of its heights. Where a course
 crosses itself (`crossings`) its report gives each crossing's passages' heights apart before the curves, the
 original's (the program's sum of a grade a step) times f, and how far the curves move each passage.
 

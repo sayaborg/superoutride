@@ -64,8 +64,8 @@ curve), as the blend table is one straight rise over the record's second half (c
 after the middle a 16th of its change more). The laid height departs from the program's sum of a grade a step by at
 most half a step times a record's change, its sum along the road the first and last grades' difference. Its heights are
 a 3D road's ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)): times one
-factor, f = min(its lens ratio, its eye's focal length of 119 rows over its 240 (the research note) = 0.496, 0.30 ÷
-its steepest grade, 55 %) = 0.496. The [vertical curves](original-road-data.md#vertical-curves) then bend its
+factor, f = its lens ratio, its eye's focal length of 119 rows over its 240 (the research note) = 0.496 (K,
+2026-12-06). The [vertical curves](original-road-data.md#vertical-curves) then bend its
 joins and kinks. Up to their goals the courses cross themselves 10 times (`crossings`: its line's steps 200 m or more
 apart that meet): 7 as bridges and 3 at one height (stage 4 left at 802 and 2,790 m from the stage's start, and stage 5
 right at 191 and 1,404 m and at 380 and 1,230 m); stage 5 right's road laid on back crosses its road once more, at

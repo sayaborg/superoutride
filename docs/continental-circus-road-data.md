@@ -109,26 +109,26 @@ things stand there ([Its things placed](#its-things-placed)).
   or 1,408 to the next is twice its neighbours' in the ROM, 81.8 units a position (61.4 in the shapes of 512 samples,
   40.9 in the lower two of each other length), and is laid as the mean of its two neighbours' steps, 40.9 (30.7, 20.5):
   one sample, 0.148 m long, halved all eight courses' heights by the grades' rule. A unit up is 15/14 of a lateral unit
-  (`UP`), the road's half width over 0x40000: 29.43 µm. Then all eight times one factor, f = min(the lens ratio, 0.30 ÷
-  the steepest grade) ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)):
-  its eye's focal length a position over a unit up, 157.2 rows, over its screen's 224 (`SCREEN_ROWS`, its 320 columns at
-  4:3), 0.702; SPAIN's grade at f = 1, 0.564, the steepest, a step of 40.9 units a position, so f = 0.532. Then each
+  (`UP`), the road's half width over 0x40000: 29.43 µm. Then all eight times one factor, f = the lens ratio
+  ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)): its eye's focal
+  length a position over a unit up, 157.2 rows, over its screen's 224 (`SCREEN_ROWS`, its 320 columns at 4:3), 0.702
+  (K, 2026-12-06; it was 0.532, the limit over SPAIN's steepest grade). Then each
   within its model's elevation ([A course's model](original-road-data.md#rules-of-the-originals)). Each departs from its
   tables by at most 0.002 in grade and 0.02 m in height. The [vertical curves](original-road-data.md#vertical-curves)
   then bend its grade changes; the table gives the heights as laid.
 
 | Course  | Runs | Its model's factor | Steepest | Highest; lowest |
 | ------- | ---- | ------------------ | -------- | --------------- |
-| BRAZIL  | 671  | 0.097              | 2.4 %    | +2.8; −0.2 m    |
-| AMERICA | 390  | 1                  | 16.1 %   | +14.5; −0.3 m   |
-| FRANCE  | 345  | 1                  | 15.8 %   | +16.4; 0 m      |
-| MONACO  | 142  | 1                  | 13.7 %   | +23.0; −0.3 m   |
-| GERMANY | 178  | 0.239              | 2.7 %    | +4.0; 0 m       |
-| SPAIN   | 356  | 0.682              | 20.5 %   | +25.4; −0.6 m   |
-| MEXICO  | 415  | 0.312              | 6.9 %    | +9.7; 0 m       |
-| JAPAN   | 168  | 1                  | 7.2 %    | +31.4; 0 m      |
+| BRAZIL  | 671  | 0.074              | 2.4 %    | +2.8; −0.2 m    |
+| AMERICA | 390  | 1                  | 19.1 %   | +16.6; −0.3 m   |
+| FRANCE  | 345  | 1                  | 16.5 %   | +21.6; 0 m      |
+| MONACO  | 142  | 1                  | 18.0 %   | +28.4; −0.4 m   |
+| GERMANY | 178  | 0.181              | 2.7 %    | +4.0; 0 m       |
+| SPAIN   | 356  | 0.517              | 20.5 %   | +25.4; −0.6 m   |
+| MEXICO  | 415  | 0.237              | 6.9 %    | +9.7; 0 m       |
+| JAPAN   | 168  | 1                  | 9.5 %    | +41.5; 0 m      |
 
-JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 14.8 m and 15.1 m.
+JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 19.5 m and 19.9 m.
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
   each 7.2 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band

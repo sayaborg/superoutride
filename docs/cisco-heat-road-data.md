@@ -123,7 +123,8 @@ through [its camera](#its-camera) (K, 2026-12-04).
   steepest grade). Its lens ratio is 1.67: its rows' scales draw at a focal length of 374.7 rows of its 224 where its
   scales and its depths agree, at its nearest row (`focalRows`), over this game's 240 of 240. Its steepest grade under
   its marks, its angle's tangent, is 53.2 % (STAGE 2's two records of 28° from 198,100 to 228,668), so f is 0.564, its
-  limit (K, 2026-12-05: one factor for the original, as CHASE H.Q.'s). Only its shape within the part is taken: it is
+  limit (K, 2026-12-05: one factor for the original, as CHASE H.Q.'s; Stage CR decides it, the other originals' being
+  their lens ratios alone, K, 2026-12-06). Only its shape within the part is taken: it is
   laid on from the height where the part starts, kinking there and where it ends by the difference between its grade and
   the grades either side.
 - **STAGE 4, a trial.** For K to drive in DEV (CR-8, K, 2026-12-06; K decides after driving it), STAGE 4's two roads
