@@ -27,7 +27,7 @@ const series = await loadSeriesCatalog(
   await loadScreenPictures(content),
   await loadMusic(content, TEXT_COLUMNS),
 );
-const course = await loadDeliveredCourse(content, 'rendezvous-in-outrun-d', materials);
+const course = await loadDeliveredCourse(content, 'outrun-d', materials);
 
 test('a vehicle placed off its physics stands on the plan and profile, heading its turn off the plan, at its speed', async () => {
   const settings = series.seriesClass('rendezvous-in-outrun', 'd');
@@ -44,7 +44,8 @@ test('a vehicle placed off its physics stands on the plan and profile, heading i
   assert.deepEqual([vehicle.course.s, vehicle.course.l], [s, l + 30]);
   assert.ok(Math.abs(vehicle.yaw - along - 0.4) < 1e-9, `${vehicle.yaw} against ${along}`);
   assert.ok(Math.abs(vehicle.speed - 30) < 1e-9);
-  assert.ok(Math.abs(vehicle.longitudinalSpeed - 30) < 1e-6);
+  // Along its heading, but for the grid's slight grade (about 1 mrad on COCONUT BEACH).
+  assert.ok(Math.abs(vehicle.longitudinalSpeed - 30) < 1e-4);
 });
 
 test("a rival at its last stage's parting goes on along the road not taken's picture, out of contact, and leaves", async () => {

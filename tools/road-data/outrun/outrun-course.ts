@@ -5,7 +5,7 @@ import { outrunJoining } from './outrun-joined.js';
 import { positionMetres } from '../out-run-hardware/clock.js';
 import { sceneryRoutine, startObjects } from './outrun-sprites.js';
 import { cameraDistance } from '../../../src/view/camera.js';
-import { OUTRUN_NAMES, OUTRUN_ROAD_SETS } from './outrun-constants.js';
+import { OUTRUN_NAMES, OUTRUN_ROUTES } from './outrun-constants.js';
 import { outrunRoad, routeName, routeSpans } from './outrun-layout.js';
 import { CENTRE_INSIDE, checkRoadRom, readStartWidth } from './outrun-cross-section.js';
 import { instruction, word } from '../cpu/program-words.js';
@@ -83,10 +83,8 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const goalStop = readGoalStop(programs.main);
   // What every road's run read, for the read account.
   const [entries, startReads, goalsRaised] = [[] as EntryRead[], [] as ReadOutcome[][], new Set<number>()];
-  // Every set's roads, OUTRUN's own first, each named among its set.
-  const routes = OUTRUN_ROAD_SETS.flatMap(({ title, routes: set }) =>
-    set.map((route) => ({ ...route, name: routeName(route, set, title) })),
-  );
+  // Every road, each named among them.
+  const routes = OUTRUN_ROUTES.map((route) => ({ ...route, name: routeName(route, OUTRUN_ROUTES) }));
   const prepared = routes.map((route) =>
     outrunRoad(routeSpans(route, inputs), {
       id: route.id,

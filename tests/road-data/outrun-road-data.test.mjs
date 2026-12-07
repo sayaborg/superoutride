@@ -35,7 +35,7 @@ import { phaseUnit, positionMetres } from '../../tools/road-data/out-run-hardwar
 import { VECTOR_RESOLUTION } from '../../tools/road-data/shared/shared-constants.ts';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { readCourseDocument } from '../../src/course/course-document.ts';
-import { OUTRUN_ROUTES, RENDEZVOUS_ROUTES } from '../../tools/road-data/outrun/outrun-constants.ts';
+import { OUTRUN_ROUTES } from '../../tools/road-data/outrun/outrun-constants.ts';
 import { OUTRUN_ROAD } from '../../tools/road-data/outrun/outrun-constants.ts';
 
 // Road data readers on hand-made bytes: CI holds no ROM.
@@ -709,18 +709,6 @@ test("OUTRUN's roads are named by their goal, C's two by the side they begin by"
       ['outrun-c-right', 'OUTRUN C RIGHT'],
       ['outrun-d', 'OUTRUN D'],
       ['outrun-e', 'OUTRUN E'],
-    ],
-  );
-  // RENDEZVOUS in OUTRUN's roads all start L: its C's two are told apart by their first fork.
-  assert.deepEqual(
-    RENDEZVOUS_ROUTES.map((route) => [route.id, routeName(route, RENDEZVOUS_ROUTES, 'RENDEZVOUS')]),
-    [
-      ['rendezvous-in-outrun-a', 'RENDEZVOUS A'],
-      ['rendezvous-in-outrun-b', 'RENDEZVOUS B'],
-      ['rendezvous-in-outrun-c-left', 'RENDEZVOUS C LEFT'],
-      ['rendezvous-in-outrun-c-right', 'RENDEZVOUS C RIGHT'],
-      ['rendezvous-in-outrun-d', 'RENDEZVOUS D'],
-      ['rendezvous-in-outrun-e', 'RENDEZVOUS E'],
     ],
   );
 });

@@ -35,7 +35,7 @@ import { outrunFrames } from './out-run-hardware/screen-frames.js';
 import { climbBeneath, climbsAlong, tableRuns, type Climb } from './out-run-hardware/hills.js';
 import { enteredRoad, roadPoints, routeSpans } from './outrun/outrun-layout.js';
 import { outrunRouteInputs } from './outrun/outrun-course.js';
-import { OUTRUN_ROAD_SETS } from './outrun/outrun-constants.js';
+import { OUTRUN_ROUTES } from './outrun/outrun-constants.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { cameraDistance } from '../../src/view/camera.js';
 import {
@@ -277,7 +277,7 @@ interface Place {
 }
 
 /**
- * Where each of OUTRUN's tables runs on its roads (`OUTRUN_ROAD_SETS`), by its task's key, each road entered and its
+ * Where each of OUTRUN's tables runs on its roads (`OUTRUN_ROUTES`), by its task's key, each road entered and its
  * tables run as its course lays them (`enteredRoad`, `roadPoints`, `tableRuns`), with the climbs its kind 4 tables make
  * at the top speed (`climbsAlong`). TURBO OUTRUN's legs run no kind 4 table.
  */
@@ -285,7 +285,7 @@ function outrunPlaces(outrun: OutrunPrograms, tables: (n: number) => HeightTable
   const inputs = outrunRouteInputs(outrun);
   const { clock } = inputs;
   const places = new Map<string, Place[]>();
-  for (const route of OUTRUN_ROAD_SETS.flatMap((set) => set.routes)) {
+  for (const route of OUTRUN_ROUTES) {
     const { road } = enteredRoad(routeSpans(route, inputs), cameraDistance(CAMERA_DEFINITION));
     const { points, resets, end } = roadPoints(road);
     const named = new Map(points.filter((p) => p.kind === 0).map((p) => [p.value, tables(p.value)]));

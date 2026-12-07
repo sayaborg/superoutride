@@ -133,7 +133,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check, and Stage RO stands on it; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads)'s RO-2 and RO-3; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -158,6 +158,17 @@ K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's 
   ([Browser](browser.md#hud)). No series has messages yet: RENDEZVOUS IN OUTRUN's come with Stage RO.
 
 For K to look at in DEV: where the distance stands; the messages' rows, colors and 3 s (with Stage RO's texts).
+
+## Stage RO — RENDEZVOUS IN OUTRUN on OUTRUN's roads
+
+K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on their racing lines; its own roads are gone.
+
+- RO-1, done: its roads, courses, sounds, texts, racing lines and reference times deleted; its classes run `outrun-a`
+  to `outrun-e`, `borrowed`; the appearance rule as before, stage 1's rival on `coconut-beach` lane `e` for now.
+- Next PR: RO-2, the appearance at an entry's point, X m behind the player at its speed + Δ, on the road coming in's
+  lane (checked), stage 5's queue GTO, COUNTACH, 911, ESPRIT; the parting at the last stage's fork, whichever passes
+  first.
+- RO-3: the rivals' join and part messages, the same in all six classes.
 
 ## Stage TW — Tunnels through windows
 
@@ -1039,38 +1050,21 @@ solids](image-assets.md#model-solids)).
 
 ## Stage RV — RENDEZVOUS IN OUTRUN
 
-K's decisions of 2026-12-01 and 2026-12-02: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN OUTRUN as shown,
-in capitals) is an original series on OUTRUN's roads, no ARCADE TRIBUTE, after the manner of a series with one rival a
-stage. Its six roads, its series and its rivals, stages 1 to 4's, each turning into its fork's road not taken (RV-3,
-K, 2026-12-02: seen to go along the road not taken's picture, no road there to drive), and all four at stage 5, are
-made
-([series](content-and-gameplay.md#series-documents), [its roads](outrun-road-data.md#outruns-roads)). What remains:
+K's decisions of 2026-12-01, 2026-12-02 and 2026-12-07: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN
+OUTRUN as shown, in capitals) is an original series on OUTRUN's own roads (Stage RO), no ARCADE TRIBUTE, after the
+manner of a series with one rival a stage. Its series and its rivals, stages 1 to 4's, each turning into its fork's
+road not taken (RV-3, K, 2026-12-02: seen to go along the road not taken's picture, no road there to drive), and all
+four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). What remains:
 
-- RV-5's report, K to decide the fix: with traffic the player's run driver reaches GAME OVER at the first fork, its
-  clock running out in COCONUT BEACH's fork piece (about 4.8 to 5.5 km, 163.5 to 171.3 s), on OUTRUN's roads too. Over
-  seeds 1 to 10 on B to E (A has no clock), headless from GO to 260 s on main of 2026-12-02 (`ee00237`, traffic at
-  most 32 at once; before AP-1's driving changes and on the roads before Stage RS laid B to D again, so to be measured
-  again): OUTRUN 9 of 40, RENDEZVOUS IN OUTRUN without its rivals 19 of 40, with them 34 of 40; every one but four (at
-  GATEWAY) in COCONUT BEACH's fork piece. The clock is not tighter: at the gate closing COCONUT BEACH a RENDEZVOUS road
-  has 41.6 to 43.6 s over its reference run, OUTRUN's 38.9 to 40.3 s. The player loses more time there: to that gate,
-  in the runs that reach it, median 34.0 s (without rivals) and 36.4 s (with) over the reference against OUTRUN's
-  24.8 s, with 5.2 and 5.7 course limit contacts in COCONUT BEACH a run against 2.8, and 2.2 and 2.5 recoveries against
-  1.5; contacts with traffic are alike (1.8 to 2.3). The difference lies at one bend, about 1.1 km into COCONUT BEACH
-  (route 1630 to 1650 m on a RENDEZVOUS road, 1090 to 1100 m on OUTRUN's), where the run driver also recovers without
-  traffic on both: there a RENDEZVOUS run meets the limit 0.8 to 0.9 times and recovers 0.5 to 0.6 times a run,
-  OUTRUN's none. A RENDEZVOUS player reaches it after the start piece's 544 m more of run-up, at up to 60 m/s (48 to
-  60 in the runs that hit it), where OUTRUN's, about 900 m from a standing start, comes at 25 to 52. The rivals add
-  their contacts with the player in COCONUT BEACH (0.5 a run) and the rest of the difference.
-- Stage 2's rival, the 911 Turbo 3.3, which touched the course limit just after it joined on the roads before Stage
-  RS, touches it on none of B to E (seed 7, no traffic, main of 2026-12-03 with Stage RS's roads). Only stage 5's GTO
-  is pushed by a limit, on C LEFT for 0.1 s in DESOLATION HILL; the rivals recover there instead: stage 1's Esprit in
-  COCONUT BEACH on B, C RIGHT and E (about 81 s after it joins), stage 3's Countach in DESERT on C LEFT and in CLOUDY
-  MOUNTAIN on C RIGHT, and on D stage 5's 911 Turbo three times in AUTOBAHN. A rival taking the racing line where the roads close is up to
-  15 m off it and slows while it closes (the Esprit on E from 52 to 37 m/s).
-- Provisional, K to set in DEV: the name; `ahead.distance`, 40 m; stage 5's order, the first met foremost (76, 64, 52
-  and 40 m); the motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the
-  cars' 3); the rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach
-  1.21, GTO 1.24, the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.
+- RV-5's report, K to decide the fix: with traffic the player's run driver ran out of time in COCONUT BEACH's fork
+  piece on OUTRUN's roads too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage
+  RS), more often with the rivals; the RENDEZVOUS-only start road's numbers left with it (Stage RO). To be measured
+  again on OUTRUN's roads with the rivals once AP-2 is in.
+- Provisional, K to set in DEV: the name; the appearance's distance, place and speed (Stage RO); stage 5's order; the
+  motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the
+  rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24,
+  the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.
+- For K to look at in DEV: each rival's appearance and parting, and its messages, on every class.
 - Not in this stage: a win or loss shown, and GHOST RIDERS in TURBO OUTRUN (sixteen motorcycles in dense traffic on
   TURBO OUTRUN's roads).
 

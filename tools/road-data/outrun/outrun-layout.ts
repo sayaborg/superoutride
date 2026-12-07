@@ -90,8 +90,6 @@ export interface RoadSpan {
   readonly id: string;
   /** The lane its last Section's Link leaves by, toward the next span. */
   readonly leaves: string;
-  /** Where the road's GO is in it, if it is a start from beyond the map, whose road reaches back to its entry. */
-  readonly go?: number;
 }
 
 /** A span laid: P, its plan, its pose in the world, its Sections' cuts and their road stations. */
@@ -420,8 +418,7 @@ function layRoad(spans: readonly RoadSpan[]): Laid[] {
 
 /**
  * A road's spans, its first entered ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the
- * camera's distance before GO, a started road's its start's own road, COCONUT BEACH's a straight at its start's width;
- * and behind it, a straight as far as the grids reach behind GO, the camera's distance behind their last slots. With
+ * camera's distance before GO, a straight at COCONUT BEACH's start width, and behind it, a straight as far as the grids reach behind GO, the camera's distance behind their last slots. With
  * GO's position.
  */
 export function enteredRoad(spans: readonly RoadSpan[], cameraDistance: number) {
@@ -430,10 +427,7 @@ export function enteredRoad(spans: readonly RoadSpan[], cameraDistance: number) 
   const camera = cameraDistance / positionMetres(clock);
   const back = gridReach(startGrids(first!.span, 0, 0)) / positionMetres(clock);
   const go = camera + back;
-  const entered = withEntry(
-    first!.go === undefined ? first!.span : sliceSpan(first!.span, first!.go - camera, first!.span.length),
-    first!.go === undefined ? go : back,
-  );
+  const entered = withEntry(first!.span, go);
   return { road: [{ ...first!, span: entered }, ...spans.slice(1)], go };
 }
 
@@ -1253,13 +1247,13 @@ function regimes(
 const goalLetter = (route: OutrunRoute) => String.fromCharCode(0x41 + [...route.forks].filter((f) => f === 'R').length);
 
 /**
- * A road's name among `routes` (K, 2026-10-24): its set's `title` (OUTRUN) and its goal's letter; where another road of
+ * A road's name among `routes` (K, 2026-10-24): OUTRUN and its goal's letter; where another road of
  * `routes` reaches the same goal, the side, LEFT or RIGHT, of the first fork at which the two differ.
  */
-export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[], title = 'OUTRUN'): string {
+export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[]): string {
   const twin = routes.find((r) => r !== route && goalLetter(r) === goalLetter(route));
   const side = twin && [...route.forks].find((f, k) => f !== twin.forks[k]);
-  return [title, goalLetter(route), ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : [])].join(' ');
+  return ['OUTRUN', goalLetter(route), ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : [])].join(' ');
 }
 
 /** What a route's spans are made from. */
@@ -1320,13 +1314,9 @@ function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
 }
 
 /**
- * A route's spans: its start from beyond the map if it has one, each stage of rows 0 to 3 and its fork piece's side
- * taken, and the last stage with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered
- * by a left side (L) has the road taken as its right half (its centre lane e); by a right side (R), its left (b). A
- * road from beyond the map (`fromBeyond`, RENDEZVOUS in OUTRUN's, K, 2026-12-01) starts on the road into COCONUT BEACH:
- * a fork piece from w₀ = 0 as its right side takes it, so that its own road is the left one and the road coming in at
- * 362 the right, in COCONUT BEACH's colors and sky, its GO where the fork stretch's first curve ends, COCONUT BEACH
- * entered on its centre lane b.
+ * A route's spans from COCONUT BEACH's GO: each stage of rows 0 to 3 and its fork piece's side taken, and the last stage
+ * with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L) has the
+ * road taken as its right half (its centre lane e); by a right side (R), its left (b).
  */
 export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] {
   const steps = routeSteps(route, inputs);
@@ -1336,22 +1326,9 @@ export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] 
     const built: PiecewiseLinear[] = [];
     const width = () => widths?.[built.length];
     let centreLane: 'b' | 'e' = 'b';
-    if (route.fromBeyond) {
-      const { stage } = steps[0]!;
-      const piece = forkSpan(inputs.fork, 1, stage, stage, 0, inputs.clock, width());
-      built.push(piece.width);
-      const { parts } = inputs.fork.rules;
-      const go = inputs.fork.curves.find((c) => c.position > parts && c.radius === 0)!.position - parts;
-      spans.push({
-        span: { ...piece, stages: [{ from: 0, stage }] },
-        id: `${inputs.idOf(stage)}-start`,
-        leaves: piece.centreLane,
-        go,
-      });
-    }
     steps.forEach(({ stage, goal, next }, k) => {
       const id = inputs.idOf(stage);
-      const start = k === 0 && !route.fromBeyond ? inputs.startWidth : inputs.fork.rules.touching;
+      const start = k === 0 ? inputs.startWidth : inputs.fork.rules.touching;
       // Each side leaves by its road taken's lane that continues as the next stage's centre lane: L's b as e, R's e as b.
       if (goal) {
         const options = { ...goal, path: inputs.goals.path, parting: inputs.goals.parting };

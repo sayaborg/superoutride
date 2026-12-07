@@ -1210,16 +1210,16 @@ RENDEZVOUS IN OUTRUN (K's RENDEZVOUS in OUTRUN, a provisional name, 2026-12-01, 
 small print draws alone) is the game's own series, no ARCADE TRIBUTE: an original
 series set on OUTRUN's roads, where roads fork and join without end, a rival met where two roads join drives with the
 player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS IN OUTRUN A,
-B, C LEFT, C RIGHT, D and E, run [its six roads](outrun-road-data.md#outruns-roads), OUTRUN's roads' stages each
-begun where a road comes in, one run each, timed as OUTRUN's: B to E with a margin of 1.35, A without a clock. The player
-drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of stages 1 to 4 has its rival, in its
-own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3 of 1986, the Countach 5000 QV of
-1985 and the GTO of 1984. Each appears where its stage's road comes in, when the player enters the fork piece's Section
-cut at 362 (the start's on COCONUT BEACH's way in), 40 m ahead of the player (for now, K to set it in DEV) on the road
-coming in's centre lane, h or k, at the player's speed, as soon as that lane has room for it (about 14 m into the
-Section); at its stage's fork it turns into the road not taken and is seen to go off along its picture (K,
-2026-12-02; [Race time and events](#race-time-and-events)). At stage 5's
-head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the
+B, C LEFT, C RIGHT, D and E, run [OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on their racing
+lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
+1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
+stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
+of 1986, the Countach 5000 QV of 1985 and the GTO of 1984. Stage 1's appears on COCONUT BEACH's lane e (for now); each
+later one where its stage's road comes in, when the player enters the fork Section on the side the road comes in by
+(`*-left-2` or `*-right-2`), 40 m ahead of the player (for now, K to set it in DEV) on the road coming in's centre lane,
+h or k, at the player's speed, as soon as that lane has room for it; at its stage's fork it turns into the road not
+taken and is seen to go off along its picture (K, 2026-12-02; [Race time and events](#race-time-and-events)). At stage
+5's head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the
 GOAL: one behind another on the road coming in's centre lane at the car grid's 12 m, the first met foremost and the
 last 40 m ahead (76, 64, 52 and 40 m), and they drive to the goal.
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
@@ -2208,8 +2208,7 @@ new record) are the game's effects until their fields are made ([NEXT](NEXT.md#m
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
-BEAT, and ENDURO RACER's ENDURO RACER IN GAME; RENDEZVOUS IN OUTRUN's six roads play OUTRUN's road of the same
-letter's for now, each its own document.
+BEAT, and ENDURO RACER's ENDURO RACER IN GAME.
 
 ## Course texts
 

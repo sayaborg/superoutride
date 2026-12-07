@@ -5,7 +5,7 @@
 import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { instruction } from '../cpu/program-words.js';
 import type { Colors } from '../out-run-hardware/road-tables.js';
-import { OUTRUN_ROAD_SETS } from './outrun-constants.js';
+import { OUTRUN_ROUTES } from './outrun-constants.js';
 import { goalSceneReads } from './outrun-goal-figures.js';
 import type { Stage } from './outrun-road.js';
 import type { EntryRead, ReadOutcome } from './outrun-scenery.js';
@@ -60,12 +60,10 @@ export function outrunAccount(
   // The forks' sides by row and place, each from the stage table's row: the left to the next row's stage at the same
   // place, the right to the one after it; one is placed where a road raised takes it.
   const taken = new Set(
-    OUTRUN_ROAD_SETS.flatMap(({ routes }) =>
-      routes.flatMap(({ forks }) => {
-        let place = 0;
-        return [...forks].map((side, row) => `${row} ${side === 'R' ? place++ : place} ${side}`);
-      }),
-    ),
+    OUTRUN_ROUTES.flatMap(({ forks }) => {
+      let place = 0;
+      return [...forks].map((side, row) => `${row} ${side === 'R' ? place++ : place} ${side}`);
+    }),
   );
   const forks = inputs.rows
     .slice(0, -1)

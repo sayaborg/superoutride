@@ -9,12 +9,12 @@
     "title": "arcade-tribute-outrun"
   },
   "dev": false,
-  "racingLines": "own",
+  "racingLines": "borrowed",
   "classes": [
     {
       "id": "a",
       "title": "RENDEZVOUS IN OUTRUN A",
-      "course": "rendezvous-in-outrun-a",
+      "course": "outrun-a",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -33,13 +33,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -47,8 +47,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -62,8 +62,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -77,8 +77,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -92,8 +92,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -107,8 +107,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -122,8 +122,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -137,8 +137,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -207,7 +207,7 @@
     {
       "id": "b",
       "title": "RENDEZVOUS IN OUTRUN B",
-      "course": "rendezvous-in-outrun-b",
+      "course": "outrun-b",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -226,13 +226,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -240,8 +240,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -255,8 +255,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -270,8 +270,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -285,8 +285,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -300,8 +300,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -315,8 +315,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -330,8 +330,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -400,7 +400,7 @@
     {
       "id": "c-left",
       "title": "RENDEZVOUS IN OUTRUN C LEFT",
-      "course": "rendezvous-in-outrun-c-left",
+      "course": "outrun-c-left",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -419,13 +419,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -433,8 +433,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -448,8 +448,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -463,8 +463,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -478,8 +478,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -493,8 +493,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -508,8 +508,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -523,8 +523,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -593,7 +593,7 @@
     {
       "id": "c-right",
       "title": "RENDEZVOUS IN OUTRUN C RIGHT",
-      "course": "rendezvous-in-outrun-c-right",
+      "course": "outrun-c-right",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -612,13 +612,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -626,8 +626,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -641,8 +641,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -656,8 +656,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -671,8 +671,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -686,8 +686,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -701,8 +701,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -716,8 +716,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -786,7 +786,7 @@
     {
       "id": "d",
       "title": "RENDEZVOUS IN OUTRUN D",
-      "course": "rendezvous-in-outrun-d",
+      "course": "outrun-d",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -805,13 +805,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -819,8 +819,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -834,8 +834,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -849,8 +849,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -864,8 +864,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -879,8 +879,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -894,8 +894,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -909,8 +909,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -979,7 +979,7 @@
     {
       "id": "e",
       "title": "RENDEZVOUS IN OUTRUN E",
-      "course": "rendezvous-in-outrun-e",
+      "course": "outrun-e",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -998,13 +998,13 @@
           "color": "monaco-white",
           "stages": {
             "first": 1,
-            "last": 2
+            "last": 1
           },
           "slot": null,
           "ahead": {
             "distance": 40,
-            "section": "coconut-beach-start-2",
-            "lane": "k"
+            "section": "coconut-beach",
+            "lane": "e"
           },
           "messages": null
         },
@@ -1012,8 +1012,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 2,
-            "last": 3
+            "first": 1,
+            "last": 2
           },
           "slot": null,
           "ahead": {
@@ -1027,8 +1027,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 3,
-            "last": 4
+            "first": 2,
+            "last": 3
           },
           "slot": null,
           "ahead": {
@@ -1042,8 +1042,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 4,
-            "last": 5
+            "first": 3,
+            "last": 4
           },
           "slot": null,
           "ahead": {
@@ -1057,8 +1057,8 @@
           "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -1072,8 +1072,8 @@
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -1087,8 +1087,8 @@
           "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
@@ -1102,8 +1102,8 @@
           "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
           "stages": {
-            "first": 5,
-            "last": 6
+            "first": 4,
+            "last": 5
           },
           "slot": null,
           "ahead": {
