@@ -1041,7 +1041,8 @@ does not promise the height: the minimax lines' departures leave it to drift by 
 ### Vertical curves
 
 An original's road bends up and down no tighter than its least radii, its own in one table (`VERTICAL_RADII`), both
-the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's:
+the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's, and its grade lies within its
+limit, every original's `GRADE_LIMIT` for now (K, 2026-12-06):
 
 | Originals                                                                                                     | Crest | Dip  | Why                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------- | ----- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1053,26 +1054,33 @@ A car may still leave the road past a dip. Each original's road with radii takes
 added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's
 stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/road-data/shared/vertical-curves`):
 
-- **Nearest.** Of the profiles whose grade falls no faster than 1/crest a metre and rises no faster than 1/dip, the one
-  nearest the road's in its grades (the integral of the squared difference): one answer, as the cost is strictly
-  convex. A road that keeps the radii is kept as it is; every kink is beyond any radius and is laid as a curve, but
-  a kink whose curve would be shorter than a profile's shortest (1 µm), rounding's, which stays.
-- **Chains.** Where the road bends tighter, the answer is chains of stretches, each a curve of one of the radii (the
-  grade falling straight at 1/crest or rising at 1/dip), touching the road at the chain's ends in height and grade, each
-  stretch keeping the road's height at its ends (∫(laid − road) grade = 0 over it); outside the chains nothing changes.
+- **Nearest.** Of the profiles whose grade falls no faster than 1/crest a metre, rises no faster than 1/dip and lies
+  within ±the limit, the one nearest the road's in its grades (the integral of the squared difference): one answer, as
+  the cost is strictly convex and the conditions convex. Heights are not asked (K, 2026-12-06): only the grades. A road
+  that keeps them is kept as it is; every kink is beyond any radius and is laid as a curve, but a kink whose curve would
+  be shorter than a profile's shortest (1 µm), rounding's, which stays.
+- **Held.** Where the road is steeper than the limit, the answer is the limit (`bounded`); only there does the limit
+  change the road, past it the road's height lower or higher by what it held back.
+- **Chains.** Where the road, so held, bends tighter, the answer is chains of stretches, each a curve of one of the
+  radii (the grade falling straight at 1/crest or rising at 1/dip), meeting the held road's grade at the chain's ends,
+  each stretch keeping the road's own rise over it (∫(laid − road) grade = 0 over it); outside the chains the held road
+  is laid.
 - **Solved exactly.** The answer on stations at most 0.5 m apart and about each kink within its curve is solved
-  exactly for them by dynamic programming on the cost's derivative; its runs of edges at a radius show where the chains
-  lie, and each chain is then solved on the road's own heights by Newton's method, to its stations' rounding (10⁻¹⁵
-  of the road's length). A chain that cannot be solved is parted at its joins, then joined with its nearer neighbour;
-  chains that meet are joined; a tight bend or kink no chain holds is given one. The step is no part of the answer (halving it moves the road by less than a µm).
+  exactly for them by dynamic programming on the cost's derivative within the limit (whose walls leave steps in it); its
+  runs of edges at a radius show where the chains lie, and each chain is then solved on the road's own heights by
+  Newton's method, to its stations' rounding (10⁻¹⁵ of the road's length). A chain that cannot be solved is parted at
+  its joins, then joined with its nearer neighbour; chains that meet are joined; a tight bend or kink no chain holds is
+  given one. The step is no part of the answer (halving it moves the road by less than a µm).
 - **Ends.** A chain reaching the road's start chooses the grade there (a kink at 0); the road's end keeps its height.
   Where a chain ends, its grade meets the road's to rounding, and no kink of rounding's size is laid there.
 - **Lap.** A closed road (a circuit's lap, `verticalCurvesLap`) is cut where the rule leaves the road as it is (the
   middle of its longest such run, found on the lap laid three times and its middle one taken), taken as one road and
-  turned back, so that it still closes in height and grade; a lap the rule bends all round stops the conversion.
-- **Checks.** The conversion stops where the answer leaves a bend or kink tighter than the radii, where a chain's ends
-  or the road's end do not keep the road's height to a µm, and where the answer is not the nearest: along a crest's
-  stretch the laid road lies at or below the road, along a dip's at or above it (its conditions).
+  turned back, so that it still closes in height and grade; a lap the rule bends all round stops the conversion, as
+  does a lap the limit holds so that it no longer closes in height.
+- **Checks.** The conversion stops where the answer leaves a bend or kink tighter than the radii or a grade beyond
+  the limit, where a stretch does not keep the road's rise or the road outside the chains is not the held road to a
+  µm, and where the answer is not the nearest: along a crest's stretch the laid road lies at or below the road, along
+  a dip's at or above it, from the stretch's start (its conditions).
 
 Where a road crosses itself, its passages move with the rule (K, 2026-12-03): this game draws neither passage to the
 other, so how they lie one above the other is not asked.
