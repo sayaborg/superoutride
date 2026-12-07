@@ -50,7 +50,7 @@ import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqKeptPieces } fr
 import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
-import { lensFactor, steepestGrade } from '../shared/screen-pieces.js';
+import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { coursePieces, RECORD_METRES } from './chase-hq-plan.js';
 import {
@@ -251,20 +251,8 @@ export function chaseHqCourses(set: RomSet) {
       },
     ];
   };
-  // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses reach as its sub
-  // program adds them (K, 2026-12-02).
-  const steepest = Math.max(
-    ...Array.from({ length: STAGES }, (_, stage) => {
-      const { bends, kinks } = heightChanges(
-        main,
-        sub,
-        courseRecords(stage, sideOf(stage)).map((r) => r.record.grade),
-        (k) => k * RECORD_METRES,
-      );
-      return steepestGrade(profileOf(bends, [], kinks));
-    }),
-  );
-  const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
+  // Its heights' factor: its lens ratio (K, 2026-12-06).
+  const factor = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
   // What its read account counts, over its five courses.
   const counted = {
     tableThings: [] as boolean[],

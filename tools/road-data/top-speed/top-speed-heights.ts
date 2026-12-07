@@ -31,7 +31,7 @@ function unitsAGrade(sub: Uint8Array) {
 export const FOCAL_ROWS = 266;
 
 /** A unit of a record's grade as a grade: its height units a step over a step. */
-export const gradeUnit = (sub: Uint8Array) => (unitsAGrade(sub) * HEIGHT_METRES) / STEP_METRES;
+const gradeUnit = (sub: Uint8Array) => (unitsAGrade(sub) * HEIGHT_METRES) / STEP_METRES;
 
 /**
  * A road's heights as the sub program adds them (K, 2026-12-02): each record's grade (`grades`, their byte 1, signed,

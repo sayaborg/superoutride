@@ -26,7 +26,7 @@ import { arrangements, drawnIntervals, shownPieces, type FeatureEdge, type RoadP
 import { straightThrough } from '../shared/piecewise-linear.js';
 import { micrometre } from '../shared/section-writing.js';
 import type { Lateral } from '../../../src/course/course-document.js';
-import { lensFactor, steepestGrade } from '../shared/screen-pieces.js';
+import { lensRatio, steepestGrade } from '../shared/screen-pieces.js';
 import {
   CONTINENTAL_CIRCUS_COURSES,
   continentalCircusFill,
@@ -501,11 +501,9 @@ export function continentalCircusCourses(set: RomSet) {
     ).map((b) => [b.name, b]),
   );
   for (const b of bandBoards.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
-  // The grades' factor, one for the eight: the lens ratio, its eye's rows at a distance over its screen's, within the
-  // grade limit by the steepest grade any course reaches at factor 1.
-  const steepest = Math.max(...laps.map((l) => steepestGrade(profileOf(l.heights.bends, [], l.heights.kinks))));
-  const focalRows = POSITION_METRES / unit;
-  const factor = lensFactor(focalRows, SCREEN_ROWS, steepest);
+  // The grades' factor, one for the eight: the lens ratio, its eye's rows at a distance over its screen's (K,
+  // 2026-12-06).
+  const factor = lensRatio(POSITION_METRES / unit, SCREEN_ROWS);
   // Road B, the pit lane: its picture, its parts' groups as the main program writes its words, and the two roads' order.
   const pitLane = picture.pitLane;
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
@@ -804,12 +802,8 @@ export function continentalCircusCourses(set: RomSet) {
         lines: pitLane.lines.map((l) => [round3(l.from), round3(l.to)]),
         departs: Number((pitDeparts * lateral).toPrecision(3)),
       },
-      // The grades' factor: the lens ratio, its eye's rows over its screen's, and the steepest grade at factor 1.
-      grades: {
-        factor: round3(factor),
-        lens: round3(focalRows / SCREEN_ROWS),
-        steepest: round3(steepest),
-      },
+      // The grades' factor: the lens ratio, its eye's rows over its screen's.
+      grades: { factor: round3(factor) },
       courses,
     },
   };

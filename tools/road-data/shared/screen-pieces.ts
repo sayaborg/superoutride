@@ -219,13 +219,11 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
 }
 
 /**
- * A 3D road's factor by the grades' rule: its original's lens ratio, its focal length over this game's in screen
- * heights (`focalRows` of the original's `screenRows`), or less, `GRADE_LIMIT` over the road's `steepest` grade,
- * where that would pass the limit.
+ * A 3D road's factor by the grades' rule (K, 2026-12-06): its original's lens ratio, its focal length over this game's
+ * in screen heights (`focalRows` of the original's `screenRows`).
  */
-export function lensFactor(focalRows: number, screenRows: number, steepest: number): number {
-  const game = CAMERA_DEFINITION.focalLength / (2 * CAMERA_DEFINITION.horizonRow);
-  return Math.min(focalRows / screenRows / game, GRADE_LIMIT / steepest);
+export function lensRatio(focalRows: number, screenRows: number): number {
+  return focalRows / screenRows / (CAMERA_DEFINITION.focalLength / (2 * CAMERA_DEFINITION.horizonRow));
 }
 
 /**

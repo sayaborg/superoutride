@@ -13,7 +13,7 @@ import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
-import { lensFactor, placedChanges, screenPieces } from '../shared/screen-pieces.js';
+import { lensRatio, placedChanges, screenPieces } from '../shared/screen-pieces.js';
 import { cellPositionsOf } from '../shared/screen-frames.js';
 import { micrometre } from '../shared/section-writing.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
@@ -307,16 +307,16 @@ function readRoads(
 }
 
 /**
- * Its tables' factor ([its heights](../../../docs/cisco-heat-road-data.md#its-heights)), one for the original as the
- * other 3D roads' (`lensFactor`): its lens ratio (its rows' focal length, `focalRows`), or less, `GRADE_LIMIT` over the
- * steepest grade of its parts read from their tables, every stage's.
+ * Its tables' factor ([its heights](../../../docs/cisco-heat-road-data.md#its-heights)), one for the original: its lens
+ * ratio (`lensRatio`, its rows' focal length, `focalRows`), or less, `GRADE_LIMIT` over the steepest grade of its parts
+ * read from their tables, every stage's (Stage CR's to decide).
  */
 function tableFactor(parts: readonly CiscoHeatStageRoad[], screen: CiscoHeatScreen, metres: number) {
   const cellPositions = cellPositionsOf(metres);
   const steepest = Math.max(
     ...parts.filter((p) => p.reading === 'tables').map((p) => tableGrades(p, 1, cellPositions).steepest),
   );
-  return { factor: lensFactor(focalRows(screen), SCREEN_ROWS, steepest), steepest };
+  return { factor: Math.min(lensRatio(focalRows(screen), SCREEN_ROWS), GRADE_LIMIT / steepest), steepest };
 }
 
 /**

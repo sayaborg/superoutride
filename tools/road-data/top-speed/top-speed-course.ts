@@ -11,7 +11,7 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { lensFactor } from '../shared/screen-pieces.js';
+import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { laneWidths } from '../shared/lane-mask.js';
@@ -39,7 +39,7 @@ import {
   topSpeedSky,
   wipeTicks,
 } from './top-speed-backgrounds.js';
-import { FOCAL_ROWS, gradeUnit, recordKinks, STEP_METRES, STEP_POSITIONS, stepGrades } from './top-speed-heights.js';
+import { FOCAL_ROWS, recordKinks, STEP_METRES, STEP_POSITIONS, stepGrades } from './top-speed-heights.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import {
   alternate,
@@ -397,14 +397,8 @@ export function topSpeedCourses(set: RomSet) {
   const walledBy = tunnelWalls(sub);
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
-  // Its heights' factor: its lens ratio, within the grade limit at the steepest grade its courses' records reach, the
-  // records past the goal with them (K, 2026-12-02).
-  const all = [
-    ...TOP_SPEED_ROUTES.flatMap((route) => courseRecords(courseSections(stages, route.forks))).map((r) => r.record),
-    ...past,
-  ];
-  const steepest = gradeUnit(sub) * Math.max(...all.map((r) => Math.abs(r.grade)));
-  const factor = lensFactor(FOCAL_ROWS, SCREEN_ROWS, steepest);
+  // Its heights' factor: its lens ratio (K, 2026-12-06).
+  const factor = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
   // What its read account counts, over its four courses: each thing its records put out, by its table, placed or
   // why not; and the skies, colors, sky changes, tunnels and overpasses they read and show.
   type Placed = NotPlacedReason | 'placed';

@@ -30,9 +30,7 @@ import {
   type Section,
 } from './super-hang-on-road.js';
 import { pathHeadings } from '../shared/heading-plan.js';
-import { lensFactor, steepestGrade } from '../shared/screen-pieces.js';
-import { bendOf, profileOf } from '../shared/road-profile.js';
-import { riseProfile } from '../shared/rise-profile.js';
+import { lensRatio } from '../shared/screen-pieces.js';
 import { courseScenery, endingPlaces, rivalAhead, sceneryRules } from './super-hang-on-scenery.js';
 import {
   drawScales,
@@ -222,25 +220,11 @@ export function superHangOnCourses(set: RomSet) {
         standsLower(main, words, { list: part.sprite, mirrored: part.mirrored, palette: 0, shades: true }, pixel),
     },
   );
-  // The grades: each course's sines, times one factor for the four, the hills' lens ratio within the grade limit, the
-  // steepest grade each course's profile reaches at factor 1 (`steepestGrade`).
+  // The grades: each course's sines, times one factor for the four, the hills' lens ratio (K, 2026-12-06).
   const sines = courses.map(({ sections }) =>
     courseGrades(programs.sub, sections, positions.length, sections.length * positions.length + goal.path.x.length),
   );
-  const steepest = Math.max(
-    ...sines.map((s) =>
-      steepestGrade(
-        profileOf(
-          riseProfile(
-            s.grades.map((g) => g / VECTOR_UNIT),
-            VECTOR_UNIT,
-            (q) => q * metres,
-          ).changes.map(bendOf),
-        ),
-      ),
-    ),
-  );
-  const factor = lensFactor(hillsFocalLength(programs.sub), SCREEN_ROWS, steepest);
+  const factor = lensRatio(hillsFocalLength(programs.sub), SCREEN_ROWS);
   // SAND reaches the bike's lateral limit, from P: 0x812C, after steering and the slide, holds its x (0x260022) within
   // the word it reads at 0x8850 either side.
   const [high, low] = instruction(main, 0x812c, [0x3239, null, null], "the bike's lateral limit");
