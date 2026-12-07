@@ -11,6 +11,8 @@ import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/cours
 import type {
   AheadAppearance,
   ClassRules,
+  EntryMessage,
+  EntryMessages,
   SeriesClass,
   SeriesEntry,
   StageInterval,
@@ -47,6 +49,30 @@ export interface RunEntry extends EntryVehicle {
   readonly color: string;
   /** The stages the competitor takes part in; null for the whole run. */
   readonly stages: StageInterval | null;
+  /** What it says as it joins or parts from the run, each speaker named; null for nothing (the player's). */
+  readonly messages: RunMessages | null;
+}
+
+/** An entry's messages by event, as its series names them, a speaker left out named by its vehicle (`runMessages`). */
+export interface RunMessages {
+  readonly join: RunMessage | null;
+  readonly part: RunMessage | null;
+}
+export interface RunMessage {
+  readonly speaker: string;
+  readonly text: string;
+}
+
+/**
+ * An entry's messages with each speaker named (K, 2026-12-07): its own, or else its vehicle's manufacturer and model,
+ * which fit a line with the colon after (`MESSAGE_LINE_LENGTH`).
+ */
+export function runMessages(messages: EntryMessages | null, vehicle: CompiledVehicleDefinition): RunMessages | null {
+  if (messages === null) return null;
+  const { manufacturer, model } = vehicle.listing.metadata;
+  const named = (message: EntryMessage | null) =>
+    message && Object.freeze({ speaker: message.speaker ?? `${manufacturer} ${model}`, text: message.text });
+  return Object.freeze({ join: named(messages.join), part: named(messages.part) });
 }
 
 /** A traffic vehicle candidate: its run vehicle, its sprite colors and its driver, compiled once. */
@@ -105,7 +131,7 @@ export function aloneClass<C extends ClassRules>(runClass: C, vehicleId: string)
   const own = ownEntry(runClass, vehicleId)!;
   return Object.freeze({
     ...runClass,
-    entries: Object.freeze([Object.freeze({ ...own, slot: 0, stages: null, ahead: null })]),
+    entries: Object.freeze([Object.freeze({ ...own, slot: 0, stages: null, ahead: null, messages: null })]),
     playerSlot: 'first',
     chase: null,
     rankLimits: Object.freeze({}),
@@ -325,6 +351,7 @@ function classEntries(
       beside: null,
       color: playerColor,
       stages: null,
+      messages: null,
       ...player,
     }),
     ...slots.others.map(({ entry, slot }, index) =>
@@ -335,6 +362,7 @@ function classEntries(
         beside: slot === null && entry.ahead === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
         color: entry.color ?? drawn[draw++]!.color,
         stages: entry.stages,
+        messages: runMessages(entry.messages, rivals[index]!.vehicle.vehicleDefinition),
         ...rivals[index]!,
       }),
     ),

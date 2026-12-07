@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "arcade-tribute-pole-position-ii",
   "title": "ARCADE TRIBUTE - POLE POSITION II",
   "description": "NAMCO, 1983. The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
@@ -25,56 +25,64 @@
           "color": "white-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -110,56 +118,64 @@
           "color": "white-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -195,56 +211,64 @@
           "color": "white-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -280,56 +304,64 @@
           "color": "white-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",

@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
+import { loadMusic } from '../../src/content/recording-catalog.js';
+import { compileSeriesCatalog, MESSAGE_LINE_LENGTH } from '../../src/content/series-catalog.js';
+import { runMessages } from '../../src/race/run-setup.js';
+import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
+
+const content = await readDeliveredContent();
+const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const pictures = await loadScreenPictures(content);
+const music = await loadMusic(content, TEXT_COLUMNS);
+// A trial document: RENDEZVOUS IN OUTRUN's, whose class A has the TESTAROSSA on the grid (entry 0) and rivals
+// appearing ahead, each with its stages (entry 1, the Turbo Esprit, from STAGE 1 to 2).
+const series = JSON.parse(
+  readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
+);
+const courses = [...new Set(series.classes.map((runClass) => runClass.course))];
+/** The trial document with entry `index` of class A given `messages`. */
+const compiled = (index, messages) =>
+  compileSeriesCatalog(
+    [
+      {
+        id: series.id,
+        path: 'trial.series.json',
+        value: {
+          ...series,
+          classes: series.classes.map((runClass, i) =>
+            i === 0
+              ? { ...runClass, entries: runClass.entries.map((e, j) => (j === index ? { ...e, messages } : e)) }
+              : runClass,
+          ),
+        },
+        sha256: '',
+      },
+    ],
+    courses,
+    vehicles,
+    pictures,
+    music,
+  );
+const refused = (index, messages, path) => {
+  const result = compiled(index, messages);
+  assert.equal(result.ok, false, JSON.stringify(messages));
+  assert.match(result.diagnostics[0].path, new RegExp(`/classes/0/entries/${index}/messages${path}$`));
+};
+const line = (n) => 'x'.repeat(n);
+
+test("a message line holds the text layer's columns", () => {
+  assert.equal(MESSAGE_LINE_LENGTH, TEXT_COLUMNS);
+});
+
+test('an entry appearing ahead may say a join and, with a last stage, a part message; a speaker may be left out', () => {
+  const messages = {
+    join: { speaker: 'Tony', text: "Hi! I'm Tony. Catch me if you can." },
+    part: { speaker: null, text: line(MESSAGE_LINE_LENGTH) },
+  };
+  const result = compiled(1, messages);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const entry = result.value.seriesClass('rendezvous-in-outrun', 'a').entries[1];
+  assert.deepEqual(entry.messages, messages);
+  // Either alone.
+  assert.ok(compiled(1, { join: null, part: messages.part }).ok);
+  assert.ok(compiled(1, { join: messages.join, part: null }).ok);
+});
+
+test('messages are refused where their event cannot come, empty, or longer than a line', () => {
+  const message = { speaker: null, text: 'Hello.' };
+  // The grid entry never joins, and with no last stage never parts.
+  refused(0, { join: message, part: null }, '/join');
+  refused(0, { join: null, part: message }, '/part');
+  // Messages hold one at least: null holds none.
+  refused(1, { join: null, part: null }, '');
+  // A line is at most the text layer's 40 columns; the speaker's with its colon after.
+  refused(1, { join: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, part: null }, '/join/text');
+  refused(1, { join: { speaker: line(MESSAGE_LINE_LENGTH), text: 'Hello.' }, part: null }, '/join/speaker');
+  assert.ok(compiled(1, { join: { speaker: line(MESSAGE_LINE_LENGTH - 1), text: 'Hello.' }, part: null }).ok);
+  // The text tiles' characters only.
+  refused(1, { join: { speaker: null, text: 'Ciao — ciao' }, part: null }, '/join/text');
+  refused(1, { join: { speaker: 'X', text: 'Hello.', mood: 'happy' }, part: null }, '/join/mood');
+});
+
+test("a speaker left out is its vehicle's manufacturer and model, which fits a line with its colon", () => {
+  const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
+  const named = runMessages(
+    { join: { speaker: null, text: 'Hello.' }, part: { speaker: 'Tony', text: 'Bye.' } },
+    vehicleOf('TURBO_ESPRIT_1984'),
+  );
+  assert.equal(named.join.speaker.toUpperCase(), 'LOTUS TURBO ESPRIT');
+  assert.equal(named.part.speaker, 'Tony');
+  assert.equal(runMessages(null, vehicleOf('FERRARI_GTO_1984')), null);
+  assert.equal(
+    runMessages(
+      { join: { speaker: null, text: '.' }, part: null },
+      vehicleOf('FERRARI_GTO_1984'),
+    ).join.speaker.toUpperCase(),
+    'FERRARI GTO',
+  );
+  for (const vehicle of vehicles) {
+    const { speaker } = runMessages({ join: { speaker: null, text: '.' }, part: null }, vehicle).join;
+    assert.ok(speaker.length + 1 <= MESSAGE_LINE_LENGTH, speaker);
+  }
+});

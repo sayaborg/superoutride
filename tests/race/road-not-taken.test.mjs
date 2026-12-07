@@ -65,6 +65,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   let appeared = false;
   const behind = 30;
   let reached = false;
+  const presence = [];
   for (let tick = 0; tick < 400 / SIM_DT && !(appeared && !rival.present); tick++) {
     if (rival.present && !reached) {
       const { body } = race.player;
@@ -80,6 +81,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
       body.previous.l = body.vehicle.course.l;
     }
     const step = race.advance(null);
+    presence.push(...race.presenceEvents);
     reached ||= rival.present && route.at(rival.actor.vehicle.course.s)?.section.id === 'gateway-right';
     appeared ||= rival.present;
     if (!rival.present) continue;
@@ -99,6 +101,15 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
     });
   }
   assert.ok(appeared && !rival.present, 'the rival appeared and left');
+  // The rival joined as it appeared ahead and parted at its parting, each once, after stage 1's rival had done both;
+  // the grid's TESTAROSSA, the player, neither.
+  const first = race.rivals.find((r) => r.actor.model.compiledVehicle.id === 'TURBO_ESPRIT_1984');
+  assert.deepEqual(presence, [
+    { competitorId: first.id, kind: 'join' },
+    { competitorId: first.id, kind: 'part' },
+    { competitorId: rival.id, kind: 'join' },
+    { competitorId: rival.id, kind: 'part' },
+  ]);
   assert.ok(along.length > 10, `${along.length} steps along the picture`);
   // GATEWAY's fork on D takes the right: the road not taken, and the rival, go off to the left.
   const last = along.at(-1);

@@ -69,7 +69,9 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 23;
+export const SERIES_DOCUMENT_VERSION = 24;
+/** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
+export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
 /**
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
@@ -113,6 +115,23 @@ export interface SeriesEntry {
   readonly stages: StageInterval | null;
   readonly slot: number | null;
   readonly ahead: AheadAppearance | null;
+  /** What the entry says as it joins or parts from the run; null for nothing. */
+  readonly messages: EntryMessages | null;
+}
+
+/**
+ * An entry's messages by event (K, 2026-12-07): `join` as it appears ahead of the player, `part` as it leaves at its last
+ * stage's parting; null for nothing.
+ */
+export interface EntryMessages {
+  readonly join: EntryMessage | null;
+  readonly part: EntryMessage | null;
+}
+
+/** One message: its speaker, null for the entry's vehicle by name, and its line, as written. */
+export interface EntryMessage {
+  readonly speaker: string | null;
+  readonly text: string;
 }
 
 /**
@@ -397,6 +416,44 @@ function readSeries(
 }
 
 /**
+ * An entry's messages, null or at least one of them: `join` only for an entry appearing ahead, which joins the run, and
+ * `part` only for one with a last stage, which it may part at. A speaker is the text tiles' characters, at most a line
+ * with its colon; a line at most a line.
+ */
+function readMessages(
+  value: unknown,
+  path: string,
+  events: Readonly<Record<keyof EntryMessages, boolean>>,
+): EntryMessages | null {
+  if (value === null) return null;
+  const record = readRecord(value, path, ['join', 'part']);
+  const read = (event: keyof EntryMessages): EntryMessage | null => {
+    const at = `${path}/${event}`;
+    if (record[event] === null) return null;
+    requireAdmission(
+      events[event],
+      'invalid_value',
+      at,
+      event === 'join' ? 'Only an entry appearing ahead joins the run' : 'Only an entry with a last stage parts',
+    );
+    const message = readRecord(record[event], at, ['speaker', 'text']);
+    return Object.freeze({
+      speaker:
+        message.speaker === null ? null : courseTextString(message.speaker, `${at}/speaker`, MESSAGE_LINE_LENGTH - 1),
+      text: courseTextString(message.text, `${at}/text`, MESSAGE_LINE_LENGTH),
+    });
+  };
+  const messages = Object.freeze({ join: read('join'), part: read('part') });
+  requireAdmission(
+    messages.join !== null || messages.part !== null,
+    'invalid_value',
+    path,
+    'Messages hold a join or a part message; null holds none',
+  );
+  return messages;
+}
+
+/**
  * At most a full field of entries in grid order, with at least one grid entry for every candidate vehicle; with no
  * candidates (any vehicle), every entry is the player's vehicle in a drawn color, and one at least has a grid slot.
  */
@@ -414,7 +471,7 @@ function readEntries(
     path,
     (item, at) => {
       index += 1;
-      const record = readRecord(item, at, ['vehicle', 'color', 'stages', 'slot', 'ahead']);
+      const record = readRecord(item, at, ['vehicle', 'color', 'stages', 'slot', 'ahead', 'messages']);
       let id: string | null = null,
         color: string | null = null;
       if (candidates === null)
@@ -438,6 +495,10 @@ function readEntries(
         );
       }
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
+      const messages = readMessages(record.messages, `${at}/messages`, {
+        join: record.ahead !== null,
+        part: stages !== null,
+      });
       // A CHASE class's rival, its second entry, takes part throughout and stands in no slot: it passes from behind.
       if (chase && index === 1) {
         requireAdmission(
@@ -446,7 +507,7 @@ function readEntries(
           at,
           'A CHASE rival takes part throughout, with no slot or ahead appearance',
         );
-        return Object.freeze({ vehicle: id, color, stages, slot: null, ahead: null });
+        return Object.freeze({ vehicle: id, color, stages, slot: null, ahead: null, messages });
       }
       // A grid entry stands in a slot from STAGE 1; any other appears ahead of the player in its first stage.
       if (record.ahead === null) {
@@ -468,7 +529,7 @@ function readEntries(
           'Grid entries must be in grid order, one per slot',
         );
         previous = slot;
-        return Object.freeze({ vehicle: id, color, stages, slot, ahead: null });
+        return Object.freeze({ vehicle: id, color, stages, slot, ahead: null, messages });
       }
       requireAdmission(record.slot === null, 'invalid_value', `${at}/slot`, 'An entry appearing ahead has no slot');
       requireAdmission(stages !== null, 'invalid_value', `${at}/stages`, 'An entry appearing ahead names its stages');
@@ -483,6 +544,7 @@ function readEntries(
           section: readString(ahead.section, `${at}/ahead/section`),
           lane: readString(ahead.lane, `${at}/ahead/lane`),
         }),
+        messages,
       });
     },
     { min: 1, max: RUN_RULE_LIMITS.competitors },

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "arcade-tribute-super-hang-on",
   "title": "ARCADE TRIBUTE - SUPER HANG-ON",
   "description": "SEGA, 1987. The sequel to Hang-On: a 500cc racer across four continents, from Africa's six stages to Europe's eighteen, with a turbo beyond 280 km/h and four tunes to ride to.",
@@ -25,56 +25,64 @@
           "color": "yellow-black",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "green-yellow",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "black-red",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "sky-pink",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "navy-orange",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "lime-purple",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "white-green",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "red-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -110,56 +118,64 @@
           "color": "yellow-black",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "green-yellow",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "black-red",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "sky-pink",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "navy-orange",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "lime-purple",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "white-green",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "red-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -195,56 +211,64 @@
           "color": "yellow-black",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "green-yellow",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "black-red",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "sky-pink",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "navy-orange",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "lime-purple",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "white-green",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "red-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -280,56 +304,64 @@
           "color": "yellow-black",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "green-yellow",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "black-red",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "sky-pink",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "navy-orange",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "lime-purple",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "white-green",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "NSR500_1984",
           "color": "red-blue",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",

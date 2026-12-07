@@ -21,6 +21,7 @@ import { TEXT_COLUMNS, type TextLayer } from '../view/text-layer.js';
 import { formatMilliseconds, formatRaceTime, formatTimeDifference } from './race-time.js';
 import { shownStanding } from './run-result.js';
 import type { RecordSplit } from './run-records.js';
+import type { RunMessage } from '../race/run-setup.js';
 import type { CameraState } from '../view/camera.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import { SLOW_DOWN, type SlowDownStage } from '../race/slow-down.js';
@@ -56,6 +57,8 @@ export interface HudFacts {
   readonly record: { readonly timeMs: number; readonly vehicle: string } | null;
   /** The difference from the record at the latest compared crossing (`createRunRecords`); null before one. */
   readonly split: RecordSplit | null;
+  /** The rival's message showing (`createRunMessages`); null for none. */
+  readonly message: RunMessage | null;
 }
 
 /** Seconds a passing display lasts, in the time base its fact is stamped in. */
@@ -70,6 +73,8 @@ export const HUD_DURATIONS = Object.freeze({
   go: 1,
   /** The difference from the record run shows after each gate and lap crossing (race time). */
   split: 2,
+  /** A rival's message shows, each in turn (simulation time; K, 2026-12-07: for now, until K looks at it in DEV). */
+  message: 3,
 });
 const CAUSE_NAMES: Readonly<Record<GameOverCause, string>> = { TIME: 'TIME UP', RANK: 'RANK OUT' };
 /** The style of each SLOW DOWN stage that shows. */
@@ -105,6 +110,8 @@ export const HUD_LAYOUT = Object.freeze({
   roadLeft: [0, 13],
   roadRight: [36, 13],
   courseName: ['center', 10],
+  messageSpeaker: ['center', 10],
+  messageText: ['center', 11],
   rules: ['center', 11],
   record: ['center', 12],
   lamp1: [15, 13],
@@ -515,6 +522,16 @@ const HUD_ELEMENTS: readonly HudElement[] = [
       (race.slowDown < 3 || Math.floor(Math.round(race.simulationSeconds / SIM_DT) / SLOW_DOWN.blinkSteps) % 2 === 0),
     write: ({ race }, text) =>
       write(text, 'slowDown', 'SLOW DOWN', large(SLOW_DOWN_STYLES[race.slowDown as Exclude<SlowDownStage, 0>])),
+  },
+  {
+    // A rival's message (K, 2026-12-07), centred on two rows READY's course name and session leave while the race runs:
+    // its speaker in capitals with a colon, SUNSET, over its line as written, WHITE.
+    middle: true,
+    when: ({ message }) => message !== null,
+    write({ message }, text) {
+      write(text, 'messageSpeaker', `${message!.speaker.toUpperCase()}:`, small('SUNSET'));
+      write(text, 'messageText', message!.text, small('WHITE'));
+    },
   },
   {
     // From the ending until RESULT: GOAL, or GAME OVER and its cause.

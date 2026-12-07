@@ -789,6 +789,7 @@ characters.
 | 7     | Ornate small: TIME ATTACK with a record, the difference from the record run for 2 s after each compared crossing                                                            |
 | 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down))                        |
 | 10–12 | Ornate small WHITE, before GO: the course's display name, the session (or FREE PLAY) and, in TIME ATTACK when one exists, `RECORD 1'23"456 <VEHICLE>` (its vehicle's model) |
+| 10–11 | Ornate small, centred, while a rival's message shows: its speaker in capitals with a colon (SUNSET) over its line (WHITE)                                                   |
 | 13–14 | Three 2×2-tile signal lamps: before GO the race's lamps lit are LAMP_RED and the rest LAMP_OFF; all LAMP_GREEN for 1 s after GO                                             |
 | 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP or RANK OUT (RED) below it                                                       |
 | 13–16 | While the camera is held at its yaw limit: the 4×4-tile road arrow, a triple chevron, steady, in columns 0–3 or 36–39                                                       |
@@ -820,6 +821,11 @@ with the font's shadow, 16 pixels high and 8 wide a character at any distance, t
 clear above the picture's top, kept within the frame. The word is RIVAL among two competitors present (DUEL), else the
 opponent's rank as an ordinal (`ordinal`: `1st`, `2nd`, `3rd`, `11th`, `21st`; RACE; K, 2026-12-07); it is stamped
 over everything the scene draws, the HUD's text over it. A watched run's onlooker, the attract demo's, draws none.
+
+A rival's messages (K, 2026-12-07; its entry's `messages`, [Series documents](content-and-gameplay.md#series-documents))
+show as the race publishes its joins and parts (`presenceEvents`): each for 3 s of fixed steps
+(`HUD_DURATIONS.message`, for now), one at a time in the order they came (`createRunMessages`), on rows 10 and 11,
+which READY's course name and session leave once the race runs and no other line takes while it runs.
 
 The steering picture, in the middle of the frame's width, is the one the player vehicle's listing names
 ([Image assets](image-assets.md#text-tiles)) and shows where the front wheel actually points: the player

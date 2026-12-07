@@ -42,6 +42,7 @@ import { createTirePuffs } from '../view/tire-puffs.js';
 import type { CourseSprite } from '../view/course-sprite.js';
 import type { PlayerRecord } from './player-record.js';
 import { createRunRecords, type RecordSelection } from './run-records.js';
+import { createRunMessages } from './run-messages.js';
 import type { MusicCatalog } from '../content/recording-catalog.js';
 import { createRunMusic } from './run-music.js';
 import { createRunEffects } from './run-effects.js';
@@ -296,9 +297,10 @@ async function assembleCourseRun(
     });
     // The run's records; a DEV-tuned run compares with and records nothing.
     const records = selection && !tuned ? createRunRecords(page.player, selection) : null;
+    const messages = createRunMessages(setup.entries);
     // The observer's tire puffs on this run's Route.
     const puffs = createTirePuffs(page.puffs, vehicles, page.puffRecords);
-    return { setup, scene, race, records, puffs };
+    return { setup, scene, race, records, messages, puffs };
   };
   let active = build(null);
   report?.progress(LOADING_SHARES.prepared);
@@ -410,6 +412,7 @@ async function assembleCourseRun(
     active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
     // A lap that set a record sounds NEW RECORD as it completes.
     if (active.records?.step(race.events, race.player.id, routeGoal)) effects.newRecord();
+    active.messages.step(race.presenceEvents);
     if (!watched) {
       effects.step(race, race, observed.player.contactResponse.sequence);
       // Each contact of the player's that began in the step sounds once, as it begins.
@@ -501,6 +504,7 @@ async function assembleCourseRun(
             run: hudRun(active.setup),
             record: readyRecord(),
             split: active.records?.split ?? null,
+            message: active.messages.shown,
           },
           text,
           menu,

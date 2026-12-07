@@ -206,6 +206,7 @@ test('a course name as long as the course texts admit fits every screen that sho
       },
       record: null,
       split: null,
+      message: null,
     },
     text,
     false,

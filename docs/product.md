@@ -379,6 +379,7 @@ elements, each reading one observation; the active run rules determine which app
 | A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
 | TIME ATTACK record exists      | RECORD at READY; the difference at each gate and lap                        |
 | Slowing needed (SETTINGS)      | SLOW DOWN                                                                   |
+| A rival joins or parts         | Its series' message for it, if any: who speaks over what it says, for 3 s   |
 
 The player's opponent is, of the competitors present, the one ranked just above the player, or second when the player
 leads (K, 2026-12-07): one rule for a race of one rival (DUEL) and of several (RACE), and none for the player alone
@@ -389,6 +390,10 @@ downward arrow in the 8×8 font, one size at any distance, under RIVAL in a DUEL
 English ordinal in a RACE (`1st`, `2nd`, `3rd`, `4th` …, `11th` to `13th`, `21st` …), stands over its picture
 whenever the frame shows any of it, and not while a hill or a bend hides it or it is off the screen. SOLO, and a
 CHASE before its rival appears, has no marker.
+
+A rival may speak as it joins the race ahead of the player or parts from it at its last fork, as its series writes
+it (K, 2026-12-07), as a radio speaks: two centred lines, the speaker in capitals with a colon over what it says, for
+3 s for now, one after another when they come together.
 
 Race rules sit in the upper rows, the vehicle's state in the lower rows, and passing notices in the
 middle; the road stays clear, and the steering picture may lie over the player's vehicle. Times read `1'23"456`. TIME

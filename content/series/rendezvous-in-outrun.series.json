@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "rendezvous-in-outrun",
   "title": "RENDEZVOUS IN OUTRUN",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -25,7 +25,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -39,7 +40,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -53,7 +55,8 @@
             "distance": 40,
             "section": "coconut-beach-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -67,7 +70,8 @@
             "distance": 40,
             "section": "gateway-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -81,7 +85,8 @@
             "distance": 40,
             "section": "desert-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -95,7 +100,8 @@
             "distance": 76,
             "section": "wilderness-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -109,7 +115,8 @@
             "distance": 64,
             "section": "wilderness-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -123,7 +130,8 @@
             "distance": 52,
             "section": "wilderness-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -137,7 +145,8 @@
             "distance": 40,
             "section": "wilderness-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -209,7 +218,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -223,7 +233,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -237,7 +248,8 @@
             "distance": 40,
             "section": "coconut-beach-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -251,7 +263,8 @@
             "distance": 40,
             "section": "devils-canyon-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -265,7 +278,8 @@
             "distance": 40,
             "section": "alps-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -279,7 +293,8 @@
             "distance": 76,
             "section": "old-capital-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -293,7 +308,8 @@
             "distance": 64,
             "section": "old-capital-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -307,7 +323,8 @@
             "distance": 52,
             "section": "old-capital-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -321,7 +338,8 @@
             "distance": 40,
             "section": "old-capital-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -393,7 +411,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -407,7 +426,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -421,7 +441,8 @@
             "distance": 40,
             "section": "coconut-beach-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -435,7 +456,8 @@
             "distance": 40,
             "section": "gateway-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -449,7 +471,8 @@
             "distance": 40,
             "section": "desert-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -463,7 +486,8 @@
             "distance": 76,
             "section": "old-capital-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -477,7 +501,8 @@
             "distance": 64,
             "section": "old-capital-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -491,7 +516,8 @@
             "distance": 52,
             "section": "old-capital-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -505,7 +531,8 @@
             "distance": 40,
             "section": "old-capital-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -577,7 +604,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -591,7 +619,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -605,7 +634,8 @@
             "distance": 40,
             "section": "coconut-beach-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -619,7 +649,8 @@
             "distance": 40,
             "section": "devils-canyon-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -633,7 +664,8 @@
             "distance": 40,
             "section": "cloudy-mountain-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -647,7 +679,8 @@
             "distance": 76,
             "section": "wheat-field-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -661,7 +694,8 @@
             "distance": 64,
             "section": "wheat-field-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -675,7 +709,8 @@
             "distance": 52,
             "section": "wheat-field-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -689,7 +724,8 @@
             "distance": 40,
             "section": "wheat-field-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -761,7 +797,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -775,7 +812,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -789,7 +827,8 @@
             "distance": 40,
             "section": "coconut-beach-left-2",
             "lane": "h"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -803,7 +842,8 @@
             "distance": 40,
             "section": "gateway-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -817,7 +857,8 @@
             "distance": 40,
             "section": "alps-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -831,7 +872,8 @@
             "distance": 76,
             "section": "wheat-field-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -845,7 +887,8 @@
             "distance": 64,
             "section": "wheat-field-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -859,7 +902,8 @@
             "distance": 52,
             "section": "wheat-field-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -873,7 +917,8 @@
             "distance": 40,
             "section": "wheat-field-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -945,7 +990,8 @@
           "color": "rosso-corsa",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -959,7 +1005,8 @@
             "distance": 40,
             "section": "coconut-beach-start-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -973,7 +1020,8 @@
             "distance": 40,
             "section": "coconut-beach-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -987,7 +1035,8 @@
             "distance": 40,
             "section": "devils-canyon-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -1001,7 +1050,8 @@
             "distance": 40,
             "section": "cloudy-mountain-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "TURBO_ESPRIT_1984",
@@ -1015,7 +1065,8 @@
             "distance": 76,
             "section": "seaside-town-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -1029,7 +1080,8 @@
             "distance": 64,
             "section": "seaside-town-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "COUNTACH_5000_QV_1985",
@@ -1043,7 +1095,8 @@
             "distance": 52,
             "section": "seaside-town-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         },
         {
           "vehicle": "FERRARI_GTO_1984",
@@ -1057,7 +1110,8 @@
             "distance": 40,
             "section": "seaside-town-right-2",
             "lane": "k"
-          }
+          },
+          "messages": null
         }
       ],
       "playerSlot": "own",

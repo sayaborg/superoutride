@@ -970,7 +970,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 23) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 24) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -978,7 +978,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -993,7 +993,16 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
       "course": "tsukuba",
       "laps": 1,
       "vehicles": ["911_TURBO_3_3_1986"],
-      "entries": [{ "vehicle": "911_TURBO_3_3_1986", "color": "silver", "stages": null, "slot": 14, "ahead": null }],
+      "entries": [
+        {
+          "vehicle": "911_TURBO_3_3_1986",
+          "color": "silver",
+          "stages": null,
+          "slot": 14,
+          "ahead": null,
+          "messages": null
+        }
+      ],
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
@@ -1051,8 +1060,16 @@ has `stages`, `slot: null` and `ahead: {distance, section, lane}` (K, 2026-12-01
 a lane number, which no series used): a positive distance in metres ahead of the player, the ID of the Section whose
 entry by the player in the entry's first stage brings it, and the ID of a lane of that Section. The Section begins
 in that stage on a run of the course, and its start falls short of the stage's next race gate by more than the
-distance. Every candidate vehicle of the class has at least one grid
-entry, which the player can take. `playerSlot` is `own` (the player stands in
+distance. Every entry has `messages` (K, 2026-12-07; version 24 added it): null, or what the entry says at
+its own events, `{ "join": <message>, "part": <message> }`, each null for nothing and one at least not null. `join`
+shows as an entry appearing ahead appears, so only such an entry has one: a grid entry never joins. `part` shows as an
+entry reaches its last stage's parting and leaves there by the road not taken (a last stage without such a parting
+shows none), so only an entry with `stages` has one. A message is `{ "speaker": <name>, "text": <line> }`: the
+speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at most 39
+of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40 columns
+(`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD
+[shows messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one
+grid entry, which the player can take. `playerSlot` is `own` (the player stands in
 its own entry's slot), `last` (in the rearmost of the grid entries' slots, the other grid entries in order in the slots
 in front of it) or `first` (in the frontmost, the others in order in the slots behind it; K, 2026-11-10, for ENDURO
 RACER's player in the middle of its five); the player's entry, whose color it takes, is the rearmost grid entry of its

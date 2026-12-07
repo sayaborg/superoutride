@@ -63,6 +63,7 @@ function facts(race = {}) {
     },
     record: null,
     split: null,
+    message: null,
   };
 }
 const shown = (race) => {
@@ -100,4 +101,20 @@ test('alone, no POS and no distance; before a CHASE rival appears, its distance 
   const chase = shown({ approachGap: -480.2, outcome: { status: 'READY', cause: null, endSeconds: null } });
   assert.equal(lineAt(chase, 21, 1), null);
   assert.equal(lineAt(chase, 25, 3), '-480M');
+});
+
+test("a rival's message stands on two centred rows: its speaker in capitals with a colon over its line as written", () => {
+  const text = recordingText();
+  writeHud({ ...facts(), message: { speaker: 'Lotus Turbo Esprit', text: "Hi! I'm Tony." } }, text, false);
+  const speaker = text.lines.find((l) => l.line === 'LOTUS TURBO ESPRIT:');
+  const line = text.lines.find((l) => l.line === "Hi! I'm Tony.");
+  assert.deepEqual([speaker.row, line.row], [10, 11]);
+  assert.equal(speaker.column, Math.floor((40 - speaker.line.length) / 2));
+  assert.equal(line.column, Math.floor((40 - line.line.length) / 2));
+  // No other line shares its rows while the race runs.
+  assert.ok(text.lines.every((l) => l === speaker || l === line || (l.row !== 10 && l.row !== 11)));
+  // A menu over the frame leaves it out.
+  const under = recordingText();
+  writeHud({ ...facts(), message: { speaker: 'A', text: 'B' } }, under, true);
+  assert.ok(under.lines.every((l) => l.line !== 'A:' && l.line !== 'B'));
 });

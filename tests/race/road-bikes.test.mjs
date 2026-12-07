@@ -131,6 +131,7 @@ for (const [id, gears] of identities) {
         },
         record: null,
         split: null,
+        message: null,
       },
       text,
       false,

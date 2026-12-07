@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "arcade-tribute-turbo-outrun",
   "title": "ARCADE TRIBUTE - TURBO OUTRUN",
   "description": "SEGA, 1989. Coast to coast across America, from New York to Los Angeles in sixteen stages, against a rival's white sports car and the police, with a turbo and a tune-up between sections.",
@@ -25,14 +25,16 @@
           "color": "grand-prix-white",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_F40_1988",
           "color": "rosso-corsa",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -107,14 +109,16 @@
           "color": "grand-prix-white",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_F40_1988",
           "color": "rosso-corsa",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -189,14 +193,16 @@
           "color": "grand-prix-white",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_F40_1988",
           "color": "rosso-corsa",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -271,14 +277,16 @@
           "color": "grand-prix-white",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_F40_1988",
           "color": "rosso-corsa",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",

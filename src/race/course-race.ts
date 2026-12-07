@@ -76,6 +76,15 @@ export interface RaceEvent {
   readonly extensionMs: number | null;
 }
 
+/**
+ * A rival's joining or parting from the run (K, 2026-12-07): `join` as an entry appearing ahead of the player appears,
+ * `part` as one reaches its last stage's parting and leaves there.
+ */
+export interface PresenceEvent {
+  readonly competitorId: string;
+  readonly kind: 'join' | 'part';
+}
+
 /** A rival's pace and the setter of its driver's utilization. */
 interface RivalPacing {
   readonly pace: ReturnType<typeof createRivalPace>;
@@ -368,6 +377,10 @@ export function createCourseRace(options: {
   const reached = new Map<(typeof rivals)[number], LaneIntent>();
   // The rivals keeping their lanes on a road coming in, each with its racing line driving, held until it joins.
   const joining = new Map<(typeof rivals)[number], VehicleDriving>();
+  // The step's joins and parts, in order.
+  const noPresence: readonly PresenceEvent[] = Object.freeze([]);
+  let presence = noPresence;
+  const stepPresence: PresenceEvent[] = [];
   const appear = () => {
     let appeared = false;
     const playerS = player.actor.vehicle.course.s;
@@ -417,6 +430,7 @@ export function createCourseRace(options: {
       c.observer = createRouteProgress(lines, c.actor.vehicle.course, s);
       c.present = c.appeared = true;
       appeared = true;
+      stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
     }
     if (appeared) {
       active = competitors.filter((c) => c.present);
@@ -535,6 +549,7 @@ export function createCourseRace(options: {
       const middle = (edges.left + edges.right) / 2;
       toParting.delete(c);
       left = true;
+      stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'part' }));
       if (Math.sign(l - middle) !== parting.way.notTaken) {
         c.present = false;
         continue;
@@ -927,10 +942,12 @@ export function createCourseRace(options: {
       outcome.end(ending.end);
       if (ending.end.status === 'GOAL') takeOver();
     } else {
+      stepPresence.length = 0;
       depart();
       leave();
       join();
       appear();
+      if (stepPresence.length) presence = Object.freeze([...stepPresence]);
     }
     stepObservation.recovered = player.body.recovered;
   };
@@ -1052,6 +1069,10 @@ export function createCourseRace(options: {
     get events() {
       return events;
     },
+    /** The last step's rivals joining and parting from the run, in order. */
+    get presenceEvents() {
+      return presence;
+    },
     /**
      * The last step's contacts of the player's vehicle: each barrier line pushing it, with its friction's power, and
      * each contact that began, with its counterpart and its damper term's work.
@@ -1081,6 +1102,7 @@ export function createCourseRace(options: {
       stepObservation.recovered = false;
       pushedIds.length = 0;
       events = noEvents;
+      presence = noPresence;
       player.body.step.input = input ?? idle;
       step(input);
       simulationSeconds += SIM_DT;
@@ -1141,6 +1163,7 @@ type CourseRace = ReturnType<typeof createCourseRace>;
 export type RaceFacts = Pick<
   CourseRace,
   | 'events'
+  | 'presenceEvents'
   | 'simulationSeconds'
   | 'slowDown'
   | 'stage'

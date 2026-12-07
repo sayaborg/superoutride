@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "arcade-tribute-top-speed",
   "title": "ARCADE TRIBUTE - TOP SPEED",
   "description": "TAITO, 1987, called Full Throttle in Japan. A red sports car across America in five stages, roads forking halfway through, and a nitro button for bursts past 400 km/h.",
@@ -25,7 +25,8 @@
           "color": "sunrise-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -100,7 +101,8 @@
           "color": "sunrise-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -175,7 +177,8 @@
           "color": "sunrise-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",
@@ -250,7 +253,8 @@
           "color": "sunrise-red",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "own",

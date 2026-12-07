@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 23,
+  "version": 24,
   "id": "arcade-tribute-final-lap-2",
   "title": "ARCADE TRIBUTE - FINAL LAP 2",
   "description": "NAMCO, 1990. The sequel to Final Lap: Formula One in Japan, Monaco, Italy and on an American speedway, with up to eight players racing at once on four linked twin cabinets.",
@@ -25,56 +25,64 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -110,56 +118,64 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -195,56 +211,64 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",
@@ -280,56 +304,64 @@
           "color": "race",
           "stages": null,
           "slot": 0,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 1,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-2",
           "stages": null,
           "slot": 2,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-2",
           "stages": null,
           "slot": 3,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-3",
           "stages": null,
           "slot": 4,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race-3",
           "stages": null,
           "slot": 5,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "FERRARI_640",
           "color": "race-4",
           "stages": null,
           "slot": 6,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         },
         {
           "vehicle": "MCLAREN_MP4_4",
           "color": "race",
           "stages": null,
           "slot": 7,
-          "ahead": null
+          "ahead": null,
+          "messages": null
         }
       ],
       "playerSlot": "last",

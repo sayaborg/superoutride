@@ -43,6 +43,7 @@ const runClass = (playerSlot, timeMargin, chase = null, count = 3) =>
       stages: null,
       slot: chase && slot === 1 ? null : slot,
       ahead: null,
+      messages: null,
     })),
     playerSlot,
     chase,

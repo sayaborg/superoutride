@@ -123,6 +123,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
         },
         record: null,
         split: null,
+        message: null,
       },
       recorded,
       false,
