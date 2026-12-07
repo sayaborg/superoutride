@@ -16,7 +16,7 @@ import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { runResult } from './run-result.js';
 import { writeHud, type HudFacts } from './run-hud.js';
 import type { TextLayer } from '../view/text-layer.js';
-import { drawRivalMarker } from '../view/rival-marker.js';
+import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
 import {
@@ -472,8 +472,8 @@ async function assembleCourseRun(
     puffSprites.push(...explosionSprites([observations.player, ...otherVehicles], scene.world.coordinates));
     // The renderer reads no clock; with DEV its caller times the scene render for the performance HUD.
     const renderStarted = performanceHud ? performance.now() : 0;
-    // The marked opponent's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD. A race
-    // of one rival marks it.
+    // The opponent's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD.
+    const opponent = playerAsOther ? null : race.opponent;
     const marked = scene.render(
       shell.framebuffer,
       playerAsOther || !explosionShowsVehicle(page.explosion.script, observations.player.contactResponse)
@@ -487,12 +487,12 @@ async function assembleCourseRun(
       puffSprites,
       observations.knocked,
       measurements,
-      playerAsOther || race.standing.count !== 2 ? null : race.opponent!.id,
+      opponent?.id ?? null,
     );
     const renderMilliseconds = performanceHud ? performance.now() - renderStarted : 0;
     return {
       writeHud: (text: TextLayer, menu: boolean) => {
-        if (marked) drawRivalMarker(shell.framebuffer, text, marked);
+        if (marked) drawRivalMarker(shell.framebuffer, text, marked, markerWord(race.standing, opponent!.rank));
         writeHud(
           {
             race,

@@ -138,7 +138,7 @@ test('the opponent is the competitor just above the player, or second when the p
   // The marker stands within the frame wherever the picture is.
   const text = createTextLayer(await loadTextTiles(definitionContent));
   for (const at of [shown, { x: -50, top: -100 }, { x: 400, top: 500 }])
-    assert.doesNotThrow(() => drawRivalMarker(frame, text, at));
+    assert.doesNotThrow(() => drawRivalMarker(frame, text, at, '12th'));
   // With two rivals ahead of it on the grid, the player's opponent is the second, the one just above it.
   const two = raceOf(2);
   two.start();

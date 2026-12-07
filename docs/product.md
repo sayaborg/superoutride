@@ -373,7 +373,7 @@ elements, each reading one observation; the active run rules determine which app
 | Next gate has a rank limit     | PASS n                                                                      |
 | LINEAR                         | STAGE n                                                                     |
 | CIRCUIT                        | LAP x/y (LAP x without a lap count), lap time, BEST lap                     |
-| One rival in the race          | ▼ RIVAL over the opponent while it shows                                    |
+| An opponent                    | ▼ RIVAL (DUEL) or its rank, `2nd` (RACE), over the opponent while it shows  |
 | Ended                          | GOAL, or GAME OVER with TIME UP or RANK OUT, until RESULT                   |
 | Camera held at its yaw limit   | An arrow at the screen's edge pointing the way the road goes                |
 | A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
@@ -384,9 +384,11 @@ The player's opponent is, of the competitors present, the one ranked just above 
 leads (K, 2026-12-07): one rule for a race of one rival (DUEL) and of several (RACE), and none for the player alone
 (SOLO). Under POS's value, its distance gives the opponent's place along the road less the player's, rounded to the
 metre, `+` while it is ahead and `-` behind (`POS 1/2` over `-200M`, `POS 3/5` over `+40M`; `0M` level). From READY,
-a CHASE's rival has its distance before it appears, where it would be, with no POS. A race of one rival marks its
-opponent: a downward arrow under RIVAL in the 8×8 font, one size at any distance, stands over the rival's picture
-whenever the frame shows any of it, and not while a hill or a bend hides it or it is off the screen.
+a CHASE's rival has its distance before it appears, where it would be, with no POS. The opponent is marked: a
+downward arrow in the 8×8 font, one size at any distance, under RIVAL in a DUEL and under the opponent's rank as an
+English ordinal in a RACE (`1st`, `2nd`, `3rd`, `4th` …, `11th` to `13th`, `21st` …), stands over its picture
+whenever the frame shows any of it, and not while a hill or a bend hides it or it is off the screen. SOLO, and a
+CHASE before its rival appears, has no marker.
 
 Race rules sit in the upper rows, the vehicle's state in the lower rows, and passing notices in the
 middle; the road stays clear, and the steering picture may lie over the player's vehicle. Times read `1'23"456`. TIME
