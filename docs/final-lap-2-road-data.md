@@ -244,7 +244,11 @@ a lap a piece (`final-lap-2-screen-frames`):
   line memory's word 310 − n, which the C45 shows on screen row 295 − n (`ROAD_LINE_OFFSET`, its 15): lines 72 to 295 are
   the screen's 224 rows. On a level road the depth falls evenly, so the lines are a pinhole's, 0x15A units behind the
   position; a slope makes them fall faster or slower, a line X units from the pinhole moving by an amount growing as
-  (X − 0x15A) / X: as a level camera sees a road graded from the position.
+  (X − 0x15A) / X: as a level camera sees a road graded from the position. On the far rows its 0x21DA to 0x21F2, from
+  the farthest line, writes 0x1900 − 0x40k (k lines from the farthest) as the row's picture depth while that is at most
+  the line's distance: only the picture's depth changes there, the row's width and offset staying the line's, so its
+  heights are read at the lines' distances (K, 2026-12-06). Run on the 68000 (0x1608 then 0x216A, every course, steps
+  of 64 units, 16,384 frames), all 104,534 such rows match; the first such line's row is 96 to 148.
 - **Level.** A course's level road is the screen its lap's mean slope would lay (K, 2026-11-05): JAPAN's 11.20, MONACO's
   9.18, ITALY's 4.92 and USA's 5.00; the original's rows are whole rows and its level road's are computed at each line's
   distance (Row steps).
