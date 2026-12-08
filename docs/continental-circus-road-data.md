@@ -476,14 +476,18 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   plus 0x9F, held at −0x7F at least, each column 0x80 to the right of the last), so nothing of it lies left of its
   lateral (K, 2026-12-05). MONACO's, 11.25 m left of P, leave the town and the sky left of them open.
 - **JAPAN's bridge** is no roof (K, 2026-11-06): the original draws its span, the zone 0x8007's side pieces (S 0x2FAA to
-  0x307A), as the full screen's width of its sprite in two rows between the rows of its zone's ends, which is not
-  laid. Its face, the descriptions of its tunnel's start's station (type 5) whose thing spans the road's centre, with
-  that station's two side faces, is one band across the road (`contcirc-joined-31250`), its two edges and its span
-  between them: its pieces drawn once, the side faces drawn over the face as the sprite list draws them, its bands the
-  right side face's outer column and its mirror. It is laid once, at its station, as the ROM places it (K,
-  2026-12-05), with its body, its side faces' hits; its far edge is the side faces the original draws at its tunnel's
-  end (type 6). The things under it (0x3126E, 0x3128C,
-  their lamps, 9.4 m either side of P) stand within its walls, beyond its opening, with their bodies.
+  0x307A, `zoneSidePieces`), as the full screen's width of its sprite 0x1BD in two rows, every pen 6, black in line
+  0xA7, between the rows of its zone's ends, each the road's row there lifted twice its sprite's zoom (S 0x7316, at most
+  0x7F) and 10 rows more. Those rows follow the road's from frame to frame and hold no height of their own, so its span
+  is laid as a ceiling across the road (`contcirc-zone-8007`), its six sprites about P and its band beyond each edge,
+  its bottom at the top of the walls at its tunnel's start (8.02 m), at the stations of its tunnel's start and end,
+  where the mouth's walls stand (K, 2026-12-09). Its face, the descriptions of its tunnel's start's station (type 5)
+  whose thing spans the road's centre, with that station's two side faces, is one band across the road
+  (`contcirc-joined-31250`), its two edges and its span between them: its pieces drawn once, the side faces drawn over
+  the face as the sprite list draws them, its bands the right side face's outer column and its mirror. It is laid once,
+  at its station, as the ROM places it (K, 2026-12-05), with its body, its side faces' hits; its far edge is the side
+  faces the original draws at its tunnel's end (type 6). The things under it (0x3126E, 0x3128C, their lamps, 9.4 m
+  either side of P) stand within its walls, beyond its opening, with their bodies.
 
 | Course | Band                                      | Metres from the line |
 | ------ | ----------------------------------------- | -------------------- |
@@ -492,6 +496,7 @@ at its depth so that the nearer road hides it, as the original draws the road ov
 | MONACO | 30 ceilings 0x29C98, 12.4 m apart         | 1,508.8 to 1,867.6   |
 | MONACO | zone 0x8003's side face                   | 1,865.1              |
 | JAPAN  | its bridge                                | 2,428.9              |
+| JAPAN  | zone 0x8007's side pieces, its span       | 2,428.9 and 2,468.6  |
 | JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,468.6              |
 | JAPAN  | side faces 0x3132C, 0x3135E               | 4,934.4              |
 
@@ -524,9 +529,8 @@ tables, each a row summed over the eight courses:
 - **Zones' side pieces** (S 0x2F20): each zone as the handler keeps it whose kind has bit 15 set, its side face (S
   0x2F28) or its side pieces (S 0x2FA6 to 0x3076). The side face is placed where its course lays it as a band. The side
   pieces, a block of six sprites across the screen from the road's row at the zone's start to that at its end (JAPAN's
-  0x8007, 2,431.9 m), draw the road overhead where the lap crosses itself: placed where the course, which
-  lays that road as its own, crosses itself within the zone. JAPAN's lap crosses itself at 2,428.6 m, 3.3 m before its
-  zone, so its side pieces are unread.
+  0x8007, 2,431.9 m), are placed where its course lays them as a ceiling at its tunnel's start and end ([Its
+  bands](#its-bands)). JAPAN's lap crosses itself at 2,428.6 m, 3.3 m before its zone, and the zone keeps its own place.
 
 Each course's stream holds one thing record before its line, the start's signal as the race shows it on its first
 lap (description 0x28000, a standing thing, sprites 506 and 507 at lateral −264, its pieces 224 units up), at running

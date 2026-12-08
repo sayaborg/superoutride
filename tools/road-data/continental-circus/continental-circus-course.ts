@@ -49,6 +49,7 @@ import {
   continentalCircusThings,
   THING_TYPE,
   zoneSideFace,
+  zoneSidePieces,
   type ContinentalCircusThing,
 } from './continental-circus-things.js';
 import { carLimit, continentalCircusRoadPicture, SCREEN_ROWS, UP } from './continental-circus-road-picture.js';
@@ -419,6 +420,32 @@ export function continentalCircusCourses(set: RomSet) {
       ...t,
       things: t.groups.filter((g) => !bridges.some((p) => p.at === t.at && p.face === g)),
     }));
+    // Each zone of the side pieces' kind (bit 15 set, not the side face's): its side pieces, a band across the road at
+    // the stations of its tunnel's start, the last at or before the zone's start, and its end, the first after it,
+    // where the original draws the mouth's walls, its bottom at the top of the walls at its start (K, 2026-12-09).
+    const tunnelsAt = (type: number) => stations.filter(isOf(type)).map((t) => t.at);
+    const pieceBands = lapZoneList
+      .filter((z) => z.kind & 0x8000 && z.kind !== zoneFace.kind)
+      .flatMap((zone) => {
+        const start = tunnelsAt(THING_TYPE.tunnelStart)
+          .filter((at) => at <= zone.from)
+          .at(-1);
+        const end = start === undefined ? undefined : tunnelsAt(THING_TYPE.tunnelEnd).find((at) => at > start);
+        if (start === undefined || end === undefined)
+          throw contractUnmet(`${name}'s zone at ${zone.from} has no tunnel`);
+        const walls = stations
+          .find((t) => t.at === start)!
+          .addresses.map(described)
+          .filter((d) => d.type === THING_TYPE.sideFace);
+        if (!walls.length) throw contractUnmet(`${name}'s tunnel at ${start} has no walls`);
+        const top = Math.min(...walls.flatMap((d) => d.pieces.map((p) => p.y))) - 2 * BIG_SPRITE;
+        const band = {
+          name: `contcirc-zone-${zone.kind.toString(16)}`,
+          described: [zoneSidePieces(sub, top)],
+          sides: 'both' as const,
+        };
+        return [start, end].map((at) => ({ at, zone, band }));
+      });
     const screenBands = [
       ...stations.flatMap((t) =>
         t.addresses
@@ -435,6 +462,7 @@ export function continentalCircusCourses(set: RomSet) {
           at: z.to - zoneFace.nearer.by,
           band: bandOf(zoneFace.face, `contcirc-zone-${z.kind.toString(16)}`),
         })),
+      ...pieceBands.map(({ at, band }) => ({ at, band })),
     ];
     // Its account's records: each station's descriptions and those laid there, things or bands; its zones, each
     // whether its side piece is laid; and the records before its line.
@@ -451,7 +479,9 @@ export function continentalCircusCourses(set: RomSet) {
       stations: stations.map((t) => ({ at: t.at, addresses: t.addresses, laid: laidAt(t.at) })),
       zones: lapZoneList.map((zone) => ({
         zone,
-        side: screenBands.some((b) => b.band.described[0] === zoneFace.face && b.at === zone.to - zoneFace.nearer.by),
+        side:
+          screenBands.some((b) => b.band.described[0] === zoneFace.face && b.at === zone.to - zoneFace.nearer.by) ||
+          pieceBands.some((b) => b.zone === zone),
       })),
       pitLanes: pits.length,
     };

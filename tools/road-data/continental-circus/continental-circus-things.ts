@@ -271,3 +271,54 @@ export function zoneSideFace(sub: Uint8Array) {
   });
   return Object.freeze({ kind, face, nearer: Object.freeze({ from, to, by: nearer }) });
 }
+
+/**
+ * A zone's side pieces ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)): for a zone whose kind has
+ * bit 15 set but the side face's (S 0x2F20, 0x2F28), the zone task draws six sprites across the screen, three columns
+ * 0x80 pixels apart from its left edge (S 0x302E to 0x3054) in two rows, each its sprite in its palette line (S 0x2FF6
+ * to 0x302A), between the rows of its zone's start and end, each lifted twice its sprite's zoom there (S 0x7316, at
+ * most 0x7F) and 10 rows more (S 0x2FAA to 0x2FE2), hitting nothing. The rows follow the road's from frame to frame and
+ * hold no height of their own: laid as a ceiling across the road, its top `top` pixels down from the road at its full
+ * size, its columns about the road's centre, as the screen's are about its middle. Its address the code that draws it.
+ */
+export function zoneSidePieces(sub: Uint8Array, top: number): ContinentalCircusThing {
+  instruction(sub, 0x2f20, [0x3828, 0x0000, 0x6a00], "a zone's kind, its bit 15 set (move.w, bpl.w)");
+  instruction(sub, 0x2f2c, [0x667c], 'other kinds its side pieces (bne)');
+  const [sprite, lineWord] = instruction(sub, 0x2ff6, [0x383c, null, 0x3e3c, null], 'their sprite and line (move.w)');
+  const cells = Array.from({ length: BAND_COLUMNS * 2 }, (_, k) => 0x10 * k);
+  instruction(
+    sub,
+    0x2ffe,
+    cells.flatMap((at) => [0x3944, at + 2]),
+    "each cell's sprite (move.w d4)",
+  );
+  instruction(
+    sub,
+    0x3016,
+    cells.flatMap((at) => [0x3947, at + 6]),
+    "each cell's line (move.w d7)",
+  );
+  instruction(
+    sub,
+    0x302e,
+    cells.flatMap((at, k) => [0x397c, 0x8000 + BAND_STEP * (k % BAND_COLUMNS), at + 4]),
+    "each cell's column (move.w #$8000, #$8080, #$8100)",
+  );
+  const units = { lateral: (-BAND_COLUMNS * BAND_STEP * CAR_DISTANCE) / 2, height: top * CAR_DISTANCE };
+  const laid = laidCells(
+    THING_TYPE.ceiling,
+    units.lateral,
+    units.height,
+    BAND_COLUMNS,
+    cells.map(() => ({ sprite, line: lineWord >> 8 })),
+    false,
+  );
+  return Object.freeze({
+    address: 0x2faa,
+    type: THING_TYPE.ceiling,
+    units: Object.freeze(units),
+    ...laid,
+    behindRoad: false,
+    hit: null,
+  });
+}
