@@ -633,7 +633,7 @@ at a distance; an image's row is drawn as a standing picture's is. Rows and pixe
 far depths clip it.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
-operation) as it writes them, for every display method; transparent ground writes nothing and so stays undarkened.
+operation) as it writes them; transparent ground writes nothing and so stays undarkened.
 Overlapping shadows form one set of pixels per row, darkened once. Walls and sprites draw over the ground in Painter
 order, so no shadow darkens a body, a sprite or a wall, and a vehicle's own body draws over its shadow. Within a Section
 of several roads every road shares the Section's route coordinates, so a shadow lies on the road its vehicle is on.
@@ -851,9 +851,8 @@ admission, and the course scene binds physical and appearance products.
 RGBA conversion, sprite images and LOD formats belong
 to image; framebuffer writes and sprite drawing belong to view. The framebuffer stores RGB555: palettes, BG
 tiles and Strip ground write their RGB555 colors (sprite index 0 is transparent), and the shell expands the
-frame to RGBA through one 32,768-entry table when presenting it. Compiled Strip color fields
-and their scalar coefficient Reader belong to course. View owns Strip row sampling and the
-three display methods; shell obtains their names from view.
+frame to RGBA through one 32,768-entry table when presenting it. Compiled Strip slabs and their
+reader belong to course. View owns Strip row sampling.
 Environment timelines are course data.
 
 ## Course loading
