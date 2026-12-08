@@ -1,5 +1,5 @@
 import { PNG } from 'pngjs';
-import { readSpriteLodAsset } from '../../src/image/sprite.js';
+import { readCourseImage } from '../../src/image/sprite.js';
 import { writeZip, type ZipEntry } from '../browser-shared/zip.js';
 import { generationInput } from '../graphics/sprite-generation.js';
 import { readSpriteRecipe } from '../graphics/sprite-import.js';
@@ -40,12 +40,12 @@ export function generationZip(request: GenerationRequest): {
 } {
   const entries: ZipEntry[] = [];
   for (const picture of request.pictures) {
-    const asset = readSpriteLodAsset(json(picture.image));
+    const asset = readCourseImage(json(picture.image));
     const placed = picture.recipe
       ? placedProduct(
           readSpriteRecipe(json(picture.recipe)),
           asset.levels[0]!,
-          picture.originals.map((bytes) => readSpriteLodAsset(json(bytes))),
+          picture.originals.map((bytes) => readCourseImage(json(bytes))),
         )
       : placedOriginal(asset);
     const { input, guide } = generationInput(placed.frame, placed.colors, picture.widths);

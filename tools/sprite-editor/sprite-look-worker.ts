@@ -1,6 +1,6 @@
 import { paintSlots, slotWords } from './slot-pixels.js';
 import { contentDigest } from '../../src/core/content-digest.js';
-import { readSpriteLodAsset, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { readCourseImage, type CourseImage } from '../../src/image/sprite.js';
 import { spriteBodyPng } from '../graphics/sprite-body-png.js';
 import { productOutlineIoU } from '../graphics/sprite-basis.js';
 import { readSpriteRecipe } from '../graphics/sprite-import.js';
@@ -45,7 +45,7 @@ export interface PictureReadRequest {
 const json = (bytes: Uint8Array<ArrayBuffer>) => JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 
 /** The saved image's master as the game colors it, its shadow dimmed below it, fitted into a THUMBNAIL square. */
-function thumbnail(level: ReturnType<typeof readSpriteLodAsset>['levels'][number]) {
+function thumbnail(level: ReturnType<typeof readCourseImage>['levels'][number]) {
   const { body, shadow } = spriteLayers(level);
   const image = new ImageData(body.width, body.height);
   paintSlots(image, body, slotWords(level.paletteRgb555));
@@ -88,7 +88,7 @@ self.addEventListener(
     if ('kind' in data) {
       try {
         if (data.kind === 'picture') {
-          const asset = readSpriteLodAsset(json(data.bytes));
+          const asset = readCourseImage(json(data.bytes));
           const bodySha256 = await contentDigest(spriteBodyPng(asset));
           const read = assetBytes(asset);
           self.postMessage({ id: data.id, asset: read.asset, bodySha256 }, { transfer: read.transfer });
@@ -115,12 +115,12 @@ self.addEventListener(
     }
     const failures: string[] = [];
     const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
-    let originals: SpriteLodAsset[] | null = null,
+    let originals: CourseImage[] | null = null,
       bodies: string[] | null = null,
       iou: number | null = null,
       bitmap: ImageBitmap | null = null;
     try {
-      originals = data.originals.map((bytes) => readSpriteLodAsset(json(bytes)));
+      originals = data.originals.map((bytes) => readCourseImage(json(bytes)));
       bodies = await Promise.all(originals.map((original) => contentDigest(spriteBodyPng(original))));
     } catch (error) {
       failures.push(`its originals' bodies: ${reason(error)}`);
@@ -128,7 +128,7 @@ self.addEventListener(
     if (!data.image) failures.push('its image is not there');
     else
       try {
-        const level = readSpriteLodAsset(json(data.image)).levels[0]!;
+        const level = readCourseImage(json(data.image)).levels[0]!;
         if (data.recipe) {
           if (!originals) throw new RangeError('its originals do not read');
           iou = productOutlineIoU(readSpriteRecipe(json(data.recipe)), level, originals);

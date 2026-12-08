@@ -14,7 +14,7 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../core/admission.js';
-import { readSpriteLodAsset, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../image/sprite.js';
+import { readCourseImage, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../image/sprite.js';
 import { eachInTurn, type ContentDelivery } from './content-delivery.js';
 import { decodeContentJson } from './content-manifest.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
@@ -68,7 +68,7 @@ export interface PuffDocument {
 /** One size of a kind's pictures: the diameter it shows (its pictures' width / 40) and its shapes. */
 export interface PuffPictureSize {
   readonly diameterMeters: number;
-  readonly shapes: readonly SpriteLodAsset[];
+  readonly shapes: readonly CourseImage[];
 }
 
 /** The admitted puffs: the document, its delivered SHA-256 and each kind's pictures by size, smallest first. */
@@ -136,8 +136,8 @@ export function puffPictureNames(value: unknown): string[] {
 }
 
 /** Admit a saved course image the puff document names, as its delivered or authored document `path`. */
-export function admitPuffPicture(value: unknown, path: string): AdmissionResult<SpriteLodAsset> {
-  return admit(path, () => readSpriteLodAsset(value));
+export function admitPuffPicture(value: unknown, path: string): AdmissionResult<CourseImage> {
+  return admit(path, () => readCourseImage(value));
 }
 
 /**
@@ -151,7 +151,7 @@ export function compilePuffDocument(
   path: string,
   sha256: string,
   materialIds: readonly string[],
-  pictures: ReadonlyMap<string, SpriteLodAsset>,
+  pictures: ReadonlyMap<string, CourseImage>,
 ): AdmissionResult<CompiledPuffs> {
   return admit(path, () => {
     const v = readDocument(value, ['format', 'version', 'kinds', 'surfaces'], PUFFS_FORMAT, PUFFS_VERSION);
@@ -231,7 +231,7 @@ export function compilePuffDocument(
 export function compilePuffs(
   sources: readonly DocumentSource[],
   materialIds: readonly string[],
-  pictures: ReadonlyMap<string, SpriteLodAsset>,
+  pictures: ReadonlyMap<string, CourseImage>,
 ): AdmissionResult<CompiledPuffs> {
   const single = admitSingleDocument(sources, PUFFS_ID, 'puff document');
   if (!single.ok) return single;
@@ -249,7 +249,7 @@ export async function loadPuffs(
 ): Promise<CompiledPuffs> {
   const sources = await content.documents('puffs');
   const names = [...new Set(sources.flatMap((source) => puffPictureNames(source.value)))];
-  const pictures = new Map<string, SpriteLodAsset>();
+  const pictures = new Map<string, CourseImage>();
   // Each picture is decoded and admitted in a unit of `slices` of its own.
   await eachInTurn(
     names.map((name) => content.bytes('puff-picture', name)),

@@ -2,7 +2,7 @@ import { readDocument, readNumber, readRecord, readString, requireAdmission } fr
 import { readIndexedPalette } from '../../src/image/indexed-image.js';
 import { integrateImageBox } from '../../src/image/image-filter.js';
 import { createSpriteSlotChooser } from './sprite-area-filter.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
 
 /** Shared decoded-image admission, also checked by file adapters before allocation. */
 export const SPRITE_SOURCE_PIXEL_LIMIT = 16 * 1024 * 1024;
@@ -28,7 +28,7 @@ export function normalizeSpriteSource(
   image: SourceImage,
   recipe: unknown,
   sampled?: ReturnType<typeof sampleSpriteCrop>,
-): SpriteLodDocument {
+): CourseImageDocument {
   if (
     !Number.isSafeInteger(image.width) ||
     !Number.isSafeInteger(image.height) ||
@@ -73,8 +73,8 @@ export function normalizeSpriteSource(
   const choose = createSpriteSlotChooser(paletteRgb555);
   const indices = samples.map(choose);
   return {
-    format: 'superoutride.sprite-lod',
-    version: 8,
+    format: 'superoutride.course-image',
+    version: 9,
     name,
     width,
     height,

@@ -4,7 +4,7 @@
  * that does not loop one wide picture from its nearest and farther sizes to the scenery's reach.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import type { SpriteLodDocument } from '../../../src/image/sprite.js';
+import type { CourseImageDocument } from '../../../src/image/sprite.js';
 import { boardMaster, turned } from '../shared/pixel-grid.js';
 import { micrometre } from '../shared/section-writing.js';
 import { anchorPoint, OUTRUN_SPRITES } from '../sega-16/sprite-pixels.js';
@@ -99,7 +99,7 @@ export function stripBoard(
   },
   palettes: readonly number[],
   colors: (palette: number) => readonly number[],
-): SpriteLodDocument {
+): CourseImageDocument {
   const { loops, reach, pixel, texels, use, shadows, entry } = shown;
   const right = (use.anchor & 3) === 2;
   if (right !== use.mirrored) throw contractUnmet(`Strip ${name} reaches toward the road`);

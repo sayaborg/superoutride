@@ -66,9 +66,9 @@ export interface SpriteShadowDocument {
   readonly indices: readonly number[];
 }
 
-export interface SpriteLodDocument {
-  readonly format: 'superoutride.sprite-lod';
-  readonly version: 8;
+export interface CourseImageDocument {
+  readonly format: 'superoutride.course-image';
+  readonly version: 9;
   readonly name: string;
   readonly width: number;
   readonly height: number;
@@ -91,7 +91,7 @@ export interface SpriteLodDocument {
  * A course image: its full size, 40 texels per metre at its base point, the one size it is drawn at, with its named
  * palettes; its extent is its logical size.
  */
-export interface SpriteLodAsset extends SpriteAsset {
+export interface CourseImage extends SpriteAsset {
   readonly width: number;
   readonly height: number;
   readonly worldWidthMeters: number;
@@ -109,7 +109,7 @@ function readFrameIndices(value: unknown, path: string, width: number, height: n
 const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && Object.hasOwn(value, key);
 
 /** Completed-image admission. */
-export function readSpriteLodAsset(value: unknown): SpriteLodAsset {
+export function readCourseImage(value: unknown): CourseImage {
   const document = readDocument(
     value,
     [
@@ -127,8 +127,8 @@ export function readSpriteLodAsset(value: unknown): SpriteLodAsset {
       ...(has(value, 'extend') ? ['extend'] : []),
       ...(has(value, 'lies') ? ['lies'] : []),
     ],
-    'superoutride.sprite-lod',
-    8,
+    'superoutride.course-image',
+    9,
   );
   const name = readString(document.name, '/name');
   const { palettes, defaultPalette } = readSpritePalettes(document);
@@ -208,7 +208,7 @@ function readShadow(value: unknown): SpriteFrame {
 }
 
 /** A course image in a named color: its full size drawn in that palette. */
-export function createSpritePalette(asset: SpriteLodAsset, name: string): SpriteLodAsset {
+export function createSpritePalette(asset: CourseImage, name: string): CourseImage {
   const full = Object.freeze({ ...asset.levels[0]!, paletteRgb555: asset.palettes[name]!.colors });
   return Object.freeze({ ...asset, levels: Object.freeze([full]) });
 }

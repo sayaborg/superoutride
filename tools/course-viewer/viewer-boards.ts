@@ -4,7 +4,7 @@ import {
   spriteRepeatPeriodMeters,
   SPRITE_SOURCE_TEXELS_PER_METER,
   type SpriteFrame,
-  type SpriteLodAsset,
+  type CourseImage,
 } from '../../src/image/sprite.js';
 import { compileCourseSprite } from '../../src/view/course-sprite.js';
 import { courseElementLeaves, expansionWork, type CourseElementLeaf } from '../../src/course/course-repeat.js';
@@ -45,7 +45,7 @@ export interface BoardRecord {
   /** Its index among the Section's expanded sprites. */
   readonly index: number;
   readonly leaf: CourseElementLeaf<SpriteDocument> | null;
-  readonly image: SpriteLodAsset;
+  readonly image: CourseImage;
   readonly palette: string;
   readonly s: number;
   readonly l: number;
@@ -190,9 +190,9 @@ export function buildBoards(
     return row;
   };
   const paletteRows: number[] = [];
-  const paletteIndex = new Map<SpriteLodAsset, Map<string, number>>();
+  const paletteIndex = new Map<CourseImage, Map<string, number>>();
   /** A picture's palette row in a named palette. */
-  const paletteOf = (image: SpriteLodAsset, name: string) => {
+  const paletteOf = (image: CourseImage, name: string) => {
     let byName = paletteIndex.get(image);
     if (!byName) paletteIndex.set(image, (byName = new Map()));
     let row = byName.get(name);

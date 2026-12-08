@@ -6,7 +6,7 @@
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 import { stripBoard, stripExtent } from '../out-run-hardware/strips.js';
 import {
   boardColors,
@@ -166,7 +166,7 @@ export function turboOutrunBoards(
       const colors = (p: number) => boardColors(readSpritePalette(main, p).rgb555, TRANSPARENT_PENS.sega);
       // A body is at most as wide as the picture's colored columns (`coloredColumns`), metres.
       const colored = coloredColumns(size.pixels, size.width, SHADOW_PEN) * first.units * UNIT_METRES;
-      const entry = (master: SpriteLodDocument, extent?: readonly [number, number]): TurboOutrunBoard => {
+      const entry = (master: CourseImageDocument, extent?: readonly [number, number]): TurboOutrunBoard => {
         const width = master.width / SPRITE_SOURCE_TEXELS_PER_METER;
         return { name, width, colored, extent: extent ?? [-width / 2, width / 2], image: courseImageFile(master) };
       };

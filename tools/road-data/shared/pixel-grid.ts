@@ -3,7 +3,7 @@
  * the pixels' aspect, a pixel's texels, chosen lines, a picture turned as shown, a palette's name
  * and a board's master.
  */
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 
 /** `pixels`, `width` wide, turned as shown: mirrored left to right, flipped upside down. */
 export function turned(pixels: ArrayLike<number>, width: number, mirrored: boolean, flipped = false): number[] {
@@ -70,8 +70,8 @@ export function boardMaster(
   anchor: { readonly x: number; readonly y?: number },
   palettes: readonly number[],
   colors: (palette: number) => readonly number[],
-  more: Partial<SpriteLodDocument> = {},
-): SpriteLodDocument {
+  more: Partial<CourseImageDocument> = {},
+): CourseImageDocument {
   const named = palettes.map((palette) => ({ name: paletteName(palette), colors: colors(palette) }));
   return namedBoardMaster(name, grid, indices, anchor, named, more);
 }
@@ -83,11 +83,11 @@ export function namedBoardMaster(
   indices: readonly number[],
   anchor: { readonly x: number; readonly y?: number },
   palettes: readonly { readonly name: string; readonly colors: readonly number[] }[],
-  more: Partial<SpriteLodDocument> = {},
-): SpriteLodDocument {
+  more: Partial<CourseImageDocument> = {},
+): CourseImageDocument {
   return {
-    format: 'superoutride.sprite-lod',
-    version: 8,
+    format: 'superoutride.course-image',
+    version: 9,
     name,
     width: grid.width,
     height: grid.height,

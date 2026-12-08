@@ -1,4 +1,4 @@
-import type { SpriteLodAsset } from '../../src/image/sprite.js';
+import type { CourseImage } from '../../src/image/sprite.js';
 import { assetOfBytes, type AssetBytes, type MasterBytes } from './sprite-import-bytes.js';
 import type { SpriteRecipe } from '../graphics/sprite-import.js';
 import type { SourceImage } from '../graphics/sprite-source-compiler.js';
@@ -25,7 +25,7 @@ export interface SpriteImport {
   readonly key: string;
   readonly master: MasterBytes;
   readonly bytes: AssetBytes;
-  readonly asset: SpriteLodAsset;
+  readonly asset: CourseImage;
   readonly files: readonly { readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> }[];
 }
 

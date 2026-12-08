@@ -1,5 +1,5 @@
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
-import type { SpriteLodAsset } from '../../src/image/sprite.js';
+import type { CourseImage } from '../../src/image/sprite.js';
 import { crc32 } from '../authoring/crc32.js';
 import { spriteLayers } from './sprite-layers.js';
 
@@ -92,6 +92,6 @@ export function indexedPng(
  * picture's `basedOn.bodySha256` is this PNG's SHA-256, and a product PNG with that digest is the original not yet
  * redrawn.
  */
-export function spriteBodyPng(asset: SpriteLodAsset): Uint8Array<ArrayBuffer> {
+export function spriteBodyPng(asset: CourseImage): Uint8Array<ArrayBuffer> {
   return indexedPng(spriteLayers(asset.levels[0]!).body, asset.palettes[asset.defaultPalette]!.colors);
 }

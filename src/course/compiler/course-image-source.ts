@@ -10,7 +10,7 @@ import {
   type TilePictureDocument,
   type TilePicture,
 } from '../../image/tile-picture.js';
-import { readSpriteLodAsset, type SpriteLodAsset, type SpriteLodDocument } from '../../image/sprite.js';
+import { readCourseImage, type CourseImage, type CourseImageDocument } from '../../image/sprite.js';
 
 /** Offline source admission bounds, not resident image/device budgets or art-quality settings. */
 export const COURSE_IMAGE_SOURCE_RECIPE = Object.freeze({
@@ -25,7 +25,7 @@ export interface CourseImageBytes {
 }
 
 type AdmittedImage =
-  | { readonly kind: 'sprite'; readonly image: SpriteLodAsset; readonly document: SpriteLodDocument }
+  | { readonly kind: 'sprite'; readonly image: CourseImage; readonly document: CourseImageDocument }
   | { readonly kind: 'background'; readonly image: TilePicture; readonly document: TilePictureDocument };
 
 /**
@@ -33,7 +33,7 @@ type AdmittedImage =
  * immutable reader decoded once at admission; consumers borrow it.
  */
 export type CompiledCourseImageSource = { readonly id: string; readonly sha256: string } & (
-  | { readonly kind: 'sprite'; readonly image: SpriteLodAsset }
+  | { readonly kind: 'sprite'; readonly image: CourseImage }
   | { readonly kind: 'background'; readonly image: TilePicture }
 );
 
@@ -133,7 +133,7 @@ async function admitCourseImageSources(
     }
     // Bound the image reader's transient decoded allocation before format validation.
     const candidate = value as { readonly format?: unknown } | null;
-    const texels = pictureTexels([value as Partial<SpriteLodDocument> | null]);
+    const texels = pictureTexels([value as Partial<CourseImageDocument> | null]);
     if (texels === null) {
       error('resource_limit', name, 'Image master exceeds source texel admission', inputIndex);
       continue;
@@ -159,8 +159,8 @@ async function admitCourseImageSources(
         totalTexels += background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2;
         admitted = { kind: 'background', image, document: background };
       } else {
-        // Sprite-LOD admission establishes the saved document's shape.
-        admitted = { kind: 'sprite', image: readSpriteLodAsset(value), document: value as SpriteLodDocument };
+        // Course image admission establishes the saved document's shape.
+        admitted = { kind: 'sprite', image: readCourseImage(value), document: value as CourseImageDocument };
       }
     } catch (cause) {
       if (!(cause instanceof AdmissionError)) throw cause;
@@ -179,7 +179,7 @@ async function admitCourseImageSources(
  * The texels of a saved image's pictures as their documents declare them, or null when one exceeds source texel
  * admission. A picture without a valid extent or indices adds none: its reader refuses it.
  */
-function pictureTexels(pictures: readonly (Partial<SpriteLodDocument> | null | undefined)[]): number | null {
+function pictureTexels(pictures: readonly (Partial<CourseImageDocument> | null | undefined)[]): number | null {
   let count = 0;
   for (const picture of pictures) {
     if (

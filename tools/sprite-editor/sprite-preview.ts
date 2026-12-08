@@ -1,5 +1,5 @@
 import { expandRgb555Pixels, halveRgb555, rgba, rgbaToRgb555 } from '../../src/image/rgb555.js';
-import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../../src/image/sprite.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame, pixelsPerMeterAtDepth } from '../../src/view/display-scale.js';
 import { drawScaledSprite } from '../../src/view/sprite.js';
@@ -29,7 +29,7 @@ export function createSpritePreview() {
      * place.
      */
     draw(
-      sprites: readonly { readonly asset: SpriteLodAsset; readonly palette: string }[],
+      sprites: readonly { readonly asset: CourseImage; readonly palette: string }[],
       depth: number,
       columns = sprites.length,
     ) {
@@ -92,7 +92,7 @@ export function createRoadPreview() {
   };
   const spans: number[] = [];
   // The picture asked for, the one last drawn, and whether the frames are on the screen.
-  type Wanted = { readonly asset: SpriteLodAsset; readonly palette: string };
+  type Wanted = { readonly asset: CourseImage; readonly palette: string };
   let wanted: Wanted | null = null,
     drawn: Wanted | null = null,
     visible = false,
@@ -112,7 +112,7 @@ export function createRoadPreview() {
     visible = entries.some((entry) => entry.isIntersecting);
     later();
   }).observe(element);
-  const drawNow = (asset: SpriteLodAsset, palette: string) => {
+  const drawNow = (asset: CourseImage, palette: string) => {
     const colored = createSpritePalette(asset, palette);
     frames.forEach(({ surface, canvas, pixels }, k) => {
       const ppm = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** k;
@@ -144,7 +144,7 @@ export function createRoadPreview() {
   return {
     element,
     /** Draw `asset` in `palette` at each size: in a task of its own, once the sizes are on the screen. */
-    draw(asset: SpriteLodAsset, palette: string) {
+    draw(asset: CourseImage, palette: string) {
       wanted = { asset, palette };
       later();
     },

@@ -1,5 +1,5 @@
 import { contentDigest } from '../../src/core/content-digest.js';
-import type { SpriteLodAsset } from '../../src/image/sprite.js';
+import type { CourseImage } from '../../src/image/sprite.js';
 import { courseIdOfPath, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 import type { EditorContext } from '../browser-shared/editor-context.js';
 import { readSpriteRecipe, recipeOriginal, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
@@ -56,7 +56,7 @@ export interface PictureLists {
 
 /** A saved image's master and its body's digest, read off the page's thread. */
 export interface PictureMaster {
-  readonly asset: SpriteLodAsset;
+  readonly asset: CourseImage;
   readonly bodySha256: string;
 }
 

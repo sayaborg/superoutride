@@ -6,7 +6,7 @@
 import { drawnLower } from '../shared/joined-pictures.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 import { stripBoard, stripExtent } from '../out-run-hardware/strips.js';
 import {
   familySizes,
@@ -263,7 +263,7 @@ function boardMasters(
 }
 
 /** Where a board reaches across from its base point, metres: half its width either side. */
-const widthExtent = (master: SpriteLodDocument): readonly [number, number] => {
+const widthExtent = (master: CourseImageDocument): readonly [number, number] => {
   const half = master.width / SPRITE_SOURCE_TEXELS_PER_METER / 2;
   return [-half, half];
 };
@@ -271,7 +271,7 @@ const widthExtent = (master: SpriteLodDocument): readonly [number, number] => {
 /** A board: its master, but a strip's that does not loop without the scenery's reach. */
 interface Board {
   readonly name: string;
-  readonly master?: SpriteLodDocument;
+  readonly master?: CourseImageDocument;
   /** Its picture's colored columns' width, metres. */
   readonly colored: number;
   /** Where it reaches across from its base point on the ground, metres (`stripExtent` for a strip). */

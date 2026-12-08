@@ -1,5 +1,5 @@
 import { IndexedPattern } from '../../src/image/indexed-image.js';
-import type { SpriteFrame, SpriteLodAsset, SpriteLodDocument } from '../../src/image/sprite.js';
+import type { CourseImage, CourseImageDocument, SpriteFrame, SpriteLevel } from '../../src/image/sprite.js';
 
 /** A frame's slots as bytes, one slot a byte in rows, with its extent and base point. */
 export interface FrameBytes {
@@ -10,19 +10,19 @@ export interface FrameBytes {
   readonly indices: Uint8Array<ArrayBuffer>;
 }
 
-type AssetLevel = SpriteLodAsset['levels'][number];
-
 /**
- * A course image read once in a worker (`readSpriteLodAsset`), its frames' slots as bytes: what the worker hands the
+ * A course image read once in a worker (`readCourseImage`), its frames' slots as bytes: what the worker hands the
  * page, which makes the image of it again without reading it again (`assetOfBytes`).
  */
-export interface AssetBytes extends Omit<SpriteLodAsset, 'levels'> {
-  readonly levels: readonly (Omit<AssetLevel, 'pattern' | 'shadow'> &
+export interface AssetBytes extends Omit<CourseImage, 'levels'> {
+  readonly levels: readonly (Omit<SpriteLevel, 'pattern' | 'shadow'> &
     FrameBytes & { readonly shadow: FrameBytes | null })[];
 }
 
 /** An import's master, its slots as bytes. */
-export type MasterBytes = Omit<SpriteLodDocument, 'indices' | 'shadow'> & { readonly indices: Uint8Array<ArrayBuffer> };
+export type MasterBytes = Omit<CourseImageDocument, 'indices' | 'shadow'> & {
+  readonly indices: Uint8Array<ArrayBuffer>;
+};
 
 /** A frame's slots as bytes. */
 function frameBytes(frame: SpriteFrame): FrameBytes {
@@ -33,7 +33,7 @@ function frameBytes(frame: SpriteFrame): FrameBytes {
 }
 
 /** An image read in a worker as bytes, with the buffers to hand over. */
-export function assetBytes(asset: SpriteLodAsset): { readonly asset: AssetBytes; readonly transfer: ArrayBuffer[] } {
+export function assetBytes(asset: CourseImage): { readonly asset: AssetBytes; readonly transfer: ArrayBuffer[] } {
   const transfer: ArrayBuffer[] = [];
   const kept = (frame: FrameBytes) => (transfer.push(frame.indices.buffer), frame);
   return {
@@ -49,7 +49,7 @@ export function assetBytes(asset: SpriteLodAsset): { readonly asset: AssetBytes;
 }
 
 /** An import's master as bytes, with the buffer to hand over. */
-export function masterBytes(master: SpriteLodDocument): {
+export function masterBytes(master: CourseImageDocument): {
   readonly master: MasterBytes;
   readonly transfer: ArrayBuffer[];
 } {
@@ -59,7 +59,7 @@ export function masterBytes(master: SpriteLodDocument): {
 }
 
 /** The image a worker read, made again from its bytes: its frames' patterns made, nothing read again. */
-export function assetOfBytes(bytes: AssetBytes): SpriteLodAsset {
+export function assetOfBytes(bytes: AssetBytes): CourseImage {
   const frame = ({ width, height, anchorX, anchorY, indices }: FrameBytes): SpriteFrame =>
     Object.freeze({ width, height, anchorX, anchorY, pattern: new IndexedPattern(width, height, indices) });
   return Object.freeze({

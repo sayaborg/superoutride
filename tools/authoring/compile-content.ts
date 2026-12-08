@@ -27,7 +27,7 @@ import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
 import { ENGINE_LOUDNESS_ID, engineLoudnessSources, readEngineLoudness } from '../../src/content/engine-loudness.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256 } from './engine-loudness.js';
 import { admitPuffPicture, compilePuffs, puffPictureNames } from '../../src/content/puff-catalog.js';
-import { readSpriteLodAsset, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { readCourseImage, type CourseImage } from '../../src/image/sprite.js';
 import {
   readVehicleSpriteSetDocument,
   type SpriteAssets,
@@ -298,7 +298,7 @@ async function compile(
     [materials.key, ...inputs(puffFiles), ...[...puffPictures].flat().map((input) => input ?? '')],
     async () => {
       const documents = await sources('puffs', puffFiles);
-      const pictures = new Map<string, SpriteLodAsset>();
+      const pictures = new Map<string, CourseImage>();
       const pictureFiles: DeliveredFile[] = [];
       for (const [name, bytes] of puffPictures) {
         if (!bytes) continue;
@@ -334,7 +334,7 @@ async function compile(
       ...explosionSources.map(({ name, bytes }) => {
         const document = `content/${imagePath(places, name)}`,
           value = parseJson(bytes, document);
-        requireLoaded(admit(document, () => readSpriteLodAsset(value)));
+        requireLoaded(admit(document, () => readCourseImage(value)));
         return deliveredFile('explosion-picture', name, encodeContentJson(value));
       }),
     ],

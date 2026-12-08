@@ -3,7 +3,7 @@
  * picture of the extract on the texel grid by chosen lines, cut apart at the drawn picture's edges, so that their rows
  * agree and the band's columns meet the picture's edges.
  */
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 import { chosenGrid, namedBoardMaster, turned } from './pixel-grid.js';
 import { partsOnGrid, type ExtractPicture, type PictureParts } from './sprite-rules.js';
 
@@ -38,8 +38,8 @@ export function bandBoards(
   sides: 'both' | 'left' | 'right' = 'both',
   clear = false,
 ): {
-  readonly picture: SpriteLodDocument;
-  readonly bands: readonly SpriteLodDocument[];
+  readonly picture: CourseImageDocument;
+  readonly bands: readonly CourseImageDocument[];
   readonly rise: number;
 } {
   const grid = partsOnGrid(source, parts, texels.across, texels.down);

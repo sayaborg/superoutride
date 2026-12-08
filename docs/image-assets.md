@@ -14,7 +14,7 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 
 ```text
 {
-  format: "superoutride.sprite-lod", version: 8, name,
+  format: "superoutride.course-image", version: 9, name,
   width: W, height: H, anchorX, anchorY?,
   defaultPalette: "original",
   palettes: {original: {colors: [RGB555 integers]},
@@ -75,8 +75,8 @@ reads it by points ([Sprite read contract](architecture.md#sprite-read-contract)
 
 Source normalization, candidate palettes and the sprite operations are authoring code under `tools/graphics`.
 `src/image` owns the shared image readers, saved formats, filters and codecs. The sprite editor, the sprite command and
-the build consume those same TypeScript implementations. No level of a course image is compiled: an image is its full
-size alone.
+the build consume those same TypeScript implementations. Nothing is reduced from a course image: it is its full size
+alone.
 
 The vehicle sprite set documents under `content/sprites/` hold every size of every picture; the build admits and
 assembles them and generates nothing. Their library uses the same `dist/delivery/images/<sha256>.json` location as

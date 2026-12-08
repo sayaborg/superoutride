@@ -1,5 +1,5 @@
 import { admit, readArray, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
-import { readSpriteLodAsset, type SpriteLodAsset } from '../image/sprite.js';
+import { readCourseImage, type CourseImage } from '../image/sprite.js';
 import { eachInTurn, type ContentDelivery } from './content-delivery.js';
 import { decodeContentJson } from './content-manifest.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
@@ -142,7 +142,7 @@ export const explosionPictureNames = (script: ExplosionScript): readonly string[
 /** An explosion as delivered: its script and its pictures by name. */
 export interface ContactExplosion {
   readonly script: ExplosionScript;
-  readonly pictures: ReadonlyMap<string, SpriteLodAsset>;
+  readonly pictures: ReadonlyMap<string, CourseImage>;
 }
 
 /**
@@ -156,16 +156,13 @@ export async function loadContactExplosion(
   const value = await content.json('explosion', CONTACT_EXPLOSION_SCRIPT);
   const script = requireLoaded(admit(`explosions/${CONTACT_EXPLOSION_SCRIPT}.json`, () => readExplosionScript(value)));
   const names = explosionPictureNames(script);
-  const pictures = new Map<string, SpriteLodAsset>();
+  const pictures = new Map<string, CourseImage>();
   await eachInTurn(
     names.map((name) => content.bytes('explosion-picture', name)),
     async (bytes, index) => {
       if (slices.due()) await slices.pause();
       const picture = decodeContentJson(bytes);
-      pictures.set(
-        names[index]!,
-        requireLoaded(admit(`images/${names[index]}.json`, () => readSpriteLodAsset(picture))),
-      );
+      pictures.set(names[index]!, requireLoaded(admit(`images/${names[index]}.json`, () => readCourseImage(picture))));
     },
   );
   return Object.freeze({ script, pictures });

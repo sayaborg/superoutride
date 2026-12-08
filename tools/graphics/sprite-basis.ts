@@ -1,4 +1,4 @@
-import type { SpriteLevel, SpriteLodAsset } from '../../src/image/sprite.js';
+import type { SpriteLevel, CourseImage } from '../../src/image/sprite.js';
 import type { PaletteFrame } from './sprite-alternate-palettes.js';
 import { recipeOriginal, type SpriteRecipe, type SpriteRecipePiece } from './sprite-import.js';
 import { masterMapping } from './sprite-source-compiler.js';
@@ -94,7 +94,7 @@ export function outlineIoU(a: PaletteFrame, b: PaletteFrame): number {
  * whole master) with its one original's body placed by the recipe, or a baked picture's pieces' bodies; `originals` in
  * the order of the recipe's pieces.
  */
-export function productOutlineIoU(recipe: SpriteRecipe, level: SpriteLevel, originals: readonly SpriteLodAsset[]) {
+export function productOutlineIoU(recipe: SpriteRecipe, level: SpriteLevel, originals: readonly CourseImage[]) {
   const body = spriteLayers(level).body;
   const bodies = originals.map((original) => spriteLayers(original.levels[0]!).body);
   if (recipeOriginal(recipe)) return outlineIoU(placedOriginalBody(recipe, level, bodies[0]!), body);

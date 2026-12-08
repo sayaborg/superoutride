@@ -1,5 +1,5 @@
 import { PNG } from 'pngjs';
-import { readSpriteLodAsset, type SpriteLodAsset, type SpriteLodDocument } from '../../src/image/sprite.js';
+import { readCourseImage, type CourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { alternateSpritePalettes, basedOnPosition } from '../graphics/sprite-alternate-palettes.js';
 import { alternatePiecePalettes } from '../graphics/sprite-bake.js';
 import { placedOriginalPieces } from '../graphics/sprite-basis.js';
@@ -18,13 +18,13 @@ export interface OriginalFile {
   readonly bytes: Uint8Array<ArrayBuffer>;
 }
 
-const read = new Map<string, SpriteLodAsset>();
+const read = new Map<string, CourseImage>();
 /** The originals of `files`, each read once for its key (the last few kept). */
-export function readOriginals(files: readonly OriginalFile[]): SpriteLodAsset[] {
+export function readOriginals(files: readonly OriginalFile[]): CourseImage[] {
   return files.map(({ key, bytes }) => {
     let asset = read.get(key);
     if (!asset) {
-      asset = readSpriteLodAsset(JSON.parse(new TextDecoder().decode(bytes)));
+      asset = readCourseImage(JSON.parse(new TextDecoder().decode(bytes)));
       read.set(key, asset);
       for (const old of read.keys()) if (read.size > 8) read.delete(old);
     }
@@ -39,11 +39,11 @@ export function readOriginals(files: readonly OriginalFile[]): SpriteLodAsset[] 
  * (`alternatePiecePalettes`).
  */
 export function productPalettes(
-  master: Pick<SpriteLodDocument, 'width' | 'height' | 'defaultPalette' | 'palettes'> & {
+  master: Pick<CourseImageDocument, 'width' | 'height' | 'defaultPalette' | 'palettes'> & {
     readonly indices: ArrayLike<number>;
   },
   recipe: SpriteRecipe,
-  originals: readonly SpriteLodAsset[],
+  originals: readonly CourseImage[],
   names: readonly string[],
 ) {
   const product = {
@@ -52,7 +52,7 @@ export function productPalettes(
     indices: master.indices,
     palette: master.palettes[master.defaultPalette]!.colors,
   };
-  const palettesOf = (original: SpriteLodAsset) =>
+  const palettesOf = (original: CourseImage) =>
     Object.fromEntries(Object.entries(original.palettes).map(([name, { colors }]) => [name, colors]));
   if (originals.length === 1) {
     const original = originals[0]!;
@@ -116,7 +116,7 @@ export async function registerPng(request: PngRegisterRequest): Promise<PngRegis
     request.recipe && request.image
       ? placedProduct(
           request.recipe,
-          readSpriteLodAsset(JSON.parse(new TextDecoder().decode(request.image))).levels[0]!,
+          readCourseImage(JSON.parse(new TextDecoder().decode(request.image))).levels[0]!,
           originals,
         )
       : placedOriginal(originals[0]!);
@@ -169,7 +169,7 @@ export interface OriginalProductRequest {
 }
 
 export async function originalProduct(request: OriginalProductRequest) {
-  const asset = readSpriteLodAsset(JSON.parse(new TextDecoder().decode(request.bytes)));
+  const asset = readCourseImage(JSON.parse(new TextDecoder().decode(request.bytes)));
   const { png, recipe } = await originalProductSource(asset, request.name, request.mirrored);
   return { png, recipe, image: await decodeSpritePng(png, PNG) };
 }

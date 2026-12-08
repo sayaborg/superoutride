@@ -3,7 +3,7 @@ import { IMAGE_OPAQUE_COVERAGE, rgb555LinearChannel, type integrateImageBox } fr
 
 /**
  * Source normalization chooses each texel's closest authored slot from its area sample (transparent below opaque
- * coverage, ties to the lower RGB555 code); LOD instead retains palette mixtures.
+ * coverage, ties to the lower RGB555 code).
  */
 export function createSpriteSlotChooser(palette: readonly number[]) {
   const colors = readIndexedPalette(palette).map((color) => [

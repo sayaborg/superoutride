@@ -2,7 +2,7 @@ import type { CompiledPuffs, PuffDocument, PuffKindRecord, PuffPictureSize } fro
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
-import { createSpritePalette, type SpriteLodAsset } from '../image/sprite.js';
+import { createSpritePalette, type CourseImage } from '../image/sprite.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -69,8 +69,8 @@ export function createTirePuffs(
     sample = createPlanCoordinateSample(),
     point = { x: 0, z: 0 };
   // Each picture in each palette, resolved once on first use.
-  const colored = new Map<SpriteLodAsset, Map<string, SpriteLodAsset>>();
-  const inPalette = (asset: SpriteLodAsset, palette: string) => {
+  const colored = new Map<CourseImage, Map<string, CourseImage>>();
+  const inPalette = (asset: CourseImage, palette: string) => {
     let byPalette = colored.get(asset);
     if (!byPalette) colored.set(asset, (byPalette = new Map()));
     let resolved = byPalette.get(palette);

@@ -1,5 +1,5 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../../src/image/sprite.js';
 import { coursePathIn, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 import { bakeRefusal, sameBakeEntry, siteCombination, type BakeEntry } from '../authoring/course-bake.js';
 import type { EditorContext } from '../browser-shared/editor-context.js';
@@ -28,7 +28,7 @@ const ZOOM = 2;
  * (`pictureMaster`), and, for a product picture (or its reflection, `mirrored`), the recipe of its source.
  */
 interface PiecePicture {
-  readonly asset: SpriteLodAsset;
+  readonly asset: CourseImage;
   readonly bodySha256: string;
   readonly recipe: SpriteRecipe | null;
   readonly mirrored: boolean;

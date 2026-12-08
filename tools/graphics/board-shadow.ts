@@ -1,11 +1,11 @@
-import type { SpriteLodDocument, SpriteShadowDocument } from '../../src/image/sprite.js';
+import type { CourseImageDocument, SpriteShadowDocument } from '../../src/image/sprite.js';
 
 /** The one game-wide light of board shadows. Editing it rebuilds shadows without regenerating art. */
 export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 60, azimuth: 45 });
 type Point = readonly [number, number];
 
 /** The parts of a master its board shadow is cast from: its extent, base point and texels. */
-export type BoardShadowCaster = Pick<SpriteLodDocument, 'width' | 'height' | 'anchorX' | 'anchorY'> & {
+export type BoardShadowCaster = Pick<CourseImageDocument, 'width' | 'height' | 'anchorX' | 'anchorY'> & {
   readonly indices: ArrayLike<number>;
 };
 

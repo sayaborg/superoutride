@@ -1,5 +1,5 @@
 import { contentDigest } from '../../src/core/content-digest.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../../src/image/sprite.js';
 import { spriteBodyPng } from './sprite-body-png.js';
 import {
   composePieceTransform,
@@ -19,7 +19,7 @@ import { masterMapping, spriteMasterHeight, withMasterAnchor, type SourceImage }
  * course also shows the reflection, and `basedOn` one piece: the original with the PNG's digest and the identity transform.
  */
 export async function originalProductSource(
-  asset: SpriteLodAsset,
+  asset: CourseImage,
   original: string,
   mirror: boolean,
 ): Promise<{ readonly png: Uint8Array<ArrayBuffer>; readonly recipe: SpriteRecipe }> {

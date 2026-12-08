@@ -1,6 +1,6 @@
 import type { CompiledCoursePosition } from './course-geometry.js';
 import type { TilePicture } from '../image/tile-picture.js';
-import type { SpriteLodAsset } from '../image/sprite.js';
+import type { CourseImage } from '../image/sprite.js';
 import type { CompiledBoundary } from './course-boundaries.js';
 import type { StripGround } from './strip-ground.js';
 
@@ -10,7 +10,7 @@ interface DecodedImage<Image> {
 }
 
 /** A placement's image: a course image. */
-export type CourseSpriteImage = DecodedImage<SpriteLodAsset> & { readonly kind: 'sprite' };
+export type CourseSpriteImage = DecodedImage<CourseImage> & { readonly kind: 'sprite' };
 
 export interface CourseSpriteResource<Image extends CourseSpriteImage = CourseSpriteImage> {
   readonly palette: string;

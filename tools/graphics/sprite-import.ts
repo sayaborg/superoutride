@@ -16,7 +16,7 @@ import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
-import { readSpriteLodAsset, type SpriteLodDocument } from '../../src/image/sprite.js';
+import { readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { boardShadow } from './board-shadow.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
 import { mirrorSprite } from './sprite-mirror.js';
@@ -258,7 +258,7 @@ function palettesOf(recipe: SpriteRecipe, sample: () => ReturnType<typeof sample
  * `shadow: "board"`, the board shadow of the part above its ground row. The crop is sampled once for the color rule,
  * the normalization and the dither. `basedOn` changes nothing.
  */
-export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): SpriteLodDocument {
+export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
   const source = maskedSource(image, recipe.mask);
   const sampled = sampleSpriteCrop(source, recipe.crop, recipe.widthMeters);
   const palettes = Object.entries(palettesOf(recipe, () => sampled));
@@ -278,7 +278,7 @@ export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: str
   const dither = recipe.dither ?? 'none';
   const indices =
     dither === 'none' ? master.indices : quantizeSpriteSamples(sampled.samples, master.width, palettes[0]![1], dither);
-  const picture: SpriteLodDocument = {
+  const picture: CourseImageDocument = {
     ...master,
     indices,
     defaultPalette: palettes[0]![0],
@@ -291,7 +291,7 @@ export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: str
  * The course image files an import of `recipe` writes: its master's and, with `mirror`, that of its reflection,
  * `<name>-mirrored` (`mirrorSprite`: the picture and its shadow reflected together).
  */
-export function importedImageFiles(recipe: SpriteRecipe, master: SpriteLodDocument) {
+export function importedImageFiles(recipe: SpriteRecipe, master: CourseImageDocument) {
   return [courseImageFile(master), ...(recipe.mirror ? [courseImageFile(mirrorSprite(master))] : [])];
 }
 
@@ -300,7 +300,7 @@ export async function importSpriteSource(
   store: ContentStore,
   name: string,
   PNG: typeof PngDecoder,
-): Promise<{ readonly recipe: SpriteRecipe; readonly master: SpriteLodDocument }> {
+): Promise<{ readonly recipe: SpriteRecipe; readonly master: CourseImageDocument }> {
   const base = `${SPRITE_SOURCES_DIRECTORY}/${name}`;
   const text = new TextDecoder().decode(await store.read(`${base}.json`));
   const recipe = requireLoaded(admit(`content/${base}.json`, () => readSpriteRecipe(JSON.parse(text))));
@@ -312,8 +312,8 @@ export async function importSpriteSource(
  * is written. The file is the source's name, which courses use; writing it replaces an image of that name, so every
  * course using the name shows the new image.
  */
-export function courseImageFile(picture: SpriteLodDocument) {
-  readSpriteLodAsset(picture);
+export function courseImageFile(picture: CourseImageDocument) {
+  readCourseImage(picture);
   return {
     path: `images/${picture.name}.json`,
     bytes: new TextEncoder().encode(formatSavedJson(picture)),

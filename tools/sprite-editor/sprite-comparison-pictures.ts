@@ -1,4 +1,4 @@
-import { readSpriteLodAsset, type SpriteLevel, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { readCourseImage, type SpriteLevel, type CourseImage } from '../../src/image/sprite.js';
 import { boardShadow } from '../graphics/board-shadow.js';
 import { placedOriginalBody } from '../graphics/sprite-basis.js';
 import { recipeOriginal, type SpriteRecipe } from '../graphics/sprite-import.js';
@@ -63,11 +63,11 @@ export interface ComparisonPictures {
 type SlotFrame = SlotRaster & { readonly anchorX: number; readonly anchorY: number };
 
 // The originals read last, by key: a few, as the comparison goes from picture to picture and back.
-const read = new Map<string, SpriteLodAsset>();
+const read = new Map<string, CourseImage>();
 const original = (key: string, bytes: Uint8Array<ArrayBuffer>) => {
   let asset = read.get(key);
   if (!asset) {
-    asset = readSpriteLodAsset(JSON.parse(new TextDecoder().decode(bytes)));
+    asset = readCourseImage(JSON.parse(new TextDecoder().decode(bytes)));
     read.set(key, asset);
     for (const old of read.keys()) if (read.size > 8) read.delete(old);
   }
@@ -75,7 +75,7 @@ const original = (key: string, bytes: Uint8Array<ArrayBuffer>) => {
 };
 
 // The product masters asked for last, by their imports' keys.
-const products = new Map<string, SpriteLodAsset>();
+const products = new Map<string, CourseImage>();
 const held = (key: string, asset: AssetBytes | null) => {
   let made = products.get(key);
   if (!made) {
@@ -116,7 +116,7 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
     return {
       pictures: {
         originals: shapes,
-        original: keep(levelPicture(asset.levels[0]!, palette ? asset.palettes[palette]?.colors : null)),
+        original: keep(imagePicture(asset.levels[0]!, palette ? asset.palettes[palette]?.colors : null)),
         placed: null,
         product: null,
         outline: null,
@@ -130,7 +130,7 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
   if (recipeOriginal(recipe)) {
     // A product of one original: picture 2 is the original itself, 3 its body placed by the recipe.
     const asset = originals[0]!;
-    picture2 = levelPicture(asset.levels[0]!, palette ? asset.palettes[palette]?.colors : null);
+    picture2 = imagePicture(asset.levels[0]!, palette ? asset.palettes[palette]?.colors : null);
     placed = {
       width: level.width,
       height: level.height,
@@ -152,15 +152,15 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
       originals: shapes,
       original: keep(picture2),
       placed: keep(framePicture(placed, colors, shadow)),
-      product: keep(levelPicture(level, palette ? master.palettes[palette]?.colors : null)),
+      product: keep(imagePicture(level, palette ? master.palettes[palette]?.colors : null)),
       outline: placed,
     },
     transfer,
   };
 }
 
-/** A course image level: its body (its whole master) in its colors (or `colors`, another palette's) over its shadow. */
-function levelPicture(level: SpriteLevel, colors: readonly number[] | null | undefined) {
+/** A course image: its body (its whole master) in its colors (or `colors`, another palette's) over its shadow. */
+function imagePicture(level: SpriteLevel, colors: readonly number[] | null | undefined) {
   const { body, shadow } = spriteLayers(level);
   return framePicture(body, colors ?? level.paletteRgb555, shadow);
 }
