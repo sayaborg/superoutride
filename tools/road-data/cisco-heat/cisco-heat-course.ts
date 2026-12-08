@@ -4,6 +4,7 @@
  * its heights read back from its screen, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { requireInput } from '../../authoring/authoring-error.js';
+import type { CoursePath } from '../shared/course-path.js';
 import { GRADE_LIMIT, LANE_METRES } from '../shared/shared-constants.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
@@ -56,6 +57,7 @@ import {
 import {
   CISCO_HEAT_TABLES,
   ciscoHeatHeld,
+  ciscoHeatFolds,
   ciscoHeatRightAngles,
   positionMetres,
   stageCheckpoint,
@@ -182,6 +184,35 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
     notPlaced: { 'off-course': faded ? 0 : 1 },
   });
   return [...scenes, ...steps, sets, change];
+}
+
+/** The tightest a fold is laid, metres: the tightest arc its plan lays (`leastLaneRadius`) and a margin. */
+const FOLD_RADIUS = 30;
+/** How far from a fold's start, metres, the plan's turn for it may begin. */
+const FOLD_REACH = 15;
+
+/**
+ * The turn path `path` lays for a fold at station `at`: the run of its elements tighter than `FOLD_RADIUS` the
+ * nearest to it within `FOLD_REACH`, its end and its turn, degrees; none where the fold is not on the path (road 1's).
+ */
+function foldTurn(path: CoursePath, at: number) {
+  const tight = (k: number) => {
+    const e = path.elements[k];
+    return !!e && e.turn !== 0 && e.length / Math.abs(e.turn) < FOLD_RADIUS;
+  };
+  const near = path.elements
+    .map((e, k) => ({ k, away: Math.abs(e.start - at) }))
+    .filter(({ k, away }) => tight(k) && away <= FOLD_REACH)
+    .sort((a, b) => a.away - b.away)[0];
+  if (!near) return null;
+  let [from, to] = [near.k, near.k];
+  while (tight(from - 1)) from--;
+  while (tight(to + 1)) to++;
+  const run = path.elements.slice(from, to + 1);
+  return {
+    end: run.at(-1)!.start + run.at(-1)!.length,
+    degrees: (run.reduce((sum, e) => sum + e.turn, 0) * 180) / Math.PI,
+  };
 }
 
 const idOf = (stage: number) => `cisco-heat-stage-${stage + 1}`;
@@ -501,6 +532,8 @@ export function ciscoHeatCourses(set: RomSet) {
     const moves = ([0, 1] as const).map((plane) => planeMoves(main, board, plane, stage, end));
     const sceneAt = (plane: 0 | 1, p: number): number => scenes[plane]!.filter((sc) => sc.start <= p).length - 1;
     const fade = skyFade(main, stage);
+    // Its folds on P, as its skies keep them.
+    let foldsLaid: readonly { at: number; end: number; degrees: number }[] = [];
     const changeAt = fade.at < end ? fade.at : Infinity;
     const fadeMetres = (fade.ticks * TICK_SECONDS * FADE_KMH) / 3.6;
     // Each plane's scene and its level where a change begins at `p`, as the change leaves it.
@@ -637,10 +670,28 @@ export function ciscoHeatCourses(set: RomSet) {
           [skyName(0), ...shown.map((c) => c.sky)],
           shown.map(({ at, length }) => ({ at, length })),
         );
-        const knots = [
+        const changed = [
           { s: 0, transition: 0, ...joined.colors[0]! },
           ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
         ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image);
+        // Its folds, which the original turns no plane by: each turn the plan lays for one on P, its end and its turn,
+        // degrees, its sky kept as it faced before it from its end, a knot of the same sky there, but where the fold
+        // ends within a change, whose own knot keeps it (K, 2026-12-09).
+        const folds = ciscoHeatFolds(main, stage)
+          .filter((at) => at < end)
+          .flatMap((at) => {
+            const turn = foldTurn(path, station(at));
+            return turn ? [{ at, ...turn }] : [];
+          });
+        foldsLaid = folds;
+        const foldedBy = (u: number) => folds.filter((f) => f.end <= u + 1e-6).reduce((sum, f) => sum + f.degrees, 0);
+        const changing = (u: number) => changed.some((k) => k.s < u && u < k.s + k.transition);
+        const knots = [
+          ...changed,
+          ...folds
+            .filter((f) => !changing(f.end))
+            .map((f) => ({ ...[...changed].reverse().find((k) => k.s <= f.end)!, s: f.end, transition: 0 })),
+        ].sort((a, b) => a.s - b.s);
         for (const k of knots) {
           skies.add(k.image);
           const palette = palettes[k.set === 0 ? 0 : 1][1];
@@ -652,16 +703,16 @@ export function ciscoHeatCourses(set: RomSet) {
         }
         // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
         // scene loads, turning its pixels a turn (`bandTurn`).
-        const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
+        // A station's heading from the road's start, degrees, less the folds that end by `kept`.
+        const turned = (u: number, kept = u) =>
+          ((path.pose(u).heading - path.pose(back).heading) * 180) / Math.PI - foldedBy(kept);
         const yawOf = (k: BoardSkyKnot, s: number) => {
           const knot = k as (typeof knots)[number];
-          const loaded = knot.back ? headingAt(knot.back.scene.start) : 0;
+          const loaded = knot.back ? turned(station(knot.back.scene.start)) : 0;
           const facing = [knot.back, knot.front].map((plane) => plane && sceneWidth(plane.scene)).find((w) => !!w);
           const turn = facing ? bandTurn(facing) : SKY_WIDTH;
           const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
-          return micrometre(
-            sectionYawOrigin(origin, ((path.pose(s).heading - path.pose(back).heading) * 180) / Math.PI),
-          );
+          return micrometre(sectionYawOrigin(origin, turned(s, Math.max(s, knot.s + knot.transition))));
         };
         return { knots, yawOf };
       },
@@ -797,6 +848,8 @@ export function ciscoHeatCourses(set: RomSet) {
     return {
       course: `courses/${id}.course.json`,
       name,
+      // Its folds whose turn its sky keeps: each one's start, positions, its turn's end, metres, and its turn, degrees.
+      folds: foldsLaid.map((f) => [f.at, round1(f.end), round3(f.degrees)]),
       records: [roads[0].plan.length, roads[1].plan.length],
       length: round1(path.length),
       goal: round1(station(goal)),

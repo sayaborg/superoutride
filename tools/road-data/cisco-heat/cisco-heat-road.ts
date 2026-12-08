@@ -130,3 +130,32 @@ export function ciscoHeatRightAngles(main: Uint8Array, stage: number): readonly 
   }
   return angles;
 }
+
+/**
+ * A stage's folds, as its main program steps its heading (M 0x5E08 to 0x5E20): a record of either of the first two of
+ * its plan lists (as `ciscoHeatRightAngles` reads them) whose first word, its bit 15 and bit 14 off, is not 0 steps
+ * the heading `$f0220` at its start (+4) by four times it, 65,536 a turn, the less where bit 14 is set; a record marked
+ * as a right angle is not a fold. Each fold's start, positions, once a start. The main program moves no plane by it
+ * (M 0xA4E6: a right angle's scroll alone), and the step itself only moves the car across (M 0x6B44).
+ */
+export function ciscoHeatFolds(main: Uint8Array, stage: number): readonly number[] {
+  if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
+    throw new RangeError(`CISCO HEAT has no stage ${stage}`);
+  const [disp] = instruction(main, 0x220e, [0x41fa, null], "the stages' plan lists (lea pc)");
+  instruction(main, 0x5e08, [0x3210, 0x0241, 0x7fff], "a record's step (move.w (a0), andi.w #$7fff)");
+  instruction(main, 0x5e12, [0x0881, 0x000e], 'its sign (bclr #14)');
+  instruction(main, 0x5e1c, [0xd241, 0xd241, 0xd379, 0x000f, 0x0220], 'four times it to the heading (add.w)');
+  const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
+  const [first, second, third] = [long(main, table), long(main, table + 4), long(main, table + 8)];
+  const folds = new Set<number>();
+  for (const [from, to] of [
+    [first, second],
+    [second, third],
+  ] as const)
+    for (let at = from; at + 12 <= to; at += 12) {
+      const step = word(main, at) & 0x3fff;
+      if (step === 0 || word(main, at + 10) & 0x4000) continue;
+      folds.add(long(main, at + 4));
+    }
+  return Object.freeze([...folds].sort((a, b) => a - b));
+}

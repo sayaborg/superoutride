@@ -270,8 +270,17 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   (its table at M 0xA9B2, 8 bytes an index, the rate and then the limit, 16.16 pixels a frame; the index twice the
   speed's whole units, at most 220), its sign the curve's side (`$f0330`); on a straight it moves it back to 0 at the
   same rate. Each frame it scrolls the front plane by the slide's whole pixels and the back by half of them (M 0xA39C,
-  0xA7B4). As this game turns its sky with the car's heading, its skies do not read the slide: each band is laid at its
+  0xA7B4). So the original's planes slide by the car's speed through a curve, not by its heading (M 0xA494, M 0xA9B2);
+  this game turns its sky with the car's heading (K), and its skies do not read the slide: each band is laid at its
   own scale ([Sky baking](original-road-data.md#sky-baking)).
+- **Its folds.** A record of the first two plan lists whose first word steps the heading (M 0x5E08 to 0x5E20), not
+  marked a right angle, is a fold (`ciscoHeatFolds`): the step only moves the car across (M 0x6B44), and no plane moves
+  with it, a right angle's scroll (M 0xA4E6) alone turning one. Its skies keep their facing through a fold on P ([Sky
+  baking](original-road-data.md#sky-baking)): from the end of the turn its plan lays for it, the tightest run of its
+  pieces within 15 m of its start, its sky's yaw origin less that turn from there on; a fold that ends within a change
+  moves that change's own knot. Ten folds lie on P: STAGE 1's 10° at 147,760 and 155,760, STAGE 3's 10° at 294,925,
+  STAGE 4's 20° at 127,496 and 204,368, and STAGE 5's 4° at 50,765, 10° at 216,356 and back at 226,356, and 20° at
+  351,908; road 1's own (STAGE 4's four, STAGE 5's two) do not turn P.
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (its shared word 0x500, M 0xA1EE), so that a picture's bottom row lies its scene's offset below the horizon less
   the screen's 240 rows, whatever the road's rows. Along a scene the program

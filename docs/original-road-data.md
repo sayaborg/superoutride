@@ -1493,7 +1493,9 @@ it is the material around it, the road's Strips alone deciding it (K, 2026-10-25
 
 Each original's background becomes one published sky the same way (`bakeSky`): one picture 1504 pixels wide that turns
 with the car's heading, a turn of it 359.04° at this game's 240 pixels a radian (so it drifts about 4 pixels a turn),
-its horizon between rows 319 and 320. The original's own module gives, from its ROMs:
+its horizon between rows 319 and 320. Where the original turns its road by a fold and no plane with it, the sky keeps
+the facing it had before the fold from the fold's end: a knot of the same sky there, its yaw origin moved by the fold's
+turn (K, 2026-12-09). The original's own module gives, from its ROMs:
 
 - **Bands.** Its bands in the order the original draws them, the first drawn first (Sega's and FINAL LAP 2's back, then
   front; POLE POSITION II's panorama alone; none where it shows only its ramp), each its picture, its width and its
