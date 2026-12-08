@@ -121,12 +121,12 @@ things stand there ([Its things placed](#its-things-placed)).
 | Course  | Runs | Its factor | Steepest | Highest; lowest |
 | ------- | ---- | ---------- | -------- | --------------- |
 | BRAZIL  | 671  | 0.393      | 18.3 %   | +21.1; −1.4 m   |
-| AMERICA | 390  | 0.605      | 18.1 %   | +15.5; −0.3 m   |
-| FRANCE  | 345  | 0.517      | 15.7 %   | +15.9; 0 m      |
+| AMERICA | 390  | 0.605      | 16.0 %   | +14.0; −0.3 m   |
+| FRANCE  | 345  | 0.517      | 13.5 %   | +15.9; 0 m      |
 | MONACO  | 142  | 0.357      | 9.2 %    | +15.5; −0.2 m   |
 | GERMANY | 178  | 0.866      | 18.3 %   | +27.1; −0.2 m   |
 | SPAIN   | 356  | 0.325      | 18.3 %   | +22.7; −0.5 m   |
-| MEXICO  | 415  | 0.44       | 18.3 %   | +20.6; 0 m      |
+| MEXICO  | 415  | 0.44       | 18.3 %   | +18.9; 0 m      |
 | JAPAN   | 168  | 0.677      | 9.2 %    | +40.0; 0 m      |
 
 JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 18.8 m and 19.1 m.

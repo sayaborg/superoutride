@@ -2479,9 +2479,8 @@ cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures 
 raised from its original, and the light's direction and the shadow's density are decided then.
 
 As read, the cars flew at most crests at the top speed (EX-G2: TURBO OUTRUN's 130 flights, the longest 180 m). Every
-original's road but ENDURO RACER's and CISCO HEAT's is now laid within the [vertical
-curves](original-road-data.md#vertical-curves)' least radii, a crest's 500 m and a dip's 50 m (K, 2026-12-02), after
-the pieces and before the mounds.
+original's road is now laid within the [vertical curves](original-road-data.md#vertical-curves)' least radii, its
+group's (K, 2026-12-07), after the pieces and before the mounds.
 
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 

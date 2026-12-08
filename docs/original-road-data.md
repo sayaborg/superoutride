@@ -302,7 +302,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `LANE_METRES`                 | 3.6 m                                  | a lane where an original's four-wheelers run in lanes ([4. Length and time](#4-length-and-time))                                                                                                                                                                                                    |
 | `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four such lanes: the road an original with no lane lines usually draws ([4. Length and time](#4-length-and-time))                                                                                                                                                                 |
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                                               |
-| `VERTICAL_RADII`              | each original's                        | K's least vertical radii, one table (2026-12-02) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                              |
+| `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
 | `PASSAGES_APART`              | 200 m                                  | a road's cells this far apart along it are other passages: ENDURO RACER places no object on one ([its objects](enduro-racer-road-data.md#enduro-racers-objects))                                                                                                                                    |
 | `GATE_ROOM`                   | 2 m                                    | a [Section's cut](#sections-cuts) keeps this far from a gate                                                                                                                                                                                                                                        |
 | `PASSAGE_STEP`                | 1 m                                    | where a road [comes near itself](#sections-cuts) is sampled this often, well within a lane's least radius                                                                                                                                                                                           |
@@ -828,8 +828,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   - _The roads allowed:_ its grades within `GRADE_LIMIT`, 0 at the stretch's ends (a lap's free at its start and its
     end's the same), and along each cell falling by at most 1/crest
     and rising by at most 1/dip a metre, its original's least vertical radii's rates ([Vertical
-    curves](#vertical-curves), `VERTICAL_RADII`). ENDURO RACER's road takes no vertical radii (K, 2026-12-02): its
-    bounds are the grade limit and the ends alone.
+    curves](#vertical-curves), `VERTICAL_RADII`).
   - _Within its width:_ its look at most L* + its width, L* the best look of the roads allowed. Its width is the
     original's row step, the part of a row its program holds a line's row in (K, 2026-12-04 and 2026-12-05).
     OUTRUN's and TURBO OUTRUN's is 1/16 row: a line's row is its window word in sixteenths, the horizon's row 0xE0 less
@@ -1046,11 +1045,16 @@ An original's road bends up and down no tighter than its least radii, its own in
 the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's, and its grade lies within its
 limit, every original's `GRADE_LIMIT` for now (K, 2026-12-06):
 
-| Originals                                                                                                     | Crest | Dip  | Why                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------- | ----- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OUTRUN, TURBO OUTRUN, SUPER HANG-ON, CONTINENTAL CIRCUS, TOP SPEED, CHASE H.Q., POLE POSITION II, FINAL LAP 2 | 500 m | 50 m | K, 2026-12-02: on the crest a car at about 250 km/h is just weightless; the dip is the least round number above the seams the readings leave (TOP SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest dip, 26 m), so that the seams alone become curves and a dip's bottoming and its bounce stay |
-| ENDURO RACER                                                                                                  | none  | none | K, 2026-12-02: its bumps are its own                                                                                                                                                                                                                                                                                             |
-| CISCO HEAT                                                                                                    | none  | none | K, 2026-12-02; its own are Stage CR's to set                                                                                                                                                                                                                                                                                     |
+| Group             | Originals                                                  | Crest | Dip  |
+| ----------------- | ---------------------------------------------------------- | ----- | ---- |
+| Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II          | 600 m | 60 m |
+| Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q. | 500 m | 50 m |
+| Steep or off-road | ENDURO RACER                                               | 100 m | 10 m |
+
+A group's crest is the radius on which a car at the speed its kind of road is driven at is just weightless, v² = g·r:
+a circuit's 276 km/h, a public road's 252 km/h, a steep or off-road course's 113 km/h; its dip a tenth of its crest
+(K, 2026-12-07, `CREST_RADII`, `DIP_SHARE`). CISCO HEAT's are Stage CR's to set: a crest's 250 m and a dip's 25 m until
+then (K, 2026-12-04).
 
 A car may still leave the road past a dip. Each original's road with radii takes the rule whole, before its mounds are
 added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's

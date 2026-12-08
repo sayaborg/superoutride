@@ -15,28 +15,31 @@ export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
  * steepest streets' grade. Every original's for now, the vertical curves' rule's held grade (K, 2026-12-06).
  */
 export const GRADE_LIMIT = 0.3;
-/** The least radii a road bends up and down at, metres: a crest's and a dip's. */
-const roadRadii = (crest: number, dip: number) => Object.freeze({ crest, dip });
 /**
- * Each original's least vertical radii, metres, or none (K, 2026-12-02), both the screen's solve's bounds and the
- * vertical curves' rule's:
- * - a crest's 500 m, on which a car at about 250 km/h is just weightless, and a dip's 50 m, the least round number above
- *   the seams the readings leave (TOP SPEED's records' ends, about 2 m; CHASE H.Q.'s joins, 8 to 30 m; OUTRUN's sharpest
- *   dip, 26 m), so that the seams alone are curved and a dip's bottoming and its bounce stay;
- * - CISCO HEAT's a crest's 250 m and a dip's 25 m (K, 2026-12-04);
- * - none on ENDURO RACER's road, its bumps its own.
+ * The least radius a road bends over a crest at, metres, a group of originals' (K, 2026-12-07): the radius r on which a
+ * car at speed v is just weightless, v² = g·r, at the speed its kind of road is driven at: a circuit's 600 m (276 km/h),
+ * a public road's 500 m (252 km/h), a steep or off-road course's 100 m (113 km/h).
+ */
+const CREST_RADII = Object.freeze({ circuit: 600, road: 500, steep: 100 });
+/** A dip's least radius is a crest's over this (K, 2026-12-07). */
+const DIP_SHARE = 10;
+/** The least radii a road bends up and down at, metres: a crest's and a dip's, a crest's over `DIP_SHARE`. */
+const radiiOf = (crest: number) => Object.freeze({ crest, dip: crest / DIP_SHARE });
+/**
+ * Each original's least vertical radii, metres, both the screen's solve's bounds and the vertical curves' rule's: its
+ * group's (`CREST_RADII`); CISCO HEAT's a crest's 250 m (K, 2026-12-04) until Stage CR decides it.
  */
 export const VERTICAL_RADII = Object.freeze({
-  outrun: roadRadii(500, 50),
-  'turbo-outrun': roadRadii(500, 50),
-  'super-hang-on': roadRadii(500, 50),
-  'continental-circus': roadRadii(500, 50),
-  'top-speed': roadRadii(500, 50),
-  'chase-hq': roadRadii(500, 50),
-  'pole-position-ii': roadRadii(500, 50),
-  'final-lap-2': roadRadii(500, 50),
-  'cisco-heat': roadRadii(250, 25),
-  'enduro-racer': null,
+  outrun: radiiOf(CREST_RADII.road),
+  'turbo-outrun': radiiOf(CREST_RADII.road),
+  'super-hang-on': radiiOf(CREST_RADII.road),
+  'top-speed': radiiOf(CREST_RADII.road),
+  'chase-hq': radiiOf(CREST_RADII.road),
+  'continental-circus': radiiOf(CREST_RADII.circuit),
+  'pole-position-ii': radiiOf(CREST_RADII.circuit),
+  'final-lap-2': radiiOf(CREST_RADII.circuit),
+  'enduro-racer': radiiOf(CREST_RADII.steep),
+  'cisco-heat': radiiOf(250),
 });
 /** A road's cells at least this far apart along it are other passages (an object on one is on another passage), metres. */
 export const PASSAGES_APART = 200;

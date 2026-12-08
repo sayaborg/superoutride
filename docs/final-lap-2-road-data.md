@@ -269,12 +269,12 @@ thread):
 
 | Course | Look (level road's) | Vertical curves | Factor (a lap) | Steepest | Highest; lowest | Solved in |
 | ------ | ------------------- | --------------- | -------------- | -------- | --------------- | --------- |
-| JAPAN  | 2.246 (7.314)       | 14              | 0.494          | 4.0 %    | +12.5; −7.6 m   | 886 s     |
+| JAPAN  | 2.246 (7.314)       | 14              | 0.494          | 4.1 %    | +12.2; −7.5 m   | 886 s     |
 | MONACO | 1.039 (11.339)      | 3               | 0.874          | 9.6 %    | +62.7; −19.1 m  | 1,031 s   |
 | ITALY  | 1.189 (10.125)      | 3               | 0.508          | 4.7 %    | +2.1; −54.3 m   | 783 s     |
 | USA    | 1.306 (15.139)      | 2               | 1              | 9.8 %    | +57.6; −61.0 m  | 804 s     |
 
-JAPAN's two passages where it crosses itself (2,580.1 m and 4,928.2 m) lie at 5.3 m and 5.9 m.
+JAPAN's two passages where it crosses itself (2,580.1 m and 4,928.2 m) lie at 5.2 m and 5.8 m.
 
 ### Its skies
 
@@ -448,7 +448,7 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
 
   **Its place.** The picture and its band's two boards are laid once, where the lap as laid passes under itself (K,
   2026-12-04): of the two passages where it crosses itself (`crossings`, 2,580.1 m and 4,928.2 m), the lower before
-  the vertical curves (5.31 m against 5.87 m), 2,580.1 m, 87.6 m after its table's place. Its walls' stretch moves with
+  the vertical curves (5.23 m against 5.77 m), 2,580.1 m, 87.6 m after its table's place. Its walls' stretch moves with
   it, the metres its 0x190 units span either side of its table's place (2,571.9 m to 2,588.3 m). Each wall is an
   invisible solid wall (`walls` of `layCourse`) along its part's inner face, the opening's edge, over that stretch (K,
   2026-12-05): the original hits the car's centre where it lies 0x15E0 laterals from the object, this course the car's
