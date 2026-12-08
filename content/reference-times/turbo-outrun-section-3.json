@@ -1,57 +1,57 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "c9beafc5699684a0b2a3edb9da0b7b90bccbc1f3c0005d3243a47bc814d35df1",
+  "courseBuildSha256": "34603d1d0d36855b72ffcaab82eea6f64abc966b01a6a8562790290ab7040085",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
       "vehicleSha256": "3f6597be260577e7d8318fcbbe753ea9c14e3977f692141776ab8c4dc74368de",
-      "initialSeconds": 67.95480065458531,
+      "initialSeconds": 68.71241675176621,
       "after": [
-        ["miami-CP", [55.436478343091736]],
-        ["new-orleans-CP", [59.36301007831362]],
-        ["san-antonio-CP", [65.35971618900098]]
+        ["miami-CP", [57.23605463455304]],
+        ["new-orleans-CP", [59.40782533930454]],
+        ["san-antonio-CP", [59.36391466487834]]
       ]
     },
     {
       "vehicleId": "GSX1100SZ",
       "vehicleSha256": "21fcda572ba49cc8c29e56a59194bf9177147c5536cacad0126f70b467c11b3c",
-      "initialSeconds": 67.49301781563423,
+      "initialSeconds": 66.26231422536051,
       "after": [
-        ["miami-CP", [57.02874847901198]],
-        ["new-orleans-CP", [58.25687740191661]],
-        ["san-antonio-CP", [59.76388987370643]]
+        ["miami-CP", [57.01892398837684]],
+        ["new-orleans-CP", [58.408425435016724]],
+        ["san-antonio-CP", [59.59540215544297]]
       ]
     },
     {
       "vehicleId": "GPZ900R_A1",
       "vehicleSha256": "a2da664e42af19bba1b49808b82b1c506d80431ac9f6f6373f4630fba2cd0710",
-      "initialSeconds": 67.86262055778681,
+      "initialSeconds": 67.23622632529744,
       "after": [
-        ["miami-CP", [57.39753583084034]],
-        ["new-orleans-CP", [58.891988909715806]],
-        ["san-antonio-CP", [66.28524472967578]]
+        ["miami-CP", [57.41195793545111]],
+        ["new-orleans-CP", [59.621112822257075]],
+        ["san-antonio-CP", [59.445639012176485]]
       ]
     },
     {
       "vehicleId": "GSX_R750_1985",
       "vehicleSha256": "36d1b78d24b24f288aa709c0c7042756afb88315e18ef562977b997ea9d6e5c6",
-      "initialSeconds": 67.14376487122199,
+      "initialSeconds": 67.71044502723974,
       "after": [
-        ["miami-CP", [55.75680365088715]],
-        ["new-orleans-CP", [59.03899247406194]],
-        ["san-antonio-CP", [59.55386070019904]]
+        ["miami-CP", [55.765332254330005]],
+        ["new-orleans-CP", [59.5585492639851]],
+        ["san-antonio-CP", [59.6302271400115]]
       ]
     },
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "5eaf79606036c599f5c6f164b66924ea9a87ad9ab2e55df9527edc1d2d250816",
-      "initialSeconds": 60.558636949399144,
+      "initialSeconds": 60.5446353264604,
       "after": [
-        ["miami-CP", [51.14936193120303]],
-        ["new-orleans-CP", [58.54632791649]],
-        ["san-antonio-CP", [58.61476590464207]]
+        ["miami-CP", [51.17644720943934]],
+        ["new-orleans-CP", [58.45216815464684]],
+        ["san-antonio-CP", [58.202581257893655]]
       ]
     }
   ]
