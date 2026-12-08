@@ -38,10 +38,10 @@ import {
 } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
 import { pictureName, type PictureUse } from './turbo-outrun-boards.js';
 import type { PlacedObject } from './turbo-outrun-objects.js';
 import { readShadowSize, readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
+import { UNIT_METRES } from './turbo-outrun-cross-section.js';
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
 const MASTER_TEXELS = 1024 * 1024;

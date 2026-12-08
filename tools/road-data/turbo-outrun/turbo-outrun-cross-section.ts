@@ -7,6 +7,7 @@ import { checkRoadPicture, lanesOverTwoRoads, type RoadPicture } from '../shared
 import { nearestRoadLine } from '../out-run-hardware/road-line.js';
 import { TURBO_OUTRUN_ROAD_ROMS } from './turbo-outrun-rom.js';
 import type { RomSet } from '../shared/rom-set.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 
 /**
@@ -32,12 +33,18 @@ export const TURBO_OUTRUN_ROAD: RoadPicture = [
 
 /**
  * The lanes driven over two roads (`lanesOverTwoRoads`): the lane lines' middle 72.5, the outer lanes 141.5 units
- * (3.604 m) to the edge band at 214, b and e 145 (3.693 m), the median from 250, where the ground shows, its rule's
- * widths 72.5, 250 and 286. The width 218, most of the course's, is six lanes with the inner edge bands' 8-unit line
- * between c and d.
+ * (3.51 m) to the edge band at 214, b and e 145 (3.6 m), the median from 250, where the ground shows, its rule's widths
+ * 72.5, 250 and 286. The width 218, most of the course's, is six lanes with the inner edge bands' 8-unit line between c
+ * and d.
  */
 const LANES = lanesOverTwoRoads(TURBO_OUTRUN_ROAD);
 export const { lanes: drivenLanes, centreLaneAt, breaks: LANE_RULE_WIDTHS, inside: CENTRE_INSIDE } = LANES;
+/**
+ * Metres a road unit, its scale across ([4. Length and time](../../../docs/original-road-data.md#4-length-and-time)):
+ * its road is a public road whose middle lies within a lane, between its lane lines' middles, 145 units, a lane
+ * (`LANE_METRES`); its outer lanes, ending at its edge bands, are not measured.
+ */
+export const UNIT_METRES = LANE_METRES / (2 * LANES.line);
 
 /** Check the road's picture against the road ROM's nearest line (`checkRoadPicture`). */
 export const checkTurboOutrunRoadRom = (set: RomSet) =>

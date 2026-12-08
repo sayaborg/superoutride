@@ -30,7 +30,7 @@ import { drawnLower } from '../shared/joined-pictures.js';
 import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { readShadowSize, readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
+import { UNIT_METRES } from './turbo-outrun-cross-section.js';
 
 /** A strip's family: how many sizes its list holds and the nearest's place. */
 export interface StripFamily {

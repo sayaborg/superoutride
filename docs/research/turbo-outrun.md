@@ -229,7 +229,9 @@ Readable lettering on the pictures, for when the product's pictures are drawn ag
   r + 0.31 px). The eye is **71.9 road units** above a level road: 1.83 m at 0.0254717 m a unit, **1.96 m** with rows
   15/14 of a column.
 - The F40's body (0x23D6C, 88 × 39, 40 rows drawn) stands 1:1 on scanlines 184–223 (sprite RAM in the harness): 2.0 m
-  wide and 1.09 m tall at the road's scale (the real car 1.97 m and 1.124 m). The eye is 1.80 times its height.
+  wide and 1.09 m tall at the road's scale (the real car 1.97 m and 1.124 m). The eye is 1.80 times its height. At the
+  scale this game takes (Stage RW, K, 2026-12-08: the lane between its lane lines' middles, 145 units, 3.6 m, a unit
+  0.024828 m) the eye is 1.79 m (1.91 m) and the body 1.95 m wide and 1.06 m tall.
 - Along the road as OUTRUN's: no single camera distance; near the car about 13.9 m behind, a field of about 33°.
 
 ## Research only

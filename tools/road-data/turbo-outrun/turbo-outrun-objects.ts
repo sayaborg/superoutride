@@ -40,7 +40,7 @@ import {
 } from './turbo-outrun-constants.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { readKind, readSizeList } from './turbo-outrun-sprites.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
+import { UNIT_METRES } from './turbo-outrun-cross-section.js';
 
 /** Whether the scenery model's object `o` is a dip. */
 export const isDip = (main: Uint8Array, o: StandingObject) => readKind(main, o.item.kind).collision === DIP_CLASS;

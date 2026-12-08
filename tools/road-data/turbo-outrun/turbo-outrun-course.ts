@@ -35,6 +35,7 @@ import {
   checkTurboOutrunRoadRom,
   drivenLanes,
   TURBO_OUTRUN_ROAD,
+  UNIT_METRES,
 } from './turbo-outrun-cross-section.js';
 import { layTurboOutrun, type Piece } from './turbo-outrun-layout.js';
 import {
@@ -82,7 +83,7 @@ import { turboOutrunAccount } from './turbo-outrun-account.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { UNIT_METRES, ROAD_HALF } from '../out-run-hardware/constants.js';
+import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import {

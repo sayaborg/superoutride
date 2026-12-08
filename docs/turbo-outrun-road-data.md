@@ -192,10 +192,13 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   250 in three parts, 214 to 223 (2), to 246 in the lines' color (1) and to 250 (2); neither a centre line nor outer
   lines. Road 0's centre lies w left of P, road 1's w right, drawn together as [two
   roads](original-road-data.md#two-roads). At w = 218, most of the course's width, they show six lanes, the
-  lines at ±145.5 and ±290.5 and road 0's edge band 8 wide between the middle two.
+  lines at ±145.5 and ±290.5 and road 0's edge band 8 wide between the middle two. A road unit is `UNIT_METRES`
+  (`turbo-outrun-cross-section`): its road is a public road whose middle lies within a lane, between its lane lines'
+  middles, 145 units, a lane (`LANE_METRES`; [4. Length and time](original-road-data.md#4-length-and-time), K,
+  2026-12-08), so a unit is 24.828 mm; its outer lanes, ending at its edge bands, are not measured.
 - **Lanes.** The lanes over two roads' rule ([Two roads](original-road-data.md#two-roads)) from this road's picture:
   its lane lines' middle 72.5, its outer lanes' outer edge the edge band at 214 and its half width 250. a and f are
-  141.5 units (3.604 m), b and e 145 (3.693 m) from w = 72.5, and the roads' outer edges lie at ∓(w + 214). So w = 218 has no median: the original's six lanes
+  141.5 units (3.513 m), b and e 145 (3.6 m) from w = 72.5, and the roads' outer edges lie at ∓(w + 214). So w = 218 has no median: the original's six lanes
   there are one road. The centre lane b's centre is road 0's (−w) where both its lines show (w ≥ 72.5), else
   −(w + 72.5) / 2: the Section's `centerLateral`, taken from the joined width at every position the lanes' widths are
   written at.
@@ -206,20 +209,20 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   road 0's on every stage), by halves of OUTRUN's stripe period (6.320988 m) counted from GO along P. The next
   stage's colors come in over its change (Skies, [Sky baking](original-road-data.md#sky-baking)), the leg's first
   stage's at the course's.
-- **Materials.** ASPHALT under both roads (each centre ± 250 units), and between them where the ground there is
-  narrow ([Two roads](original-road-data.md#two-roads)); SAND beyond the outermost lanes to the car's
-  [lateral limit](original-road-data.md#the-ground-beside-the-road), 500 units from its road's centre, 286 units
-  (7.285 m) beyond the outermost lanes. The limit is OUTRUN's rule: 0x16266, called each tick from 0x157A4,
-  holds the car's x (0x260050) within the word it adds at 0x16274, 0x1DDF6 (500), of its road's centre, with no
-  narrower limit while the roads part. The instruction is encrypted, so the tool writes its address (`LATERAL_LIMIT`)
-  and reads the word, a plain table entry, from the ROMs. Both are K's decision (2026-10-25).
+- **Materials.** ASPHALT under both roads (each centre ± 250 units, its edge bands, its kerbs, among it; K, 2026-12-09),
+  and between them where the ground there is narrow ([Two roads](original-road-data.md#two-roads)); SAND beyond the
+  outermost lanes to the car's [lateral limit](original-road-data.md#the-ground-beside-the-road), 500 units from its
+  road's centre, 286 units (7.101 m) beyond the outermost lanes. The limit is OUTRUN's rule: 0x16266, called each tick
+  from 0x157A4, holds the car's x (0x260050) within the word it adds at 0x16274, 0x1DDF6 (500), of its road's centre,
+  with no narrower limit while the roads part. The instruction is encrypted, so the tool writes its address
+  (`LATERAL_LIMIT`) and reads the word, a plain table entry, from the ROMs. Both are K's decision (2026-10-25).
 - **Sections.** One a stage, joined by lane b, each from where the stage before it ends. Each is cut again where its
   road comes near itself ([the Sections' cuts](original-road-data.md#sections-cuts)); the cut ones are `<stage>-2` on. 5, 6, 6 and 7 Sections.
 - **Gates.** The grids by [the grid's rule](original-road-data.md#the-grid), on lanes a and b: the car grid's first
   slot at GO at lane b's centre, the left road's, the start line there, where the car stands at GO (a game's start
   clears its x with the RAM, 0x10E84, sets the width to its stage's start width, 450 at 0x1063C, and the width's first
   change then carries the car from 0 to the left road's centre, 0x1623C, as OUTRUN's); the car grid's second the 959
-  beside it, 128 units (3.26 m) to its left at its depth (0xC238 brings it onto the left road, 0xC28E, at the car's
+  beside it, 128 units (3.18 m) to its left at its depth (0xC238 brings it onto the left road, 0xC28E, at the car's
   depth 0x180, 0xC27C and 0x11D28, its x −0x80 at 0xC294 and 0xC29C; the encrypted instructions' value is written into
   the tool, `RIVAL_X`); the general form behind them from lane b to the sixteenth 168 m behind; and the bike grid's
   from the line. A leg's start
@@ -380,7 +383,7 @@ by the families OUTRUN's strips are ([Strips and patches](outrun-road-data.md#st
 nearest drawn again smaller, with its own dithering, so the families are read by their shape (where a crest, a tree or
 the edge of what lies beyond falls) rather than pixel by pixel. 9,952 strip pieces stand and 513 far strips.
 Each strip's board is made by [Strips](original-road-data.md#strips): the fog and the flower beds loop (K, 2026-10-24)
-and the others do not; the scenery's reach is 49.57 m (974 pixels of 2 road units; GRAND CANYON's 0x26A30 reaches farthest). The grass bank, the flower beds
+and the others do not; the scenery's reach is 48.31 m (974 pixels of 2 road units; GRAND CANYON's 0x26A30 reaches farthest). The grass bank, the flower beds
 and the far strip stand on their base; the dunes (1,924 pieces) stand out nearer on their original's middle, their
 rows below it lying on the nearer ground; the waves (735) lie on the ground ([Lying
 boards](original-road-data.md#lying-boards)) by their middle. Under what lies is the ground's
@@ -390,19 +393,19 @@ TURBO OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 
 | Strip                 | Meets the ground               | Loops | Board                     |
 | --------------------- | ------------------------------ | ----- | ------------------------- |
-| 2603a fog (far strip) | stands (floats)                | yes   | unit 994 × 135 (24.85 m)  |
-| 26fda grass bank      | stands                         | no    | wide 1985 × 138 (49.63 m) |
-| 2725a waves           | lies                           | no    | wide 1985 × 68 (49.63 m)  |
-| 272fa dunes           | stands out nearer (its anchor) | no    | wide 1985 × 68 (49.63 m)  |
-| 2743a flower beds     | stands                         | yes   | unit 448 × 65 (11.20 m)   |
+| 2603a fog (far strip) | stands (floats)                | yes   | unit 969 × 132 (24.23 m)  |
+| 26fda grass bank      | stands                         | no    | wide 1933 × 134 (48.33 m) |
+| 2725a waves           | lies                           | no    | wide 1933 × 66 (48.33 m)  |
+| 272fa dunes           | stands out nearer (its anchor) | no    | wide 1933 × 66 (48.33 m)  |
+| 2743a flower beds     | stands                         | yes   | unit 437 × 64 (10.93 m)   |
 
 - **Strip A** (routines 0x0C to 0x14, the grass bank and its flowers, 0x26FDA): VINEYARD's trees' family drawn the other
   way round, 9 sizes 224 wide and 3 to 63 rows, the nearest last; size k (1 to 7) is the nearest shrunk to k/8 with more
   beyond, size 0 too small to read (`stripFractions`, OUTRUN's families' rule). Its board is one wide picture of sizes 1
-  to 8 (1985 × 138 texels).
+  to 8 (1933 × 134 texels).
 - **Strip B** (routines 0x18 to 0x20: the waves 0x2725A, the dunes 0x272FA, the flower beds 0x2743A): OUTRUN's
   strips' family, 16 sizes, the nearest last, size k the nearest shrunk to (k + 1)/16 with more beyond. Their boards
-  are made from their sizes (the waves' and the dunes' one wide picture, 1985 × 68; the flower beds' unit 448 × 65).
+  are made from their sizes (the waves' and the dunes' one wide picture, 1933 × 66; the flower beds' unit 437 × 64).
 - **Across.** A strip's edge nearest the road stands at its item's x × 16 units from road 0's centre (x < 0, drawn
   mirrored on the left) or road 1's, whatever the road's width or b7; at its y. It is the anchor its routine sets
   (read from the program decrypted locally): its left edge where x ≥ 0, its right where x < 0 (0x6716, 0x6840 and
@@ -410,9 +413,9 @@ TURBO OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
   middle for 0x1C (the waves, the dunes and the flower beds).
 - **The far strip** (routine 0x24, the fog 0x2603A) is OUTRUN's clouds' family: 9 sizes 248 wide and 1 to 31 rows, the
   nearest squashed down, so the nearest repeats outward, a pixel 4 road units: one board of its nearest size's unit,
-  994 × 135 texels, looping. It approaches at half the rate, so it stands where it passes the car at that rate, its edge
+  969 × 132 texels, looping. It approaches at half the rate, so it stands where it passes the car at that rate, its edge
   32 of its pixels (128 units) from P, reaching across P (0x6D82: its bottom left edge at −0x20, or mirrored its bottom
-  right edge at +0x20), its base point (2 × 151 + 72) × 15/14 road units (10.2 m)
+  right edge at +0x20), its base point (2 × 151 + 72) × 15/14 road units (9.95 m)
   above the road ([The programs' clock](original-road-data.md#the-programs-clock)), its item's x unused.
 - **Boards.** `toutrun-strip-<size list>` and `-mirrored`, by chosen lines as the other boards.
 
