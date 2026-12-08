@@ -10,9 +10,8 @@ import { laneWidths, type MaskChange, type MaskLanes } from '../shared/lane-mask
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Band, Material } from '../shared/road-surface.js';
 import type { Lateral } from '../../../src/course/course-document.js';
-import { LANE_METRES } from '../shared/shared-constants.js';
 import { RECORD_METRES } from './chase-hq-plan.js';
-import { laneLaterals, lateralMetres, POSITION_METRES, type ChaseHqRecord } from './chase-hq-road.js';
+import { POSITION_METRES, type ChaseHqRecord, type ChaseHqScale } from './chase-hq-road.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);
@@ -32,7 +31,7 @@ const FORK = 3;
  * over the 0x1000 positions ending at its record (S 0x3D88 to 0x3D92), at once where it or the record before begins or
  * ends a second road or its kind is 7 (S 0x3E58 to 0x3E60).
  */
-export function maskLanes(main: Uint8Array, sub: Uint8Array): MaskLanes & { readonly smoothing: number } {
+export function maskLanes(scale: ChaseHqScale, sub: Uint8Array): MaskLanes & { readonly smoothing: number } {
   instruction(sub, 0x3d8a, [0x0247, 0x1fe0], "a change's stretch's positions (andi.w #$1fe0)");
   const [stretch] = instruction(sub, 0x3d8e, [0x0c47, null], "a change's stretch (cmpi.w)");
   instruction(sub, 0x3e58, [0x0c13, UNSMOOTHED], 'a record of no smoothing (cmpi.b #7)');
@@ -41,7 +40,7 @@ export function maskLanes(main: Uint8Array, sub: Uint8Array): MaskLanes & { read
     names: LANES,
     bits: BITS,
     centre: CENTRE,
-    width: laneLaterals(main) * lateralMetres(main),
+    width: scale.lane,
     placement: 'ending',
     perLane: false,
     smoothing: stretch * POSITION_METRES,
@@ -62,8 +61,8 @@ export function drawnMask(sub: Uint8Array, record: ChaseHqRecord) {
  * one before, at its start, over the 12.3 m ending there; at a fork, a merge or a kind 7 too, where the original makes
  * it at once (`atOnce`), as the format's Link joins roads of the same lanes alone (K, 2026-11-08).
  */
-export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly ChaseHqRecord[]) {
-  const lanes = maskLanes(main, sub);
+export function maskChanges(scale: ChaseHqScale, sub: Uint8Array, records: readonly ChaseHqRecord[]) {
+  const lanes = maskLanes(scale, sub);
   const changes: MaskChange[] = [];
   const atOnce: number[] = [];
   records.forEach((r, i) => {
@@ -78,20 +77,18 @@ export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly
  * A record's limits, metres right of P: the main program holds the car within its mask's outermost lanes' centres
  * 0xDE0 laterals out (M 0x8B50), and in a tunnel 0x1E0 out (M 0x9B5A).
  */
-export function recordLimits(main: Uint8Array, record: ChaseHqRecord): readonly [number, number] {
+export function recordLimits(main: Uint8Array, scale: ChaseHqScale, record: ChaseHqRecord): readonly [number, number] {
   const [beyond] = instruction(main, 0x8b50, [0x0681, 0xf220, null], "the limits beyond the lanes' centres (addi.l)");
   const [wall] = instruction(main, 0x9b5a, [0x0681, 0xfe20, null], "a tunnel's walls (addi.l)");
   const set = BITS.map((bit, k) => ((record.mask >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
   if (set.length === 0) throw romDiffers('A record sets no lane');
-  const metres = lateralMetres(main);
-  const lane = LANE_METRES;
-  const out = (record.event === TUNNEL ? wall : beyond) * metres;
-  return [(set[0]! - CENTRE + 0.5) * lane - out, (set.at(-1)! - CENTRE + 0.5) * lane + out];
+  const out = (record.event === TUNNEL ? wall : beyond) * scale.lateral;
+  return [(set[0]! - CENTRE + 0.5) * scale.lane - out, (set.at(-1)! - CENTRE + 0.5) * scale.lane + out];
 }
 
 /** Where a course's limits change at once: each record's start whose limits differ from the record's before. */
-export function limitCuts(main: Uint8Array, records: readonly ChaseHqRecord[]) {
-  const limits = records.map((r) => recordLimits(main, r));
+export function limitCuts(main: Uint8Array, scale: ChaseHqScale, records: readonly ChaseHqRecord[]) {
+  const limits = records.map((r) => recordLimits(main, scale, r));
   return limits.flatMap((l, i) =>
     i > 0 && (l[0] !== limits[i - 1]![0] || l[1] !== limits[i - 1]![1]) ? [i * RECORD_METRES] : [],
   );
@@ -100,15 +97,16 @@ export function limitCuts(main: Uint8Array, records: readonly ChaseHqRecord[]) {
 /** A Section's limits from station `from` to `to`, its records' one pair of limits, held straight. */
 export function spanLimits(
   main: Uint8Array,
+  scale: ChaseHqScale,
   records: readonly ChaseHqRecord[],
   from: number,
   to: number,
   ground: GroundAlong,
 ): ProgramLimits {
   const first = Math.floor(from / RECORD_METRES + 1e-9);
-  const [left, right] = recordLimits(main, records[first]!);
+  const [left, right] = recordLimits(main, scale, records[first]!);
   for (let i = first; i * RECORD_METRES < to - 1e-9; i++) {
-    const l = recordLimits(main, records[i]!);
+    const l = recordLimits(main, scale, records[i]!);
     if (l[0] !== left || l[1] !== right)
       throw romDiffers(`The limits change within a Section at ${i * RECORD_METRES} m`);
   }
@@ -179,6 +177,7 @@ export interface BandPiece {
  */
 export function spanBands(
   sub: Uint8Array,
+  scale: ChaseHqScale,
   records: readonly ChaseHqRecord[],
   span: Span,
   edge: number,
@@ -228,7 +227,7 @@ export function spanBands(
   // The outermost bands' metres across, the record's drawn mask's at the Section's start.
   const r = record(span.from);
   const set = BITS.map((bit, k) => ((drawnMask(sub, r) >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
-  const [l, rr] = [(set[0]! - CENTRE) * LANE_METRES, (set.at(-1)! - CENTRE + 1) * LANE_METRES];
+  const [l, rr] = [(set[0]! - CENTRE) * scale.lane, (set.at(-1)! - CENTRE + 1) * scale.lane];
   const band = (from: number, to: number): Band => ({ left: from, right: to, colors: [], material: roadMaterial(r) });
   return {
     pieces,
@@ -251,7 +250,7 @@ export const beside = (l: Lateral, by: number): Lateral =>
  * record's) is not 0: to the right of the course's P, else to its left (`beside`). Then it is drawn no more.
  */
 export function roadNotTaken(
-  main: Uint8Array,
+  scale: ChaseHqScale,
   sub: Uint8Array,
   records: readonly ChaseHqRecord[],
   other: readonly ChaseHqRecord[],
@@ -276,8 +275,8 @@ export function roadNotTaken(
   const drawn = Math.ceil((positions * POSITION_METRES) / RECORD_METRES - 1e-9);
   if (sections.slice(fork, fork + drawn).some((s) => s !== sections[fork]))
     throw romDiffers("A road not taken's camera passes from one section to another");
-  const lanes = maskLanes(main, sub);
-  const changes = maskChanges(main, sub, other);
+  const lanes = maskLanes(scale, sub);
+  const changes = maskChanges(scale, sub, other);
   const widths = laneWidths(lanes, 0, changes.first, changes.changes, []);
   const width = (k: number, s: number) => {
     const pieces = widths[k]!.pieces;
@@ -292,8 +291,7 @@ export function roadNotTaken(
     step: stepPositions * POSITION_METRES,
     steps: positions / stepPositions,
     /** Its P's lateral, metres right of the course's, `k` steps after its start. */
-    offset: (k: number) =>
-      sign * sword(sub, table + 2 * Math.min(k, positions / stepPositions - 1)) * lateralMetres(main),
+    offset: (k: number) => sign * sword(sub, table + 2 * Math.min(k, positions / stepPositions - 1)) * scale.lateral,
     /** Its lanes' edges at station `s`, metres either side of its P. */
     edges: (s: number): readonly [number, number] => [
       -LANES.slice(0, CENTRE).reduce((sum, _, k) => sum + width(k, s), 0),

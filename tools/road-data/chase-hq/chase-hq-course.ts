@@ -4,7 +4,7 @@
  * laid by `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, its skies
  * and its things in their Sections.
  */
-import { GRADE_LIMIT, LANE_METRES, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type {
   CoursePosition,
   EnvironmentDocument,
@@ -80,7 +80,7 @@ import {
   CHASE_HQ_GOAL,
   CHASE_HQ_SIDES,
   courseSections,
-  lateralMetres,
+  chaseHqScale,
   POSITION_METRES,
   readRoadPalette,
   readRoads,
@@ -150,6 +150,7 @@ export function chaseHqCourses(set: RomSet) {
     tiles = assembleChaseHqTiles(set);
   const roads = readRoads(main);
   const picture = chaseHqRoadPicture(main, sub, set.data(CHASE_HQ_ROAD_ROM));
+  const scale = chaseHqScale(main, picture.programLane);
   const levels = chaseHqRoadLevels(sub);
   const tickMetres = TOP_SPEED * POSITION_METRES;
   const outputs = new OriginalOutputs();
@@ -169,7 +170,7 @@ export function chaseHqCourses(set: RomSet) {
       .slice(0, Math.floor(CHASE_HQ_GOAL / RECORD_METRES) + 1);
   // The things each course's records place, and their kinds' pictures, a pixel at its full size by the projection.
   const place = chaseHqPlacements(main);
-  const metresAcross = lateralMetres(main);
+  const metresAcross = scale.lateral;
   // A record's things, put out as the camera enters the record six behind it, from the table of the road the camera
   // is on (0x10A019, turned to the chase road as the camera enters it, M 0x8F12 to 0x8F24); none of record 6's, as the
   // camera starts in record 0.
@@ -222,7 +223,7 @@ export function chaseHqCourses(set: RomSet) {
     if (thing.across === 'gate' || thing.across === 'bank') {
       const band = bandOf.get(thing.kind)!;
       // A bank floats at its height above the road, its picture's clear rows above that.
-      const height = (thing.height ?? 0) * heightMetres(main);
+      const height = (thing.height ?? 0) * heightMetres(scale);
       return band.names.map((image, k) => ({
         image,
         palette: band.palette,
@@ -282,7 +283,7 @@ export function chaseHqCourses(set: RomSet) {
       .flatMap(([road, section]) => roads[road]![section]!.records)
       .slice(0, records.length);
     const notTaken = roadNotTaken(
-      main,
+      scale,
       sub,
       records,
       other,
@@ -294,15 +295,15 @@ export function chaseHqCourses(set: RomSet) {
     // The own car alone at GO in its stage's start's rightmost lane, the general form on it and its left neighbour.
     const lanesAtStart = setLanes(sub, first);
     const own = lanesAtStart.at(-1)!;
-    const ownLateral = (LANES.indexOf(own) - 3 + 0.5) * LANE_METRES;
-    const [limitLeft, limitRight] = recordLimits(main, first);
+    const ownLateral = (LANES.indexOf(own) - 3 + 0.5) * scale.lane;
+    const [limitLeft, limitRight] = recordLimits(main, scale, first);
     const stand = (s: number): StartGrids => ({
       origin: { s, lateral: { lane: own, side: 'center', offset: 0 } },
       originals: { car: { places: [{ ahead: 0, right: 0 }] } },
       limits: [ownLateral - limitLeft, limitRight - ownLateral],
       lanes: [LANES[LANES.indexOf(own) - 1]!, own],
-      meet: -LANE_METRES / 2,
-      laneWidth: LANE_METRES,
+      meet: -scale.lane / 2,
+      laneWidth: scale.lane,
     });
     // Laid on back for its grids and the camera behind their rearmost slot, as TURBO OUTRUN's leg is.
     const back = Math.ceil(gridReach(stand(0)) + cameraDistance(CAMERA_DEFINITION));
@@ -344,7 +345,7 @@ export function chaseHqCourses(set: RomSet) {
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
     // grade a step, which they are compared with.
     const read = heightChanges(
-      main,
+      scale,
       sub,
       records.map((r) => r.grade),
       (k) => back + k * RECORD_METRES,
@@ -354,14 +355,14 @@ export function chaseHqCourses(set: RomSet) {
       kinks: read.kinks.map((k) => ({ ...k, change: factor * k.change })),
     };
     const grades = stepGrades(
-      main,
+      scale,
       sub,
       [...records, records.at(-1)!].map((r) => r.grade),
     ).map((g) => factor * g);
     const station = (p: number) => back + p * STEP_METRES;
     // Its lanes, limits and ground.
-    const masks = maskChanges(main, sub, records);
-    const limitsCut = limitCuts(main, records);
+    const masks = maskChanges(scale, sub, records);
+    const limitsCut = limitCuts(main, scale, records);
     // A record's start on the heights' steps, so that the Sections' cuts are the profile's breaks to the bit.
     const recordStation = (s: number) =>
       station(Math.round(s / RECORD_METRES) * Math.round(RECORD_METRES / STEP_METRES));
@@ -392,7 +393,7 @@ export function chaseHqCourses(set: RomSet) {
       if (!drawn) return [];
       const lateral = offsetAt(s) + thing.lateral * metresAcross;
       const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null }));
-      const [limitLeft, limitRight] = recordLimits(main, recordAt(at(s)));
+      const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(s)));
       const half = (thing.hit?.half ?? 0) * metresAcross;
       if (
         thing.hit?.middles.some(
@@ -436,7 +437,7 @@ export function chaseHqCourses(set: RomSet) {
       left: groundRuns.left.map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const),
       right: groundRuns.right.map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const),
     };
-    const reach = Math.max(...records.map((r) => Math.max(...recordLimits(main, r).map(Math.abs))));
+    const reach = Math.max(...records.map((r) => Math.max(...recordLimits(main, scale, r).map(Math.abs))));
     // Its skies and colors: the stage's start's, then each change of set, mode, scene or road palette where its record
     // starts, over the ticks it takes (the scene's fade, the road palette's steps, the longer) at top speed without
     // the turbo; changes the next of which begins before it has ended joined into one (`joinedChanges`).
@@ -513,7 +514,7 @@ export function chaseHqCourses(set: RomSet) {
     // A record's drawn mask's sides, metres right of P.
     const maskSides = (r: ChaseHqRecord): readonly [number, number] => {
       const set = setLanes(sub, r).map((l) => LANES.indexOf(l));
-      return [(set[0]! - 3) * LANE_METRES, (set.at(-1)! - 2) * LANE_METRES];
+      return [(set[0]! - 3) * scale.lane, (set.at(-1)! - 2) * scale.lane];
     };
     // The course's lanes' sides at station `s`, metres right of P.
     const laneSides = (s: number): readonly [number, number] => [
@@ -627,7 +628,7 @@ export function chaseHqCourses(set: RomSet) {
     // A road's picture as the TC0150ROD draws it at its nearest row, metres from its centre: an edge band, its body
     // over six lanes with the lines its body line draws (those beyond six lanes lie under its edges), an edge band. A
     // road laid where it passes (`compositeOf`) draws its lines only within its body's sides, each clipped to them.
-    const half = 3 * LANE_METRES;
+    const half = 3 * scale.lane;
     const lines = picture.lines.filter((l) => l.left >= -half && l.right <= half);
     const road: RoadPicture = [
       { at: -half - edge, right: 'edge' },
@@ -818,7 +819,7 @@ export function chaseHqCourses(set: RomSet) {
       // that from the course's edge band to the road not taken's lanes, sides that never cross where the ground
       // narrows to nothing.
       const material = roadMaterial(other[Math.floor(at(a) / RECORD_METRES + 1e-9)]!);
-      const [limitLeft, limitRight] = recordLimits(main, recordAt(at(a)));
+      const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(a)));
       const onRight = notTaken.beside === 'right';
       const outward = (f: (s: number) => number) =>
         straightThrough(knots.map((s) => [s, (onRight ? 1 : -1) * f(s)] as const));
@@ -910,6 +911,7 @@ export function chaseHqCourses(set: RomSet) {
           span.from >= narrowing - 1e-6 && span.to <= forkAt + 1e-6 ? maskSides(recordAt(at(forkAt) - 1)) : undefined;
         const bands = spanBands(
           sub,
+          scale,
           records,
           { from: at(span.from), to: at(span.to) },
           picture.edgeMetres,
@@ -943,7 +945,7 @@ export function chaseHqCourses(set: RomSet) {
         const notTakenParts = drawn
           ? roadNotTakenParts(twoRoads, present, span.to, frame)
           : { strips: [], over: [], boundaries: [] };
-        const [left, right] = recordLimits(main, recordAt(at(span.from)));
+        const [left, right] = recordLimits(main, scale, recordAt(at(span.from)));
         // The ground beyond the road's outermost bands, striped.
         const beyond = [-1, 1].flatMap((sideOf) =>
           parted(
@@ -1129,6 +1131,7 @@ export function chaseHqCourses(set: RomSet) {
     report: {
       account,
       positionMetres: Number(POSITION_METRES.toPrecision(6)),
+      laneMetres: round3(scale.lane),
       edgeMetres: round3(picture.edgeMetres),
       skies: skies.size,
       skyBands: skyBands.bands,

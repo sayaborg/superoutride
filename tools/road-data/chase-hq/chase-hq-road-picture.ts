@@ -117,26 +117,43 @@ export interface BodyLine {
   readonly pen: number;
 }
 
-/**
- * The body line's lines (`roadLines`): each run of a pen but its surface's (3) between the ground's (0), metres from
- * its middle at the road's centre by the row's lane (`lanePixels`); the same each side.
- */
-function bodyLines(body: Uint8Array, lanePixels: number): BodyLine[] {
-  const out: BodyLine[] = [];
-  const metres = (x: number) => ((x - LINE_PIXELS / 2) / lanePixels) * LANE_METRES;
+/** A run of the body line's pens but its surface's (3) between the ground's (0), pixels from its start. */
+interface BodyRun {
+  readonly from: number;
+  readonly to: number;
+  readonly pen: number;
+}
+
+/** The body line's lines (`roadLines`): each run of a pen but its surface's (3) and the ground's (0), the same each side. */
+function bodyRuns(body: Uint8Array): BodyRun[] {
+  const out: BodyRun[] = [];
   for (let x = 0; x < LINE_PIXELS;) {
     let end = x;
     while (end < LINE_PIXELS && body[end] === body[x]) end++;
-    if (body[x] !== 0 && body[x] !== SURFACE_PEN) out.push({ left: metres(x), right: metres(end), pen: body[x]! });
+    if (body[x] !== 0 && body[x] !== SURFACE_PEN) out.push({ from: x, to: end, pen: body[x]! });
     x = end;
   }
   if (
     out.some(
-      (l, i) => Math.abs(l.left + out[out.length - 1 - i]!.right) > 1e-9 || l.pen !== out[out.length - 1 - i]!.pen,
+      (l, i) =>
+        Math.abs(l.from - LINE_PIXELS / 2 + (out[out.length - 1 - i]!.to - LINE_PIXELS / 2)) > 1e-9 ||
+        l.pen !== out[out.length - 1 - i]!.pen,
     )
   )
     throw romDiffers("The road's body line's two sides differ");
   return out;
+}
+
+/**
+ * The lane nearest the road's middle, pixels between its lines' middles: CHASE H.Q.'s road is a public road whose middle
+ * lies on a line (its body line's line over its centre), the lane beside it from that line's middle to the next's.
+ */
+function middleLanePixels(runs: readonly BodyRun[]) {
+  const middle = (r: BodyRun) => (r.from + r.to) / 2 - LINE_PIXELS / 2;
+  const centre = runs.findIndex((r) => r.from < LINE_PIXELS / 2 && r.to > LINE_PIXELS / 2);
+  if (centre < 0 || Math.abs(middle(runs[centre]!)) > 1e-9 || !runs[centre + 1])
+    throw romDiffers("The road's middle lies on no line with a line beside it");
+  return middle(runs[centre + 1]!);
 }
 
 /**
@@ -192,12 +209,22 @@ export function chaseHqRoadPicture(main: Uint8Array, sub: Uint8Array, rod: Uint8
   const dirtBody = roadLines(rod, dirt.tile(tile)).body;
   const count = (p: number) => dirtBody.filter((q) => q === p).length;
   const dirtPen = [0, 1, 2, 3].reduce((best, p) => (count(p) > count(best) ? p : best), 0);
+  // A pixel of its nearest row, metres: its lane nearest its middle a lane (`LANE_METRES`, K, 2026-12-08).
+  const runs = bodyRuns(body);
+  const pixel = LANE_METRES / middleLanePixels(runs);
   return {
     bankPositions: bankPositions(sub),
     dark,
     dirt: source(entry(dirt.line, dirtPen)),
-    edgeMetres: (left.length / lanePixels) * LANE_METRES,
-    lines: bodyLines(body, lanePixels),
+    /** The program's lane, its nearest row's widths' step (`lanePixels`), metres. */
+    programLane: lanePixels * pixel,
+    edgeMetres: left.length * pixel,
+    /** The body line's lines, metres right of its centre. */
+    lines: runs.map((r) => ({
+      left: (r.from - LINE_PIXELS / 2) * pixel,
+      right: (r.to - LINE_PIXELS / 2) * pixel,
+      pen: r.pen,
+    })),
     banks,
     stageColors: (stage: number) => [0, 1].map((k) => rgb555Of(word(main, stageWords + 4 * stage + 2 * k))),
   };

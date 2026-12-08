@@ -10,7 +10,6 @@ import { metresAPosition } from '../shared/road-position.js';
 import { nextSections, sectionRecords, type RawRecord } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import { FRAMES_A_SECOND } from '../taito/z-system-display.js';
-import { LANE_METRES } from '../shared/shared-constants.js';
 
 /** Its roads, a road's sections, and the stages: road `s` is stage `s`'s approach road, road `s + 5` its chase road. */
 export const ROADS = 10;
@@ -44,8 +43,15 @@ export function laneLaterals(main: Uint8Array) {
   return left;
 }
 
-/** A road lateral, metres: a lane's width over its slot's laterals. */
-export const lateralMetres = (main: Uint8Array) => LANE_METRES / laneLaterals(main);
+/** CHASE H.Q.'s scale across: its program's lane (a lane mask's slot) and a road lateral, metres. */
+export interface ChaseHqScale {
+  readonly lane: number;
+  readonly lateral: number;
+}
+
+/** The scale across of a program's lane of `lane` metres (its road picture's `programLane`): a lateral its slot's share. */
+export const chaseHqScale = (main: Uint8Array, lane: number): ChaseHqScale =>
+  Object.freeze({ lane, lateral: lane / laneLaterals(main) });
 
 /** A record as the programs read it. */
 export interface ChaseHqRecord {
