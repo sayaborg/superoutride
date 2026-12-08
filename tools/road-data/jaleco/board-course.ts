@@ -456,14 +456,15 @@ export function layBoardCourse(stage: BoardStage) {
   }
   const path = new CoursePath(pieces);
   const laidLength = path.length;
-  // Its heights, metres, as its original gives them.
+  // Its heights, metres, as its original gives them; level where it is laid back, which its original's tables do not
+  // hold (K, 2026-12-08), its grade at its start a kink there.
   const bends: Bend[] = heights.bends.map((b) => ({
     from: station(b.from),
     to: station(b.to),
     curvature: b.curvature,
   }));
   const kinks: Kink[] = heights.kinks.map((k) => ({
-    at: k.at === 0 ? 0 : station(k.at),
+    at: station(k.at),
     change: k.change,
   }));
   // Where each road's picture changes, and where they part and meet: the Sections' cuts.
