@@ -7994,8 +7994,8 @@
         },
         {
           "kind": "sprite",
-          "image": "toutrun-27e30",
-          "palette": "p365",
+          "image": "toutrun-27dfe",
+          "palette": "p362",
           "at": { "joint": "s0", "offset": 182.493827 },
           "lateral": -13.856604,
           "groundOffset": 5.130728,

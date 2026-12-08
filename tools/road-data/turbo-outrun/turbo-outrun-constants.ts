@@ -123,7 +123,7 @@ export const SOLID = 1;
 export const THROWN: readonly number[] = [3, 11, 12, 13, 14, 15, 16, 17];
 
 /**
- * What the countdown's encrypted motion makes of a start figure's record by its last tick, the signal at GO: the
+ * What the countdown's encrypted motion makes of a start figure's record by its last tick, at GO (but a signal's, below): the
  * fields it changes (x and height in road units, its picture's size list, its palette), whether it is drawn mirrored
  * and its pixel (road units a pixel of its largest size spans, rounded as the run gave them), the values the stage's
  * description took from the original's program run on a 68000, kept as the run's (K, 2026-11-01); and the figure's
@@ -144,8 +144,12 @@ const moved = (
   pixel: number,
   changes: Omit<StartMotion, 'figure' | 'mirrored' | 'pixel'> = {},
 ): StartMotion => ({ figure, mirrored, pixel, ...changes });
-/** The signal and the ready girls, alike at every leg's start but the second's. */
-const SIGNAL = moved('signal', false, 2, { sizes: 0x27e30, palette: 0x16d });
+/**
+ * The signal and the ready girls, alike at every leg's start but the second's. No tick of the countdown with the
+ * signal's lamps off was read, so the signal keeps its record's own picture and palette, as the countdown first shows
+ * it (K, 2026-12-05).
+ */
+const SIGNAL = moved('signal', false, 2);
 const READY = [104, 149, 194, 244].map((x) => moved('ready girl', false, 1.333, { x }));
 /** OKLAHOMA CITY's crowd's heights, each bobbing from its record's. */
 const CROWD = [292, 280, 280, 280, 280, 284, 284, 288, 288, 288, 284];
@@ -162,7 +166,7 @@ export const START_MOTION: readonly (readonly StartMotion[])[] = Object.freeze([
     moved('flag waver', true, 1.232, { x: 157, sizes: 0x25edc }),
   ],
   [
-    moved('signal lights', false, 1.156, { palette: 0x094 }),
+    moved('signal lights', false, 1.156),
     READY[0]!,
     READY[1]!,
     moved("driver's head", true, 1.49, { x: -141 }),

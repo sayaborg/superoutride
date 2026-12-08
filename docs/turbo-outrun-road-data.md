@@ -68,8 +68,10 @@ what this chapter says of its code was found. Both CPUs are 68000s; the main CPU
   line, word 0x007F, word palette, long size list, long routine, long, word}, lying from the start table's end (leg 0)
   or the previous leg's start items' end to its own items, each checked by its word 0x007F (`readStartFigures`): 5, 9,
   4 and 25. The countdown's encrypted code (0x5446) moves them; each keeps its record's line and what the motion leaves,
-  and takes the described values for what it changes by the countdown's last tick, the signal at GO, with
-  whether it is drawn mirrored and its pixel (`START_MOTION`).
+  and takes the described values for what it changes by the countdown's last tick, at GO, with
+  whether it is drawn mirrored and its pixel (`START_MOTION`). The signal and the signal lights are the exception: no
+  tick with their lamps off is read, so they keep their record's own picture and palette, the countdown's first (K,
+  2026-12-05).
 
 ## TURBO OUTRUN's sprites
 
@@ -316,7 +318,7 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   rules](original-road-data.md#pictures-from-the-extract) ([Shadows](architecture.md#shadows)). K's table keeps pen 10 a color in the cars standing as scenery (23C0E,
   240BE, 241EA, 24348, 243AC, 2450A, 2456E, 2469A, 246FE, 2482A, 2488E, 249BA, 24A1E, 275D4, 27606, 27CBE), the heaps of
   snow and stone (2712E, at 1 unit a pixel too, 27160, 27192), 24C44, 2523E, 26904, 26FA8, 2766A, 2769C, 27A84, 27AB6,
-  27E30 and 2801A, and the figures holding up boards (27E62, 27E94, 27EC6 and 27EF8 at 1 unit a pixel, 27F8E, at 1.333
+  27DFE and 2801A, and the figures holding up boards (27E62, 27E94, 27EC6 and 27EF8 at 1 unit a pixel, 27F8E, at 1.333
   units too).
 - **Boards** (`turboOutrunBoards`). `toutrun-<size list, five hex digits>`, with `-u<thousandths>` where a pixel is not
   2 road units, then `-mirrored`, `-shadowed` and `-unshaded` as shown (`pictureNames`): its largest size's pixels onto its texel grid by [chosen
