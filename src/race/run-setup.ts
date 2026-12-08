@@ -56,7 +56,8 @@ export interface RunEntry extends EntryVehicle {
 /** An entry's messages by event, as its series names them, a speaker left out named by its vehicle (`runMessages`). */
 export interface RunMessages {
   readonly join: RunMessage | null;
-  readonly part: RunMessage | null;
+  /** At a fork, by which of the entry and the player passes there first (`EntryMessages`). */
+  readonly fork: { readonly ahead: RunMessage | null; readonly behind: RunMessage | null } | null;
 }
 export interface RunMessage {
   readonly speaker: string;
@@ -72,7 +73,11 @@ export function runMessages(messages: EntryMessages | null, vehicle: CompiledVeh
   const { manufacturer, model } = vehicle.listing.metadata;
   const named = (message: EntryMessage | null) =>
     message && Object.freeze({ speaker: message.speaker ?? `${manufacturer} ${model}`, text: message.text });
-  return Object.freeze({ join: named(messages.join), part: named(messages.part) });
+  const { join, fork } = messages;
+  return Object.freeze({
+    join: named(join),
+    fork: fork && Object.freeze({ ahead: named(fork.ahead), behind: named(fork.behind) }),
+  });
 }
 
 /** A traffic vehicle candidate: its run vehicle, its sprite colors and its driver, compiled once. */

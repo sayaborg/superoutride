@@ -154,7 +154,7 @@ K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's 
   ([HUD](product.md#9-hud), [Browser](browser.md#hud)); the RIVAL distance line is gone. STAGE leaves POS's row no
   room, so the distance stands under the value, from its left (row 3, ornate small, WHITE).
 - SM-2, done: the marker over the opponent, RIVAL in a DUEL and its rank's ordinal in a RACE (`1st`, `2nd` …).
-- SM-3, done: an entry's join and part messages (series version 24,
+- SM-3, done: an entry's join and part messages (series version 24; the part message became the fork messages in RO-6,
   [Series documents](content-and-gameplay.md#series-documents)), two centred lines on rows 10 and 11, the speaker
   ornate small SUNSET over the line ornate small WHITE, 5 s each for now (Stage RO), one at a time in order
   ([Browser](browser.md#hud)). RENDEZVOUS IN OUTRUN's are Stage RO's.
@@ -179,11 +179,14 @@ K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on the
 - RO-5, done (K, 2026-12-08): stage 1's rival also appears 50 m ahead, from 1130 m into COCONUT BEACH, 116 m before
   the median closes; the GTO runs from stage 4 to the GOAL; three come back at stage 5, COUNTACH +74 (ALL: "Miss us?"),
   911 +62 and ESPRIT +50.
+- RO-6, done (K, 2026-12-08): the part message became the fork messages (series version 27, `fork: {ahead, behind}`),
+  by which of the rival and the player passes its fork first; the GTO says its own at stage 4's fork and drives on.
+  Leaving stays `stages`'.
 
 Provisional, K to set in DEV: the offsets (stages 1 to 4 +50 m; stage 5 +74, +62, +50 m), the closing speed Δ
 (8 m/s), stage 1's point (1130 m into COCONUT BEACH) and the messages' 5 s. For K to look at in DEV: the rivals
 seen ahead on the road coming in and joining before the roads become one, stage 5's queue, the partings both ways and
-the messages.
+the messages, at each fork both ways.
 
 ## Stage TW — Tunnels through windows
 

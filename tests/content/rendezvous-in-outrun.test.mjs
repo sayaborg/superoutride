@@ -118,12 +118,29 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   }
 });
 
-test('every class shows the same messages: each stage 1 to 3 rival, by its name, joins and parts, the GTO joins; at 5 all say one', () => {
+test('every class shows the same messages: each stage 1 to 4 rival, by its name, joins and says at its fork who passed first; at 5 all say one', () => {
+  // Its join, and at its fork its line where it passes first and where the player does (K, 2026-12-08).
   const lines = {
-    TURBO_ESPRIT_1984: ['Hey there! Mind if I tag along?', 'This is me. Take it easy, mate.'],
-    '911_TURBO_3_3_1986': ["Nice car. Let's see what it can do.", 'Good drive. Until next time.'],
-    COUNTACH_5000_QV_1985: ['Ciao, bello! Room for one more?', "Arrivederci! Don't miss me too much!"],
-    FERRARI_GTO_1984: ['Some roads are too good to drive alone.'],
+    TURBO_ESPRIT_1984: [
+      'Hey there! Mind if I tag along?',
+      'This is me. Better luck next time, mate!',
+      'Fair play, mate. You had me there.',
+    ],
+    '911_TURBO_3_3_1986': [
+      "Nice car. Let's see what it can do.",
+      'Good drive. Not quite enough, though.',
+      'Impressive. Until next time.',
+    ],
+    COUNTACH_5000_QV_1985: [
+      'Ciao, bello! Room for one more?',
+      "Arrivederci! Don't miss me too much!",
+      "Mamma mia, you're fast! Arrivederci!",
+    ],
+    FERRARI_GTO_1984: [
+      'Some roads are too good to drive alone.',
+      'Same way? Then follow me into the sun.',
+      "Going my way? Lead on, I'm right behind.",
+    ],
   };
   const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
   const nameOf = (id) => {
@@ -131,18 +148,20 @@ test('every class shows the same messages: each stage 1 to 3 rival, by its name,
     return `${manufacturer} ${model}`;
   };
   for (const runClass of series.classes) {
-    // Each rival joins and parts in turn, the GTO only joining, the three of stage 5 joining together: the run shows
-    // each message for its time, one at a time, in that order.
+    // Each rival of stages 1 to 4 joins and reaches a fork, here both ways, in turn; the three of stage 5 join
+    // together and, were they to reach one, say nothing at a fork: the run shows each message for its time, one at a
+    // time, in that order.
     const rivals = runClass.entries.slice(1);
     const entries = rivals.map((entry, i) => ({
       id: `r${i}`,
       messages: runMessages(entry.messages, vehicleOf(entry.vehicle)),
     }));
     const ids = rivals.map((_, i) => `r${i}`);
+    const fork = (competitorId, ahead) => ({ competitorId, kind: 'fork', ahead });
     const events = [
-      ...ids.slice(0, 3).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [{ competitorId: id, kind: 'part' }]]),
-      [{ competitorId: ids[3], kind: 'join' }],
+      ...ids.slice(0, 4).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [fork(id, true)], [fork(id, false)]]),
       ids.slice(4).map((id) => ({ competitorId: id, kind: 'join' })),
+      ids.slice(4).flatMap((id) => [fork(id, true), fork(id, false)]),
     ];
     const shown = [];
     const messages = createRunMessages(entries);
@@ -159,5 +178,7 @@ test('every class shows the same messages: each stage 1 to 3 rival, by its name,
       [...Object.entries(lines).flatMap(([id, said]) => said.map((text) => [nameOf(id), text])), ['ALL', 'Miss us?']],
       runClass.title,
     );
+    // Each line fits the text layer's line.
+    for (const said of Object.values(lines)) for (const text of said) assert.ok(text.length <= TEXT_COLUMNS, text);
   }
 });

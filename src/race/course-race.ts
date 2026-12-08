@@ -77,13 +77,12 @@ export interface RaceEvent {
 }
 
 /**
- * A rival's joining or parting from the run (K, 2026-12-07): `join` as an entry appearing on the road appears, `part`
- * as it leaves at its last stage's parting, whichever of it and the player passes there first.
+ * A rival's joining the run or reaching a fork (K, 2026-12-08): `join` as an entry appearing on the road appears,
+ * `fork` as it or the player first passes a fork it reaches while it takes part, `ahead` where it does.
  */
-export interface PresenceEvent {
-  readonly competitorId: string;
-  readonly kind: 'join' | 'part';
-}
+export type PresenceEvent =
+  | { readonly competitorId: string; readonly kind: 'join' }
+  | { readonly competitorId: string; readonly kind: 'fork'; readonly ahead: boolean };
 
 /**
  * How much faster than the player an entry appearing on the road appears (m/s, K, 2026-12-07, provisional): the same
@@ -480,8 +479,8 @@ export function createCourseRace(options: {
     }
   };
   // A rival with a last stage leaves at that stage's parting, whichever of it and the player passes there first (K,
-  // 2026-12-07). The player first, it leaves the run at once wherever it is. It first, it leaves by the road not taken
-  // (K, 2026-12-02): once it is in the
+  // 2026-12-07). The player first, it leaves the run at once wherever it is (`forkAfter`). It first, it leaves by the
+  // road not taken (K, 2026-12-02): once it is in the
   // Section that ends at the parting, with the parting within its driver's lookahead, it keeps the lane there where the
   // road not taken's picture begins, held to the parting; at the parting it leaves the run if it is still on the side of
   // the road's middle taken, and otherwise leaves its physics and goes on along the picture's middle at the speed it
@@ -498,8 +497,13 @@ export function createCourseRace(options: {
     const picture = parting && pictureWay(section, 0);
     return picture ? { parting: parting!, picture } : null;
   };
-  // The stages whose parting the player has passed.
-  const playerParted = new Set<number>();
+  // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends that has a
+  // road not taken's picture, once, whichever of it and the player passes there first (K, 2026-12-08); the player
+  // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it was first
+  // seen at, or beyond the last fork it reached, on the Route as far as it is laid.
+  const forkAfter = new Map<(typeof competitors)[number], number>();
+  const partingAfter = (s: number) =>
+    runtime.route.occurrences.find((o) => o.start > s && partingAt(o.section))?.start ?? null;
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its picture.
   const partingAhead = (s: number, lookahead: number) => {
     const here = runtime.route.at(s);
@@ -532,18 +536,23 @@ export function createCourseRace(options: {
   const leave = () => {
     let left = false;
     const playerS = player.actor.vehicle.course.s;
-    const here = runtime.route.at(playerS);
-    if (here && partingAt(here.section)) playerParted.add(playerGates + 1);
     for (const c of rivals) {
       if (!c.present || c.stages === null || onPicture.has(c)) continue;
       const { s, l } = c.actor.vehicle.course;
-      if (playerParted.has(c.stages.last) && s < playerS) {
-        toParting.delete(c);
-        joining.delete(c);
-        c.present = false;
-        left = true;
-        stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'part' }));
-        continue;
+      if (!forkAfter.has(c)) forkAfter.set(c, s);
+      const fork = partingAfter(forkAfter.get(c)!);
+      const stage = c.stages.first + c.crossingSeconds.length;
+      if (fork !== null && stage <= c.stages.last && (s >= fork || playerS >= fork)) {
+        const ahead = s >= fork && (playerS < fork || s >= playerS);
+        stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'fork', ahead }));
+        forkAfter.set(c, fork);
+        if (!ahead && stage === c.stages.last) {
+          toParting.delete(c);
+          joining.delete(c);
+          c.present = false;
+          left = true;
+          continue;
+        }
       }
       if (joining.has(c)) continue;
       const parting = toParting.get(c);
@@ -585,7 +594,6 @@ export function createCourseRace(options: {
       const middle = (edges.left + edges.right) / 2;
       toParting.delete(c);
       left = true;
-      stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'part' }));
       if (Math.sign(l - middle) !== parting.way.notTaken) {
         c.present = false;
         continue;
@@ -1105,7 +1113,7 @@ export function createCourseRace(options: {
     get events() {
       return events;
     },
-    /** The last step's rivals joining and parting from the run, in order. */
+    /** The last step's rivals joining the run and reaching forks, in order. */
     get presenceEvents() {
       return presence;
     },

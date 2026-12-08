@@ -54,54 +54,64 @@ test("a message line holds the text layer's columns", () => {
   assert.equal(MESSAGE_LINE_LENGTH, TEXT_COLUMNS);
 });
 
-test('an entry appearing on the road may say a join and, with a last stage, a part message; a speaker may be left out', () => {
+test('an entry appearing on the road may say a join and, with stages, fork messages ahead and behind; a speaker may be left out', () => {
+  const message = { speaker: null, text: line(MESSAGE_LINE_LENGTH) };
   const messages = {
     join: { speaker: 'Tony', text: "Hi! I'm Tony. Catch me if you can." },
-    part: { speaker: null, text: line(MESSAGE_LINE_LENGTH) },
+    fork: { ahead: message, behind: { speaker: 'Tony', text: 'You win.' } },
   };
   const result = compiled(1, messages);
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
   const entry = result.value.seriesClass('rendezvous-in-outrun', 'a').entries[1];
   assert.deepEqual(entry.messages, messages);
-  // Either alone.
-  assert.ok(compiled(1, { join: null, part: messages.part }).ok);
-  assert.ok(compiled(1, { join: messages.join, part: null }).ok);
+  // Either alone, and either fork message alone.
+  assert.ok(compiled(1, { join: null, fork: messages.fork }).ok);
+  assert.ok(compiled(1, { join: messages.join, fork: null }).ok);
+  assert.ok(compiled(1, { join: null, fork: { ahead: message, behind: null } }).ok);
+  assert.ok(compiled(1, { join: null, fork: { ahead: null, behind: message } }).ok);
 });
 
 test('messages are refused where their event cannot come, empty, or longer than a line', () => {
   const message = { speaker: null, text: 'Hello.' };
-  // The grid entry never joins, and with no last stage never parts.
-  refused(0, { join: message, part: null }, '/join');
-  refused(0, { join: null, part: message }, '/part');
-  // Messages hold one at least: null holds none.
-  refused(1, { join: null, part: null }, '');
+  // The grid entry never joins, and with no stages reaches no fork.
+  refused(0, { join: message, fork: null }, '/join');
+  refused(0, { join: null, fork: { ahead: message, behind: null } }, '/fork');
+  // Messages hold one at least, fork messages too: null holds none.
+  refused(1, { join: null, fork: null }, '');
+  refused(1, { join: message, fork: { ahead: null, behind: null } }, '/fork');
+  refused(
+    1,
+    { join: null, fork: { ahead: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, behind: null } },
+    '/fork/ahead/text',
+  );
   // A line is at most the text layer's 40 columns; the speaker's with its colon after.
-  refused(1, { join: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, part: null }, '/join/text');
-  refused(1, { join: { speaker: line(MESSAGE_LINE_LENGTH), text: 'Hello.' }, part: null }, '/join/speaker');
-  assert.ok(compiled(1, { join: { speaker: line(MESSAGE_LINE_LENGTH - 1), text: 'Hello.' }, part: null }).ok);
+  refused(1, { join: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, fork: null }, '/join/text');
+  refused(1, { join: { speaker: line(MESSAGE_LINE_LENGTH), text: 'Hello.' }, fork: null }, '/join/speaker');
+  assert.ok(compiled(1, { join: { speaker: line(MESSAGE_LINE_LENGTH - 1), text: 'Hello.' }, fork: null }).ok);
   // The text tiles' characters only.
-  refused(1, { join: { speaker: null, text: 'Ciao — ciao' }, part: null }, '/join/text');
-  refused(1, { join: { speaker: 'X', text: 'Hello.', mood: 'happy' }, part: null }, '/join/mood');
+  refused(1, { join: { speaker: null, text: 'Ciao — ciao' }, fork: null }, '/join/text');
+  refused(1, { join: { speaker: 'X', text: 'Hello.', mood: 'happy' }, fork: null }, '/join/mood');
 });
 
 test("a speaker left out is its vehicle's manufacturer and model, which fits a line with its colon", () => {
   const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
   const named = runMessages(
-    { join: { speaker: null, text: 'Hello.' }, part: { speaker: 'Tony', text: 'Bye.' } },
+    { join: { speaker: null, text: 'Hello.' }, fork: { ahead: { speaker: 'Tony', text: 'Bye.' }, behind: null } },
     vehicleOf('TURBO_ESPRIT_1984'),
   );
   assert.equal(named.join.speaker.toUpperCase(), 'LOTUS TURBO ESPRIT');
-  assert.equal(named.part.speaker, 'Tony');
+  assert.equal(named.fork.ahead.speaker, 'Tony');
+  assert.equal(named.fork.behind, null);
   assert.equal(runMessages(null, vehicleOf('FERRARI_GTO_1984')), null);
   assert.equal(
     runMessages(
-      { join: { speaker: null, text: '.' }, part: null },
+      { join: { speaker: null, text: '.' }, fork: null },
       vehicleOf('FERRARI_GTO_1984'),
     ).join.speaker.toUpperCase(),
     'FERRARI GTO',
   );
   for (const vehicle of vehicles) {
-    const { speaker } = runMessages({ join: { speaker: null, text: '.' }, part: null }, vehicle).join;
+    const { speaker } = runMessages({ join: { speaker: null, text: '.' }, fork: null }, vehicle).join;
     assert.ok(speaker.length + 1 <= MESSAGE_LINE_LENGTH, speaker);
   }
 });

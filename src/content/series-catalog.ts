@@ -69,7 +69,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 26;
+export const SERIES_DOCUMENT_VERSION = 27;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -115,17 +115,26 @@ export interface SeriesEntry {
   readonly stages: StageInterval | null;
   readonly slot: number | null;
   readonly appears: RoadAppearance | null;
-  /** What the entry says as it joins or parts from the run; null for nothing. */
+  /** What the entry says as it joins the run or at a fork; null for nothing. */
   readonly messages: EntryMessages | null;
 }
 
 /**
- * An entry's messages by event (K, 2026-12-07): `join` as it appears on the road, `part` as it leaves at its last
- * stage's parting; null for nothing.
+ * An entry's messages by event (K, 2026-12-08): `join` as it appears on the road, `fork` at each fork it reaches while
+ * it takes part; null for nothing.
  */
 export interface EntryMessages {
   readonly join: EntryMessage | null;
-  readonly part: EntryMessage | null;
+  readonly fork: ForkMessages | null;
+}
+
+/**
+ * An entry's messages at a fork (K, 2026-12-08), by which of it and the player passes there first: `ahead` where it
+ * does, `behind` where the player does; null for nothing.
+ */
+export interface ForkMessages {
+  readonly ahead: EntryMessage | null;
+  readonly behind: EntryMessage | null;
 }
 
 /** One message: its speaker, null for the entry's vehicle by name, and its line, as written. */
@@ -420,8 +429,8 @@ function readSeries(
 
 /**
  * An entry's messages, null or at least one of them: `join` only for an entry appearing on the road, which joins the
- * run, and `part` only for one with a last stage, which it may part at. A speaker is the text tiles' characters, at
- * most a line with its colon; a line at most a line.
+ * run, and `fork` only for one with stages, whose end it may reach a fork at, null or with at least one of `ahead` and
+ * `behind`. A speaker is the text tiles' characters, at most a line with its colon; a line at most a line.
  */
 function readMessages(
   value: unknown,
@@ -429,31 +438,47 @@ function readMessages(
   events: Readonly<Record<keyof EntryMessages, boolean>>,
 ): EntryMessages | null {
   if (value === null) return null;
-  const record = readRecord(value, path, ['join', 'part']);
-  const read = (event: keyof EntryMessages): EntryMessage | null => {
-    const at = `${path}/${event}`;
-    if (record[event] === null) return null;
+  const record = readRecord(value, path, ['join', 'fork']);
+  const allowed = (event: keyof EntryMessages) =>
     requireAdmission(
       events[event],
       'invalid_value',
-      at,
-      event === 'join' ? 'Only an entry appearing on the road joins the run' : 'Only an entry with a last stage parts',
+      `${path}/${event}`,
+      event === 'join'
+        ? 'Only an entry appearing on the road joins the run'
+        : 'Only an entry with stages reaches a fork',
     );
-    const message = readRecord(record[event], at, ['speaker', 'text']);
+  const read = (value: unknown, at: string): EntryMessage | null => {
+    if (value === null) return null;
+    const message = readRecord(value, at, ['speaker', 'text']);
     return Object.freeze({
       speaker:
         message.speaker === null ? null : courseTextString(message.speaker, `${at}/speaker`, MESSAGE_LINE_LENGTH - 1),
       text: courseTextString(message.text, `${at}/text`, MESSAGE_LINE_LENGTH),
     });
   };
-  const messages = Object.freeze({ join: read('join'), part: read('part') });
+  if (record.join !== null) allowed('join');
+  const join = read(record.join, `${path}/join`);
+  let fork: ForkMessages | null = null;
+  if (record.fork !== null) {
+    allowed('fork');
+    const at = `${path}/fork`;
+    const both = readRecord(record.fork, at, ['ahead', 'behind']);
+    fork = Object.freeze({ ahead: read(both.ahead, `${at}/ahead`), behind: read(both.behind, `${at}/behind`) });
+    requireAdmission(
+      fork.ahead !== null || fork.behind !== null,
+      'invalid_value',
+      at,
+      'Fork messages hold an ahead or a behind message; null holds none',
+    );
+  }
   requireAdmission(
-    messages.join !== null || messages.part !== null,
+    join !== null || fork !== null,
     'invalid_value',
     path,
-    'Messages hold a join or a part message; null holds none',
+    'Messages hold a join or a fork message; null holds none',
   );
-  return messages;
+  return Object.freeze({ join, fork });
 }
 
 /**
@@ -500,7 +525,7 @@ function readEntries(
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
       const messages = readMessages(record.messages, `${at}/messages`, {
         join: record.appears !== null,
-        part: stages !== null,
+        fork: stages !== null,
       });
       // A CHASE class's rival, its second entry, takes part throughout and stands in no slot: it passes from behind.
       if (chase && index === 1) {

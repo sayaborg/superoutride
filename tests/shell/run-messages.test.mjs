@@ -8,19 +8,24 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 const say = (speaker, text) => ({ speaker, text });
 const entries = [
   { id: 'PLAYER', messages: null },
-  { id: 'RIVAL_01', messages: { join: say('A', 'a joins'), part: say('A', 'a parts') } },
-  { id: 'RIVAL_02', messages: { join: null, part: say('B', 'b parts') } },
+  {
+    id: 'RIVAL_01',
+    messages: { join: say('A', 'a joins'), fork: { ahead: say('A', 'a wins'), behind: say('A', 'a loses') } },
+  },
+  { id: 'RIVAL_02', messages: { join: null, fork: { ahead: null, behind: say('B', 'b loses') } } },
   { id: 'RIVAL_03', messages: null },
 ];
 const steps = Math.round(HUD_DURATIONS.message / SIM_DT);
 
 test('a message shows for 5 s for now', () => assert.equal(HUD_DURATIONS.message, 5));
 
-test("a join or part shows its entry's message for its seconds; one without a message shows nothing", () => {
+test("a join or fork shows its entry's message for its seconds; one without a message shows nothing", () => {
   const messages = createRunMessages(entries);
   messages.step([
     { competitorId: 'RIVAL_03', kind: 'join' },
     { competitorId: 'RIVAL_02', kind: 'join' },
+    { competitorId: 'RIVAL_02', kind: 'fork', ahead: true },
+    { competitorId: 'RIVAL_03', kind: 'fork', ahead: false },
   ]);
   assert.equal(messages.shown, null);
   messages.step([{ competitorId: 'RIVAL_01', kind: 'join' }]);
@@ -32,14 +37,15 @@ test("a join or part shows its entry's message for its seconds; one without a me
   assert.equal(messages.shown, null);
 });
 
-test('messages coming together show one at a time, in the order they came', () => {
+test('messages coming together show one at a time, in the order they came; at a fork, by who passed first', () => {
   const messages = createRunMessages(entries);
   messages.step([
-    { competitorId: 'RIVAL_01', kind: 'part' },
-    { competitorId: 'RIVAL_02', kind: 'part' },
+    { competitorId: 'RIVAL_01', kind: 'fork', ahead: true },
+    { competitorId: 'RIVAL_02', kind: 'fork', ahead: false },
+    { competitorId: 'RIVAL_01', kind: 'fork', ahead: false },
   ]);
   const shown = [];
-  for (let i = 0; i < 3 * steps; i++) {
+  for (let i = 0; i < 4 * steps; i++) {
     if (i === steps / 2) messages.step([{ competitorId: 'RIVAL_01', kind: 'join' }]);
     else messages.step([]);
     shown.push(messages.shown?.text ?? null);
@@ -47,8 +53,9 @@ test('messages coming together show one at a time, in the order they came', () =
   // Each shows its whole time in turn, the first from the step before these.
   const runs = shown.reduce((r, t) => (r.at(-1)?.[0] === t ? (r.at(-1)[1]++, r) : [...r, [t, 1]]), []);
   assert.deepEqual(runs, [
-    ['a parts', steps - 1],
-    ['b parts', steps],
+    ['a wins', steps - 1],
+    ['b loses', steps],
+    ['a loses', steps],
     ['a joins', steps],
     [null, 1],
   ]);

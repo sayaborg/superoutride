@@ -941,7 +941,13 @@ at the picture's end, at the speed it had there, heading along its way (`placeVe
 no tire, contact, recovery or powertrain law), out of contact and of every driver's sight, and leaves when the picture
 ends (where its first edge ends) or when it is out of view, whichever is first. The picture is the parting's Section's
 `leaving-*` boundaries, the road not taken's edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without
-them is not left at. A competitor that is not present is not
+them is not left at. Reaching a fork is an event of its own, apart from leaving (K, 2026-12-08): a competitor with a
+stage interval reaches each fork ahead of it while it is present, a parting with a road not taken's picture, once, in
+the step in which it or the player first passes there (the parting's station, as leaving reads it), `ahead` where it
+does (in one step, also where the player has passed too but it stands at or beyond the player); a stage ending at the
+GOAL has none. Whether it leaves there is its `stages`' alone: at its last stage's fork it leaves as above, at an
+earlier one it drives on. The race publishes each step's joins and forks, in order (`presenceEvents`).
+A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
 in) is reached in the step in which the player, in the entry's first stage and in its Section, has passed its point,
@@ -973,7 +979,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 26) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 27) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1065,12 +1071,13 @@ Section, the point in it, `at` metres (0 or more) into it, whose passing by the 
 it, the ID of a lane of that Section, and its distance from the player in metres along the road, ahead positive and
 behind negative, never 0. The Section begins in that
 stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
-2026-12-07; version 24 added it): null, or what the entry says at
-its own events, `{ "join": <message>, "part": <message> }`, each null for nothing and one at least not null. `join`
-shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `part`
-shows as an entry leaves at its last stage's parting, whichever of it and the player passes there first (a last stage
-without such a parting shows none), so only an entry with `stages` has one. A message is `{ "speaker": <name>, "text":
-<line> }`: the
+2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`): null, or what the entry says at its own
+events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> } }`, `join` and `fork` each null for
+nothing and one at least not null. `join` shows as an entry appearing on the road appears, so only such an entry has
+one: a grid entry never joins. `fork` shows as the entry reaches a fork ([Race time and events](#race-time-and-events);
+K, 2026-12-08), `ahead` where it passes there first and `behind` where the player does, each null for nothing and one
+at least not null; only an entry with `stages` has one, and whether it leaves there is its `stages`' alone. A message
+is `{ "speaker": <name>, "text": <line> }`: the
 speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at most 39
 of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40 columns
 (`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD
@@ -1235,11 +1242,14 @@ on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three c
 three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
 lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
 the player), each appearing as its place first holds it, and they drive to the goal with the GTO. In every class each
-rival of stages 1 to 3, named by its vehicle, says a line as it joins and another as it parts (K, 2026-12-07): the
-Turbo Esprit "Hey there! Mind if I tag along?" and "This is me. Take it easy, mate."; the 911 Turbo "Nice car. Let's
-see what it can do." and "Good drive. Until next time."; the Countach "Ciao, bello! Room for one more?" and
-"Arrivederci! Don't miss me too much!". The GTO says "Some roads are too good to drive alone." as it joins. At stage 5
-the Countach's entry alone says one, as ALL: "Miss us?"; none parts.
+rival of stages 1 to 4, named by its vehicle, says a line as it joins (K, 2026-12-07) and, at its stage's fork, one
+where it passes there first and another where the player does (K, 2026-12-08): the Turbo Esprit "Hey there! Mind if I
+tag along?", "This is me. Better luck next time, mate!" and "Fair play, mate. You had me there."; the 911 Turbo "Nice
+car. Let's see what it can do.", "Good drive. Not quite enough, though." and "Impressive. Until next time."; the
+Countach "Ciao, bello! Room for one more?", "Arrivederci! Don't miss me too much!" and "Mamma mia, you're fast!
+Arrivederci!"; the GTO, which drives on from its fork, "Some roads are too good to drive alone.", "Same way? Then
+follow me into the sun." and "Going my way? Lead on, I'm right behind.". At stage 5, which ends at the GOAL with no
+fork, the Countach's entry alone says one, as it joins, as ALL: "Miss us?".
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track

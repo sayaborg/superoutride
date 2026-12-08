@@ -230,7 +230,7 @@ for (const road of ROADS)
     }
   });
 
-test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 5 to the goal", async () => {
+test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 5 to the goal, where no fork comes", async () => {
   // RENDEZVOUS IN OUTRUN A, the player at 60 m/s to the goal.
   const run = await raceOf('a');
   const { race, entries } = run;
@@ -238,52 +238,89 @@ test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 
   assert.deepEqual(entries[index].stages, { first: 3, last: 5 });
   const gto = race.rivals[index];
   const presence = [];
+  // Every event after the GTO's fork.
+  const after = [];
   let s = null;
   let joined = false;
-  let inFive = false;
   for (let tick = 0; tick < 1200 / SIM_DT && race.outcome.status !== 'GOAL'; tick++) {
     if (race.outcome.status === 'RUNNING') {
       s = (s ?? race.player.actor.vehicle.course.s) + 60 * SIM_DT;
       placePlayer(run, s, 60);
     }
     race.advance(null);
-    presence.push(...race.presenceEvents.filter((e) => e.competitorId === gto.id));
+    for (const event of race.presenceEvents) {
+      if (presence.some((e) => e.kind === 'fork')) after.push(event);
+      if (event.competitorId === gto.id) presence.push({ ...event, stage: race.stage });
+    }
     joined ||= gto.present;
     // Once it has joined, it is there to the goal.
     if (joined && race.outcome.status === 'RUNNING') assert.ok(gto.present, `gone in STAGE ${race.stage}`);
-    if (race.stage === 5) inFive = true;
   }
   assert.equal(race.outcome.status, 'GOAL');
-  assert.ok(inFive);
-  assert.deepEqual(presence, [{ competitorId: gto.id, kind: 'join' }]);
+  // It joins in STAGE 3 and reaches STAGE 4's fork, once; after it stage 5's three come back, and none reaches a fork:
+  // STAGE 5 ends at the GOAL.
+  assert.deepEqual(
+    presence.map(({ kind, stage }) => [kind, stage]),
+    [
+      ['join', 3],
+      ['fork', 4],
+    ],
+  );
+  assert.deepEqual(
+    after.map((e) => e.kind),
+    ['join', 'join', 'join'],
+  );
 });
 
-test("a rival leaves the run at once where the player passes its last stage's parting first", async () => {
-  // RENDEZVOUS IN OUTRUN A: the player holds 30 m ahead of stage 1's Turbo Esprit from its appearance, so that the
-  // player passes COCONUT BEACH's fork first.
-  const run = await raceOf('a');
-  const { race } = run;
-  const [esprit] = race.rivals;
-  const presence = [];
-  let stage = null;
-  for (let tick = 0; tick < 400 / SIM_DT; tick++) {
-    if (esprit.present) {
-      const { s } = esprit.actor.vehicle.course;
-      placePlayer(run, s + 30, esprit.actor.vehicle.speed);
+for (const road of ROADS)
+  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: each rival of stages 1 to 4 reaches its fork once, ahead where it passes first and behind where the player does`, async () => {
+    for (const ahead of [true, false]) {
+      // The player at 60 m/s until a rival of stages 1 to 4 is there, then held 30 m behind it (it passes its fork
+      // first) or ahead of it (the player does), closing at most 3 m a step, until its fork.
+      const run = await raceOf(road);
+      const { race, entries } = run;
+      const rivals = race.rivals.slice(0, 4);
+      assert.deepEqual(
+        rivals.map((r, i) => [r.actor.model.compiledVehicle.id, entries[i].stages.first <= 3]),
+        ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'].map((id) => [
+          id,
+          true,
+        ]),
+      );
+      const forks = new Map(rivals.map((r) => [r, []]));
+      let s = null;
+      let gtoInFive = false;
+      for (let tick = 0; tick < 1200 / SIM_DT && !gtoInFive; tick++) {
+        const held = rivals.find((r) => r.present && forks.get(r).length === 0);
+        s ??= race.player.actor.vehicle.course.s;
+        if (held) {
+          const target = held.actor.vehicle.course.s + (ahead ? -30 : 30);
+          s += Math.max(0, Math.min(3, target - s));
+          placePlayer(run, s, held.actor.vehicle.speed);
+        } else {
+          s += 60 * SIM_DT;
+          placePlayer(run, s, 60);
+        }
+        race.advance(null);
+        for (const event of race.presenceEvents) {
+          const rival = rivals.find((r) => r.id === event.competitorId);
+          if (rival && event.kind === 'fork') forks.get(rival).push({ ...event, stage: race.stage });
+          // Where the player passes first at its last stage's fork, it leaves the run there and then, behind it.
+          if (rival && event.kind === 'fork' && !event.ahead && rival !== rivals[3]) {
+            assert.equal(rival.present, false);
+            assert.ok(rival.actor.vehicle.course.s < race.player.actor.vehicle.course.s);
+          }
+        }
+        gtoInFive = race.stage === 5 && forks.get(rivals[3]).length > 0;
+      }
+      // Each reaches the fork at its stage's end once, as held; stages 1 to 3's leave the run, the GTO drives on.
+      rivals.forEach((rival, i) => {
+        assert.deepEqual(
+          forks.get(rival).map((e) => [e.ahead, e.stage]),
+          [[ahead, i + 1]],
+          `${rival.actor.model.compiledVehicle.id} ${ahead ? 'ahead' : 'behind'}`,
+        );
+      });
+      assert.ok(gtoInFive && rivals[3].present, 'the GTO drives on in STAGE 5');
     }
-    const wasPresent = esprit.present;
-    race.advance(null);
-    presence.push(...race.presenceEvents);
-    if (wasPresent && !esprit.present) {
-      stage = race.stage;
-      // Left behind the player, short of the parting, which the player had just passed.
-      assert.ok(esprit.actor.vehicle.course.s < race.player.actor.vehicle.course.s);
-      break;
-    }
-  }
-  assert.equal(stage, 1, 'it left in STAGE 1');
-  assert.deepEqual(presence, [
-    { competitorId: esprit.id, kind: 'join' },
-    { competitorId: esprit.id, kind: 'part' },
-  ]);
-});
+  });
