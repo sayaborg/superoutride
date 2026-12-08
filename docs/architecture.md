@@ -702,6 +702,15 @@ on first use. No per-frame palette evaluation occurs. Every competitor observati
 player's included, publishes boolean `brakeLampOn`: that competitor's brake request in its latest step input is
 greater than 0.
 
+### Vehicle picture size selection
+
+The vehicle pictures' sizes are chosen by one rule, `selectVehiclePictureSize(scale, maxSize)`
+(`vehicle/vehicle-sprite-set.ts`). `scale = 1/rho` is destination pixels per texel of size 0. It selects the nearest
+integer `log2(rho)` exponent, clamped to the sizes `0..maxSize` a picture has. There is one size per octave. At the
+geometric-mean boundary `scale = 2^(-n)/sqrt(2)`, it selects the coarser exponent `n+1`. No interpolation occurs. The
+renderer takes an image's size by it (`spriteSizeAt`); a course image, with its full size alone, is always drawn at
+size 0.
+
 ### Sprite read contract
 
 A course image is drawn at its full size alone: `W` by `H` texels at 40 texels per metre at its base point, `W/40` by
@@ -709,7 +718,7 @@ A course image is drawn at its full size alone: `W` by `H` texels at 40 texels p
 ([Image assets](image-assets.md#completed-sprite-images) gives the anchor and its default); fractional and outside-frame
 `aX` are valid. A vehicle picture is drawn at one of its sizes, size `k` a frame of `40/2^k` texels per metre at its base
 point with its own extent and anchor, each size its own picture ([Image assets](image-assets.md#vehicle-sprite-sets)),
-the one the [vehicle picture size selection](#shared-image-level-selection) picks; a course image's full size is size 0.
+the one the [vehicle picture size selection](#vehicle-picture-size-selection) picks; a course image's full size is size 0.
 Drawn at `p` px/m at its base point, one texel of size `k` spans `p*2^k/40` screen pixels. The anchor is the picture's
 base point; every row of the picture is drawn, those below the anchor included.
 
@@ -720,14 +729,6 @@ texel; a flipped image reads that texel's column mirrored, and a board extending
 image width it falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
 narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.
-
-### Shared image level selection
-
-The vehicle pictures' sizes are chosen by one rule, `selectImageLodLevel(scale, maxLevel)`. `scale = 1/rho` is
-destination pixels per texel of size 0. It selects the nearest integer `log2(rho)` exponent, clamped to the sizes
-`0..maxLevel` a picture has; a course image, with its full size alone, is always drawn at size 0. There is one size per
-octave. At the geometric-mean boundary `scale = 2^(-n)/sqrt(2)`, it selects the coarser exponent `n+1`. No
-interpolation occurs.
 
 ## Course frames
 

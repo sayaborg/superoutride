@@ -43,6 +43,28 @@ export interface VehicleSpriteImages {
   readonly assets: readonly (readonly SpriteAsset[])[];
 }
 
+/** rho counts native units covered by a destination pixel. */
+function vehiclePictureExponent(rho: number): number {
+  if (!(rho > 0) || !Number.isFinite(rho)) throw new RangeError('image footprint must be positive and finite');
+  return Math.max(0, Math.log2(rho));
+}
+
+/**
+ * The size a vehicle picture is drawn at ([Architecture](../../docs/architecture.md#vehicle-picture-size-selection)):
+ * one size per octave, `scale` (1/rho) destination pixels per texel of size 0; geometric-mean equality selects the
+ * coarser size.
+ */
+export function selectVehiclePictureSize(scale: number, maxSize: number): number {
+  if (!(scale > 0) || !Number.isFinite(scale)) throw new RangeError('image scale must be finite and positive');
+  let size = Math.min(maxSize, Math.floor(vehiclePictureExponent(1 / scale)));
+  let boundary = Math.SQRT1_2 * 2 ** -size;
+  while (size < maxSize && scale <= boundary) {
+    size += 1;
+    boundary *= 0.5;
+  }
+  return size;
+}
+
 /** Whether the set declares `color`: the colors a vehicle with this set can be drawn in. */
 export function spriteSetHasColor(set: VehicleSpriteSet, color: string): boolean {
   return set.colors.includes(color);

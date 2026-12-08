@@ -7,7 +7,6 @@ import {
   requireAdmission,
 } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
-import { selectImageLodLevel } from './image-filter.js';
 
 /**
  * Texels per metre at an image's base point: a course image's, and a vehicle picture's size `k` at `40 / 2^k`, the
@@ -229,9 +228,4 @@ export function spriteRepeatPeriodMeters(asset: SpriteAsset): number {
 export function spriteFolds(asset: SpriteAsset): boolean {
   const full = asset.levels[0]!;
   return full.anchorY < full.height - 0.5;
-}
-
-/** The size an image is drawn at: geometric-mean transitions; the exact boundary selects the coarser size. */
-export function selectSpriteLevel(asset: SpriteAsset, pixelsPerMeter: number): number {
-  return selectImageLodLevel(pixelsPerMeter / SPRITE_SOURCE_TEXELS_PER_METER, asset.levels.length - 1);
 }

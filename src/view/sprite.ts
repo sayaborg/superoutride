@@ -1,11 +1,11 @@
 import { SoftwareSurface } from './software-surface.js';
 import {
   frameAnchorX,
-  selectSpriteLevel,
   spriteRepeatPeriodMeters,
   SPRITE_SOURCE_TEXELS_PER_METER,
   type SpriteAsset,
 } from '../image/sprite.js';
+import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
 const SPRITE_TRANSPARENT_INDEX = 0;
@@ -13,6 +13,14 @@ const SPRITE_TRANSPARENT_INDEX = 0;
 interface SpriteDrawStats {
   outputSamples: number;
   writtenPixels: number;
+}
+
+/**
+ * The size an image is drawn at for `pixelsPerMeter` at its base point: a vehicle picture's by the vehicle picture size
+ * rule; a course image, its full size alone, is always drawn at size 0.
+ */
+export function spriteSizeAt(asset: SpriteAsset, pixelsPerMeter: number): number {
+  return selectVehiclePictureSize(pixelsPerMeter / SPRITE_SOURCE_TEXELS_PER_METER, asset.levels.length - 1);
 }
 
 /**
@@ -31,7 +39,7 @@ export function scaledSpriteBounds(
   asset: SpriteAsset,
   pixelsPerMeter: number,
 ): { left: number; top: number; right: number; bottom: number } {
-  const levelIndex = selectSpriteLevel(asset, pixelsPerMeter);
+  const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
   const scale = levelScale(pixelsPerMeter, levelIndex);
   const left = -scale * (frameAnchorX(level, asset.flip) + 0.5),
@@ -56,7 +64,7 @@ export function drawScaledSprite(
   rowStart = 0,
   rowEnd = target.height,
 ): SpriteDrawStats {
-  const levelIndex = selectSpriteLevel(asset, pixelsPerMeter);
+  const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
   const scale = levelScale(pixelsPerMeter, levelIndex);
   if (!(scale > 0) || !Number.isFinite(scale)) return { outputSamples: 0, writtenPixels: 0 };

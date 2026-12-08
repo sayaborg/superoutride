@@ -99,8 +99,9 @@ Each line is one area as it stands, with the document that owns it.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
   and images named by file; circuits are closed cycles of two or more Sections
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
-- **Drawing.** Strips author surface color and material; every pixel of the ground and walls shows the point its
-  centre meets ([Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)); sprites are indexed;
+- **Drawing.** Strips author surface color and material; every pixel of the ground, walls and pictures shows the
+  point its centre meets ([Strip rendering](architecture.md#strip-rendering),
+  [Sprite read contract](architecture.md#sprite-read-contract)); sprites are indexed;
   every picture folds at its anchor, every picture with a shadow casts it, and shadows and lying images lie on the
   ground that faces the camera about their anchors; BG is one infinite tiled
   plane; the camera stands 6 m behind and 2 m above the player's base point
@@ -134,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)'s PT-2d; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -143,20 +144,6 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
-
-## Stage PT — Pixels read the points their centres meet
-
-K decided (2026-12-08): ground, walls and pictures are drawn by point reads
-([Strip rendering](architecture.md#strip-rendering)). LEVEL-POINT's cells and every reduced level of a picture other
-than a vehicle's are gone. A vehicle's pictures keep their sizes, each drawn from its own camera and none reduced from
-another, chosen as before; within the size chosen it is read by points.
-
-PT-2 is split in four, PT-2a having read a picture, its shadow and a lying picture by points exactly, PT-2b having made
-a course image its full size alone (`superoutride.sprite-lod` version 8) and PT-2c having taken the tools' readers of
-levels away:
-
-- PT-2d: the size rule (`selectImageLodLevel`, Shared image level selection) moves to the vehicle pictures, its name and
-  its statement with it, the rule unchanged.
 
 ## Stage SM — Standing, marker and messages
 

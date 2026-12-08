@@ -522,7 +522,7 @@ folds at its anchor: what lies above stands at the anchor's depth, what lies bel
 anchor as far as that ground faces the camera (beyond a crest, the nearer slope hides it). A course image carrying
 `lies` all lies on the ground about its anchor, as its shadow would. A course image stands on its bottom edge unless it carries its anchor's height. A course image has its full size alone, 40 texels per metre at the base point. A vehicle's
 pictures come in sizes; size `k` (`k = 0` full size) is drawn at `40 / 2^k` texels per metre at the base point, and the
-renderer draws the size nearest its scale ([Shared image level selection](architecture.md#shared-image-level-selection)).
+renderer draws the size nearest its scale ([Vehicle picture size selection](architecture.md#vehicle-picture-size-selection)).
 Vehicle pictures and their generator follow this contract; this section is its only statement:
 
 - **Camera.** Size `k` is the vehicle seen in true perspective from a camera `D_cam × 2^k` behind its base point

@@ -1,5 +1,5 @@
-import { frameAnchorX, selectSpriteLevel, type SpriteAsset, type SpriteFrame } from '../image/sprite.js';
-import { levelScale } from './sprite.js';
+import { frameAnchorX, type SpriteAsset, type SpriteFrame } from '../image/sprite.js';
+import { levelScale, spriteSizeAt } from './sprite.js';
 
 /**
  * Where a picture lying on the ground lies in one frame: its anchor's depth and screen row, and the depths of the ground
@@ -72,7 +72,7 @@ export function placeShadow(
   terrain: readonly GroundRow[],
   out: PlacedShadow,
 ): boolean {
-  const levelIndex = selectSpriteLevel(asset, pixelsPerMeter);
+  const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const frame = asset.levels[levelIndex]!.shadow;
   if (!frame) return false;
   const scale = levelScale(pixelsPerMeter, levelIndex);
