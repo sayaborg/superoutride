@@ -186,6 +186,12 @@ CPU's, road 2's the second's, alike but for their sky's fade.
 - **Its sky's entries** 57 to 62 are its first set of 16 pens each (M 0xED9C, from M 0xDB2A's table, a long a stage);
   from its stage's position (M 0xEFF6, a long a stage: 310,000 in STAGE 1, 560,000 in the others) its fade (M 0xEF62)
   lays the eight sets after it over them 16 bytes a tick, 96 ticks, over layer 0, and in STAGE 5 over both (`skyFade`).
+- **Its colour changes** (M 0xF00A, `colourChanges`), read and not yet laid: two lists a stage of 10-byte records, a
+  word its kind, a long its position and a long its colours' address. Its position list (M 0xF21C, M 0xDC7E's from its
+  second long) takes each record once the car's position reaches its own; its corners' list (M 0xDB3E, a long a stage)
+  one a right angle, in its order, as the car turns it (M 0xF03C) and as the turn ends (M 0xF0B4). A record lays its
+  colours a palette entry of 14 pens a tick: kind 0 entries 1 to 14 and those made from them, kind 2 those of 14
+  records, any other kind entries 43 to 56. Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`).
 
 ## Its rows run on its code
 
@@ -456,6 +462,8 @@ start to its end ([its conversion](#its-conversion)):
   where this game changes its sky by its change; all but the first `off-course` where the fade begins past the
   end.
 - **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
+- **The colour changes** (M 0xF00A): its two lists' records ([its colours](#its-colours)), `unread`, `off-course`
+  past the end.
 
 Its road colors and its passages are not yet in its account: what draws a deck's ceiling over its road is not yet
 found.

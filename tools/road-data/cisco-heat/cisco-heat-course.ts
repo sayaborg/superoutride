@@ -37,7 +37,14 @@ import {
   spritePixelUnits,
   type CiscoHeatObject,
 } from './cisco-heat-objects.js';
-import { drawnEntry, LAST_SKY_SET, skyFade, stagePalettes, STRIPE_PERIOD } from './cisco-heat-road-colours.js';
+import {
+  colourChanges,
+  drawnEntry,
+  LAST_SKY_SET,
+  skyFade,
+  stagePalettes,
+  STRIPE_PERIOD,
+} from './cisco-heat-road-colours.js';
 import { ciscoHeatLanePicture, ciscoHeatPaints, nearestLine } from './cisco-heat-road-picture.js';
 import {
   assembleCiscoHeatMain,
@@ -774,7 +781,13 @@ export function ciscoHeatCourses(set: RomSet) {
     });
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
-    account.push(objectRow, ...skyAccount(main, board, stage, end));
+    // Its colour changes along it, read and not yet laid.
+    const colourRow = accountRow({
+      table: `the colour changes, ${name}`,
+      read: 'M 0xF00A',
+      ...tally(colourChanges(main, stage), (c) => (c.position >= end ? 'off-course' : 'unread')),
+    });
+    account.push(objectRow, ...skyAccount(main, board, stage, end), colourRow);
     // Where its two roads part, how far apart in height their screens read them, metres.
     const apartOver = (from: number, to: number) => {
       let most = 0;

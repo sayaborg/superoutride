@@ -111,7 +111,7 @@ const words = (main: Uint8Array, at: number, pens: number) =>
  * - the sky's entries 57 to 62 its first set of 16 pens each from M 0xDB2A's table (a long a stage, M 0xED9C), or
  *   its set `skySet` (1 to `LAST_SKY_SET`, the sets one after another), as its fade lays it over layer 0, and in STAGE 5
  *   over both (`skyFade`).
- * The palette changes its stage's records make on along it (M 0xF00A on, from M 0xDB3E's lists) are not read.
+ * Its colour changes along it (`colourChanges`) are not laid.
  */
 export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): readonly [LayerPalette, LayerPalette] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
@@ -247,4 +247,58 @@ export function skyFade(main: Uint8Array, stage: number): SkyFade {
     ticks: bytes / step,
     layers: Object.freeze(stage === BOTH_FADE_STAGE ? [0, 1] : [0]) as readonly (0 | 1)[],
   });
+}
+
+/** A colour change along a stage: its list, its kind, its position and the address of its colours. */
+export interface ColourChange {
+  /** `position` where the car's position passing its own takes it (M 0xF21C), `corner` where a right angle does (M 0xF03C). */
+  readonly list: 'position' | 'corner';
+  readonly kind: number;
+  readonly position: number;
+  readonly colours: number;
+}
+
+/** A colour change's record: a word its kind, a long its position, a long its colours' address. */
+const CHANGE_BYTES = 10;
+/** A corner list's end: its kind's word. */
+const CHANGES_END = 0xffff;
+/** The most records a list may hold before its end is taken as not found. */
+const MOST_CHANGES = 64;
+
+/**
+ * Stage `stage`'s colour changes (M 0xF00A, each tick: `bsr` its fade, then its position list's, then its corners'),
+ * not yet laid, each list's 10-byte records (`addi.l #$a` past one taken, M 0xF3E4, M 0xF20C):
+ * - its position list (M 0xF21C), its list's at M 0xDC7E from its second long (M 0xEDF0: `addi.l #4`), each taken once
+ *   the car's position reaches its own (M 0xF244: `cmp.l $2(a0)`), to the record whose position's top bit is set (M
+ *   0xF236: `tst.l`, `bmi`);
+ * - its corners' list (M 0xDB3E, a long a stage, M 0xEDD2), one a right angle in its order, taken as the car turns it
+ *   (M 0xF03C) and as the turn ends (M 0xF0B4), to the record whose kind is 0xFFFF.
+ * Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`).
+ */
+export function colourChanges(main: Uint8Array, stage: number): readonly ColourChange[] {
+  if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
+    throw new RangeError(`CISCO HEAT has no stage ${stage}`);
+  instruction(main, 0xf00a, [0x6100, null, 0x6100, null], 'its fade and its position list each tick (bsr)');
+  const positions = leaAt(main, 0xedce, "the stages' colors");
+  const [disp] = instruction(main, 0xedd2, [0x43fa, null], "the stages' corners' colors (lea pc)");
+  const corners = 0xedd4 + ((disp << 16) >> 16);
+  instruction(main, 0xedf0, [0x06b9, 0x0000, 0x0004, 0x000f, 0x4ca0], 'its position list from its second long');
+  instruction(main, 0xf236, [0x4aa8, 0x0002, 0x6b00], "its position list's end (tst.l, bmi)");
+  instruction(main, 0xf244, [0xb0a8, 0x0002], "a record's position (cmp.l $2(a0))");
+  instruction(main, 0xf3e4, [0x06ae, 0x0000, CHANGE_BYTES, 0x0020], 'past a position record (addi.l #$a)');
+  instruction(main, 0xf20c, [0x06ae, 0x0000, CHANGE_BYTES, 0x002a], 'past a corner record (addi.l #$a)');
+  const read = (list: ColourChange['list'], from: number, ends: (at: number) => boolean) => {
+    const changes: ColourChange[] = [];
+    for (let at = from; !ends(at); at += CHANGE_BYTES) {
+      if (changes.length === MOST_CHANGES) throw romDiffers(`STAGE ${stage + 1}'s ${list} colour changes do not end`);
+      changes.push(
+        Object.freeze({ list, kind: word(main, at), position: long(main, at + 2), colours: long(main, at + 6) }),
+      );
+    }
+    return changes;
+  };
+  return Object.freeze([
+    ...read('position', long(main, positions + 4 * stage) + 4, (at) => long(main, at + 2) >= 0x80000000),
+    ...read('corner', long(main, corners + 4 * stage), (at) => word(main, at) === CHANGES_END),
+  ]);
 }
