@@ -238,3 +238,28 @@ test('a saw of ten teeth, each a kink up to 55 % and back to level over 250 m, w
   assert.equal(laid.filter((c) => c.curvature > 0).length, 10);
   assert.ok(Math.abs(q.height(length) - p.height(length)) < 1e-6);
 });
+
+test('a small kink just past the end of a chain joins that chain or takes its own curve', () => {
+  // Stage CR's shape about CISCO HEAT STAGE 2's 9,834 m: a kink from −39 % to +61 % and a crest down to −31 %, 90 m
+  // for 50 m and 200 m after; its chain, a dip and a crest, ends about 9,834 m, and a kink of −0.023 % lies just past.
+  const steep = { crest: 100, dip: 10 };
+  const [at, length] = [9779, 10000];
+  const bends = [
+    [at, at + 50, -50 / 90],
+    [at + 50, at + 50 + (0.61 - 50 / 90 + 0.31) * 200, -(0.61 - 50 / 90 + 0.31)],
+  ];
+  const kinks = [
+    [9000, -0.39],
+    [at, 1],
+  ];
+  // Where the chain's crest at the radius ends.
+  const crest = verticalCurves(road(bends, kinks), length, steep, 0.6).bends.filter(
+    (b) => Math.abs(b.curvature + 1 / steep.crest) < 1e-12,
+  );
+  const end = Math.max(...crest.map((b) => b.to));
+  for (const past of [0.02, 0.03]) {
+    const p = road(bends, [...kinks, [end + past, -0.00023]]);
+    const q = verticalCurves(p, length, steep, 0.6);
+    keepsTheRule(p, q, length, steep, 0.6);
+  }
+});

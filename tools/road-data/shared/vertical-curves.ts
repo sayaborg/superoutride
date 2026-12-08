@@ -459,7 +459,7 @@ function solveChains(
 /**
  * The places where the chains solved (`chains`, none where a guess could not be solved) are in doubt, each its first
  * and last station: a guess not solved; two chains that meet; a chain on the wrong side of the road; a bend or kink
- * tighter than the radii outside every chain.
+ * tighter than the radii outside every chain, with each guess that reaches it and that guess's chain.
  */
 function doubtful(
   road: Profile,
@@ -477,7 +477,20 @@ function doubtful(
     if (next && chain.ends.at(-1)! >= next.ends[0]!) doubts.push([chain.ends[0]!, next.ends.at(-1)!]);
     if (wrongSide(road, held, chain)) doubts.push(span(chain));
   });
-  return doubts.length ? doubts : uncovered(held, length, radii, chains as Chain[]);
+  if (doubts.length) return doubts;
+  // A place a guess reaches but its chain does not: the chain's ends lie nearer it than its stations show them, so the
+  // doubt is the whole of both, whose stations all place those ends.
+  return uncovered(held, length, radii, chains as Chain[]).map(([from, to]) =>
+    guesses.reduce<[number, number]>(
+      (place, guess, k) => {
+        const [a, b] = span(guess);
+        if (b < from || a > to) return place;
+        const [c, d] = span(chains[k]!);
+        return [Math.min(place[0], a, c), Math.max(place[1], b, d)];
+      },
+      [from, to],
+    ),
+  );
 }
 
 /**

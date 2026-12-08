@@ -1076,8 +1076,9 @@ stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/r
   runs of edges at a radius show where the chains lie, and each chain is then solved on the road's own heights by
   Newton's method, to its stations' rounding (10⁻¹⁵ of the road's length); stations nearer than a µm are one there.
   Where the stations are too far apart to show the chains (a chain that cannot be solved, two that meet, one on the
-  wrong side of the road, a tight bend or kink no chain holds), they are made eight times finer about that place and
-  the chains found and solved again, until none is in doubt; a place still in doubt on stations finer than 0.1 mm stops
+  wrong side of the road, a tight bend or kink no chain holds), they are made eight times finer about that place (about
+  a kink or bend a chain's stations reached but its solution does not, about the whole of that chain) and the chains
+  found and solved again, until none is in doubt; a place still in doubt on stations finer than 0.1 mm stops
   the conversion. The stations are no part of the answer (halving them moves the road by less than a µm): the steps'
   numbers (eight times finer, 0.1 mm, a µm) decide only whether the answer is found or the conversion stops, not what
   the answer is (K, 2026-12-08).
