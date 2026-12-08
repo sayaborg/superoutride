@@ -7,12 +7,13 @@ Use Node.js 24. [AGENTS](../AGENTS.md) owns checks and release procedure.
 | Command                       | Purpose                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
 | `npm ci`                      | Install locked dependencies                                             |
-| `npm run check`               | Lint, format, strict product/tool type checks, dependencies and links   |
+| `npm run check`               | Lint, format, strict type checks, dependencies, links and sprites       |
 | `npm run check:static`        | `check` without the product type check, which `npm test`'s build does   |
 | `npm run lint`                | Lint source, tests and tools                                            |
 | `npm run format`              | Format maintained files                                                 |
 | `npm run format:check`        | Check formatting; `content/` JSON has its own layout owner              |
 | `npm run check:links`         | Check the Markdown's relative links and their headings' fragments       |
+| `npm run check:sprites`       | Check that course images are their sources' imports, byte for byte      |
 | `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
 | `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
 | `npm run pictures -- <set>`   | Generate a vehicle sprite set from its views and recipe                 |
@@ -361,11 +362,15 @@ result (or the diagnostics, exiting 1):
 
 ```sh
 npm run sprite -- import tree
+npm run sprite -- import --all --check
 ```
 
-`import` makes the master of `content/sprite-sources/<name>.png` and its recipe and writes it as
-`content/images/<name>.json` (replacing one of that name), and its reflection as `<name>-mirrored` when the
-recipe has `mirror`; the result lists the images written.
+`import` makes the master of `content/sprite-sources/<name>.png` and its recipe, or of every source with `--all`, and
+writes it as `content/images/<name>.json` (replacing one of that name), and its reflection as `<name>-mirrored` when the
+recipe has `mirror`; the result lists its images and those that differed from the saved ones (`changed`) or were not
+saved (`missing`), which it wrote. With `--check` it writes nothing and fails naming every image that differs or is
+missing: `npm run check:sprites`, which `check` and `npm test` run, holds
+[every course image with a source to its import](image-assets.md#sprite-operations).
 
 ### Applying changes
 

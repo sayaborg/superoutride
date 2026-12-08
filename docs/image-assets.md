@@ -392,7 +392,9 @@ diffusion between opaque texels) in place of the nearest slot. With `shadow: "bo
 file, `content/images/<name>.json` with the master in the saved layout, `<name>`
 being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture and its shadow
 reflected together, the light not cast again); it replaces an image of that name, so every course naming it shows the
-new image. Naming it in a course is the course's edit.
+new image. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
+that source's import, byte for byte: a change to the import or to a source imports its images again in the same
+change, and the sprite command's check ([Development](development.md#workbench)) fails naming each image that is not.
 
 **Product picture helpers.** Seven functions serve the making of a product picture; import calls none of them.
 
