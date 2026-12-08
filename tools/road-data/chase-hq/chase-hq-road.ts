@@ -10,6 +10,7 @@ import { metresAPosition } from '../shared/road-position.js';
 import { nextSections, sectionRecords, type RawRecord } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import { FRAMES_A_SECOND } from '../taito/z-system-display.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 
 /** Its roads, a road's sections, and the stages: road `s` is stage `s`'s approach road, road `s + 5` its chase road. */
 export const ROADS = 10;
@@ -35,9 +36,6 @@ const SECTION_BYTES = 0x100;
  * 0x4884).
  */
 export const POSITION_METRES = metresAPosition(0xa6 / 256, 1 / FRAMES_A_SECOND, 1);
-
-/** A lane's width, metres, the scale across (K, 2026-11-05). */
-export const LANE_METRES = 3.6;
 
 /** A lane mask's slot, road laterals: both of the two edges' slot words the main program loads (0x8148). */
 export function laneLaterals(main: Uint8Array) {

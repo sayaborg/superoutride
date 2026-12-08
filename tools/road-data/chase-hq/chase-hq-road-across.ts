@@ -10,8 +10,9 @@ import { laneWidths, type MaskChange, type MaskLanes } from '../shared/lane-mask
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Band, Material } from '../shared/road-surface.js';
 import type { Lateral } from '../../../src/course/course-document.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 import { RECORD_METRES } from './chase-hq-plan.js';
-import { LANE_METRES, laneLaterals, lateralMetres, POSITION_METRES, type ChaseHqRecord } from './chase-hq-road.js';
+import { laneLaterals, lateralMetres, POSITION_METRES, type ChaseHqRecord } from './chase-hq-road.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);

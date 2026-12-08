@@ -7,7 +7,7 @@
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { tilePen } from '../taito/tc0100scn.js';
-import { LANE_METRES } from './top-speed-road.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 
 /** The pictures' pens: the lines, the edge's inner and outer bands, the surface and the ground; 0 is clear. */
 export const PENS = Object.freeze({ line: 1, inner: 2, outer: 3, surface: 4, ground: 5 });

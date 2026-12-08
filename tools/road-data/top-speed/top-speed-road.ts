@@ -45,9 +45,6 @@ export const POSITION_METRES = metresAPosition(0xa6 / 256, 1 / FRAMES_A_SECOND, 
  * below it (S 0x5EB2 to 0x5EF6): 494, which shows 320 km/h.
  */
 export const TOP_SPEED = 494;
-/** A lane's width, metres, the scale across (K, 2026-11-05). */
-export const LANE_METRES = 3.6;
-
 /** A record as the programs read it. */
 export interface TopSpeedRecord {
   /** Its curve's class, signed (byte 0), and its grade, signed: the height rises 8 × it every 0x100 positions (byte 1). */

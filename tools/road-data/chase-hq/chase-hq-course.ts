@@ -4,7 +4,7 @@
  * laid by `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, its skies
  * and its things in their Sections.
  */
-import { GRADE_LIMIT, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { GRADE_LIMIT, LANE_METRES, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type {
   CoursePosition,
   EnvironmentDocument,
@@ -80,7 +80,6 @@ import {
   CHASE_HQ_GOAL,
   CHASE_HQ_SIDES,
   courseSections,
-  LANE_METRES,
   lateralMetres,
   POSITION_METRES,
   readRoadPalette,

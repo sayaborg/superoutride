@@ -299,8 +299,9 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 
 | Constant                      | Value                                  | Why                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LANE_METRES`                 | 3.6 m                                  | a lane where an original's four-wheelers run in lanes ([4. Length and time](#4-length-and-time))                                                                                                                                                                                                    |
-| `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four such lanes: the road an original with no lane lines usually draws ([4. Length and time](#4-length-and-time))                                                                                                                                                                 |
+| `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([4. Length and time](#4-length-and-time))                                                                                                                                           |
+| `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5                                                                                                                                                   |
+| `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four lanes (K, 2026-12-03): POLE POSITION II's, CONTINENTAL CIRCUS's and FINAL LAP 2's scale until each takes its track (Stage RW)                                                                                                                                                |
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
 | `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
 | `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
@@ -328,25 +329,25 @@ What the originals' hardware gives every original on it: its constants, its colo
 The hardware families' values, each named once by its family's module, are these; the originals on a family's hardware
 share them, and its programs' own are read where they are used.
 
-| Constant                                                           | Value           | Why                                                                                                                |
-| ------------------------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `FRAMES_A_SECOND` (`display`)                                      | 60              | the video's frames a second, whatever a program's tick: OUTRUN's and TURBO OUTRUN's two frames, ENDURO RACER's one |
-| `SCREEN_ROWS` (`display`)                                          | 224             | Sega's 16-bit hardware draws 320 × 224                                                                             |
-| `PIXEL_ASPECT` (`display`)                                         | 15/14           | its 320 × 224 shown at 4:3: a pixel is 14 wide to 15 tall                                                          |
-| `SHADOW_PEN` (`display`)                                           | 10              | its sprite hardware's shadow in a picture drawn with shadows allowed                                               |
-| `BACK_WIDTH`, `FRONT_WIDTH`                                        | 1536; 2048      | its background layers' pixels around, the front turning 4/3 as many a turn                                         |
-| `TILE_PIXELS` (`rom-images`)                                       | 8               | a tile's pixels across and down                                                                                    |
-| `ROAD_LINE_CENTRE` (`rom-images`)                                  | 252             | the pixel edge a road ROM line's centre falls on, between its columns 251 and 252                                  |
-| `ROAD_HALF` (`constants`)                                          | 250 units       | a road's surface to its edge bands' outer edge: the Out Run hardware's road ROM's nearest line                     |
-| `UNIT_METRES` (`constants`)                                        | 3.6 × 3 / 424 m | K's 3.6 m lane of OUTRUN and TURBO OUTRUN over the Out Run hardware's road ROM's 424/3 units                       |
-| `LAYER_MIDDLE` (`constants`)                                       | 1888 pixels     | K's reading of the Out Run hardware's display offset ([Sky baking](#sky-baking))                                   |
-| `stripFractions` (`strips`)                                        | (k + 1)/16; k/8 | the Out Run hardware's strips' families' sizes ([Strips](#strips))                                                 |
-| `FRAMES_A_SECOND` (`pole-position-hardware/display`)               | 60.606          | the Pole Position hardware's frames: 6.144 MHz over 384 × 264                                                      |
-| `SCREEN_ROWS`, `SCREEN_COLUMNS` (`pole-position-hardware/display`) | 224; 256        | the Pole Position hardware draws 256 × 224                                                                         |
-| `PIXEL_ASPECT` (`pole-position-hardware/display`)                  | 6/7             | its 256 × 224 shown at 4:3: a pixel is 7 wide to 6 tall                                                            |
-| `ROAD_PALETTE_ENTRIES` (`pole-position-hardware/colors`)           | 64              | the road ROMs' lateral steps across the road picture, a road palette's entries                                     |
-| `FRAMES_A_SECOND` (`taito/z-system-display`)                       | 60.056          | the Z system's frames: 26.686 MHz over 4, 424 × 262                                                                |
-| `PIXEL_ASPECT` (`taito/z-system-display`)                          | 1               | its 320 × 240 shown at 4:3: a pixel is square                                                                      |
+| Constant                                                           | Value                     | Why                                                                                                                       |
+| ------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `FRAMES_A_SECOND` (`display`)                                      | 60                        | the video's frames a second, whatever a program's tick: OUTRUN's and TURBO OUTRUN's two frames, ENDURO RACER's one        |
+| `SCREEN_ROWS` (`display`)                                          | 224                       | Sega's 16-bit hardware draws 320 × 224                                                                                    |
+| `PIXEL_ASPECT` (`display`)                                         | 15/14                     | its 320 × 224 shown at 4:3: a pixel is 14 wide to 15 tall                                                                 |
+| `SHADOW_PEN` (`display`)                                           | 10                        | its sprite hardware's shadow in a picture drawn with shadows allowed                                                      |
+| `BACK_WIDTH`, `FRONT_WIDTH`                                        | 1536; 2048                | its background layers' pixels around, the front turning 4/3 as many a turn                                                |
+| `TILE_PIXELS` (`rom-images`)                                       | 8                         | a tile's pixels across and down                                                                                           |
+| `ROAD_LINE_CENTRE` (`rom-images`)                                  | 252                       | the pixel edge a road ROM line's centre falls on, between its columns 251 and 252                                         |
+| `ROAD_HALF` (`constants`)                                          | 250 units                 | a road's surface to its edge bands' outer edge: the Out Run hardware's road ROM's nearest line                            |
+| `UNIT_METRES` (`constants`)                                        | `LANE_METRES` × 3 / 424 m | a lane of OUTRUN and TURBO OUTRUN over the Out Run hardware's road ROM's 424/3 units, until each takes its own (Stage RW) |
+| `LAYER_MIDDLE` (`constants`)                                       | 1888 pixels               | K's reading of the Out Run hardware's display offset ([Sky baking](#sky-baking))                                          |
+| `stripFractions` (`strips`)                                        | (k + 1)/16; k/8           | the Out Run hardware's strips' families' sizes ([Strips](#strips))                                                        |
+| `FRAMES_A_SECOND` (`pole-position-hardware/display`)               | 60.606                    | the Pole Position hardware's frames: 6.144 MHz over 384 × 264                                                             |
+| `SCREEN_ROWS`, `SCREEN_COLUMNS` (`pole-position-hardware/display`) | 224; 256                  | the Pole Position hardware draws 256 × 224                                                                                |
+| `PIXEL_ASPECT` (`pole-position-hardware/display`)                  | 6/7                       | its 256 × 224 shown at 4:3: a pixel is 7 wide to 6 tall                                                                   |
+| `ROAD_PALETTE_ENTRIES` (`pole-position-hardware/colors`)           | 64                        | the road ROMs' lateral steps across the road picture, a road palette's entries                                            |
+| `FRAMES_A_SECOND` (`taito/z-system-display`)                       | 60.056                    | the Z system's frames: 26.686 MHz over 4, 424 × 262                                                                       |
+| `PIXEL_ASPECT` (`taito/z-system-display`)                          | 1                         | its 320 × 240 shown at 4:3: a pixel is square                                                                             |
 
 ### Palette words
 
@@ -1235,10 +1236,11 @@ on [a road laid out](#a-road-laid-out), where a limit lies within the road (a tu
 side; a road's material lies within it, and a road beyond it (OUTRUN's road not taken) is its colors alone. The course
 format ends the ground where the plan stops being one-to-one ([Architecture](architecture.md#plan-authority)). The ROMs
 hold no material: each original's ground and road materials are K's decision (2026-10-25), each its own, named with its
-reason in its chapter. Where K decides that an original's ground takes its material from its color, the rule is one
-(`groundMaterial`): `GRASS` where green is the color's strongest channel, `WATER` where blue is, `SAND` otherwise, left
-and right of the road each by its own color; ENDURO RACER's ground takes it (K, 2026-11-01), CHASE H.Q.'s and TOP
-SPEED's (K, 2026-11-06) and CONTINENTAL CIRCUS's (K, 2026-11-09).
+reason in its chapter, but for its kerbs: a kerb is its road's material (K, 2026-12-09, [4. Length and
+time](#4-length-and-time)), the ground's beginning at its outer edge. Where K decides that an original's ground takes
+its material from its color, the rule is one (`groundMaterial`): `GRASS` where green is the color's strongest channel,
+`WATER` where blue is, `SAND` otherwise, left and right of the road each by its own color; ENDURO RACER's ground takes
+it (K, 2026-11-01), CHASE H.Q.'s and TOP SPEED's (K, 2026-11-06) and CONTINENTAL CIRCUS's (K, 2026-11-09).
 
 ### The far ground's colors
 
@@ -1822,20 +1824,40 @@ Besides what its conversion writes, a raised original holds these in the reposit
 - Along the road the scale follows the [rules of the originals](#rules-of-the-originals): find the program's amounts
   that give it (the advance per tick against the displayed speed, or the clock against the camera's units a tick) and
   check them where possible (K's video, the clock against frames).
-- Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-03), in three forms:
-  - A four-wheeler's road with lane lines (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q. and CISCO HEAT): a lane of
-    3.6 m (`LANE_METRES`); CISCO HEAT, with two lane widths, takes it for its inner lane, between two lines
-    ([its chapter](cisco-heat-road-data.md)).
-  - A four-wheeler's road with no lane lines, a circuit (POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2): the
-    road the original usually draws, four such lanes, 14.4 m (`CIRCUIT_ROAD_METRES`); where its road narrows or widens
-    along the lap it does so as the original draws it. Its chapter names the road it measures.
-  - A two-wheeler's original: its own lane, 4.3 m in SUPER HANG-ON and 3.8 m in ENDURO RACER (K, 2026-10-26).
+- Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-08): one scale an original,
+  its road's and its things' alike, measured on its own picture (the picture is the authority; no original borrows
+  another's numbers), at its nearest line where the road keeps its width. Its one constant is a lane, 3.6 m
+  (`LANE_METRES`), and a racing road's number of lanes (`TRACK_LANES`); no other width is written as a number. An
+  original's road is one of two kinds, and its rule is its kind's:
+  - **A public road** (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q. and CISCO HEAT): of the lanes between its picture's
+    lines' middles, the one nearest the road's middle is `LANE_METRES`. Where the road's middle lies within a lane
+    (OUTRUN, TURBO OUTRUN), that lane; where it lies on a line (TOP SPEED, CHASE H.Q., CISCO HEAT), the lane beside
+    that line, the same either side. White and yellow lines count alike; a line in the surface's own color, which does
+    not show (OUTRUN's middle line), is no line; a lane with no line on its outer side (one ending at an edge's band or
+    a kerb) is not measured.
+  - **A racing road** (POLE POSITION II, CONTINENTAL CIRCUS, FINAL LAP 2, SUPER HANG-ON and ENDURO RACER): its track is
+    `TRACK_LANES` lanes. The track is the road from its kerbs' (its edges' bands') inner edges, its lines, thin lines
+    and shoulders within it; where a side has no kerb, to its paving's edge. Its lines do not set the scale. Where its
+    road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
 
-  What the original draws beside and on its road (gates, boards, kerbs, its road's lines) takes the same scale, so road
-  and things keep the original's proportions. A lane's width is each original's own constant in its chapter and module.
-  Up is the original's pixel aspect times across: 15/14 where it projects both alike on a 320 × 224 screen shown at
-  4:3, POLE POSITION II's 6/7 and FINAL LAP 2's 27/28. For a new original, report the alternatives with their costs
-  (texel bounds, grid lengths, closure, how objects and the eye compare) for K to choose.
+  Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet
+  its rule (its lines' number or places). Until each takes this rule (Stage RW), OUTRUN and TURBO OUTRUN keep the Out
+  Run hardware's lane spacing, 424/3 units, as a lane, CHASE H.Q. its program's lane step, POLE POSITION II,
+  CONTINENTAL CIRCUS and FINAL LAP 2 a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03), and SUPER
+  HANG-ON and ENDURO RACER their own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
+
+  A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
+  red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the
+  scale and nothing else, and the ground's material (grass, sand) begins at its outer edge (K, 2026-12-09).
+
+  What the original draws beside and on its road (gates, boards, kerbs, its road's lines, buildings) takes the same
+  scale, so road and things keep the original's proportions. The lanes driven (a, b and so on), the grid and how the
+  limits are read are each original's own, in its chapter and module; the rule sets only the scale. Up is the
+  original's pixel aspect times across: 15/14 where it projects both alike on a 320 × 224 screen shown at 4:3, POLE
+  POSITION II's 6/7 and FINAL LAP 2's 27/28. For a new original, decide first whether its road is a public road or a
+  racing road, then which of its picture's lines or kerbs its rule measures at its nearest line, and for a racing road
+  K's number of lanes; report the alternatives with their costs (texel bounds, grid lengths, closure, how objects and
+  the eye compare) for K to choose.
 
 ### 5. Plan, profile, cross-section
 

@@ -3,11 +3,25 @@
  * ([Original road data](../../../docs/original-road-data.md#shared-constants)).
  */
 
-/** A lane where an original's four-wheelers run in lanes, metres (K, 2026-10-26 and 2026-11-05). */
+/**
+ * A lane, metres, every original's scale across (K, 2026-12-08): a public road's lane nearest its middle, between its
+ * lines' middles, and a racing road's track a number of them (`TRACK_LANES`).
+ */
 export const LANE_METRES = 3.6;
 /**
- * A circuit's road, metres: the width a four-wheeler's original with no lane lines usually draws its road, four lanes
- * (K, 2026-12-03).
+ * A racing road's track, kerb to kerb, in lanes (K, 2026-12-08): a little over a tenth wider than its original's own
+ * car, taken as a real car's or machine's width, would make it.
+ */
+export const TRACK_LANES = Object.freeze({
+  'pole-position-ii': 4,
+  'continental-circus': 3.5,
+  'final-lap-2': 4.5,
+  'super-hang-on': 3,
+  'enduro-racer': 2.5,
+});
+/**
+ * A circuit's road, metres (K, 2026-12-03): the scale across POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2 keep
+ * until each takes its track (`TRACK_LANES`); it goes with the last of them (Stage RW).
  */
 export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
 /**

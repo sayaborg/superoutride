@@ -10,7 +10,7 @@ import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { rgb555Of } from '../taito/palette.js';
 import { edgePens, LINE_PIXELS, PRIORITY_BIT, roadLines, TC0150ROD_LEVELS } from '../taito/tc0150rod.js';
-import { LANE_METRES } from './chase-hq-road.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 
 /** The road's banks, and the palette's road lines from 0xC0 (MAME's driver draws CHASE H.Q.'s road from 0xC0). */
 export const BANKS = 8;

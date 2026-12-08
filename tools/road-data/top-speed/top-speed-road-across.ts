@@ -12,9 +12,10 @@ import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Material } from '../shared/road-surface.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 import { colorSet } from './top-speed-backgrounds.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
-import { LANE_METRES, POSITION_METRES, SECTIONS, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
+import { POSITION_METRES, SECTIONS, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);
