@@ -14,12 +14,7 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../core/admission.js';
-import {
-  readSpriteLodAsset,
-  SPRITE_SOURCE_TEXELS_PER_METER,
-  spriteLodLayout,
-  type SpriteLodAsset,
-} from '../image/sprite.js';
+import { readSpriteLodAsset, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../image/sprite.js';
 import { eachInTurn, type ContentDelivery } from './content-delivery.js';
 import { decodeContentJson } from './content-manifest.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
@@ -148,7 +143,7 @@ export function admitPuffPicture(value: unknown, path: string): AdmissionResult<
 /**
  * Admit the `superoutride.puffs` version 1 document against the material catalog's IDs and the admitted pictures it
  * names: exactly one record per material; each kind's sizes in increasing diameter, every shape of a size as wide as
- * the others and saved with every level; each surface's kind among the kinds and its palette in every picture of that
+ * the others; each surface's kind among the kinds and its palette in every picture of that
  * kind. `checkPuffMotion` and `checkPuffAmounts` alone validate the values.
  */
 export function compilePuffDocument(
@@ -179,12 +174,6 @@ export function compilePuffDocument(
           const at2 = `${at}/pictures/${k}/${j}`;
           const picture = pictures.get(shape);
           if (!picture) throw new AdmissionError('unresolved_reference', at2, `Unknown picture: ${shape}`);
-          requireAdmission(
-            picture.levels.length === spriteLodLayout(picture.width, picture.height).length,
-            'invalid_value',
-            at2,
-            'A puff picture is saved with every level of its LOD',
-          );
           requireAdmission(
             picture.width === pictures.get(shapes[0]!)!.width,
             'invalid_value',

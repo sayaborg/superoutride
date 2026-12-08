@@ -332,7 +332,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
       const shadow = made.shadow && {
         ...made.shadow,
         ...(mirrored ? { anchorX: made.shadow.width - 1 - made.shadow.anchorX } : {}),
-        levels: made.shadow.levels.map((level) => ({ indices: turned(level.indices, made.shadow!.width, mirrored) })),
+        indices: turned(made.shadow.indices, made.shadow.width, mirrored),
       };
       const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
       const master = namedBoardMaster(

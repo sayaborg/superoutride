@@ -14,14 +14,13 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 
 ```text
 {
-  format: "superoutride.sprite-lod", version: 7, name,
+  format: "superoutride.sprite-lod", version: 8, name,
   width: W, height: H, anchorX, anchorY?,
   defaultPalette: "original",
   palettes: {original: {colors: [RGB555 integers]},
              alternate: {colors: [RGB555 integers]}},
-  levels: [{paletteRgb555: [16 integers], indices: [row-major indices],
-            mixtures: [[], [[baseIndex,weight], ...], ...]}, ...],
-  shadow?: {width, height, anchorX, anchorY, levels: [{indices: [row-major indices]}, ...]},
+  indices: [row-major indices],
+  shadow?: {width, height, anchorX, anchorY, indices: [row-major indices]},
   extend?: "left" | "right",
   lies?: true
 }
@@ -31,24 +30,17 @@ An image stands on its bottom edge: its anchor is `(anchorX, H − 0.5)`, the he
 carries `anchorY` (texel centres, −0.5 ≤ anchorY ≤ H − 0.5), written only for a picture folding above its bottom edge:
 what lies on the ground at the original's anchor, a picture whose ground painted at its foot lies below its base, a
 roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. The default anchor, which drawn pictures and new recipes
-take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)` (`defaultSpriteAnchor`). Master width at 40 texels/m
-defines physical width; a course sprite's solid width is bounded by it, and its master height at the same scale is the
-solid object's height. Each level has at most 15 opaque colors.
-Level zero preserves semantic palette slots and identity mixtures for slots 1 through 15.
-A coarse slot is a positive-weight mixture of original opaque slots summing to one; unused slots
-have empty mixtures. Its normal color is the mixture evaluated in the original palette.
-Equal colors can occupy distinct semantic master slots.
+take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)` (`defaultSpriteAnchor`). An image is its full size
+alone, `W` by `H` texels at 40 texels/m, which defines physical width; a course sprite's solid width is bounded by it,
+and its height at the same scale is the solid object's height. An image has at most 15 opaque colors, its slots 1
+through 15; equal colors can occupy distinct slots.
 
 `palettes` is a dictionary of unique nonempty trimmed names. `defaultPalette` names its default
-color. Images declare all 16 slots. Coarse generated palettes still contain 16 entries: their slots are filtered
-mixtures, not semantic master slots. The resolved level-zero palette equals the resolved default color. All named
-colors participate in LOD compilation. Evaluating the shared mixtures in a selected color generates its level palettes
-once before drawing; patterns remain shared.
+color. Images declare all 16 slots. Every named color colors the same indices; a selected color is resolved once
+before drawing.
 
 `shadow` is optional: a binary frame whose anchor is the image's base point on the road, nonzero indices opaque, drawn
-at the image's scale with exactly as many levels as the image; level `k` is `ceil(w/2^k)` by `ceil(h/2^k)` with the
-anchor mapped as the image's. A master carries its shadow's master level; the LOD compiler reduces it, a level texel
-opaque where any master texel in its box is, so a shadow never vanishes at a distance. A movable object's standing, flying and
+at the image's scale. A movable object's standing, flying and
 landed images each carry one ([Content and gameplay](content-and-gameplay.md#sprites-and-environment)); the
 provisional ones are the object's square seen by the size-0 contract camera ([Picture contract](#picture-contract)).
 `extend` is optional: it makes the image a board extending sideways, which repeats within its plane the way it names
@@ -60,41 +52,31 @@ shadow is, and none of it stands ([Shadows](architecture.md#shadows)); it is for
 road no material.
 Course sprites select one declared palette by its required name, including an explicit default name.
 The course compiler validates that reference and shares image/name resources. Rendering applies each
-selected palette once; no raw course replacement palettes or value-by-value LOD membership checks remain.
-[Architecture](architecture.md#sprite-lod-metric-and-read-contract) owns level dimensions and anchors.
+selected palette once; no raw course replacement palettes remain.
+[Architecture](architecture.md#sprite-read-contract) owns how an image is read.
 
-Invalid dimensions, anchors, indices, palettes, mixtures or unknown fields
+Invalid dimensions, anchors, indices, palettes or unknown fields
 fail. Every saved image format in this document and the sprite recipe admit
 through the [content admission toolkit](architecture.md#content-admission-toolkit) and report the
-first failure at its JSON Pointer. Coarse colors must agree with their mixtures. Readers own packed buffers and immutable metadata.
-A course image is saved with every level of its LOD, compiled from its master when it is written; the build admits it
-as it is and compiles no level, and refuses a saved sprite without every level. Every tool that writes a course image
-writes it through one function (`courseImageFile`), which compiles
-the levels from the master, so no saved image holds a master without its levels or levels of another master. A master alone (one normalized level) is the LOD compiler's
-input.
+first failure at its JSON Pointer. Readers own packed buffers and immutable metadata.
+A course image is saved as it is drawn, its full size alone; the build admits it as it is. Every tool that writes a
+course image writes it through one function (`courseImageFile`), which admits it first.
 
 ## Common prefilter rules
 
-Sprite normalization and LOD integrate direct-master boxes. RGB555 decodes through a 32-entry channel
-table into linear-sRGB for averaging, then encodes to sRGB before RGB555 rounding. Opaque coverage is
-area-weighted; coverage at least 0.5, including equality, is opaque. Color normalizes by opaque area;
-hidden RGB and background contribute no color. Every level filters its master directly.
-
-Footprint `rho` is source units covered per destination pixel, with octave exponent `log2(rho)`.
-Sprites use master texels and nearest-exponent selection. [Architecture](architecture.md#strip-rendering) owns the
-Strips' pixel reads, which average nothing.
+Sprite normalization, which makes an image's full size from a source picture, integrates the source's boxes. RGB555
+decodes through a 32-entry channel table into linear-sRGB for averaging, then encodes to sRGB before RGB555 rounding.
+Opaque coverage is area-weighted; coverage at least 0.5, including equality, is opaque. Color normalizes by opaque
+area; hidden RGB and background contribute no color. Nothing is reduced from an image once it is made: the renderer
+reads it by points ([Sprite read contract](architecture.md#sprite-read-contract)), and the Strips likewise
+([Strip rendering](architecture.md#strip-rendering)).
 
 ## Sprite LOD compilation
 
-Source normalization, candidate palettes, LOD compilation and the sprite operations are authoring code
-under `tools/graphics`. `src/image` owns the shared image readers, saved formats, filters and codecs.
-The sprite editor, the sprite command and the build consume those same TypeScript implementations.
-
-The compiler integrates exact master index counts in each clipped octave box. Fifteen or fewer
-mixtures pass through directly. Larger sets use deterministic divisive clustering: squared linear-color
-distance is the maximum across all declared colors; the greatest area-weighted-error group
-splits around its farthest representatives. Representatives are area-weighted mixture centroids;
-stable input order resolves ties. Color edits invalidate the generated pyramid.
+Source normalization, candidate palettes and the sprite operations are authoring code under `tools/graphics`.
+`src/image` owns the shared image readers, saved formats, filters and codecs. The sprite editor, the sprite command and
+the build consume those same TypeScript implementations. No level of a course image is compiled: an image is its full
+size alone.
 
 The vehicle sprite set documents under `content/sprites/` hold every size of every picture; the build admits and
 assembles them and generates nothing. Their library uses the same `dist/delivery/images/<sha256>.json` location as
@@ -332,8 +314,8 @@ The source anchor is an original-image texel-center coordinate across and, with 
 to `(sourceAnchor+0.5-cropOrigin)*scale-0.5`: `x` to the master's `anchorX` and `y` to its `anchorY`, the ground row.
 Without `y` the master stands on its bottom edge. Fractional/outside anchors are valid.
 Exact overlap-area integration applies to reduction and enlargement. Straight alpha weights opaque color before the
-common binary coverage threshold. The supplied palette has 16 slots, including unused slot zero. Output is one
-normalized master level.
+common binary coverage threshold. The supplied palette has 16 slots, including unused slot zero. Output is the
+image's full size.
 
 Wrong/missing fields, invalid palettes, crops, anchors or metric values fail before output.
 Source limits are 16777216 decoded pixels and 1048576 master texels. PNG input is at most 32 MiB
@@ -407,7 +389,7 @@ edges, `anchor.y` to the master's `anchorY`. With `dither` `ordered` or `diffusi
 from the same samples by `quantizeSpriteSamples` (a 4×4 Bayer offset in linear light, or Floyd–Steinberg error
 diffusion between opaque texels) in place of the nearest slot. With `shadow: "board"` it casts the
 [board shadow](architecture.md#board-shadows) of the part above its ground row. It is written as its named
-file, `content/images/<name>.json` with the master and every level compiled from it in the saved layout, `<name>`
+file, `content/images/<name>.json` with the master in the saved layout, `<name>`
 being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture and its shadow
 reflected together, the light not cast again); it replaces an image of that name, so every course naming it shows the
 new image. Naming it in a course is the course's edit.
@@ -432,7 +414,7 @@ new image. Naming it in a course is the course's edit.
   composed with the reduction). Every change of a product picture's source moves its pieces' transforms by one rule,
   `composePieceTransform`: the old map after the map of a new pixel to the old source's. A recipe with a mask is refused. `sourceLowResolution` says when a saved PNG holds
   fewer than two pixels across each master texel.
-- `spriteLayers` gives a level's body and its shadow frame. The body is the whole master, an original's as any other
+- `spriteLayers` gives a picture's body and its shadow frame. The body is the whole master, an original's as any other
   picture's: road data keeps a body pixel within a ground shadow's rows in the body (and puts it in the shadow frame
   too), and the game draws the shadow first and the body over it, so nothing the master holds is taken from it.
 - `spriteBodyPng` writes an original picture's body, its whole master (`spriteLayers`), in its default
@@ -476,7 +458,7 @@ image as an 8-bit RGBA PNG with the same pinned pngjs.
 calls them.
 
 - `composePieces` composes pieces as the product draws them at size 0 on a frame where the pieces' common reference
-  falls on a whole pixel. Each piece's level 0 frame goes at the pixel `drawScaledSprite` puts it on (its edge at
+  falls on a whole pixel. Each piece's frame goes at the pixel `drawScaledSprite` puts it on (its edge at
   `ceil(edge − 0.5)`, its base point at its lateral, ground offset and K's move), in its palette's colors. A later
   piece is drawn over an earlier one, as the renderer draws pictures at one depth. Each texel says which piece and slot
   it shows. The base point is by default the middle of the outer edges across and the lowest piece's ground row, moved
@@ -526,7 +508,7 @@ admitted, frozen saved document alongside its reader instead of admitting it aga
 
 ## Saved course appearance
 
-Background bindings use tile maps and sprites uses sprite levels. Ground contains direct RGB555
+Background bindings use tile maps and sprites their full-size pictures. Ground contains direct RGB555
 colors or transparency and saved Strip constructs, not image references. The course compiler expands
 the constructs and builds private numeric fields; these are not image assets or serialized payloads.
 [Content and gameplay](content-and-gameplay.md#sprites-and-environment) owns the saved fields;
@@ -538,10 +520,10 @@ Every picture is drawn at its base point ([Architecture](architecture.md#sprites
 seen from above at its body's underside, an object's placement at its height. Its anchor is that point. Every picture
 folds at its anchor: what lies above stands at the anchor's depth, what lies below lies on the ground nearer than the
 anchor as far as that ground faces the camera (beyond a crest, the nearer slope hides it). A course image carrying
-`lies` all lies on the ground about its anchor, as its shadow would. A course image stands on its bottom edge unless it carries its anchor's height. Pictures come in sizes; size `k`
-(`k = 0` full size) is drawn at `40 / 2^k` texels per metre at the base point, and the renderer draws the size nearest
-its scale ([Shared image level selection](architecture.md#shared-image-level-selection)). Vehicle pictures and their
-generator follow this contract; this section is its only statement:
+`lies` all lies on the ground about its anchor, as its shadow would. A course image stands on its bottom edge unless it carries its anchor's height. A course image has its full size alone, 40 texels per metre at the base point. A vehicle's
+pictures come in sizes; size `k` (`k = 0` full size) is drawn at `40 / 2^k` texels per metre at the base point, and the
+renderer draws the size nearest its scale ([Shared image level selection](architecture.md#shared-image-level-selection)).
+Vehicle pictures and their generator follow this contract; this section is its only statement:
 
 - **Camera.** Size `k` is the vehicle seen in true perspective from a camera `D_cam × 2^k` behind its base point
   (`D_cam` = 6 m) and 2.0 m above it, with a focal length of 240 px and no pitch or roll: its scale at the base point
@@ -569,8 +551,8 @@ generator follow this contract; this section is its only statement:
   slot-15 texel for each of the left and right lamps; size 5 need not. This is the generator's rule; drawing does
   nothing special for lamps.
 
-Course images are saved with their pyramids, compiled from the master when written ([Completed sprite
-images](#completed-sprite-images)): a level is a reduction of the master, not a picture of its own; the movable objects' shadows follow the size-0 camera.
+Course images are saved at their full size alone ([Completed sprite images](#completed-sprite-images)); the movable
+objects' shadows follow the size-0 camera.
 
 A picture may be drawn flipped left to right about its anchor (`flip`), its shadow with it, as a late-1980s board's
 sprite hardware flips one. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))

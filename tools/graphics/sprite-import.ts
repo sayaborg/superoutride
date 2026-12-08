@@ -1,4 +1,3 @@
-import { compileSpriteLod } from './sprite-lod-compiler.js';
 import {
   readArray,
   readBoolean,
@@ -17,7 +16,7 @@ import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
-import type { SpriteLodDocument } from '../../src/image/sprite.js';
+import { readSpriteLodAsset, type SpriteLodDocument } from '../../src/image/sprite.js';
 import { boardShadow } from './board-shadow.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
 import { mirrorSprite } from './sprite-mirror.js';
@@ -277,14 +276,11 @@ export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: str
     sampled,
   );
   const dither = recipe.dither ?? 'none';
-  const level = master.levels[0]!;
   const indices =
-    dither === 'none'
-      ? level.indices
-      : quantizeSpriteSamples(sampled.samples, master.width, level.paletteRgb555, dither);
+    dither === 'none' ? master.indices : quantizeSpriteSamples(sampled.samples, master.width, palettes[0]![1], dither);
   const picture: SpriteLodDocument = {
     ...master,
-    levels: [{ ...level, indices }],
+    indices,
     defaultPalette: palettes[0]![0],
     palettes: Object.fromEntries(palettes.map(([palette, colors]) => [palette, { colors }])),
   };
@@ -295,8 +291,8 @@ export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: str
  * The course image files an import of `recipe` writes: its master's and, with `mirror`, that of its reflection,
  * `<name>-mirrored` (`mirrorSprite`: the picture and its shadow reflected together).
  */
-export function importedImageFiles(recipe: SpriteRecipe, master: SpriteLodDocument, lod = compileSpriteLod(master)) {
-  return [courseImageFile(master, lod), ...(recipe.mirror ? [courseImageFile(mirrorSprite(master))] : [])];
+export function importedImageFiles(recipe: SpriteRecipe, master: SpriteLodDocument) {
+  return [courseImageFile(master), ...(recipe.mirror ? [courseImageFile(mirrorSprite(master))] : [])];
 }
 
 /** Read source `name` (`<name>.png` and its recipe `<name>.json` under `sprite-sources/`) and import its master. */
@@ -312,14 +308,14 @@ export async function importSpriteSource(
 }
 
 /**
- * A course image master as its named file, `images/<name>.json` in the saved layout, compiled with every level it is
- * delivered with: the one way a course image is written, so its master and its levels never disagree. The file is the
- * source's name, which courses use; writing it replaces an image of that name, so every course using the name shows
- * the new image.
+ * A course image as its named file, `images/<name>.json` in the saved layout, admitted first: the one way a course image
+ * is written. The file is the source's name, which courses use; writing it replaces an image of that name, so every
+ * course using the name shows the new image.
  */
-export function courseImageFile(master: SpriteLodDocument, lod = compileSpriteLod(master)) {
+export function courseImageFile(picture: SpriteLodDocument) {
+  readSpriteLodAsset(picture);
   return {
-    path: `images/${master.name}.json`,
-    bytes: new TextEncoder().encode(formatSavedJson(lod)),
+    path: `images/${picture.name}.json`,
+    bytes: new TextEncoder().encode(formatSavedJson(picture)),
   };
 }

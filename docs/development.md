@@ -363,8 +363,8 @@ result (or the diagnostics, exiting 1):
 npm run sprite -- import tree
 ```
 
-`import` makes the master of `content/sprite-sources/<name>.png` and its recipe and writes it, with every level of its
-LOD, as `content/images/<name>.json` (replacing one of that name), and its reflection as `<name>-mirrored` when the
+`import` makes the master of `content/sprite-sources/<name>.png` and its recipe and writes it as
+`content/images/<name>.json` (replacing one of that name), and its reflection as `<name>-mirrored` when the
 recipe has `mirror`; the result lists the images written.
 
 ### Applying changes
@@ -640,8 +640,8 @@ left. Each import is one edit through the controls (an original's first edit mak
 from the default palette. A height change that enlarges a redrawn picture beyond its saved PNG asks for the PNG again.
 
 Below them, a product picture is shown standing on flat road at sizes 0 to 3: each in a logical frame at the depth
-where level `k` is drawn at `40 / 2^k` pixels per metre, drawn in a task of its own once the sizes are on the screen.
-The picture is drawn by the product's sprite drawing (`drawScaledSprite`), and its level's shadow is cast by the
+where it is drawn at `40 / 2^k` pixels per metre, drawn in a task of its own once the sizes are on the screen.
+The picture is drawn by the product's sprite drawing (`drawScaledSprite`), and its shadow is cast by the
 renderer's rules (`placeShadow` on the flat ground's rows, `shadowRowSpans`, half brightness). Beside the road are its
 master in each named palette and, in the Dithers section once it is opened, its source imported with each dither
 (`none`, `ordered`, `diffusion`).
@@ -650,12 +650,12 @@ The Sprites module edits course images through the [sprite operations](image-ass
 step. Its import screen opens a source of `content/sprite-sources/` or adds one (a named PNG and a recipe over the whole
 image); the source shows its crop, mask and anchor (across, and down at the ground row `anchor.y` or else on the crop's
 bottom edge), and dragging on it with the crop, hide, show or anchor tool edits the recipe, as do its fields. The
-master is imported as the build would and previewed with the product's sprite drawing and LOD at a chosen depth; it is
+master is imported as the build would and previewed with the product's sprite drawing at a chosen depth; it is
 written as its named file under `images/`, replacing one of that name, and a recipe with `mirror` writes its reflection
 too, both one step, imported in the edit's turn from the recipe and PNG as they stand then, never from an earlier
 import. A name whose picture lies in the originals' place (found through `content-places`) is not
-written. Imports run in a worker, which also compiles the master's levels and reads them once as a course image, so
-the page never waits on the color rule or the LOD: the worker hands the master and the levels over as bytes, one slot a
+written. Imports run in a worker, which also reads the master once as a course image, so
+the page never waits on the color rule: the worker hands the master and the image over as bytes, one slot a
 byte (`sprite-import-bytes`), which the page makes its patterns of without reading them again. The last eight results
 (of one source's bytes and recipe) are reused, a redraw or a change of depth only draws them. The import worker and the look worker share one rule (`createWorkerRequests`): a worker starts with its first
 request, not with the page; one that fails is said, refuses what it was asked and starts again with the next request;
@@ -663,7 +663,7 @@ what a failure refused is not remembered, so choosing the picture, the bake entr
 (a picture's controls, a bake entry or Original's ratio that could not be read says why); after three failures with no answer between (a worker that cannot load), it
 is not started again, K is told once and every request is refused (a look not given is marked unchecked, as above). The import worker (`tools/sprite-editor/sprite-import-worker.js`) and the look worker beside it are found from the build's
 root, as the frame's compile worker is. The import worker also makes the course image files an edit writes
-(`importedImageFiles`, with their levels), so an edit compiles no level on the page's thread. A second worker of the
+(`importedImageFiles`), so an edit makes no image on the page's thread. A second worker of the
 import script decodes every source PNG the page opens and registers K's PNGs: the registration, the reduction to the
 saved size, the encoding and the colors chosen once with the alternate palettes (`registerPng`), and Make alternate
 palettes (`remadePalettes`), Bake's picture (its PNG, digest, colors with each site's palette, and course images:
@@ -671,7 +671,7 @@ palettes (`remadePalettes`), Bake's picture (its PNG, digest, colors with each s
 zip (`generationZip`), so the page only writes or saves what they give. The import screen draws the source by whole 32-bit words, only
 the pixels the mask hides dimmed one by one. A second worker of the look script makes the
 comparison's pictures 2, 3 and 5 (`comparisonPictures`: the originals read from their files' bytes, a few kept by
-revision; the open source's product master, sent as its level 0's bytes once and after that named by its import's key
+revision; the open source's product master, sent as its bytes once and after that named by its import's key
 while the worker holds it, the last eight; the placed body, the board shadow, each picture painted once with no object
 made per texel); the page draws
 picture 1 from the ROM extract and picture 4 from the open source's crop, each by whole rows.
@@ -797,9 +797,7 @@ profile, the occurrences' transforms, the resolved Strips (`readSlab`), the spri
 expansion, a band's period, the camera definition and the compiler's clearance (`sampleClearance`). The viewer adds its
 camera and the rules below. It draws with the GPU's perspective (or parallel) projection and a depth buffer, at true
 scale in metres, in the game's colors (unlit, unless the light shades them: **Light** below): ground and walls in the
-resolved Strips' colors; pictures by nearest texel, each at the level of its picture (LOD) the
-game's nearest-octave rule (`selectSpriteLevel`) picks for its scale at its base point (a board repeating sideways, at
-each repetition's centre), with palette index 0 cut away. Depth is written on a logarithmic scale of the distance, so
+resolved Strips' colors; pictures by nearest texel at their full size, with palette index 0 cut away. Depth is written on a logarithmic scale of the distance, so
 one buffer holds the whole course and the ground at one's feet; what lies on the ground draws with a bias toward the eye
 that grows with its depth slope, so it never flickers against the ground. Curves and the profile's curves are drawn as
 straight pieces within 1 cm.
@@ -1297,7 +1295,7 @@ The browser-tools build writes only `dist/tools`: the bundled workbench and cour
 documents in one pass, in dependency order: the vehicle sprite sets (each admitted), text tiles,
 surface materials, surface sounds (resolved against those materials), audio settings, recordings and the
 music documents (admitted against those recordings), FREE PLAY rules, engine sounds, vehicle and driving definitions
-(admitted against those sets and engine-sound catalog), courses and their images (admitted with the levels they are saved with; none is compiled), the course index
+(admitted against those sets and engine-sound catalog), courses and their images (admitted as they are saved), the course index
 (each course's name and description from the course texts, admitted against those courses; [Content and
 gameplay](content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).

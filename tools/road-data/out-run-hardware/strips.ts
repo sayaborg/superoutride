@@ -130,7 +130,7 @@ export function stripBoard(
     height: grid.gridHeight,
     anchorX: point.x,
     anchorY: point.y,
-    levels: [{ indices: turned(grid.shadow, grid.width, use.mirrored) }],
+    indices: turned(grid.shadow, grid.width, use.mirrored),
   };
   return boardMaster(name, grid, turned(grid.indices, grid.width, use.mirrored), point, palettes, colors, {
     ...(loops ? { extend: right ? ('left' as const) : ('right' as const) } : {}),

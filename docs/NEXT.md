@@ -134,7 +134,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)'s PT-2b; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)'s PT-2c; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -151,11 +151,9 @@ K decided (2026-12-08): ground, walls and pictures are drawn by point reads
 than a vehicle's are gone. A vehicle's pictures keep their sizes, each drawn from its own camera and none reduced from
 another, chosen as before; within the size chosen it is read by points.
 
-PT-2 is split in four, PT-2a having read a picture, its shadow and a lying picture by points exactly:
+PT-2 is split in four, PT-2a having read a picture, its shadow and a lying picture by points exactly, and PT-2b having
+made a course image its full size alone (`superoutride.sprite-lod` version 8):
 
-- PT-2b: a picture other than a vehicle's has its full size alone: the reduced levels and their mixtures leave the
-  format (`superoutride.sprite-lod` version 8), the content and the tools that make them (the converters, the sprite
-  editor, the build). A vehicle's sizes and their selection stay.
 - PT-2c: the tools' readers of levels go (the course viewer's level table and its choice of a level, the sprite
   editor's level counts and slices), with what no longer has a use (`spriteIdentityMixtures`, the mixtures' evaluation).
 - PT-2d: the size rule (`selectImageLodLevel`, Shared image level selection) moves to the vehicle pictures, its name and

@@ -11,7 +11,6 @@ import {
   type PalettesRequest,
   type PngRegisterRequest,
 } from './sprite-registering.js';
-import { compileSpriteLod } from '../graphics/sprite-lod-compiler.js';
 import { readSpriteLodAsset } from '../../src/image/sprite.js';
 import { assetBytes, masterBytes } from './sprite-import-bytes.js';
 import { generationZip, type GenerationRequest } from './sprite-generation-export.js';
@@ -84,11 +83,10 @@ self.addEventListener(
       return;
     }
     try {
-      // The import's levels read once, here; the page is handed them as bytes, which it reads nothing of again.
+      // The import read once, here; the page is handed it as bytes, which it reads nothing of again.
       const master = importSprite(data.image, data.recipe, data.name);
-      const lod = compileSpriteLod(master);
-      const files = importedImageFiles(data.recipe, master, lod);
-      const asset = assetBytes(readSpriteLodAsset(lod));
+      const files = importedImageFiles(data.recipe, master);
+      const asset = assetBytes(readSpriteLodAsset(master));
       const made = masterBytes(master);
       self.postMessage(
         { id: data.id, master: made.master, asset: asset.asset, files },

@@ -71,7 +71,7 @@ export function createPaletteSheet(importInWorker: SpriteImporter) {
 function figure(master: MasterBytes, colors: readonly number[], caption: string): HTMLElement {
   const { width, height } = master;
   const data = new ImageData(width, height);
-  paintSlots(data, { width, height, indices: master.levels[0]!.indices }, slotWords(colors));
+  paintSlots(data, { width, height, indices: master.indices }, slotWords(colors));
   const scratch = new OffscreenCanvas(width, height);
   scratch.getContext('2d')!.putImageData(data, 0, 0);
   const scale = Math.min(SIZE / width, SIZE / height);

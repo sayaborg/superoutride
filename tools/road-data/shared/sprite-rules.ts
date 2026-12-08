@@ -182,7 +182,7 @@ export interface ShadowFrame {
   readonly height: number;
   readonly anchorX: number;
   readonly anchorY: number;
-  readonly levels: readonly { readonly indices: readonly number[] }[];
+  readonly indices: readonly number[];
 }
 
 /**
@@ -199,7 +199,7 @@ export const paintedShadow = (
     height: grid.gridHeight,
     anchorX: point.x,
     anchorY: point.y,
-    levels: [{ indices: turned(grid.shadow, grid.width, mirrored) }],
+    indices: turned(grid.shadow, grid.width, mirrored),
   };
 
 /**
@@ -216,12 +216,12 @@ export function unionFrames(painted: ShadowFrame | undefined, cast: ShadowFrame 
   const height = Math.max(painted.height, dy + cast.height) - top;
   const indices = new Array<number>(width * height).fill(0);
   const lay = (frame: ShadowFrame, x0: number, y0: number) =>
-    frame.levels[0]!.indices.forEach((v, i) => {
+    frame.indices.forEach((v, i) => {
       if (v) indices[(y0 + Math.floor(i / frame.width)) * width + x0 + (i % frame.width)] = 1;
     });
   lay(painted, -left, -top);
   lay(cast, dx - left, dy - top);
-  return { width, height, anchorX: painted.anchorX - left, anchorY: painted.anchorY - top, levels: [{ indices }] };
+  return { width, height, anchorX: painted.anchorX - left, anchorY: painted.anchorY - top, indices };
 }
 
 /**

@@ -38,7 +38,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   imageEncodedBytes: 8 * 1024 * 1024,
   imageTotalEncodedBytes: 128 * 1024 * 1024,
   imageMasterTexels: 1024 * 1024,
-  imageTotalLevelTexels: 32 * 1024 * 1024,
+  imageTotalTexels: 32 * 1024 * 1024,
 });
 
 /** The course texts' admission ceilings. Derivation: content-and-gameplay.md, Numeric and resource domains. */

@@ -432,37 +432,37 @@ master list. Allow two Sections per position, then round 100 up to 128; up to th
 Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selected linear courses
 (up to 18 named stages). These are capacity assumptions, not a reconstruction of Cool Riders' exact map.
 
-| Scope / table key                                                       |            Ceiling | Basis                                                                                                                   |
-| ----------------------------------------------------------------------- | -----------------: | ----------------------------------------------------------------------------------------------------------------------- |
-| Document `jsonBytes`                                                    |       64 MiB UTF-8 | 50 stages × 2 km/stage × 1000 records/km × 256 encoded bytes/record × 2, rounded up                                     |
-| `idCodeUnits`                                                           |                128 | 64-character stable paths/names × 2                                                                                     |
-| `nameCodeUnits`                                                         |                 21 | No longer used: the display name is the course texts'; GD-2b removes it with the document's `name`                      |
-| Graph `sections` / `links`                                              |          128 / 384 | 50 positions × 2, rounded up; three outgoing choices per Section                                                        |
-| Images a course names (`images`)                                        |               2048 | (50 × 16 local image types + 128 shared types) × 2, rounded up                                                          |
-| Section `plan` elements                                                 |               1024 | (21 × 20 + 2) × 2, rounded up: height nodes' density, for plans that turn a road table's steps                          |
-| Section `profile`                                                       |               1024 | (21 × 20 + 2) × 2, rounded up                                                                                           |
-| Each Boundary/wall Strip `knots`                                        |               1024 | Same 20/km knot density and margin                                                                                      |
-| Environment array and expanded Section `environmentKnots`               |                256 | (21 × 4 + 1) × 2, rounded up                                                                                            |
-| Section `boundaries`                                                    |                 32 | 16 road, median, shoulder and outer Boundaries × 2                                                                      |
-| Section `lanes` (lanes and medians)                                     |                 64 | Eight lanes each way with medians, with room for lanes that appear and end                                              |
-| Section `spritePlacements` (expanded)                                   |              16384 | 21 × (200 + 20)/km × 2, rounded up; one sprite array, a repeat's too, may hold all of its Section's placements          |
-| Each Strip array `stripElements`                                        |               2048 | 21 × 30/km × 2, rounded up                                                                                              |
-| Section `walls` / each wall's Strips (`stripElements`)                  |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling           |
-| Wall Strip heights `wallHeightMeters` (absolute)                        |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                      |
-| `repeatCount`                                                           |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                     |
-| `repeatDepth` / `textCodeUnits`                                         |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                            |
-| Section `stripExpansion` (pieces and visited constructs separately)     |             131072 | 21 × 3000/km × 2, rounded up                                                                                            |
-| Section `activeStrips`                                                  |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                         |
-| Section `stripSlabs` (all color and material tables)                    |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                  |
-| Section resolved `boundaryVertices`                                     |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                   |
-| Course `gates` (also bounds each Section array)                         |               2048 | 50 stage positions × (8 checkpoints + 2 branch controls + 1 finish) × 2, plus one start, rounded up                     |
-| Start gate `startGridSlots` (each grid)                                 |                 32 | `RUN_RULE_LIMITS.competitors` × 2: a real circuit's grid may hold more slots than the sixteen a run uses                |
-| `lengthMeters` (chainage, signed offsets and lengths)                   |            42000 m | 21 km × 2                                                                                                               |
-| `lateralMeters` / `heightMeters`                                        |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                               |
-| Movable object `objectMassKilograms`                                    |           10000 kg | A 5 t concrete barrier × 2                                                                                              |
-| Sprite body `bodyParts`                                                 |                 16 | The most solid parts one original's object has (two), with room to spare                                                |
-| `imageEncodedBytes` / `imageMasterTexels` per image                     |    8 MiB / 1048576 | Retained 1024² master allowance; up to 8 encoded bytes/master texel                                                     |
-| Unique course images `imageTotalEncodedBytes` / `imageTotalLevelTexels` | 128 MiB / 33554432 | 928 image types averaging 128×64 master texels, ×4/3 mip texels, ×2 margin; allow 4 encoded bytes/level texel, round up |
+| Scope / table key                                                   |            Ceiling | Basis                                                                                                                  |
+| ------------------------------------------------------------------- | -----------------: | ---------------------------------------------------------------------------------------------------------------------- |
+| Document `jsonBytes`                                                |       64 MiB UTF-8 | 50 stages × 2 km/stage × 1000 records/km × 256 encoded bytes/record × 2, rounded up                                    |
+| `idCodeUnits`                                                       |                128 | 64-character stable paths/names × 2                                                                                    |
+| `nameCodeUnits`                                                     |                 21 | No longer used: the display name is the course texts'; GD-2b removes it with the document's `name`                     |
+| Graph `sections` / `links`                                          |          128 / 384 | 50 positions × 2, rounded up; three outgoing choices per Section                                                       |
+| Images a course names (`images`)                                    |               2048 | (50 × 16 local image types + 128 shared types) × 2, rounded up                                                         |
+| Section `plan` elements                                             |               1024 | (21 × 20 + 2) × 2, rounded up: height nodes' density, for plans that turn a road table's steps                         |
+| Section `profile`                                                   |               1024 | (21 × 20 + 2) × 2, rounded up                                                                                          |
+| Each Boundary/wall Strip `knots`                                    |               1024 | Same 20/km knot density and margin                                                                                     |
+| Environment array and expanded Section `environmentKnots`           |                256 | (21 × 4 + 1) × 2, rounded up                                                                                           |
+| Section `boundaries`                                                |                 32 | 16 road, median, shoulder and outer Boundaries × 2                                                                     |
+| Section `lanes` (lanes and medians)                                 |                 64 | Eight lanes each way with medians, with room for lanes that appear and end                                             |
+| Section `spritePlacements` (expanded)                               |              16384 | 21 × (200 + 20)/km × 2, rounded up; one sprite array, a repeat's too, may hold all of its Section's placements         |
+| Each Strip array `stripElements`                                    |               2048 | 21 × 30/km × 2, rounded up                                                                                             |
+| Section `walls` / each wall's Strips (`stripElements`)              |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling          |
+| Wall Strip heights `wallHeightMeters` (absolute)                    |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
+| `repeatCount`                                                       |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                    |
+| `repeatDepth` / `textCodeUnits`                                     |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                           |
+| Section `stripExpansion` (pieces and visited constructs separately) |             131072 | 21 × 3000/km × 2, rounded up                                                                                           |
+| Section `activeStrips`                                              |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                        |
+| Section `stripSlabs` (all color and material tables)                |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                 |
+| Section resolved `boundaryVertices`                                 |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                  |
+| Course `gates` (also bounds each Section array)                     |               2048 | 50 stage positions × (8 checkpoints + 2 branch controls + 1 finish) × 2, plus one start, rounded up                    |
+| Start gate `startGridSlots` (each grid)                             |                 32 | `RUN_RULE_LIMITS.competitors` × 2: a real circuit's grid may hold more slots than the sixteen a run uses               |
+| `lengthMeters` (chainage, signed offsets and lengths)               |            42000 m | 21 km × 2                                                                                                              |
+| `lateralMeters` / `heightMeters`                                    |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
+| Movable object `objectMassKilograms`                                |           10000 kg | A 5 t concrete barrier × 2                                                                                             |
+| Sprite body `bodyParts`                                             |                 16 | The most solid parts one original's object has (two), with room to spare                                               |
+| `imageEncodedBytes` / `imageMasterTexels` per image                 |    8 MiB / 1048576 | Retained 1024² master allowance; up to 8 encoded bytes/master texel                                                    |
+| Unique course images `imageTotalEncodedBytes` / `imageTotalTexels`  | 128 MiB / 33554432 | The most a course holds, CISCO HEAT STAGE 2's 19.7 M texels, rounded up to a power of two; allow 4 encoded bytes/texel |
 
 `COURSE_TEXT_LIMITS` in the same file holds the [course texts'](#course-texts) ceilings:
 
@@ -486,7 +486,7 @@ cannot guarantee derived counts; compilation checks the actual products and reje
 The 21 km density case, a nearly 42 km case reaching plan element/PVI/knot/Boundary/Strip/placement ceilings,
 and 50- and 128-Section three-choice graphs are disposable measured probes; their times, memory and
 compiled counts belong in the PR. Images have their own aggregate bound; each named image is one source, which meets
-`imageMasterTexels` and whose levels all count toward `imageTotalLevelTexels`. Authored
+`imageMasterTexels` and whose texels all count toward `imageTotalTexels`. Authored
 JSON size does not include the separately supplied image bytes.
 
 A Section's plan is its centreline from its origin facing +Z: straights and arcs in order, each `length` metres along
@@ -750,7 +750,7 @@ Draft saving is independent of image-byte availability.
 content build, authoring tools) supplies its document path once, and receives a detached, deeply frozen
 `CourseDocument`. `compileCourseDocument` receives that admitted value and does not admit it again.
 Build image compilation delivers, under each name, every sprite master the course names (a placement's image or a
-movable body's knocked image) as saved, with every level of its LOD, and each background as its compact JSON; the delivered course document is the admitted one. Results and input diagnostics follow the shared
+movable body's knocked image) as saved, and each background as its compact JSON; the delivered course document is the admitted one. Results and input diagnostics follow the shared
 [admission contract](architecture.md#content-admission-toolkit); clients use code and path.
 `invalid_gate` identifies gate-specific rules: gate kind, gate ID uniqueness,
 counts, ordering, lane support, grid and circuit finish conditions.

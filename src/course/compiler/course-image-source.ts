@@ -10,12 +10,7 @@ import {
   type TilePictureDocument,
   type TilePicture,
 } from '../../image/tile-picture.js';
-import {
-  readSpriteLodAsset,
-  spriteLodLayout,
-  type SpriteLodAsset,
-  type SpriteLodDocument,
-} from '../../image/sprite.js';
+import { readSpriteLodAsset, type SpriteLodAsset, type SpriteLodDocument } from '../../image/sprite.js';
 
 /** Offline source admission bounds, not resident image/device budgets or art-quality settings. */
 export const COURSE_IMAGE_SOURCE_RECIPE = Object.freeze({
@@ -124,7 +119,7 @@ async function admitCourseImageSources(
     return { name, inputIndex: input.inputIndex, bytes: new Uint8Array(input.bytes) };
   });
   const images = new Map<string, AdmittedCourseImage>();
-  let levelTexels = 0;
+  let totalTexels = 0;
   for (const { name, inputIndex, bytes } of owned) {
     if (slices.due()) await slices.pause();
     const sha256 = await contentDigest(bytes);
@@ -143,25 +138,25 @@ async function admitCourseImageSources(
       error('resource_limit', name, 'Image master exceeds source texel admission', inputIndex);
       continue;
     }
-    if (levelTexels + texels > COURSE_DOCUMENT_LIMITS.imageTotalLevelTexels) {
-      error('resource_limit', name, 'Unique saved images exceed total level texel admission', inputIndex);
+    if (totalTexels + texels > COURSE_DOCUMENT_LIMITS.imageTotalTexels) {
+      error('resource_limit', name, 'Unique saved images exceed total texel admission', inputIndex);
       continue;
     }
-    levelTexels += texels;
+    totalTexels += texels;
     let admitted: AdmittedImage;
     try {
       if (candidate?.format === TILE_PICTURE_FORMAT) {
         const background = value as TilePictureDocument;
         if (
           Array.isArray(background.patterns) &&
-          background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2 + levelTexels >
-            COURSE_DOCUMENT_LIMITS.imageTotalLevelTexels
+          background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2 + totalTexels >
+            COURSE_DOCUMENT_LIMITS.imageTotalTexels
         ) {
           error('resource_limit', name, 'Background patterns exceed source texel admission', inputIndex);
           continue;
         }
         const image = compileTilePicture(value);
-        levelTexels += background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2;
+        totalTexels += background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2;
         admitted = { kind: 'background', image, document: background };
       } else {
         // Sprite-LOD admission establishes the saved document's shape.
@@ -172,7 +167,7 @@ async function admitCourseImageSources(
       error('asset_invalid_image', name, cause.message, inputIndex, cause.path);
       continue;
     }
-    // JSON ownership is established at admission, including nested mixture pairs and tile bindings.
+    // JSON ownership is established at admission, including nested tile bindings.
     if (documents) deepFreeze(admitted.document);
     images.set(name, Object.freeze({ id: name, sha256, ...admitted }));
   }
@@ -181,8 +176,8 @@ async function admitCourseImageSources(
 }
 
 /**
- * The level texels of a saved image's pictures as their documents declare them, or null when a master exceeds source
- * texel admission. A picture without a valid extent or levels adds none: its reader refuses it.
+ * The texels of a saved image's pictures as their documents declare them, or null when one exceeds source texel
+ * admission. A picture without a valid extent or indices adds none: its reader refuses it.
  */
 function pictureTexels(pictures: readonly (Partial<SpriteLodDocument> | null | undefined)[]): number | null {
   let count = 0;
@@ -197,10 +192,7 @@ function pictureTexels(pictures: readonly (Partial<SpriteLodDocument> | null | u
     )
       continue;
     if (picture.width * picture.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels) return null;
-    if (Array.isArray(picture.levels))
-      count += spriteLodLayout(picture.width, picture.height)
-        .slice(0, picture.levels.length)
-        .reduce((sum, level) => sum + level.width * level.height, 0);
+    if (Array.isArray(picture.indices)) count += picture.width * picture.height;
   }
   return count;
 }

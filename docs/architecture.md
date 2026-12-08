@@ -582,13 +582,13 @@ a negative `groundOffset`) stands at the anchor's depth like the rest, so the ne
 transparent ground shows it, as a cliff's face.
 
 A board whose image extends sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) repeats within
-its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: the level
-drawn is the one its scale picks, repeated every image width, `W/40` m, at every level and never shrunk, so it is the
-true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
+its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: its full
+size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
-vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike: a level `k` is a
-frame of `40/2^k` texels per metre with its own anchor, and the renderer draws the nearest-octave level.
+vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
+the texel its centre meets ([Sprite read contract](#sprite-read-contract)): a course image has its full size alone, and
+a vehicle picture is drawn at the size its scale picks.
 A vehicle's yaw image is the one for its body yaw relative to the camera yaw less its direction of view: the direction
 from which the camera sees its base point in true perspective, `atan(x / d)` for that point's camera-right distance
 `x` and depth `d`. A vehicle beside the player, facing the same way, thus shows
@@ -615,7 +615,7 @@ hold NaN for the player's point and -1 for its variants.
 
 ### Shadows
 
-A shadow is a picture of its own, drawn with the picture it belongs to: the same level, at the same scale. Every
+A shadow is a picture of its own, drawn with the picture it belongs to: the same size, at the same scale. Every
 picture that has one casts it, a vehicle's (the player's included), a movable object's (standing, flying or landed)
 and a fixed object's, with its anchor at the road beneath the picture's base point (the profile height at the base
 point's station), so it is the picture's shadow at every size and turns with the vehicle.
@@ -628,8 +628,7 @@ before their walls and pictures: a shadow darkens only the road, an image paints
 ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
 on the screen, neither shortened by the ground's perspective nor shifted, so it lies only in how it overlaps. On a row
 it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
-reads its texel ([Sprite LOD metric and read contract](#sprite-lod-metric-and-read-contract)); an image's row is drawn
-as a standing picture's is. Rows and pixels outside the frame and the near and
+reads its texel ([Sprite read contract](#sprite-read-contract)); an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
 far depths clip it.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
@@ -652,8 +651,7 @@ this projection (`boardShadow`).
 Observe that ground shape using the [Picture contract](image-assets.md#picture-contract)'s size-0 camera: 6 m
 behind the base and 2 m above it, focal length 240 px, no pitch or roll. Relative to the projected base, the ground
 point (X, 0, Z) has screen coordinates (240 X / (6 + Z), 480 / (6 + Z) - 80), screen y down. Frame it on the base's
-texel grid with an integer anchor offset. Save a normal shadow frame and compile its LOD by the existing binary
-coverage rule. The renderer's half-brightness operation is unchanged. Mirrors reflect the completed frame with the
+texel grid with an integer anchor offset. Save it as the image's shadow frame. The renderer's half-brightness operation is unchanged. Mirrors reflect the completed frame with the
 picture; they do not recast the light. Changing the light rebuilds shadows from saved pictures without regeneration.
 
 ### Walls
@@ -704,34 +702,32 @@ on first use. No per-frame palette evaluation occurs. Every competitor observati
 player's included, publishes boolean `brakeLampOn`: that competitor's brake request in its latest step input is
 greater than 0.
 
-### Sprite LOD metric and read contract
+### Sprite read contract
 
-An image's level `k` is a frame of `40/2^k` texels per metre at its base point, with its own extent and anchor in its
-own texel-centre coordinates; drawn at `p` px/m at the base point, one texel spans `p*2^k/40` screen pixels and the
-renderer draws the level the [shared selector](#shared-image-level-selection) picks for `p/40`. A vehicle picture's
-sizes are such levels, each its own picture ([Image assets](image-assets.md#vehicle-sprite-sets)).
+A course image is drawn at its full size alone: `W` by `H` texels at 40 texels per metre at its base point, `W/40` by
+`H/40` metres independent of opaque bounds, with its anchor `(aX, aY)` in its texel-centre coordinates
+([Image assets](image-assets.md#completed-sprite-images) gives the anchor and its default); fractional and outside-frame
+`aX` are valid. A vehicle picture is drawn at one of its sizes, size `k` a frame of `40/2^k` texels per metre at its base
+point with its own extent and anchor, each size its own picture ([Image assets](image-assets.md#vehicle-sprite-sets)),
+the one the [vehicle picture size selection](#shared-image-level-selection) picks; a course image's full size is size 0.
+Drawn at `p` px/m at its base point, one texel of size `k` spans `p*2^k/40` screen pixels. The anchor is the picture's
+base point; every row of the picture is drawn, those below the anchor included.
 
-A course image's master `W` by `H` has untrimmed, top-left-aligned level `k` storage `ceil(W/2^k)` by `ceil(H/2^k)`,
-the master reduced by `2^k`; a contiguous prefix through `ceil(log2(max(W,H)))` is valid, and builds supply the whole.
-The master anchor `(aX,aY)` maps per axis to `(a+0.5)/2^k-0.5` ([Image assets](image-assets.md#completed-sprite-images)
-gives a course image's anchor and its default); fractional and outside-frame `aX` are valid. The anchor is the
-picture's base point; every row of the picture is drawn, those below the anchor included. The master represents `W/40` by `H/40` metres, independent of opaque bounds.
-[Image assets](image-assets.md#completed-sprite-images) owns the level/mixture encoding.
-
-Within the level drawn, `s` screen pixels a texel, its frame's left and top edges lie at `left = xAnchor − s(aX + 0.5)`
-and `top = yAnchor − s(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and the pixel `(x, y)` draws the texel
-holding `((x + 0.5 − left)/s, (y + 0.5 − top)/s)`, a texel's edge belonging to the greater texel; a flipped image reads
-that texel's column mirrored, and a board extending sideways reads its point within the image width it falls in. A
-pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel narrower than a pixel shows
-only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
+Within the size drawn, nothing reduced beforehand and `s` screen pixels a texel, its frame's left and top edges lie at
+`left = xAnchor − s(aX + 0.5)` and `top = yAnchor − s(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and the
+pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/s, (y + 0.5 − top)/s)`, a texel's edge belonging to the greater
+texel; a flipped image reads that texel's column mirrored, and a board extending sideways reads its point within the
+image width it falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
+narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.
 
 ### Shared image level selection
 
-Image's `selectImageLodLevel(scale, maxLevel)` is the single nearest-octave selection rule for sprites.
-`scale = 1/rho` is destination pixels per master texel. It selects the nearest integer `log2(rho)` exponent, clamped to
-the available prefix `0..maxLevel`. There is one level per octave. At the geometric-mean boundary
-`scale = 2^(-n)/sqrt(2)`, it selects the coarser exponent `n+1`. No interpolation occurs.
+The vehicle pictures' sizes are chosen by one rule, `selectImageLodLevel(scale, maxLevel)`. `scale = 1/rho` is
+destination pixels per texel of size 0. It selects the nearest integer `log2(rho)` exponent, clamped to the sizes
+`0..maxLevel` a picture has; a course image, with its full size alone, is always drawn at size 0. There is one size per
+octave. At the geometric-mean boundary `scale = 2^(-n)/sqrt(2)`, it selects the coarser exponent `n+1`. No
+interpolation occurs.
 
 ## Course frames
 
@@ -769,7 +765,7 @@ belong inside that domain; an upper domain depends only on lower domains, and sa
 | Order | Layer   | Responsibility                                                                                                                                                                                                                                                                                                                                       |
 | ----- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | core    | General mathematics, vectors, planar transforms, the admission toolkit, content digests and work slices                                                                                                                                                                                                                                              |
-| 2     | image   | Indexed images, RGB555/RGBA codecs and the RGB555 reader, palettes, sprite/LOD formats, BG tiles and image filters                                                                                                                                                                                                                                   |
+| 2     | image   | Indexed images, RGB555/RGBA codecs and the RGB555 reader, palettes, sprite formats, BG tiles and image filters                                                                                                                                                                                                                                       |
 | 3     | audio   | Sound synthesis, voices and the sound graph                                                                                                                                                                                                                                                                                                          |
 | 4     | course  | Course documents and compilation, road geometry, lanes, walls, course limits and roadside objects, materials, the coordinate domain, occurrences, environment timelines and shared Route readers                                                                                                                                                     |
 | 5     | vehicle | Vehicle mechanics, vehicle and driving document compilation, vehicle sprite sets (library admission, color/lamp variants, yaw/bank selection) and accepted operation requests                                                                                                                                                                        |
@@ -813,7 +809,7 @@ a browser content store, a layered store for its changes (`createLayeredStore`) 
 
 There are no other dependency exceptions. Course commands and reference
 production belong to `tools/course`; the product retains shared course admission, live driving policy,
-and racing-line and time-budget readers. Sprite normalization, palette generation, LOD compilation and the
+and racing-line and time-budget readers. Sprite normalization, palette generation and the
 sprite operations belong to `tools/graphics`. Shared image formats, filters, codecs and product limits remain
 in `src/image`; authoring-only limits stay with the tools.
 
@@ -856,7 +852,7 @@ one at its observed place in its flying or landed picture, so the race owns wher
 looks. View owns rival sprite selection and assembly. Course owns VehicleWorld, surface
 readers and the physical driving source. Race consumes that source only. The course world owns the combined pre-lock render/driver query-depth
 admission, and the course scene binds physical and appearance products.
-RGBA conversion, sprite images and LOD formats belong
+RGBA conversion, sprite images and their formats belong
 to image; framebuffer writes and sprite drawing belong to view. The framebuffer stores RGB555: palettes, BG
 tiles and Strip ground write their RGB555 colors (sprite index 0 is transparent), and the shell expands the
 frame to RGBA through one 32,768-entry table when presenting it. Compiled Strip slabs and their

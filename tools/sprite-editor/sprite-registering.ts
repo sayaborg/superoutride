@@ -1,10 +1,9 @@
 import { PNG } from 'pngjs';
-import { readSpriteLodAsset, type SpriteLodAsset } from '../../src/image/sprite.js';
+import { readSpriteLodAsset, type SpriteLodAsset, type SpriteLodDocument } from '../../src/image/sprite.js';
 import { alternateSpritePalettes, basedOnPosition } from '../graphics/sprite-alternate-palettes.js';
 import { alternatePiecePalettes } from '../graphics/sprite-bake.js';
 import { placedOriginalPieces } from '../graphics/sprite-basis.js';
 import { importedImageFiles, importSprite, readSpriteRecipe, type SpriteRecipe } from '../graphics/sprite-import.js';
-import { compileSpriteLod } from '../graphics/sprite-lod-compiler.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { spriteLayers } from '../graphics/sprite-layers.js';
 import { decodeSpritePng, encodeSpritePng } from '../graphics/sprite-png.js';
@@ -40,17 +39,19 @@ export function readOriginals(files: readonly OriginalFile[]): SpriteLodAsset[] 
  * (`alternatePiecePalettes`).
  */
 export function productPalettes(
-  master: {
-    readonly width: number;
-    readonly height: number;
-    readonly levels: readonly { readonly paletteRgb555: readonly number[]; readonly indices: ArrayLike<number> }[];
+  master: Pick<SpriteLodDocument, 'width' | 'height' | 'defaultPalette' | 'palettes'> & {
+    readonly indices: ArrayLike<number>;
   },
   recipe: SpriteRecipe,
   originals: readonly SpriteLodAsset[],
   names: readonly string[],
 ) {
-  const level = master.levels[0]!;
-  const product = { width: master.width, height: master.height, indices: level.indices, palette: level.paletteRgb555 };
+  const product = {
+    width: master.width,
+    height: master.height,
+    indices: master.indices,
+    palette: master.palettes[master.defaultPalette]!.colors,
+  };
   const palettesOf = (original: SpriteLodAsset) =>
     Object.fromEntries(Object.entries(original.palettes).map(([name, { colors }]) => [name, colors]));
   if (originals.length === 1) {
@@ -194,9 +195,13 @@ export async function bakePicture(request: BakePictureRequest) {
   const png = encodeSpritePng(request.image, PNG);
   const recipe: SpriteRecipe = { ...request.recipe, bakedSha256: await contentDigest(png) };
   const master = importSprite(request.image, recipe, request.name);
-  const level = master.levels[0]!;
   const palettes = alternatePiecePalettes(
-    { width: master.width, height: master.height, indices: level.indices, palette: level.paletteRgb555 },
+    {
+      width: master.width,
+      height: master.height,
+      indices: master.indices,
+      palette: master.palettes[master.defaultPalette]!.colors,
+    },
     request.provenance,
     request.pieces,
     request.base,
@@ -204,5 +209,5 @@ export async function bakePicture(request: BakePictureRequest) {
   );
   const finished = readSpriteRecipe(JSON.parse(JSON.stringify({ ...recipe, palettes })));
   const made = importSprite(request.image, finished, request.name);
-  return { png, recipe: finished, palettes, files: importedImageFiles(finished, made, compileSpriteLod(made)) };
+  return { png, recipe: finished, palettes, files: importedImageFiles(finished, made) };
 }

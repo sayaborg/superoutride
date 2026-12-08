@@ -126,6 +126,6 @@ export function shadowFrame(
     height: grid.height,
     anchorX: point.x - aside * scale.x,
     anchorY: point.y,
-    levels: [{ indices: grid.indices }],
+    indices: grid.indices,
   };
 }

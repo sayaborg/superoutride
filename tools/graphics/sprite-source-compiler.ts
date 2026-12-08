@@ -74,7 +74,7 @@ export function normalizeSpriteSource(
   const indices = samples.map(choose);
   return {
     format: 'superoutride.sprite-lod',
-    version: 7,
+    version: 8,
     name,
     width,
     height,
@@ -82,7 +82,7 @@ export function normalizeSpriteSource(
     ...(anchorY === null ? {} : { anchorY }),
     defaultPalette: 'original',
     palettes: { original: { colors: paletteRgb555 } },
-    levels: [{ paletteRgb555, indices, mixtures: spriteIdentityMixtures() }],
+    indices,
   };
 }
 

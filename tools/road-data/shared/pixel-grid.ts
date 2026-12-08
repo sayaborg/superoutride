@@ -3,7 +3,6 @@
  * the pixels' aspect, a pixel's texels, chosen lines, a picture turned as shown, a palette's name
  * and a board's master.
  */
-import { spriteIdentityMixtures } from '../../graphics/sprite-source-compiler.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../../src/image/sprite.js';
 
 /** `pixels`, `width` wide, turned as shown: mirrored left to right, flipped upside down. */
@@ -88,7 +87,7 @@ export function namedBoardMaster(
 ): SpriteLodDocument {
   return {
     format: 'superoutride.sprite-lod',
-    version: 7,
+    version: 8,
     name,
     width: grid.width,
     height: grid.height,
@@ -96,7 +95,7 @@ export function namedBoardMaster(
     ...(anchor.y === undefined || anchor.y === grid.height - 0.5 ? {} : { anchorY: anchor.y }),
     defaultPalette: palettes[0]!.name,
     palettes: Object.fromEntries(palettes.map((p) => [p.name, { colors: p.colors }])),
-    levels: [{ paletteRgb555: palettes[0]!.colors, indices, mixtures: spriteIdentityMixtures() }],
+    indices,
     ...more,
   };
 }

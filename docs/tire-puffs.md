@@ -23,7 +23,7 @@ material has one: its `kind`, one of the document's kinds; its `palette`, a name
 and how many puffs it throws, `metersPerPuff` and `joulesPerPuff`, each positive or null for none. One function checks
 a kind's six values and one a surface's two amounts; admission and DEV use them.
 
-Every shape of a size is as wide as the others and saved with every level of its LOD, and the sizes increase in
+Every shape of a size is as wide as the others, and the sizes increase in
 diameter. Admission resolves the pictures among the saved course images; an unknown picture, kind or palette is an
 `unresolved_reference`. The build delivers the document as authored with the pictures it names (manifest kind `image`,
 by name), and the game loads the document and decodes its pictures once, at startup.

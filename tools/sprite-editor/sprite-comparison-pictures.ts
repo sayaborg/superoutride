@@ -125,8 +125,7 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
     };
   }
   const level = master.levels[0]!;
-  const caster = (frame: SlotFrame) =>
-    recipe.shadow ? boardShadow({ ...frame, levels: [{ indices: frame.indices }] }) : null;
+  const caster = (frame: SlotFrame) => (recipe.shadow ? boardShadow(frame) : null);
   let picture2: PictureData, placed: SlotFrame, colors: readonly number[];
   if (recipeOriginal(recipe)) {
     // A product of one original: picture 2 is the original itself, 3 its body placed by the recipe.
@@ -152,7 +151,7 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
     pictures: {
       originals: shapes,
       original: keep(picture2),
-      placed: keep(framePicture(placed, colors, shadow && { ...shadow, indices: shadow.levels[0]!.indices })),
+      placed: keep(framePicture(placed, colors, shadow)),
       product: keep(levelPicture(level, palette ? master.palettes[palette]?.colors : null)),
       outline: placed,
     },

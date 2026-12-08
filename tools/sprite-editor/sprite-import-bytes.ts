@@ -21,10 +21,8 @@ export interface AssetBytes extends Omit<SpriteLodAsset, 'levels'> {
     FrameBytes & { readonly shadow: FrameBytes | null })[];
 }
 
-/** An import's master, its one level's slots as bytes. */
-export type MasterBytes = Omit<SpriteLodDocument, 'levels' | 'shadow'> & {
-  readonly levels: readonly [{ readonly paletteRgb555: readonly number[]; readonly indices: Uint8Array<ArrayBuffer> }];
-};
+/** An import's master, its slots as bytes. */
+export type MasterBytes = Omit<SpriteLodDocument, 'indices' | 'shadow'> & { readonly indices: Uint8Array<ArrayBuffer> };
 
 /** A frame's slots as bytes. */
 function frameBytes(frame: SpriteFrame): FrameBytes {
@@ -58,10 +56,9 @@ export function masterBytes(master: SpriteLodDocument): {
   readonly master: MasterBytes;
   readonly transfer: ArrayBuffer[];
 } {
-  const { levels, shadow: _, ...rest } = master;
-  const level = levels[0]!;
-  const indices = Uint8Array.from(level.indices);
-  return { master: { ...rest, levels: [{ paletteRgb555: level.paletteRgb555, indices }] }, transfer: [indices.buffer] };
+  const { indices: slots, shadow: _, ...rest } = master;
+  const indices = Uint8Array.from(slots);
+  return { master: { ...rest, indices }, transfer: [indices.buffer] };
 }
 
 /** The image a worker read, made again from its bytes: its frames' patterns made, nothing read again. */

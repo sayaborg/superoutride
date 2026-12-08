@@ -14,7 +14,7 @@ const source = (band) => {
   ];
   return { width: 12, height: 3, pixels: Uint8Array.from(rows.flat()) };
 };
-const indices = (master) => master.levels[0].indices;
+const indices = (master) => master.indices;
 
 test('a band lies beyond its picture each way, its rows from its first holding a pixel, the left one mirrored', () => {
   const picture = source([5, 6, 7, 8]);

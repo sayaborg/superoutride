@@ -8,13 +8,13 @@ export function mirrorSprite(master: SpriteLodDocument): SpriteLodDocument {
     ...master,
     name: `${master.name}-mirrored`,
     anchorX: master.width - 1 - master.anchorX,
-    levels: master.levels.map((level) => ({ ...level, indices: mirror(level.indices, master.width) })),
+    indices: mirror(master.indices, master.width),
     ...(master.shadow
       ? {
           shadow: {
             ...master.shadow,
             anchorX: master.shadow.width - 1 - master.shadow.anchorX,
-            levels: master.shadow.levels.map((level) => ({ indices: mirror(level.indices, master.shadow!.width) })),
+            indices: mirror(master.shadow.indices, master.shadow.width),
           },
         }
       : {}),
