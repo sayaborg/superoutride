@@ -35,7 +35,7 @@ export interface PictureLook {
   readonly failure: string | null;
 }
 
-/** A saved image read off the page's thread: its master (level 0) handed over as bytes, and its body's digest. */
+/** A saved image read off the page's thread: its master handed over as bytes, and its body's digest. */
 export interface PictureReadRequest {
   readonly id: number;
   readonly kind: 'picture';
@@ -44,7 +44,7 @@ export interface PictureReadRequest {
 
 const json = (bytes: Uint8Array<ArrayBuffer>) => JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 
-/** The saved image's level 0 as the game colors it, its shadow dimmed below it, fitted into a THUMBNAIL square. */
+/** The saved image's master as the game colors it, its shadow dimmed below it, fitted into a THUMBNAIL square. */
 function thumbnail(level: ReturnType<typeof readSpriteLodAsset>['levels'][number]) {
   const { body, shadow } = spriteLayers(level);
   const image = new ImageData(body.width, body.height);
@@ -90,7 +90,7 @@ self.addEventListener(
         if (data.kind === 'picture') {
           const asset = readSpriteLodAsset(json(data.bytes));
           const bodySha256 = await contentDigest(spriteBodyPng(asset));
-          const read = assetBytes(asset, 1);
+          const read = assetBytes(asset);
           self.postMessage({ id: data.id, asset: read.asset, bodySha256 }, { transfer: read.transfer });
           return;
         }

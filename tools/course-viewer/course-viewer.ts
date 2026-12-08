@@ -36,15 +36,7 @@ import {
   type PlacedSection,
 } from './viewer-layout.js';
 import { buildGround, buildWalls, materialColor, rgb555Bytes } from './viewer-surfaces.js';
-import {
-  boardLevels,
-  buildBoards,
-  FORM_COLORS,
-  LEVEL_TABLE_WIDTH,
-  type BoardMeshes,
-  type BoardRecord,
-  type LevelSlot,
-} from './viewer-boards.js';
+import { buildBoards, FORM_COLORS, FRAME_TABLE_WIDTH, type BoardMeshes, type BoardRecord } from './viewer-boards.js';
 import {
   buildBoundaries,
   buildCentreline,
@@ -292,9 +284,6 @@ interface Loaded {
   walls: GpuMesh | null;
   boards: Record<keyof BoardMeshes, GpuMesh> | null;
   records: BoardRecord[];
-  /** The boards drawn at one depth each, whose levels this frame picks. */
-  slots: LevelSlot[];
-  levels: Uint8Array;
   outlines: GpuMesh | null;
   anchors: GpuMesh | null;
   lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
@@ -721,13 +710,11 @@ function rebuildBoards() {
   gpu.remove(loaded.anchors);
   const built = buildBoards(loaded.layout, loaded.document, drawnWidth());
   const { textures } = built;
-  gpu.setAtlas(textures.size, textures.pages, textures.levels, LEVEL_TABLE_WIDTH, textures.palettes);
+  gpu.setAtlas(textures.size, textures.pages, textures.frames, FRAME_TABLE_WIDTH, textures.palettes);
   loaded.boards = Object.fromEntries(
     Object.entries(built.meshes).map(([key, builder]) => [key, gpu.boardsFrom(builder)]),
   ) as Record<keyof BoardMeshes, GpuMesh>;
   loaded.records = built.records;
-  loaded.slots = built.slots;
-  loaded.levels = new Uint8Array(built.slots.length);
   loaded.outlines = gpu.linesFrom(built.outlines);
   loaded.anchors = gpu.linesFrom(built.anchors);
   requestDraw();
@@ -790,8 +777,6 @@ async function openCourse(id: string) {
       walls: null,
       boards: null,
       records: [],
-      slots: [],
-      levels: new Uint8Array(0),
       outlines: null,
       anchors: null,
       lines: new Map(),
@@ -1150,18 +1135,6 @@ function render(
   const ground = shown.get('materials') ? loaded.materialGround : loaded.ground;
   const boards = loaded.boards;
   const tint = shown.get('form') ? 0.6 : 0;
-  // The boards' levels this frame, which the shadow maps' standing boards take too.
-  if (boards) {
-    boardLevels(
-      loaded.slots,
-      view.eye,
-      view.forward,
-      focal,
-      camera.perspective ? null : camera.distance,
-      loaded.levels,
-    );
-    gpu.setBoardLevels(loaded.levels);
-  }
   if (light && lightSettings.cast) {
     const standing =
       boards && shown.get('standing')

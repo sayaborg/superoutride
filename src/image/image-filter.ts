@@ -90,22 +90,3 @@ export function integrateImageBox(
     blue: coverage ? blue / coverage : 0,
   };
 }
-
-export type PaletteMixture = readonly (readonly [index: number, weight: number])[];
-
-/** The same linear operation builds normal and replacement level palettes. */
-export function evaluatePaletteMixture(
-  mixture: PaletteMixture,
-  palette: readonly number[],
-): readonly [number, number, number] {
-  let r = 0,
-    g = 0,
-    b = 0;
-  for (const [index, weight] of mixture) {
-    const color = palette[index]!;
-    r += weight * rgb555LinearChannel(color >>> 10);
-    g += weight * rgb555LinearChannel((color >>> 5) & 31);
-    b += weight * rgb555LinearChannel(color & 31);
-  }
-  return [r, g, b];
-}

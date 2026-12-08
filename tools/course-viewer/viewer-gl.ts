@@ -431,22 +431,21 @@ void main() {
 }`;
 
 /**
- * Boards: each board draws the level of its picture its scale picks this frame (`uBoardLevels`, by board); each fragment
- * reads its texel's palette index from that level in the atlas (0 is cut away) and its color from that level's palette.
- * Seen from behind, a board shows its mirror image, darker.
+ * Boards: each board draws its picture at its full size; each fragment reads its texel's palette index from the
+ * picture's frame in the atlas (0 is cut away) and its color from the picture's palette. Seen from behind, a board shows
+ * its mirror image, darker.
  */
 const BOARD_VERTEX = `#version 300 es
 precision highp usampler2D;
 uniform mat4 uView;
 uniform mat4 uProjection;
 uniform vec3 uEye;
-uniform usampler2D uLevelTable;
-uniform usampler2D uBoardLevels;
+uniform usampler2D uFrameTable;
 uniform float uHeightScale;
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in float aGround;
 layout(location = 2) in vec2 aTexel;
-layout(location = 3) in vec3 aIds;
+layout(location = 3) in vec2 aIds;
 layout(location = 4) in vec3 aFacing;
 layout(location = 5) in vec4 aTint;
 layout(location = 6) in vec3 aLie;
@@ -464,14 +463,11 @@ void main() {
   vec3 position = vec3(aPosition.x, aGround * uHeightScale + aPosition.y - aGround, aPosition.z);
   vec4 eye = uView * vec4(position, 1.0);
   vDistance = -eye.z;
-  int board = int(aIds.z);
-  int level = int(texelFetch(uBoardLevels, ivec2(board % 1024, board / 1024), 0).r);
-  uvec4 place = texelFetch(uLevelTable, ivec2(2 * level, int(aIds.x)), 0);
-  uvec4 size = texelFetch(uLevelTable, ivec2(2 * level + 1, int(aIds.x)), 0);
-  // A level's texel holds the master's texels under it: the master's coordinates over 2^level.
-  vTexel = aTexel / exp2(float(level));
+  uvec4 place = texelFetch(uFrameTable, ivec2(0, int(aIds.x)), 0);
+  uvec4 size = texelFetch(uFrameTable, ivec2(1, int(aIds.x)), 0);
+  vTexel = aTexel;
   vFrame = ivec4(place.xy, size.xy);
-  vPalette = ivec2(int(place.z), int(aIds.y) + level);
+  vPalette = ivec2(int(place.z), int(aIds.y));
   vFacing = dot(aFacing, uEye - position);
   vTint = aTint;
   vWorld = position;
@@ -506,7 +502,7 @@ void main() {
   gl_FragDepth = viewDepth();
 }`;
 
-/** A standing board in the shadow maps: its picture's shape at its level, palette index 0 cut away. */
+/** A standing board in the shadow maps: its picture's shape, palette index 0 cut away. */
 const BOARD_DEPTH_FRAGMENT = `#version 300 es
 precision highp float;
 precision highp usampler2DArray;
@@ -668,9 +664,8 @@ export class LineBuilder {
 }
 
 /**
- * One board vertex: position, the ground's height under it (which the height scale stretches), master texel, its
- * picture's level table row, its first palette row, its board (whose level this frame picks), facing, tint and the
- * normal of its picture's lying plane, by which it is lit.
+ * One board vertex: position, the ground's height under it (which the height scale stretches), texel, its picture's
+ * frame table row, its palette row, facing, tint and the normal of its picture's lying plane, by which it is lit.
  */
 export class BoardBuilder {
   readonly chunks = new Chunks();
@@ -682,13 +677,12 @@ export class BoardBuilder {
     v: number,
     table: number,
     palette: number,
-    board: number,
     facing: readonly number[],
     tint: readonly number[],
     lie: readonly number[],
   ) {
     this.chunks.add(this.vertexCount, p[0]!, p[1]!, p[2]!);
-    for (const value of [p[0]!, p[1]!, p[2]!, ground, u, v, table, palette, board, facing[0]!, facing[1]!, facing[2]!])
+    for (const value of [p[0]!, p[1]!, p[2]!, ground, u, v, table, palette, facing[0]!, facing[1]!, facing[2]!])
       this.values.push(value);
     for (let k = 0; k < 4; k++) this.values.push(tint[k]! / 255);
     for (let k = 0; k < 3; k++) this.values.push(lie[k]!);
@@ -697,7 +691,7 @@ export class BoardBuilder {
     return this.values.length / BOARD_STRIDE;
   }
 }
-const BOARD_STRIDE = 19;
+const BOARD_STRIDE = 18;
 
 export interface GpuMesh {
   readonly vao: WebGLVertexArrayObject;
@@ -964,8 +958,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     ];
   let atlas: WebGLTexture | null = null,
     palettes: WebGLTexture | null = null,
-    levelTable: WebGLTexture | null = null,
-    boardLevels: WebGLTexture | null = null;
+    frameTable: WebGLTexture | null = null;
 
   const buffer = (data: ArrayBufferView) => {
     const b = gl.createBuffer();
@@ -987,13 +980,10 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, size, type, normalized, stride, offset);
   };
-  const bindLevels = (p: Program) => {
+  const bindFrames = (p: Program) => {
     gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, levelTable);
-    gl.uniform1i(p.uniforms.get('uLevelTable')!, 2);
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D, boardLevels);
-    gl.uniform1i(p.uniforms.get('uBoardLevels')!, 3);
+    gl.bindTexture(gl.TEXTURE_2D, frameTable);
+    gl.uniform1i(p.uniforms.get('uFrameTable')!, 2);
   };
   /** Draw a mesh's chunks that meet the view. */
   const drawChunks = (m: GpuMesh, view: ViewParameters) => {
@@ -1200,10 +1190,10 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       attribute(board, 'aPosition', 3, gl.FLOAT, false, stride, 0);
       attribute(board, 'aGround', 1, gl.FLOAT, false, stride, 12);
       attribute(board, 'aTexel', 2, gl.FLOAT, false, stride, 16);
-      attribute(board, 'aIds', 3, gl.FLOAT, false, stride, 24);
-      attribute(board, 'aFacing', 3, gl.FLOAT, false, stride, 36);
-      attribute(board, 'aTint', 4, gl.FLOAT, false, stride, 48);
-      attribute(board, 'aLie', 3, gl.FLOAT, false, stride, 64);
+      attribute(board, 'aIds', 2, gl.FLOAT, false, stride, 24);
+      attribute(board, 'aFacing', 3, gl.FLOAT, false, stride, 32);
+      attribute(board, 'aTint', 4, gl.FLOAT, false, stride, 44);
+      attribute(board, 'aLie', 3, gl.FLOAT, false, stride, 60);
       gl.bindVertexArray(null);
       return { vao, count: builder.vertexCount, buffers: [data], chunks: builder.chunks.list };
     },
@@ -1220,7 +1210,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       skySizes[slot] = [image.width, image.height];
     },
     /**
-     * The boards' atlas pages (palette indices), level table (`tableWidth` RGBA16UI texels a row) and palette rows (16
+     * The boards' atlas pages (palette indices), frame table (`tableWidth` RGBA16UI texels a row) and palette rows (16
      * RGBA colors each).
      */
     setAtlas(
@@ -1230,7 +1220,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       tableWidth: number,
       paletteRows: Uint8Array,
     ) {
-      for (const texture of [atlas, palettes, levelTable]) if (texture) gl.deleteTexture(texture);
+      for (const texture of [atlas, palettes, frameTable]) if (texture) gl.deleteTexture(texture);
       const nearest = (target: number) => {
         for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(target, p, gl.NEAREST);
       };
@@ -1252,8 +1242,8 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RED_INTEGER, gl.UNSIGNED_BYTE, page),
       );
       nearest(gl.TEXTURE_2D_ARRAY);
-      levelTable = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, levelTable);
+      frameTable = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, frameTable);
       const rows = Math.max(1, table.length / (4 * tableWidth));
       gl.texImage2D(
         gl.TEXTURE_2D,
@@ -1281,18 +1271,6 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         paletteRows.length ? paletteRows : new Uint8Array(64),
       );
       nearest(gl.TEXTURE_2D);
-    },
-    /** Each board's level this frame, by board index. */
-    setBoardLevels(levels: Uint8Array) {
-      const width = 1024,
-        rows = Math.max(1, Math.ceil(levels.length / width));
-      const data = new Uint8Array(width * rows);
-      data.set(levels);
-      if (!boardLevels) boardLevels = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, boardLevels);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, width, rows, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, data);
-      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     },
     /**
      * The course map's terrain: `heights` at `grid`'s nodes (`x0`, `z0` relative to the layout's origin), its walls'
@@ -1544,7 +1522,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     /**
      * The light's shadow maps for this frame, `size` texels a side: the cascades over the view (`lightCascades`), each
      * drawn from the light with the shown ground, walls (`meshes`), the course map's terrain at the view's own detail and
-     * the standing boards (`boards`) at this frame's levels (`setBoardLevels`). Without a light, none.
+     * the standing boards (`boards`). Without a light, none.
      */
     drawShadowMaps(
       view: ViewParameters,
@@ -1585,7 +1563,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
             gl.uniform1f(program.uniforms.get('uHeightScale')!, view.heightScale);
             gl.uniform1f(program.uniforms.get('uHasStripes')!, 0);
           });
-        if (boards.some((m) => m?.count) && atlas && boardLevels) {
+        if (boards.some((m) => m?.count) && atlas) {
           gl.useProgram(boardDepth.program);
           gl.uniformMatrix4fv(boardDepth.uniforms.get('uView')!, false, cascade.view);
           gl.uniformMatrix4fv(boardDepth.uniforms.get('uProjection')!, false, cascade.projection);
@@ -1593,7 +1571,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
           gl.uniform1i(boardDepth.uniforms.get('uAtlas')!, 0);
-          bindLevels(boardDepth);
+          bindFrames(boardDepth);
           for (const m of boards) if (m?.count) drawChunks(m, lightView);
         }
       });
@@ -1670,7 +1648,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
      * far back along the view).
      */
     drawBoards(m: GpuMesh | null, view: ViewParameters, eye: readonly number[], lying: boolean, tint: number) {
-      if (!m || !m.count || !atlas || !palettes || !boardLevels) return;
+      if (!m || !m.count || !atlas || !palettes) return;
       gl.useProgram(board.program);
       setDepthUniforms(board, view, lying);
       setLight(board, true);
@@ -1682,19 +1660,19 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, palettes);
       gl.uniform1i(board.uniforms.get('uPalettes')!, 1);
-      bindLevels(board);
+      bindFrames(board);
       drawChunks(m, view);
     },
     /** Shadows halve the ground beneath them once: only where the ground's stencil is 1, which they then raise. */
     drawShadows(m: GpuMesh | null, view: ViewParameters, eye: readonly number[]) {
-      if (!m || !m.count || !atlas || !boardLevels) return;
+      if (!m || !m.count || !atlas) return;
       gl.useProgram(shadow.program);
       setDepthUniforms(shadow, view, true);
       gl.uniform3f(shadow.uniforms.get('uEye')!, eye[0]!, eye[1]!, eye[2]!);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
       gl.uniform1i(shadow.uniforms.get('uAtlas')!, 0);
-      bindLevels(shadow);
+      bindFrames(shadow);
       gl.enable(gl.STENCIL_TEST);
       gl.stencilFunc(gl.EQUAL, 1, 0xff);
       gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);

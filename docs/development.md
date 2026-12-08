@@ -405,7 +405,7 @@ K makes product pictures and mends product courses in the editing pages. Each ti
 6. Drops the PNG it makes on the page or on the picture in the list; registration and the colors are automatic.
    K looks at how the outlines meet, and as needed uses **Register again**, the base point, width, shadow and dither,
    and **Make alternate palettes**.
-7. Checks the picture on the road at sizes 0 to 3 and the palettes and dithers side by side.
+7. Checks the picture on the road at four scales and the palettes and dithers side by side.
 8. Mends the course itself in the course editor and tries it with its Run.
 9. At a good point presses **Save changes** and gives the archive to the implementer or the auditor. How much goes in
    one archive is free.
@@ -445,7 +445,7 @@ with the Sprites module alone, so it shows no tabs, and it shares the build's wo
 Beside the import, the module lists a chosen product course's pictures, read from the working state. The course is one
 of the `-product` courses outside the originals' place, and the browser remembers the choice. The first list holds each
 picture the course's placements name (as their picture or a movable body's `knocked` one), a picture and its
-`-mirrored` reflection as one entry. Each entry shows a thumbnail of the saved image (level 0, its shadow dimmed), the
+`-mirrored` reflection as one entry. Each entry shows a thumbnail of the saved image (its shadow dimmed), the
 name, the number of placements naming it and its kind, which is the data's. The thumbnails, the outline mark and the
 originals' body digests (which `STALE` compares) are worked out in a worker of their own (`sprite-look-worker.js`) and
 kept by the paths and revisions of the files they are made from, so a change works out again only the pictures it
@@ -639,8 +639,9 @@ left. Each import is one edit through the controls (an original's first edit mak
 **Register again** registers the saved PNG once more, keeping the palettes. **Make alternate palettes** makes them again
 from the default palette. A height change that enlarges a redrawn picture beyond its saved PNG asks for the PNG again.
 
-Below them, a product picture is shown standing on flat road at sizes 0 to 3: each in a logical frame at the depth
-where it is drawn at `40 / 2^k` pixels per metre, drawn in a task of its own once the sizes are on the screen.
+Below them, a product picture is shown standing on flat road at four scales: each in a logical frame at the depth
+where it is drawn at `40 / 2^k` pixels per metre (k from 0 to 3), drawn in a task of its own once the frames are on the
+screen.
 The picture is drawn by the product's sprite drawing (`drawScaledSprite`), and its shadow is cast by the
 renderer's rules (`placeShadow` on the flat ground's rows, `shadowRowSpans`, half brightness). Beside the road are its
 master in each named palette and, in the Dithers section once it is opened, its source imported with each dither
@@ -823,13 +824,11 @@ one flat board that does not bend:
 - **Shadows.** Whatever casts a shadow in the game casts one: every picture whose image has a shadow frame, fixed
   objects and movable ones alike. The shadow's anchor is the game's (`compileCourseSprite`'s): on the road beneath the base
   point, for a floating picture too, its frame flat on the
-  lying plane, at the level the picture is drawn at; the ground within its outline is drawn at half brightness, as the
+  lying plane; the ground within its outline is drawn at half brightness, as the
   game draws it, once however many shadows overlap.
 - **Boards repeating sideways** (`extend`) repeat within their plane toward the side the game repeats them, every
   `W / 40` m, and stop at the edge of the ground drawn at their station (the outer edge of its opaque colors, or the
-  display width where that cuts it). The picture itself is always drawn; each repetition folds as above. Each
-  repetition, the picture itself included, is one board at one depth, as the game draws a picture: it is drawn at the
-  level its scale at its own centre picks (across what it shows, and halfway up the picture as it would stand).
+  display width where that cuts it). The picture itself is always drawn; each repetition folds as above.
 - **Ground.** The resolved Strips are drawn as they are, as cross sections along s; transparent ones are not drawn.
   The ground within the course limits is always drawn, and beyond them out to the display width, which the page sets.
   Where ground from two parts of the course lies at one place and one height, the ground nearer its own course limit
@@ -935,8 +934,8 @@ standing one faces −s, and lit so a tree with its back to the sun would be bla
 lying plane (the road's plane at its anchor's station), `a + (1 − a) · max(n · l, 0) · v` with n that plane's normal and
 v found for each pixel (read off the maps from a texel and a half toward the sun, off its own board), so in sunlight it
 is as bright as the road at its feet; a board seen from behind is darkened as before, under the light. The standing rows
-(standing rows, boards repeating sideways, movable objects) cast shadows in the shape of the picture's level they are
-drawn at, palette index 0 cut away: as flat as the board, broad toward the sun and thin edge-on. The lying rows (folds
+(standing rows, boards repeating sideways, movable objects) cast shadows in the shape of the picture,
+palette index 0 cut away: as flat as the board, broad toward the sun and thin edge-on. The lying rows (folds
 and pictures that all lie among them) receive shadows but do not cast them. The shadow pictures stay apart from the
 light's shadows. v is read from shadow maps the sun draws, each a depth map seen along its rays: four cascades (one in a
 parallel view, whose scale is the same throughout) of 2048 texels a side, splitting the view's depth from its nearest to

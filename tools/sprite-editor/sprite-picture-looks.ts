@@ -83,7 +83,7 @@ export function createPictureLooks() {
       product,
       ...request
     }: Omit<ComparisonPicturesRequest, 'id' | 'kind' | 'product'> & { readonly product: SpriteImport | null }) {
-      // A product master goes to the worker once, as its level 0's bytes; after that its key alone, unless the worker
+      // A product master goes to the worker once, as its bytes; after that its key alone, unless the worker
       // no longer holds it.
       const ask = (bytes: boolean) =>
         askPictures({
@@ -91,7 +91,7 @@ export function createPictureLooks() {
           ...request,
           product: product && {
             key: product.key,
-            asset: bytes ? { ...product.bytes, levels: product.bytes.levels.slice(0, 1) } : null,
+            asset: bytes ? product.bytes : null,
           },
         } satisfies Omit<ComparisonPicturesRequest, 'id'>);
       const answer = await ask(!!product && !sent.has(product.key)).catch((error: Error) => {
@@ -119,7 +119,7 @@ export function createPictureLooks() {
         ({ counts }) => counts,
       ),
     /**
-     * A saved image read off the page's thread: its master (its level 0) made from the bytes the worker hands over, and
+     * A saved image read off the page's thread: its master made from the bytes the worker hands over, and
      * its body's digest (`spriteBodyPng`'s SHA-256).
      */
     picture: (bytes: Uint8Array<ArrayBuffer>) =>

@@ -71,7 +71,7 @@ area; hidden RGB and background contribute no color. Nothing is reduced from an 
 reads it by points ([Sprite read contract](architecture.md#sprite-read-contract)), and the Strips likewise
 ([Strip rendering](architecture.md#strip-rendering)).
 
-## Sprite LOD compilation
+## Sprite authoring and delivery
 
 Source normalization, candidate palettes and the sprite operations are authoring code under `tools/graphics`.
 `src/image` owns the shared image readers, saved formats, filters and codecs. The sprite editor, the sprite command and

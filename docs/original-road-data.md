@@ -1309,8 +1309,7 @@ the board's base point across. Whether it loops is K's decision by what it shows
 ### Chosen lines
 
 A ROM's picture is put on the 40 texels/m grid by chosen lines (`chosenLines`), so that its one-pixel lines (outlines,
-letters' strokes, poles) neither break nor change their width: every texel is a source pixel, its colors unmixed (the
-LOD levels below the master mix them). Each axis is planned from the picture on its own, at its r texels a pixel:
+letters' strokes, poles) neither break nor change their width: every texel is a source pixel, its colors unmixed. Each axis is planned from the picture on its own, at its r texels a pixel:
 
 - **Count.** N = max(1, round(n × r)) of its n lines, each a source line in order: shrinking (N < n), K = n − N lines
   are dropped; growing (N > n), each line is repeated q = ⌊N / n⌋ times and K = N − q·n of them once more.
@@ -1326,7 +1325,7 @@ LOD levels below the master mix them). Each axis is planned from the picture on 
   them; an odd middle column is neither dropped nor repeated once more.
 - **Mirroring.** A mirrored picture is the unmirrored picture's output mirrored, not chosen again.
 
-Base points, hit widths and LOD levels are each original's own rules ([Boards](outrun-road-data.md#boards), [SUPER
+Base points and hit widths are each original's own rules ([Boards](outrun-road-data.md#boards), [SUPER
 HANG-ON's courses](super-hang-on-road-data.md#super-hang-ons-courses)); in every original a body is as wide as its hit
 width, at most its picture's colored columns, the shadow's pixels aside (`coloredColumns`), and is written as one part on
 its placement's lateral (`spriteElement`: `[{ across: 0, width, movable: null }]`). A separate shadow picture is put on

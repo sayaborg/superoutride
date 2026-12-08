@@ -1,10 +1,5 @@
 import { expandRgb555Pixels, halveRgb555, rgba, rgbaToRgb555 } from '../../src/image/rgb555.js';
-import {
-  createSpritePalette,
-  selectSpriteLevel,
-  SPRITE_SOURCE_TEXELS_PER_METER,
-  type SpriteLodAsset,
-} from '../../src/image/sprite.js';
+import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodAsset } from '../../src/image/sprite.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame, pixelsPerMeterAtDepth } from '../../src/view/display-scale.js';
 import { drawScaledSprite } from '../../src/view/sprite.js';
@@ -31,7 +26,7 @@ export function createSpritePreview() {
     canvas,
     /**
      * Draw each asset with its palette at `depth` metres, in `columns` columns of rows, each anchor near the foot of its
-     * place; returns each drawn level.
+     * place.
      */
     draw(
       sprites: readonly { readonly asset: SpriteLodAsset; readonly palette: string }[],
@@ -41,18 +36,16 @@ export function createSpritePreview() {
       surface.clear(background);
       const ppm = pixelsPerMeterAtDepth(CAMERA_DEFINITION.focalLength, depth);
       const rows = Math.max(1, Math.ceil(sprites.length / columns));
-      const levels = sprites.map(({ asset, palette }, i) => {
+      sprites.forEach(({ asset, palette }, i) => {
         const colored = createSpritePalette(asset, palette);
         const x = (((i % columns) + 0.5) * surface.width) / columns,
           y = ((Math.floor(i / columns) + 0.85) * surface.height) / rows;
         drawScaledSprite(surface, colored, x, y, ppm);
-        return selectSpriteLevel(asset, ppm);
       });
       expandRgb555Pixels(surface.pixels, pixels);
       canvas
         .getContext('2d')!
         .putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer), surface.width, surface.height), 0, 0);
-      return levels;
     },
   };
 }
@@ -62,10 +55,10 @@ const ROAD = rgbaToRgb555(rgba(107, 107, 107));
 const SKY = rgbaToRgb555(rgba(28, 42, 54));
 
 /**
- * A picture standing on flat road at sizes 0 to 3: each in its own logical frame at the depth where the product draws
- * level `k` at `40 / 2^k` pixels per metre, its base point in the middle. The picture is drawn by the product's sprite
- * drawing and its level's shadow cast as the renderer casts it (`placeShadow` on the flat ground's rows, the rows'
- * spans from `shadowRowSpans` at half brightness).
+ * A picture standing on flat road at four scales: each in its own logical frame at the depth where the product draws it
+ * at `40 / 2^k` pixels per metre (k from 0 to 3), its base point in the middle. The picture is drawn by the product's
+ * sprite drawing and its shadow cast as the renderer casts it (`placeShadow` on the flat ground's rows, the rows' spans
+ * from `shadowRowSpans` at half brightness).
  */
 export function createRoadPreview() {
   const frames = [0, 1, 2, 3].map(() => {
@@ -79,9 +72,9 @@ export function createRoadPreview() {
   });
   const element = make('div', '', { class: 'road-previews' });
   element.append(
-    ...frames.map(({ canvas }, size) => {
+    ...frames.map(({ canvas }, k) => {
       const figure = make('figure');
-      figure.append(canvas, make('div', `Size ${size}`, { class: 'hint' }));
+      figure.append(canvas, make('div', `${SPRITE_SOURCE_TEXELS_PER_METER / 2 ** k} px/m`, { class: 'hint' }));
       return figure;
     }),
   );
@@ -98,13 +91,13 @@ export function createRoadPreview() {
     dFar: 0,
   };
   const spans: number[] = [];
-  // The picture asked for, the one last drawn, and whether the sizes are on the screen.
+  // The picture asked for, the one last drawn, and whether the frames are on the screen.
   type Wanted = { readonly asset: SpriteLodAsset; readonly palette: string };
   let wanted: Wanted | null = null,
     drawn: Wanted | null = null,
     visible = false,
     waiting = false;
-  // The sizes are drawn in a task of their own, once they are on the screen.
+  // The frames are drawn in a task of their own, once they are on the screen.
   const later = () => {
     if (waiting || !visible || !wanted || wanted === drawn) return;
     waiting = true;
@@ -121,8 +114,8 @@ export function createRoadPreview() {
   }).observe(element);
   const drawNow = (asset: SpriteLodAsset, palette: string) => {
     const colored = createSpritePalette(asset, palette);
-    frames.forEach(({ surface, canvas, pixels }, size) => {
-      const ppm = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** size;
+    frames.forEach(({ surface, canvas, pixels }, k) => {
+      const ppm = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** k;
       const depth = focalLength / ppm,
         anchorRow = horizonRow + (focalLength * height) / depth;
       // The flat ground's rows below the horizon, far to near.

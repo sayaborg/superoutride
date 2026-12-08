@@ -17,8 +17,8 @@ import type { generationZip, GenerationRequest } from './sprite-generation-expor
 import { createWorkerRequests } from './worker-requests.js';
 
 /**
- * An import, made and read in the worker: its key (the source's bytes, name and recipe), the master, its compiled levels
- * as the worker read them (`bytes`) and made again on the page (`asset`, which every redraw shares), and the course image
+ * An import, made and read in the worker: its key (the source's bytes, name and recipe), the master, the course image
+ * the worker read of it (`bytes`) and made again on the page (`asset`, which every redraw shares), and the course image
  * files it writes.
  */
 export interface SpriteImport {
@@ -32,10 +32,9 @@ export interface SpriteImport {
 export type SpriteImporter = ReturnType<typeof createSpriteImporter>;
 
 /**
- * Sprite imports in a worker, which also compiles each master's levels (the color rule and the levels take up to a few
- * seconds on the largest sources). An import of the same source bytes and recipe is answered from the last eight made.
- * `key` names the source's bytes (its digest). A worker that fails is started again a few times
- * (`createWorkerRequests`).
+ * Sprite imports in a worker (the color rule takes up to a few seconds on the largest sources). An import of the same
+ * source bytes and recipe is answered from the last eight made. `key` names the source's bytes (its digest). A worker
+ * that fails is started again a few times (`createWorkerRequests`).
  */
 export function createSpriteImporter() {
   const made = new Map<string, Promise<SpriteImport>>();

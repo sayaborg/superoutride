@@ -1,6 +1,5 @@
 import {
   createSpritePalette,
-  selectSpriteLevel,
   spriteFolds,
   spriteRepeatPeriodMeters,
   SPRITE_SOURCE_TEXELS_PER_METER,
@@ -24,13 +23,12 @@ import { courseLimits, rgb555Bytes } from './viewer-surfaces.js';
  * plane at that station (tilted to its grade, level across), and a picture that all lies lies whole on it about its
  * anchor; a band repeats sideways in the game's direction to the edge of the drawn ground, each repetition folding
  * alike; every picture with a shadow casts it flat on the lying plane on the road beneath it.
- * Every board is drawn at the level of its picture the game's nearest-octave rule picks for its scale at its base point.
  */
 
 /** Atlas pages are this many texels square. */
 const ATLAS_SIZE = 4096;
-/** The level table's columns: two texels for each of a picture's levels. */
-export const LEVEL_TABLE_WIDTH = 64;
+/** The frame table's columns: a frame's place and its extent. */
+export const FRAME_TABLE_WIDTH = 2;
 
 /** How an element is written: a repeat's original or copy, else one element by reference or by number. */
 export type BoardForm = 'original' | 'copy' | 'reference' | 'absolute';
@@ -41,7 +39,7 @@ export const FORM_COLORS: Readonly<Record<BoardForm, readonly number[]>> = {
   absolute: [0xf7, 0x78, 0xba],
 };
 
-/** One drawn board and what it was drawn from, for its level, picking and description. */
+/** One drawn board and what it was drawn from, for picking and description. */
 export interface BoardRecord {
   readonly placed: PlacedSection;
   /** Its index among the Section's expanded sprites. */
@@ -62,15 +60,6 @@ export interface BoardRecord {
   readonly quads: { readonly corners: number[]; readonly texels: number[]; readonly lying: boolean }[];
 }
 
-/**
- * One board drawn at one depth, whose level its scale there picks: a picture at its base point, or each repetition of a
- * board repeating sideways at its centre.
- */
-export interface LevelSlot {
-  readonly image: SpriteLodAsset;
-  readonly point: readonly number[];
-}
-
 /** The boards by what shows them: their standing and lying parts apart, as lying parts draw onto the ground. */
 export interface BoardMeshes {
   standing: BoardBuilder;
@@ -82,12 +71,12 @@ export interface BoardMeshes {
   shadows: BoardBuilder;
 }
 
-/** The atlas, the level table (each picture's levels' places) and the palettes (one row a picture, palette and level). */
+/** The atlas, the frame table (each picture's and shadow's place) and the palettes (one row a picture and palette). */
 export interface BoardTextures {
   readonly size: number;
   readonly pages: Uint8Array[];
-  /** `LEVEL_TABLE_WIDTH` columns of 4 unsigned shorts a row: for level k, (x, y, page, 0) then (width, height, 0, 0). */
-  readonly levels: Uint16Array;
+  /** `FRAME_TABLE_WIDTH` columns of 4 unsigned shorts a row: (x, y, page, 0) then (width, height, 0, 0). */
+  readonly frames: Uint16Array;
   readonly palettes: Uint8Array;
 }
 
@@ -183,39 +172,34 @@ export function buildBoards(
 ): {
   meshes: BoardMeshes;
   records: BoardRecord[];
-  slots: LevelSlot[];
   textures: BoardTextures;
   outlines: LineBuilder;
   anchors: LineBuilder;
 } {
   const atlas = new Atlas();
-  const levelRows: number[] = [];
-  const frames = new Map<object, number>();
-  /** A picture's (or a shadow's) levels in the atlas: its level table row. */
-  const placeFrames = (key: object, levels: readonly SpriteFrame[]) => {
-    let row = frames.get(key);
+  const frameRows: number[] = [];
+  const frames = new Map<SpriteFrame, number>();
+  /** A picture's (or a shadow's) frame in the atlas: its frame table row. */
+  const placeFrame = (frame: SpriteFrame) => {
+    let row = frames.get(frame);
     if (row !== undefined) return row;
-    row = levelRows.length / (LEVEL_TABLE_WIDTH * 4);
-    const cells = new Array<number>(LEVEL_TABLE_WIDTH * 4).fill(0);
-    levels.forEach((frame, k) => {
-      const entry = atlas.place(frame);
-      cells.splice(8 * k, 8, entry.x, entry.y, entry.page, 0, frame.width, frame.height, 0, 0);
-    });
-    levelRows.push(...cells);
-    frames.set(key, row);
+    row = frameRows.length / (FRAME_TABLE_WIDTH * 4);
+    const entry = atlas.place(frame);
+    frameRows.push(entry.x, entry.y, entry.page, 0, frame.width, frame.height, 0, 0);
+    frames.set(frame, row);
     return row;
   };
   const paletteRows: number[] = [];
   const paletteIndex = new Map<SpriteLodAsset, Map<string, number>>();
-  /** The first of a picture's palette rows in a named palette, one row a level. */
+  /** A picture's palette row in a named palette. */
   const paletteOf = (image: SpriteLodAsset, name: string) => {
     let byName = paletteIndex.get(image);
     if (!byName) paletteIndex.set(image, (byName = new Map()));
     let row = byName.get(name);
     if (row === undefined) {
       row = paletteRows.length / 64;
-      for (const level of createSpritePalette(image, name).levels)
-        for (const color of level.paletteRgb555) paletteRows.push(...rgb555Bytes(color));
+      for (const color of createSpritePalette(image, name).levels[0]!.paletteRgb555)
+        paletteRows.push(...rgb555Bytes(color));
       byName.set(name, row);
     }
     return row;
@@ -230,7 +214,6 @@ export function buildBoards(
     shadows: new BoardBuilder(),
   };
   const records: BoardRecord[] = [];
-  const slots: LevelSlot[] = [];
   const outlines = new LineBuilder(),
     anchors = new LineBuilder();
   const slab: StripSlabTarget = { start: 0, end: 0, colors: [], edges: [] };
@@ -249,7 +232,7 @@ export function buildBoards(
       : [];
     section.appearance.sprites.forEach((sprite, index) => {
       const image = sprite.instance.asset.image;
-      const level = image.levels[0]!;
+      const frame = image.levels[0]!;
       const leaf = leaves[index] ?? null;
       const form: BoardForm | null = !leaf
         ? null
@@ -273,26 +256,21 @@ export function buildBoards(
       });
       const world = transformPlanarPoint(placed.worldFromSection, native);
       const base = [world.x - layout.origin.x, native.y, world.z - layout.origin.z];
-      const table = placeFrames(image, image.levels);
+      const table = placeFrame(frame);
       const palette = paletteOf(image, sprite.instance.palette);
-      const fold = level.anchorY + 0.5;
+      const fold = frame.anchorY + 0.5;
       const tint = form ? [...FORM_COLORS[form], 255] : [0, 0, 0, 0];
       const planes = boardPlanes(placed, s);
       // Facing the coming cars: toward −s.
       const facing = [planes.across[2]!, 0, -planes.across[0]!];
       const quads: BoardRecord['quads'] = [];
-      // A picture takes its level at its base point; each repetition of a band at its own centre, below.
-      const slot = (point: readonly number[]) => slots.push({ image, point }) - 1;
-      const pictureSlot = image.extend ? -1 : slot(base);
-      // The picture's own level, the first repetition's for a band: its shadow is drawn at it.
-      let shadowSlot = pictureSlot;
       // Rows that lie: a picture that all lies (`lies`) lies whole about its anchor; any other folds below it.
       const lies = image.lies === true;
       const lyingFrom = lies ? 0 : Math.max(0, fold);
       // Master texel (u, v) of the repetition `offset` metres across: standing above the fold, or lying on the lying
       // plane, rows above the anchor toward +s and rows below it toward −s.
       const point = (offset: number, u: number, v: number, lying: boolean) => {
-        const across = offset + (u - level.anchorX - 0.5) / TEXELS;
+        const across = offset + (u - frame.anchorX - 0.5) / TEXELS;
         const p = [base[0]! + across * planes.across[0]!, base[1]!, base[2]! + across * planes.across[2]!];
         if (!lying) p[1] = p[1]! + (fold - v) / TEXELS;
         else for (let c = 0; c < 3; c++) p[c] = p[c]! - ((v - fold) / TEXELS) * planes.along[c]!;
@@ -300,13 +278,7 @@ export function buildBoards(
       };
       // Standing rows stand on the road at the anchor's station; lying rows lie on the ground they draw on.
       const road = section.height.sample(s);
-      const quad = (
-        target: BoardBuilder,
-        corners: number[][],
-        texels: number[],
-        lying: boolean,
-        boardIndex: number,
-      ) => {
+      const quad = (target: BoardBuilder, corners: number[][], texels: number[], lying: boolean) => {
         for (const i of [0, 1, 2, 2, 1, 3])
           target.vertex(
             corners[i]!,
@@ -315,7 +287,6 @@ export function buildBoards(
             texels[2 * i + 1]!,
             table,
             palette,
-            boardIndex,
             lying ? up : facing,
             tint,
             planes.lie,
@@ -323,46 +294,36 @@ export function buildBoards(
         quads.push({ corners: corners.flat(), texels, lying });
       };
       // A band's repetitions: from the picture toward the side it names, to the drawn ground's edge at its station.
-      const copies = [{ offset: 0, width: level.width }];
+      const copies = [{ offset: 0, width: frame.width }];
       if (image.extend) {
         const side = image.extend === 'right' ? 1 : -1;
         const period = spriteRepeatPeriodMeters(image);
         const edge = groundEdge(placed, s, displayWidth, side, slab);
-        const near = side > 0 ? (level.width - level.anchorX - 0.5) / TEXELS : (level.anchorX + 0.5) / TEXELS;
+        const near = side > 0 ? (frame.width - frame.anchorX - 0.5) / TEXELS : (frame.anchorX + 0.5) / TEXELS;
         for (let k = 1; k < 100000; k++) {
           const start = l + side * (near + (k - 1) * period);
           const room = (edge - start) * side;
           if (room <= 0) break;
-          copies.push({ offset: side * k * period, width: Math.min(level.width, room * TEXELS) });
+          copies.push({ offset: side * k * period, width: Math.min(frame.width, room * TEXELS) });
           if (room < period) break;
         }
       }
       copies.forEach((copy, k) => {
         // A left band's partial copy keeps its right part, nearer the picture.
-        const u0 = image.extend === 'left' && k ? level.width - copy.width : 0,
-          u1 = image.extend === 'left' || !k ? level.width : copy.width;
-        // A repetition is one board at one depth: its centre, across what it shows and up the picture as it stands.
-        const across = copy.offset + ((u0 + u1) / 2 - level.anchorX - 0.5) / TEXELS;
-        const board = image.extend
-          ? slot([
-              base[0]! + across * planes.across[0]!,
-              base[1]! + (fold - level.height / 2) / TEXELS,
-              base[2]! + across * planes.across[2]!,
-            ])
-          : pictureSlot;
-        if (k === 0) shadowSlot = board;
+        const u0 = image.extend === 'left' && k ? frame.width - copy.width : 0,
+          u1 = image.extend === 'left' || !k ? frame.width : copy.width;
         const standing = movable ? meshes.movableStanding : k ? meshes.bandStanding : meshes.standing,
           lying = movable ? meshes.movableLying : k ? meshes.bandLying : meshes.lying;
         // The rows on and above the anchor stand, unless all of it lies.
         if (!lies && fold > 0) {
-          const v1 = Math.min(level.height, fold);
+          const v1 = Math.min(frame.height, fold);
           const corners = [
             point(copy.offset, u0, 0, false),
             point(copy.offset, u1, 0, false),
             point(copy.offset, u0, v1, false),
             point(copy.offset, u1, v1, false),
           ];
-          quad(standing, corners, [u0, 0, u1, 0, u0, v1, u1, v1], false, board);
+          quad(standing, corners, [u0, 0, u1, 0, u0, v1, u1, v1], false);
           outlines.segment(corners[0]!, corners[1]!, OUTLINE);
           outlines.segment(corners[0]!, corners[2]!, OUTLINE);
           outlines.segment(corners[1]!, corners[3]!, OUTLINE);
@@ -374,10 +335,10 @@ export function buildBoards(
           const corners = [
             point(copy.offset, u0, v0, true),
             point(copy.offset, u1, v0, true),
-            point(copy.offset, u0, level.height, true),
-            point(copy.offset, u1, level.height, true),
+            point(copy.offset, u0, frame.height, true),
+            point(copy.offset, u1, frame.height, true),
           ];
-          quad(lying, corners, [u0, v0, u1, v0, u0, level.height, u1, level.height], true, board);
+          quad(lying, corners, [u0, v0, u1, v0, u0, frame.height, u1, frame.height], true);
           outlines.segment(corners[0]!, corners[2]!, OUTLINE);
           outlines.segment(corners[1]!, corners[3]!, OUTLINE);
           outlines.segment(corners[2]!, corners[3]!, OUTLINE);
@@ -393,14 +354,10 @@ export function buildBoards(
         anchors.segment(a, b, FOLD);
       }
       // A picture with a shadow casts it, as in the game: the shadow's anchor where the game's placement puts it (on the
-      // road beneath the base point), flat on the lying plane, up toward +s, drawn at the picture's level.
-      if (level.shadow && native.shadow) {
-        // One table row per image's shadow, keyed by its master frame.
-        const shadowTable = placeFrames(
-          level.shadow,
-          image.levels.map((each) => each.shadow!),
-        );
-        const shadow = level.shadow;
+      // road beneath the base point), flat on the lying plane, up toward +s.
+      if (frame.shadow && native.shadow) {
+        const shadow = frame.shadow;
+        const shadowTable = placeFrame(shadow);
         const beneath = [base[0]!, native.shadow.y, base[2]!];
         const at = (u: number, v: number) => {
           const across = (u - shadow.anchorX - 0.5) / TEXELS,
@@ -417,7 +374,6 @@ export function buildBoards(
             texels[2 * i + 1]!,
             shadowTable,
             0,
-            shadowSlot,
             up,
             [0, 0, 0, 0],
             planes.lie,
@@ -443,35 +399,13 @@ export function buildBoards(
   return {
     meshes,
     records,
-    slots,
     textures: {
       size: ATLAS_SIZE,
       pages: atlas.pages,
-      levels: new Uint16Array(levelRows),
+      frames: new Uint16Array(frameRows),
       palettes: new Uint8Array(paletteRows),
     },
     outlines,
     anchors,
   };
-}
-
-/**
- * Each board's level this frame, by the game's nearest-octave rule (`selectSpriteLevel`) for its scale at its point:
- * `focal` device pixels over its depth along the view, or, in a parallel view, over the view's distance.
- */
-export function boardLevels(
-  slots: readonly LevelSlot[],
-  eye: readonly number[],
-  forward: readonly number[],
-  focal: number,
-  parallelDistance: number | null,
-  out: Uint8Array,
-): void {
-  for (let i = 0; i < slots.length; i++) {
-    const { image, point } = slots[i]!;
-    const depth =
-      parallelDistance ??
-      (point[0]! - eye[0]!) * forward[0]! + (point[1]! - eye[1]!) * forward[1]! + (point[2]! - eye[2]!) * forward[2]!;
-    out[i] = depth > 0 ? selectSpriteLevel(image, focal / depth) : 0;
-  }
 }

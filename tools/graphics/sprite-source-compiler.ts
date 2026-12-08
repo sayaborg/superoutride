@@ -1,6 +1,6 @@
 import { readDocument, readNumber, readRecord, readString, requireAdmission } from '../../src/core/admission.js';
 import { readIndexedPalette } from '../../src/image/indexed-image.js';
-import { integrateImageBox, type PaletteMixture } from '../../src/image/image-filter.js';
+import { integrateImageBox } from '../../src/image/image-filter.js';
 import { createSpriteSlotChooser } from './sprite-area-filter.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type SpriteLodDocument } from '../../src/image/sprite.js';
 
@@ -200,11 +200,6 @@ export function sampleCropAt(image: SourceImage, crop: SpriteCrop, width: number
       samples.push(integrateImageBox(image.pixels, image.width, x0, y0, x1, y1, cropWidth * cropWidth, width));
     }
   return { width, height, samples };
-}
-
-/** One identity mapping for normalized masters, including an unused transparent slot. */
-export function spriteIdentityMixtures(): PaletteMixture[] {
-  return Array.from({ length: 16 }, (_, index) => (index === 0 ? [] : [[index, 1]]));
 }
 
 export function readSpritePaletteRgb555(value: unknown, path = ''): number[] {

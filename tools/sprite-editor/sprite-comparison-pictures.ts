@@ -20,7 +20,7 @@ export interface OriginalShape {
 /**
  * Pictures 2, 3 and 5 of the comparison, made off the page's thread. `originals` are the original (one) or a baked
  * picture's pieces' originals in the recipe's order, each by the key of its file's revision and its bytes; `product` is a
- * product picture's master, the open source's import's level 0 as the import worker read it, by its import's key (its
+ * product picture's master, the open source's import as the import worker read it, by its import's key (its
  * bytes left out once the worker holds them, `ComparisonProducts`), and `recipe` its recipe, null for an original
  * picture; `palette` the palette chosen for pictures 2 and 5, null for each one's default.
  */

@@ -115,7 +115,7 @@ export function mountSourceView(
   panes.append(canvas, previewPane);
 
   // The open source: its recipe as saved (and the revision it was read at), its decoded image and what was imported
-  // from them (the master, its levels and their asset).
+  // from them (the master and its asset).
   let opened: string | null = null,
     name: string | null = null,
     recipe: SpriteRecipe | null = null,
@@ -197,12 +197,12 @@ export function mountSourceView(
     graphics.lineTo(ax, ay + 6);
     graphics.stroke();
   };
-  // The import's levels are compiled once, in the worker; a redraw or a depth only draws them.
+  // The import is read once, in the worker; a redraw or a depth only draws it.
   const drawPreview = () => {
     if (!made || !recipe) return;
     const { master, asset } = made;
-    const levels = preview.draw([{ asset, palette: master.defaultPalette }], Number(depth.value));
-    note.textContent = `${master.name}: ${master.width} × ${master.height} master, ${asset.levels.length} levels; at ${depth.value} m level ${levels[0]}.`;
+    preview.draw([{ asset, palette: master.defaultPalette }], Number(depth.value));
+    note.textContent = `${master.name}: ${master.width} × ${master.height} master; at ${depth.value} m.`;
   };
 
   // Each showing is numbered: one that a later showing (another source chosen, a change of state) overtakes while it

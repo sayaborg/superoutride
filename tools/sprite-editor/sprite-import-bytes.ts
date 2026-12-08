@@ -32,17 +32,14 @@ function frameBytes(frame: SpriteFrame): FrameBytes {
   return { width, height, anchorX, anchorY, indices };
 }
 
-/** An image read in a worker as bytes (its first `levels` levels), with the buffers to hand over. */
-export function assetBytes(
-  asset: SpriteLodAsset,
-  levels = asset.levels.length,
-): { readonly asset: AssetBytes; readonly transfer: ArrayBuffer[] } {
+/** An image read in a worker as bytes, with the buffers to hand over. */
+export function assetBytes(asset: SpriteLodAsset): { readonly asset: AssetBytes; readonly transfer: ArrayBuffer[] } {
   const transfer: ArrayBuffer[] = [];
   const kept = (frame: FrameBytes) => (transfer.push(frame.indices.buffer), frame);
   return {
     asset: {
       ...asset,
-      levels: asset.levels.slice(0, levels).map((level) => {
+      levels: asset.levels.map((level) => {
         const { pattern: _, shadow, ...rest } = level;
         return { ...rest, ...kept(frameBytes(level)), shadow: shadow && kept(frameBytes(shadow)) };
       }),

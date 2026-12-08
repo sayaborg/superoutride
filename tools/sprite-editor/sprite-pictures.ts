@@ -54,7 +54,7 @@ export interface PictureLists {
   readonly originalPlacements: number;
 }
 
-/** A saved image's master (its level 0) and its body's digest, read off the page's thread. */
+/** A saved image's master and its body's digest, read off the page's thread. */
 export interface PictureMaster {
   readonly asset: SpriteLodAsset;
   readonly bodySha256: string;

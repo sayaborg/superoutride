@@ -19,7 +19,7 @@ import type { BakePiece } from '../graphics/sprite-bake.js';
 import { alignBakePieces } from '../graphics/sprite-bake-align.js';
 
 /**
- * One sprite import off the page's thread: the master of `image` by `recipe`, its compiled levels read as a course image
+ * One sprite import off the page's thread: the master of `image` by `recipe`, read as a course image
  * and the course image files the import writes (`importedImageFiles`), handed over as bytes; or the message of its
  * refusal.
  */

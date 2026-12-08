@@ -67,7 +67,7 @@ export function createPaletteSheet(importInWorker: SpriteImporter) {
   };
 }
 
-/** A master's level 0 in `colors`, fitted into the sheet's size by whole or fractional texels, with its caption. */
+/** A master in `colors`, fitted into the sheet's size by whole or fractional texels, with its caption. */
 function figure(master: MasterBytes, colors: readonly number[], caption: string): HTMLElement {
   const { width, height } = master;
   const data = new ImageData(width, height);
