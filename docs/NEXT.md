@@ -2052,11 +2052,6 @@ Defaults for K to confirm before the stage closes, each its PR's:
   alike either side at which the curvature they add up to keeps the lanes' least radius; a jump between straights is
   the case of it the rule laid before. It lays STAGE 5's 20° jump of both roads at 351,908, after an arc of 65,000
   positions; no other original's reading changes.
-- **Its screen** (CS-3l). Its road CPU's rows as its program draws them from its tables ([its
-  heights](cisco-heat-road-data.md#its-heights)), its nearest row on its screen's last, a frame every 64 positions of
-  the car (about a metre), each stage's road read from its start to its end, its goal and on to the first record of
-  either road past it, at most 2,000 positions, level before its start; in parts (CS-3n), cut at both ends
-  of each run of at least 200 m, its sight, whose screen shows no hill.
 - **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go: four
   lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the run at their centre is a
   lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
@@ -2096,7 +2091,7 @@ The PRs, in order:
 Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest within
 its width of the road that looks nearest the original, the original's row step (K, 2026-12-04 and 2026-12-05),
 OUTRUN's and TURBO OUTRUN's read from the screen their window smoothed shows ([Profile from the original's
-screen](original-road-data.md#profile-from-the-originals-screen)). CISCO HEAT's screen is Stage CR's.
+screen](original-road-data.md#profile-from-the-originals-screen)).
 
 - **K in DEV** drives the places whose heights moved most (SR-6's, SR-8's, SR-9's and SR-7's PRs list them).
 - **One measure for L\* and the bound** (SR-3, K 2026-12-04: kept as it is). Tried locally: L\* as the least look of the
@@ -2138,21 +2133,14 @@ K's decisions (2026-12-03), from CR-1's list of what differs:
 - **Read (CR-2a):** its far rows leave `rowsAt`'s where the car's profile record is marked level (+0x16's top bit),
   under which its road CPUs do not tilt their camera; and where a profile record starts its program takes the table's
   height, where `arcRoad` lays its arcs on ([its chapter](cisco-heat-road-data.md#its-rows-run-on-its-code)).
-  STAGE 1's wall does not move with the original's rows; its course lays the reading where it reads it (a course's
-  station is its road before GO, 186 m, plus a position's metres), and a camera tilting with the road shows no uniform
-  grade, so the reading's wall is lower and later than the original's. STAGE 2's climb before its goal is the reading's: its last part's
-  grade is held at 0 at the road's end, where its tables keep bending down.
 
 K's decisions (2026-12-03), from CR-2a's reading: every difference is fixed, its heights still read from its screen;
-its heights made from its tables by a formula (CR-2b's three trials) are not taken
-([its chapter](cisco-heat-road-data.md#its-heights)).
+its heights made from its tables by a formula (CR-2b's three trials) are not taken. CR-9 (K, 2026-12-06 to
+2026-12-09) replaces the last: its heights are made from its tables ([its chapter](cisco-heat-road-data.md#its-heights)).
 
 Its work:
 
 - **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **A known limit.** Where its camera tilts with the road (records not marked level) a uniform grade shows nowhere on
-  its screen, so the reading's grade along it follows from the changes before it: in STAGE 1's first part a row's
-  rounding turned it from −14.5 % to −25 % under the rule before.
 - **OUTRUN's horizon** (the stage auditor, 2026-12-04): no tool reads its row, 0xE0 less the window's farthest word ÷
   16 (S 0x14B0–0x14C4; TURBO OUTRUN's S 0x140A); its chapter and the screen's reading assume it.
 - **STAGE 5's bridge** (K, 2026-12-04, passed on by Stage RU): at 9.0 to 9.3 km on STAGE 5 the original's upper

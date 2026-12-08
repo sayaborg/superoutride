@@ -122,7 +122,7 @@ holds and links the section here that states its rule; this is their one map.
   its commands (`continental-circus-commands`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
   sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
-  (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's frames and heights
+  (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
   (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`), its conversion (`cisco-heat-course`) and its
   commands (`cisco-heat-commands`).
 - **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
@@ -834,13 +834,11 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     the farthest line's word shifted down by 4 (`asr.w #4, d0`, `neg.w d0`, `addi.w #$e0, d0`, S 0x14BA; TURBO
     OUTRUN's S 0x1406), read from each sub program (`rowWords`). ENDURO RACER's is 1/128 row: its segments' ends are
     summed in 128ths of a row (S 0x6E6, `ROW_PARTS`). FINAL LAP 2's is a whole row: its slave lays a line a row (its
-    0x1608) and copies each to one row's word (its 0x21A8, `ROW_PARTS`). CISCO HEAT's is a whole row: it works out a
-    line's rise in whole rows (R1 0x2120 to 0x2174) and writes each row's line word whole, a depth's row alone (R1
-    0x24EC) and the rows between two depths' (R1 0x275E), and nothing smooths its rows after, its only later writes to
-    every row its scroll's (R1 0x2584, 0x2598; run on its code, `ROW_PARTS`). L* is the look of
-    the road allowed whose cost is least, rounded to 0.001 row (half to even, `LOOK_PLACES`). The cost has more than one
-    valley (CISCO HEAT's STAGE 1, part 3, read as Stage CR's trial reads it: 12.817 from level, 12.505 from its flattest
-    road, 69 m apart in height; on every other original's piece the level start's is the least, within 0.0005 row), so
+    0x1608) and copies each to one row's word (its 0x21A8, `ROW_PARTS`). L* is the look of
+    the road allowed whose cost is least, rounded to 0.001 row (half to even, `LOOK_PLACES`). The cost can have more
+    than one valley (CISCO HEAT's STAGE 1, part 3, when its screen was read: 12.817 from level, 12.505 from its
+    flattest road, 69 m apart in height; on every other original's piece the level start's is the least, within 0.0005
+    row), so
     L* is the least of the best looks from three starts (K, 2026-12-04): level, the best look's road without the
     vertical radii (where its original has them) and the flattest road; where the flattest road's best look rounds below
     L*, it is L*, and the flattest road is solved again within its width of it, until its best look does not
@@ -891,11 +889,10 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
 - **A long solve** (`--trace`) leaves its rounds' lines and each stage's state at its last round's end: each round's
   inner solve starts afresh from the round's point, so a solve continued from a state gives the piece it would have.
 - **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses
-  read them: solving them all with `--starts` takes about 45 minutes for the other originals' 79 pieces and some hours
-  for CISCO HEAT's 27.
+  read them: solving them all with `--starts` takes about 45 minutes for their 79 pieces.
   `npm run road-data -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
   (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a held one at its original's top speed, ENDURO
-  RACER's cycle and hills, FINAL LAP 2's laps and CISCO HEAT's parts), again as each piece is solved, those not yet
+  RACER's cycle and hills and FINAL LAP 2's laps), again as each piece is solved, those not yet
   solved as kept, so that a solve stopped keeps the pieces it has solved, and it prints each piece as it is solved, its
   cells and its seconds; with `--check` it solves them again and fails, naming each piece that differs and its largest
   height difference along its stretch; with `--sensitivity` it solves each piece again from the original's rows moved by
@@ -903,14 +900,13 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   the file to the byte: one thread, every sum in a fixed order, the solves' limits and the looks' rounding fixed
   (above). The file holds one shape for every original: each original's metres a position and its pieces, each by its
   name (a table's `table <n>`, held `table <n> at <kmh> km/h`; ENDURO RACER's `cycle` and `hill <k>`, with their whole
-  cycles; FINAL LAP 2's by its course's name, a lap, `closed`; CISCO HEAT's `STAGE <s> road <r> part <p>`), each its
+  cycles; FINAL LAP 2's by its course's name, a lap, `closed`), each its
   grades on its cells' borders from its stretch's start to its end (`grades`, to 10⁻⁹), its look, L* (`best`) and the
   level road's look. It records what they were solved for and from: this game's camera's focal length, horizon row
   and height (`piecesCamera`); each table's piece the SHA-256 of its table's kind and words, its original's clock and
   line distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its screen's tables and its
   metres a position (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its
-  metres a unit (`finalLap2Inputs`); each of CISCO HEAT's the SHA-256 of its rows' depths and scales, its road under the
-  part as far as its rows see (`ciscoHeatInputs`). `screenPieces` (`screen-pieces`) admits them once, an original's
+  metres a unit (`finalLap2Inputs`). `screenPieces` (`screen-pieces`) admits them once, an original's
   pieces by its name: their shape, the camera as this game's, one entry an original and one piece a name, each piece's
   grades within `GRADE_LIMIT`, 0 at its start and end (a lap's ending as it starts); its stretch its cells' (each
   original's whole positions a cell, `cellPositions`); a piece's changes are each run of cells whose grade changes

@@ -76,15 +76,6 @@ import {
   readProjection,
   ROW_PARTS as FINAL_LAP_2_ROW_PARTS,
 } from './final-lap-2/final-lap-2-screen-frames.js';
-import { assembleCiscoHeatMain, assembleCiscoHeatRoadCpu, CISCO_HEAT_ROMS } from './cisco-heat/cisco-heat-rom.js';
-import { positionMetres as ciscoHeatPositionMetres } from './cisco-heat/cisco-heat-road.js';
-import {
-  ciscoHeatInputs,
-  ciscoHeatRoadFrames,
-  ciscoHeatStageRoads,
-  readCiscoHeatScreen,
-  ROW_PARTS as CISCO_HEAT_ROW_PARTS,
-} from './cisco-heat/cisco-heat-screen-frames.js';
 
 const FILE = 'tools/road-data/shared/screen-pieces.json';
 /** The file's places besides its stations' and grades' (`STATION_PLACES`, `GRADE_PLACES`): heights to the millimetre,
@@ -127,7 +118,7 @@ export interface SolveRule {
 
 /**
  * An original's rule: its look held within `width` rows of L*, its original's row step (OUTRUN's and TURBO OUTRUN's
- * `rowWords`, ENDURO RACER's, FINAL LAP 2's and CISCO HEAT's `ROW_PARTS`); its least vertical radii's grade rates
+ * `rowWords`, ENDURO RACER's and FINAL LAP 2's `ROW_PARTS`); its least vertical radii's grade rates
  * (`VERTICAL_RADII`), over a crest falling and through a dip rising, none where it has none; from two starts where
  * `twoStarts`.
  */
@@ -395,12 +386,6 @@ const FINAL_LAP_2_ABOUT =
   "FINAL LAP 2's laps, each by its course's name: its screen round its second lap of three alike, read through its " +
   "level camera at this game's focal length. A stretch starts at the camera's station when the car is at its table's " +
   'start; its grade free there and the same at its end, a lap later.';
-const CISCO_HEAT_ABOUT =
-  "CISCO HEAT's stages' roads in parts, each by its stage, road and part: its road CPU's rows over the part, read " +
-  "through its camera tilting with the road at this game's focal length, level where its records are marked level. A " +
-  'road is cut at both ends of each run of at least 200 m of the car whose screen shows no hill and where its level ' +
-  "marks change; a stretch starts at the camera's station when the car is at its part's start, the grade 0 there and " +
-  'at its end. Its parts under records marked level, and those a cell long or less, are not read from its screen.';
 const ENDURO_RACER_ABOUT =
   "ENDURO RACER's normal path's cycle (256 positions from P & 0xFF = 0) and each hill's stretch of whole cycles (from " +
   "the cycle start at or before the hill's start; its length in cycles), read through its level camera at this game's " +
@@ -408,20 +393,17 @@ const ENDURO_RACER_ABOUT =
 
 /**
  * Which pieces: every one, or those `--table` (with `--kmh` for a held one), `--cycle`, `--hill`, `--laps` (FINAL LAP 2's
- * four), `--course`, `--stage` (CISCO HEAT's two roads of each stage it lists, by their numbers) and `--piece` (one by
- * its name) name.
+ * four), `--course` and `--piece` (one by its name) name.
  */
 function chosen(options: ReadonlyMap<string, string>) {
   const table = options.get('--table'),
     hill = options.get('--hill'),
     course = options.get('--course'),
-    stage = options.get('--stage'),
     piece = options.get('--piece');
   const some =
     table !== undefined ||
     hill !== undefined ||
     course !== undefined ||
-    stage !== undefined ||
     piece !== undefined ||
     options.has('--cycle') ||
     options.has('--laps');
@@ -433,8 +415,6 @@ function chosen(options: ReadonlyMap<string, string>) {
     cycle: named('cycle') || options.has('--cycle'),
     hill: (k: number, name: string) => named(name) || (hill !== undefined && Number(hill) === k),
     course: (name: string) => named(name) || options.has('--laps') || course === name,
-    stage: (n: number, name: string) =>
-      named(name) || (stage !== undefined && stage.split(',').map(Number).includes(n)),
   };
 }
 
@@ -454,12 +434,11 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       '--hill': 'value',
       '--laps': 'flag',
       '--course': 'value',
-      '--stage': 'value',
       '--piece': 'value',
       '--sensitivity': 'flag',
       '--starts': 'flag',
       '--trace': 'value',
-      ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS, CISCO_HEAT_ROMS),
+      ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS),
     },
     async function* (options) {
       const check = options.has('--check');
@@ -469,7 +448,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const er = assembleEnduroRacerPrograms((await readSource(ENDURO_RACER_ROMS, options)).set);
       const screen: EnduroRacerScreen = readEnduroRacerScreen(er);
       const fl2 = assembleFinalLap2((await readSource(FINAL_LAP_2_ROMS, options)).set);
-      const cisco = (await readSource(CISCO_HEAT_ROMS, options)).set;
       const kept = JSON.parse(await readFile(FILE, 'utf8')) as PiecesFile;
       const solved: string[] = [];
       const seconds: Record<string, number> = {};
@@ -590,43 +568,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           );
         },
       }));
-      const ciscoMain = assembleCiscoHeatMain(cisco);
-      const ciscoCpus = [assembleCiscoHeatRoadCpu(cisco, 0), assembleCiscoHeatRoadCpu(cisco, 1)] as const;
-      const ciscoScreen = readCiscoHeatScreen(ciscoCpus[0]);
-      const ciscoMetres = ciscoHeatPositionMetres(ciscoMain);
-      // A stage's two roads read alike where their 3D roads are one (STAGES 1 to 3): solved once, the other taking it
-      // whether chosen or not.
-      const solvedFrom = new Map<string, KeptPiece>();
-      const stageRoads = ciscoHeatStageRoads(ciscoMain, ciscoCpus, ciscoMetres)
-        .filter((r) => r.reading === 'screen')
-        .map((r): NextPiece => ({
-          piece: r.piece,
-          take: () => {
-            const head = {
-              piece: r.piece,
-              inputs: ciscoHeatInputs(ciscoScreen, r, r.from, r.to, ciscoMetres),
-            };
-            const same = solvedFrom.get(head.inputs);
-            if (same) {
-              const piece = { ...same, piece: r.piece };
-              const old = kepts.get(`cisco-heat/${r.piece}`);
-              if (JSON.stringify(piece) !== JSON.stringify(old))
-                differ.push({ piece: r.piece, metres: differenceFrom(piece, old) });
-              return piece;
-            }
-            if (!which.stage(r.stage + 1, r.piece)) return keptPiece('cisco-heat', r.piece);
-            const frames = ciscoHeatRoadFrames(ciscoScreen, r, r.from, r.to, ciscoMetres);
-            const piece = take(
-              'cisco-heat',
-              head,
-              frames,
-              kepts.get(`cisco-heat/${r.piece}`),
-              ruleOf('cisco-heat', 1 / CISCO_HEAT_ROW_PARTS, starts),
-            );
-            solvedFrom.set(head.inputs, piece);
-            return piece;
-          },
-        }));
       const outrunClock = readClock(outrun);
       const originals = [
         {
@@ -649,13 +590,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           positionMetres: fl2Metres,
           cellPositions: closedCellPositions(fl2Metres, LAP_UNITS),
           pieces: laps,
-        },
-        {
-          original: 'cisco-heat',
-          about: CISCO_HEAT_ABOUT,
-          positionMetres: ciscoMetres,
-          cellPositions: cellPositionsOf(ciscoMetres),
-          pieces: stageRoads,
         },
       ];
       // The file as its pieces stand: each one taken so far, the others as kept, those with none kept and an original
@@ -699,6 +633,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       else await atomicWrite(FILE, formatSavedJson(fileNow()));
       yield { ok: true, checked: check, solved: solved.length, seconds, cells, differ, ...(search ? { moved } : {}) };
     },
-    [OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS, CISCO_HEAT_ROMS],
+    [OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS],
   ),
 });
