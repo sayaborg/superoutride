@@ -52,12 +52,12 @@ export const LAST_ROW = 4;
 
 /**
  * One road's lines and edge bands across from its centre, as the road ROM's nearest line (row 255 of `opr-10185`, 1 px
- * a unit, its centre at 252) draws them, each side alike: the inner lines 8 wide about 212/3 (pixel value 1), the outer
+ * a unit, its centre at 252) draws them, each side alike: the inner lines from 67 to 75 (pixel value 1), the outer
  * lines from 206 to 218 (1) and the edge band from 228 to 250 (2); between them the surface (0), the shoulder from 218
  * to 228 among it. The centre line, 8 wide at 0, is the surface's color on every stage and is not drawn. Each edge with
  * the paint to its right.
  */
-const INNER = [212 / 3 - 4, 212 / 3 + 4] as const;
+const INNER = [67, 75] as const;
 export const OUTRUN_ROAD: RoadPicture = [
   { at: -ROAD_HALF, right: 'edge' },
   { at: -228, right: 'surface' },

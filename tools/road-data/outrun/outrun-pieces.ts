@@ -5,7 +5,15 @@
  * stage with its goal. Positions are the span's own, from 0.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import { CENTRE_INSIDE, centreLaneAt, drivenLanes, LANE, LANE_RULE_WIDTHS } from './outrun-cross-section.js';
+import {
+  CENTRE_INSIDE,
+  centreLaneAt,
+  drivenLanes,
+  LANE,
+  LANE_RULE_WIDTHS,
+  MIDDLE_LANE,
+  UNIT_METRES,
+} from './outrun-cross-section.js';
 import {
   levelBeyond,
   PiecewiseLinear,
@@ -24,7 +32,6 @@ import {
   type SceneryPoint,
   type WidthHeightPoint,
 } from '../out-run-hardware/road-tables.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
 
 /** Where a fork piece ends, the fork stretch's: where its roads have closed. */
 const forkEnd = ({ closes, apart, spread, touching }: ForkStretch['rules']) => closes + (apart - touching) / spread;
@@ -249,10 +256,14 @@ function inTurn(lanes: readonly (readonly [string, number, number])[], from: num
   };
 }
 
+/** A road's own lane `lane` where it runs alone: its middle lane (b, e, h or k) `MIDDLE_LANE`, the others `LANE`. */
+const ownLane = (lane: string) => (['b', 'e', 'h', 'k'].includes(lane) ? MIDDLE_LANE : LANE);
+
 /**
  * The lanes where the roads part at `parts`, the stage's at its last road width `w0` (`drivenLanes`) there: the road
- * taken's three on side `side` (−1 left, a, b, c; 1 right, d, e, f) widening to one lane each, the other three beside
- * them narrowing to nothing one after another from the outside (K, 2026-10-24), each by `spread` a position.
+ * taken's three on side `side` (−1 left, a, b, c; 1 right, d, e, f) widening to its own lanes, its middle lane
+ * `MIDDLE_LANE` and the others `LANE`, the other three beside them narrowing to nothing one after another from the
+ * outside (K, 2026-10-24), each by `spread` a position.
  */
 function partedLanes(w0: number, side: -1 | 1, parts: number, spread: number) {
   const start = drivenAt(w0);
@@ -266,7 +277,7 @@ function partedLanes(w0: number, side: -1 | 1, parts: number, spread: number) {
           ['d', 'e', 'f'],
           ['a', 'b', 'c'],
         ];
-  const widening = taken.map((l) => inTurn([[l, start.get(l)!, LANE]], parts, spread));
+  const widening = taken.map((l) => inTurn([[l, start.get(l)!, ownLane(l)]], parts, spread));
   const narrowing = inTurn(
     other.map((l) => [l, start.get(l)!, 0] as const),
     parts,
@@ -399,7 +410,7 @@ export function forkSpan(
   const left = side < 0;
   const parted = partedLanes(w0, side, 0, rules.spread);
   const coming = inTurn(
-    (left ? ['i', 'h', 'g'] : ['j', 'k', 'l']).map((l) => [l, 0, LANE] as const),
+    (left ? ['i', 'h', 'g'] : ['j', 'k', 'l']).map((l) => [l, 0, ownLane(l)] as const),
     comesIn,
     rules.spread,
   );

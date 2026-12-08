@@ -5,6 +5,7 @@
  */
 import { instruction } from '../cpu/program-words.js';
 import type { RomSet } from '../shared/rom-set.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
 import { checkRoadPicture, lanesOverTwoRoads } from '../shared/two-roads.js';
 import { nearestRoadLine } from '../out-run-hardware/road-line.js';
 import { OUTRUN_ROAD_ROM } from './outrun-rom.js';
@@ -18,14 +19,23 @@ export function readStartWidth(main: Uint8Array): number {
 }
 
 /**
- * The lanes driven over two roads (`lanesOverTwoRoads`): the lane lines' middle 212/3, every lane 424/3 units (3.6 m)
- * where the roads keep their lanes, the outer lanes to the outer lines' middle at 212, the median from 250, where the
- * ground shows, its rule's widths 212/3, 250 and 288.
+ * The lanes driven over two roads (`lanesOverTwoRoads`): the lane lines' middle 71, the lane between them 142 units
+ * and the outer lanes 141, to the outer lines' middle at 212, where the roads keep their lanes; the median from 250,
+ * where the ground shows, its rule's widths 71, 250 and 288.
  */
 const LANES = lanesOverTwoRoads(OUTRUN_ROAD);
 export const { lanes: drivenLanes, centreLaneAt, breaks: LANE_RULE_WIDTHS, inside: CENTRE_INSIDE } = LANES;
-/** A lane: the original's lane spacing, the road ROM's lines' (`opr-10185`), 424/3 units (3.6 m). */
+/** An outer lane, from an inner line's middle to an outer line's, 141 units. */
 export const LANE = LANES.outer;
+/** A road's middle lane, between its inner lines' middles, 142 units. */
+export const MIDDLE_LANE = 2 * LANES.line;
+
+/**
+ * Metres a road unit, its scale across ([4. Length and time](../../../docs/original-road-data.md#4-length-and-time)):
+ * its road is a public road whose middle lies within a lane, between its inner lines' middles, 142 units, a lane
+ * (`LANE_METRES`).
+ */
+export const UNIT_METRES = LANE_METRES / MIDDLE_LANE;
 
 /** Check the road's picture against the road ROM's nearest line (`checkRoadPicture`), but on the centre line. */
 export const checkRoadRom = (set: RomSet) =>

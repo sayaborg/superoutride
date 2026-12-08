@@ -64,7 +64,7 @@ import type { ForkStretch, Parting, Stage, Stretch } from './outrun-road.js';
 import type { HeightTable, Path } from '../out-run-hardware/road-tables.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
-import { UNIT_METRES, ROAD_HALF } from '../out-run-hardware/constants.js';
+import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { courseDocument, link } from '../shared/course-writing.js';
 import {
   type StripElementDocument,
@@ -75,6 +75,7 @@ import {
   type BoundaryDocument,
   type CoursePosition,
 } from '../../../src/course/course-document.js';
+import { UNIT_METRES } from './outrun-cross-section.js';
 
 const metres = (units: number) => micrometre(units * UNIT_METRES);
 /** The metres along P to position `p`: P is the plan, a position `positionMetres` along it at OUTRUN's `clock`. */

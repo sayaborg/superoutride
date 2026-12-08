@@ -178,7 +178,7 @@ size's pixels on its texel grid at 40 texels/m (`sceneryBoards`):
 
 - **Scale.** A road unit is `UNIT_METRES` ([Course documents](#course-documents), Across). A pixel spans
   its routine's road units across and 15/14 of them down (`PIXEL_ASPECT`, [The hardware's
-  constants](original-road-data.md#the-hardwares-constants)). A pixel of 2 units is 2.0377 texels across and 2.1833 down; one of 1 unit half that.
+  constants](original-road-data.md#the-hardwares-constants)). A pixel of 2 units is 2.0282 texels across and 2.1730 down; one of 1 unit half that.
 - **Sampling.** By [chosen lines](original-road-data.md#chosen-lines) (`chosenLines`), each axis at its pixel's texels:
   a pixel of 2 units is two texels across and down, one more where a window's chosen line repeats, so a line a texel
   wider stands where the picture is flat. Every board keeps
@@ -302,8 +302,8 @@ A strip or patch is brought out, approaches and stands as an object does (`roadO
   setting no surface effect: DESOLATION HILL's sand before its goal (types 206 and 207 of the goal stretch), 99 on a
   road through it. Its board, `outrun-strip-<family>`, is made by [Strips](original-road-data.md#strips): the grass
   and the stones loop (K, 2026-10-24) and the sea's or a lake's edge and the sand do not; the scenery's reach is
-  58.08 m (1140 pixels of 2 road units; COCONUT BEACH's sea reaches farthest, its edge 45.54 m beyond the lanes and its
-  nearest picture 12.53 m). By K's table the grass stands on its base, the sand stands out
+  57.80 m (1140 pixels of 2 road units; COCONUT BEACH's sea reaches farthest, its edge 45.33 m beyond the lanes and its
+  nearest picture 12.47 m). By K's table the grass stands on its base, the sand stands out
   nearer on its original's middle, its rows below it lying on the nearer ground, and the sea's or a lake's edge and the
   stones lie on the ground ([Lying boards](original-road-data.md#lying-boards)).
 - **Depth.** From line 256 on (half its approach) the nearest size is drawn at the objects' scale; before it, the size
@@ -331,12 +331,12 @@ OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 
 | Strip                         | Meets the ground               | Loops | Board                    |
 | ----------------------------- | ------------------------------ | ----- | ------------------------ |
-| 4246 CLOUDY MOUNTAIN's clouds | stands (floats)                | yes   | unit 994 × 135 (24.85 m) |
-| 435c VINEYARD's trees         | stands                         | yes   | unit 448 × 138 (11.20 m) |
-| 4548 grass                    | stands                         | yes   | unit 465 × 68 (11.63 m)  |
-| 45c8 stones                   | lies                           | yes   | unit 493 × 33 (12.33 m)  |
-| 4588 sand                     | stands out nearer (its anchor) | no    | wide 2323 × 68 (58.08 m) |
-| 4608 sea and lakes            | lies                           | no    | wide 2323 × 68 (58.08 m) |
+| 4246 CLOUDY MOUNTAIN's clouds | stands (floats)                | yes   | unit 990 × 135 (24.75 m) |
+| 435c VINEYARD's trees         | stands                         | yes   | unit 446 × 137 (11.15 m) |
+| 4548 grass                    | stands                         | yes   | unit 462 × 67 (11.55 m)  |
+| 45c8 stones                   | lies                           | yes   | unit 491 × 33 (12.28 m)  |
+| 4588 sand                     | stands out nearer (its anchor) | no    | wide 2312 × 67 (57.80 m) |
+| 4608 sea and lakes            | lies                           | no    | wide 2312 × 67 (57.80 m) |
 
 ### OUTRUN's lying boards
 
@@ -364,13 +364,13 @@ across, drawn 1:1, so far off a cloud covers 16 times the nearest's width.
 Something approaching at half the rate looks as something standing still twice as far and twice as large does, so a
 cloud stands still:
 
-- **Scale.** A pixel spans 4 road units (4.0755 texels across, 4.3666 down).
+- **Scale.** A pixel spans 4 road units (4.0563 texels across, 4.3461 down).
 - **Place.** It stands where it passes the car at half the rate (`roadObjects`), its edge 32 of its pixels (128 road
   units) from the roads' middle as the original's is from the screen's, reaching away from it: right from its left
   edge, left mirrored.
 - **Height.** Its base point is (2 × 151 + 72) × 15/14 road units (10.2 m) above the road ([The programs'
   clock](original-road-data.md#the-programs-clock)), the original's eye 72 (row 223 to 151).
-- **Picture.** Its nearest size's unit, 994 × 135 texels, looping away from the roads' middle (right, or left
+- **Picture.** Its nearest size's unit, 990 × 135 texels, looping away from the roads' middle (right, or left
   mirrored) to the frame's edge ([Strips](original-road-data.md#strips)), standing on its base: `outrun-strip-4246` and `-mirrored`, named by the
   family's address as the strips are. No body.
 
@@ -559,17 +559,18 @@ procedure, which its conversion runs from its ROMs as OUTRUN's does, without a d
 [OUTRUN's roads](#outruns-roads) to `content/originals/courses/`; with `--check` it rebuilds them and fails where one differs from
 the committed document. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
 
-The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. A lane is K's 3.6 m over the original's lane
-spacing, and the [profile](original-road-data.md#profile) is the original's hills read back from its screen by the
-[grades' rule](original-road-data.md#profile-from-the-originals-screen):
+The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. Its road is a public road whose middle lies
+within a lane ([4. Length and time](original-road-data.md#4-length-and-time); K, 2026-12-08), that lane a lane, 3.6 m,
+and the [profile](original-road-data.md#profile) is the original's hills read back from its screen by the [grades'
+rule](original-road-data.md#profile-from-the-originals-screen):
 
 - **Length.** A position is 65536 / (3.6 × 30 × 303) = 2.0027 m
   ([the programs' clock](original-road-data.md#the-programs-clock): its step the long at 0xE2EC, its frames the main
   loop's wait, `move.w #1, $60800` at 0x7DF4, and its lines at S 0x1F36). Position 0 is GO, the car's station (the original's
   road position is the car's); the road's entry is 186 m before it, the camera's distance behind the car grid's last
   slot ([The road's plan](original-road-data.md#the-roads-plan)).
-- **Across.** A road unit is `UNIT_METRES` ([The hardware's constants](original-road-data.md#the-hardwares-constants)):
-  the road ROM's lines lie 424/3 units apart.
+- **Across.** A road unit is `UNIT_METRES` (`outrun-cross-section`): the lane between its inner lines' middles, 142
+  units ([Cross-section](#cross-section)), is `LANE_METRES`, so a unit is 25.352 mm.
   An amount the ROMs give down (a sprite's height, an object's height y) is 15/14 of its units across
   (`PIXEL_ASPECT`).
 - **Road width.** From 0x1C2 (450) at the game's GO, else 0xD4 (212), each width point approaches its target from where
@@ -592,27 +593,29 @@ spacing, and the [profile](original-road-data.md#profile) is the original's hill
 One road's lines and edges, units from its centre, each side alike, are the road ROM's nearest line (`opr-10185.11`, the
 same bytes as its copy `opr-10186.47`, so either file serves; 256 lines of 512 pixels, two bit planes of
 64 bytes a line), which `road-data outrun-course` checks (`checkRoadRom`, [Two
-roads](original-road-data.md#two-roads)): the inner lines 66.67 to 74.67 (pixel value 1), the outer lines 206 to 218 (1), the shoulder to
+roads](original-road-data.md#two-roads)): the inner lines 67 to 75 (pixel value 1), the outer lines 206 to 218 (1), the shoulder to
 228 the surface (0), the edge band 228 to 250 (2). The centre line, 8 wide at 0, is the surface's color on all 15 stages
 and is not drawn. Lines and edge bands are drawn at their exact units (the original's 7/11 unit and pixel rounding are
 not).
 
-Two roads drawn together ([Two roads](original-road-data.md#two-roads)) show between them, at road width w (centres
-±w), at w = 0 three lanes, at 72 four (the middle line 5.33 wide, the next 7.33), at 162 five (an edge band 0.67 wide of
-road 0 at 87.33), at 212 six equal ones (the outer lines one line 12 wide), between 228 and 250 an edge band 2(w − 228)
-wide, beyond 250 the ground 2(w − 250) wide. A road's centre lies 212 units inside its outer lane's outer edge, or its
-inner lane's inner edge. ASPHALT lies under each road from its centre ∓ 250 within the ground, and between the roads
-where the ground there is narrow ([Two roads](original-road-data.md#two-roads)), SAND beneath all to the
-[ground's width](original-road-data.md#the-ground-beside-the-road).
+Two roads drawn together ([Two roads](original-road-data.md#two-roads)) show between them, at road width w (centres ±w),
+at w = 0 three lanes, at 72 four (the middle line 6 wide, the next 7), at 162 five (an edge band 1 wide of road 0 at
+87), at 212 six, each road's 141, 142 and 141 units (the outer lines one line 12 wide), between 228 and 250 an edge band
+2(w − 228) wide, beyond 250 the ground 2(w − 250) wide. A road's centre lies 212 units inside its outer lane's outer
+edge, or its inner lane's inner edge. ASPHALT lies under each road from its centre ∓ 250, its edge bands, its kerbs,
+among it (K, 2026-12-09), within the ground, and between the roads where the ground there is narrow ([Two
+roads](original-road-data.md#two-roads)), SAND beneath all to the [ground's
+width](original-road-data.md#the-ground-beside-the-road).
 
-The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](original-road-data.md#two-roads))
-from this road's picture: its lane lines' middle 212/3, its outer lanes' outer edge the outer lines' middle at 212 and
-its half width 250. a and f are always one lane, 424/3 units (3.6 m). So at 212 the lanes are the two roads' own, and
-at w = 72, where four lanes show for kilometres (SEASIDE TOWN, OLD CAPITAL), c and d are 1.33 units (3.4 cm) wide,
-between the middle line's sides, as every lane is measured between its lines' middles; a lane narrower than a vehicle
-is not there for it ([Lanes and the racing line](content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines
-come from the two roads' picture, not the lanes. A lane or median 0
-throughout a Section is
+The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](original-road-data.md#two-roads)) from
+this road's picture: its lane lines' middle 71, its outer lanes' outer edge the outer lines' middle at 212 and its half
+width 250. a and f are always an outer lane, 141 units (3.575 m), and b and e, where both a road's lane lines show, its
+middle lane, 142 (3.6 m); where the roads part, the road taken's lanes and the road coming in's widen to those, its
+middle lane 142 and the others 141. So at 212 the lanes are the two roads' own, and at w = 72, where four lanes show for
+kilometres (SEASIDE TOWN, OLD CAPITAL), c and d are 1 unit (2.5 cm) wide, between the middle line's sides, as every lane
+is measured between its lines' middles; a lane narrower than a vehicle is not there for it ([Lanes and the racing
+line](content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines come from the two roads' picture, not the
+lanes. A lane or median 0 throughout a Section is
 left out. Each width, and the centre lane's centre, is written at every position the joined width is, as its rule
 gives it, knots in line dropped.
 

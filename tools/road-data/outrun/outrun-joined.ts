@@ -36,7 +36,6 @@ import {
 } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
 import { boardName, standsByEdge } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import {
@@ -48,6 +47,7 @@ import {
   shadowSizes,
   spritePalette,
 } from './outrun-sprites.js';
+import { UNIT_METRES } from './outrun-cross-section.js';
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
 const MASTER_TEXELS = 1024 * 1024;

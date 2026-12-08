@@ -7,7 +7,7 @@ import { sceneryRoutine, startObjects } from './outrun-sprites.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { OUTRUN_NAMES, OUTRUN_ROUTES } from './outrun-constants.js';
 import { outrunRoad, routeName, routeSpans } from './outrun-layout.js';
-import { CENTRE_INSIDE, checkRoadRom, readStartWidth } from './outrun-cross-section.js';
+import { CENTRE_INSIDE, checkRoadRom, readStartWidth, UNIT_METRES } from './outrun-cross-section.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { micrometre } from '../shared/section-writing.js';
 import { roadObjects, type EntryRead, type ObjectPlacement, type ReadOutcome } from './outrun-scenery.js';
@@ -37,7 +37,6 @@ import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion }
 import type { OutrunPrograms } from './outrun-rom.js';
 import { assemblePrograms, assembleTiles, assembleSprites } from './outrun-rom.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
 export const CONVERSION_VERSION = 89;

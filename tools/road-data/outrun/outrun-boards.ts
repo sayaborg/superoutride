@@ -39,7 +39,7 @@ import {
   unionFrames,
 } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
-import { UNIT_METRES } from '../out-run-hardware/constants.js';
+import { UNIT_METRES } from './outrun-cross-section.js';
 
 /** One way an object shows a sprite: mirrored or not, by an anchor and routine, in a palette, shadowed or not. */
 export interface SpriteUse {

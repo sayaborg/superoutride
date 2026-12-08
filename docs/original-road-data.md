@@ -329,25 +329,25 @@ What the originals' hardware gives every original on it: its constants, its colo
 The hardware families' values, each named once by its family's module, are these; the originals on a family's hardware
 share them, and its programs' own are read where they are used.
 
-| Constant                                                           | Value                     | Why                                                                                                                       |
-| ------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `FRAMES_A_SECOND` (`display`)                                      | 60                        | the video's frames a second, whatever a program's tick: OUTRUN's and TURBO OUTRUN's two frames, ENDURO RACER's one        |
-| `SCREEN_ROWS` (`display`)                                          | 224                       | Sega's 16-bit hardware draws 320 × 224                                                                                    |
-| `PIXEL_ASPECT` (`display`)                                         | 15/14                     | its 320 × 224 shown at 4:3: a pixel is 14 wide to 15 tall                                                                 |
-| `SHADOW_PEN` (`display`)                                           | 10                        | its sprite hardware's shadow in a picture drawn with shadows allowed                                                      |
-| `BACK_WIDTH`, `FRONT_WIDTH`                                        | 1536; 2048                | its background layers' pixels around, the front turning 4/3 as many a turn                                                |
-| `TILE_PIXELS` (`rom-images`)                                       | 8                         | a tile's pixels across and down                                                                                           |
-| `ROAD_LINE_CENTRE` (`rom-images`)                                  | 252                       | the pixel edge a road ROM line's centre falls on, between its columns 251 and 252                                         |
-| `ROAD_HALF` (`constants`)                                          | 250 units                 | a road's surface to its edge bands' outer edge: the Out Run hardware's road ROM's nearest line                            |
-| `UNIT_METRES` (`constants`)                                        | `LANE_METRES` × 3 / 424 m | a lane of OUTRUN and TURBO OUTRUN over the Out Run hardware's road ROM's 424/3 units, until each takes its own (Stage RW) |
-| `LAYER_MIDDLE` (`constants`)                                       | 1888 pixels               | K's reading of the Out Run hardware's display offset ([Sky baking](#sky-baking))                                          |
-| `stripFractions` (`strips`)                                        | (k + 1)/16; k/8           | the Out Run hardware's strips' families' sizes ([Strips](#strips))                                                        |
-| `FRAMES_A_SECOND` (`pole-position-hardware/display`)               | 60.606                    | the Pole Position hardware's frames: 6.144 MHz over 384 × 264                                                             |
-| `SCREEN_ROWS`, `SCREEN_COLUMNS` (`pole-position-hardware/display`) | 224; 256                  | the Pole Position hardware draws 256 × 224                                                                                |
-| `PIXEL_ASPECT` (`pole-position-hardware/display`)                  | 6/7                       | its 256 × 224 shown at 4:3: a pixel is 7 wide to 6 tall                                                                   |
-| `ROAD_PALETTE_ENTRIES` (`pole-position-hardware/colors`)           | 64                        | the road ROMs' lateral steps across the road picture, a road palette's entries                                            |
-| `FRAMES_A_SECOND` (`taito/z-system-display`)                       | 60.056                    | the Z system's frames: 26.686 MHz over 4, 424 × 262                                                                       |
-| `PIXEL_ASPECT` (`taito/z-system-display`)                          | 1                         | its 320 × 240 shown at 4:3: a pixel is square                                                                             |
+| Constant                                                           | Value                     | Why                                                                                                                |
+| ------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `FRAMES_A_SECOND` (`display`)                                      | 60                        | the video's frames a second, whatever a program's tick: OUTRUN's and TURBO OUTRUN's two frames, ENDURO RACER's one |
+| `SCREEN_ROWS` (`display`)                                          | 224                       | Sega's 16-bit hardware draws 320 × 224                                                                             |
+| `PIXEL_ASPECT` (`display`)                                         | 15/14                     | its 320 × 224 shown at 4:3: a pixel is 14 wide to 15 tall                                                          |
+| `SHADOW_PEN` (`display`)                                           | 10                        | its sprite hardware's shadow in a picture drawn with shadows allowed                                               |
+| `BACK_WIDTH`, `FRONT_WIDTH`                                        | 1536; 2048                | its background layers' pixels around, the front turning 4/3 as many a turn                                         |
+| `TILE_PIXELS` (`rom-images`)                                       | 8                         | a tile's pixels across and down                                                                                    |
+| `ROAD_LINE_CENTRE` (`rom-images`)                                  | 252                       | the pixel edge a road ROM line's centre falls on, between its columns 251 and 252                                  |
+| `ROAD_HALF` (`constants`)                                          | 250 units                 | a road's surface to its edge bands' outer edge: the Out Run hardware's road ROM's nearest line                     |
+| `UNIT_METRES` (`constants`)                                        | `LANE_METRES` × 3 / 424 m | a lane of TURBO OUTRUN over the Out Run hardware's road ROM's 424/3 units, until it takes its own (Stage RW)       |
+| `LAYER_MIDDLE` (`constants`)                                       | 1888 pixels               | K's reading of the Out Run hardware's display offset ([Sky baking](#sky-baking))                                   |
+| `stripFractions` (`strips`)                                        | (k + 1)/16; k/8           | the Out Run hardware's strips' families' sizes ([Strips](#strips))                                                 |
+| `FRAMES_A_SECOND` (`pole-position-hardware/display`)               | 60.606                    | the Pole Position hardware's frames: 6.144 MHz over 384 × 264                                                      |
+| `SCREEN_ROWS`, `SCREEN_COLUMNS` (`pole-position-hardware/display`) | 224; 256                  | the Pole Position hardware draws 256 × 224                                                                         |
+| `PIXEL_ASPECT` (`pole-position-hardware/display`)                  | 6/7                       | its 256 × 224 shown at 4:3: a pixel is 7 wide to 6 tall                                                            |
+| `ROAD_PALETTE_ENTRIES` (`pole-position-hardware/colors`)           | 64                        | the road ROMs' lateral steps across the road picture, a road palette's entries                                     |
+| `FRAMES_A_SECOND` (`taito/z-system-display`)                       | 60.056                    | the Z system's frames: 26.686 MHz over 4, 424 × 262                                                                |
+| `PIXEL_ASPECT` (`taito/z-system-display`)                          | 1                         | its 320 × 240 shown at 4:3: a pixel is square                                                                      |
 
 ### Palette words
 
@@ -1840,11 +1840,11 @@ Besides what its conversion writes, a raised original holds these in the reposit
     and shoulders within it; where a side has no kerb, to its paving's edge. Its lines do not set the scale. Where its
     road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
 
-  Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet
-  its rule (its lines' number or places). Until each takes this rule (Stage RW), OUTRUN and TURBO OUTRUN keep the Out
-  Run hardware's lane spacing, 424/3 units, as a lane, CHASE H.Q. its program's lane step, POLE POSITION II,
-  CONTINENTAL CIRCUS and FINAL LAP 2 a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03), and SUPER
-  HANG-ON and ENDURO RACER their own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
+  Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
+  rule (its lines' number or places). Until each takes this rule (Stage RW), TURBO OUTRUN keeps the Out Run hardware's
+  lane spacing, 424/3 units, as a lane, CHASE H.Q. its program's lane step, POLE POSITION II, CONTINENTAL CIRCUS and
+  FINAL LAP 2 a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03), and SUPER HANG-ON and ENDURO RACER their
+  own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
 
   A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
   red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the
