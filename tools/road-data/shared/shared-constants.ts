@@ -12,9 +12,11 @@ export const LANE_METRES = 3.6;
 export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
 /**
  * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
- * steepest streets' grade. Every original's for now, the vertical curves' rule's held grade (K, 2026-12-06).
+ * steepest streets' grade. Every original's but CISCO HEAT's, the vertical curves' rule's held grade (K, 2026-12-06).
  */
 export const GRADE_LIMIT = 0.3;
+/** CISCO HEAT's grade limit (K, 2026-12-06): its tables' steep streets' in its place, `GRADE_LIMIT` twice. */
+export const CISCO_HEAT_GRADE_LIMIT = 0.6;
 /**
  * The least radius a road bends over a crest at, metres, a group of originals' (K, 2026-12-07): the radius r on which a
  * car at speed v is just weightless, v² = g·r, at the speed its kind of road is driven at: a circuit's 600 m (276 km/h),
@@ -27,7 +29,7 @@ const DIP_SHARE = 10;
 const radiiOf = (crest: number) => Object.freeze({ crest, dip: crest / DIP_SHARE });
 /**
  * Each original's least vertical radii, metres, both the screen's solve's bounds and the vertical curves' rule's: its
- * group's (`CREST_RADII`); CISCO HEAT's a crest's 250 m (K, 2026-12-04) until Stage CR decides it.
+ * group's (`CREST_RADII`), CISCO HEAT's a steep course's (K, 2026-12-07).
  */
 export const VERTICAL_RADII = Object.freeze({
   outrun: radiiOf(CREST_RADII.road),
@@ -39,7 +41,7 @@ export const VERTICAL_RADII = Object.freeze({
   'pole-position-ii': radiiOf(CREST_RADII.circuit),
   'final-lap-2': radiiOf(CREST_RADII.circuit),
   'enduro-racer': radiiOf(CREST_RADII.steep),
-  'cisco-heat': radiiOf(250),
+  'cisco-heat': radiiOf(CREST_RADII.steep),
 });
 /** A road's cells at least this far apart along it are other passages (an object on one is on another passage), metres. */
 export const PASSAGES_APART = 200;
