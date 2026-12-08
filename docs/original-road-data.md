@@ -1071,7 +1071,9 @@ stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/r
   Where the stations are too far apart to show the chains (a chain that cannot be solved, two that meet, one on the
   wrong side of the road, a tight bend or kink no chain holds), they are made eight times finer about that place and
   the chains found and solved again, until none is in doubt; a place still in doubt on stations finer than 0.1 mm stops
-  the conversion. The stations are no part of the answer (halving them moves the road by less than a µm).
+  the conversion. The stations are no part of the answer (halving them moves the road by less than a µm): the steps'
+  numbers (eight times finer, 0.1 mm, a µm) decide only whether the answer is found or the conversion stops, not what
+  the answer is (K, 2026-12-08).
 - **Ends.** A chain reaching the road's start chooses the grade there (a kink at 0); the road's end keeps its height.
   Where a chain ends, its grade meets the road's to rounding, and no kink of rounding's size is laid there.
 - **Lap.** A closed road (a circuit's lap, `verticalCurvesLap`) is cut where the rule leaves the road as it is (the
