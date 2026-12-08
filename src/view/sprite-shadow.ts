@@ -86,26 +86,10 @@ export function placeShadow(
 }
 
 /**
- * The screen span `[start, end)` an interval `[a, b)` of texels takes on one axis: the pixels whose centres it holds
- * when it is at least a pixel long, else the pixel holding its centre, so no texel vanishes at a distance.
- */
-function pixelSpan(a: number, b: number, out: { start: number; end: number }) {
-  if (b - a >= 1) {
-    out.start = Math.ceil(a - 0.5);
-    out.end = Math.ceil(b - 0.5);
-  } else {
-    out.start = Math.floor((a + b) / 2);
-    out.end = out.start + 1;
-  }
-  return out;
-}
-
-const span = { start: 0, end: 0 };
-
-/**
  * The pixels of one ground row that shadows darken, written to `out` as ascending, disjoint `[start, end)` pixel
- * pairs within `[0, width)`. A shadow lies only on the ground rows it lies on (`liesOn`); there its texel rows and runs
- * of opaque texels take the pixels `pixelSpan` gives them.
+ * pairs within `[0, width)`. A shadow lies only on the ground rows it lies on (`liesOn`); there a pixel is darkened when
+ * the texel its centre meets, `((x + 0.5 − left) / scale, (y + 0.5 − top) / scale)`, is opaque, a texel's edge
+ * belonging to the greater texel, read mirrored across the frame when it is flipped.
  */
 export function shadowRowSpans(
   row: GroundRow,
@@ -118,28 +102,27 @@ export function shadowRowSpans(
     const shadow = shadows[i]!;
     if (!liesOn(shadow, row.y, row.d)) continue;
     const { frame, flip, left, top, scale } = shadow;
-    // The texel rows near this screen row; each takes the rows of its own span.
-    const first = Math.max(0, Math.floor((row.y - top) / scale) - 1),
-      last = Math.min(frame.height - 1, Math.floor((row.y + 1 - top) / scale) + 1);
-    for (let j = first; j <= last; j++) {
-      pixelSpan(top + j * scale, top + (j + 1) * scale, span);
-      if (row.y < span.start || row.y >= span.end) continue;
-      const base = j * frame.width;
-      for (let x = 0; x < frame.width;) {
-        if (!frame.pattern.indexAt(base + x)) {
-          x++;
-          continue;
-        }
-        const runStart = x;
-        while (x < frame.width && frame.pattern.indexAt(base + x)) x++;
-        // A flipped frame's run of texels lies mirrored across the frame.
-        if (flip) pixelSpan(left + (frame.width - x) * scale, left + (frame.width - runStart) * scale, span);
-        else pixelSpan(left + runStart * scale, left + x * scale, span);
-        const start = Math.max(0, span.start),
-          end = Math.min(width, span.end);
-        if (start < end) out.push(start, end);
+    const texelRow = Math.floor((row.y + 0.5 - top) / scale);
+    if (!(texelRow >= 0 && texelRow < frame.height)) continue;
+    const base = texelRow * frame.width;
+    // The pixels whose centres the frame may hold, one more each side; each pixel's point decides.
+    const x0 = Math.max(0, Math.floor(left - 0.5) - 1),
+      x1 = Math.min(width - 1, Math.ceil(left + scale * frame.width) + 1);
+    let start = -1;
+    for (let x = x0; x <= x1; x++) {
+      const texel = Math.floor((x + 0.5 - left) / scale);
+      const opaque =
+        texel >= 0 &&
+        texel < frame.width &&
+        frame.pattern.indexAt(base + (flip ? frame.width - 1 - texel : texel)) !== 0;
+      if (opaque) {
+        if (start < 0) start = x;
+      } else if (start >= 0) {
+        out.push(start, x);
+        start = -1;
       }
     }
+    if (start >= 0) out.push(start, x1 + 1);
   }
   return mergeSpans(out);
 }

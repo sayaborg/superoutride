@@ -586,7 +586,7 @@ its plane, at its anchor's depth, from the picture toward the frame's edge the i
 drawn is the one its scale picks, repeated every image width, `W/40` m, at every level and never shrunk, so it is the
 true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
 
-Yaw/bank variants are authored images. Rendering uses nearest sampling, binary alpha and one SINGLE sprite per
+Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike: a level `k` is a
 frame of `40/2^k` texels per metre with its own anchor, and the renderer draws the nearest-octave level.
 A vehicle's yaw image is the one for its body yaw relative to the camera yaw less its direction of view: the direction
@@ -627,9 +627,9 @@ the nearer ground, the rows nearer followed to the first facing away. The ground
 before their walls and pictures: a shadow darkens only the road, an image paints its colors; a screen row with no such
 ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
 on the screen, neither shortened by the ground's perspective nor shifted, so it lies only in how it overlaps. On a row
-it takes, each texel row of a shadow's level and each run of its opaque texels take the pixels whose centres they hold
-when they span at least a pixel, and the pixel holding their centre when they are narrower, so no shadow texel vanishes
-at a distance; an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
+it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
+reads its texel ([Sprite LOD metric and read contract](#sprite-lod-metric-and-read-contract)); an image's row is drawn
+as a standing picture's is. Rows and pixels outside the frame and the near and
 far depths clip it.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
@@ -717,6 +717,14 @@ The master anchor `(aX,aY)` maps per axis to `(a+0.5)/2^k-0.5` ([Image assets](i
 gives a course image's anchor and its default); fractional and outside-frame `aX` are valid. The anchor is the
 picture's base point; every row of the picture is drawn, those below the anchor included. The master represents `W/40` by `H/40` metres, independent of opaque bounds.
 [Image assets](image-assets.md#completed-sprite-images) owns the level/mixture encoding.
+
+Within the level drawn, `s` screen pixels a texel, its frame's left and top edges lie at `left = xAnchor − s(aX + 0.5)`
+and `top = yAnchor − s(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and the pixel `(x, y)` draws the texel
+holding `((x + 0.5 − left)/s, (y + 0.5 − top)/s)`, a texel's edge belonging to the greater texel; a flipped image reads
+that texel's column mirrored, and a board extending sideways reads its point within the image width it falls in. A
+pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel narrower than a pixel shows
+only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
+alike from the period boards' scalers.
 
 ### Shared image level selection
 
