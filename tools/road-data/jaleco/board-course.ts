@@ -218,6 +218,8 @@ export interface BoardStage {
   heights(roads: BoardCourseRoads): BoardHeights;
   /** Positions where a Section is cut besides where the roads part and meet and a hold changes. */
   readonly cuts: readonly number[];
+  /** Positions where its roads' colors change, its pictures changing there as where a record's does (`runsOf`). */
+  readonly colorChanges: readonly number[];
   /** The positions a stripe's colors span. */
   readonly stripePeriod: number;
   /** The ground where nothing else gives one: beneath a clear run, between the roads and beyond the limits. */
@@ -639,7 +641,12 @@ export function layBoardCourse(stage: BoardStage) {
       throw contractUnmet(`${name}'s crossing at ${x.corner.at} reads from more lines than its Sections hold`);
     }),
   );
-  const pictureChanges = [...changes(road1.plan), ...changes(road2.plan), ...streets.flatMap((t) => [t.from, t.to])];
+  const pictureChanges = [
+    ...changes(road1.plan),
+    ...changes(road2.plan),
+    ...streets.flatMap((t) => [t.from, t.to]),
+    ...stage.colorChanges,
+  ];
   const sectionCuts = [
     ...plan.beside.partings.flatMap((g) => [g.from, g.to]),
     ...held.flatMap((h) => [h.from, h.to]),

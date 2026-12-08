@@ -18,6 +18,15 @@ export const TICK_SECONDS = 1 / 30;
 const SPEED_DIGITS = 0x3b00;
 
 /**
+ * The car's top speed, units, a unit a position a tick: the top its speedometer holds its speed within (the `cmpi.l` at
+ * M 0x15CCA, 160 units).
+ */
+export function topSpeed(main: Uint8Array): number {
+  const [high, low] = instruction(main, 0x15cca, [0x0c80, null, null], "the speedometer's top (cmpi.l)");
+  return (high * 0x10000 + low) / 0x10000;
+}
+
+/**
  * The speed its speedometer shows a unit of the car's speed, km/h (M 0x15CBA): the speed (`$f319a`, 16.16 units) held
  * within 0 and its top (the `cmpi.l` at 0x15CCA, 160 units), four times its whole units the index of its three digits
  * (M 0x3B00, 6 bytes an index; each word 0 a blank or 4(k + 1) digit k, the offset of its picture at M 0x15EBA): the
@@ -25,10 +34,9 @@ const SPEED_DIGITS = 0x3b00;
  * the index times 0x9FC4 or 0xA08C ÷ 65,536; the conversion reads the kilometres.
  */
 export function speedometerKmh(main: Uint8Array): number {
-  const [high, low] = instruction(main, 0x15cca, [0x0c80, null, null], "the speedometer's top (cmpi.l)");
   instruction(main, 0x15cda, [0xd080, 0xd080, 0x4840], 'four times the speed, its whole units (add.l, add.l, swap)');
   instruction(main, 0x15d0c, [0x49f9, SPEED_DIGITS >>> 16, SPEED_DIGITS & 0xffff], "the speed's digits (lea.l)");
-  const top = (high * 0x10000 + low) / 0x10000;
+  const top = topSpeed(main);
   const at = SPEED_DIGITS + 6 * Math.floor(4 * top);
   const shown = [0, 2, 4].reduce((n, k) => {
     const w = word(main, at + k);

@@ -111,7 +111,7 @@ const words = (main: Uint8Array, at: number, pens: number) =>
  * - the sky's entries 57 to 62 its first set of 16 pens each from M 0xDB2A's table (a long a stage, M 0xED9C), or
  *   its set `skySet` (1 to `LAST_SKY_SET`, the sets one after another), as its fade lays it over layer 0, and in STAGE 5
  *   over both (`skyFade`).
- * Its colour changes along it (`colourChanges`) are not laid.
+ * Its colour changes along it lay their colors over them (`colourSteps`).
  */
 export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): readonly [LayerPalette, LayerPalette] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
@@ -151,13 +151,7 @@ export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): read
       if (e >= 1 && e <= 3 * STAGE_ENTRIES) {
         const k = (e - 1) % STAGE_ENTRIES;
         const pens = from(colors + 2 * STAGE_PENS * k);
-        const six = pens[6]!;
-        const made =
-          e <= STAGE_ENTRIES
-            ? pens
-            : e <= 2 * STAGE_ENTRIES
-              ? pens.map((p, i) => (i >= 9 ? six : p))
-              : pens.map((p, i) => ((i >= 2 && i <= 5) || i === 7 ? six : p));
+        const made = e <= STAGE_ENTRIES ? pens : e <= 2 * STAGE_ENTRIES ? secondEntry(pens) : thirdEntry(pens);
         return [...made, ...kept.slice(STAGE_PENS)];
       }
       if (stage === MORE_ENTRIES_STAGE && e > 3 * STAGE_ENTRIES && e <= 4 * STAGE_ENTRIES)
@@ -171,6 +165,11 @@ export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): read
     });
   return [layer(0), layer(1)];
 }
+
+/** An entry 15 to 28 made from its color's pens: pens 9 to 13 its pen 6. */
+const secondEntry = (pens: readonly number[]) => pens.map((p, i) => (i >= 9 ? pens[6]! : p));
+/** An entry 29 to 42 made from its color's pens: pens 2 to 5 and 7 its pen 6. */
+const thirdEntry = (pens: readonly number[]) => pens.map((p, i) => ((i >= 2 && i <= 5) || i === 7 ? pens[6]! : p));
 
 /** A sky's set: its six entries of 16 pens. */
 const SKY_SET_BYTES = (SKY_ENTRIES[1] - SKY_ENTRIES[0] + 1) * 2 * PENS;
@@ -267,7 +266,7 @@ const MOST_CHANGES = 64;
 
 /**
  * Stage `stage`'s colour changes (M 0xF00A, each tick: `bsr` its fade, then its position list's, then its corners'),
- * not yet laid, each list's 10-byte records (`addi.l #$a` past one taken, M 0xF3E4, M 0xF20C):
+ * each list's 10-byte records (`addi.l #$a` past one taken, M 0xF3E4, M 0xF20C):
  * - its position list (M 0xF21C), its list's at M 0xDC7E from its second long (M 0xEDF0: `addi.l #4`), each taken once
  *   the car's position reaches its own (M 0xF244: `cmp.l $2(a0)`), to the record whose position's top bit is set (M
  *   0xF236: `tst.l`, `bmi`);
@@ -301,4 +300,184 @@ export function colourChanges(main: Uint8Array, stage: number): readonly ColourC
     ...read('position', long(main, positions + 4 * stage) + 4, (at) => long(main, at + 2) >= 0x80000000),
     ...read('corner', long(main, corners + 4 * stage), (at) => word(main, at) === CHANGES_END),
   ]);
+}
+
+/** A step of a stage's road colors: from road position `at`, its two layers' palettes as its colour changes leave them. */
+export interface ColourStep {
+  readonly at: number;
+  readonly palettes: readonly [LayerPalette, LayerPalette];
+}
+
+/** A stage's colour changes (`colourChanges`) laid as steps, and those of them the car takes before its end. */
+export interface ColourSteps {
+  readonly changes: readonly ColourChange[];
+  readonly steps: readonly ColourStep[];
+  readonly taken: readonly ColourChange[];
+}
+
+/** How far ahead of the car a right angle's mark puts the car in its turn, positions (M 0x61F6: `addi.l #$4e20`). */
+const TURN_REACH = 0x4e20;
+/** The tick of a turn from which its corners' record lays its first colors (M 0xF068: `subi.w #$e`). */
+const TURN_DELAY = 14;
+/** A change's colors laid in all: 0x930 bytes, 84 colors (M 0xF264, M 0xF0E2), or kind 2's 0x188, 14 (M 0xF286). */
+const COLOURS = 0x930 / (2 * STAGE_PENS);
+const SHORT_COLOURS = 0x188 / (2 * STAGE_PENS);
+/** The kind whose colors are few, and the corners' kind laid over entries 43 to 56 (M 0xF12E: `cmpi.w #1`). */
+const SHORT_KIND = 2;
+const MORE_KIND = 1;
+/** The first entry of a round of a kind's entries: 1, or 43 for those over entries 43 to 56. */
+const FIRST_ENTRY = 1;
+const MORE_ENTRY = 3 * STAGE_ENTRIES + 1;
+
+/**
+ * Stage `stage`'s colour changes (`colourChanges`) laid as steps, the car at `speed` positions a tick from position 0,
+ * its right angles' marks `marks` in their order, its steps those before `end`. The original lays a change's colors
+ * one or two a tick, each from its address on, 28 bytes a color, entry after entry; a round of its entries, the step
+ * its last lays, is one change at once, its colors those it leaves (K, 2026-12-09):
+ * - its position list (M 0xF21C), from the tick its car reaches its record's position: kind 0 and 2 an entry a second
+ *   tick, its color over entry e in both layers and, the tick after, made over layer 1's entry e + 14 (as entries 15 to
+ *   28 are) and layer 0's e + 28 (as 29 to 42 are), from entry 1 round entries 1 to 14 (M 0xF2CA to 0xF394): kind 0's
+ *   84 colors six rounds, 168 ticks, kind 2's 14 one round; any other kind's 84 colors a tick over entries 43 to 56 in
+ *   both layers (M 0xF398), six rounds of 14;
+ * - its corners' list (M 0xF03C, 0xF0B4), a record a right angle in its order: the car in its turn from where its mark
+ *   lies `TURN_REACH` ahead (M 0x6260) to its mark, from its turn's fourteenth tick its first 14 colors over layer 0's
+ *   entries 1 to 14, a tick each (M 0xF070); once its turn ends, its colors two a tick over both layers' entries 1 to
+ *   14, or kind 1's 43 to 56 (M 0xF136, 0xF19C), kind 2's 14 one round, every other kind's 84 six rounds of seven ticks.
+ *   Its next record waits for it to end (M 0xF214).
+ *
+ * A step stands where its position, or its turn's start or end, lies plus its ticks at `speed`, the tick that lays its
+ * last included. A step leaving every color as it was is none. Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226).
+ */
+export function colourSteps(
+  main: Uint8Array,
+  stage: number,
+  marks: readonly number[],
+  speed: number,
+  end: number,
+): ColourSteps {
+  if (!(speed > 0)) throw new RangeError(`A car's speed of ${speed} positions a tick takes it nowhere`);
+  const changes = colourChanges(main, stage);
+  const taken = new Set<ColourChange>();
+  const steps: ColourStep[] = [];
+  if (stage === MORE_ENTRIES_STAGE)
+    return Object.freeze({ changes, steps: Object.freeze([]), taken: Object.freeze([]) });
+  for (const [at, what] of [
+    [0xf068, [0x0441, TURN_DELAY]],
+    [0x6260, [0x33fc, 0x0001, 0x000f, 0x025e]],
+    [0x61f6, [0x0680, 0x0000, TURN_REACH]],
+    [0xf264, [0x3d7c, 0x0930, 0x0024]],
+    [0xf286, [0x3d7c, 0x0188, 0x0024]],
+    [0xf12e, [0x0c47, MORE_KIND]],
+  ] as const)
+    instruction(main, at, [...what], "a colour change's colors and ticks");
+  const layers = stagePalettes(main, stage).map((layer) => layer.map((pens) => [...pens]));
+  const colourAt = (change: ColourChange, k: number) => words(main, change.colours + 2 * STAGE_PENS * k, STAGE_PENS);
+  const lay = (layer: 0 | 1, entry: number, pens: readonly number[]) => {
+    layers[layer]![entry] = [...pens, ...layers[layer]![entry]!.slice(STAGE_PENS)];
+  };
+  const frozen = () =>
+    Object.freeze(layers.map((layer) => Object.freeze(layer.map((pens) => Object.freeze([...pens]))))) as unknown as [
+      LayerPalette,
+      LayerPalette,
+    ];
+  let last = JSON.stringify(layers);
+  const step = (at: number) => {
+    const now = JSON.stringify(layers);
+    if (now === last || !(at < end)) return;
+    last = now;
+    steps.push(Object.freeze({ at, palettes: frozen() }));
+  };
+  const positions = changes.filter((c) => c.list === 'position');
+  const corners = changes.filter((c) => c.list === 'corner');
+  if (corners.length > marks.length)
+    throw romDiffers(`STAGE ${stage + 1} has more corners' colour changes than right angles`);
+  // A step's place: where its record's position, or its turn's start or end, lies, and its ticks at `speed` from the
+  // tick the car first reaches it to the one that lays its last, that tick included.
+  const placed = (from: number, tick: number) => from + (tick - Math.ceil(from / speed) + 1) * speed;
+  const colours = (change: ColourChange) => (change.kind === SHORT_KIND ? SHORT_COLOURS : COLOURS);
+  // The change its position list lays: its record, its colors laid, its entry and the ticks it has laid them.
+  let byPosition: { change: ColourChange; laid: number; entry: number; ticks: number } | null = null;
+  let nextPosition = 0;
+  // Its corners' list: its record, its turn's ticks, whether its first colors are laid, and once its turn ends its
+  // colors laid and its entry.
+  let corner = 0;
+  let turned = 0;
+  let waiting = false;
+  let ending: { laid: number; entry: number } | null = null;
+  const turning = (car: number) => marks.some((m) => m - TURN_REACH <= car && car < m);
+  for (let tick = 0; tick * speed < end; tick++) {
+    const car = tick * speed;
+    const next = positions[nextPosition];
+    if (!byPosition && next && car >= next.position) {
+      taken.add(next);
+      const entry = next.kind === 0 || next.kind === SHORT_KIND ? FIRST_ENTRY : MORE_ENTRY;
+      byPosition = { change: next, laid: 0, entry, ticks: 0 };
+    }
+    if (byPosition) {
+      const job = byPosition;
+      const pens = colourAt(job.change, job.laid);
+      const first = job.entry;
+      if (job.change.kind !== 0 && job.change.kind !== SHORT_KIND) {
+        lay(0, job.entry, pens);
+        lay(1, job.entry, pens);
+        job.laid++;
+        job.entry++;
+      } else if (job.ticks++ % 2 === 0) {
+        lay(0, job.entry, pens);
+        lay(1, job.entry, pens);
+      } else {
+        lay(1, job.entry + STAGE_ENTRIES, secondEntry(pens));
+        lay(0, job.entry + 2 * STAGE_ENTRIES, thirdEntry(pens));
+        job.laid++;
+        job.entry++;
+      }
+      const round = job.entry === (first >= MORE_ENTRY ? MORE_ENTRY : FIRST_ENTRY) + STAGE_ENTRIES;
+      if (round) {
+        job.entry -= STAGE_ENTRIES;
+        step(placed(job.change.position, tick));
+      }
+      if (job.laid === colours(job.change)) {
+        byPosition = null;
+        nextPosition++;
+      }
+    }
+    const record = corners[corner];
+    if (!record) continue;
+    const mark = marks[corner]!;
+    if (waiting && !turning(car)) {
+      waiting = false;
+      taken.add(record);
+      ending = { laid: 0, entry: record.kind === MORE_KIND ? MORE_ENTRY : FIRST_ENTRY };
+    }
+    if (ending) {
+      const first = record.kind === MORE_KIND ? MORE_ENTRY : FIRST_ENTRY;
+      for (const k of [0, 1]) {
+        const pens = colourAt(record, ending.laid + k);
+        lay(0, ending.entry + k, pens);
+        lay(1, ending.entry + k, pens);
+      }
+      ending.laid += 2;
+      ending.entry += 2;
+      if (ending.entry === first + STAGE_ENTRIES) {
+        ending.entry = first;
+        step(placed(mark, tick));
+      }
+      if (ending.laid === colours(record)) {
+        ending = null;
+        corner++;
+        turned = 0;
+      }
+      continue;
+    }
+    if (waiting || !turning(car)) continue;
+    const k = ++turned - TURN_DELAY;
+    if (k < 0) continue;
+    if (k === STAGE_ENTRIES) {
+      waiting = true;
+      continue;
+    }
+    lay(0, FIRST_ENTRY + k, colourAt(record, k));
+    if (k === STAGE_ENTRIES - 1) step(placed(mark - TURN_REACH, tick));
+  }
+  return Object.freeze({ changes, steps: Object.freeze(steps), taken: Object.freeze([...taken]) });
 }

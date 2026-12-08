@@ -36,7 +36,7 @@ import {
   type CiscoHeatObject,
 } from './cisco-heat-objects.js';
 import {
-  colourChanges,
+  colourSteps,
   drawnEntry,
   LAST_SKY_SET,
   skyFade,
@@ -59,6 +59,7 @@ import {
   stageCheckpoint,
   stageGoal,
   TICK_SECONDS,
+  topSpeed,
 } from './cisco-heat-road.js';
 import { stageEnd } from './cisco-heat-screen-frames.js';
 import { arcRoad } from '../jaleco/road-heights.js';
@@ -505,6 +506,15 @@ export function ciscoHeatCourses(set: RomSet) {
     const stands = angles.map((a, i) =>
       aheadOfCorner(objects[stage]!.plain, a.at, angles[i + 1]?.at ?? Infinity, widthOf, LIMIT_UNITS),
     );
+    // Its road colors: its colour changes' steps at the car's top speed, each from where it stands.
+    const colours = colourSteps(
+      main,
+      stage,
+      ciscoHeatRightAngles(main, stage).map((a) => a.at),
+      topSpeed(main),
+      end,
+    );
+    const paletteAt = (p: number) => colours.steps.filter((step) => step.at <= p).at(-1)?.palettes ?? palettes[0];
     const corners = angles.map((a, i) => ({
       ...a,
       degrees: CORNER_DEGREES,
@@ -544,12 +554,13 @@ export function ciscoHeatCourses(set: RomSet) {
       lanes,
       heights: (on) => courseHeights(on, held, end, metres, read),
       cuts: [],
+      colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
       laneGround: CITY,
       // A road's picture at `p` across: its painted runs, each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
-        const palette = palettes[0][road - 1]!;
+        const palette = paletteAt(p)[road - 1]!;
         const runs = ciscoHeatPaints(rom, nearestLine(programOf(road), r.kind));
         const one = runs.filter((x) => x.pen !== null).length === 1;
         const colored = runs.map((run) => {
@@ -750,11 +761,12 @@ export function ciscoHeatCourses(set: RomSet) {
     });
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
-    // Its colour changes along it, read and not yet laid.
+    // Its colour changes along it, each placed where the car takes it before the end, its steps where any changes a
+    // color; none in STAGE 3, which takes neither list.
     const colourRow = accountRow({
       table: `the colour changes, ${name}`,
       read: 'M 0xF00A',
-      ...tally(colourChanges(main, stage), (c) => (c.position >= end ? 'off-course' : 'unread')),
+      ...tally(colours.changes, (c) => (colours.taken.includes(c) ? 'placed' : 'off-course')),
     });
     account.push(objectRow, ...skyAccount(main, board, stage, end), colourRow);
     // Where its two roads part, how far apart in height their tables lay them, metres.

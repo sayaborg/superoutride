@@ -160,12 +160,26 @@ CPU's, road 2's the second's, alike but for their sky's fade.
 - **Its sky's entries** 57 to 62 are its first set of 16 pens each (M 0xED9C, from M 0xDB2A's table, a long a stage);
   from its stage's position (M 0xEFF6, a long a stage: 310,000 in STAGE 1, 560,000 in the others) its fade (M 0xEF62)
   lays the eight sets after it over them 16 bytes a tick, 96 ticks, over layer 0, and in STAGE 5 over both (`skyFade`).
-- **Its colour changes** (M 0xF00A, `colourChanges`), read and not yet laid: two lists a stage of 10-byte records, a
-  word its kind, a long its position and a long its colours' address. Its position list (M 0xF21C, M 0xDC7E's from its
-  second long) takes each record once the car's position reaches its own; its corners' list (M 0xDB3E, a long a stage)
-  one a right angle, in its order, as the car turns it (M 0xF03C) and as the turn ends (M 0xF0B4). A record lays its
-  colours a palette entry of 14 pens a tick: kind 0 entries 1 to 14 and those made from them, kind 2 those of 14
-  records, any other kind entries 43 to 56. Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`).
+- **Its colour changes** (M 0xF00A, `colourChanges`): two lists a stage of 10-byte records, a word its kind, a long its
+  position and a long its colours' address. Its position list (M 0xF21C, M 0xDC7E's from its second long) takes each
+  record once the car's position reaches its own; its corners' list (M 0xDB3E, a long a stage) one a right angle, in
+  its order. A record lays its colours, 28 bytes a colour, one entry after another, round its entries 1 to 14 or 43 to
+  56: the position list's kind 0 and 2 an entry every second tick, the colour over both layers' entry e and, the tick
+  after, made over layer 1's e + 14 and layer 0's e + 28 (as entries 15 to 28 and 29 to 42 are), kind 0's 84 colours in
+  168 ticks and kind 2's 14 in 28; any other kind's 84 one a tick over both layers' entries 43 to 56. A corner's record
+  lays its first 14 over layer 0's entries 1 to 14, one a tick from its turn's fourteenth tick (M 0xF070), its turn
+  beginning where its mark lies 0x4E20 positions ahead (M 0x61F6, M 0x6260); once its turn ends, the rest two a tick
+  over both layers' entries 1 to 14, kind 1's over 43 to 56 (M 0xF12E), kind 2's 14 colours and every other kind's 84;
+  its next record waits for it to end (M 0xF214). Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`):
+  its race reads neither, and its records are `off-course`.
+- **Its colour steps** (`colourSteps`, K, 2026-12-09). Each round of a record's entries is one change at once, to the
+  colours that round leaves. It is placed where the record's position, its turn's start or its mark lies, plus its ticks
+  at the car's top speed (`topSpeed`: 160 positions a tick, M 0x15CCA), the tick that lays its last colour included. A
+  position record of kind 0 makes six rounds of 28 ticks, kind 2 one, and any other kind six of 14. A corner makes one
+  round at its turn's start (layer 0 only, as the original lays it) and, from its mark, six of seven ticks, or one for
+  kind 2. The original's turn ends where its car turns it; the conversion ends it at the mark. A round that leaves every
+  colour as it was is no step. Every record changes some colour, so all of them are placed. A road's pictures change at
+  each step, as they change at a record's start (`colorChanges`), and so the colour below a sky's horizon follows them.
 
 ## Its rows run on its code
 
@@ -436,8 +450,8 @@ start to its end ([its conversion](#its-conversion)):
   where this game changes its sky by its change; all but the first `off-course` where the fade begins past the
   end.
 - **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
-- **The colour changes** (M 0xF00A): its two lists' records ([its colours](#its-colours)), `unread`, `off-course`
-  past the end.
+- **The colour changes** (M 0xF00A): its two lists' records ([its colours](#its-colours)), placed where the car takes
+  them before the end, as its colour steps; `off-course` past the end and in STAGE 3, which takes neither list.
 
 Its road colors and its passages are not yet in its account: what draws a deck's ceiling over its road is not yet
 found.
