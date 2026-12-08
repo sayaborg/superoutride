@@ -1,6 +1,6 @@
 {
-  "format": "superoutride.sprite-lod",
-  "version": 8,
+  "format": "superoutride.course-image",
+  "version": 9,
   "name": "tsukuba-shed",
   "width": 1600,
   "height": 290,
