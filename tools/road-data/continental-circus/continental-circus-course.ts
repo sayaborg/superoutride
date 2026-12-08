@@ -34,14 +34,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './continental-circus-backgrounds.js';
-import {
-  beforeItsLine,
-  COMMAND,
-  continentalCircusLap,
-  curveTable,
-  POSITION_METRES,
-  type LapRecord,
-} from './continental-circus-road.js';
+import { beforeItsLine, COMMAND, continentalCircusLap, curveTable, type LapRecord } from './continental-circus-road.js';
 import {
   continentalCircusBands,
   continentalCircusBoards,
@@ -501,9 +494,6 @@ export function continentalCircusCourses(set: RomSet) {
     ).map((b) => [b.name, b]),
   );
   for (const b of bandBoards.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
-  // The grades' factor, one for the eight: the lens ratio, its eye's rows at a distance over its screen's (K,
-  // 2026-12-06).
-  const factor = lensRatio(POSITION_METRES / unit, SCREEN_ROWS);
   // Road B, the pit lane: its picture, its parts' groups as the main program writes its words, and the two roads' order.
   const pitLane = picture.pitLane;
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
@@ -512,8 +502,12 @@ export function continentalCircusCourses(set: RomSet) {
   const accountCourses: AccountCourse[] = [];
   const courses = laps.map(({ id, c, name, lap, laid, station, heights, inputs, zones, pits, things, screenBands }) => {
     const { length, scale, report } = laid;
+    const mean = length / lap.length;
     const pieces = curvePlan(laid.intervals, scale);
     const model = inputs.model;
+    // Its grades' factor: the lens ratio, its eye's rows at a distance over its screen's, a position its lap's mean as
+    // laid (K, 2026-12-06 and 2026-12-08).
+    const factor = lensRatio(mean / unit, SCREEN_ROWS);
     const within = withinRise(times(heights, factor), length, model.elevation);
     const road = within.road;
     // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
@@ -526,7 +520,6 @@ export function continentalCircusCourses(set: RomSet) {
       groupsRead.add(group);
       return roadColors(b, group, pen);
     };
-    const mean = length / lap.length;
     const period = BANK_PERIOD * mean;
     const zero = -(lap.place % BANK_PERIOD) * mean;
     const runsOf = (group: number, pen: number) => periodRuns(bank, (b) => colors(b, group, pen));
@@ -727,6 +720,8 @@ export function continentalCircusCourses(set: RomSet) {
       valueCurvature: Number(scale.toPrecision(4)),
       tightestRadius: round1(tightest),
       positionMetres: Number(mean.toPrecision(5)),
+      // Its grades' factor: the lens ratio at its position's length.
+      factor: round3(factor),
       stripes: { period: round3(period), parts: parts.length },
       // Its zones: each its kind, and its stretch's start and length, metres.
       zones: zones.map((z) => ({
@@ -802,8 +797,6 @@ export function continentalCircusCourses(set: RomSet) {
         lines: pitLane.lines.map((l) => [round3(l.from), round3(l.to)]),
         departs: Number((pitDeparts * lateral).toPrecision(3)),
       },
-      // The grades' factor: the lens ratio, its eye's rows over its screen's.
-      grades: { factor: round3(factor) },
       courses,
     },
   };

@@ -679,12 +679,16 @@ dip ([Profile](#profile)) are no grade of the road and lie outside it.
 - **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills, TOP SPEED's and CHASE
   H.Q.'s records' grades, CISCO HEAT's height tables where its records are marked level) is what its screen read back
   gives: its heights times one factor an original, f = its lens ratio, its focal length over this game's, in screen
-  heights (K, 2026-12-06; up is still across, the height's unit). The road's form is kept: a camera that tilts with the
+  heights (K, 2026-12-06; up is still across, the height's unit), its focal length in metres with a position the
+  road's own as laid: as a pinhole original draws a road point, at the same fraction of the screen's height (K,
+  2026-12-08). Measured on the originals so (Stage FK), CHASE H.Q.'s fraction is 0.49 times, TOP SPEED's 1.09 and
+  SUPER HANG-ON's 0.317. The road's form is kept: a camera that tilts with the
   road, as SUPER HANG-ON's and this game's do, does not tell a long uniform grade on the screen, so its screen read
   again within the limit would change the large form. Where the road is still steeper, the
   [vertical curves](#vertical-curves) hold it at the limit there and nowhere else. The factors are SUPER HANG-ON's
-  0.286, CONTINENTAL CIRCUS's 0.702, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496; CISCO HEAT's is 0.564, its lens ratio
-  within 0.30 ÷ its steepest grade until Stage CR decides it ([its heights](cisco-heat-road-data.md#its-heights)).
+  0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496; CISCO HEAT's is
+  0.564, its lens ratio within 0.30 ÷ its steepest grade until Stage CR decides it
+  ([its heights](cisco-heat-road-data.md#its-heights)).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope tables,
   CISCO HEAT's height tables where its records are not marked level) is read back piece by piece: each piece, of the
   roads this game allows, the flattest within its width of the road that looks nearest the original, the original's
