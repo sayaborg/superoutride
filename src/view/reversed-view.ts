@@ -131,10 +131,16 @@ export function reverseCourseView(view: CourseView): CourseView {
   const road = reverseRoad(view);
   let source: ProfilePolylineReader['vertices'] | null = null,
     vertices: ProfilePolylineReader['vertices'] = [];
+  // The road's own laterals, mirrored: negation is exact, so each point is the road's own.
+  let mirroredLaterals = new Float64Array(0);
   const mirror = (reader: StripGroundReader, lateral: -1 | 1) => {
     const mirrored: StripGroundReader = {
-      sampleSpan: (pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade) =>
-        reader.sampleSpan(pixels, offset, count, -s, lateral * l, lateral * stepL, deltaS, depth, stats, shade),
+      sampleSpan(pixels, offset, count, s, laterals, depth, stats, shade) {
+        if (lateral === 1) return reader.sampleSpan(pixels, offset, count, -s, laterals, depth, stats, shade);
+        if (mirroredLaterals.length < count) mirroredLaterals = new Float64Array(count);
+        for (let i = 0; i < count; i++) mirroredLaterals[i] = -laterals[i]!;
+        reader.sampleSpan(pixels, offset, count, -s, mirroredLaterals, depth, stats, shade);
+      },
     };
     return Object.freeze(mirrored);
   };
@@ -169,6 +175,7 @@ export function reverseCourseView(view: CourseView): CourseView {
         Object.freeze({
           start: -wall.end,
           end: -wall.start,
+          holds: (s: number) => wall.holds(-s),
           lateralAt: (s: number) => -wall.lateralAt(-s),
           bottom: wall.bottom,
           top: wall.top,

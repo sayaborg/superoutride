@@ -454,8 +454,6 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Section `stripExpansion` (pieces and visited constructs separately)     |             131072 | 21 × 3000/km × 2, rounded up                                                                                            |
 | Section `activeStrips`                                                  |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                         |
 | Section `stripSlabs` (all color and material tables)                    |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                  |
-| Section `preblendCells`                                                 |            4194304 | 84008 cells (all 1 m levels at 42000 m) × 36 grounds: Strips, ground at 17 distances, each with old colors, rounded up  |
-| Section `coefficientBytes`                                              |            512 MiB | Moving-edge 21 km probe used about 121 MiB in its one phase; ×2 length and ×2 Strip complexity, 484 MiB, rounded up     |
 | Section resolved `boundaryVertices`                                     |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                   |
 | Course `gates` (also bounds each Section array)                         |               2048 | 50 stage positions × (8 checkpoints + 2 branch controls + 1 finish) × 2, plus one start, rounded up                     |
 | Start gate `startGridSlots` (each grid)                                 |                 32 | `RUN_RULE_LIMITS.competitors` × 2: a real circuit's grid may hold more slots than the sixteen a run uses                |
@@ -474,17 +472,16 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | `descriptionCodeUnits` |     190 | The box the descriptions were written for, 38 columns × 5 rows, until the course card's design sets one |
 | `entries`              |     256 | The reference games' 66 courses × 2, rounded up                                                         |
 
-Sprite and environment expansion each allow at most `expandedLimit * (2*repeatDepth+1)` work visits:
-one leaf plus up to one repeat node and one iteration per permitted nesting level. The Section ceilings on Strip work
-and products — the expansion's visits to elements and repeat iterations and its expanded pieces (each counted
-separately against `stripExpansion`), resolved slabs (`stripSlabs`), preblend cells (`preblendCells`) and coefficient
-storage (`coefficientBytes`) — count the Section's road Strips and every wall's Strips together, color and material
-tables alike, so dividing a wall does not raise them. This bounds empty nested repetitions
-as well as visible output. Sprite element arrays use the same 30 authored records/km × 21 km × 2
-planning density as Strip arrays, rounded up to 2048; expanded placements retain the 220/km basis.
+Sprite and environment expansion each allow at most `expandedLimit * (2*repeatDepth+1)` work visits: one leaf plus up to
+one repeat node and one iteration per permitted nesting level. The Section ceilings on Strip work and products — the
+expansion's visits to elements and repeat iterations and its expanded pieces (each counted separately against
+`stripExpansion`) and resolved slabs (`stripSlabs`) — count the Section's road Strips and every wall's Strips together,
+color and material tables alike, so dividing a wall does not raise them. This bounds empty nested repetitions as well as
+visible output. Sprite element arrays use the same 30 authored records/km × 21 km × 2 planning density as Strip arrays,
+rounded up to 2048; expanded placements retain the 220/km basis.
 
 The ceilings are independent admission fences, not a promise to accept their Cartesian product.
-Slab crossings and moving-edge preblend event counts depend on geometry, so input counts alone
+Slab crossings depend on geometry, so input counts alone
 cannot guarantee derived counts; compilation checks the actual products and rejects excess.
 The 21 km density case, a nearly 42 km case reaching plan element/PVI/knot/Boundary/Strip/placement ceilings,
 and 50- and 128-Section three-choice graphs are disposable measured probes; their times, memory and
@@ -766,8 +763,8 @@ A missing gate points to its Section's `gates` collection.
 Document reading admits `curveLength` in `[0, lengthMeters]`. Compilation checks zero endpoint
 curve lengths and non-overlapping adjacent curves once, reporting `invalid_height` at the causal
 PVI's `curveLength`. Profile construction consumes those admitted curves.
-Strip compilation reports storage/work ceilings as `resource_limit` and unrepresentable preblend
-coefficients as `invalid_numeric_domain`, addressed to the Section's `strips` collection; malformed
+Strip compilation reports storage/work ceilings as `resource_limit`, addressed to the Section's `strips` collection;
+malformed
 expanded constructs report `invalid_strip` at their authored element.
 Only known authored failures become diagnostics; internal invariant exceptions are never caught
 as a substitute for admission checks. Malformed

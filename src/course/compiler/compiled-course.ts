@@ -219,7 +219,7 @@ async function compileSection(
  * value cannot change across awaits. Publish only a fully validated graph, never the construction tables.
  * The catalog supplies the course's identifier (its file name stem and manifest ID) and the SHA-256
  * of its delivered document. The work pauses between its units (an image, a Section's stage, an expanded Strip, a
- * Strip slab or preblend cell) when its slice is due, and reports each compiled Section.
+ * Strip slab) when its slice is due, and reports each compiled Section.
  */
 export async function compileCourseDocument(
   document: CourseDocument,

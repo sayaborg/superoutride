@@ -37,7 +37,7 @@ Each scenario runs twice at the browser's fixed 1/60-second step and compares a 
 step's vehicle, recovery, progress and camera states plus outcome evidence. No pixel baselines or
 wall-clock metrics enter the comparison. Rendering runs every simulated second, on recovery and finish,
 and every tenth of a second outside the coordinate domain, through the browser's scene, which draws ground and walls
-by LEVEL-POINT alone.
+by their one read, each pixel the point its centre meets.
 All live vehicle numeric leaves, camera values and route occurrence coordinates/transforms must remain
 finite. Each actor's s may move at most the loading coverage record's one-step allowance per step unless recovered.
 The next pending crossing cannot move backward, and accepted finish counts cannot decrease. The course limit policy
@@ -797,7 +797,7 @@ profile, the occurrences' transforms, the resolved Strips (`readSlab`), the spri
 expansion, a band's period, the camera definition and the compiler's clearance (`sampleClearance`). The viewer adds its
 camera and the rules below. It draws with the GPU's perspective (or parallel) projection and a depth buffer, at true
 scale in metres, in the game's colors (unlit, unless the light shades them: **Light** below): ground and walls in the
-resolved Strips' colors, without the preblend; pictures by nearest texel, each at the level of its picture (LOD) the
+resolved Strips' colors; pictures by nearest texel, each at the level of its picture (LOD) the
 game's nearest-octave rule (`selectSpriteLevel`) picks for its scale at its base point (a board repeating sideways, at
 each repetition's centre), with palette index 0 cut away. Depth is written on a logarithmic scale of the distance, so
 one buffer holds the whole course and the ground at one's feet; what lies on the ground draws with a bias toward the eye
@@ -1225,15 +1225,14 @@ its alignment numbers are committed, under `content/course-underlays/`.
 ([`build-game.ts`](../tools/build/build-game.ts)) bundles with esbuild, after `tsc --noEmit` has checked the sources,
 two ESM files: `dist/shell/main-course.js`, the composition root with every module it imports, and
 `dist/audio/vehicle-processor.js`, the AudioWorklet's module graph. The browser fetches these two however deep the
-imports run. Each lies one directory under the build's root, as every module did before bundling, so `../delivery/`
-and the worklet's `../audio/vehicle-processor.js` resolve from `import.meta.url` as before, and the page loads the
-whole build from its commit directory (`build/<sha>/`) or the workbench's. Type checks, the layer check and the
-scenarios read the sources, never the bundle. Delivered files stay under `dist/delivery/` so modules and data never
-share a directory. Course JSON retains authored Strip constructs; the shared compiler expands them and builds immutable
-preblend fields before browser driving or headless rendering. Expanded Strips are
-in-memory compiler products, not committed files or an additional delivered image format. Build also delivers the
-racing lines and game time budgets from the [measured products](#measured-products) saved under
-`content/`; it runs no driving. Browsers load these products.
+imports run. Each lies one directory under the build's root, as every module did before bundling, so `../delivery/` and
+the worklet's `../audio/vehicle-processor.js` resolve from `import.meta.url` as before, and the page loads the whole
+build from its commit directory (`build/<sha>/`) or the workbench's. Type checks, the layer check and the scenarios read
+the sources, never the bundle. Delivered files stay under `dist/delivery/` so modules and data never share a directory.
+Course JSON retains authored Strip constructs; the shared compiler expands them and resolves immutable slabs before
+browser driving or headless rendering. Expanded Strips are in-memory compiler products, not committed files or an
+additional delivered image format. Build also delivers the racing lines and game time budgets from the [measured
+products](#measured-products) saved under `content/`; it runs no driving. Browsers load these products.
 
 `dist/delivery/manifest.json` is the sole delivery index. Its own
 `format: "superoutride.content-manifest", version: 2` identifies the index format; entries have only

@@ -389,7 +389,10 @@ Ground rows are generated per visible interval between consecutive polyline vert
 ends. Each interval projects with the line of the polyline segment that
 contains it, independent of chainage rounding at its ends, so adjacent projected intervals meet.
 Forward visibility depends on road heading and camera direction. Terrain draws far to near, allowing
-hills to overdraw earlier rows. A degenerate thin span occupies one row with its complete source footprint.
+hills to overdraw earlier rows. An interval's rows are those whose centre lines meet it ([point
+reads](#strip-rendering)); a depth on the boundary of two intervals belongs to the one of the road's greater station,
+the farther for a forward camera and the nearer for one looking back, and an interval thinner than a row may have
+none.
 Ground rows begin at the near depth, 2.5 m, or nearer, where the road there lies above the frame's bottom edge while
 the camera stands above the road: then they begin where the road reaches that edge, found on the polyline's segments
 from the near depth toward the camera (K, 2026-11-27: a level camera low over the road, or looking up a slope, shows
@@ -454,8 +457,10 @@ station s reversed, lateral l mirrored and the heading turned half round, world 
 and reads everything the renderer draws through it: the plan, drawn height, extent, ground and walls follow the road,
 the sky stands where it stands and turns with the camera's yaw, and every picture stands at its reversed station ([Image
 assets](image-assets.md#picture-contract) for what a picture shows from behind). The renderer, ground, walls and
-pictures have no direction of their own. The reversed plan finds where the road turns from the camera's yaw by stepping
-the turned heading a metre at a time and bisecting the step that turns it, the plan's own scan running forward alone. A
+pictures have no direction of their own; the terrain's parameters say only that the ruler runs against the road, so a
+row on the boundary of two height intervals belongs to the road's greater station ([point reads](#strip-rendering)).
+The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
+bisecting the step that turns it, the plan's own scan running forward alone. A
 reversed camera draws no player of its own: every vehicle is drawn as any other. Its scene's loading window keeps the
 drawing depth behind the field (`behind`), so once the road behind exists a camera looking back sees all it draws; it
 stands only while the resident route holds that.
@@ -515,54 +520,38 @@ is compiler-only; running point reads do not allocate arrays, objects or readers
 
 Compilation expands the [authored constructs](content-and-gameplay.md#strips) to affine Strip
 pieces and passes them through the shared material/color slab resolver described above. Resolved spans are disjoint, cover the open lateral plane and coalesce
-adjacent equal colors; transparent upper Strips erase lower colors before filtering. The active count
+adjacent equal colors; transparent upper Strips erase lower colors. The active count
 includes hidden declarations, not just the visible resolved spans.
 
-The course compiler averages resolved colors over dyadic s cells starting at one metre, one phase per level: level `n`
-has `ceil(L/2^n)` cells `[i*2^n, (i+1)*2^n)` for Section length `L`, its last cell ending at `L` and averaged over its
-actual length. The top level has one cell spanning the Section. These cells, and the coefficient bytes of their
-distinct fields, count toward the `preblendCells` and `coefficientBytes` ceilings. Level 0's cells integrate the
-resolved slabs; every coarser cell averages the two cells of the level below that it covers, weighted by their actual
-lengths, which equals integrating its slabs directly. Contributions to one lateral position that cancel to within 1e-9 of their summed
-magnitudes, such as the two halves of a moving edge's ramp meeting where two slabs or cells meet, are zero, and a
-position where every channel is zero carries no node.
-Lateral fields store premultiplied linear-sRGB channels and coverage as piecewise-linear
-functions of fixed source-l coordinates. An edge that moves across an interval becomes a ramp rather
-than a relocated hard edge. Equal lateral fields share private coefficient storage and per-level indices.
-The color ground keeps its resolved slabs and every distinct field packed in private typed arrays, never one object
-per span, edge or field. Resolved material records and public metadata are deeply immutable. The compiled product supplies a Reader that copies
-a cached cell's base and node coefficients and active count, or the instantaneous resolved Strips at a station
-(`readInstant`: the first span's color as the base, then a node at each later span's left edge with its color and no
-slope), into view-owned reusable scratch without allocating once the scratch holds the largest field; compiled numeric
-buffers stay private. It also copies a resolved slab whole (`readSlab`: its stations, each span's RGB555 color and the
-edges between spans at the slab's ends), for a view that draws the Strips as they are.
-The view layer owns row sampling.
+The color ground keeps its resolved slabs packed in private typed arrays, never one object per span or edge. Resolved
+material records and public metadata are deeply immutable. The compiled product supplies a Reader that copies the
+resolved Strips at a station (`readStation`: the active count of the slab owning it, and each span's RGB555 color and
+left edge's lateral there) into view-owned reusable scratch, without allocating once the scratch holds the largest
+slab, and copies a resolved slab whole (`readSlab`: its stations, each span's RGB555 color and the edges between spans
+at the slab's ends), for a view that draws the Strips as they are; compiled numeric buffers stay private. The view
+layer owns row sampling.
 
-A row uses the terrain projection's representative s and effective depth footprint `deltaS`.
-A projected `[-1,+1]` metre ruler supplies the affine screen-to-l map; it does not clip ground.
-The ground and every wall have one read, LEVEL-POINT, not independently configurable s/l kernels. Longitudinally, with
-`rho = deltaS / 1 m` and the [shared image selector](#shared-image-level-selection), a row reads one cached dyadic
-cell, the cell containing s at the selected level, without cell/level interpolation or mixing neighboring
-occurrences; a row whose footprint is under one metre (`rho < 1`) reads the instantaneous resolved Strips at s instead,
-which follows the ordered resolved slab without preblending or sorting. Laterally it reads the field's value at each
-pixel centre x. It uses the source owning s and its lateral origin; a seam belongs to its successor.
+**Point reads.** Every pixel shows the point its centre meets, found exactly for that pixel from the projection. A
+terrain row is drawn where its centre line, y + 0.5, meets the ground, at the depth bY / (y + 0.5 − aY), and each of
+its pixels reads the Strip containing the l of its centre, x + 0.5; a wall's pixel reads its Strip alike. A picture's
+pixel reads the texel containing the point its centre falls on, ((x + 0.5 − left) / scale, (y + 0.5 − top) / scale).
+Nothing is averaged beforehand, accumulated along a row, taken at a representative point or given a tolerance; a point
+on a boundary belongs to the side of the greater coordinate, as a seam belongs to its successor. Here alone the game
+departs from the period board, whose scalers chose their points by adding a step (K, 2026-12-08).
+
+A row's pixel centre maps to l by the row's affine map, l = −1 and 1 at its two projected points:
+`l = (2(x + 0.5) − xL − xR) / (xR − xL)`. The point is read in the source owning its station, at that source's lateral
+origin, in the slab owning the station; there, the span containing l is the last whose left edge is at most l. A camera
+looking back reads the same points in the road's own coordinates: its stations and laterals are the road's, negated
+exactly, so a boundary belongs to the road's greater side there too.
 A Section with far colors is two layers: its ground beneath (`CompiledSection.under`), compiled from 0 and from each
 distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
-(metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, its
-pairs mixed by the share, and the ground shows where the Strips over it are transparent.
-A footprint-centred dyadic box with lateral pixel integration (LEVEL-BOX) was designed and not adopted: it needs
-per-pixel blending beyond period road hardware.
-Every level covers the Section through its truncated last cell. The final closed endpoint uses
-that last cell.
-
-The read takes its native lateral field directly and batches constant spans with fills or transparent skips;
-only varying lateral fields need individual evaluation. No pixel loops over authored Strips.
-
-RGB555 decodes through the common linear-sRGB channel table. Contributions stay premultiplied until
-final coverage is known. Coverage at least the shared 0.5 threshold is opaque, allowing 64 machine
-epsilons of roundoff at equality. Opaque RGB divides by coverage once, encodes
-sRGB and rounds to RGB555; transparent pixels leave the existing image unchanged. Hidden colors and
-BG do not enter the average. [Browser](browser.md#performance-hud) owns the HUD's observations.
+(metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, and the
+ground shows where the Strips over it are transparent. Within a change of sky a layer with color pairs reads its old
+colors' point and its new colors' and mixes them by the share at the row's station: each RGB555 channel decoded through
+the common linear-sRGB channel table, mixed in linear light and rounded to RGB555 once; the two points share their
+transparency, and where rounding of their edges parts them the opaque one's color is drawn. Transparent pixels leave the
+existing image unchanged. No pixel loops over authored Strips.
 
 ## Sprites and Painter
 
@@ -670,16 +659,16 @@ picture; they do not recast the light. Changing the light rebuilds shadows from 
 ### Walls
 
 A visible wall is drawn inside the terrain order, with no separate pass: right after each terrain row whose station lies
-on the wall, the wall paints that row's column. Its screen x comes from the row's own affine lateral mapping (the one
-the ground reads, l = ±1 at the row's two projected points) at the wall's Boundary lateral there; from the row it spans
-the height range of the wall's opaque Strips at that depth's vertical scale `f/d × cos(pitch)`. The column fills across from the x
-of the previous, farther row on the same wall this frame, so consecutive columns join into one surface, seen from either
-side alike. Nearer ground rows drawn later cover what lies behind a hill; transparent ground beyond an open edge keeps a
-falling cliff and the BG below it. The column's colors come from the wall's color table through the road's
-[Strip sampler](#strip-rendering), unchanged, with height as lateral: one height per pixel row at the pixel's centre,
-the row's station and station footprint, so the same preblend along s keeps a pattern finer than a pixel from flickering.
-Transparent heights write nothing.
-Columns clip to the frame; a wall beside
+on the wall, `[start, end)` along the road, the wall paints that row's column. Its screen x comes from the row's own
+affine lateral mapping (the one the ground reads, l = ±1 at the row's two projected points) at the wall's Boundary
+lateral there; from the row it spans the height range of the wall's opaque Strips at that depth's vertical scale
+`f/d × cos(pitch)`. The column fills across from the x of the previous, farther row on the same wall this frame, the
+pixels whose centres lie from the lesser x up to the greater, so consecutive columns join into one surface, seen from
+either side alike; a wall's first column is one x and fills none. Nearer ground rows drawn later cover what lies behind
+a hill; transparent ground beyond an open edge keeps a falling cliff and the BG below it. The column's colors come from
+the wall's color table through the road's [Strip sampler](#strip-rendering), unchanged, with height as lateral: each
+pixel reads the point its centre meets on the column, the row's station and the height
+`(y_row + 0.5 − (y + 0.5)) / (f/d × cos(pitch))` above the row's centre line. Transparent heights write nothing. Columns clip to the frame; a wall beside
 the camera clips as any other. Solid or not makes no difference to drawing, and an invisible wall draws nothing. A
 measured render counts the painted wall pixels.
 
@@ -731,12 +720,10 @@ picture's base point; every row of the picture is drawn, those below the anchor 
 
 ### Shared image level selection
 
-Image's `selectImageLodLevel(scale, maxLevel)` is the single nearest-octave selection rule used by
-both sprites and the LEVEL methods. `scale = 1/rho`: destination pixels per master texel for sprites, or
-`1 m / deltaS` for Strips. It selects the nearest integer `log2(rho)` exponent, clamped to the available
-prefix `0..maxLevel`. There is one level per octave. At the geometric-mean boundary
+Image's `selectImageLodLevel(scale, maxLevel)` is the single nearest-octave selection rule for sprites.
+`scale = 1/rho` is destination pixels per master texel. It selects the nearest integer `log2(rho)` exponent, clamped to
+the available prefix `0..maxLevel`. There is one level per octave. At the geometric-mean boundary
 `scale = 2^(-n)/sqrt(2)`, it selects the coarser exponent `n+1`. No interpolation occurs.
-Strip's instantaneous sub-metre read is analogous to sprite master magnification, not a cached 1 m cell.
 
 ## Course frames
 
@@ -873,7 +860,7 @@ Environment timelines are course data.
 
 Compiling a course is cooperative work. `compileCourseDocument` takes work slices (`WorkSlices`,
 `core/work-slices.ts`) and, between its units of work (an image, a Section's stage, an expanded Strip element, a
-resolved slab, a preblend cell, a distinct field's coefficients), pauses when its slice is due; a pause yields to the
+resolved slab), pauses when its slice is due; a pause yields to the
 caller's event loop, and the compiled product is the same however the work was sliced. It reports the share of its
 Sections compiled as each is. Tools, the build and the
 scenarios pass no slices (`UNSLICED`) and compile through. A course image is admitted from its saved bytes once, in

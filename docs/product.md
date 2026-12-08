@@ -581,8 +581,8 @@ is always a named operation an author chooses. Cleaning operations and a list of
 Ground is an ordered list of colored Strips covering the whole plane,
 including open outer sides. Later Strips replace earlier colors or erase them to transparency. Transparent
 areas reveal the background below as well as above the horizon. Material and color can be authored independently on the same Strip. [Content and gameplay](content-and-gameplay.md#strips)
-owns authoring; [Architecture](architecture.md#strip-rendering) owns preblending and pixel filtering.
+owns authoring; [Architecture](architecture.md#strip-rendering) owns how a pixel reads them.
 
-Ground and walls are drawn by one method, LEVEL-POINT, defined only in the rendering contract linked above; there is
-no display setting for it. Ground contains no image assets;
+Every pixel of the ground and walls shows the point its centre meets, as the rendering contract linked above defines;
+there is no display setting for it. Ground contains no image assets;
 lettering, kerbs and cliff edges expand from saved Strip constructs.

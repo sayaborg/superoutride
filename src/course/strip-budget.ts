@@ -3,14 +3,12 @@ import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 
 /**
  * What a Section's road and walls share, each with its ceiling: expanded Strip pieces and the expansion's visits to
- * repeats and elements (both `stripExpansion`), resolved slabs, preblend cells and coefficient storage.
+ * repeats and elements (both `stripExpansion`) and resolved slabs.
  */
 const CEILINGS = {
   stripPieces: 'stripExpansion',
   stripWork: 'stripExpansion',
   stripSlabs: 'stripSlabs',
-  preblendCells: 'preblendCells',
-  coefficientBytes: 'coefficientBytes',
 } as const;
 type StripBudgetCount = keyof typeof CEILINGS;
 
@@ -23,8 +21,6 @@ export function createStripBudget() {
     stripPieces: 0,
     stripWork: 0,
     stripSlabs: 0,
-    preblendCells: 0,
-    coefficientBytes: 0,
   };
   const spend = (count: StripBudgetCount, amount: number, path: string, message: string) => {
     used[count] += amount;

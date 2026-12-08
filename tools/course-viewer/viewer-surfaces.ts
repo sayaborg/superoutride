@@ -209,7 +209,7 @@ function routeMix(layout: CourseLayout) {
               : 0;
           // A pixel the game leaves unwritten is transparent.
           pixel[0] = 0xffff;
-          sampler.sampleSpan(pixel, 0, 1, station, l - origin, 0, 0, 0, stats);
+          sampler.sampleSpan(pixel, 0, 1, station, Float64Array.of(l - origin), 0, stats);
           return { color: pixel[0] === 0xffff ? null : rgb555Bytes(pixel[0]!), left, right };
         }),
       };

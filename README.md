@@ -18,8 +18,9 @@ python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000/`. Build stages saved content, completed sprites and run data under
-`dist/delivery/`. Strip constructs compile to immutable color and material fields before driving starts.
-Ground and walls are drawn by one method, LEVEL-POINT, defined in [Architecture](docs/architecture.md#strip-rendering).
+`dist/delivery/`. Strip constructs compile to immutable color and material tables before driving starts.
+Every pixel of the ground and walls shows the point its centre meets, as [Architecture](docs/architecture.md#strip-rendering)
+defines.
 
 ## Controls and authoring
 

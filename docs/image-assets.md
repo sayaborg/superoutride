@@ -81,9 +81,8 @@ area-weighted; coverage at least 0.5, including equality, is opaque. Color norma
 hidden RGB and background contribute no color. Every level filters its master directly.
 
 Footprint `rho` is source units covered per destination pixel, with octave exponent `log2(rho)`.
-Sprites use master texels and nearest-exponent selection. Strips share the linear-sRGB codecs and
-coverage threshold; [Architecture](architecture.md#strip-rendering) owns their source-domain preblend
-and pixel reads.
+Sprites use master texels and nearest-exponent selection. [Architecture](architecture.md#strip-rendering) owns the
+Strips' pixel reads, which average nothing.
 
 ## Sprite LOD compilation
 

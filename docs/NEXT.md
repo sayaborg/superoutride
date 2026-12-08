@@ -99,7 +99,8 @@ Each line is one area as it stands, with the document that owns it.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
   and images named by file; circuits are closed cycles of two or more Sections
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
-- **Drawing.** Strips author surface color and material; ground and walls are drawn by LEVEL-POINT; sprites are indexed;
+- **Drawing.** Strips author surface color and material; every pixel of the ground and walls shows the point its
+  centre meets ([Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)); sprites are indexed;
   every picture folds at its anchor, every picture with a shadow casts it, and shadows and lying images lie on the
   ground that faces the camera about their anchors; BG is one infinite tiled
   plane; the camera stands 6 m behind and 2 m above the player's base point
@@ -133,7 +134,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage PT](#stage-pt--pixels-read-the-points-their-centres-meet)'s PT-2; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -142,6 +143,17 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage PT — Pixels read the points their centres meet
+
+K decided (2026-12-08): ground, walls and pictures are drawn by point reads
+([Strip rendering](architecture.md#strip-rendering)). LEVEL-POINT's cells and every reduced level of a picture other
+than a vehicle's are gone. A vehicle's pictures keep their sizes, each drawn from its own camera and none reduced from
+another, chosen as before; within the size chosen it is read by points.
+
+- PT-2: a picture other than a vehicle's has its full size alone, read by points: the reduced levels and their mixtures
+  leave the format (its version raised), the content and the tools that make and read them (the converters, the sprite
+  editor, the build, the game, the course viewer and the workbench). A vehicle's sizes and their selection stay.
 
 ## Stage SM — Standing, marker and messages
 
@@ -2534,9 +2546,7 @@ Use continuous tool reference runs that complete reproducibly and use different 
 comparably; review proposed checkpoint margins against the resulting driving experience. FREE PLAY and
 TIME ATTACK have no time limit. Reference driving stays outside builds. Review the complete 32-vehicle
 scene (sixteen competitors and sixteen traffic vehicles) with graphics and audio on named devices. Establish device capacity/performance budgets from the whole
-application, including loading the longest Section (TURBO OUTRUN's DENVER, 687 plan elements). Measure color-table preblend memory per km on the product courses (a two-lane road was about 0.3 MB per km;
-a dense 21 km probe used about 121 MiB). If it exceeds the device budget, build preblend levels only
-for the route window instead of the whole Section.
+application, including loading the longest Section (TURBO OUTRUN's DENVER, 687 plan elements).
 
 Add surface materials to the one game-wide material catalog as product courses need them (courses reference material IDs; there are no per-course material documents), with physical and sound values tuned on those courses: kerbs (circuits), gravel traps, gravel roads (the mixed-surface real courses), concrete (streets, run-offs, pits), packed snow and mud (off-road), and cobblestones; shallow water is `WATER` (Stage PG's PG-4) and snow lying thin on the road `SNOW` (PG-4b, RALLY STAGE's WINTER "snow"; packed snow stays a later material), their values to tune on those courses. Kerbs and cobblestones rely on sound for their vibration unless a material roughness is added later.
 

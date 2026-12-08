@@ -55,10 +55,10 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
     const skies = readSkies(route);
     const sampler = createRouteGroundSampler(occurrences, skies.shareAt);
     const ground: StripGroundReader = {
-      sampleSpan(pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade) {
+      sampleSpan(pixels, offset, count, s, laterals, depth, stats, shade) {
         // Outside the Route there is no ground: the row keeps the Painter image beneath it.
         if (!route.at(s)) return;
-        sampler.sampleSpan(pixels, offset, count, s, l, stepL, deltaS, depth, stats, shade);
+        sampler.sampleSpan(pixels, offset, count, s, laterals, depth, stats, shade);
       },
     };
     Object.freeze(ground);
@@ -101,6 +101,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
         return Object.freeze({
           start,
           end,
+          holds: (s: number) => start <= s && s < end,
           lateralAt: (s: number) =>
             courseBoundaryAt(picture.boundary, routeSectionS(occurrence, s)) - occurrence.lateralOrigin,
           bottom: picture.bottom,

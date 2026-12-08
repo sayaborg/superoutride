@@ -110,10 +110,17 @@ export function createRenderWorkspace() {
   return {
     terrain: createTerrainWorkspace(),
     strips: createStripRenderMetrics(),
+    /** A ground row's pixels' laterals. */
+    laterals: new Float64Array(0),
     /** Each frame's walls within the visible interval and the x of each one's last column. */
     walls: [] as RouteWall[],
     wallX: [] as number[],
-    wall: { column: new Uint16Array(0), strips: createStripRenderMetrics(), wallPixels: 0 } as WallWorkspace,
+    wall: {
+      column: new Uint16Array(0),
+      heights: new Float64Array(0),
+      strips: createStripRenderMetrics(),
+      wallPixels: 0,
+    } as WallWorkspace,
     /** Each row's shaded pixel spans. */
     shade: [] as number[],
     /** The frame's placed shadows and their pool. */
@@ -425,6 +432,8 @@ export function renderDriving(
   // The pictures at the player's depth or beyond join the terrain merge; the nearer ones follow the player.
   let nearSprites = sprites.length;
   if (playerProjection) while (nearSprites > 0 && sprites[nearSprites - 1]!.d < playerProjection.depth) nearSprites--;
+  if (workspace.laterals.length < target.width) workspace.laterals = new Float64Array(target.width);
+  const laterals = workspace.laterals;
   let lineIndex = 0,
     spriteIndex = 0;
   mergeTerrainAndSprites(
@@ -432,18 +441,18 @@ export function renderDriving(
     sprites,
     (line) => {
       passWindows(line.d, false);
-      const span = line.xGroundR - line.xGroundL;
-      const step = 2 / span;
-      const lateral = -1 + (0.5 - line.xGroundL) * step;
+      // Each pixel reads the lateral of its centre, x + 0.5, on the row's affine map: l = -1 and 1 at the row's two
+      // projected points.
+      const sum = line.xGroundL + line.xGroundR,
+        span = line.xGroundR - line.xGroundL;
+      for (let x = 0; x < target.width; x++) laterals[x] = (2 * (x + 0.5) - sum) / span;
       const before = stripStats.outputPixels;
       ground.sampleSpan(
         target.pixels,
         line.y * target.width,
         target.width,
         line.s,
-        lateral,
-        step,
-        line.deltaS,
+        laterals,
         line.d,
         stripStats,
         // Shadows darken the row's own ground as it is written, before any wall or sprite at its depth.
@@ -456,8 +465,7 @@ export function renderDriving(
       // At equal depth: ground, then walls, then sprites.
       for (let i = 0; i < shownWalls.length; i++) {
         const wall = shownWalls[i]!;
-        if (line.s >= wall.start && line.s <= wall.end)
-          wallX[i] = drawWallColumn(target, wall, line, renderCamera, wallX[i]!, wallWorkspace);
+        if (wall.holds(line.s)) wallX[i] = drawWallColumn(target, wall, line, renderCamera, wallX[i]!, wallWorkspace);
       }
       // Then the picture rows lying on this ground row, far anchors to near.
       for (let entry = laidFirst[lineIndex++]!; entry >= 0; entry = laidNext[entry]!)

@@ -1,33 +1,24 @@
-import { IMAGE_OPAQUE_COVERAGE, linearToRgb555, selectImageLodLevel } from '../image/image-filter.js';
+import { linearToRgb555, rgb555LinearChannel } from '../image/image-filter.js';
 import { halveRgb555 } from '../image/rgb555.js';
-import { STRIP_ACTIVE_LIMIT, STRIP_BASE_STEP, type StripGround, type StripCellTarget } from '../course/strip-ground.js';
+import type { StripGround, StripStationTarget } from '../course/strip-ground.js';
 
-// Dimensionless coverage fraction: 64 eps (~1.42e-14) budgets rounding in the affine
-// point evaluation at the half-coverage tie.
-const COVERAGE_ROUNDOFF = 64 * Number.EPSILON;
-interface StripLateralField {
-  readonly count: number;
-  readonly base: readonly number[];
-  readonly data: Float64Array;
-}
 export interface StripRenderMetrics {
   activeStrips: number;
   outputPixels: number;
 }
 export interface StripGroundReader {
   /**
-   * Write one ground row of `count` pixels from `offset`, `depth` metres ahead of the camera. Its opaque pixels within
-   * `shade`, ascending disjoint `[start, end)` pixel pairs counted from `offset`, are written at half brightness;
-   * transparent pixels stay unwritten.
+   * Write `count` pixels from `offset`, each the color of the Strip containing its point: route station `s`, `depth`
+   * metres ahead of the camera, and lateral `laterals[i]` for pixel `i`. Its opaque pixels within `shade`, ascending
+   * disjoint `[start, end)` pixel pairs counted from `offset`, are written at half brightness; transparent pixels stay
+   * unwritten.
    */
   sampleSpan(
     pixels: Uint16Array,
     offset: number,
     count: number,
     s: number,
-    l: number,
-    stepL: number,
-    deltaS: number,
+    laterals: Float64Array,
     depth: number,
     stats: StripRenderMetrics,
     shade?: readonly number[],
@@ -38,27 +29,14 @@ export interface StripGroundReader {
 const NO_SHADE: readonly number[] = Object.freeze([]);
 /** A Section with no ground beneath its Strips. */
 const NO_UNDER: NonNullable<StripFieldSpan['under']> = Object.freeze([]);
+/** No color: the span's Strips are transparent. */
+const TRANSPARENT = -1;
 
 export function createStripRenderMetrics(): StripRenderMetrics {
   return { activeStrips: 0, outputPixels: 0 };
 }
-function nodeAt(field: StripLateralField, x: number): number {
-  const data = field.data;
-  let lo = 0,
-    hi = field.count;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (data[mid * 9]! <= x) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo - 1;
-}
-function point(field: StripLateralField, x: number, out: Float64Array) {
-  const i = nodeAt(field, x) * 9;
-  for (let c = 0; c < 4; c++)
-    out[c]! += i < 0 ? field.base[c]! : field.data[i + 1 + c]! + field.data[i + 5 + c]! * (x - field.data[i]!);
-}
-/** A route interval; subtract start to sample its Section ground. */
+
+/** A route interval; subtract start to read its Section ground. */
 interface StripFieldSpan {
   readonly ground: StripGround;
   /** The ground with its color pairs at their old colors, or null without pairs. */
@@ -74,55 +52,54 @@ interface StripFieldSpan {
   readonly lateralOrigin: number;
 }
 
-/** The instantaneous lateral field follows already resolved span order; no event composition or sorting. */
-function readPointField(
-  field: StripCellTarget,
-  ground: StripGround,
-  s: number,
-  stats: StripRenderMetrics,
-): StripLateralField {
-  ground.reader.readInstant(s, field);
-  stats.activeStrips = Math.max(stats.activeStrips, field.active);
-  return field;
+const station = (): StripStationTarget => ({
+  count: 0,
+  active: 0,
+  colors: new Int32Array(1),
+  edges: new Float64Array(1),
+});
+
+/**
+ * The span of `station` containing lateral `l`, the last whose left edge is at most `l`, found from span `k` (a
+ * neighbouring pixel's): a point on an edge belongs to the span of the greater lateral.
+ */
+function spanAt(station: StripStationTarget, l: number, k: number): number {
+  const edges = station.edges;
+  while (k + 1 < station.count && edges[k + 1]! <= l) k++;
+  while (k > 0 && edges[k]! > l) k--;
+  return k;
 }
 
 /**
- * The one ground read, LEVEL-POINT: a row whose footprint reaches one metre reads one cached dyadic cell by the shared
- * image level selection, a nearer row the instantaneous Strips at s; either way the lateral read is a point at each
- * pixel centre. Within a change of sky, of share `shareAt(s)` at the row's route station, a ground with color pairs
- * mixes its old colors' field and its new colors' in linear light by that share before each pixel is rounded. A Section
- * with far colors draws its ground beneath first, the band its row's depth has reached, then its other Strips over it.
+ * The one ground read: every pixel takes the color of the Strip containing its point, the resolved Strips at its station
+ * read at its lateral, and nothing is averaged. Within a change of sky, of share `shareAt(s)` at the row's route
+ * station, a ground with color pairs mixes its old colors' point and its new colors' in linear light by that share. A
+ * Section with far colors draws its ground beneath first, the band its row's depth has reached, then its other Strips over
+ * it. A station on a seam belongs to the occurrence after it.
  */
 export function createStripGroundSampler(
   intervals: readonly StripFieldSpan[],
   shareAt: (s: number) => number = () => 1,
 ) {
   const spans = intervals;
-  const scratch = (): StripCellTarget => ({
-    base: [0, 0, 0, 0],
-    data: new Float64Array(9 * 2 * STRIP_ACTIVE_LIMIT),
-    count: 0,
-    active: 0,
-  });
-  const pointField = scratch(),
-    fromField = scratch(),
-    sample = new Float64Array(4),
-    fromSample = new Float64Array(4),
-    colorCache = new Float64Array([NaN, NaN, NaN, NaN, 0]);
-  const readField = (
-    ground: StripGround,
-    at: number,
-    deltaS: number,
-    target: StripCellTarget,
-    stats: StripRenderMetrics,
-  ): StripLateralField => {
-    if (deltaS < STRIP_BASE_STEP) return readPointField(target, ground, at, stats);
-    const level = selectImageLodLevel(STRIP_BASE_STEP / deltaS, ground.reader.levelCount - 1);
-    ground.reader.read(level, at, target);
-    stats.activeStrips = Math.max(stats.activeStrips, target.active);
-    return target;
+  const to = station(),
+    from = station(),
+    // The last mixed pair, its old and new colors and share, and the color they mix to.
+    mixed = [TRANSPARENT, TRANSPARENT, NaN, 0];
+  const linear = (color: number, shift: number) => rgb555LinearChannel((color >>> shift) & 31);
+  const mix = (old: number, color: number, p: number) => {
+    if (old === TRANSPARENT || old === color) return color;
+    if (color === TRANSPARENT) return old;
+    if (old !== mixed[0] || color !== mixed[1] || p !== mixed[2]) {
+      const channel = (shift: number) => linear(old, shift) + p * (linear(color, shift) - linear(old, shift));
+      mixed[0] = old;
+      mixed[1] = color;
+      mixed[2] = p;
+      mixed[3] = linearToRgb555(channel(10), channel(5), channel(0));
+    }
+    return mixed[3]!;
   };
-  const spanAt = (s: number) => {
+  const occurrenceAt = (s: number) => {
     let lo = 0,
       hi = spans.length;
     while (lo < hi) {
@@ -132,7 +109,7 @@ export function createStripGroundSampler(
     }
     return spans[Math.min(lo, spans.length - 1)]!;
   };
-  /** One layer's row: `ground`, or within a change its pairs mixed from `groundFrom`'s by the share. */
+  /** One layer's points: `ground`, or within a change its pairs mixed from `groundFrom`'s by the share. */
   const drawLayer = (
     ground: StripGround,
     groundFrom: StripGround | null,
@@ -141,60 +118,37 @@ export function createStripGroundSampler(
     offset: number,
     count: number,
     s: number,
-    l: number,
-    stepL: number,
-    deltaS: number,
+    laterals: Float64Array,
     stats: StripRenderMetrics,
     shade: readonly number[],
   ) => {
     const at = Math.max(0, Math.min(ground.length, s - span.start));
     const p = groundFrom ? shareAt(s) : 1;
-    const field = readField(p > 0 ? ground : groundFrom!, at, deltaS, pointField, stats);
-    l += span.lateralOrigin;
-    const width = Math.abs(stepL);
-    const threshold = IMAGE_OPAQUE_COVERAGE - COVERAGE_ROUNDOFF;
-    if (p > 0 && p < 1) {
-      // Both fields at each pixel centre, mixed by the share.
-      const from = readField(groundFrom!, at, deltaS, fromField, stats);
-      for (let x = 0; x < count; x++, l += stepL) {
-        sample.fill(0);
-        fromSample.fill(0);
-        point(field, l, sample);
-        point(from, l, fromSample);
-        for (let c = 0; c < 4; c++) sample[c] = fromSample[c]! + p * (sample[c]! - fromSample[c]!);
-        writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
-      }
-      return;
+    // The share's ends read one ground alone; between them both, mixed.
+    const read = p > 0 ? ground : groundFrom!,
+      old = p > 0 && p < 1 ? groundFrom : null;
+    read.reader.readStation(at, to);
+    stats.activeStrips = Math.max(stats.activeStrips, to.active);
+    if (old) {
+      old.reader.readStation(at, from);
+      stats.activeStrips = Math.max(stats.activeStrips, from.active);
     }
-    for (let x = 0; x < count;) {
-      const node = nodeAt(field, l),
-        at = node * 9;
-      const next = node + 1 < field.count ? field.data[(node + 1) * 9]! : Infinity;
-      // A constant span has the same value for every covered destination pixel.
-      // Skip both point evaluation and color conversion in such interiors, including transparent spans.
-      if (
-        stepL !== 0 &&
-        l < next &&
-        (node < 0 ||
-          (field.data[at + 5] === 0 &&
-            field.data[at + 6] === 0 &&
-            field.data[at + 7] === 0 &&
-            field.data[at + 8] === 0))
-      ) {
-        const boundary = stepL > 0 ? next : node < 0 ? -Infinity : field.data[at]!;
-        const distance = stepL > 0 ? boundary - l : l - boundary;
-        const run = Math.min(count - x, Math.max(1, Math.ceil(distance / width)));
-        for (let c = 0; c < 4; c++) sample[c] = node < 0 ? field.base[c]! : field.data[at + 1 + c]!;
-        writeStripPixels(pixels, offset, x, run, sample, threshold, colorCache, stats, shade);
-        x += run;
-        l += stepL * run;
-        continue;
+    const origin = span.lateralOrigin;
+    let k = 0,
+      j = 0,
+      band = 0;
+    for (let x = 0; x < count; x++) {
+      const l = laterals[x]! + origin;
+      k = spanAt(to, l, k);
+      let color = to.colors[k]!;
+      if (old) {
+        j = spanAt(from, l, j);
+        color = mix(from.colors[j]!, color, p);
       }
-      sample.fill(0);
-      point(field, l, sample);
-      writeStripPixels(pixels, offset, x, 1, sample, threshold, colorCache, stats, shade);
-      x++;
-      l += stepL;
+      if (color === TRANSPARENT) continue;
+      while (band < shade.length && shade[band + 1]! <= x) band += 2;
+      pixels[offset + x] = band < shade.length && shade[band]! <= x ? halveRgb555(color) : color;
+      stats.outputPixels++;
     }
   };
   return Object.freeze({
@@ -203,61 +157,21 @@ export function createStripGroundSampler(
       offset: number,
       count: number,
       s: number,
-      l: number,
-      stepL: number,
-      deltaS: number,
+      laterals: Float64Array,
       depth: number,
       stats: StripRenderMetrics,
       shade: readonly number[] = NO_SHADE,
     ) {
-      const span = spanAt(s);
+      const span = occurrenceAt(s);
       // The ground beneath at the row's depth, its last band begun there; then the Strips over it.
       const under = span.under ?? NO_UNDER;
       let band = -1;
       while (band + 1 < under.length && under[band + 1]!.beyond <= depth) band++;
       if (band >= 0) {
         const { color, colorFrom } = under[band]!;
-        drawLayer(color, colorFrom, span, pixels, offset, count, s, l, stepL, deltaS, stats, shade);
+        drawLayer(color, colorFrom, span, pixels, offset, count, s, laterals, stats, shade);
       }
-      drawLayer(span.ground, span.from ?? null, span, pixels, offset, count, s, l, stepL, deltaS, stats, shade);
+      drawLayer(span.ground, span.from ?? null, span, pixels, offset, count, s, laterals, stats, shade);
     },
   });
-}
-
-/**
- * Premultiplied channels are divided by opacity only when a pixel is written; pixels `x` to `x + count` of the row at
- * `offset` within its `shade` spans take the color at half brightness.
- */
-function writeStripPixels(
-  pixels: Uint16Array,
-  offset: number,
-  x: number,
-  count: number,
-  sample: Float64Array,
-  threshold: number,
-  cache: Float64Array,
-  stats: StripRenderMetrics,
-  shade: readonly number[],
-) {
-  const a = sample[3]!;
-  if (a < threshold) return;
-  const r = sample[0]!,
-    g = sample[1]!,
-    b = sample[2]!;
-  if (r !== cache[0] || g !== cache[1] || b !== cache[2] || a !== cache[3]) {
-    cache[4] = linearToRgb555(r / a, g / a, b / a);
-    cache[0] = r;
-    cache[1] = g;
-    cache[2] = b;
-    cache[3] = a;
-  }
-  const color = cache[4]!,
-    end = x + count;
-  pixels.fill(color, offset + x, offset + end);
-  for (let i = 0; i < shade.length && shade[i]! < end; i += 2) {
-    const from = Math.max(x, shade[i]!),
-      to = Math.min(end, shade[i + 1]!);
-    if (from < to) pixels.fill(halveRgb555(color), offset + from, offset + to);
-  }
-  stats.outputPixels += count;
 }

@@ -66,7 +66,7 @@ export function createCourseScene(
     forward: Viewed,
     reversed: Viewed | null = null,
     reversedStatic: CourseSprite[] | null = null;
-  const viewed = (view: CourseView): Viewed => ({
+  const viewed = (view: CourseView, reversed: boolean): Viewed => ({
     view,
     terrain: {
       screenHeight: LOGICAL_HEIGHT,
@@ -74,6 +74,7 @@ export function createCourseScene(
       dMax: RENDER_FAR_DEPTH_METERS,
       height: view.renderHeight,
       extent: view.extent,
+      reversed,
     },
   });
   // The one choice of ruler: a camera reads the course forward, or the other way when it is reversed.
@@ -81,22 +82,25 @@ export function createCourseScene(
     const renderData = rendering.read();
     if (viewsOf !== renderData) {
       const { coordinates, height, renderHeight } = runtime.readers;
-      forward = viewed({
-        coordinates,
-        height,
-        renderHeight,
-        extent: runtime.window,
-        ground: renderData.ground,
-        walls: renderData.walls,
-        windows: renderData.windows,
-        skyAt: renderData.skyAt,
-        skyYawAt: renderData.skyYawAt,
-        station: (s) => s,
-        picture: (sprite) => sprite,
-      });
+      forward = viewed(
+        {
+          coordinates,
+          height,
+          renderHeight,
+          extent: runtime.window,
+          ground: renderData.ground,
+          walls: renderData.walls,
+          windows: renderData.windows,
+          skyAt: renderData.skyAt,
+          skyYawAt: renderData.skyYawAt,
+          station: (s) => s,
+          picture: (sprite) => sprite,
+        },
+        false,
+      );
       [viewsOf, reversed] = [renderData, null];
     }
-    return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view))) : forward;
+    return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view), true)) : forward;
   };
   // The pictures as the frame's camera reads them, and the windows ahead of the point it follows.
   const seen: CourseSprite[] = [];

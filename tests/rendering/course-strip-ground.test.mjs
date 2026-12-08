@@ -57,15 +57,14 @@ test('visual Strips can erase all ground without changing material slabs, suppor
   const sampler = createStripGroundSampler([
     { ground: b.color, start: 0, end: b.coordinates.domain.end, lateralOrigin: 0 },
   ]);
-  for (const deltaS of [0, 32]) {
-    // Bit 15 is never set in an RGB555 pixel.
-    const pixels = new Uint16Array(320).fill(0x8000);
-    sampler.sampleSpan(pixels, 0, 320, 350, -40, 0.25, deltaS, 0, createStripRenderMetrics());
-    assert.ok(
-      pixels.every((p) => p === 0x8000),
-      'transparent plane must preserve the existing BG/Painter pixels',
-    );
-  }
+  // Bit 15 is never set in an RGB555 pixel.
+  const pixels = new Uint16Array(320).fill(0x8000);
+  const laterals = Float64Array.from({ length: 320 }, (_, x) => -40 + x * 0.25);
+  sampler.sampleSpan(pixels, 0, 320, 350, laterals, 0, createStripRenderMetrics());
+  assert.ok(
+    pixels.every((p) => p === 0x8000),
+    'transparent plane must preserve the existing BG/Painter pixels',
+  );
 
   const invalidText = structuredClone(document);
   invalidText.sections[0].strips = [
@@ -143,7 +142,7 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
     [500, far],
   ]) {
     const pixels = new Uint16Array(2);
-    sampler.sampleSpan(pixels, 0, 2, 20, 0, 10, 0, depth, createStripRenderMetrics());
+    sampler.sampleSpan(pixels, 0, 2, 20, Float64Array.of(0, 10), depth, createStripRenderMetrics());
     assert.deepEqual([...pixels], [road, color], `at ${depth} m`);
   }
 

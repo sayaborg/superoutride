@@ -330,16 +330,10 @@ async function compiledCourseVerb(file: string) {
     result.entrySection = course.entry.id;
     // The report sums each Section's color ground metrics; the maximum is the course maximum.
     const metrics = course.sections.map((s) => s.color.metrics);
-    const sum = (key: 'expandedStrips' | 'preblendCells' | 'lateralFields' | 'coefficientBytes' | 'directoryBytes') =>
-      metrics.reduce((n, m) => n + m[key], 0);
     result.ground = {
       sectionCount: metrics.length,
-      expandedStrips: sum('expandedStrips'),
+      expandedStrips: metrics.reduce((n, m) => n + m.expandedStrips, 0),
       maxActiveStrips: Math.max(...metrics.map((m) => m.maxActiveStrips)),
-      preblendCells: sum('preblendCells'),
-      lateralFields: sum('lateralFields'),
-      coefficientBytes: sum('coefficientBytes'),
-      directoryBytes: sum('directoryBytes'),
     };
   } else if (verb === 'render') {
     const sequence = ['--start', '--end', '--step'].some((f) => opts.has(f));
