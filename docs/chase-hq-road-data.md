@@ -23,8 +23,13 @@ of even and odd bytes), the sub 68000's two, the TC0100SCN's tile ROM b52-29.27 
 - **A position.** A unit of the speed shows 0xA6 / 256 km/h (M 0x876A) and gains a position a tick straight ahead (M
   0x8A76, 0x8AB8): a position is 3.0 mm (`POSITION_METRES`), a record of 0x2000 positions 24.57 m, a step of 0x100 0.768
   m, one value the conversion takes.
-- **Across and up.** A lane is 3.6 m (K, 2026-11-05) over the mask's slot of 0x4A0 laterals (M 0x8148); up is across, a
-  height unit 2.165 laterals, 6.58 mm, as the eye reads it back ([research notes](research/chase-hq.md#heights)).
+- **Across and up.** Its road is a public road whose middle lies on a line ([4. Length and
+  time](original-road-data.md#4-length-and-time)): at the sub program's nearest row its body line's centre line's middle
+  and the next line's lie 139.5 pixels apart, a lane, 3.6 m (`LANE_METRES`; K, 2026-12-08), a pixel 2.58 cm. Its
+  program's lane, the mask's slot of 0x4A0 laterals (M 0x8148), is that row's widths' step, 137 pixels, 3.535 m, a
+  lateral 2.99 mm. Up is across, a height unit 2.165 laterals, 6.46 mm, as the eye reads it back ([research
+  notes](research/chase-hq.md#heights)). Its lines' middles lie 139.5 and 277.5 pixels out, so that they lie 0.06 and
+  0.09 m outside the program's lanes' edges (137 and 274 pixels), as the original draws them.
 
 ## CHASE H.Q.'s courses
 
@@ -57,8 +62,8 @@ curves look otherwise.
 ### Its heights
 
 The sub program adds height a step, its record's grade clamped to −10 to +16 and blended to the next record's over the
-record's second half (`stepGrades`, [research notes](research/chase-hq.md#heights)), a grade unit 3.43 %, from −34 %
-to +55 %. The heights are laid as it adds them (`heightChanges`, K, 2026-12-02), fitting nothing: each record's grade
+record's second half (`stepGrades`, [research notes](research/chase-hq.md#heights)), a grade unit 3.37 %, from −34 %
+to +54 %. The heights are laid as it adds them (`heightChanges`, K, 2026-12-02), fitting nothing: each record's grade
 held straight over its first half and changed straight over its second by its change to the next record's (a vertical
 curve), as the blend table is one straight rise over the record's second half (checked from the ROM: each row's step
 after the middle a 16th of its change more). The laid height departs from the program's sum of a grade a step by at
@@ -76,8 +81,8 @@ At a crossing at one height the other passage is not drawn, as a course's passag
 approaching stage 5 right's 1,230 m (its passage at 380 m crossing) and 1,404 m (its passage at 191 m crossing), and
 stage 4 left's 2,790 m (its passage at 802 m crossing, over a crest), only the road ahead shows, without flicker, and
 the car runs through, nothing of the other passage meeting it; seen in the driving harness, FREE PLAY, a car of the
-catalog's driven to its racing line. Its passages are 1.23 m apart in height at 191 and 1,404 m, 0.84 m at 380 and 1,230
-m and 0.51 m in stage 4 left; stage 5 right's road laid on back crosses its road 10.9 m below it. On stage 4 and 5's
+catalog's driven to its racing line. Its passages are 1.19 m apart in height at 191 and 1,404 m, 0.82 m at 380 and 1,230
+m and 0.51 m in stage 4 left; stage 5 right's road laid on back crosses its road 10.8 m below it. On stage 4 and 5's
 tight bends the driver's line reaches the limits beside the road, on the ground: K sees them in DEV.
 
 ### Its road across
@@ -91,15 +96,15 @@ or ends a second road or its kind is 7 (S 0x3E58): each course's fork, 1,567 m b
 Link joins roads of the same lanes alone (K, 2026-11-08): a replacement K's decision makes, seen at each fork and merge
 as the road widening or narrowing over 12.3 m where the original's changes at once. The limits change at once at the
 record's start there too, so a car in a lane the fork does not take is beyond its new limits there and pushed back onto
-the road (K sees it in DEV). Its bands are its left edge, its body over its lanes and its right edge, each edge 0.55 m
+the road (K sees it in DEV). Its bands are its left edge, its body over its lanes and its right edge, each edge 0.54 m
 beyond the lanes, the road picture's 21 pixels at its nearest row (`chase-hq-road-picture`); each band its base color by
 bank: the edges the stage's first color, the body the road palette entry's first word. The ground beyond them is the
 entry's third word.
 
 Its limits are its main program's: the car held within its record's mask's outermost lanes' centres 0xDE0 laterals out,
-9.0 m beyond the lanes (M 0x8B50), and in a tunnel 0x1E0 out, 0.34 m within them (M 0x9B5A), changing at once at a
+8.84 m beyond the lanes (M 0x8B50), and in a tunnel 0x1E0 out, 0.33 m within them (M 0x9B5A), changing at once at a
 record's start, each change a Section's cut, so that the limits change at a tunnel's ends at once, as the original's do
-(K, 2026-11-08). Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.22 m
+(K, 2026-11-08). Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.19 m
 beyond the lanes, is no boundary of materials. The tunnels' mouths are laid, their posts their bodies ([its
 objects](#chase-hqs-objects)); a car entering a tunnel from beyond them is outside its new limits and pushed back onto
 the road: K sees it in DEV.
@@ -121,7 +126,7 @@ Its road not taken is the fork's other branch as the sub program draws it (`road
 start of the record after the one that begins the fork, its own lanes by its own records' masks about its own P, which
 moves away from the course's by its table's laterals (0xF654, a word each 0x80 positions), right of the course's P where
 the side table (0xF5E4) by the camera's section keeps its sign (the left branch) and left where it negates it (the
-right), to 3,072 laterals (9.34 m) by 0x10000 positions (197 m), where it is drawn no more: beyond its last metre the
+right), to 3,072 laterals (9.17 m) by 0x10000 positions (197 m), where it is drawn no more: beyond its last metre the
 course shows its ground, the other road ending across its width at once. Where the two roads meet again it is not drawn,
 as the original draws no distance there (K, 2026-11-05). It is drawn with the course's road as [two
 roads](original-road-data.md#two-roads) (`compositeOf`), the course's road 0 (the TC0150ROD's road A) and the road not
@@ -147,7 +152,7 @@ start, 3.07 m each (`bankPositions`, S 0x348C), written to the whole line and to
 change across every lane at once. The edge bands change each bank between the stage's two colors and the body between
 the road palette entry's first and second words (6.14 m a period), the ground between its third and fourth words each
 half record (24.57 m a period): each band one Strip across in its base color, its other parts' stripes over it,
-repeated. The body line's lines, at the centre and 3.57 to 3.76 m and 7.20 to 7.38 m either side of it as the nearest
+repeated. The body line's lines, at the centre and 3.51 to 3.69 m and 7.07 to 7.25 m either side of it as the nearest
 row's body line draws them (those beyond three lanes lie under the edge bands), take the body's colors in every bank but
 3 and 7, where no word sets them and they keep the colors the palette starts with (M 0x6B8, 0x6F0): each a dash 3.07 m
 long in every 12.3 m. A line is drawn only within its road's body, clipped where the body's side crosses it, a road's
@@ -260,7 +265,7 @@ Each course's things stand where its main program places them (`chase-hq-objects
 - **Size.** A thing's composer (M 0x45830) takes its row of the projection by its distance (from 0x54100, eight bytes
   each 16 positions; M 0x45868), its zoom (byte 0; M 0x4599C) and its factor across (its word at 4, a lateral's screen
   pixels × 65,536; M 0x45916). At zoom 0x7F a sprite's pixel is a screen pixel: at the nearest row with that zoom, 10.737
-  laterals, 3.26 cm (`chaseHqPixelLaterals`), the Z system's pixel square (its 320 × 240 at 4:3). A picture stands at
+  laterals, 3.21 cm (`chaseHqPixelLaterals`), the Z system's pixel square (its 320 × 240 at 4:3). A picture stands at
   the thing's point where a piece reaches the ground there; 44 kinds' lowest colored rows lie 1 to 32 pixels above it,
   and those float at that height, as the original draws them. The original draws no shadow, and none is drawn.
 - **Bodies.** The main program tests the player's car against the things on its road (M 0x9C56 on). A thing's flags, set
@@ -277,7 +282,7 @@ Each course's things stand where its main program places them (`chase-hq-objects
   they stand without a body until every original's things that fly or break are made movable together ([Courses of the
   originals](NEXT.md#courses-of-the-originals); K, 2026-11-09).
 - **Tunnels and gates.** A tunnel's record (M 0x92F0) lays its walls where its parameter's top bit is set: kind 0x4C0 +
-  its bit 0 left where its bit 2 is set, 0x4E0 + its bit 0 right where its bit 1 is, each 0x600 laterals (4.67 m) beyond
+  its bit 0 left where its bit 2 is set, 0x4E0 + its bit 0 right where its bit 1 is, each 0x600 laterals (4.59 m) beyond
   its outer lane's centre (M 0x9280, 0x926A), at 0, 0xB00 and 0x1600 positions into the record, hit by nothing (the
   course's limits are the tunnel's walls). Else it lays its mouth, 0x1000 positions into the record, centred on its
   outer lanes: kind 0x480, or 0x540 where its parameter's bit 5 is set, plus its parameter's other bits and one for each
@@ -287,7 +292,7 @@ Each course's things stand where its main program places them (`chase-hq-objects
   (`chasehq-sprite-<sprite>`, a palette a line), in the order the original draws them, its middle where it lies across
   the mouth, and the parts of the mouth's posts within its colored columns its body; a mouth is not repeated. A gate's
   record (M 0x9374) lays two middles at P, 0x3DF 0xE80 positions (11.1 m) beyond 0x3DE, each with six posts (its kind
-  less 0x40) one position before it, 0x3000 laterals (9.3 m) apart from 0x800, the two 4.67 m beside P hit from their
+  less 0x40) one position before it, 0x3000 laterals (9.2 m) apart from 0x800, the two 4.59 m beside P hit from their
   own side, the others by nothing. A middle, the concrete across the road, is a band across the road
   ([Strips](original-road-data.md#strips)): its picture once and the columns of its outermost piece beyond each edge
   (`chasehq-<kind>-band`, `-band-mirrored`), floating where the original draws it, the bands as much higher as their

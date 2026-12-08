@@ -1840,9 +1840,9 @@ Besides what its conversion writes, a raised original holds these in the reposit
     road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
 
   Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
-  rule (its lines' number or places). Until each takes this rule (Stage RW), CHASE H.Q. keeps its program's lane step,
-  POLE POSITION II, CONTINENTAL CIRCUS and FINAL LAP 2 a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03),
-  and SUPER HANG-ON and ENDURO RACER their own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
+  rule (its lines' number or places). Until each takes this rule (Stage RW), POLE POSITION II, CONTINENTAL CIRCUS and
+  FINAL LAP 2 a circuit's road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03), and SUPER HANG-ON and ENDURO RACER their
+  own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
 
   A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
   red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the
