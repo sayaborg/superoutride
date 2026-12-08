@@ -81,67 +81,41 @@ arcs and ends at a Section's cut. In STAGE 5 road 1 leaves P at 340,872 and neve
 
 ## Its 3D road
 
-A road's profile records (+0 its flag, the top bit rising; +2 its radius; +6 its height; +0xE its angle) are arcs as
-they are (`arcRoad`, `jaleco/road-heights`): a straight at its record's angle, a vertical arc's angle changing evenly
-along it by its length over its radius, each record from its own angle, so that where one starts at another angle than
-the one before ends at, the road kinks there (by up to 44°). Its angles pass 90° (STAGES 1, 2 and 5). Laid so from each
-stage's first record, its heights keep within 1.5 positions of the table's at each record but at one record of STAGE 2
-(606,891, 58 positions), and within 5 to 30 positions of them laid on (170 in STAGE 2). A profile whose grade's sine
-changed evenly along an arc would depart from these by thousands of positions; its heights are what its screen shows
-([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms)), read from this road.
+A road's profile records (+0 its flag, the top bit rising; +2 its radius; +6 its height; +0xE its angle) give the angle
+where each starts (`arcRoad`, `jaleco/road-heights`, K, 2026-12-09). Its angle is continuous but at its kinks: along a
+record it changes evenly from the record's own angle to the angle the next starts at. Where the next starts a kink
+away from the angle the record's radius reaches there, the record bends at its own radius, up where it rises, and the
+road kinks there (by up to 44°); the last record bends at its own radius. Its heights and level runs are laid from
+these angles.
+
+Its angles are whole units of 2π/65,536, and an arc's end angle is not, so the next record's angle departs from it by
+its tables' rounding, at most 0.0145°, which is no kink of the road. Its kinks are 10° or more. Any bound between the
+two parts them alike: the differences are parted at 0.1°, and one between 0.02° and 3° stops the conversion, up or
+down, under its level marks or not. It is a [rise table's](original-road-data.md#profile-from-a-rise-table) form:
+values at positions joined by curves changing evenly, a difference within a table's rounding counted as no change.
+Its angles pass 90° (STAGES 1, 2 and 5). Laid so from each stage's first record, its heights depart from the table's
+where each record starts by at most 13, 80, 28, 9 and 10 positions in STAGES 1 to 5.
 
 ## Its heights
 
-Its heights are read in parts (`cisco-heat-screen-frames`, `cisco-heat-course`), each stage's road from its start to
-its end: where its profile records are [marked level](#its-rows-run-on-its-code), from its tables as the other 3D
-roads' are; elsewhere [back from its screen](original-road-data.md#profile-from-the-originals-screen) (a screen alone)
-through [its camera](#its-camera) (K, 2026-12-04).
+Its heights are read from its tables, each stage's two roads alike, by one rule (`cisco-heat-course`, K, 2026-12-07):
 
-- **Its parts.** A stage's road is cut at both ends of each run of at least 200 m of the car, its sight, over which its
-  screen shows no hill (no line seen more than a row from its level road's row), so that each such run is a level part
-  and each part's grade from its screen is 0 at its ends, and where its level marks change, so that each part lies
-  wholly under records marked level or wholly not; its two roads' parts are one where their 3D roads are, as in STAGES
-  1 to 3. A part a cell long or less, in whole cells, has no reading of its own: its road runs on straight through it
-  at the grade the part before it ends at (K, 2026-12-05; STAGE 1's and STAGE 5's of 1 m, STAGE 2's of 10 m and STAGE
-  3's of 0.3 m).
-- **Its screen.** A part not marked level is a piece (`screen-pieces`, CISCO HEAT's `STAGE n road r part k`): its
-  screen is its road CPU's rows as its program draws them (R1 0x19F0 to 0x2174), frame by frame every 64 positions of
-  the car. A row k + 1 up from the nearest (91 rows, their depths from R1 0x3234) takes the road's point at its depth
-  ahead of the car, in the road's vertical plane its run level and its height (R1 0x1FA0, by its records' arcs as
-  `arcRoad` lays them), less its point under the car (`$c0044`, `$c0040`, R1 0x1758); its height by the pitch's cosine
-  less its run by its sine (R1 0x2120: `$c0052` and `$c0050`, the pitch the road's angle under the car, R1 0x15EA, and
-  none where the car's record is marked level), times the row's scale over 16,384 (its table 0xB8 bytes on, R1
-  0x216A), is how many whole rows above that row it shows. Its level road is each row where the road keeps its grade;
-  its nearest row is its screen's last. The scales fall by 165.5 a row, a pinhole's of 99.0 rows, not its depths' of
-  92.70, so it draws a rise ahead about 7 % taller near the car than a pinhole would. Its width is its row step, a
-  whole row (`ROW_PARTS`, [Rule](original-road-data.md#profile-from-the-originals-screen)), and its vertical radii a
-  crest's 250 m and a dip's 25 m (`VERTICAL_RADII`, K, 2026-12-04).
-- **Its tables.** A part under records marked level is its 3D road ([its 3D road](#its-3d-road)), as SUPER HANG-ON's,
-  CONTINENTAL CIRCUS's, TOP SPEED's and CHASE H.Q.'s are read ([a 3D road in the
-  ROMs](original-road-data.md#profile-from-the-originals-screen)): its grade a position along it its angle's sine (along
-  an arc changing evenly over each cell or less), times one factor for the original, f = min(its lens ratio, 0.30 ÷ its
-  steepest grade). Its lens ratio is 1.67: its rows' scales draw at a focal length of 374.7 rows of its 224 where its
-  scales and its depths agree, at its nearest row (`focalRows`), over this game's 240 of 240. Its steepest grade under
-  its marks, its angle's tangent, is 53.2 % (STAGE 2's two records of 28° from 198,100 to 228,668), so f is 0.564, its
-  limit (K, 2026-12-05: one factor for the original, as CHASE H.Q.'s; Stage CR decides it, the other originals' being
-  their lens ratios alone, K, 2026-12-06). Only its shape within the part is taken: it is
-  laid on from the height where the part starts, kinking there and where it ends by the difference between its grade and
-  the grades either side.
-- **STAGE 4, a trial.** For K to drive in DEV (CR-8, K, 2026-12-06; K decides after driving it), STAGE 4's two roads
-  are read from their tables at factor 2, as the original's road CPU draws its road 114 m ahead about 2.2 times as high
-  as a pinhole would (CR-7), and keep no vertical radii: its 13 climbs of 16° rise at 55 %. The other stages are as
-  above.
-- **Their joins.** Each piece is laid whole from its part's start and cut only where its road ends, as OUTRUN's tables
-  and ENDURO RACER's cycles are: its cells reach past the part's end, and where they reach into the next part's, the
-  two parts' grade changes add. The course's road then keeps its vertical radii by [the vertical curves'
-  rule](original-road-data.md#vertical-curves), the nearest road within them, so that its kinks and any crest or dip
-  its tables bend tighter are rounded (K, 2026-12-05).
-
-Its parts not marked level are not made from its tables by a formula (K, 2026-12-03), as three trials showed over its
-whole road: each record's table height along its angle's sine times one factor a stage loses STAGE 1's wall after the
-Golden Gate; its angle's changes times its lens ratio as this game's grade's changes, held within ±30 %, makes it rise
-and fall up to 1.5 km and its grade jump by 60 % where its records' angles do; and its angle less its mean over its
-farthest row's depth (20,020 positions) either side makes false slopes of up to +30 % where its tables lie level.
+- **Its grade.** A position along its [3D road](#its-3d-road), its grade is its angle's sine times 2, along a vertical
+  arc changing evenly over each cell or less of it: 2 is the number K chose by driving (K, 2026-12-06 and 2026-12-08)
+  within the span measured for it, 1.6 by its angles and 3.6 by its screen's fraction (Stage FK).
+- **Under its level marks.** Where its records are [marked level](#its-rows-run-on-its-code), its angles are taken as
+  they are. STAGE 4 lies wholly under them.
+- **Elsewhere, levelled.** Each run of records not marked level is cut where its [3D road](#its-3d-road) kinks up,
+  its ends cut too; each piece's angles are taken less its angles' length-weighted median, its grade
+  2 sin(angle − median), its bends within it as they are. The conversion stops where a piece's median is not one
+  angle. Road 2 has 5, 16, 12, 0 and 1 pieces in STAGES 1 to 5; road 1 the same, and in STAGE 2 two more and in STAGE
+  5 one more, each levelled by 0°.
+- **Its limit and radii.** Its grade limit is 60 % (`CISCO_HEAT_GRADE_LIMIT`, K, 2026-12-06), and its vertical radii
+  a steep road's, a crest's 100 m and a dip's 10 m (`VERTICAL_RADII`, K, 2026-12-07). Each stage's course takes the
+  [vertical curves' rule](original-road-data.md#vertical-curves) whole before it is cut into Sections: it holds the
+  course at the limit and rounds its kinks.
+- **Its start.** Each stage's road is at height 0 at position 0. The course laid back before it for its grid and
+  camera, which its tables do not hold, is level (K, 2026-12-08), its road's grade at position 0 a kink there.
 
 ## Its road across
 
@@ -295,7 +269,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   over more where it lies on their inside. The plan is laid again until its turns keep, road 1 lying as P turns. Where
   road 1 jumps back onto P, or is the road not taken from its Section's end, its centre jumps at a Section's cut: its
   picture and the course's limits are held at its own centre to the cut and at P's from it, so that neither sweeps
-  across. Its heights are road 2's read back from its screen ([its heights](#its-heights)), and road 1's where
+  across. Its heights are road 2's from its tables ([its heights](#its-heights)), and road 1's where
   the main program holds the car on road 1, a kink where it changes road by the two grades' difference there. In STAGE 5
   road 1 leaves road 2 at 340,872 and never meets it again, and the main program holds the car on road 1 from 507,330
   past the goal, so the course follows road 1 from 340,872, where the two are last one ([Stage

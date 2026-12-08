@@ -301,7 +301,8 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LANE_METRES`                 | 3.6 m                                  | a lane where an original's four-wheelers run in lanes ([4. Length and time](#4-length-and-time))                                                                                                                                                                                                    |
 | `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four such lanes: the road an original with no lane lines usually draws ([4. Length and time](#4-length-and-time))                                                                                                                                                                 |
-| `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                                               |
+| `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
+| `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
 | `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
 | `PASSAGES_APART`              | 200 m                                  | a road's cells this far apart along it are other passages: ENDURO RACER places no object on one ([its objects](enduro-racer-road-data.md#enduro-racers-objects))                                                                                                                                    |
 | `GATE_ROOM`                   | 2 m                                    | a [Section's cut](#sections-cuts) keeps this far from a gate                                                                                                                                                                                                                                        |
@@ -672,11 +673,12 @@ vertical curves within their least radii; then its mounds; then cut into Section
 
 An original's grades are the road its screen shows, read back through the camera that drew it at this game's focal
 length, within ±30 % (K's limit, 2026-12-02, the real world's steepest streets'; it was 25 %): one rule for every
-original (K, 2026-10-26), every original's road within it, ENDURO RACER's and CISCO HEAT's too. A jump's ramp and a
-dip ([Profile](#profile)) are no grade of the road and lie outside it.
+original (K, 2026-10-26), ENDURO RACER's too. CISCO HEAT's is read from its tables alone, within ±60 % (K,
+2026-12-06; [its heights](cisco-heat-road-data.md#its-heights)). A jump's ramp and a dip ([Profile](#profile)) are no
+grade of the road and lie outside it.
 
 - **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills, TOP SPEED's and CHASE
-  H.Q.'s records' grades, CISCO HEAT's height tables where its records are marked level) is what its screen read back
+  H.Q.'s records' grades) is what its screen read back
   gives: its heights times one factor an original, f = its lens ratio, its focal length over this game's, in screen
   heights (K, 2026-12-06; up is still across, the height's unit), its focal length in metres with a position the
   road's own as laid: as a pinhole original draws a road point, at the same fraction of the screen's height (K,
@@ -685,18 +687,15 @@ dip ([Profile](#profile)) are no grade of the road and lie outside it.
   road, as SUPER HANG-ON's and this game's do, does not tell a long uniform grade on the screen, so its screen read
   again within the limit would change the large form. Where the road is still steeper, the
   [vertical curves](#vertical-curves) hold it at the limit there and nowhere else. The factors are SUPER HANG-ON's
-  0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496; CISCO HEAT's is
-  0.564, its lens ratio within 0.30 ÷ its steepest grade until Stage CR decides it
-  ([its heights](cisco-heat-road-data.md#its-heights)).
-- **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope tables,
-  CISCO HEAT's height tables where its records are not marked level) is read back piece by piece: each piece, of the
+  0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496. CISCO HEAT's tables
+  take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)).
+- **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
+  tables) is read back piece by piece: each piece, of the
   roads this game allows, the flattest within its width of the road that looks nearest the original, the original's
   row step (K, 2026-12-03 to 2026-12-05; Solve and Rule below). OUTRUN and TURBO OUTRUN bend their 512 lines on the
   screen, which no camera does, so they are read through this game's camera (a lens ratio of 1); ENDURO RACER draws
   through a level camera (its horizon does not move), and is read through it at this game's focal length; so does FINAL
-  LAP 2, whose slope spaces its lines as a level camera sees a grade ahead. CISCO HEAT draws through a camera that tilts
-  with the road, pitched by its grade under the car, and is read through one that tilts alike at this game's focal
-  length: its screen shows how the road bends ahead of the car, not a long uniform grade.
+  LAP 2, whose slope spaces its lines as a level camera sees a grade ahead.
 
 OUTRUN's screen is no camera's picture (K, 2026-12-04). Its sub CPU builds its window of 512 lines by summing
 slopes (S 0x1F00–0x2208, its segments laid at S 0x1F22), the nearest line on row 223 (`move.w #$df,d0`, S 0x1174):
@@ -1043,18 +1042,17 @@ does not promise the height: the minimax lines' departures leave it to drift by 
 
 An original's road bends up and down no tighter than its least radii, its own in one table (`VERTICAL_RADII`), both
 the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's, and its grade lies within its
-limit, every original's `GRADE_LIMIT` for now (K, 2026-12-06):
+limit, every original's `GRADE_LIMIT` but CISCO HEAT's, `CISCO_HEAT_GRADE_LIMIT` (K, 2026-12-06):
 
 | Group             | Originals                                                  | Crest | Dip  |
 | ----------------- | ---------------------------------------------------------- | ----- | ---- |
 | Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II          | 600 m | 60 m |
 | Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q. | 500 m | 50 m |
-| Steep or off-road | ENDURO RACER                                               | 100 m | 10 m |
+| Steep or off-road | ENDURO RACER, CISCO HEAT                                   | 100 m | 10 m |
 
 A group's crest is the radius on which a car at the speed its kind of road is driven at is just weightless, v² = g·r:
 a circuit's 276 km/h, a public road's 252 km/h, a steep or off-road course's 113 km/h; its dip a tenth of its crest
-(K, 2026-12-07, `CREST_RADII`, `DIP_SHARE`). CISCO HEAT's are Stage CR's to set: a crest's 250 m and a dip's 25 m until
-then (K, 2026-12-04).
+(K, 2026-12-07, `CREST_RADII`, `DIP_SHARE`).
 
 A car may still leave the road past a dip. Each original's road with radii takes the rule whole, before its mounds are
 added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's

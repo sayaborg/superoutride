@@ -2397,10 +2397,6 @@ Left by the stages that raised them, beside what follows:
   (patches) set the road's surface effect for 12 frames while the car is on them, which draws a spray at the car and
   changes no driving ([Effect](outrun-road-data.md#strips-and-patches)); the other originals' are read when one is made.
 
-- CISCO HEAT, CR-8 (K, 2026-12-06): STAGE 4 is a trial for K to drive in DEV, its tables' grades doubled and no
-  vertical radii ([Its heights](cisco-heat-road-data.md#its-heights)). K decides after driving it whether it stays and
-  what rule every stage takes; then `TRIAL` in `ciscoHeatCourses` goes.
-
 - OUTRUN: K's video taking the left road every time is not awaited; when it comes, kinds 3 and 4 and the forks' sides
   are checked again. RD-6e: music, local originals of the tracks from K's four MAME recordings once they come. The
   planner's driver overturns near COCONUT BEACH's fork, outrun-a's at about tick 6710, and outrun-e's is blocked and
