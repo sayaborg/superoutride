@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { admitModels } from '../../tools/road-data/shared/course-models.ts';
-import { profileOf, withinRise } from '../../tools/road-data/shared/road-profile.ts';
+import { profileOf } from '../../tools/road-data/shared/road-profile.ts';
 import { lapHeights } from '../../tools/road-data/final-lap-2/final-lap-2-course.ts';
 import { INTERVAL_UNITS, INTERVALS, LAP_UNITS } from '../../tools/road-data/final-lap-2/final-lap-2-road.ts';
 
@@ -70,39 +70,6 @@ test('a lap of runs laid at different lengths keeps its grade where they meet, a
   assert.ok(Math.abs(road.grade(length) - road.grade(0)) <= 1e-9, "the lap's grade does not close");
 });
 
-/** A closed lap 1,000 m long rising `rise` m and falling back. */
-const hill = (rise) => ({
-  bends: [
-    { from: 0, to: 250, curvature: (4 * rise) / 250 / 500 },
-    { from: 250, to: 750, curvature: (-8 * rise) / 250 / 500 / 2 },
-    { from: 750, to: 1000, curvature: (4 * rise) / 250 / 500 },
-  ],
-  kinks: [],
-});
-
-/** A profile's highest less its lowest, every 0.01 m over `[0, length]`. */
-const apart = (road, length) => {
-  const profile = profileOf(road.bends, [], road.kinks);
-  const heights = Array.from({ length: length * 100 + 1 }, (_, k) => profile.height(k / 100));
-  return Math.max(...heights) - Math.min(...heights);
-};
-
-test("a lap rising and falling farther than its model's elevation is taken within it, exactly", () => {
-  const road = hill(30);
-  const within = withinRise(road, 1000, 12.8);
-  assert.ok(within.factor < 1);
-  assert.ok(Math.abs(apart(within.road, 1000) - 12.8) <= 1e-9, `${apart(within.road, 1000)} m apart`);
-  const profile = profileOf(within.road.bends, [], within.road.kinks);
-  assert.ok(Math.abs(profile.height(1000)) <= 1e-9, 'the lap closes');
-});
-
-test("a lap within its model's elevation is left as it is", () => {
-  const road = hill(10);
-  const within = withinRise(road, 1000, 40.4);
-  assert.equal(within.factor, 1);
-  assert.equal(within.road, road);
-});
-
 /** A circle 50 m about its centre, two half-circles from its start line: a segment from `from` to `to` (radians). */
 const half = (from, to, s) => ({
   type: 'arc',
@@ -128,7 +95,6 @@ const circle = (extra) => [
       game_course: 'A CIRCLE',
       geometric_length_2d_m: 100 * Math.PI,
       start_pose: { x_m: 0, y_m: 0, heading_rad: Math.PI / 2 },
-      elevation_m: 12.8,
       ...extra,
       segments: [half(0, Math.PI, 0), half(Math.PI, 2 * Math.PI, 50 * Math.PI)].map((s) => ({
         ...s,
@@ -140,10 +106,7 @@ const circle = (extra) => [
   },
 ];
 
-test("a model's course and elevation are read from its layout, which must give a positive elevation", () => {
+test("a model's course is read from its layout", () => {
   const model = admitModels(circle({})).get('circle');
   assert.equal(model.course, 'AN ORIGINAL A CIRCLE');
-  assert.equal(model.elevation, 12.8);
-  for (const elevation_m of [undefined, 0, -1, Infinity, Number.NaN, '12.8'])
-    assert.throws(() => admitModels(circle({ elevation_m })), /elevation/);
 });

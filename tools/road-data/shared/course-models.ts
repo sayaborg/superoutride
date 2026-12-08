@@ -1,9 +1,9 @@
 /**
  * The courses' models ([Original road data](../../../docs/original-road-data.md#a-lap-on-its-model)): K's course
  * sources (2026-11-08, `course-sources/`, as K gave them), each circuit's layout of its original's years drawn at real
- * size in straights and arcs from its start line (K's estimate), with its circuit's elevation, read once and admitted:
- * each segment's geometry agrees with itself and its stations, each joins the next, the last the first, in place and
- * heading, the first leaves the start pose, and the elevation is a positive length.
+ * size in straights and arcs from its start line (K's estimate), read once and admitted: each segment's geometry
+ * agrees with itself and its stations, each joins the next, the last the first, in place and heading, and the first
+ * leaves the start pose.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { requireInput } from '../../authoring/authoring-error.js';
@@ -18,8 +18,6 @@ export interface CourseModel {
   readonly turns: number;
   /** Its geometry as the file holds it, for the solved laps' digests. */
   readonly geometry: unknown;
-  /** Its circuit's elevation, its highest point less its lowest, metres. */
-  readonly elevation: number;
 }
 
 /** A layout's document as read: its file's name without `.json`, where it is read from, and its content. */
@@ -104,7 +102,7 @@ function readModels() {
 
 /**
  * The models of the layouts' documents (schema 3.0), admitted: each its file's name its id, its course its original's
- * and its name, its elevation a positive length, its segments' stations running from 0 to its length.
+ * and its name, its segments' stations running from 0 to its length.
  */
 export function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<string, CourseModel> {
   const models = new Map<string, CourseModel>();
@@ -124,7 +122,6 @@ export function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<st
     );
     requireInput(layout.id === name, `${at}/id`, "A layout's id is its file's name");
     requireInput(!models.has(layout.id), `${at}/id`, 'One layout an id');
-    requireInput(isLength(layout.elevation_m), `${at}/elevation_m`, 'An elevation is a positive length');
     const pose = layout.start_pose;
     requireInput(
       pose.x_m === 0 && pose.y_m === 0 && typeof pose.heading_rad === 'number' && Number.isFinite(pose.heading_rad),
@@ -179,7 +176,6 @@ export function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<st
         path,
         turns: Math.round(turning),
         geometry: layout.segments,
-        elevation: layout.elevation_m,
       }),
     );
   }

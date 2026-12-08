@@ -262,22 +262,19 @@ a lap a piece (`final-lap-2-screen-frames`):
   length as laid, less their mean over the lap, so that the lap closes in height (K, 2026-11-06); from the line round
   the lap. A run laid longer than its table's at the mean interval rises or falls the more, one laid shorter the less,
   and the grade does not step where two runs meet.
-- **Within its model.** Where a course with a model would rise and fall farther than its circuit's elevation ([its
-  models](#its-models)), all its grades are taken times one factor so that its highest and lowest lie exactly that far
-  apart (K, 2026-11-06).
 
 The laps as solved (looks in rows of the original's 224, both ways; the level road's for comparison; the vertical
-curves the piece's; the factors a lap's and its model's; heights from the line's, as laid; the solve's time on one
+curves the piece's; the factor a lap's; heights from the line's, as laid; the solve's time on one
 thread):
 
-| Course | Look (level road's) | Vertical curves | Factors (a lap; its model) | Steepest | Highest; lowest | Solved in |
-| ------ | ------------------- | --------------- | -------------------------- | -------- | --------------- | --------- |
-| JAPAN  | 2.246 (7.314)       | 14              | 0.494; 1                   | 5.6 %    | +17.6; −10.5 m  | 886 s     |
-| MONACO | 1.039 (11.339)      | 3               | 0.874; 0.449               | 4.8 %    | +28.5; −13.5 m  | 1,031 s   |
-| ITALY  | 1.189 (10.125)      | 3               | 0.508; 0.187               | 1.0 %    | +0.5; −12.3 m   | 783 s     |
-| USA    | 1.306 (15.139)      | 2               | 1; —                       | 10.6 %   | +65.2; −68.7 m  | 804 s     |
+| Course | Look (level road's) | Vertical curves | Factor (a lap) | Steepest | Highest; lowest | Solved in |
+| ------ | ------------------- | --------------- | -------------- | -------- | --------------- | --------- |
+| JAPAN  | 2.246 (7.314)       | 14              | 0.494          | 4.0 %    | +12.5; −7.6 m   | 886 s     |
+| MONACO | 1.039 (11.339)      | 3               | 0.874          | 9.6 %    | +62.7; −19.1 m  | 1,031 s   |
+| ITALY  | 1.189 (10.125)      | 3               | 0.508          | 4.7 %    | +2.1; −54.3 m   | 783 s     |
+| USA    | 1.306 (15.139)      | 2               | 1              | 9.8 %    | +57.6; −61.0 m  | 804 s     |
 
-JAPAN's two passages where it crosses itself lie at 7.3 m and 7.7 m.
+JAPAN's two passages where it crosses itself (2,580.1 m and 4,928.2 m) lie at 5.3 m and 5.9 m.
 
 ### Its skies
 

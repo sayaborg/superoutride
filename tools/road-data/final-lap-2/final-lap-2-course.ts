@@ -12,7 +12,7 @@ import { GRADE_LIMIT, PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-cons
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { monotoneCubic } from '../shared/monotone-cubic.js';
-import { profileOf, withinRise, type Bend, type Profile } from '../shared/road-profile.js';
+import { profileOf, type Bend, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { screenPieces, steepestGrade, type Piece } from '../shared/screen-pieces.js';
 import { requireInput } from '../../authoring/authoring-error.js';
@@ -401,11 +401,7 @@ export function finalLap2Courses(set: RomSet) {
     const pieces = curvePlan(intervals, scale);
     const station = lapStations(lap.intervals, line);
     const laidHeights = lapHeights(lapPiece(c), unit, station, length, line);
-    // A course with a model, within its circuit's elevation ([A course's
-    // model](../../../docs/original-road-data.md#rules-of-the-originals)).
-    const model = MODELS.has(c) ? courseModel(MODELS.get(c)!, `FINAL LAP 2 ${names[c]}`) : undefined;
-    const within = model ? withinRise(laidHeights, length, model.elevation) : { road: laidHeights, factor: 1 };
-    const road = within.road;
+    const road = laidHeights;
     const columns = leftEdges(p, c, tiles, palette, across);
     const left = columns.map((column) => (column - across.centre) * metres);
     const right = across.edges[1].middle;
@@ -576,8 +572,8 @@ export function finalLap2Courses(set: RomSet) {
       heights: {
         ...heightsReport(laidProfile(laid.heights), length),
         ...curveReport(laid.heights),
-        // The grades' factors: the lap's (its length by the clock over its length as laid) and its model's.
-        factors: { lap: round3(laidHeights.factor), model: model ? round3(within.factor) : null },
+        // The grades' factor: the lap's, its length by the clock over its length as laid.
+        factor: round3(laidHeights.factor),
       },
       ...(edges && {
         narrowest: {

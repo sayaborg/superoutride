@@ -228,9 +228,9 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   2026-11-04): its curve table's corners at their sharpness and in their order, and its straights, only their lengths
   moved so that its lap closes nearest its model, the circuit the original drew, in the shape its lengths and corners
   show, at real size in straights and arcs; its lap's length is its model's in place of the clock's. What its ROMs
-  place keeps its curve table position on the lap as moved; what repeats keeps its length. Where it has heights, its
-  highest and lowest lie at most its circuit's elevation apart (its model's): where its grades would part them farther,
-  all are taken times one factor so that they lie exactly so far apart (K, 2026-11-06).
+  place keeps its curve table position on the lap as moved; what repeats keeps its length. Where it has heights, they
+  are its original's, its circuit's elevation no bound on them: the game's look comes first (K, 2026-12-08; it was
+  2026-11-06).
 - **Canon and constants.** What a course's ROMs determine, by constants and rules, is its canon, not adjusted
   afterwards (K, 2026-10-23). A course follows from its parent set and its constants, and a course with a model from
   its model too ([A lap on its model](#a-lap-on-its-model)): a value the ROMs hold is read
@@ -602,10 +602,10 @@ Where K changes an original's road width, its courses with a model are solved ag
 fourteen layouts, all used. Each layout is a circuit's centreline over the years its original took it as lines and arcs
 at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's estimate,
 its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with its
-circuit's elevation, its highest point less its lowest (`elevation_m`), which only an original with heights uses (FINAL
-LAP 2's and CONTINENTAL CIRCUS's). Its reader admits each segment's geometry against itself and its stations, its joins
-in place and heading, its first segment leaving its start pose, and its elevation as a positive length; a model's course
-is its file's original and course, which its conversion checks. Each original's chapter names its models' sources; the
+circuit's elevation, its highest point less its lowest (`elevation_m`), K's, which no conversion reads (K, 2026-12-08).
+Its reader admits each segment's geometry against itself and its stations, its joins in place and heading, and its
+first segment leaving its start pose; a model's course is its file's original and course, which its conversion
+checks. Each original's chapter names its models' sources; the
 files hold them whole.
 
 ### A road laid out
@@ -665,9 +665,8 @@ lap holds its intervals exactly.
 
 ## The road's profile
 
-The road's heights: its grades read back from the original's screen, or a 3D road's rises times its factor; a course
-with a model's within its circuit's elevation; then its vertical curves within their least radii; then its mounds; then
-cut into Sections.
+The road's heights: its grades read back from the original's screen, or a 3D road's rises times its factor; then its
+vertical curves within their least radii; then its mounds; then cut into Sections.
 
 ### Profile from the original's screen
 
@@ -1109,8 +1108,7 @@ curves](#vertical-curves)' radii, and its jumps and dips on them, in that order,
   its chapter says ([ENDURO RACER's course](enduro-racer-road-data.md#enduro-racers-course), Profile).
 - **The grade** is the pieces' summed, level outside them, the height carried along the road (`bendOf`, `profileOf`,
   a change running past either end left out, broken at the Sections' cuts; a closed one keeps its grade at the line as
-  a kink at 0): the road's heights are the ROMs' (a course with a model's within its circuit's elevation, [A course's
-  model](#rules-of-the-originals)), and where it passes over itself its passages may meet
+  a kink at 0): the road's heights are the ROMs', and where it passes over itself its passages may meet
   (K, 2026-11-02); the road's start and
   end may differ in height (K, 2026-10-23). Where two pieces overlap (one past a leg's end over the next leg's) their
   grades add, a choice, as the original never shows both; past the road's end a piece is cut.

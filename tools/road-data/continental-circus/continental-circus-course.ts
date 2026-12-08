@@ -19,7 +19,7 @@ import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
-import { bendOf, profileOf, withinRise, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
+import { bendOf, profileOf, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import type { Band, Material, SurfacePart, SurfaceStrip } from '../shared/road-surface.js';
 import { arrangements, drawnIntervals, shownPieces, type FeatureEdge, type RoadPicture } from '../shared/two-roads.js';
@@ -463,7 +463,6 @@ export function continentalCircusCourses(set: RomSet) {
       laid,
       station,
       heights,
-      inputs,
       zones,
       pits,
       things,
@@ -500,16 +499,14 @@ export function continentalCircusCourses(set: RomSet) {
   const levels = pitLaneLevels(main, attributes.openWords);
   const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
   const accountCourses: AccountCourse[] = [];
-  const courses = laps.map(({ id, c, name, lap, laid, station, heights, inputs, zones, pits, things, screenBands }) => {
+  const courses = laps.map(({ id, c, name, lap, laid, station, heights, zones, pits, things, screenBands }) => {
     const { length, scale, report } = laid;
     const mean = length / lap.length;
     const pieces = curvePlan(laid.intervals, scale);
-    const model = inputs.model;
     // Its grades' factor: the lens ratio, its eye's rows at a distance over its screen's, a position its lap's mean as
     // laid (K, 2026-12-06 and 2026-12-08).
     const factor = lensRatio(mean / unit, SCREEN_ROWS);
-    const within = withinRise(times(heights, factor), length, model.elevation);
-    const road = within.road;
+    const road = times(heights, factor);
     // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
     // a period takes, the rest the surface's Strips repeated at the period at the lap's mean position, from the race's
     // first lap's place of its line (K, 2026-11-10).
@@ -708,7 +705,6 @@ export function continentalCircusCourses(set: RomSet) {
     });
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
-    const scaled = factor * within.factor;
     const asLaid = laidProfile(course.heights);
     return {
       course: `courses/${id}.course.json`,
@@ -758,11 +754,10 @@ export function continentalCircusCourses(set: RomSet) {
         ...heightsReport(asLaid, length),
         ...curveReport(course.heights),
         runs: heights.runs,
-        // The model's factor, and the most the grade and the height depart from the ROM's, as laid.
-        factor: round3(within.factor),
+        // The most the grade and the height depart from the ROM's, as laid.
         departs: {
-          grade: round3(heights.departure.grade * scaled),
-          height: round3(heights.departure.height * scaled),
+          grade: round3(heights.departure.grade * factor),
+          height: round3(heights.departure.height * factor),
         },
         // Where it crosses itself, its two passages' stations and heights.
         passages: crossings(pieces, length, PASSAGE_STEP).map((x) => ({
