@@ -129,7 +129,7 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
   assert.match(result.diagnostics[0].path, /\/classes\/0\/entries\/2\/appears\/offset$/);
 });
 
-test("stage 1's rival appears once the player passes its point: behind the player on its lane, faster by the closing", async () => {
+test("stage 1's rival appears once the player passes its point: ahead of the player on its lane, faster by the closing", async () => {
   // RENDEZVOUS IN OUTRUN A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
   const run = await raceOf('a');
   const { race, route, entries } = run;
@@ -146,14 +146,14 @@ test("stage 1's rival appears once the player passes its point: behind the playe
   }
   assert.ok(esprit.present, 'the rival appears');
   const player = race.player.actor.vehicle;
-  const { course: place, speed } = esprit.actor.vehicle;
+  const { course: place, longitudinalSpeed } = esprit.actor.vehicle;
   const occurrence = route.at(place.s);
   assert.equal(occurrence.section.id, appears.section);
   assert.ok(player.course.s - occurrence.start >= appears.at);
-  // As it settles on the road (a grade's millimetres).
-  assert.equal(appears.offset, -10);
-  assert.ok(Math.abs(place.s - player.course.s - appears.offset) < 0.01);
-  assert.ok(Math.abs(speed - player.speed - APPEARANCE_CLOSING) < 0.01);
+  // As it settles on the road, the right road climbing 6° there: a few centimetres. Its speed along its axis.
+  assert.equal(appears.offset, 50);
+  assert.ok(Math.abs(place.s - player.course.s - appears.offset) < 0.05);
+  assert.ok(Math.abs(longitudinalSpeed - player.longitudinalSpeed - APPEARANCE_CLOSING) < 0.01);
   // On the right road, at its lane's centre.
   const at = place.s - occurrence.start;
   const lane = laneOf(occurrence.section, appears.lane);
@@ -179,13 +179,11 @@ function closing(occurrence, laneId) {
 }
 
 for (const road of ROADS)
-  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: every rival of stages 2 to 5 appears on the road coming in before it closes, the player at 30 and 60 m/s`, async (t) => {
+  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: every rival appears on its road coming in before it closes, the player at 30 and 60 m/s`, async (t) => {
     for (const speed of [30, 60]) {
       const run = await raceOf(road);
       const { race, route, entries } = run;
-      const waiting = new Map(
-        race.rivals.map((rival, i) => [rival, entries[i]]).filter(([, e]) => e.appears.section !== 'coconut-beach'),
-      );
+      const waiting = new Map(race.rivals.map((rival, i) => [rival, entries[i]]));
       const seen = [];
       let s = null;
       for (let tick = 0; tick < 1200 / SIM_DT && waiting.size; tick++) {
@@ -207,18 +205,18 @@ for (const road of ROADS)
           assert.ok(ahead > 0 && ahead <= entry.appears.offset + 0.01, `${ahead.toFixed(2)} m ahead`);
           // On the road coming in: its lane is not on the road the player drives.
           assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
-          // Stage 5's queue: once the last has appeared, from the front GTO, COUNTACH, 911 Turbo, Turbo Esprit.
+          // Stage 5's queue: once the last has appeared, from the front COUNTACH, 911 Turbo, Turbo Esprit; with the
+          // GTO of stage 4 driving on, the player and four rivals.
           if (entry.stages.first === 4 && entry.appears.offset === 50) {
             const queue = [...race.rivals]
               .filter((r, i) => r.present && entries[i].stages.first === 4)
               .sort((p, q) => q.actor.vehicle.course.s - p.actor.vehicle.course.s)
               .map((r) => r.actor.model.compiledVehicle.id);
-            assert.deepEqual(queue, [
-              'FERRARI_GTO_1984',
-              'COUNTACH_5000_QV_1985',
-              '911_TURBO_3_3_1986',
-              'TURBO_ESPRIT_1984',
-            ]);
+            assert.deepEqual(queue, ['COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984']);
+            assert.deepEqual(
+              race.rivals.filter((r) => r.present).map((r) => r.actor.model.compiledVehicle.id),
+              ['FERRARI_GTO_1984', 'COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984'],
+            );
           }
         }
       }
@@ -231,6 +229,34 @@ for (const road of ROADS)
         );
     }
   });
+
+test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 5 to the goal", async () => {
+  // RENDEZVOUS IN OUTRUN A, the player at 60 m/s to the goal.
+  const run = await raceOf('a');
+  const { race, entries } = run;
+  const index = entries.findIndex((e) => e.vehicle === 'FERRARI_GTO_1984');
+  assert.deepEqual(entries[index].stages, { first: 3, last: 5 });
+  const gto = race.rivals[index];
+  const presence = [];
+  let s = null;
+  let joined = false;
+  let inFive = false;
+  for (let tick = 0; tick < 1200 / SIM_DT && race.outcome.status !== 'GOAL'; tick++) {
+    if (race.outcome.status === 'RUNNING') {
+      s = (s ?? race.player.actor.vehicle.course.s) + 60 * SIM_DT;
+      placePlayer(run, s, 60);
+    }
+    race.advance(null);
+    presence.push(...race.presenceEvents.filter((e) => e.competitorId === gto.id));
+    joined ||= gto.present;
+    // Once it has joined, it is there to the goal.
+    if (joined && race.outcome.status === 'RUNNING') assert.ok(gto.present, `gone in STAGE ${race.stage}`);
+    if (race.stage === 5) inFive = true;
+  }
+  assert.equal(race.outcome.status, 'GOAL');
+  assert.ok(inFive);
+  assert.deepEqual(presence, [{ competitorId: gto.id, kind: 'join' }]);
+});
 
 test("a rival leaves the run at once where the player passes its last stage's parting first", async () => {
   // RENDEZVOUS IN OUTRUN A: the player holds 30 m ahead of stage 1's Turbo Esprit from its appearance, so that the

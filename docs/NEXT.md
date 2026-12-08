@@ -186,9 +186,12 @@ K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on the
 - RO-4, done (K, 2026-12-07: the rivals joined late): `behind` became `offset` (series version 26), ahead positive and
   behind negative. Stages 2 to 4's rivals appear 50 m ahead, stage 5's GTO, COUNTACH, 911, ESPRIT 86, 74, 62 and 50 m
   ahead, each seen on the road coming in joining the player's road; stage 1's stays 10 m behind. A message shows 5 s.
+- RO-5, done (K, 2026-12-08): stage 1's rival also appears 50 m ahead, from 1130 m into COCONUT BEACH, 116 m before
+  the median closes; the GTO runs from stage 4 to the GOAL; three come back at stage 5, COUNTACH +74 (ALL: "Miss us?"),
+  911 +62 and ESPRIT +50.
 
-Provisional, K to set in DEV: the offsets (stage 1 −10 m; stages 2 to 4 +50 m; stage 5 +86, +74, +62, +50 m), the
-closing speed Δ (8 m/s), stage 1's point (100 m beyond GO) and the messages' 5 s. For K to look at in DEV: the rivals
+Provisional, K to set in DEV: the offsets (stages 1 to 4 +50 m; stage 5 +74, +62, +50 m), the closing speed Δ
+(8 m/s), stage 1's point (1130 m into COCONUT BEACH) and the messages' 5 s. For K to look at in DEV: the rivals
 seen ahead on the road coming in and joining before the roads become one, stage 5's queue, the partings both ways and
 the messages.
 
@@ -1082,8 +1085,8 @@ four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). 
   piece on OUTRUN's roads too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage
   RS), more often with the rivals; the RENDEZVOUS-only start road's numbers left with it (Stage RO). To be measured
   again on OUTRUN's roads with the rivals once AP-2 is in.
-- Provisional, K to set in DEV: the name; the appearances' points, distances behind (10 m; stage 5's 10 to 46 m) and
-  closing speed (8 m/s), stage 1's place (`coconut-beach` lane `e`, 100 m beyond GO) (Stage RO); stage 5's order; the
+- Provisional, K to set in DEV: the name; the appearances' points, offsets and closing speed, stage 1's place
+  (`coconut-beach` lane `e`, 1130 m in) (Stage RO); stage 5's order; the
   motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the
   rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24,
   the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.

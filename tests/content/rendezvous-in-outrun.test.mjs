@@ -55,37 +55,37 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
     );
     assert.equal(runClass.timeMargin, outrun.classes[k].timeMargin);
     // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
-    // passes 100 m beyond GO (the grid's front slot, 186 m in); stage n's after it where the road comes in at the fork
-    // before stage n, on its centre lane, from the fork Section's start, 50 m ahead of the player (stage 1's 10 m
-    // behind); each from STAGE n to its fork.
+    // passes 1130 m into the Section, 116 m before the median closes; stage n's after it where the road comes in at
+    // the fork before stage n, on its centre lane, from the fork Section's start; each 50 m ahead of the player, from
+    // STAGE n to its fork, the GTO of stage 4 on to the goal.
     const course = document(runClass.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins.length, 4);
     const centre = (section) => (laneIds(section).includes('h') ? 'h' : 'k');
     const at = (n) =>
       n === 0
-        ? { section: 'coconut-beach', at: 286, lane: 'e' }
+        ? { section: 'coconut-beach', at: 1130, lane: 'e' }
         : { section: joins[n - 1].id, at: 0, lane: centre(joins[n - 1]) };
-    // At stage 5 all four come back where the road comes in, one behind another on its centre lane at the car grid's
-    // 12 m, from the front the GTO, the Countach, the 911 Turbo and the Turbo Esprit, 86 to 50 m ahead of the player;
+    // At stage 5 the other three come back where the road comes in, one behind another on its centre lane at the car
+    // grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit, 74 to 50 m ahead of the player;
     // they drive to the goal.
-    const queue = [...rivals].reverse();
+    const queue = rivals.slice(0, 3).reverse();
     assert.deepEqual(
       others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.appears]),
       [
         ...rivals.map((vehicle, n) => [
           vehicle,
           own(vehicle),
-          { first: Math.max(1, n), last: n + 1 },
+          { first: Math.max(1, n), last: n === 3 ? 5 : n + 1 },
           null,
-          { ...at(n), offset: n === 0 ? -10 : 50 },
+          { ...at(n), offset: 50 },
         ]),
         ...queue.map((vehicle, n) => [
           vehicle,
           own(vehicle),
           { first: 4, last: 5 },
           null,
-          { ...at(4), offset: 86 - 12 * n },
+          { ...at(4), offset: 74 - 12 * n },
         ]),
       ],
     );
@@ -118,12 +118,12 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   }
 });
 
-test('every class shows the same messages: each stage 1 to 4 rival, by its name, joins and parts; at 5 all say one', () => {
+test('every class shows the same messages: each stage 1 to 3 rival, by its name, joins and parts, the GTO joins; at 5 all say one', () => {
   const lines = {
     TURBO_ESPRIT_1984: ['Hey there! Mind if I tag along?', 'This is me. Take it easy, mate.'],
     '911_TURBO_3_3_1986': ["Nice car. Let's see what it can do.", 'Good drive. Until next time.'],
     COUNTACH_5000_QV_1985: ['Ciao, bello! Room for one more?', "Arrivederci! Don't miss me too much!"],
-    FERRARI_GTO_1984: ['Some roads are too good to drive alone.', 'Keep the sunset for me. Ciao.'],
+    FERRARI_GTO_1984: ['Some roads are too good to drive alone.'],
   };
   const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
   const nameOf = (id) => {
@@ -131,8 +131,8 @@ test('every class shows the same messages: each stage 1 to 4 rival, by its name,
     return `${manufacturer} ${model}`;
   };
   for (const runClass of series.classes) {
-    // Each rival joins and parts in turn, the four of stage 5 joining together: the run shows each message for its
-    // time, one at a time, in that order.
+    // Each rival joins and parts in turn, the GTO only joining, the three of stage 5 joining together: the run shows
+    // each message for its time, one at a time, in that order.
     const rivals = runClass.entries.slice(1);
     const entries = rivals.map((entry, i) => ({
       id: `r${i}`,
@@ -140,7 +140,8 @@ test('every class shows the same messages: each stage 1 to 4 rival, by its name,
     }));
     const ids = rivals.map((_, i) => `r${i}`);
     const events = [
-      ...ids.slice(0, 4).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [{ competitorId: id, kind: 'part' }]]),
+      ...ids.slice(0, 3).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [{ competitorId: id, kind: 'part' }]]),
+      [{ competitorId: ids[3], kind: 'join' }],
       ids.slice(4).map((id) => ({ competitorId: id, kind: 'join' })),
     ];
     const shown = [];
@@ -155,13 +156,7 @@ test('every class shows the same messages: each stage 1 to 4 rival, by its name,
     }
     assert.deepEqual(
       shown.map(({ speaker, text }) => [speaker, text]),
-      [
-        ...Object.entries(lines).flatMap(([id, [join, part]]) => [
-          [nameOf(id), join],
-          [nameOf(id), part],
-        ]),
-        ['ALL', 'Miss us?'],
-      ],
+      [...Object.entries(lines).flatMap(([id, said]) => said.map((text) => [nameOf(id), text])), ['ALL', 'Miss us?']],
       runClass.title,
     );
   }

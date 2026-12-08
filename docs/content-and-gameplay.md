@@ -1223,21 +1223,23 @@ lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed
 stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster than the player
 ([Race time and events](#race-time-and-events); its places for now, K to set them in DEV). Stage 1's appears on COCONUT
-BEACH's right road, lane e, 10 m behind the player once it passes 100 m beyond GO, and so comes past it on that road,
-about 1 km long. Each later one appears where its stage's road comes in, 50 m ahead of the player once it passes the
+BEACH's right road, lane e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median
+closes (1248 m in), and so is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one
+appears where its stage's road comes in, 50 m ahead of the player once it passes the
 start of the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362), on the road coming in's
 centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the Section), and is seen
-ahead of the player joining its road before the roads become one, about 120 m in (K, 2026-12-07). It parts at its
-stage's fork, whichever of it and the player passes there first: first, it turns into the
-road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. At stage 5's
-head all four come back by the same rule, written as four more entries of the same vehicles, from STAGE 5 to the GOAL:
-one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the GTO, the Countach,
-the 911 Turbo and the Turbo Esprit (86, 74, 62 and 50 m ahead of the player), each appearing as its place first holds
-it, and they drive to the goal. In every class each rival of stages 1 to 4, named by its vehicle, says a line as it
-joins and another as it parts (K, 2026-12-07): the Turbo Esprit "Hey there! Mind if I tag along?" and "This is me. Take
-it easy, mate."; the 911 Turbo "Nice car. Let's see what it can do." and "Good drive. Until next time."; the Countach
-"Ciao, bello! Room for one more?" and "Arrivederci! Don't miss me too much!"; the GTO "Some roads are too good to drive
-alone." and "Keep the sunset for me. Ciao.". At stage 5 the GTO's entry alone says one, as ALL: "Miss us?"; none parts.
+ahead of the player joining its road before the roads become one, about 120 m in (K, 2026-12-07). Stages 1 to 3's
+rivals part at their stage's fork, whichever of it and the player passes there first: first, it turns into the
+road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. The GTO drives
+on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three come back by the same rule, written as
+three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
+lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
+the player), each appearing as its place first holds it, and they drive to the goal with the GTO. In every class each
+rival of stages 1 to 3, named by its vehicle, says a line as it joins and another as it parts (K, 2026-12-07): the
+Turbo Esprit "Hey there! Mind if I tag along?" and "This is me. Take it easy, mate."; the 911 Turbo "Nice car. Let's
+see what it can do." and "Good drive. Until next time."; the Countach "Ciao, bello! Room for one more?" and
+"Arrivederci! Don't miss me too much!". The GTO says "Some roads are too good to drive alone." as it joins. At stage 5
+the Countach's entry alone says one, as ALL: "Miss us?"; none parts.
 Its traffic is one group, in the lanes, at 6 a kilometre and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
 for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
 of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track

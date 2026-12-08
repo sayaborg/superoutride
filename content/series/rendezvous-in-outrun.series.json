@@ -38,9 +38,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -108,7 +108,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -121,31 +121,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wilderness-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -164,7 +139,13 @@
             "lane": "h",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -281,9 +262,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -351,7 +332,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -364,31 +345,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -407,7 +363,13 @@
             "lane": "h",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -524,9 +486,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -594,7 +556,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -607,31 +569,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -650,7 +587,13 @@
             "lane": "k",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -767,9 +710,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -837,7 +780,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -850,31 +793,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -893,7 +811,13 @@
             "lane": "h",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -1010,9 +934,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1080,7 +1004,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -1093,31 +1017,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -1136,7 +1035,13 @@
             "lane": "k",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
@@ -1253,9 +1158,9 @@
           "slot": null,
           "appears": {
             "section": "coconut-beach",
-            "at": 286,
+            "at": 1130,
             "lane": "e",
-            "offset": -10
+            "offset": 50
           },
           "messages": {
             "join": {
@@ -1323,7 +1228,7 @@
           "color": "rosso-corsa",
           "stages": {
             "first": 3,
-            "last": 4
+            "last": 5
           },
           "slot": null,
           "appears": {
@@ -1336,31 +1241,6 @@
             "join": {
               "speaker": null,
               "text": "Some roads are too good to drive alone."
-            },
-            "part": {
-              "speaker": null,
-              "text": "Keep the sunset for me. Ciao."
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "seaside-town-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 86
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
             },
             "part": null
           }
@@ -1379,7 +1259,13 @@
             "lane": "k",
             "offset": 74
           },
-          "messages": null
+          "messages": {
+            "join": {
+              "speaker": "ALL",
+              "text": "Miss us?"
+            },
+            "part": null
+          }
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
