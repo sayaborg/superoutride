@@ -104,7 +104,7 @@ interface CourseInputs {
   readonly headings: readonly number[];
   readonly metres: number;
   readonly unit: number;
-  /** A lane's width, metres: `LANE`. */
+  /** A lane's width, metres: from P to its surface's edge. */
   readonly lane: number;
   readonly cross: CrossSection;
   /** The camera's distance behind the bike; GO, the bike's position at the start. */

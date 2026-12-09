@@ -46,7 +46,8 @@ import { paletteName } from '../shared/pixel-grid.js';
 import { acrossPixels, enduroRacerObjects, objectZoom, type ObjectSpot } from './enduro-racer-scenery.js';
 import { enduroRacerJoining } from './enduro-racer-joined.js';
 import { readEnduroRacerScreen } from './enduro-racer-screen.js';
-import { CHECK_TYPE, GOAL_TYPE, JUMP, LANE, COURSE_ID } from './enduro-racer-constants.js';
+import { CHECK_TYPE, GOAL_TYPE, JUMP, COURSE_ID } from './enduro-racer-constants.js';
+import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { layCourse, pair, skyName } from './enduro-racer-layout.js';
@@ -57,13 +58,15 @@ export const ENDURO_RACER_CONVERSION_VERSION = 55;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {
-  const lane = LANE;
   const programs = assembleEnduroRacerPrograms(set);
   const { main, sub } = programs;
   const metres = positionMetres(programs);
   const zoom = objectZoom(programs);
   const cross = roadCrossSection(enduroRacerRoadRom(set), zoom.unitsALine);
-  const unit = lane / cross.surface;
+  // A lateral unit, metres: its road is a racing road whose track, its surface to its edge bands, is `TRACK_LANES` lanes
+  // (K, 2026-12-08); a lane, either side of P, half of it.
+  const unit = (TRACK_LANES['enduro-racer'] * LANE_METRES) / (2 * cross.surface);
+  const lane = cross.surface * unit;
   // The heading table: the stages' road paths in running order, then the path the program runs on past the goal, to the
   // position after the last scenery's (the table's points the positions, the road's steps between them).
   const run = readStages(programs);

@@ -7,11 +7,6 @@ import { halveRgb555 } from '../../../src/image/rgb555.js';
 import type { Mound } from '../shared/jump-mound.js';
 
 /**
- * A lane, metres, over the road's surface's half: K's 3.8 m (2026-10-26). It is the one measure of ENDURO RACER's sizes
- * across.
- */
-export const LANE = 3.8;
-/**
  * The road's material, its surface and edge bands on every stage: `DIRT`, for the original's road is dirt (K,
  * 2026-11-01); `WATER` over the fords.
  */
