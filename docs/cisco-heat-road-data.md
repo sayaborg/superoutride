@@ -345,14 +345,17 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   colors are its rows' past the nearest over 510 positions (`drawnEntry`) in its layer's palette as its stage loads it
   ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
   change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
-- **Its materials.** Its road `ASPHALT`; a one-line picture's and the ground beside the road by their colors
-  (`groundMaterial`); under a clear run, between its roads and beyond its limits the city's `ASPHALT`.
+- **Its materials.** Its road `ASPHALT`, its kerbs and verges, its edges' runs, among it, as a kerb is its road's
+  material (K, 2026-12-09); a one-line picture's and the ground beside the road by their colors (`groundMaterial`);
+  under a clear run, between its roads and beyond its limits the city's `ASPHALT`.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
 - **Its grid** is its own car alone at its start on road 2, at the centre of the lane right of its middle (71 units).
-- **Its scale across** is a lane of 3.6 m (`LANE_METRES`, K, 2026-12-02): its lanes are of two widths, so its inner
-  lane, between two lines, from its centre line's middle to its lane line's (142 units, its lane picture's), is 3.6 m,
-  a unit across 25.4 mm; its outer lane, to its yellow line's middle (116 units), is 2.94 m, its road between its
-  yellow lines 13.1 m. Its two roads lie apart as its plan lays them, in metres along (K, 2026-12-04 and 2026-12-05).
+- **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-02 and
+  2026-12-08): its road's middle lies on its centre line, so the lane beside it, from that line's middle to its lane
+  line's (142 units, its lane picture's), the lane nearest its middle, is `LANE_METRES`, 3.6 m, a unit across 25.4 mm;
+  its outer lane, to its yellow line's middle (116 units), is 2.94 m (K, 2026-12-09: its things no larger than they
+  are), its road between its yellow lines 13.1 m. Its two roads lie apart as its plan lays them, in metres along (K,
+  2026-12-04 and 2026-12-05).
 - **Its two roads' gap on its screen.** With `$c00b6` set its first road CPU also walks road 2's tables (R1 0x14B8:
   the second's own stage tables, R2 0x14A8's, as its program lies 4 bytes lower) and lays road 1 beside it by their
   plans' difference along +6 alone, not turned by the road's heading: road 2's point at the car (R1 0x1596, by R1
