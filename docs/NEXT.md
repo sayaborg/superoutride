@@ -2093,11 +2093,10 @@ time](original-road-data.md#4-length-and-time)): a public road's lane nearest it
 road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. It replaces Stage RW's circuit road
 of 2026-12-03 and the two-wheelers' 4.3 m and 3.8 m. RW-4 stated the rule and its constants (TOP SPEED's scale took it
 unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q., RW-9 POLE POSITION II, RW-10 CONTINENTAL CIRCUS,
-RW-11 FINAL LAP 2 and RW-12 SUPER HANG-ON; each PR below takes one original, its laps solved and its racing lines and
-reference times measured again:
+RW-11 FINAL LAP 2, RW-12 SUPER HANG-ON and RW-13 ENDURO RACER; each PR below takes one original, its laps solved and its
+racing lines and reference times measured again:
 
 - **RW-8** CISCO HEAT, after Stage JS's JS-4 (else last): its unit unchanged, its kerbs' material checked.
-- **RW-13** ENDURO RACER: its track 2.5 lanes (383.98 units); its lane of 3.8 m goes.
 
 ## Stage SR — The flattest road a screen shows
 
