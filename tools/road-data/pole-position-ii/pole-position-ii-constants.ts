@@ -3,10 +3,13 @@
  * ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-constants)).
  */
 
-import { CIRCUIT_ROAD_METRES } from '../shared/shared-constants.js';
+import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 
-/** The road's lane, metres: its road between its edge lines, two lanes, is a circuit's road (K, 2026-12-03). */
-export const LANE = CIRCUIT_ROAD_METRES / 2;
+/**
+ * The road ROM's steps of its track, from its kerbs' inner edges, steps 5 to 58: its kerbs, red and white by turns along
+ * the road, steps 1 to 4 and 59 to 62 (`crossSection` checks them).
+ */
+export const TRACK_STEPS = [5, 58] as const;
 /** The road ROM's lateral steps a lane: the lanes lie between the edge lines, steps 8 to 31 and 32 to 55. */
 export const LANE_STEPS = 24;
 /**
@@ -15,8 +18,13 @@ export const LANE_STEPS = 24;
  * (`readCarLimit` checks them), so it stops at the word's end, which no instruction names.
  */
 export const CAR_X_END = 0x7fff;
-/** The road's lateral step, metres. */
-export const STEP_METRES = LANE / LANE_STEPS;
+/**
+ * The road's lateral step, metres: its road is a racing road whose track, its 54 steps, is `TRACK_LANES` lanes (K,
+ * 2026-12-08).
+ */
+export const STEP_METRES = (TRACK_LANES['pole-position-ii'] * LANE_METRES) / (TRACK_STEPS[1] - TRACK_STEPS[0] + 1);
+/** The road's lane, metres: its lanes' steps between its edge lines, a half of the road between them. */
+export const LANE = LANE_STEPS * STEP_METRES;
 /**
  * The road ROM's steps' screen pixels a step for each road line nearer: its steps 8 to 55 span 74 pixels at line 20
  * and 406 at line 127, growing alike from about line −4, as the boards' projection does (research).

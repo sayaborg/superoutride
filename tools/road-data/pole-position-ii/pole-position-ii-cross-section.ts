@@ -5,35 +5,46 @@
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { ROAD_PALETTE_ENTRIES } from '../pole-position-hardware/colors.js';
-import { CENTRE_STEP, LANE, STEP_METRES } from './pole-position-ii-constants.js';
-import type { Band, CrossSection, Material } from '../shared/road-surface.js';
+import { romDiffers } from '../shared/conversion-errors.js';
+import { CENTRE_STEP, LANE, STEP_METRES, TRACK_STEPS } from './pole-position-ii-constants.js';
+import type { Band, CrossSection } from '../shared/road-surface.js';
 
 /** The road picture's steps: the first and last are its edge's (0 and 63), the rest its kerbs, shoulders, lines and road. */
 const FIRST_STEP = 1;
 const LAST_STEP = ROAD_PALETTE_ENTRIES - 2;
-/** The shoulders' outer steps: from them in, the road is paved (its shoulders, edge lines and lanes); out, grass. */
-const PAVED_STEPS = [5, 58] as const;
-
 /** The least radius the lanes keep: a lane either side of P, the road's centre. */
 export const leastLaneRadius = laneRadius(LANE);
 
 /** A step's left edge, metres right of the road's centre. */
 const lateral = (step: number) => (step - CENTRE_STEP) * STEP_METRES;
 
-const material = (step: number): Material => (step >= PAVED_STEPS[0] && step <= PAVED_STEPS[1] ? 'ASPHALT' : 'GRASS');
+/**
+ * Whether the road palettes in turn along an interval (`palettes`) draw its kerbs outside `TRACK_STEPS`: from the
+ * picture's edge in, steps of one pair of colors changing along the road, the track's first steps of others.
+ */
+function checkKerbs(palettes: readonly (readonly number[])[]) {
+  const colors = (step: number) => palettes.map((palette) => palette[step]!).join();
+  const kerb = (step: number) => colors(step) === colors(FIRST_STEP) && colors(step) === colors(LAST_STEP);
+  const changing = new Set(palettes.map((palette) => palette[FIRST_STEP]!)).size > 1;
+  for (let step = FIRST_STEP; step <= LAST_STEP; step++)
+    if (kerb(step) !== (step < TRACK_STEPS[0] || step > TRACK_STEPS[1]))
+      throw romDiffers(`The road's kerbs do not end at its track's steps ${TRACK_STEPS.join(' and ')} (step ${step})`);
+  if (!changing) throw romDiffers("The road's kerbs keep one color along the road");
+}
 
 /**
  * The road across from road palettes, each 64 colors, one a step (`palettes`, those in turn along an interval): a band
- * is the steps in turn of one material and the same colors in each palette.
+ * is the steps in turn of the same colors in each palette, every one `ASPHALT`, the kerbs their track's material.
  */
 export function crossSection(palettes: readonly (readonly number[])[]): CrossSection {
+  if (palettes.length > 1) checkKerbs(palettes);
   const bands: Band[] = [];
   for (let step = FIRST_STEP; step <= LAST_STEP; step++) {
     const last = bands.at(-1);
     const colors = palettes.map((palette) => palette[step]!);
-    if (last && last.material === material(step) && last.colors.every((c, k) => c === colors[k]))
+    if (last && last.colors.every((c, k) => c === colors[k]))
       bands[bands.length - 1] = { ...last, right: lateral(step + 1) };
-    else bands.push({ left: lateral(step), right: lateral(step + 1), colors, material: material(step) });
+    else bands.push({ left: lateral(step), right: lateral(step + 1), colors, material: 'ASPHALT' });
   }
   return { bands, edge: -lateral(FIRST_STEP) };
 }
