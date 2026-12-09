@@ -18,7 +18,6 @@ import {
   readHeightTable,
   roadWidths,
 } from '../../tools/road-data/out-run-hardware/road-tables.ts';
-import { UNIT_METRES } from '../../tools/road-data/out-run-hardware/constants.ts';
 import {
   anchorPoint,
   outline,
@@ -26,7 +25,7 @@ import {
   spritePixels,
   spriteWords,
 } from '../../tools/road-data/sega-16/sprite-pixels.ts';
-import { centreLaneAt, drivenLanes } from '../../tools/road-data/outrun/outrun-cross-section.ts';
+import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
 import { outrunRoad, routeName, stationOf } from '../../tools/road-data/outrun/outrun-layout.ts';
@@ -429,21 +428,21 @@ test("two roads' picture: surfaces over lines, the left road's lines over the ri
       Math.round(((i.left.road ? w : -w) + i.left.at) * 100) / 100,
       Math.round(((i.right.road ? w : -w) + i.right.at) * 100) / 100,
     ]);
-  // Three lanes: lines about ±70.67 and ±212.
+  // Three lanes: lines about ±71 and ±212.
   assert.deepEqual(shown(0).slice(1, 3), [
     ['line', -218, -206],
-    ['line', -74.67, -66.67],
+    ['line', -75, -67],
   ]);
-  // Four lanes: the middle line 5.33 wide, the next 7.33.
+  // Four lanes: the middle line 6 wide, the next 7.
   assert.deepEqual(shown(72).slice(3, 5), [
-    ['line', -2.67, 2.67],
-    ['line', 138.67, 146],
+    ['line', -3, 3],
+    ['line', 139, 146],
   ]);
-  // Five, the middle wide: the left road's edge band shows 0.67 between the right road's surface and its line.
+  // Five, the middle wide: the left road's edge band shows 1 between the right road's surface and its line.
   assert.deepEqual(shown(162).slice(3, 6), [
-    ['line', -95.33, -87.33],
-    ['edge', 87.33, 88],
-    ['line', 88, 95.33],
+    ['line', -95, -87],
+    ['edge', 87, 88],
+    ['line', 88, 95],
   ]);
   // Six equal lanes: the two outer lines one line 12 wide; apart beyond 250, ground between the edge bands.
   assert.deepEqual(shown(212)[4], ['line', -6, 6]);
@@ -451,15 +450,15 @@ test("two roads' picture: surfaces over lines, the left road's lines over the ri
     ['edge', -32, -10],
     ['edge', 10, 32],
   ]);
-  // The lanes driven: a and f always a lane; c and d from the lane lines' middle 70.67 to the roads' middle, the median
-  // only where the ground shows, from 250; b's centre is the plan's.
-  const lane = 424 / 3;
+  // The lanes driven: a and f always an outer lane, 141 units, b and e a middle lane, 142; c and d from the lane lines'
+  // middle 71 to the roads' middle, the median only where the ground shows, from 250; b's centre is the plan's.
+  const [outer, lane] = [141, 142];
   const near = (lanes, expected) => {
     for (const [id, width] of Object.entries(expected))
       assert.ok(Math.abs(lanes[id] - width) < 1e-9, `${id}: ${lanes[id]}`);
   };
-  near(drivenLanes(300), { a: lane, b: lane, c: lane, m: 176, d: lane, e: lane, f: lane });
-  near(drivenLanes(0), { a: lane, b: lane / 2, c: 0, m: 0, d: 0, e: lane / 2, f: lane });
+  near(drivenLanes(300), { a: outer, b: lane, c: outer, m: 176, d: outer, e: lane, f: outer });
+  near(drivenLanes(0), { a: outer, b: lane / 2, c: 0, m: 0, d: 0, e: lane / 2, f: outer });
   near(drivenLanes(162), { b: lane, c: 162 - lane / 2, m: 0 });
   near(drivenLanes(240), { b: lane, c: 240 - lane / 2, m: 0 });
   near(drivenLanes(270), { b: lane, c: 500 - lane / 2 - 270, m: 80 });
@@ -539,10 +538,11 @@ test('a last stage and its goal become a course: lanes, plan as its path, finish
   const read = readCourseDocument(normalizeCoursePositions(document).document);
   assert.ok(read.ok, JSON.stringify(read.diagnostics));
   const [section] = document.sections;
-  // Three lanes of 3.6 m each side at the start (road width 212, the median 0 and left out).
+  // Three lanes each side at the start, 141, 142 and 141 units, 3.57, 3.6 and 3.57 m (road width 212, the median 0 and
+  // left out).
   assert.deepEqual(
     section.lanes.slice(0, 3).map((l) => (typeof l.width === 'number' ? l.width : l.width[0].width)),
-    [3.6, 3.6, 3.6],
+    [3.574648, 3.6, 3.574648],
   );
   // The finish at the stage's end, by its station along P past the road's entry, the camera's 6 m behind the car grid's
   // last slot, 180 m behind GO; the road closed level at 0.
