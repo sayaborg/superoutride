@@ -169,7 +169,7 @@ runs in more than one course and a sprite past the table.
 The road is the road path P itself: one road, no width points. A course's heading table is its sections' road paths'
 headings (each its vector's direction) in running order, section k's position p at 2049k + p, then the goal's, straight
 ahead, the original's 200 positions past the finish. It becomes P by the [plan from a heading
-table](original-road-data.md#plan-from-a-heading-table), its lanes a lane either side (8.31 m); no turn is widened.
+table](original-road-data.md#plan-from-a-heading-table), its lanes a lane either side (8.97 m); no turn is widened.
 The curves are only recorded in the dump: they follow the path roughly (radii 0.79 to 1.56 times the
 path's, their joints up to 13 positions off), so nothing is checked against them.
 
@@ -246,22 +246,23 @@ its table's line (`positionDrift`) and its grades:
   station along P. GO, the bike at the first section's position 0, is station 183.0 on AFRICA and
   EUROPE and 183.4 on AMERICA and ASIA, the camera's distance behind the car grid's sixteenth slot, 180 m behind the
   frontmost rival (3.01 m and 2.58 m ahead of the bike; [The road's plan](original-road-data.md#the-roads-plan)).
-- **Lanes.** a and b, 4.3 m each (`LANE`), either side of P; the centre lane a, its centre half a lane left of P
-  (`centerLateral` −2.15). The lane is K's: at 4.3 m the
-  original's upright rear frame of the bike stands about as tall as VFR750R's upright rear picture. It is the one
-  measure of SUPER HANG-ON's sizes across and up. The camera stays the same for every vehicle (changing it per series
-  would mean baking the vehicles' pictures again); the original's camera, higher and nearer, still shows the road and
-  objects at the bike 1/0.847 times as large as this game does.
+- **Lanes.** a and b, 4.96 m each, either side of P, each to its lines' inner edges; the centre lane a, its centre half
+  a lane left of P (`centerLateral` −2.48). Its road is a racing road whose track, from its edge bands' inner edges, is
+  three lanes, 10.8 m (`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)), the
+  one measure of SUPER HANG-ON's sizes across and up; its lines and its centre line lie on its track and set no scale.
+  Its edge bands, its kerbs, are its track's `ASPHALT`. The camera stays the same for every vehicle (changing it per
+  series would mean baking the vehicles' pictures again); the original's camera, higher and nearer, still shows the road
+  and objects at the bike 1/0.847 times as large as this game does.
 - **Cross-section.** The road ROM draws one road at a size proportional to its line, a feature's edge u units from the
   centre at u × line / 224 pixels (as an object's x, the `divs.w #$E0` at 0x7262): each edge's u is 224 times its
   pixels' slope against the line over every line on which each edge is drawn on both sides (17, 18 and 20 to 189), the
-  left's and right's mean, each edge found outward from the line's centre (`ROAD_LINE_CENTRE`). The centre line is ±4.58 units, the
-  lines 238.13 to 249.79, the shoulder the surface's, the edge bands 259.20 to 293.80. A lane is the road's half to its
-  lines' inner edges, 238.13 units, 4.3 m, so a unit is 0.0180571 m: the road, objects' x, pictures, bodies, gates, the
-  crowd and the figures, and the grids' spacing across are all in it. SAND reaches the bike's [lateral
-  limit](original-road-data.md#the-ground-beside-the-road), 500 units (9.029 m) from P (the word at 0x8850, which 0x812C
-  reads), 4.729 m beyond the lanes. The
-  road is `ASPHALT` and the ground `SAND`, K's decision (2026-10-25).
+  left's and right's mean, each edge found outward from the line's centre (`ROAD_LINE_CENTRE`). The centre line is ±4.58
+  units, the lines 238.13 to 249.79, the shoulder the surface's, the edge bands 259.20 to 293.80. Its track, between the
+  edge bands' inner edges, 518.40 units, is 10.8 m, so a unit is 0.0208330 m, and a lane, the road's half to its lines'
+  inner edges, 238.13 units, 4.96 m: the road, objects' x, pictures, bodies, gates, the crowd and the figures, and the
+  grids' spacing across are all in it. SAND reaches the bike's [lateral
+  limit](original-road-data.md#the-ground-beside-the-road), 500 units (10.416 m) from P (the word at 0x8850, which
+  0x812C reads), 5.455 m beyond the lanes. The road is `ASPHALT` and the ground `SAND`, K's decision (2026-10-25).
 - **Colors and stripes.** Over each section's stretch its ground, then its surface over the asphalt (to the edge bands'
   outer edges), then its lines, edge bands and centre line over that, each pair's halves as the bike's line shows them
   over the phases (`stripeRates`): half 0 over the first half of each period and half 1 over the second, 32 × 34 × 0x97
@@ -295,7 +296,7 @@ its table's line (`positionDrift`) and its grades:
   frontmost rival, the general form's two rows 3 m behind the original's bike and 6 m, and the car grid's from the line
   in lane a to the sixteenth 180 m behind it. AFRICA and ASIA keep their places as they are; on AMERICA and EUROPE
   bodies would overlap (on EUROPE the rival straight ahead, x −6, 1.72 m ahead of the original's bike; on AMERICA two
-  rivals 0.18 m apart across, 1.72 m along), so their places spread from the frontmost by 1.382, that pair a bike's
+  rivals 0.21 m apart across, 1.72 m along), so their places spread from the frontmost by 1.382, that pair a bike's
   length apart.
 - **The goal's crowd and the ending.** The ending's figures, as its last frame shows them (their frames, palettes, x
   and height above the road: K's reading of the original's run), and the goal's scenery points' items stand where their
@@ -343,7 +344,7 @@ keep their legs and signal as pieces, and their corners and banner are one band 
   their objects' order, 27 to 32, the legs, the signal, the corners and the banner last. Each part's pen 10 is a shadow
   where it stands, a color where it floats, and the signal keeps K's table's (0x13734, above).
 - **Its place.** The band stands at the gate's station, its outer edges' middle, at its lowest colored row's height
-  lowered 0.05 m (two rows), as the legs it rests on are drawn two rows lower than the original (`shangon-076`'s painted
+  lowered 0.06 m (two rows), as the legs it rests on are drawn two rows lower than the original (`shangon-076`'s painted
   shadow). Named `shangon-joined-075` by its first drawn part, drawn in the banner's three palettes 0x2E, 0x2F and 0x30
   (`p045+p046`, `p045+p047`, `p045+p048`); 52 placements. A gate's pieces and band are written together at their
   middle across, in their objects' order, the band after the legs and the signal, as the original draws it over them.
@@ -381,6 +382,5 @@ data](original-road-data.md#shared-constants)'s.
 
 | Constant                           | Value                                                       | Why                                                                                                                          |
 | ---------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `LANE`                             | 4.3 m                                                       | K's scale ([Lanes](#super-hang-ons-courses))                                                                                 |
 | `ENDING`                           | the ending's figures by course: frames, palettes, x, height | K's reading of the original's last frame of its ending (K, 2026-11-01): the program holds it as running objects, not a table |
 | `ROAD_MATERIAL`, `GROUND_MATERIAL` | `ASPHALT`; `SAND`                                           | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                           |

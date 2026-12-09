@@ -92,8 +92,9 @@ are MAME `shangon` (Super Hang-On, sitdown/upright, unprotected; no encryption),
 ## Scale, how it was found
 
 - The display shows v × 0x117 / 0xF0 km/h (M 0x15DA): a position is 2.335835 m (Original road data).
-- Across, K's rule: the original's upright rear bike frame stands as tall as VFR750R's upright rear picture at a 4.3 m
-  lane (unit 0.0180566 m). The road ROM's line 190 gave the feature edges (centre stripe 249–255, lines 40–49 and
+- Across, K's rule of 2026-10-26: the original's upright rear bike frame stands as tall as VFR750R's upright rear
+  picture at a 4.3 m lane (unit 0.0180566 m). Its track, three lanes, 10.8 m (K, 2026-12-08), makes the lane 4.96 m and
+  the frame 1.15 times as tall. The road ROM's line 190 gave the feature edges (centre stripe 249–255, lines 40–49 and
   460–469, edge bands 0–31 and 478–507 pixels).
 
 ## Camera (eye height)
