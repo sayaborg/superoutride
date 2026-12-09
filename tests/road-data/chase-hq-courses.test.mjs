@@ -22,8 +22,9 @@ test("CHASE H.Q.'s fork shows no ground between its road narrowing and the road 
     const first = (id) => sections[k].boundaries.find((b) => b.id === id).knots[0].lateral;
     const [inner, outer] =
       side === 'left' ? ['not-taken-left', 'not-taken-right'] : ['not-taken-right', 'not-taken-left'];
+    // A knot's lateral is written to the micrometre.
     assert.equal(first(inner), 0);
-    assert.equal(first(outer), side === 'left' ? body.right : body.left);
+    assert.ok(Math.abs(first(outer) - (side === 'left' ? body.right : body.left)) < 1e-6, `${id}: ${first(outer)}`);
   }
 });
 

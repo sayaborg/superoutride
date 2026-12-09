@@ -28,9 +28,10 @@ const subProgram = () => {
 };
 
 test("a Section's road bands are cut where the road's material changes, its edges the outermost", () => {
-  // Two records of six lanes, the second dirt road: each band asphalt then dirt.
+  // Two records of six lanes of 3.6 m, the second dirt road: each band asphalt then dirt.
   const { pieces, outermost } = spanBands(
     subProgram(),
+    { lane: 3.6, lateral: 3.6 / 0x4a0 },
     [record(0), record(6)],
     { from: 0, to: 2 * RECORD_METRES },
     0.5,

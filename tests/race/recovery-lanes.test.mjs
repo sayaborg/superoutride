@@ -19,11 +19,13 @@ const { route } = builder;
 const field = createCourseLaneField(route);
 
 test('before the narrowing seam a recovery takes the nearest lane that runs on', () => {
-  // At 1,749.5 m lanes 3 (l 1.8 m) and 4 (l 5.4 m) are there but end before the seam; lane 2 (l -1.8 m) runs on.
+  // At 1,749.5 m lanes 3 (l 1.77 m) and 4 (l 5.30 m) are there but end before the seam; lane 2 (l -1.77 m) runs on, its
+  // lane the program's, 137 of the picture's 139.5 pixels a lane of 3.6 m.
+  const lane = (3.6 * 137) / 139.5;
   assert.equal(field.recoveryLane(1749.5, 2.5, WIDTH), 2);
   assert.equal(field.recoveryLane(1749.5, 10, WIDTH), 2);
   assert.equal(field.recoveryLane(1749.5, -5, WIDTH), 1);
-  assert.ok(Math.abs(field.recoveryL(1749.5, 10, WIDTH) + 1.8) < 1e-6);
+  assert.ok(Math.abs(field.recoveryL(1749.5, 10, WIDTH) + lane / 2) < 1e-5);
   assert.equal(field.recoveriesNotRunningOn, 0);
 });
 
