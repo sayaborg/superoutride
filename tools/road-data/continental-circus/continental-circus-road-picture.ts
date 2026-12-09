@@ -5,7 +5,7 @@
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { CIRCUIT_ROAD_METRES } from '../shared/shared-constants.js';
+import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 import { edgePens, LINE_PIXELS, roadLines } from '../taito/tc0150rod.js';
 
 /** Up over across, a pixel's height over its width: the screen's (K, 2026-11-05). */
@@ -68,11 +68,12 @@ function edgeBands(edge: Uint8Array, from: number, pixelMetres: number, side: 1 
 /**
  * The road at its own car's line (`CAR_DISTANCE`): the main program's tables give each line its distance and its half
  * width w in pixels, its road ROM tile the same w (M 0x4E06, 0x4E0A, 0x4E40, 0x4E96); its tile's body line between its
- * edges, its lines the pens other than the body's about its middle, and its edges' bands outward from them (`edgePens`).
- * A pixel there is a circuit's road over its road's pixels from edge to edge, twice w (K, 2026-12-03); the things
- * are drawn at the road's own scale at its line (zoom 0x7F, their scale by S 0x7316 there). Its road B, the pit lane, there (`pitLane`): half its half width, w shifted
- * right once (M 0x4E46), its tile w + 0x200 (M 0x4EAA); its tile's body line within that half width, its lines at
- * their share of it, and its edges' bands outward from it a pixel a pixel, as road A's.
+ * edges, its lines the pens other than the body's about its middle, and its edges' bands outward from them
+ * (`edgePens`). A pixel there is its track over its pixels: its road is a racing road whose track, its body from its
+ * kerbs' inner edges, twice w, is `TRACK_LANES` lanes (K, 2026-12-08); the things are drawn at the road's own scale at
+ * its line (zoom 0x7F, their scale by S 0x7316 there). Its road B, the pit lane, there (`pitLane`): half its half
+ * width, w shifted right once (M 0x4E46), its tile w + 0x200 (M 0x4EAA); its tile's body line within that half width,
+ * its lines at their share of it, and its edges' bands outward from it a pixel a pixel, as road A's.
  */
 export function continentalCircusRoadPicture(main: Uint8Array, road: Uint8Array) {
   const widths = 0x4e06 + 2 + instruction(main, 0x4e06, [0x43fa, null], "the lines' half widths (lea, pc)")[0];
@@ -87,7 +88,7 @@ export function continentalCircusRoadPicture(main: Uint8Array, road: Uint8Array)
   const half = word(main, widths + 2 * line);
   if (Math.abs(half * CAR_DISTANCE - HALF_WIDTH_UNITS) > CAR_DISTANCE)
     throw romDiffers("The road's half width at its own car's line is not 0x40000 units over its distance");
-  const pixelMetres = CIRCUIT_ROAD_METRES / (2 * half);
+  const pixelMetres = (TRACK_LANES['continental-circus'] * LANE_METRES) / (2 * half);
   const halfMetres = half * pixelMetres;
   const { edge, body } = roadLines(road, half);
   const { pen: bodyPen, lines } = bodyLines(body, half, pixelMetres);

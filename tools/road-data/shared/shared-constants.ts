@@ -20,8 +20,8 @@ export const TRACK_LANES = Object.freeze({
   'enduro-racer': 2.5,
 });
 /**
- * A circuit's road, metres (K, 2026-12-03): the scale across CONTINENTAL CIRCUS and FINAL LAP 2 keep until each takes
- * its track (`TRACK_LANES`); it goes with the last of them (Stage RW).
+ * A circuit's road, metres (K, 2026-12-03): the scale across FINAL LAP 2 keeps until it takes its track
+ * (`TRACK_LANES`; Stage RW).
  */
 export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
 /**
