@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage RW](#stage-rw--the-scale-across-by-lane-and-track)'s RW-8 to RW-13; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -2088,15 +2088,12 @@ The PRs, in order:
 
 ## Stage RW — The scale across by lane and track
 
-Stage RW sets every original's scale across by one of two rules (K, 2026-12-08 and 2026-12-09; [4. Length and
+Stage RW set every original's scale across by one of two rules (K, 2026-12-08 and 2026-12-09; [4. Length and
 time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
-road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. It replaces Stage RW's circuit road
-of 2026-12-03 and the two-wheelers' 4.3 m and 3.8 m. RW-4 stated the rule and its constants (TOP SPEED's scale took it
-unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q., RW-9 POLE POSITION II, RW-10 CONTINENTAL CIRCUS,
-RW-11 FINAL LAP 2, RW-12 SUPER HANG-ON and RW-13 ENDURO RACER; each PR below takes one original, its laps solved and its
-racing lines and reference times measured again:
-
-- **RW-8** CISCO HEAT, after Stage JS's JS-4 (else last): its unit unchanged, its kerbs' material checked.
+road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. All ten originals take it (RW-4 to
+RW-13); CISCO HEAT's scale was already so (RW-8, without Stage JS's JS-4, which had not reached main). K drives in
+DEV each original's start and its tightest corner, POLE POSITION II's and CONTINENTAL CIRCUS's boards and gates, and
+POLE POSITION II's kerbs.
 
 ## Stage SR — The flattest road a screen shows
 
@@ -2131,8 +2128,8 @@ K's decisions (2026-12-02):
 - **Before a fix** the original's road, drawn from its code, and this game's at the same place are shown to K side by
   side, and K decides what is fixed.
 - **Its yellow lines** are the lines of its outer lanes.
-- **Its scale across** is a lane of 3.6 m where traffic runs in lanes; CISCO HEAT's lanes are of two widths, so its
-  inner lane, between two lines, is 3.6 m.
+- **Its scale across** is a public road's (Stage RW, K, 2026-12-08): its lane nearest its middle, beside its centre
+  line, is 3.6 m; its outer lanes 2.94 m.
 
 K's decisions (2026-12-03), from CR-1's list of what differs:
 
