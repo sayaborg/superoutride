@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "3fb07e4af98aa0036439fda75bdcd4c026125ee37b94032866c3d2ab122ecf5a",
+  "courseBuildSha256": "aa46f1f23fe532125969127673b8dc5d2fb08adf065253ece825e1164c4f6135",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "3f5fdcd89c33f2c3aef842fb5e7ee34c68526ff206da05e121882ccb0dd3d771",
-      "initialSeconds": 51.263205376139844,
-      "after": [["test-GOAL", [45.38585083567754, 45.397207033665595, 45.41295015275071]]]
+      "initialSeconds": 51.51759832583905,
+      "after": [["test-GOAL", [45.663720253076086, 45.67896640251918, 45.69325287860937]]]
     }
   ]
 }
