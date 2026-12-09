@@ -1,23 +1,23 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "f17a8bbc458649c20c93a0dfb1190e54fca467925acaf297a5b50fd65e6117e6",
+  "courseBuildSha256": "eba87bd5ce2f57644f32125fc22f6e6cf1f24e56900467024dabd6c388e59e82",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "c7197ea83cf06816937ad9c84d62eb8c24a54163a46c2d342ea4875ea543f6e5",
-      "initialSeconds": 75.96771350312308,
+      "initialSeconds": 67.236690378128,
       "after": [
-        ["asia-CP1", [42.73141858054143]],
-        ["asia-CP2", [47.0930824558023]],
-        ["asia-CP3", [67.20325671320523]],
-        ["asia-CP4", [73.27941204743232]],
-        ["asia-CP5", [83.76669775398256]],
-        ["asia-CP6", [56.45160895393059]],
-        ["asia-CP7", [79.19147783524915]],
-        ["asia-CP8", [42.744136817973526]],
-        ["asia-CP9", [76.52892413687914]]
+        ["asia-CP1", [42.190138265304284]],
+        ["asia-CP2", [45.49545199163737]],
+        ["asia-CP3", [59.76658295107825]],
+        ["asia-CP4", [68.63740914205292]],
+        ["asia-CP5", [114.04373423242981]],
+        ["asia-CP6", [98.96930924975419]],
+        ["asia-CP7", [67.5754617482612]],
+        ["asia-CP8", [42.80061192533117]],
+        ["asia-CP9", [54.11429428137285]]
       ]
     }
   ]
