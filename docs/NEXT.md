@@ -2441,9 +2441,10 @@ Left by the stages that raised them, beside what follows:
   its product course, sounds and race music, the motion of what moves, the ending's text, and the product's pictures
   drawn again.
 - POLE POSITION II: its ARCADE TRIBUTE series runs its originals for now (below); its product courses, sounds and race
-  music, and the product's pictures drawn again. Its road is a circuit's, 14.4 m (Stage RW; K, 2026-12-03). K decides
-  in DEV the airship's and plane's height (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not
-  read ([Its craft](pole-position-ii-road-data.md#its-craft)).
+  music, and the product's pictures drawn again. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
+  (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
+  (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
+  craft](pole-position-ii-road-data.md#its-craft)).
 - FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
   product courses, sounds and race music, and the product's pictures drawn again. Its road is a circuit's, 14.4 m (Stage
   RW; K, 2026-12-03). K sees JAPAN's underpass in DEV ([FINAL LAP 2's

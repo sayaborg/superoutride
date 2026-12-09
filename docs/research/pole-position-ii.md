@@ -143,16 +143,16 @@ model of the routines below, at full throttle on a straight road, gave the speed
 - The car's picture straight on (sprites 0 and 1) is colored over 52 of its 64 columns (the first's 6–31, the second's
   0–25, to the rear tyres' outer edges).
 - At road line 100 the car is 63.4 pixels wide (52 × 39 / 32) and the road ROM's steps 8–55 (between the edge lines)
-  322 pixels, 7–56 334: the car is 0.197 of the road between its edge lines. With that road a circuit's 14.4 m (K,
-  2026-12-03; before, the car was taken as a Formula One car of 1983, 2.15 m, and a lane 5.5 m), the car is 2.84 m
-  wide.
+  322 pixels, 7–56 334: the car is 0.197 of the road between its edge lines. With its track, kerb to kerb, four lanes, 14.4 m
+  (K, 2026-12-08), that road is 12.8 m and the car 2.52 m wide (with that road a circuit's 14.4 m, K, 2026-12-03, it
+  was 2.84 m; before, the car was taken as a Formula One car of 1983, 2.15 m, and a lane 5.5 m).
 - The ratio is 0.196–0.203 from line 20 to 127: the car's picture and the road both grow from about line −4.
 
 ## Camera (eye height)
 
 - The road ROM's steps 8–55 are 74 pixels at line 20 and 406 at line 127: 0.0646 pixels a step a line, zero at road
   line −3.85 (screen row 124.2, the horizon). With rows 6/7 of a column, the eye is **13.26 steps** above a level road,
-  3.98 m at the 7.2 m lane, against the car's 2.84 m.
+  3.54 m at the 6.4 m lane, against the car's 2.52 m.
 - The depth table (F 0x35E0) is near a pinhole: z + 147 = 16,996 / (i − 11.0) within 8 units for its lines 16–126 (z
   in the road position's high word's units); its focal length is not yet measured.
 

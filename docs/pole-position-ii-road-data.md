@@ -77,25 +77,28 @@ Each table is found by the instructions that read it, checked word by word (`pol
 
 ## POLE POSITION II's road across
 
-The road across is its road palettes' colors, one a lateral step (`pole-position-ii-cross-section`): steps 1 to 4 and
-59 to 62 the kerbs, red and white by turns along the road, 5 and 6 and 57 and 58 the shoulders, 7 and 56 the edge lines,
-8 to 55 the road, its centre between steps 31 and 32, and step 32 the centre line where a palette dashes it. A step is
-7.2 / 24 m (the lane, below): the road between its edge lines is 14.4 m, 15.0 m with them, its picture's edges 9.30 m
-either side of its centre, where its colors end. From the shoulders' outer edges in the road is `ASPHALT`, beyond `GRASS`. Two lanes, a and
-b, lie either side of the centre.
+The road across is its road palettes' colors, one a lateral step (`pole-position-ii-cross-section`): steps 1 to 4 and 59
+to 62 the kerbs, red and white by turns along the road, 5 and 6 and 57 and 58 the shoulders, 7 and 56 the edge lines, 8
+to 55 the road, its centre between steps 31 and 32, and step 32 the centre line where a palette dashes it. A step is
+14.4 / 54 m: its road is a racing road whose track, from its kerbs' inner edges, steps 5 to 58, is four lanes, 14.4 m
+(`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)). The road between its edge
+lines is 12.8 m, 13.33 m with them, its picture's edges 8.27 m either side of its centre, where its colors end. Every
+step is `ASPHALT`, its kerbs their track's material (K, 2026-12-09), though the first program slows the car from the
+kerbs' inner edges (0x22EE, [its research notes](research/pole-position-ii.md#road-and-position)); the conversion stops
+where its palettes do not draw the kerbs, red and white by turns, at steps 1 to 4 and 59 to 62. Two lanes, a and b, lie
+either side of the centre, 6.4 m each.
 
 Its limits are its program's (`readCarLimit`): the player's x ($8188, from P, positive right), as the first program's
 0x2B52 and the second's 0x2B04 add its sideways movement to it (from its steering, the curve and its speed), is not
 stored where the sum overflows and never otherwise held, so it stays within ±32,767, its word's ends (`CAR_X_END`); the
 second's 0x1DCC makes it the objects' lateral as its 5/64 (its two shifts right, by 4 and by 2, added), so a unit of it
-is 0.35 mm and the limits lie 11.60 m either side of P, 2.30 m beyond the picture's edges. Where an arc's inside is too
-tight for them, the format clips them at the plan's clearance (SEASIDE's c5, 13.97 m, its right one to 9.96 m). The
-ground (`GRASS`) reaches them: the kerbs, the outermost bands, keep their colors to the picture's edges, and `GRASS`
-lies from their inner sides, 8.10 m from P, to the limits, beyond the picture material alone; there the ground is the
-picture's edge's color, step 0's in the course's first palette, which the course gives its skies as its ground's
-([the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)). The first program slows
-the car off the road (0x22EE, [its research notes](research/pole-position-ii.md#road-and-position)); here the grass's
-material does.
+is 0.31 mm and the limits lie 10.31 m either side of P, 2.04 m beyond the picture's edges; no arc's inside is so tight
+that the format clips them at the plan's clearance. The ground (`GRASS`) reaches them: the kerbs, the outermost bands,
+keep their colors to the picture's edges, and `GRASS` lies from there, the kerbs' outer sides, 8.27 m from P, to the
+limits, beyond the picture material alone; there the ground is the picture's edge's color, step 0's in the course's
+first palette, which the course gives its skies as its ground's ([the color below a sky's
+horizon](original-road-data.md#the-color-below-a-skys-horizon)). The first program slows the car from the kerbs' inner
+edges; here the grass's material does, from the kerbs' outer edges.
 
 A band is the steps in turn of one material and the same colors in each of the course's eight palettes. By [Places and
 patterns](original-road-data.md#places-and-patterns), an interval of its stripes is the lap's mean interval, laid from
@@ -114,8 +117,8 @@ Its courses are laid by [a circuit laid out](original-road-data.md#a-circuit-lai
 the middle of its longest straight the line does not lie on, and again where its road comes near itself ([Sections'
 cuts](original-road-data.md#sections-cuts)). Its start gate stands in the Section returning to its line by [the
 grid](original-road-data.md#the-grid): the car grid the rule of the grid at GO laid on to a run's competitors, eight
-rows, each car at its place's curve table position and lateral as an object's, a row's first 3.48 m right of P and its
-second 2.61 m left, the whole 3 m back from the line, half a car's grid body; TEST's and SEASIDE's rows, nearer, spread
+rows, each car at its place's curve table position and lateral as an object's, a row's first 3.09 m right of P and its
+second 2.32 m left, the whole 3 m back from the line, half a car's grid body; TEST's and SEASIDE's rows, nearer, spread
 to a car's grid body, 6 m, so the sixteenth stands 67.2 m (FUJI), 45 m (TEST), 64.5 m (SUZUKA) and 45 m (SEASIDE)
 before the line; the bike grid the general form from 1.2 m before it. Its sky is [its background](#pole-position-iis-sky). Its boards are [its objects](#pole-position-iis-objects).
 
@@ -127,15 +130,15 @@ lap as laid where its interval lies there: the table's intervals 79 to 202 four 
 gaining four at its beginning), and those its straight from 203 lost (203 to 206) at that straight's start as laid.
 
 FUJI, SUZUKA and SEASIDE are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width two
-lanes, 14.4 m, and its lanes' least radius 11.21 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
+lanes, 12.8 m, and its lanes' least radius 10.41 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
 differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn
 scale 1 being where the table's turns' magnitudes sum to its model's:
 
 | Course  | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums                                         | Solved in |
 | ------- | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | -------------------------------------------------------- | --------- |
-| FUJI    | 0.832 (0.0002092 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                      | 32 s      |
-| SUZUKA  | 0.777 (0.0003632 rad/m)               | +50.8 m  | 1.003; 1.728                          | 60.1 m, 153.7 m                         | 1 (its model's); 14.4 m | +3.8 % (−29.2 % to +53.2 %)              | +0.7 % (−25.8 % to +17.2 %)                | 24.6 m       | 145; 3           | 2.731; not closed; not solved (8.202 at its 200th round) | 742 s     |
-| SEASIDE | 0.729 (0.0005484 rad/m)               | −104.8 m | 0.715; 1.303                          | 50.7 m, 139.5 m                         | 0; 14.4 m               | +0.7 % (−32.6 % to +49.1 %)              | 0.0 % (−15.0 % to +10.7 %)                 | 16.3 m       | 154; 3           | 2.018, 2.018, 2.018                                      | 84 s      |
+| FUJI    | 0.832 (0.0002092 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                      | 29 s      |
+| SUZUKA  | 0.777 (0.0003636 rad/m)               | +50.9 m  | 0.999; 1.729                          | 60.0 m, 153.6 m                         | 1 (its model's); 12.8 m | +3.8 % (−29.3 % to +53.2 %)              | +0.7 % (−25.8 % to +17.0 %)                | 24.6 m       | 145; 3           | 2.729; not closed; not solved (8.201 at its 200th round) | 632 s     |
+| SEASIDE | 0.729 (0.0005485 rad/m)               | −104.9 m | 0.711; 1.296                          | 50.6 m, 139.0 m                         | 0; 12.8 m               | +0.7 % (−32.4 % to +49.1 %)              | 0.0 % (−15.0 % to +10.9 %)                 | 16.3 m       | 154; 3           | 2.008, 2.008, 2.008                                      | 84 s      |
 
 Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
 change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
@@ -182,24 +185,24 @@ Each course has 24 boards beside its road (`pole-position-ii-scenery`, `pole-pos
 - **Across.** Its side's lateral is a signed high byte of 0x088A's four (−11, −11, +11, +12), in the objects' lateral
   units, positive leftwards: the program draws a board's middle `lateral × (row + 4) / 1024` pixels from the road's at
   road line `row` (its 0x0AD4), and the road ROM grows `ROAD_STEP_PIXELS` a step a line from about line −4, so a unit is
-  7.2 / 24 / (1024 × `ROAD_STEP_PIXELS`) m, 4.53 mm: the boards stand 12.76 m right, and 12.76 m and 13.93 m left, of
-  the road's centre. The player's x, as the same units' 64/5 (0x1DCC), stands at 3.44 m for its 0x2600.
+  14.4 / 54 / (1024 × `ROAD_STEP_PIXELS`) m, 4.03 mm: the boards stand 11.34 m right, and 11.34 m and 12.38 m left, of
+  the road's centre. The player's x, as the same units' 64/5 (0x1DCC), stands at 3.06 m for its 0x2600.
 - **Pictures.** Its picture is its kind's (0x1282): below kind 0x0C, a board of three big sprites by two, the first
   0x5BC0's entry for its kind with its low bit cleared, + 1 (the big sprites'), the rest after it, on two small sprites'
   poles, 0x56 and 0x57, under its outer tiles a quarter of a tile in (kinds 8 to 0x0B's mirrored, 0xD7 and 0xD6); from
   0x0C, a board of four in a row on four mirrored poles; its color 0x5BD0's entry for its kind. A pole is drawn at the
-  big sprites' scale. Its size is (row + 4) / 2 screen pixels a big sprite's 32 (0x0B72), so a source pixel is 7.2 / 24
-  / (64 × `ROAD_STEP_PIXELS`) m, 7.25 cm, up `PIXEL_ASPECT` times that: a board of three is 6.95 m wide and 4.98 m high
-  with its poles, of four 9.28 m and 2.98 m. The six boards are `polepos2-<their first tile's big sprite>` (34, 3a, 40,
+  big sprites' scale. Its size is (row + 4) / 2 screen pixels a big sprite's 32 (0x0B72), so a source pixel is 14.4 / 54
+  / (64 × `ROAD_STEP_PIXELS`) m, 6.45 cm, up `PIXEL_ASPECT` times that: a board of three is 6.2 m wide and 4.43 m high
+  with its poles, of four 8.25 m and 2.65 m. The six boards are `polepos2-<their first tile's big sprite>` (34, 3a, 40,
   46, 4c and 78), each in the colors its kinds show it in, by [the sprites'
   rules](original-road-data.md#pictures-from-the-extract) with no shadow.
 - **Bodies.** The car crashes into a board within 0x14 of the high word's units and 0x384 lateral units either way
-  (0x239E), so a board's body is 8.16 m wide, at most its picture's colored columns: 6.89 m and, for the board of four,
-  8.16 m. Its body's inner edge lies 9.32 m or 9.85 m from P, within the limits, and a car's body meets it there (the
-  original's car's middle meets it 4.08 m from the board's middle, 8.68 m or 9.85 m from P).
+  (0x239E), so a board's body is 7.25 m wide, at most its picture's colored columns: 6.12 m and, for the board of four,
+  7.25 m. Its body's inner edge lies 8.28 m or 8.76 m from P, within the limits, and a car's body meets it there (the
+  original's car's middle meets it 3.63 m from the board's middle, 7.72 m or 8.76 m from P).
 
-How near each course's boards come to each other, their bases' least distance: FUJI 31.2 m, TEST 54.5 m, SUZUKA 55.9 m
-and SEASIDE 30.8 m.
+How near each course's boards come to each other, their bases' least distance: FUJI 29.0 m, TEST 53.1 m, SUZUKA 55.9 m
+and SEASIDE 30.1 m.
 
 ### Its other objects
 
@@ -215,10 +218,10 @@ program's 0x0A1E draws by kind (its table at 0x0A66) (`readObjects`; their sprit
   is always placed (0x0822); a puddle, kind 7, at the race's start alone (r9 1, 0x07FC), not at the qualifying's
   (0x07C2). So the race has FUJI's puddles at intervals 0xE0 (lateral 0x320), 0xA5 (0) and 0x8D (0x320); TEST's puddle at
   0xE0 (0), arch at 0x78 (0) and puddle at 0x60 (0x320); SUZUKA's puddle at 0xE0 (0x320), arch at 0x50 (0) and puddle
-  at 0x60 (0); SEASIDE's puddles at 0xE0 (0), 0xA0 (0x320) and 0x70 (0x320): lateral 0x320 is 3.63 m left. A puddle is
+  at 0x60 (0); SEASIDE's puddles at 0xE0 (0), 0xA0 (0x320) and 0x70 (0x320): lateral 0x320 is 3.22 m left. A puddle is
   drawn 0x64 units nearer than its place (0x0D34), so it lies at its place less 0x64 (interval i − 1 and 0x9C/256).
 - **The flagman**, kind 10. Its command 26 (0x057A) sets $8C00, the first special's slot (every course's 0xE0 puddle's),
-  to kind 10 at the high word 0x0C, lateral 0x5C0 (6.67 m left), its picture 0; the first program sends it as the last
+  to kind 10 at the high word 0x0C, lateral 0x5C0 (5.93 m left), its picture 0; the first program sends it as the last
   lap passes 0xC0 (0x1EEC). It stands still at its picture 0.
 - **All stand.** Objects the original shows by turns in one slot, the gantry and the airship, the flagman and the 0xE0
   puddle, both stand here, every object still for the whole race (K, 2026-11-05).
@@ -235,12 +238,12 @@ program's 0x0A1E draws by kind (its table at 0x0A66) (`readObjects`; their sprit
   flagman is 0x18D4's picture 0 (a big sprite 0x50, small 0x71 and 0x72, its shift), and 0x70, in color 0x2C (0x180E,
   0x1888).
 - **Scales.** Each kind's pixel is a board's by the slopes of their sizes at road line `row` (0x0AD4 jumping by
-  0x0AFC's table on the kind): the gantry's is a board's (0x0B6C), 7.25 cm; the arch's (0x0C0C, (row + 4) × 9/16 − 1)
-  9/8 of it, 8.16 cm; a puddle's (0x0B1C, a car's, (row + 6) × 3/8 − 1) 3/4, 5.44 cm; the flagman's (0x0BEE, 8 (row + 4)
-  / 13) 16/13, 8.93 cm. A puddle's grows from line −6, not −4, and from line 0x70 by (row + 0x40) / 4 − 1, so it is drawn
+  0x0AFC's table on the kind): the gantry's is a board's (0x0B6C), 6.45 cm; the arch's (0x0C0C, (row + 4) × 9/16 − 1)
+  9/8 of it, 7.25 cm; a puddle's (0x0B1C, a car's, (row + 6) × 3/8 − 1) 3/4, 4.83 cm; the flagman's (0x0BEE, 8 (row + 4)
+  / 13) 16/13, 7.93 cm. A puddle's grows from line −6, not −4, and from line 0x70 by (row + 0x40) / 4 − 1, so it is drawn
   0.91 to 1.08 times this; the flagman's has no − 1 and stops growing at line 0x70, drawn 1.01 to 1.07 times it to line 0x6F, less beyond.
 - **Parts and bodies.** The car crashes into the gantry and the arch within 0x14 of the high word's units along and
-  0x600 lateral units or more from their middle (0x236C and 0x247A, as a board, 0x23C2): 6.96 m, 96 of the gantry's
+  0x600 lateral units or more from their middle (0x236C and 0x247A, as a board, 0x23C2): 6.19 m, 96 of the gantry's
   pixels and 85⅓ of the arch's. Each is one picture of its routine's sprites as they are composed ([Things of several
   pieces](original-road-data.md#things-of-several-pieces), K, 2026-11-06), baked whole as the original reuses none of
   its standing pieces: the gantry's left leg and its reflection, a piece of its own, stand in the gantry alone, as the
@@ -248,11 +251,12 @@ program's 0x0A1E draws by kind (its table at 0x0A66) (`readObjects`; their sprit
   edges; the gantry's lamps in their color and the rest in theirs, one palette of both. Its body is two parts, its
   sides, a side the pixels, the gantry's lamps aside, whose column's middle lies that far or farther from the middle:
   each as wide as its colored columns, at most its width on the grid as a picture of its own, its middle its colored
-  columns' middle (±8.12 m on the gantry). The sides stay as they are drawn, not widened to the limits as the original's
-  crash beyond 0x600 would have them, as a vehicle may pass outside them (K, 2026-11-08): their outer edges lie 9.28 m
-  from P on the gantry and 10.44 m on the arch, so 2.32 m and 1.16 m of grass lie beyond them within the limits, and a
+  columns' middle (±7.22 m on the gantry). The sides stay as they are drawn, not widened to the limits as the original's
+  crash beyond 0x600 would have them, as a vehicle may pass outside them (K, 2026-11-08): their outer edges lie 8.25 m
+  from P on the gantry and 9.28 m on the arch, so 2.06 m and 1.03 m of grass lie beyond them within the limits, and a
   vehicle narrower goes round them: beside the gantry every vehicle but the two box trucks (the F-700's 2.457 m and the
-  Cargo CF6000's 2.581 m), beside the arch the two-wheelers alone (the Morris 850's 1.41 m is too wide). A puddle
+  Cargo CF6000's 2.581 m) and four formula cars (the Lotus 79's 2.15 m, the 640's 2.14 m, the MP4/4's 2.134 m and the
+  M23's 2.083 m), beside the arch the two-wheelers alone (the Morris 850's 1.41 m is too wide). A puddle
   lies about its middle row at its column, with no body ([Lying boards](original-road-data.md#lying-boards)); the
   flagman stands at its column, 3 pixels left of its colored middle, with none, as nothing tests it.
 - **Names.** `polepos2-136e` (in `p019+p016`: its unlit lamps' color 0x13, its frame's 0x10), `polepos2-1a9e`,
@@ -285,25 +289,25 @@ Before the race the airship or the plane flies its banner over the road (`readCr
   before, a pen its color's PROM makes transparent showing nothing (color 0x25 pens 10 to 12; 0x2D all but 10 to 12; 0x30 pens 2 and 3; 0x31 pen 10, besides
   pen 0; the three over the band of 0x65 cover 224 of its pixels). The 8 sprites are one picture ([Things of several
   pieces](original-road-data.md#things-of-several-pieces)), each in its own color, one palette of the three, its
-  colored columns and rows, with no body: `polepos2-16fc-60` (the airship, `p049+p037+p045`, 8 colors, 3,101 × 302
-  texels) and `polepos2-16fc-61` (the plane, 9 colors, 3,071 × 214), within `imageMasterTexels` (1,048,576).
+  colored columns and rows, with no body: `polepos2-16fc-60` (the airship, `p049+p037+p045`, 8 colors, 2,756 × 269
+  texels) and `polepos2-16fc-61` (the plane, 9 colors, 2,730 × 190), within `imageMasterTexels` (1,048,576).
 - **The original's camera.** Its 0x0A86 puts what lies `d` of the high word's units ahead on road line 0x6F − 0x74 d /
   (d + 0x93): its camera is 0x93 (147) units behind the car's place, 6.74 m by the clock's interval, and its eye 13.26
-  road steps above the road, 3.98 m (`ROAD_STEP_PIXELS` and `PIXEL_ASPECT`, [its research
+  road steps above the road, 3.54 m (`ROAD_STEP_PIXELS` and `PIXEL_ASPECT`, [its research
   notes](research/pole-position-ii.md#camera-eye-height)). A board is drawn no farther than 0xF00 units (0x1D84); at
   0xF00 + 147 units from its camera, 182.7 m, the craft's screen size is what that camera sees: its 1:1 distance.
 - **Scale and place** (K, 2026-11-05). About the original's camera, the craft keeps `CRAFT_SCALE`, a third, of its size,
   its distance and its height above the eye, so that from GO it looks as the original's screen shows it: a source pixel
   is a board's × (0xF00 + 147) × `CRAFT_SCALE` / (d₆₀ + 147), d₆₀ = 7497 / 65 the depth 0x0A86 puts on road line 60,
-  where a board's big sprite is drawn 32 pixels: 0.367 m across, 14.69 texels, and `PIXEL_ASPECT` of it up; the craft
-  is 11.8 m and its arrangement 88 m. Its picture stands at one station, the 1:1 distance × `CRAFT_SCALE` from the
+  where a board's big sprite is drawn 32 pixels: 0.326 m across, 13.05 texels, and `PIXEL_ASPECT` of it up; the craft
+  is 10.5 m and its arrangement 78 m. Its picture stands at one station, the 1:1 distance × `CRAFT_SCALE` from the
   original's camera, 54.2 m along the road ahead of the car's place at GO, in metres and not at a curve table position,
   as the original keeps it fixed on its screen rather than on its road. Its colored middle lies over P and its lowest
-  colored pixel the original's eye + (`CRAFT_HEIGHT` − the eye) × `CRAFT_SCALE` above the road, 12.7 m.
+  colored pixel the original's eye + (`CRAFT_HEIGHT` − the eye) × `CRAFT_SCALE` above the road, 12.4 m.
 
 FUJI's and SUZUKA's airship and TEST's and SEASIDE's plane stand 52.9 m to 53.4 m into their laps, 55.9 m to 56.4 m
-ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.5 m from this game's camera behind it at GO,
-10.7 m above it and 3.5 m left of its facing.
+ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.4 m from this game's camera behind it at GO,
+10.4 m above it and 3.1 m left of its facing.
 
 ### Its explosion
 
@@ -314,7 +318,7 @@ fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
   rival, 0x23C2 with a board, the first program's 0x1296), leaving $8C7E, the picture drawn, as it was. The car stands
   at depth 0x10 from the race's start (0x0676, `readPlayerCar`), on road line 0x6F − ⌊0x74 × 0x10 / 0xA3⌋ = 100 by
   0x0A86, a car's size there ((100 + 6) × 3 >> 3) − 1 = 38 by 0x0B1C, so its 32 pixels span 39 rows: a screen pixel on
-  the car's line is 5.44 cm × 32 / 39, 4.46 cm across and `PIXEL_ASPECT` times that, 3.82 cm, down.
+  the car's line is 4.83 cm × 32 / 39, 3.97 cm across and `PIXEL_ASPECT` times that, 3.40 cm, down.
 - **Its script.** While the car is of kind 4, 0x24CC adds 1 to $8C7C each frame and reads the byte at 0x5B10 + $8C7C:
   above 7, its low 3 bits are the picture to draw, hidden where its bit 3 is set, at the size register its byte shifted
   right 2 with bit 0 set; else a command by the table at 0x252E: 0 hides the picture, 1 to 4 throw two pieces of
@@ -328,7 +332,7 @@ fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
 - **Its fireball.** Picture f, 3 to 7, is two big sprites side by side, codes 0x18 + 2f and the next, in color 0x28
   (0x1104), standing on the car's road line about its middle (0x0FEE); at size h a picture's pixel is (h + 1) / 32
   screen pixels. Each of its 13 pictures and sizes is one image at its size, `polepos2-explosion-<f>-<h>`, its colored
-  columns and rows: the largest, 7 at 61, 5.35 m by 2.38 m.
+  columns and rows: the largest, 7 at 61, 4.78 m by 2.10 m.
 - **Its debris.** Eight pieces at $9F80, 16 bytes each, an x, a y (away) and a z (up), each a place and a speed.
   Command k throws pieces k − 1 and k + 3 (0x2598), each axis from a random word (0x004E): a speed the word shifted
   right 2 (x arithmetically, either way; y logically, away, the second piece's bit 15 set first, towards; z logically
@@ -336,12 +340,12 @@ fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
   drawn (0x102A): on each axis a step the speed shifted right 4, added to the place, the speed less the step shifted
   right 1, z's speed less 0xD0 more; where z's place falls below 0 it is made positive, the speed of pieces 0, 3, 4 and
   7 shifted right 2, and its magnitude taken, pieces 1, 2, 5 and 6 bouncing undamped. A place shifted right 6 is a unit,
-  projected at depth y + 0x1BC: a unit is 0x18A / 0x1BC screen pixels across and up on the car's depth, 3.96 cm and
-  3.39 cm, and along, the projection's 0x1BC taken as the camera's distance from the car, 0x93 + 0x10 units, 7.47 m
+  projected at depth y + 0x1BC: a unit is 0x18A / 0x1BC screen pixels across and up on the car's depth, 3.52 cm and
+  3.02 cm, and along, the projection's 0x1BC taken as the camera's distance from the car, 0x93 + 0x10 units, 7.47 m
   (K, 2026-11-08), 1.68 cm. A piece is a small sprite, its code at 0x1176 (0x22, 0x18, 0x19, 0x23, 0x23, 0x1A, 0x1C,
-  0x24), in color 0x29 (0x1146), at size 0x2804 / 0x1BC = 23 on the car's depth, a pixel 1.5 screen pixels, 6.69 cm:
-  seven images, `polepos2-debris-<code>`, 0.93 m to 1.08 m across. Its z speed falls 0xD0 / 16 / 64 units a frame a
-  frame, 25.3 m/s².
+  0x24), in color 0x29 (0x1146), at size 0x2804 / 0x1BC = 23 on the car's depth, a pixel 1.5 screen pixels, 5.95 cm:
+  seven images, `polepos2-debris-<code>`, 0.83 m to 0.95 m across. Its z speed falls 0xD0 / 16 / 64 units a frame a
+  frame, 22.5 m/s².
 
 ## POLE POSITION II's sky
 
@@ -393,14 +397,16 @@ changes, its background one panorama a course, and no passages.
 
 | Constant                | Value          | Why                                                                                                                                  |
 | ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `LANE`                  | 7.2 m          | half `CIRCUIT_ROAD_METRES`: the road between its edge lines, two lanes, is a circuit's road (K, 2026-12-03)                          |
+| `TRACK_STEPS`           | 5, 58          | the road ROM's steps of its track, from its kerbs' inner edges: its 54 steps are `TRACK_LANES` lanes, 14.4 m (K, 2026-12-08)         |
+| `STEP_METRES`           | 14.4 / 54 m    | the road's lateral step, its track over its steps                                                                                    |
+| `LANE`                  | 6.4 m          | a lane's steps, `LANE_STEPS`, of `STEP_METRES`: half the road between its edge lines                                                 |
 | `LANE_STEPS`            | 24             | the road ROM's lateral steps a lane between the edge lines                                                                           |
 | `CENTRE_STEP`           | 32             | the road's centre, between steps 31 and 32                                                                                           |
 | `SPEED_ENTRY`           | 0              | the factory settings' shown speed (Average, km/h), 0x1F38's first factor                                                             |
 | `LAPS`                  | 4              | the factory settings' Goal (MAME's default): a race of four laps                                                                     |
 | `TEST`, `TEST_STRAIGHT` | 1, 66          | TEST's two long straights made 66 intervals each so that it closes (K, 2026-11-04)                                                   |
 | `MODELS`                | 0, 2, 3        | FUJI's, SUZUKA's and SEASIDE's models (K, 2026-11-04)                                                                                |
-| `ROAD_WIDTH`            | 14.4 m         | the road width a lap on its model keeps off itself by: its two lanes                                                                 |
+| `ROAD_WIDTH`            | 12.8 m         | the road width a lap on its model keeps off itself by: its two lanes                                                                 |
 | `ROAD_STEP_PIXELS`      | 332 / 107 / 48 | the road ROM's steps 8 to 55 span 74 pixels at road line 20 and 406 at 127: a step's pixels a line                                   |
 | `BACKGROUND_BOTTOM`     | 3              | the background's last row, the screen's 127, three rows below the first below the horizon (the road vanishing at row 124.15)         |
 | `CRAFT_HEIGHT`          | 30 m           | the airship's and plane's lowest pixel's height at their 1:1 distance (K, 2026-11-05, provisional; K decides it in DEV)              |
