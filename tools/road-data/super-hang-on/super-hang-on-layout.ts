@@ -134,7 +134,7 @@ export interface SuperHangOnCourseInputs {
   readonly yawOrigin: number;
   /** The camera's distance behind the player: the entry lies this far behind the grids' last slots. */
   readonly cameraDistance: number;
-  /** A lane's width, metres: `LANE`. */
+  /** A lane's width, metres: from P to its lines' inner edges. */
   readonly lane: number;
   /** The bike's lateral limit, metres either side of P. */
   readonly limit: number;

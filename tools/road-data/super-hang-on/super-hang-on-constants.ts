@@ -4,13 +4,6 @@
  * What they hold is read where it is used.
  */
 
-/**
- * A lane, metres, over the road's half to its lines' inner edges: K's 4.3 m, at which the original's upright rear frame
- * of the bike stands about as tall as VFR750R's upright rear picture. It is the one measure of SUPER HANG-ON's sizes
- * across and up.
- */
-export const LANE = 4.3;
-
 /** A figure of the ending, as its last frame stands: its frame, palette, x and height in road units. */
 export interface EndingFigure {
   readonly list: number;

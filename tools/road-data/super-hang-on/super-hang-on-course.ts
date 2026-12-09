@@ -54,12 +54,12 @@ import { shownGateParts, superHangOnJoining } from './super-hang-on-joined.js';
 import { floats } from '../shared/sprite-rules.js';
 import { superHangOnCourse } from './super-hang-on-layout.js';
 import { superHangOnAccount } from './super-hang-on-account.js';
-import { ENDING, LANE } from './super-hang-on-constants.js';
+import { ENDING } from './super-hang-on-constants.js';
 import { coloredColumns, paletteName } from '../shared/pixel-grid.js';
 import { BACK_WIDTH, PIXEL_ASPECT, SCREEN_ROWS, SHADOW_PEN } from '../sega-16/display.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { VECTOR_UNIT } from '../shared/shared-constants.js';
+import { LANE_METRES, TRACK_LANES, VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
 export const SUPER_HANG_ON_CONVERSION_VERSION = 49;
@@ -164,7 +164,10 @@ export function superHangOnCourses(set: RomSet) {
   const scales = drawScales(main);
   const amounts = programAmounts(main);
   const cross = roadCrossSection(superHangOnRoadRom(set), scales.rowUnits);
-  const unit = LANE / cross.linesIn;
+  // A road unit, metres: its road is a racing road whose track, from its edge bands' inner edges, is `TRACK_LANES` lanes
+  // (K, 2026-12-08); a lane, either side of P, reaches its lines' inner edges.
+  const unit = (TRACK_LANES['super-hang-on'] * LANE_METRES) / (2 * cross.edgesIn);
+  const lane = cross.linesIn * unit;
   const goal = readGoal(programs);
   const gates = readGateParts(main);
   const bringOuts = readGateBringOuts(main);
@@ -271,7 +274,7 @@ export function superHangOnCourses(set: RomSet) {
       sky: (order) => skyName(course.name, order),
       yawOrigin,
       cameraDistance: cameraDistance(CAMERA_DEFINITION),
-      lane: LANE,
+      lane,
       limit,
       rivals: readGrid(main, c).map((rival) => ({ position: rivalAhead(main, rules, rival.depth), x: rival.x * unit })),
     });
@@ -284,7 +287,7 @@ export function superHangOnCourses(set: RomSet) {
   });
   const pictures = superHangOnPictures(main, words, uses, scales.pixelUnits * unit);
   const joined = joining.pictures();
-  const ground = micrometre(limit - LANE);
+  const ground = micrometre(limit - lane);
   const named = pictureNames(main, uses);
   const written = built.map((b) => ({
     ...b,
