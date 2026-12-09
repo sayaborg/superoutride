@@ -301,7 +301,6 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([4. Length and time](#4-length-and-time))                                                                                                                                           |
 | `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5                                                                                                                                                   |
-| `CIRCUIT_ROAD_METRES`         | 14.4 m                                 | a circuit's road, four lanes (K, 2026-12-03): FINAL LAP 2's scale until it takes its track (Stage RW)                                                                                                                                                                                               |
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
 | `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
 | `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
@@ -1840,9 +1839,8 @@ Besides what its conversion writes, a raised original holds these in the reposit
     road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
 
   Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
-  rule (its lines' number or places). Until each takes this rule (Stage RW), FINAL LAP 2 keeps a circuit's
-  road, 14.4 m (`CIRCUIT_ROAD_METRES`, K, 2026-12-03), and SUPER HANG-ON and ENDURO RACER their own lanes, 4.3
-  m and 3.8 m (K, 2026-10-26).
+  rule (its lines' number or places). Until each takes this rule (Stage RW), SUPER HANG-ON and ENDURO RACER
+  keep their own lanes, 4.3 m and 3.8 m (K, 2026-10-26).
 
   A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
   red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the
