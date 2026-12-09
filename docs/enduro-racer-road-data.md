@@ -217,17 +217,19 @@ fails where one differs; it reports the metres a position and a unit, the cross-
 distance from its table's line (`positionDrift`) and turn, the tightest arc, the checkpoints, the finish, the road past it,
 the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#enduro-racers-objects)):
 
-- **Scale.** A position is 1.185185 m. A lane is K's 3.8 m (`LANE`, K, 2026-10-26; [Length and
-  time](original-road-data.md#4-length-and-time)): its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by
-  the depth tables, two different eyes.
+- **Scale.** A position is 1.185185 m. Its road is a racing road whose track, its surface from edge band to edge band,
+  is two and a half lanes, 9.0 m (`TRACK_LANES`; K, 2026-12-08; [Length and
+  time](original-road-data.md#4-length-and-time)), and a lane half of it, 4.5 m; its edge bands, its kerbs, are its
+  track's `DIRT`. Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
+  eyes.
 - **Cross-section.** The road ROM's line L is the road's left half, its right end the road's centre: 0 the surface, 1, 2
   and 1 the edge bands outward, 3 the ground; lines 0 and past 128 draw no road. The sub CPU draws depth number d on
   line d + 1 ([ENDURO RACER's screen](#enduro-racers-screen)), where an object's unit is (d + 3) / 128 pixels (its zoom
   d + 5, capped at 0x7F, read at M 0x8B92 to 0x8B9C, `objectZoom`, and the hardware's scale, a unit (zoom − 2) / 128
   pixels, `ZOOM_UNIT`; as the research notes read the sub CPU), so an edge's units are 128 times its pixels' slope
   against the line, fitted over every line showing all four edges (K, 2026-10-31: 120 lines, 8 to 11 and 13 to 128; 1 to
-  7 and 12 lack one, the others draw no road): the surface's half 191.99 units (a lane, 3.8 m, so a unit is 0.0197929
-  m), the edge bands to 236.92 units (4.689 m), their narrow, middle and narrow bands 22 %, 56 % and 22 % of them.
+  7 and 12 lack one, the others draw no road): the surface's half 191.99 units (a lane, 4.5 m, so a unit is 0.0234390
+  m), the edge bands to 236.92 units (5.553 m), their narrow, middle and narrow bands 22 %, 56 % and 22 % of them.
 - **Plan.** The course's heading table is the stages' road paths' headings in running order, stage s's position p at
   2048s + p, then the road past the goal (below), every path ending and beginning at (0, 4096), straight ahead. It
   becomes P by the [plan from a heading table](original-road-data.md#plan-from-a-heading-table), its lanes a lane
@@ -241,8 +243,8 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   (`readPastGoal`; its road object, still running in the goal's mode, steps the list as the position enters 10240),
   stage 1's from its start, straight for its first 108 positions. P follows it to the position after the last scenery
   the original puts there (10342), on which that stands: to 10343, past the finish (10254).
-- **Lanes.** a and b, 3.8 m each, either side of P; the centre lane a, its centre half a lane left of P
-  (`centerLateral` −1.9).
+- **Lanes.** a and b, 4.5 m each, either side of P; the centre lane a, its centre half a lane left of P
+  (`centerLateral` −2.25).
 - **Strips.** Each stage's colors from where its sky comes in (the third stage's at 4068, the others' at their
   start): its ground everywhere (stage 5's sea left of P and its white sand
   right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands' narrow and middle bands over it, each in band
@@ -408,7 +410,7 @@ K, 2026-11-06) keep their posts as pieces, and their banners and boards are one 
   pieces. Its banners and board, placed apart nowhere, are one band: the start's `enduror-joined-10744` (10744, 106E0
   and the board 10712), the goal's `enduror-joined-106e0` (106E0, the board 1170C and 10744), and the checkpoints'
   `enduror-joined-110d6` (110D6, 110A4 and 11108), one picture for all four as they draw alike. The checkpoints' band
-  rests on posts drawn a row lower than the original (`enduror-111f8` mirrored's painted shadow) and goes down 0.025 m;
+  rests on posts drawn a row lower than the original (`enduror-111f8` mirrored's painted shadow) and goes down 0.030 m;
   the start's and goal's posts have no painted shadow, and their bands stay.
 - **Its picture.** Laid at the original's own size, each piece's unscaled size where the program first draws it 1:1,
   at depth number 0x7A (the zoom's cap less 5): its middle x × w / 16384 pixels right of the screen's middle, cut
@@ -472,7 +474,6 @@ data](original-road-data.md#shared-constants)'s.
 
 | Constant                         | Value                      | Why                                                                                                                                                                                                                         |
 | -------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LANE`                           | 3.8 m                      | K's scale, decided by driving ([Scale](#enduro-racers-course))                                                                                                                                                              |
 | `ROAD_MATERIAL`, `FORD_MATERIAL` | `DIRT`, `WATER`            | the road's on every stage, for the original's road is dirt, and over the fords (K, 2026-11-01); the ground's is read from its color by a [shared rule](original-road-data.md#the-ground-beside-the-road) (`groundMaterial`) |
 | `CHECK_TYPE`, `GOAL_TYPE`        | 0x48, 0x50                 | the CHECK banner's and GOAL board's scenery types                                                                                                                                                                           |
 | `LAYER_MIDDLE`                   | 1893.5                     | the hardware's display offset, which no program holds: the road vanishing at the back layer's 1281.5, a value the repository holds from its first ENDURO RACER commit (638afcc8, 2026-10-28), who read it not recorded      |
