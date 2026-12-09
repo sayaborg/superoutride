@@ -2092,11 +2092,10 @@ Stage RW sets every original's scale across by one of two rules (K, 2026-12-08 a
 time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
 road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. It replaces Stage RW's circuit road
 of 2026-12-03 and the two-wheelers' 4.3 m and 3.8 m. RW-4 stated the rule and its constants (TOP SPEED's scale took it
-unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q. and RW-9 POLE POSITION II; each PR below takes one
-original, its laps solved and its racing lines and reference times measured again:
+unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q., RW-9 POLE POSITION II and RW-10 CONTINENTAL CIRCUS;
+each PR below takes one original, its laps solved and its racing lines and reference times measured again:
 
 - **RW-8** CISCO HEAT, after Stage JS's JS-4 (else last): its unit unchanged, its kerbs' material checked.
-- **RW-10** CONTINENTAL CIRCUS: its track 3.5 lanes (490 pixels).
 - **RW-11** FINAL LAP 2: its track 4.5 lanes (USA's 623 pixels); `CIRCUIT_ROAD_METRES` goes with it.
 - **RW-12** SUPER HANG-ON: its track 3 lanes (518.40 units); its lane of 4.3 m goes.
 - **RW-13** ENDURO RACER: its track 2.5 lanes (383.98 units); its lane of 3.8 m goes.
@@ -2478,8 +2477,8 @@ Left by the stages that raised them, beside what follows:
   the road, and its tile layers' bands over a zone's far lines where it draws no ground ([Its
   bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
   lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
-  grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its road is a circuit's, 14.4 m
-  (Stage RW; K, 2026-12-03). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factors 0.325 to 0.866) by
+  grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m
+  (Stage RW; K, 2026-12-08). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factors 0.371 to 0.989) by
   driving in DEV, its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
