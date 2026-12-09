@@ -20,17 +20,15 @@ const GROUND_DRAWN = new Set([0, 1, 2, 3]);
 const STRIPE_STEP_BYTES = 16;
 
 /**
- * ENDURO RACER's account: the scenery table's items and the start's templates, placed unless left out on another
- * passage's road (`leftOut`, the objects' places among `pieces`, the scenery's items then the start's templates); the
- * jumps, each placed where a ramp's slope is laid (`slopes`); the layers' columns, the tile palettes a layer's tile
- * word names, the skies and the back layers' offsets; the road's and ground's colors, the words the course draws; the
- * fords where water is laid (`water`, positions); and the stripes' pattern's steps.
+ * ENDURO RACER's account: the scenery table's items and the start's templates, all placed; the jumps, each placed where
+ * a ramp's slope is laid (`slopes`); the layers' columns, the tile palettes a layer's tile word names, the skies and
+ * the back layers' offsets; the road's and ground's colors, the words the course draws; the fords where water is laid
+ * (`water`, positions); and the stripes' pattern's steps.
  */
 export function enduroRacerAccount(
   programs: EnduroRacerPrograms,
   stages: number,
   placed: {
-    readonly leftOut: ReadonlySet<number>;
     readonly slopes: readonly { readonly mound: number }[];
     readonly water: readonly (readonly number[])[];
   },
@@ -38,7 +36,6 @@ export function enduroRacerAccount(
   const { main, sub } = programs;
   const items = readScenery(main).length;
   const templates = readStartTemplates(main).length;
-  const object = (k: number) => (placed.leftOut.has(k) ? 'off-course' : 'placed');
   const sloped = new Set(placed.slopes.map((s) => s.mound));
   const stageList = Array.from({ length: stages }, (_, s) => s);
   const layers = (which: 'front' | 'back') =>
@@ -82,18 +79,14 @@ export function enduroRacerAccount(
     accountRow({
       table: 'scenery table',
       read: 'M 0xCC22',
-      ...tally(
-        Array.from({ length: items }, (_, k) => k),
-        object,
-      ),
+      records: items,
+      placed: items,
     }),
     accountRow({
       table: "start's templates",
       read: 'M 0xCB5C',
-      ...tally(
-        Array.from({ length: templates }, (_, k) => items + k),
-        object,
-      ),
+      records: templates,
+      placed: templates,
     }),
     accountRow({
       table: 'jumps',

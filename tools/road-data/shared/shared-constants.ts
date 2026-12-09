@@ -52,7 +52,10 @@ export const VERTICAL_RADII = Object.freeze({
   'enduro-racer': radiiOf(CREST_RADII.steep),
   'cisco-heat': radiiOf(CREST_RADII.steep),
 });
-/** A road's cells at least this far apart along it are other passages (an object on one is on another passage), metres. */
+/**
+ * Where a plan crosses itself is looked for (`crossings`), its line's cells at least this far apart along it are other
+ * passages, metres.
+ */
 export const PASSAGES_APART = 200;
 /** A cut keeps this far from a gate, metres. */
 export const GATE_ROOM = 2;

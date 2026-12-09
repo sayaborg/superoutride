@@ -225,8 +225,6 @@ export function enduroRacerJoining(
 
   return {
     things,
-    /** Each thing's pieces, by their places in `objects`. */
-    members: thingsOf,
     rest: objects.flatMap((o, k) => (joined.has(k) ? [] : [{ ...o, restsOn: restsOn([k]) }])),
     /** The bands the original's layering with their kept pieces cannot be kept for. */
     unlayered,

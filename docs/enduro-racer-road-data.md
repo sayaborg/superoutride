@@ -362,7 +362,8 @@ modules](original-road-data.md#an-originals-modules)): there is no speed to chec
 
 The course's objects stand at their road positions' stations, as the original's objects stand at their world
 positions; `enduro-racer-course` reports how many stand, how many have bodies and the pictures whose bodies the
-original's hit narrows, and its [read account](#enduro-racers-read-account) the objects left out:
+original's hit narrows. Every object stands, one over another passage's road in the plan too
+([6. Objects](original-road-data.md#6-objects)):
 
 - **Scenery.** Each of the scenery table's 1529 items stands at its position, x × 8 lateral units right of P (a scaled
   item of types 0x48–0x4E at the scaled types' x), lifted its height × 128/125 × 15/14 units, showing its type's size
@@ -381,10 +382,6 @@ original's hit narrows, and its [read account](#enduro-racers-read-account) the 
   dead trees and jeeps) have bodies as off the road (K,
   2026-10-26): the racing lines keep clear of them ([Racing lines](content-and-gameplay.md#racing-lines), Bounds) and a
   driver passes only where its offset clears them.
-- **Other passages.** An object whose base point, or body across the road, stands on another passage's road (to its
-  edge bands' outer edges, a cell of the road at least 200 m along it from the object's place, `roadCells`,
-  `PASSAGES_APART`) is left out (K, 2026-10-21): the original never
-  shows the two together.
 - **Pictures.** `enduror-<size set, five hex digits>` (and `-mirrored`): the unscaled size's drawn
   rows (0 to height − 2) on the texel grid by [chosen lines](original-road-data.md#chosen-lines), a pixel 128/125
   lateral units across and 15/14 times that down, chosen once with pixel 10 among the colors, by [the sprites'
@@ -443,7 +440,7 @@ The conversion's report holds its [read account](original-road-data.md#the-read-
 row a table over the five stages:
 
 - **Scenery table** (M 0xCC22): its 1529 items. An item is placed where it stands, or a piece of a thing that stands
-  ([ENDURO RACER's objects](#enduro-racers-objects)); one left out on another passage's road is `off-course`.
+  ([ENDURO RACER's objects](#enduro-racers-objects)).
 - **Start's templates** (M 0xCB5C): the five at 0xCA78, as the scenery's items.
 - **Jumps** (M 0xCE72): the jumps to the first at 0xFFFF, each placed where its ramp's slopes are laid.
 - **Front layers** (M 0xD316) and **back layers** (M 0xD38A): each stage's columns' table, a column's A and B each a

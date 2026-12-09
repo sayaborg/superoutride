@@ -54,7 +54,7 @@ import { layCourse, pair, skyName } from './enduro-racer-layout.js';
 import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const ENDURO_RACER_CONVERSION_VERSION = 55;
+export const ENDURO_RACER_CONVERSION_VERSION = 56;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {
@@ -191,11 +191,7 @@ export function enduroRacerCourse(set: RomSet) {
     skyBands.lay(skyName(s), () => stageSky(programs, planes, s), PIXEL_ASPECT);
     return skyName(s);
   });
-  // The read account: each spot's objects, those left as they are and then each thing's pieces, as `spots` lists them.
-  const joined = new Set(joining.members.flat());
-  const spotObjects = [...objects.flatMap((_, k) => (joined.has(k) ? [] : [[k]])), ...joining.members];
   const account = enduroRacerAccount(programs, run.count, {
-    leftOut: new Set(built.leftOut.flatMap((i) => spotObjects[i]!)),
     slopes: built.slopes,
     water: built.water.laid,
   });

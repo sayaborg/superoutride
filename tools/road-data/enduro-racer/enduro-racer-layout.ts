@@ -19,7 +19,6 @@ import { bySlope, moundGrades, type Slope } from '../shared/jump-mound.js';
 import { bendOf, profileOf, sectionProfile, type Change, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { placedChanges, screenPieces } from '../shared/screen-pieces.js';
-import { roadCells } from '../shared/overpasses.js';
 import { sectionYawOrigin, SKY_HORIZON } from '../shared/sky-baking.js';
 import { colorStretches, type ColorStretch } from '../shared/color-stretches.js';
 import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/heading-plan.js';
@@ -208,7 +207,7 @@ export function layCourse(inputs: CourseInputs) {
   const end = path.length;
   const { mounds, slopes, wetSpans } = jumpsAndFords(laying);
   const stretches = colorsAlong(laying, wetSpans, end);
-  const { placed, leftOut, onRoad } = placeObjects(laying, path, end);
+  const { placed, onRoad } = placeObjects(laying, end);
   const grades = screenGrades(laying, end);
   // Each Section's plan as written, and its start: the lengths written before it, so seams agree exactly.
   const written = spans.map((span) => writtenPlan(path, span));
@@ -268,8 +267,6 @@ export function layCourse(inputs: CourseInputs) {
     stationOf: along,
     placed,
     ground: inputs.limit - inputs.lane,
-    /** The spots left out, by their places in `spots`. */
-    leftOut,
     onRoad,
   };
 }
@@ -347,36 +344,23 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
 }
 
 /**
- * The objects: each at its position's station, its x right of P, but none
- * whose base point or body stands on another passage's road (to its edge bands' outer edges), which the original never
- * shows together; those left out by their places in `spots` (`leftOut`).
+ * The objects: each at its position's station, its x right of P, one over another passage's road in the plan too
+ * ([6. Objects](../../../docs/original-road-data.md#6-objects)).
  */
-function placeObjects({ inputs, along }: Laying, path: CoursePath, end: number) {
+function placeObjects({ inputs, along }: Laying, end: number) {
   const { unit } = inputs;
-  const edges = inputs.cross.edges * unit;
-  const cells = roadCells(path, { from: 0, to: end, step: inputs.metres, sides: () => [edges, edges] });
   const placed: Placed[] = [];
-  const leftOut: number[] = [];
   const onRoad: { position: number; x: number; what: string }[] = [];
-  for (const [k, spot] of inputs.spots.entries()) {
-    const u = along(spot.position),
-      fromP = spot.x * unit;
+  for (const spot of inputs.spots) {
     const body = spot.parts?.length
       ? spot.parts
       : spot.hit
         ? Math.min(inputs.hitWidth * unit, inputs.colored(spot.image))
         : null;
-    // How far across its body reaches from its lateral.
-    const reach =
-      typeof body === 'number' ? body / 2 : Math.max(0, ...(body ?? []).map((p) => Math.abs(p.across) + p.width / 2));
-    if (cells.onOtherPassage(u, fromP, reach)) {
-      leftOut.push(k);
-      continue;
-    }
     if (spot.hit && spot.onRoad) onRoad.push({ position: spot.position, x: spot.x, what: spot.what });
     placed.push({
-      s: u,
-      lateral: fromP,
+      s: along(spot.position),
+      lateral: spot.x * unit,
       image: spot.image,
       palette: spot.palette,
       groundOffset: spot.height,
@@ -389,7 +373,7 @@ function placeObjects({ inputs, along }: Laying, path: CoursePath, end: number) 
     `/${COURSE_ID}`,
     "An object stands past the course's end",
   );
-  return { placed, leftOut, onRoad };
+  return { placed, onRoad };
 }
 
 /**

@@ -25,7 +25,8 @@ holds and links the section here that states its rule; this is their one map.
     model](#a-lap-on-its-model): K's models (`course-models`, the folder `course-sources/`), the lap laid, measured and
     solved (`model-lap`, by `least-squares`) and the answers kept (the file `model-laps.json`);
   - _the profile_: the profile and a Section's profile knots (`road-profile`), a rise table's profile (`rise-profile`), a jump's or a dip's mound and its slopes' colors (`jump-mound`), where a road passes
-    over itself (`overpasses`: its cells, what stands on another passage, and where a plan crosses itself), and the [grades' rule](#profile-from-the-originals-screen): a piece's frames
+    over itself (`overpasses`: its cells and where a plan crosses itself), and the
+    [grades' rule](#profile-from-the-originals-screen): a piece's frames
     (`screen-frames`), its measure (`screen-measure`) and solve (`screen-solve`, by `box-minimiser`), and the
     pieces K's researcher solved and their reader (`screen-pieces`, the file `screen-pieces.json`);
   - _across_: a function of the road position in straight pieces (`piecewise-linear`: a road width or an offset), a lateral
@@ -304,7 +305,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
 | `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
 | `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
-| `PASSAGES_APART`              | 200 m                                  | a road's cells this far apart along it are other passages: ENDURO RACER places no object on one ([its objects](enduro-racer-road-data.md#enduro-racers-objects))                                                                                                                                    |
+| `PASSAGES_APART`              | 200 m                                  | where a plan crosses itself is looked for (`crossings`), its line's cells this far apart along it are other passages                                                                                                                                                                                |
 | `GATE_ROOM`                   | 2 m                                    | a [Section's cut](#sections-cuts) keeps this far from a gate                                                                                                                                                                                                                                        |
 | `PASSAGE_STEP`                | 1 m                                    | where a road [comes near itself](#sections-cuts) is sampled this often, well within a lane's least radius                                                                                                                                                                                           |
 | `OPEN`                        | 0.5 m                                  | the ground between [two roads](#two-roads) no wider is their asphalt                                                                                                                                                                                                                                |
@@ -1879,6 +1880,12 @@ Besides what its conversion writes, a raised original holds these in the reposit
   them tick by tick at the speed the original's layout assumes).
 - Bodies follow the original's hit routines: an object it tests gets a body as wide as its extents, at most its
   picture's colored columns, the shadow's pixels aside (`coloredColumns`); the rest pass through.
+- Every object stands where its original puts it, one over another passage's road in the plan too: a course's
+  passages are not drawn to each other, a depth being chainage
+  ([Height and projection](architecture.md#height-and-projection)), nor do they meet, an object being met at its
+  route position ([Body contact](content-and-gameplay.md#body-contact)). The course viewer, drawing the plan in true
+  3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09; it ends ENDURO
+  RACER's rule of 2026-10-21, which left 177 of its objects out).
 - Pictures by chosen lines at their size class; check the course's texel and image bounds.
 
 ### 7. Skies
