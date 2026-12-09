@@ -1,7 +1,7 @@
 /**
  * FINAL LAP 2's road across ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)):
  * its road picture's row in its colors, a band each run of one color, laid at its scale across; and that scale, USA's
- * road a circuit's.
+ * track `TRACK_LANES` lanes.
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -10,7 +10,7 @@ import { ROAD_TILE, roadTile, roadTilePixels } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { LAP_UNITS, readRoadStep, ROW_UNITS } from './final-lap-2-road.js';
 import { USA } from './final-lap-2-constants.js';
-import { CIRCUIT_ROAD_METRES } from '../shared/shared-constants.js';
+import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 
 /** The road picture's columns the road chip draws: 44 tiles. */
 const SHOWN = 44 * ROAD_TILE;
@@ -18,11 +18,12 @@ const SHOWN = 44 * ROAD_TILE;
 const MAP_PIXELS = 1024;
 
 /**
- * Its scale across, metres a pixel: a road picture pixel's (`road`), USA's road between its edge lines' middles, on its
- * picture's first row, a circuit's road (K, 2026-12-03); and an object's pixel's (`object`), so many road pixels at
- * every depth. The slave's 0x1666 makes a road line's zoom the depth over 16 (its 0x1672), the line `0x87C2C0` over the
- * depth less 0x15A, so a road pixel is 0x87C2C0 / 16 / 1024 screen pixels over the line + 0x15A; its 0x305E scales an
- * object by 0x1AF26 over the line + 0x15A, a big sprite's 32 pixels a quarter of it (its 0x3078 and a car's 0x2C90).
+ * Its scale across, metres a pixel: a road picture pixel's (`road`), its road a racing road whose track (`trackPixels`)
+ * on USA's picture's first row, where its road is widest, is `TRACK_LANES` lanes (K, 2026-12-08); and an object's
+ * pixel's (`object`), so many road pixels at every depth. The slave's 0x1666 makes a road line's zoom the depth over
+ * 16 (its 0x1672), the line `0x87C2C0` over the depth less 0x15A, so a road pixel is 0x87C2C0 / 16 / 1024 screen
+ * pixels over the line + 0x15A; its 0x305E scales an object by 0x1AF26 over the line + 0x15A, a big sprite's 32 pixels
+ * a quarter of it (its 0x3078 and a car's 0x2C90).
  */
 export function scaleAcross(p: FinalLap2, tiles: Uint8Array, palette: readonly number[]) {
   const [roadHigh, roadLow] = instruction(p.slave, 0x1622, [0x267c, null, null], 'the road lines');
@@ -33,7 +34,8 @@ export function scaleAcross(p: FinalLap2, tiles: Uint8Array, palette: readonly n
   instruction(p.slave, 0x2c90, [0xd645], "a car's tiles side by side");
   const road = ((roadHigh! << 16) | roadLow!) / 16 / MAP_PIXELS;
   const object = ((objectHigh! << 16) | objectLow!) / 4 / 32;
-  const pixel = CIRCUIT_ROAD_METRES / crossSection(p, readRoadStep(p, USA, 0)[0]!, tiles, palette, 1).width;
+  const usa = rowColors(p, readRoadStep(p, USA, 0)[0]!, 0, tiles, palette);
+  const pixel = (TRACK_LANES['final-lap-2'] * LANE_METRES) / trackPixels(usa);
   return Object.freeze({ road: pixel, object: (pixel * object) / road });
 }
 
@@ -64,6 +66,34 @@ function runsOf(colors: readonly number[]) {
 }
 
 /**
+ * A row's edge lines' runs' indices: the first two runs of its lightest color.
+ */
+function edgeLineRuns(runs: readonly { color: number }[]) {
+  const lightness = (c: number) => ((c >> 10) & 31) + ((c >> 5) & 31) + (c & 31);
+  const lightest = Math.max(...runs.map((r) => lightness(r.color)));
+  const lines = runs.flatMap((r, k) => (lightness(r.color) === lightest ? [k] : [])).slice(0, 2);
+  if (lines.length !== 2) throw romDiffers("The road picture's row has no two edge lines");
+  return lines as [number, number];
+}
+
+/**
+ * A row's track in its pixels: from each side's shoulder's outer edge, a shoulder the run of the surface's color
+ * beyond an edge line drawn as its lightest run and the two runs either side, which reaches the row's ground, its
+ * first column's color; where a side has no shoulder, from its edge line's outer edge.
+ */
+function trackPixels(colors: readonly number[]) {
+  const runs = runsOf(colors);
+  const [kl, kr] = edgeLineRuns(runs);
+  if (kl < 3 || kr + 2 >= runs.length) throw romDiffers('An edge line has not two runs either side');
+  const surface = runs[kl + 3]!.color;
+  const [left, right] = [runs[kl - 3]!, runs[kr + 3]].map((r) => (r?.color === surface ? r : undefined));
+  const [from, to] = [left?.from ?? runs[kl - 2]!.from, right?.to ?? runs[kr + 2]!.to];
+  if ((left && from > 0 && colors[from - 1] !== colors[0]) || (right && to < SHOWN && colors[to] !== colors[0]))
+    throw romDiffers("A shoulder of the road picture's row does not reach its ground");
+  return to - from;
+}
+
+/**
  * An edge line as a row draws it: its colors from its first column `from`, and its lightest run's middle, its column
  * and metres from P at the line.
  */
@@ -91,10 +121,7 @@ export function crossSection(
   const colors = rowColors(p, words, 0, tiles, palette);
   const runs = runsOf(colors);
   // The edge lines: the first two runs of the row's lightest color; P midway between their middles.
-  const lightness = (c: number) => ((c >> 10) & 31) + ((c >> 5) & 31) + (c & 31);
-  const lightest = Math.max(...colors.map(lightness));
-  const lines = runs.filter((r) => lightness(r.color) === lightest).slice(0, 2);
-  if (lines.length !== 2) throw romDiffers("The road picture's row has no two edge lines");
+  const lines = edgeLineRuns(runs).map((k) => runs[k]!);
   const [left, right] = lines.map((r) => (r.from + r.to) / 2) as [number, number];
   const centre = (left + right) / 2;
   const ground = colors[0]!;

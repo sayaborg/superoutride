@@ -20,11 +20,6 @@ export const TRACK_LANES = Object.freeze({
   'enduro-racer': 2.5,
 });
 /**
- * A circuit's road, metres (K, 2026-12-03): the scale across FINAL LAP 2 keeps until it takes its track
- * (`TRACK_LANES`; Stage RW).
- */
-export const CIRCUIT_ROAD_METRES = 4 * LANE_METRES;
-/**
  * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
  * steepest streets' grade. Every original's but CISCO HEAT's, the vertical curves' rule's held grade (K, 2026-12-06).
  */
