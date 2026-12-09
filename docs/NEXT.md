@@ -2092,11 +2092,10 @@ Stage RW sets every original's scale across by one of two rules (K, 2026-12-08 a
 time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
 road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. It replaces Stage RW's circuit road
 of 2026-12-03 and the two-wheelers' 4.3 m and 3.8 m. RW-4 stated the rule and its constants (TOP SPEED's scale took it
-unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN and RW-7 CHASE H.Q.; each PR below takes one original, its laps solved
-and its racing lines and reference times measured again:
+unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q. and RW-9 POLE POSITION II; each PR below takes one
+original, its laps solved and its racing lines and reference times measured again:
 
 - **RW-8** CISCO HEAT, after Stage JS's JS-4 (else last): its unit unchanged, its kerbs' material checked.
-- **RW-9** POLE POSITION II: its track 4 lanes (54 steps), its kerbs `ASPHALT`.
 - **RW-10** CONTINENTAL CIRCUS: its track 3.5 lanes (490 pixels).
 - **RW-11** FINAL LAP 2: its track 4.5 lanes (USA's 623 pixels); `CIRCUIT_ROAD_METRES` goes with it.
 - **RW-12** SUPER HANG-ON: its track 3 lanes (518.40 units); its lane of 4.3 m goes.
