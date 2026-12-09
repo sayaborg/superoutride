@@ -2092,11 +2092,11 @@ Stage RW sets every original's scale across by one of two rules (K, 2026-12-08 a
 time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
 road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. It replaces Stage RW's circuit road
 of 2026-12-03 and the two-wheelers' 4.3 m and 3.8 m. RW-4 stated the rule and its constants (TOP SPEED's scale took it
-unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q., RW-9 POLE POSITION II and RW-10 CONTINENTAL CIRCUS;
-each PR below takes one original, its laps solved and its racing lines and reference times measured again:
+unchanged), RW-5 took OUTRUN, RW-6 TURBO OUTRUN, RW-7 CHASE H.Q., RW-9 POLE POSITION II, RW-10 CONTINENTAL CIRCUS and
+RW-11 FINAL LAP 2; each PR below takes one original, its laps solved and its racing lines and reference times measured
+again:
 
 - **RW-8** CISCO HEAT, after Stage JS's JS-4 (else last): its unit unchanged, its kerbs' material checked.
-- **RW-11** FINAL LAP 2: its track 4.5 lanes (USA's 623 pixels); `CIRCUIT_ROAD_METRES` goes with it.
 - **RW-12** SUPER HANG-ON: its track 3 lanes (518.40 units); its lane of 4.3 m goes.
 - **RW-13** ENDURO RACER: its track 2.5 lanes (383.98 units); its lane of 3.8 m goes.
 
@@ -2444,8 +2444,8 @@ Left by the stages that raised them, beside what follows:
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
   craft](pole-position-ii-road-data.md#its-craft)).
 - FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
-  product courses, sounds and race music, and the product's pictures drawn again. Its road is a circuit's, 14.4 m (Stage
-  RW; K, 2026-12-03). K sees JAPAN's underpass in DEV ([FINAL LAP 2's
+  product courses, sounds and race music, and the product's pictures drawn again. Its track, at USA's widest, is 4.5
+  lanes, 16.2 m (Stage RW; K, 2026-12-08). K sees JAPAN's underpass in DEV ([FINAL LAP 2's
   objects](final-lap-2-road-data.md#final-lap-2s-objects)). Its cells stay as they are (K, 2026-11-10).
 - CHASE H.Q.: its ARCADE TRIBUTE series is made for now, provisional (Stage HQ; K, 2026-11-27 and 2026-11-28), of
   CHASE classes alone: a stage is won by passing its car before its end
