@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage PA](#stage-pa--objects-over-another-passages-road)'s PA-1 awaits ENDURO RACER's outputs raised again from its ROMs, then K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -153,13 +153,14 @@ met, an object being met at its route position; the original, which has no plan,
 table's items. ENDURO RACER's rule of 2026-10-21 left 177 out (134 with bodies, 21 of them on the road; 43 scenery
 alone), changing its driving from the original's.
 
-- PA-1: ENDURO RACER's conversion places its scenery table's 1,529 items and its start's five templates, none
+- PA-1, done: ENDURO RACER's conversion places its scenery table's 1,529 items and its start's five templates, none
   `off-course` in its read account (conversion version 56); `overpasses` keeps only `crossings`, whose answers do not
-  change. Its course and racing lines await being raised again from the ROMs (`originals`, then `measure -- generate`):
-  objects 1,345 → 1,522, with bodies 1,117 → 1,251, on the road with bodies 178 → 199 (by stage 52, 49, 0, 24, 53 →
-  57, 56, 0, 27, 59), by the auditor's count.
+  change. Its course and racing lines are raised again, no other original's output changing: objects 1,345 → 1,522,
+  with bodies 1,117 → 1,251, on the road with bodies 178 → 199 (by stage 52, 49, 0, 24, 53 → 57, 56, 0, 27, 59); the
+  racing lines solve on every stage, their reference 476.734 → 477.289 s (the least-curvature line's 482.698 →
+  483.205 s).
 
-For K to look at in DEV: the objects with bodies back on the road, by the auditor's count stage 1 at 1,655 m and
+What remains is K's DEV check. For K to look at in DEV: the objects with bodies back on the road, by the auditor's count stage 1 at 1,655 m and
 2,117–2,123 m; stage 2 at 2,921 m, 3,833 m and 4,272–4,426 m; stage 4 at 8,035 m and 8,838–8,850 m; stage 5 at
 10,886–10,935 m and 12,138–12,253 m; and how the racing lines pass them.
 
