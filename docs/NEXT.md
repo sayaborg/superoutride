@@ -86,9 +86,9 @@ Each line is one area as it stands, with the document that owns it.
   five, TOP SPEED's four, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road
   data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
   EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
-  joined by one monotone cubic, their material ended at the plan's clearance and their ground at each original's own
-  limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the lying pictures have no
-  material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
+  straight between the originals' points, their material ended at the plan's clearance and their ground at each
+  original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
+  lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
   walls are looks alone), a grid longer than 16 slots (`startGridSlots` 32), movable objects (and
   their knocked pictures), and the `WET_ASPHALT`, `SHOULDER` and `SNOW` materials (`SNOW` for RALLY STAGE's WINTER) stay
@@ -159,13 +159,21 @@ lengths, and stage 3's colors at 4,068.
   over [−2, 14) phase units from GO and its first from 2.765432 m after GO for 3.160494 m, where it began at
   3.160494 m (OUTRUN conversion version 90, TURBO OUTRUN's 65). Only those originals' courses change; their racing
   lines and reference times keep their times.
-- SW-2: road and lane widths straight between the originals' points, `monotone-cubic` removed; CHASE H.Q.'s mask
-  changes moved by its ROM's change table.
+- SW-2, done: road and lane widths lie straight between the originals' points, one width both drawn and decided by
+  (OUTRUN conversion version 91, TURBO OUTRUN's 66, FINAL LAP 2's 25, TOP SPEED's 26, CHASE H.Q.'s 22); `monotone-cubic`
+  is gone. CHASE H.Q.'s mask changes move by its ROM's change table, the nearest row's bytes at the middle of their
+  0x20 positions (SW-2b). The widths change most at OUTRUN's narrowings after a fork (4.14 m wider at GATEWAY's
+  262 m, where the cubic had already narrowed), TURBO OUTRUN's by up to 2.15 m (NEW YORK, 611 m), TOP SPEED's by
+  0.35 m (0.69 m on C), CHASE H.Q.'s by 2.42 m (3.5 m into a fork's Section); FINAL LAP 2's do not change. GATEWAY's
+  arch top follows its narrowing road as 20 pictures, where it was one. The racing lines are solved again; the
+  reference times change on OUT RUN (TESTAROSSA, by −1.6 to +10.9 s, C RIGHT 476.6 → 487.5 s) and TURBO OUTRUN (by
+  up to 20.2 s), TOP SPEED's and CHASE H.Q.'s keeping theirs.
 - SW-3: OUT RUN's fork and goal stretches read by their program's comparisons.
 - SW-4: ENDURO RACER's road and ground colors changing at each stage's head.
 
 For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
-each section's start.
+each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
+345.7 to 358.0 m); GATEWAY's arch over its narrowing road.
 
 ## Stage PA — Objects over another passage's road
 

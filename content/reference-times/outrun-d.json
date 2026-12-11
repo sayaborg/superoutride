@@ -1,18 +1,18 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "df515ead7dbe50cee75498e597e895b3e376f5b280cbb0d3181961bf9c42ec57",
+  "courseBuildSha256": "626d5fa967fd820e13b1cf88c402cd5c646065a7ca81f92ac8c035ce1a764e02",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "c96d92e4707aa5ccc3a9a5b168094753d82da6123c320dd42d9f67fead6c3231",
-      "initialSeconds": 97.87591742545314,
+      "initialSeconds": 97.8903028309243,
       "after": [
-        ["GATEWAY-CP", [94.23399652347288]],
-        ["ALPS-CP", [89.8460036466729]],
-        ["WHEAT FIELD-CP", [99.07307297931146]],
-        ["AUTOBAHN-CP", [76.35945269002718]]
+        ["GATEWAY-CP", [93.70286411749154]],
+        ["ALPS-CP", [89.74593735656333]],
+        ["WHEAT FIELD-CP", [98.7287985870143]],
+        ["AUTOBAHN-CP", [75.70780542176783]]
       ]
     }
   ]
