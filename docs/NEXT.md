@@ -304,12 +304,12 @@ pieces](original-road-data.md#things-of-several-pieces)).
 
 - JT-1 and JT-2: CONTINENTAL CIRCUS's descriptions float by their sprites' cells, not their clear rows; a standing one
   1 or 2 pixels clear stands on the ground, one 3 or more clear keeping its height for K to judge.
-- JT-3: a thing whose floating piece its original places alone is not baked (OUTRUN conversion version 94, TURBO
+- JT-3: a thing whose floating piece its original stands alone, in no thing, is not baked (OUTRUN conversion version 94, TURBO
   OUTRUN's 69, CONTINENTAL CIRCUS's 15).
 
 For K to look at in DEV: CONTINENTAL CIRCUS's palms, trees, cactus, buildings, CHECK POINT gantry and arrow board beside
-their boards; TURBO OUTRUN's SABAILAND board over BOZU's; OUT RUN GATEWAY's arch top and its board 052, now pieces, as
-the camera turns. Then Stage FS: the shadows drawn at the originals' pictures' feet taken where they are raised.
+their boards; TURBO OUTRUN's SABAILAND board over BOZU's; OUT RUN's board 052 over its reflection, now pieces, as the camera
+turns. Then Stage FS: the shadows drawn at the originals' pictures' feet taken where they are raised.
 
 ## Stage GP — The originals' pictures as their ROMs draw them
 

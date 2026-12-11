@@ -111,7 +111,7 @@ test('floating pieces touch with three clear pixels between, a standing and a fl
   assert.deepEqual([standing(0), standing(1)], [1, 0]);
 });
 
-test('a floating piece the original places alone, standing or floating, keeps its thing pieces; else it is baked', () => {
+test('a floating piece the original stands alone keeps its thing pieces; one floating alone is baked', () => {
   // A board floating over a post, beside its middle.
   const board = (unit) => [
     piece('post', { left: 0, height: 8, unit, order: 0 }),
@@ -120,7 +120,7 @@ test('a floating piece the original places alone, standing or floating, keeps it
   const standingAlone = joinPlan([board('a'), [piece('board', { left: 0, unit: 'b' })]])[0];
   const floatingAlone = joinPlan([board('a'), [piece('board', { left: 0, bottom: 20, unit: 'b' })]])[0];
   assert.deepEqual(standingAlone.kept[0].reused, [{ id: 'board', why: ['alone'] }]);
-  assert.deepEqual(floatingAlone.kept[0].reused, [{ id: 'board', why: ['alone'] }]);
+  assert.deepEqual(floatingAlone.baked, [[0, 1]]);
   // A heap's top placed in no thing but its heaps is baked with each.
   assert.deepEqual(joinPlan([board('a')])[0].baked, [[0, 1]]);
 });

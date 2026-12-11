@@ -332,7 +332,7 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
 
 TURBO OUTRUN's things of several pieces ([Things of several pieces](original-road-data.md#things-of-several-pieces),
 K, 2026-11-06) are baked into one picture each (`turbo-outrun-joined`) but where the original reuses a standing piece
-or places a floating one alone:
+or stands a floating one alone:
 
 - **What it puts out at once.** A leg's start objects at one line, and what one tick's control brings out ([Placing
   TURBO OUTRUN's scenery](#placing-turbo-outruns-scenery)): the pattern's turns of a point in that tick. An item marked
@@ -349,9 +349,9 @@ or places a floating one alone:
   with 27930, 2523E, 275D4 or 27A84 and 27AB6 on them, 121 places), 26F76 twice with 26FA8 on 278FE (2 places), and
   the heaps' tops (249BA on 2450A, 24 places, and on 2482A, 23). The boards over buildings are each used apart
   elsewhere, so they stay pieces. SABAILAND's board 264D6, standing alone at 179 places, floats over BOZU's 2640E (13
-  places), and 260EE floats alone elsewhere, so those things keep their pieces too (K, 2026-12-12). Two designs stand
-  on nothing reused and are baked whole: 26F76 twice with 26FA8 where no post stands, and a girder pair alone (22
-  places). The joined pictures, 14, none has a body, so a thing's bodies are its kept pieces' own.
+  places), so that thing keeps its pieces too (K, 2026-12-12). Three designs stand on nothing reused and are baked
+  whole: 260EE twice, 26F76 twice with 26FA8 where no post stands, and a girder pair alone (22 places). The joined
+  pictures, 15, none has a body, so a thing's bodies are its kept pieces' own.
 - **Its picture.** Laid at the original's own size, a half-scale piece's pixel 1 road unit and any other's 2, so that a
   piece's pixel is one or two of the finest; each piece's left edge its base point (its x, across at its hit extents'
   middle) less its anchor's pixels, its bottom its height less its anchor down, to the nearest pixel, half right and

@@ -1462,8 +1462,9 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
 - **Reused standing pieces** (`joinPlan`, counted over every road of the original once its things are found). A piece
   is its id with its mirroring (shading and its scale aside). A thing is not baked where a standing piece
   of it is reused: placed in no thing anywhere, in a thing of another arrangement (its pieces at their laid places,
-  drawing order, shading and palettes aside), or twice in this thing; nor where a floating piece of it is placed in no
-  thing anywhere, standing or floating, a picture whole by itself (K, 2026-12-12). Its pieces stand as they would
+  drawing order, shading and palettes aside), or twice in this thing; nor where a floating piece of it stands alone, in no
+  thing, anywhere, a thing whole by itself such as a board on its own post (K, 2026-12-12); one floating alone is a
+  part of things. Its pieces stand as they would
   unjoined, each its own picture and body.
 - **Bands.** In such a thing, the floating pieces that touch one another and are placed apart nowhere in the original
   (apart: touching no other floating piece, in no thing or with standing pieces alone) are baked as one band, a thing
