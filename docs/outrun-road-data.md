@@ -688,13 +688,12 @@ counted from the left, right to the one after it), and the last stage with its g
 after the one before, the next's centre lane's centre on the Link's lane's centre:
 
 - **Sections.** A fork piece is two Sections, cut at 362, where the original carries the car twice the width held
-  (the centre lane changes at its ends) and the width jumps to its closing's first value. A last stage entered from the left is two: its finish stands at the stage's end, 1948, and the cut at
-  the last position more than `GATE_ROOM` (2 m) before it ([Sections' cuts](original-road-data.md#sections-cuts)), 1947
-  (2.0027 m before); its
-  centre lane e before and b after, since the goal's road taken is the left one; they join by lane b. A span is
-  otherwise one Section but where its road comes near itself: then it is cut by [the Sections'
-  cuts](original-road-data.md#sections-cuts), where the road is one (w ≤ 250, `ROAD_HALF`: no median between its lanes),
-  joined by its centre lane.
+  (the centre lane changes at its ends) and the width jumps to its closing's first value. A last stage entered from
+  the left is two: its finish stands at the stage's end, 1948, and the cut at the last position more than `GATE_ROOM`
+  (2 m) before it ([Sections' cuts](original-road-data.md#sections-cuts)), 1947 (2.0027 m before); its centre lane e
+  before and b after, since the goal's road taken is the left one; they join by lane b. A span is otherwise one Section
+  but where its road comes near itself: then it is cut by [the Sections' cuts](original-road-data.md#sections-cuts),
+  where the road is one (w ≤ 250, `ROAD_HALF`: no median between its lanes), joined by its centre lane.
 - **Profile.** The road's height points, in its order (a stage's before its end, a fork's before the fork's piece at
   its start, the goal straight's), run their tables at the top speed along the whole road, each table's piece laid as
   the [profile](original-road-data.md#profile) says; a table runs on into the fork, as in the original.

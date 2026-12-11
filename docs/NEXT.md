@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check of SW-1 and SW-2 and K's decision on SW-3's pieces, then SW-4; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them)'s SW-4, then K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -168,12 +168,12 @@ colours along the whole stage (CHS-2).
 
 ## Stage SW — Stripes and widths as the ROMs place them
 
-K's decision of 2026-12-11: what the originals' programs place, the courses place so: OUT RUN's, RENDEZVOUS IN
-OUTRUN's and TURBO OUTRUN's stripes from their stripe table, every original's road and lane widths straight between
-the original's points (CHASE H.Q.'s mask changes by its change table), OUT RUN's fork and goal stretches by their
-program's comparisons, and ENDURO RACER's road and ground colors at each stage's head. The conversions had placed
-them by rules of their own: stripes from GO, widths joined by one monotone cubic, the fork's stretch by rounded
-lengths, and stage 3's colors at 4,068.
+K's decision of 2026-12-11: what the originals' programs place, the courses place so: OUT RUN's and TURBO OUTRUN's
+stripes from their stripe table, every original's road and lane widths straight between the original's points
+(CHASE H.Q.'s mask changes by its change table), OUT RUN's fork and goal stretches by their program's comparisons, and
+ENDURO RACER's road and ground colors at each stage's head. The conversions had placed them by rules of their own:
+stripes from GO, widths joined by one monotone cubic, the fork's stretch by rounded lengths, and stage 3's colors at
+4,068.
 
 - SW-1, done: OUT RUN's and TURBO OUTRUN's stripes are placed from the stripe table the sub program draws (S 0x1ABC,
   S 0x1A08; `readStripeStart`), the phase word 0 at GO: the nearest line's stripe centred at phase 6, its second word
@@ -189,17 +189,20 @@ lengths, and stage 3's colors at 4,068.
   arch top follows its narrowing road as 20 pictures, where it was one. The racing lines are solved again; the
   reference times change on OUT RUN (TESTAROSSA, by −1.6 to +10.9 s, C RIGHT 476.6 → 487.5 s) and TURBO OUTRUN (by
   up to 20.2 s), TOP SPEED's and CHASE H.Q.'s keeping theirs.
-- SW-3, stopped (its draft PR): OUT RUN's fork and goal stretches read by their program's comparisons. Its fork
-  stretches end at 433 or 432 (held at 776, 770 or 772 as the road comes in 0, 162 or 212 wide, closing from 776 or
-  768), where they ended at 431.5, so each later stage starts 1.5 positions further on; then height table 131's piece (GATEWAY,
-  102.875 positions into the stage) no longer lies on the climb it was solved on (`screen-pieces.json`): its borders'
-  grades 0, 0.0077, 0.0405, 0.0734, 0.1063, 0.1336 become 0, 0, 0.0316, 0.0645, 0.0974, 0.1303. The pieces are not
-  solved again; K decides.
-- SW-4: ENDURO RACER's road and ground colors changing at each stage's head, after SW-3.
+- SW-3, done: OUT RUN's fork and goal stretches are read by their program's comparisons (OUTRUN conversion version
+  92). A fork stretch is held at 776 (the road coming in 0 or 72 wide), 770 (162) or 772 (212), closes from 776 or
+  768 and ends at 433 or 432, where it ended at 431.5; the goal stretches hold at 776 or 770. Each course is 10.01 m
+  longer (24,398.51 → 24,408.53 m). Height table 131's piece (GATEWAY, starting 1.5 positions later, 2483.875 and
+  5196.875 on the roads) lies on another climb and alone is solved again (K, 2026-12-11), its grades unchanged and
+  every other piece as it was. On the same place of each Section the heights move by at most 0.36 m and the grades by
+  at most 0.89 points (GATEWAY, 54.5 m in: 4.20 → 3.31 %); OUT RUN B's do not change. The reference times (TESTAROSSA)
+  are B 441.28 → 447.03 s, C LEFT 454.96 → 452.07 s, C RIGHT 487.48 → 503.56 s, D 455.78 → 472.77 s and E 456.32 →
+  455.87 s, their recoveries C RIGHT 2 → 4, D 0 → 1.
+- SW-4: ENDURO RACER's road and ground colors changing at each stage's head.
 
 For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
 each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
-345.7 to 358.0 m); GATEWAY's arch over its narrowing road.
+345.7 to 358.0 m); GATEWAY's arch over its narrowing road; OUT RUN's forks before and after, and GATEWAY 54.5 m in.
 
 ## Stage PA — Objects over another passage's road
 
