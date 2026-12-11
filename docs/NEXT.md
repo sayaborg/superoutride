@@ -264,14 +264,19 @@ extract](original-road-data.md#pictures-from-the-extract)).
   scenery all carries one shadow flag, its pictures as they were; the originals' pictures stand on their ROM's base
   row (`partsOnGrid` has no default), TOP SPEED's four bands across the road 5 rows lower; TURBO OUTRUN's grass and
   stones lie with their bodies.
+- GP-6: TOP SPEED's water is its pictures, its shore drawn once and its water repeating outward over the ground's
+  Strips of its colors; CHASE H.Q.'s roadside bands (0x640 to 0x664) repeat outward.
 
-(OUTRUN conversion version 93, TURBO OUTRUN's 68, SUPER HANG-ON's 51, ENDURO RACER's 58, TOP SPEED's 28, CHASE H.Q.'s
-23, CISCO HEAT's 11.) For K to look at in DEV: COCONUT BEACH's sea, its upper half standing and its lower lying on the nearer ground;
+(OUTRUN conversion version 93, TURBO OUTRUN's 68, SUPER HANG-ON's 51, ENDURO RACER's 58, TOP SPEED's 29, CHASE H.Q.'s
+24, CISCO HEAT's 12.) For K to look at in DEV: COCONUT BEACH's sea, its upper half standing and its lower lying on the nearer ground;
 OUTRUN's grass strips; DEATH VALLEY's stones and DESERT's sand patches lying; TURBO OUTRUN MIAMI's waves' upper half
 standing; the Sega originals' objects with no shadow; ENDURO RACER's and OUTRUN's goal grass standing whole; CISCO
 HEAT's puddles on STAGES 1, 4 and 5 lying and passed over; TOP SPEED's grass, sand and dunes reaching outward; SUPER
 HANG-ON's start gate's black corner braces and its crowds' and roadside objects' pen 10; ENDURO RACER's roadside;
-POLE POSITION II's boards meeting the ground; TURBO OUTRUN's grass and stones (0x27570) lying and pushing the car back.
+POLE POSITION II's boards meeting the ground; TURBO OUTRUN's grass and stones (0x27570) lying and pushing the car back;
+TOP SPEED's water, one shore and its water reaching to the screen's edge, the ground between its pictures reading as
+water; CHASE H.Q.'s dunes and grass reaching outward far off, and where they repeat; with Stage BW's boards, the bands'
+seams holding as the camera turns.
 
 ## Stage SW — Stripes and widths as the ROMs place them
 

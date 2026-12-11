@@ -101,63 +101,90 @@ export function topSpeedBoards(
 }
 
 /**
- * The ground patches' pictures ([Its things](../../../docs/top-speed-road-data.md#its-things)), a pixel `pixel` metres
- * across and down (the flat things' full size): each descriptor's pieces, of a fixed width on the screen, laid by their
- * columns at their full size as one picture, its rows from its first holding a pixel to its pieces' bottom edge, on
- * which it stands; its columns its pieces' whole width, so that it repeats outward as a board extending sideways
- * (`extend`) the way its side `side` names (right of P 1, left −1), its base point its edge nearest the road
- * (`topspeed-<index>-right` or `-left`).
+ * The ground patches' and water's pictures ([Its things](../../../docs/top-speed-road-data.md#its-things)), a pixel
+ * `pixel` metres across and down (the flat things' full size): each descriptor's pieces, of a fixed width on the
+ * screen, laid by their columns at their full size as one picture, its rows from its first holding a pixel to its
+ * pieces' bottom edge, on which it stands; its columns its pieces' whole width, so that it repeats outward as a board
+ * extending sideways (`extend`) the way its side `side` names (right of P 1, left −1), its base point its edge nearest
+ * the road (`topspeed-<index>-right` or `-left`). Water's (`water`) is two: its shore, its pieces but the outermost,
+ * drawn once (`-shore`), and its water, its outermost piece, repeating outward from the shore's outer edge (`-water`),
+ * `apart` metres outward of the shore's inner edge.
  */
 export function topSpeedFlatBoards(
   main: Uint8Array,
   sub: Uint8Array,
   gfx: Uint8Array,
-  shown: readonly { readonly index: number; readonly side: number }[],
+  shown: readonly { readonly index: number; readonly side: number; readonly water?: boolean }[],
   pixel: number,
 ) {
   const palettes = thingPalettes(main);
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   return [...new Map(shown.map((s) => [`${s.index} ${s.side}`, s])).values()]
     .sort((a, b) => a.index - b.index || a.side - b.side)
-    .map(({ index, side }) => {
-      const name = `${thingName(index)}-${side > 0 ? 'right' : 'left'}`;
+    .map(({ index, side, water }) => {
+      const stem = `${thingName(index)}-${side > 0 ? 'right' : 'left'}`;
       const thing = topSpeedThing(sub, index);
       const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      const laid = layPieces(
-        thing.pieces.map((p, k) => ({
-          unit: name,
-          s: 0,
-          pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, map, p) },
-          pixel,
-          aspect: PIXEL_ASPECT,
-          left: p.x * pixel,
-          bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-          floats: false,
-          joins: true,
-          order: thing.pieces.length - 1 - k,
-        })),
-      );
-      const y0 = Math.floor(laid.owner.findIndex((k) => k >= 0) / laid.width);
-      if (y0 < 0) throw contractUnmet(`${name} draws no pixel`);
-      const rows = {
-        ...laid,
-        height: laid.height - y0,
-        pens: laid.pens.subarray(y0 * laid.width),
-        owner: laid.owner.subarray(y0 * laid.width),
-        places: laid.places.map((p) => ({ ...p, y: p.y - y0 })),
-        top: laid.top - y0 * laid.fine * laid.aspect,
+      // A picture `name` of `pieces`, repeating outward (`extend`) or drawn once.
+      const picture = (name: string, pieces: readonly TopSpeedPiece[], extend: boolean) => {
+        const laid = layPieces(
+          pieces.map((p, k) => ({
+            unit: name,
+            s: 0,
+            pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, map, p) },
+            pixel,
+            aspect: PIXEL_ASPECT,
+            left: p.x * pixel,
+            bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
+            floats: false,
+            joins: true,
+            order: pieces.length - 1 - k,
+          })),
+        );
+        const y0 = Math.floor(laid.owner.findIndex((k) => k >= 0) / laid.width);
+        if (y0 < 0) throw contractUnmet(`${name} draws no pixel`);
+        const rows = {
+          ...laid,
+          height: laid.height - y0,
+          pens: laid.pens.subarray(y0 * laid.width),
+          owner: laid.owner.subarray(y0 * laid.width),
+          places: laid.places.map((p) => ({ ...p, y: p.y - y0 })),
+          top: laid.top - y0 * laid.fine * laid.aspect,
+        };
+        const joined = joinedColors(
+          rows,
+          pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
+        );
+        const source = joined.picture;
+        const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
+        const anchor = { x: side > 0 ? -0.5 : grid.width - 0.5, y: grid.anchorY };
+        const master = namedBoardMaster(
+          name,
+          grid,
+          grid.indices,
+          anchor,
+          joined.palettes,
+          extend ? { extend: side > 0 ? 'right' : 'left' } : {},
+        );
+        return { name, palette: joined.palettes[0]!.name, image: courseImageFile(master) };
       };
-      const joined = joinedColors(
-        rows,
-        thing.pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
-      );
-      const source = joined.picture;
-      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
-      const anchor = { x: side > 0 ? -0.5 : grid.width - 0.5, y: grid.anchorY };
-      const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes, {
-        extend: side > 0 ? 'right' : 'left',
-      });
-      return { index, side, name, palette: joined.palettes[0]!.name, image: courseImageFile(master) };
+      if (!water) return { index, side, boards: [{ ...picture(stem, thing.pieces, true), apart: 0 }] };
+      // Its outermost piece, the farthest from the road on its side, and the rest, its shore, nearer.
+      const outward = (p: TopSpeedPiece) => side * p.x;
+      const outer = thing.pieces.reduce((a, b) => (outward(b) > outward(a) ? b : a));
+      const shore = thing.pieces.filter((p) => p !== outer);
+      if (!shore.length) return { index, side, boards: [{ ...picture(`${stem}-water`, [outer], true), apart: 0 }] };
+      // The water's inner edge outward of the shore's, pixels.
+      const inner = (pieces: readonly TopSpeedPiece[]) =>
+        side > 0 ? Math.min(...pieces.map((p) => p.x)) : -(Math.max(...pieces.map((p) => p.x)) + BIG_SPRITE);
+      return {
+        index,
+        side,
+        boards: [
+          { ...picture(`${stem}-shore`, shore, false), apart: 0 },
+          { ...picture(`${stem}-water`, [outer], true), apart: (inner([outer]) - inner(shore)) * pixel },
+        ],
+      };
     });
 }
 

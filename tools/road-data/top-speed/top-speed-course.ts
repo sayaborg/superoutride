@@ -97,7 +97,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 28;
+export const TOP_SPEED_CONVERSION_VERSION = 29;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -326,26 +326,36 @@ export function topSpeedCourses(set: RomSet) {
     const xs = topSpeedThing(sub, shown).pieces.map((piece) => piece.x);
     return (side > 0 ? Math.min(...xs) : -(Math.max(...xs) + BIG_SPRITE)) * flatPixel;
   };
-  // Its ground patches' pictures, a descriptor's by its side, standing at their inner edges and repeating outward.
+  // A ground patch's or water's side of the road: water's its event's, a patch's its lateral's.
+  const flatSide = (p: ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>) =>
+    p.water ? (p.water === 'right' ? 1 : -1) : p.lateral < P ? -1 : 1;
+  const isFlat = (p: ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>) => isPatch(p) || !!p.water;
+  // Its ground patches' and water's pictures, a descriptor's by its side, standing at their inner edges and repeating
+  // outward, water's shore drawn once and its water repeating beyond it.
   const flatBoards = new Map(
     topSpeedFlatBoards(
       main,
       sub,
       sprites,
       [...spawned.flat().map(picturedOf), ...besideBranches.flat(2)]
-        .filter(isPatch)
-        .map((p) => ({ index: p.shown, side: p.lateral < P ? -1 : 1 })),
+        .filter(isFlat)
+        .map((p) => ({ index: p.shown, side: flatSide(p), water: !!p.water })),
       flatPixel,
     ).map((b) => [`${b.index} ${b.side}`, b]),
   );
-  for (const b of flatBoards.values()) outputs.file(b.image.path, b.image.bytes);
-  // A ground patch as it stands: its picture at its inner edge, metres right of its road's P, with no body.
+  for (const { boards } of flatBoards.values()) for (const b of boards) outputs.file(b.image.path, b.image.bytes);
+  // A ground patch or water as it stands: its pictures at its inner edge, metres right of its road's P, with no body.
   const patchOf = (p: ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>) => {
-    const side = p.lateral < P ? -1 : 1;
-    const board = flatBoards.get(`${p.shown} ${side}`)!;
+    const side = flatSide(p);
     return {
       lateral: (p.lateral - P) * metresAcross + side * flatInner(p.shown, side),
-      sprites: [{ image: board.name, palette: board.palette, lateral: 0, groundOffset: 0, body: null }],
+      sprites: flatBoards.get(`${p.shown} ${side}`)!.boards.map((board) => ({
+        image: board.name,
+        palette: board.palette,
+        lateral: side * board.apart,
+        groundOffset: 0,
+        body: null,
+      })),
     };
   };
   const shownOf = (pick: (types: readonly number[]) => boolean) => [
@@ -555,7 +565,7 @@ export function topSpeedCourses(set: RomSet) {
     });
     // Its ground patches, each where its record puts it out.
     const patchThings = spawned[course]!.map(picturedOf).flatMap((p) =>
-      isPatch(p) ? [{ s: back + p.record * RECORD_METRES + p.ahead * POSITION_METRES, ...patchOf(p) }] : [],
+      isFlat(p) ? [{ s: back + p.record * RECORD_METRES + p.ahead * POSITION_METRES, ...patchOf(p) }] : [],
     );
     // Its cloud banks, each a band across the road at P, with no body.
     const bankThings = spawned[course]!.flatMap((p) => {
@@ -677,7 +687,7 @@ export function topSpeedCourses(set: RomSet) {
       return [...runs.values()];
     });
     const branchPatches = notTaken.flatMap((n, j) =>
-      besideBranches[course]![j]!.filter(isPatch).flatMap((p) => {
+      besideBranches[course]![j]!.filter(isFlat).flatMap((p) => {
         const d = p.at * POSITION_METRES;
         const patch = patchOf(p);
         return [{ ...patch, s: back + n.from * RECORD_METRES + d, lateral: offsetOf(n, d) + patch.lateral }];

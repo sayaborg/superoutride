@@ -265,9 +265,15 @@ Each course's things stand where its main program places them (`chase-hq-objects
   in its palette line's colors as the program fades them in (M 0x1484: entry e's word at 0x2C6D2 + 2e), pen 0
   transparent, and its colors are a thing of several pieces' ([Things of several
   pieces](original-road-data.md#things-of-several-pieces)). The original draws each placed thing as one unit, every
-  piece at its point, so a kind is one picture already; none draws more than 15 colors. The dunes' pieces (kinds 0x640
-  to 0x664), drawn at a zoom fixed across, are laid at the thing's full size. That the original's dunes change their
-  shape as they are drawn smaller is a replacement that cannot be avoided. A course reads 14.5 to 31.0 MB of its things'
+  piece at its point, so a kind is one picture already; none draws more than 15 colors. The roadside's bands (kinds 0x640
+  to 0x664: the grass, the flowering grass, the dunes and the sand ripples, 0x640 to 0x644 left and 0x660 to 0x664
+  right), whose pieces are drawn at a zoom fixed across, are laid at the thing's full size, each one picture, and
+  repeat outward from their point, the edge nearer the road, as boards extending sideways (`extend`; K, 2026-12-11),
+  its height and body as before. Near, a band is as wide as the original's; far, it reaches on outward where the
+  original's, of a fixed width on the screen, ends, and it keeps its shape where the original's changes as it is
+  drawn smaller: a replacement that cannot be avoided. The dark wall plates with a lamp (0x4C1, 0x4E1), whose wall
+  is drawn at a zoom fixed across and its lamp at one fixed down, stand as one picture once, as the original draws no
+  more lamps beyond. A course reads 14.5 to 31.0 MB of its things'
   pictures beside its skies, stage 3 left the most, and loads with them in 0.80 to 1.34 s by the game's loader in Node
   (`loadDeliveredCourse`), OUTRUN's road A in 2.41 to 2.72 s.
 - **Size.** A thing's composer (M 0x45830) takes its row of the projection by its distance (from 0x54100, eight bytes

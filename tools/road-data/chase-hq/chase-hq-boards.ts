@@ -114,8 +114,12 @@ function drawing(main: Uint8Array, sprites: Sprites, pixel: number) {
 /**
  * The kinds' pictures as boards, a pixel `pixel` metres across and `PIXEL_ASPECT` times that down, by `sprites`: one a
  * kind, standing on the ground at the thing's point where a piece reaches it, else floating at its bottom edge's
- * height (`groundOffset`, metres). With its colored columns from its point (metres on its image, right positive), its
- * width, how many colors it drew and the share of its pixels whose color another took.
+ * height (`groundOffset`, metres). A kind of the roadside's bands, a piece drawn at a zoom fixed across and none at a
+ * zoom fixed down (the grass, flowering grass, dunes and sand ripples, 0x640 to 0x664), repeats outward from its
+ * point, a board extending sideways (`extend`) away from the road, to the right where its point lies in its left half
+ * and to the left else: the original draws it no narrower on the screen as it goes far. With its colored columns from
+ * its point (metres on its image, right positive), its width, how many colors it drew and the share of its pixels
+ * whose color another took.
  */
 export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonly number[], pixel: number) {
   const d = drawing(main, sprites, pixel);
@@ -139,7 +143,9 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
-      const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes);
+      const band = pieces.some((p) => p.fixedAcross) && !pieces.some((p) => p.fixedDown);
+      const extend = point < source.width / 2 ? ('right' as const) : ('left' as const);
+      const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes, band ? { extend } : {});
       let [from, to] = [Infinity, -Infinity];
       source.pixels.forEach((v, at) => {
         if (v) [from, to] = [Math.min(from, at % source.width), Math.max(to, (at % source.width) + 1)];
