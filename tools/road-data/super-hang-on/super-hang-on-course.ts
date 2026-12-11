@@ -48,15 +48,15 @@ import { shownGateParts, superHangOnJoining } from './super-hang-on-joined.js';
 import { floats } from '../shared/sprite-rules.js';
 import { superHangOnCourse } from './super-hang-on-layout.js';
 import { superHangOnAccount } from './super-hang-on-account.js';
-import { ENDING } from './super-hang-on-constants.js';
+import { ENDING, SHADOW_PALETTE } from './super-hang-on-constants.js';
 import { coloredColumns, paletteName } from '../shared/pixel-grid.js';
-import { BACK_WIDTH, PIXEL_ASPECT, SCREEN_ROWS, SHADOW_PEN } from '../sega-16/display.js';
+import { BACK_WIDTH, PIXEL_ASPECT, SCREEN_ROWS } from '../sega-16/display.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { LANE_METRES, TRACK_LANES, VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 50;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 51;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -169,12 +169,18 @@ export function superHangOnCourses(set: RomSet) {
   const ending = endingPlaces(main, rules, positions.finish);
   const uses: PictureUse[] = [];
   const coloredWidths = new Map<number, number>();
+  // A use its original draws as shadow alone (`SHADOW_PALETTE`) is not placed, and counted.
+  let shadowOnly = 0;
   const picture = (list: number, mirrored: boolean, palette: number) => {
+    if (palette === SHADOW_PALETTE) {
+      shadowOnly++;
+      return null;
+    }
     const use = { list, mirrored, palette };
     uses.push(use);
     if (!coloredWidths.has(list)) {
       const { width, pixels } = spritePixels(words, sizeList(main, list)[0]!);
-      coloredWidths.set(list, coloredColumns(pixels, width, SHADOW_PEN) * scales.pixelUnits * unit);
+      coloredWidths.set(list, coloredColumns(pixels, width) * scales.pixelUnits * unit);
     }
     return { use, palette: paletteName(palette), colored: coloredWidths.get(list)! };
   };
@@ -297,6 +303,7 @@ export function superHangOnCourses(set: RomSet) {
   return {
     built: written,
     pictures,
+    shadowOnly,
     joined,
     joinedPieces: joining.pieces(),
     planned: joining.planned(),
@@ -357,6 +364,7 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       ground: built.ground,
       courses,
       pictures: built.pictures.length,
+      shadowOnly: built.shadowOnly,
       joined: built.joined.map((thing) => thing.report),
       plan: built.planned,
       skies: skies.length,

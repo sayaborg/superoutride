@@ -282,26 +282,27 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   (K, 2026-12-11). What lies and what stands meet
   the ground by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (K, 2026-10-26).
 - **Lying on the ground.** What routines 0x08, 0x4C and 0x50 draw on the road lies on it about their anchor, its top
-  edge (K, 2026-10-26), but what the car hits as a standing thing (collision classes 0 and 1), which stands: the
-  puddles (0x274DA, 892), the patches (0x27872, 1,133) and the pebbles (0x27840, 474) lie ([Lying
-  boards](original-road-data.md#lying-boards)): under them is the road's `ASPHALT` (K, 2026-10-25). The grass and stones (0x27570, class 0) stand
-  on their base point with their body.
-- **Body.** What the original's car hits stands with a body; what only makes an effect or a skid lies with none (K,
-  2026-10-26). A kind's collision class, its record's word at offset 10 (read from the ROMs), chooses its handler in
+  edge (K, 2026-10-26), whatever its collision class: its shape is decided by the drawing routine, its hit by the ROM
+  class (K, 2026-12-11). The puddles (0x274DA, 892), the patches (0x27872, 1,133), the pebbles (0x27840, 474) and the
+  grass and stones (0x27570, 377) lie ([Lying boards](original-road-data.md#lying-boards)): under them is the road's
+  `ASPHALT` (K, 2026-10-25).
+- **Body.** What the original's car hits with a push (classes 0 and 1) has a body, standing or lying; what only makes
+  an effect or a skid has none (K, 2026-10-26; K, 2026-12-11). A kind's collision class, its record's word at offset 10 (read from the ROMs), chooses its handler in
   the table at 0x728C for the player's car and at 0x7842 for the others' (in the decrypted program alone, read
   locally):
 
   | Class  | The original's player's car                                                                                                              | The object                                              | Here                                  |
   | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------- |
-  | 0      | pushed aside and slowed, overturned as they overlap (0x7348; 0x608CE reaching 0x18 calls 0x1AEC6)                                        | stays                                                   | stands, with a body                   |
-  | 1      | as 0 (0x72E6 to 0x7348)                                                                                                                  | thrown (0x799E)                                         | stands, with a body                   |
+  | 0      | pushed aside and slowed, overturned as they overlap (0x7348; 0x608CE reaching 0x18 calls 0x1AEC6)                                        | stays                                                   | a body, standing or lying             |
+  | 1      | as 0 (0x72E6 to 0x7348)                                                                                                                  | thrown (0x799E)                                         | a body, standing or lying             |
   | 2      | thrown up (0x742A)                                                                                                                       | —                                                       | a dip across the road (below)         |
   | 3      | not pushed: a shake and a sound, the steering lost a while when fast (0x7778)                                                            | thrown                                                  | thrown or broken: stands with no body |
   | 4–10   | not pushed: a splash or another effect and a sound, the steering lost a while when fast (0x77E8, 0x77F8); the others skid aside (0x791E) | stays                                                   | an effect or a skid alone             |
   | 11–17  | not pushed: an effect or a shake and a sound, the steering lost a while when fast (0x74D4 to 0x7708)                                     | thrown, or broken and gone (a puddle splashes and goes) | thrown or broken: stands with no body |
   | 0xFFFF | no hit                                                                                                                                   | —                                                       | —                                     |
 
-  A body is a class 0 or 1 object's that stands on the ground (y 0), by its hit extents (2 road units a pixel, half
+  A body is a class 0 or 1 object's that is on the ground (y 0), standing or lying (the grass and stones' 377 lie with
+  theirs), by its hit extents (2 road units a pixel, half
   scale 1; [Chosen lines](original-road-data.md#chosen-lines)). Thrown or
   broken objects (class 3's drums, flags and shrubs, and 11 to 17's fences, snow, stones, shrubs and puddles) stand
   with no body until K decides how they show it, and the rest pass through.
@@ -465,7 +466,7 @@ data](original-road-data.md#shared-constants)'s.
 | `ON_ROAD`, `ON_ROAD_ROUTINES`, `ON_ROAD_ANCHOR`, `STANDING_ANCHOR`           | 0x08, 0x4C, 0x50; 4; 8               | the routines drawing on the road and their top edge's anchor, encrypted (0x6572, 0x62A4, 0x63A8; K, 2026-10-25), what stands on its bottom edge (K, 2026-10-26)                                            |
 | `FRAME_LISTS`                                                                | 0x34, 0x38: 0x8A0E; 0x60: 0x92E4     | the routines whose picture is a frame list's first                                                                                                                                                         |
 | `GIRL`, `SIGN`, `GIRL_FRAMES`, `GIRL_FRAME_COUNT`, `ONE_TO_ONE`              | 0x64; 0x68; 0x8FCE, 16; line 254     | STAGE UP!'s and GOAL!'s girl and sign, drawn 1:1 from line 254                                                                                                                                             |
-| `SOLID`, `THROWN`                                                            | classes 0 and 1; 3 and 11–17         | the collision classes whose standing objects have a body, and those thrown or broken, without one until K decides (handlers at 0x728C, 0x7348)                                                             |
+| `SOLID`, `THROWN`                                                            | classes 0 and 1; 3 and 11–17         | the collision classes whose objects on the ground have a body, and those thrown or broken, without one until K decides (handlers at 0x728C, 0x7348)                                                        |
 | `START_MOTION`                                                               | each leg's                           | what the countdown's motion (the routine at 0x5446) makes of the start figures' records by its last tick, mirroring and pixels (rounded as the run gave them), encrypted: the run's values (K, 2026-11-01) |
 | `PALETTE_PATCHES`                                                            | each stage's                         | the palette patches the encrypted code applies as a stage's background is loaded, encrypted: the run's values (K, 2026-11-01)                                                                              |
 | `ROAD_MATERIAL`, `GROUND_MATERIAL`                                           | `ASPHALT`; `SAND`                    | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                                                                                                         |

@@ -20,7 +20,7 @@ test('a band lies beyond its picture each way, its rows from its first holding a
   const { picture: drawn, bands } = bandBoards(
     names,
     picture,
-    { body: picture.pixels },
+    { body: picture.pixels, base: picture.height - 1 },
     [4, 8],
     6,
     { across: 1, down: 1 },
@@ -46,7 +46,7 @@ test('a band whose last rows are clear stands as much higher, anchored at its bo
   const { bands, rise } = bandBoards(
     names,
     picture,
-    { body: picture.pixels },
+    { body: picture.pixels, base: picture.height - 1 },
     [4, 8],
     6,
     { across: 1, down: 1 },
@@ -58,7 +58,16 @@ test('a band whose last rows are clear stands as much higher, anchored at its bo
 test('a band with a clear pixel is refused, as a band fills its plane', () => {
   const picture = source([5, 0, 7, 8]);
   assert.throws(
-    () => bandBoards(names, picture, { body: picture.pixels }, [4, 8], 6, { across: 1, down: 1 }, palettes),
+    () =>
+      bandBoards(
+        names,
+        picture,
+        { body: picture.pixels, base: picture.height - 1 },
+        [4, 8],
+        6,
+        { across: 1, down: 1 },
+        palettes,
+      ),
     /thing-band has a hole/,
   );
 });
@@ -68,7 +77,7 @@ test('a clear band keeps its clear pixels', () => {
   const { bands } = bandBoards(
     names,
     picture,
-    { body: picture.pixels },
+    { body: picture.pixels, base: picture.height - 1 },
     [4, 8],
     6,
     { across: 1, down: 1 },

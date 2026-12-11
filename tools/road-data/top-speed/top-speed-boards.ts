@@ -250,7 +250,7 @@ export function topSpeedMouthWindows(
  * ([Strips](../../../docs/original-road-data.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
  * pieces drawn once at their full size, laid by their screen columns, its middle the thing's lateral, and beyond its
  * edges its band, the columns of its last piece, a board extending right and its mirror left, all cut from one grid
- * (`bandBoards`), floating at its lowest colored row's height (`groundOffset`, metres), the bands `rise` metres higher
+ * (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres), the bands `rise` metres higher
  * where their last row lies above it; the names the picture's and `-band`, `-band-mirrored`. A band whose picture's
  * own edges are ragged (`clear`: a cloud bank's) keeps its clear texels.
  */
@@ -312,7 +312,7 @@ export function topSpeedBands(
       const { picture, bands, rise } = bandBoards(
         { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
         joined.picture,
-        { body: joined.picture.pixels },
+        { body: joined.picture.pixels, base: h - 1 },
         edges,
         (edges[0] + edges[1]) / 2,
         texels,

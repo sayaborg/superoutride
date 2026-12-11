@@ -149,7 +149,7 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
 /**
  * The things' pictures as boards, a pixel `pixel` metres across and `UP` times that down, from the main and the sub
  * programs and `sprites`: one each distinct thing of `things` (each a station's descriptions, `stationThings`),
- * standing on the ground where a piece reaches it, else floating at its lowest colored row's height (`groundOffset`,
+ * standing on the ground where a piece reaches it, else floating at its bottom edge's height (`groundOffset`,
  * metres); its base point a description's point, or the middle of its outer edges where several are joined, at
  * `lateral` metres from the road's centre, its first description's lateral and height as the program holds them, a
  * lateral unit `lateralMetres` and a unit up `UP` of it, the picture about them as laid at its full size. Its body
@@ -188,7 +188,7 @@ export function continentalCircusBoards(
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * UP)) - 1;
       const stands = ground < source.height;
-      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, stands ? ground : undefined);
+      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, stands ? ground : source.height - 1);
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const lateral = d.pointOf(described, laid);
       const point = (lateral - laid.left) / pixel;
@@ -230,8 +230,8 @@ export interface BandOf {
  * down, from the main and the sub programs and `sprites`: each of `bands` its descriptions' pieces drawn once at their
  * full size, as a thing's are, and beyond its edges (`sides`) its band, the piece the original repeats, its outermost
  * 128 columns, a board extending outward, all cut from one grid (`bandBoards`); its base point and body as a thing's
- * (`continentalCircusBoards`), the body on the picture; standing on the ground where its lowest colored row meets it,
- * else at that row's height as the program holds it (`groundOffset`, metres; below the ground where it reaches there,
+ * (`continentalCircusBoards`), the body on the picture; standing on the ground where its bottom edge meets it,
+ * else at that edge's height as the program holds it (`groundOffset`, metres; below the ground where it reaches there,
  * standing at its depth), the bands `rise` metres higher where their last row lies
  * above it; the band's names the picture's and `-band`, and `-band-mirrored` on both sides. With its face, its pieces'
  * colored pixels, its point `x` pixels from its left and the ground `base` rows above its bottom edge, for a passage.
@@ -277,7 +277,7 @@ export function continentalCircusBands(
       } = bandBoards(
         { picture: name, band: `${name}-band`, ...(sides === 'both' ? { mirrored: `${name}-band-mirrored` } : {}) },
         joined.picture,
-        { body: joined.picture.pixels },
+        { body: joined.picture.pixels, base: h - 1 },
         [before, before + w],
         before + point,
         texels,
@@ -286,9 +286,8 @@ export function continentalCircusBands(
       );
       if (picture.width * picture.height > MASTER_TEXELS)
         throw contractUnmet(`${name} is larger than imageMasterTexels`);
-      // Its lowest colored row, and the ground's row, rows from the laid grid's top.
-      let bottom = h - 1;
-      while (bottom > 0 && !laid.pens.subarray(bottom * w, (bottom + 1) * w).some((v) => v)) bottom--;
+      // Its bottom row, and the ground's row, rows from the laid grid's top.
+      const bottom = h - 1;
       const ground = Math.round(laid.top / (pixel * UP)) - 1;
       const shift = d.shiftOf(described[0]!, lateralMetres);
       return {

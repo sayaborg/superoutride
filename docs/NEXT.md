@@ -195,12 +195,18 @@ extract](original-road-data.md#pictures-from-the-extract)).
 - GP-3, done: what lies is what the originals' on-road routines lay and K's table's four entries.
 - GP-4, done: TOP SPEED's grass, sand and dunes are their pictures, repeating outward, the ground beneath them keeping
   its color and material.
+- GP-5, done: SUPER HANG-ON's pen 10 is a color, its shadow palette's (0x3F) 12 uses not placed; ENDURO RACER's
+  scenery all carries one shadow flag, its pictures as they were; the originals' pictures stand on their ROM's base
+  row (`partsOnGrid` has no default), TOP SPEED's four bands across the road 5 rows lower; TURBO OUTRUN's grass and
+  stones lie with their bodies.
 
-(OUTRUN conversion version 93, TURBO OUTRUN's 67, SUPER HANG-ON's 50, ENDURO RACER's 57, TOP SPEED's 27, CISCO HEAT's
-11.) For K to look at in DEV: COCONUT BEACH's sea, its upper half standing and its lower lying on the nearer ground;
+(OUTRUN conversion version 93, TURBO OUTRUN's 68, SUPER HANG-ON's 51, ENDURO RACER's 58, TOP SPEED's 28, CHASE H.Q.'s
+23, CISCO HEAT's 11.) For K to look at in DEV: COCONUT BEACH's sea, its upper half standing and its lower lying on the nearer ground;
 OUTRUN's grass strips; DEATH VALLEY's stones and DESERT's sand patches lying; TURBO OUTRUN MIAMI's waves' upper half
 standing; the Sega originals' objects with no shadow; ENDURO RACER's and OUTRUN's goal grass standing whole; CISCO
-HEAT's puddles on STAGES 1, 4 and 5 lying and passed over; TOP SPEED's grass, sand and dunes reaching outward.
+HEAT's puddles on STAGES 1, 4 and 5 lying and passed over; TOP SPEED's grass, sand and dunes reaching outward; SUPER
+HANG-ON's start gate's black corner braces and its crowds' and roadside objects' pen 10; ENDURO RACER's roadside;
+POLE POSITION II's boards meeting the ground; TURBO OUTRUN's grass and stones (0x27570) lying and pushing the car back.
 
 ## Stage SW — Stripes and widths as the ROMs place them
 

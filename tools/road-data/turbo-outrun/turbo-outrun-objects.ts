@@ -142,10 +142,9 @@ export function turboOutrunPlacements(
           ? long(main, FRAME_LISTS.get(kind.routine)!)
           : kind.sizes;
     const holding = kind.routine === GIRL || kind.routine === SIGN;
-    // What the routines drawing on the road (0x08, 0x4C, 0x50) put there lies about their anchor, the top edge, but
-    // what the original's car hits as it does a standing thing (classes 0 and 1: the grass and stones 0x27570), which
-    // stands on its base point (K, 2026-10-26).
-    const lies = ON_ROAD_ROUTINES.includes(kind.routine) && kind.collision > SOLID;
+    // What the routines drawing on the road (0x08, 0x4C, 0x50) put there lies about their anchor, the top edge, whatever
+    // its hit: its shape is its routine's, its hit its class's (K, 2026-12-11).
+    const lies = ON_ROAD_ROUTINES.includes(kind.routine);
     // What lies on the ground lies at its height 0.
     const height = lies ? 0 : holding ? 2 * o.item.y : half ? o.item.y / 2 : o.item.y;
     // What lies wholly below the ground is never seen: not placed.
@@ -176,9 +175,9 @@ export function turboOutrunPlacements(
     const fromP = !(o.item.flags & 2) && o.item.b7 !== 0;
     const x = holding ? 32 * o.item.x : 16 * o.item.x + (fromP ? 0 : o.item.x < 0 || apart ? -w : w);
     const anchor = lies ? ON_ROAD_ANCHOR : STANDING_ANCHOR;
-    // A body where the original's hit pushes the car aside and the object stands on the ground, as wide as its hit
+    // A body where the original's hit pushes the car aside and the object is on the ground (its y 0), as wide as its hit
     // extents (a pixel 2 units, half scale 1).
-    const hits = !lies && kind.collision <= SOLID && o.item.y === 0 && kind.hit[1] > kind.hit[0];
+    const hits = kind.collision <= SOLID && o.item.y === 0 && kind.hit[1] > kind.hit[0];
     const aside = ((mirrored ? -1 : 1) * (kind.hit[0] + kind.hit[1]) * pixel) / 2;
     const use: PictureUse = {
       sizes,

@@ -286,8 +286,8 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
     height 0 anchored elsewhere folds there: above, it stands up from the ground; below, it lies on the nearer ground.
   - A standing thing stands on its base, what floats at its height ([Pictures from the extract](#pictures-from-the-extract)).
     What lies on the ground (sea, waves,
-    drifts of sand, patches, puddles, pebbles) is a board of the original's picture at the original's anchor, with no
-    body ([Lying boards](#lying-boards)).
+    drifts of sand, patches, puddles, pebbles, grass, stones) is a board of the original's picture at the original's
+    anchor, its shape decided by its drawing routine and its hit by its ROM class ([Lying boards](#lying-boards)).
   - A board whose foot is below the ground (a negative height) keeps it: the nearer drawn ground hides its part below
     the ground and transparent ground shows it, as a cliff's drop is drawn. One whose whole picture lies below the
     ground is never seen and is not placed.
@@ -1344,12 +1344,13 @@ it a course image, the originals differing only by their flags and K's table. It
   alone, its pen 15 a color (`boardColors`).
 - **No shadow.** An original's picture carries no shadow (K, 2026-12-11). In the Sega originals' pictures pen 10 is
   transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding
-  (`pictureBody`); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
+  (`pictureBody`; SUPER HANG-ON's has no such flag, its pen 10 always a color and its shadow palette's uses not placed); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
   A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. The other originals' sprite
   hardware draws no shadow and their programs draw none apart; a shadow painted into a picture is a part of it.
 - **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
   (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
-  bottom edge, the other originals' their chapters'. Its image keeps the original's rows, its bottom edge the
+  bottom edge, the other originals' the row their chapters name, their ROM's bottom row where it draws a picture from
+  there (`partsOnGrid` has no default row). Its image keeps the original's rows, its bottom edge the
   original's, so that what lies below the base point folds onto the nearer ground ([Sprites and
   Painter](architecture.md#sprites-and-painter)) and the rest stands (`partsOnGrid`). A picture sunk into the ground
   keeps its height, and one wholly below it is not placed (`liesBelowGround`).
@@ -1439,7 +1440,7 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   is a pixel a pixel; that the original's thing changes its shape as it is drawn smaller is a replacement that cannot
   be avoided, its chapter's.
 - **Its place.** Its base point is the middle of its outer edges, its lateral that middle's; it stands where a piece of
-  it stands on the ground, else floats at its lowest colored row's height. A piece with a body
+  it stands on the ground, else floats at its bottom edge's height. A piece with a body
   gives its body a part, as wide as the piece's body was, its middle the piece's base point's lateral less the thing's.
   Each palette combination is a palette, named by the palettes its pieces use, first appearing in drawing order, joined
   by `+` (`p019+p016`), the least name its default; two combinations of one name, or a name over 128 code units, stop
@@ -1468,7 +1469,8 @@ stops the conversion (`contractUnmet`).
 ### Lying boards
 
 What lies on the ground is a board at the original's anchor (the middle of its picture, H/2 − 0.5, for OUTRUN's and
-TURBO OUTRUN's; a strip's as [Strips](#strips) makes it), at height 0, with no body. A picture of [the sprites' rules](#pictures-from-the-extract)
+TURBO OUTRUN's; a strip's as [Strips](#strips) makes it), at height 0: its shape decided by the drawing routine, its hit
+by the ROM class (K, 2026-12-11), a body where its class hits and none where it does not or K's table holds `noBody`. A picture of [the sprites' rules](#pictures-from-the-extract)
 is a lying image (`lies`), all of it on the ground about its anchor; any other folds there, its rows below the anchor
 lying on the nearer ground as every picture's do ([Sprites and Painter](architecture.md#sprites-and-painter)). It has
 no material: what lies under

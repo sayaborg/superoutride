@@ -87,7 +87,12 @@ Space Harrier's sprite hardware draws them (`SPACE_HARRIER_SPRITES` in `sprite-p
   tool checks the third and fourth words.
 - **Pixels.** Each word holds eight 4-bit pixels, the most significant first; a row is up to its words a row long and
   ends with the word whose last pixel (bits 0–3) is 15. 0 and 15 are transparent; drawn mirrored, a row is read from
-  its end. Pixel 10 is a shadow: scenery is drawn with shadows allowed, and pixel 10 darkens what lies behind it.
+  its end. Pixel 10 is a shadow: scenery is drawn with shadows allowed, and pixel 10 darkens what lies behind it. The
+  sprite writer (M 0x23B2) builds an entry's third word at 0x2454–0x247A from its object's word at 0x16: bits 13–8 its
+  palette, bits 15–14 that word's bits 1–0, the per-sprite flag. A scenery object is set up at 0xCC16–0xCCCA, its
+  palette written to byte 0x16 alone (0x9D28); the only write of byte 0x17 (0x129C) is not a scenery object's, so all
+  1529 scenery items' uses carry one flag value, 0, read as shadows allowed (the bit's sense on the board is not read
+  here) and none drawn with shadows not allowed.
 - **Drawn rows.** The program puts a size's bottom edge height − 1 rows below its top, so the hardware draws its rows
   0 to height − 2; the last row never shows (`drawnSize`). Three sets have colored pixels there: 0x103CA (4), 0x1064A
   (3) and 0x1189C (95).
@@ -386,8 +391,8 @@ original's hit narrows. Every object stands, one over another passage's road in 
 - **Pictures.** `enduror-<size set, five hex digits>` (and `-mirrored`): the unscaled size's drawn
   rows (0 to height − 2) on the texel grid by [chosen lines](original-road-data.md#chosen-lines), a pixel 128/125
   lateral units across and 15/14 times that down, chosen once with pixel 10 among the colors, by [the sprites'
-  rules](original-road-data.md#pictures-from-the-extract), every use drawn with shadows allowed, its pixel 10
-  transparent. A board's base point is the middle of its words' width on its bottom edge (the program puts a size's
+  rules](original-road-data.md#pictures-from-the-extract), every use drawn with shadows allowed (above), its
+  pixel 10 transparent. A board's base point is the middle of its words' width on its bottom edge (the program puts a size's
   bottom edge a row below its last drawn row, 0.8 texel lower), the ground painted at a foot standing, in every palette
   it is shown in, the lowest its default. The pictures are published by the [rules of
   the originals](original-road-data.md#rules-of-the-originals).

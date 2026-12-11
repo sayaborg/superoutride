@@ -103,8 +103,9 @@ A sprite is drawn from the sprite ROMs' words, in banks of 0x10000 words:
   last pixel is 15, its end, so a size is 4 × words a row − 1 pixels wide. 0 and 15 are transparent. Drawn mirrored, a
   row is read from its end.
 - **Palettes.** Palette p is the 16 palette words at 0xD7F0 + 32p, slot 0 transparent.
-- **Shadows.** Its sprite entries (built at 0x2A80 to 0x2C4E) have no shadow bit, and pixel 10 is black in most of its
-  sprites' palettes: every sprite's pixel 10 is the hardware's shadow.
+- **Shadows.** Its sprite entries (built at 0x2A80 to 0x2C4E) have no shadow bit: its sprite hardware shades no pen.
+  It draws a sprite of palette 0x3F (`SHADOW_PALETTE`) as shadow alone, every pixel it draws darkening what lies
+  beneath, and any other sprite in its palette's colors, pixel 10 among them, though black in most palettes.
 - **Hit widths.** Sprite i's is the word at 0x11BD2 + 2i: pixels either side of the object at the bike's line where the
   bike hits it.
 - **Scenery types.** Type t is the long at 0x13F04 + 4t: {word pattern}, then 6-byte items {u8 flags (bit 0 mirrors),
@@ -277,9 +278,10 @@ its table's line (`positionDrift`) and its grades:
   224/191 units each, either side) or its colored pixels' width ([Chosen lines](original-road-data.md#chosen-lines))
   where narrower. A picture is its sprite's largest size on its
   texel grid by [chosen lines](original-road-data.md#chosen-lines), a pixel 224/191 units across and 224/191 × the pixel
-  aspect down, by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (every sprite drawn with
-  shadows allowed, its pen 10 transparent), its base point the middle of its bottom edge, in every palette it is shown
-  in; the goal's pictures are `shangon-frame-<address>`. The pictures are published by the [rules of the
+  aspect down, by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (its pen 10 a
+  color), its base point the middle of its bottom edge, in every palette it is shown in; the goal's
+  pictures are `shangon-frame-<address>`. A use in palette 0x3F, a shadow alone, is not placed (K, 2026-12-11): the
+  12 placements of sprite 059 (112 × 142 pixels) on ASIA and EUROPE, the conversion's report's `shadowOnly`. The pictures are published by the [rules of the
   originals](original-road-data.md#rules-of-the-originals).
 - **Gates.** START, all six parts, its signal's lamps off (K, 2026-12-05: a start's signal stands with its lamps off; the
   original lights them in the countdown), stands where it passes the bike, 1.70 positions past GO;
@@ -339,8 +341,8 @@ keep their legs and signal as pieces, and their corners and banner are one band 
   box at 0x61C00 its line less 0x80 gives (0x7C90); the boxes are read from 0 up (0xA6A4), each object in that order
   numbered in `$6` and writing its sprite at 0x61400 + 12 × that number (0x2C3C), and the list is copied in that order
   to the sprites (0x184C). A gate's parts have one depth (0x1E80 as they come out), so one line: they are drawn in
-  their objects' order, 27 to 32, the legs, the signal, the corners and the banner last. Each part's pen 10 is
-  transparent.
+  their objects' order, 27 to 32, the legs, the signal, the corners and the banner last. Each part's pen 10 is a
+  color, the corners' black braces among them.
 - **Its place.** The band stands at the gate's station, its outer edges' middle, at its lowest colored row's height.
   Named `shangon-joined-075` by its first drawn part, drawn in the banner's three palettes 0x2E, 0x2F and 0x30
   (`p045+p046`, `p045+p047`, `p045+p048`); 52 placements. A gate's pieces and band are written together at their

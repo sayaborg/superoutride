@@ -103,8 +103,8 @@ export interface SuperHangOnCourseInputs {
   readonly gates: readonly GatePart[];
   /** How each gate comes out, and its signal lit (`readGateBringOuts`). */
   readonly bringOuts: ReturnType<typeof readGateBringOuts>;
-  /** A picture's names. */
-  readonly picture: (list: number, mirrored: boolean, palette: number) => PictureNames;
+  /** A picture's names; none for a use its original draws as shadow alone, which is not placed. */
+  readonly picture: (list: number, mirrored: boolean, palette: number) => PictureNames | null;
   /**
    * A gate's parts as they come out at station `s`, its things of several pieces joined ([Things of several
    * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each one picture, its middle's lateral and its
@@ -246,6 +246,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   for (const spot of inputs.scenery) {
     const { item } = spot;
     const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
+    if (!picture) continue;
     placed.push({
       s: stationOf(length * spot.section + spot.position),
       lateral: across(item.x),
@@ -262,15 +263,18 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     const { rest, things } = inputs.joinGate(shownParts, stationOf(q));
     const middle =
       shownParts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / shownParts.length;
-    for (const { part, palette, lift, order } of rest)
-      placed.push({
-        s: stationOf(q),
-        lateral: across(part.x * inputs.scales.pixelUnits),
-        picture: inputs.picture(part.sprite, part.mirrored, palette),
-        groundOffset: lift * unit * PIXEL_ASPECT,
-        body: null,
-        block: { lateral: middle, order },
-      });
+    for (const { part, palette, lift, order } of rest) {
+      const picture = inputs.picture(part.sprite, part.mirrored, palette);
+      if (picture)
+        placed.push({
+          s: stationOf(q),
+          lateral: across(part.x * inputs.scales.pixelUnits),
+          picture,
+          groundOffset: lift * unit * PIXEL_ASPECT,
+          body: null,
+          block: { lateral: middle, order },
+        });
+    }
     for (const thing of things)
       placed.push({
         s: stationOf(q),
@@ -285,22 +289,28 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   gate(inputs.startGate, bringOuts.start);
   for (const q of checks) gate(q, bringOuts.check);
   gate(finish, bringOuts.goal);
-  for (const item of inputs.crowd)
-    placed.push({
-      s: stationOf(length * count + inputs.crowdAt),
-      lateral: across(item.x),
-      picture: inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette),
-      groundOffset: 0,
-      body: null,
-    });
-  for (const figure of inputs.ending)
-    placed.push({
-      s: stationOf(length * count + inputs.endingAt),
-      lateral: across(figure.x),
-      picture: inputs.picture(figure.list, false, figure.palette),
-      groundOffset: figure.height * unit * PIXEL_ASPECT,
-      body: null,
-    });
+  for (const item of inputs.crowd) {
+    const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
+    if (picture)
+      placed.push({
+        s: stationOf(length * count + inputs.crowdAt),
+        lateral: across(item.x),
+        picture,
+        groundOffset: 0,
+        body: null,
+      });
+  }
+  for (const figure of inputs.ending) {
+    const picture = inputs.picture(figure.list, false, figure.palette);
+    if (picture)
+      placed.push({
+        s: stationOf(length * count + inputs.endingAt),
+        lateral: across(figure.x),
+        picture,
+        groundOffset: figure.height * unit * PIXEL_ASPECT,
+        body: null,
+      });
+  }
   if (placed.some((o) => o.s >= end)) throw contractUnmet("An object stands past the course's end");
 
   // The hills, by the profile from their rise table.

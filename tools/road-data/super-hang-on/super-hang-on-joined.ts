@@ -23,8 +23,8 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import { floats, partsOnGrid, pictureBody, tableKey } from '../shared/sprite-rules.js';
-import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
+import { floats, partsOnGrid, tableKey } from '../shared/sprite-rules.js';
+import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { pictureName } from './super-hang-on-boards.js';
 import {
   GATE_OBJECT,
@@ -202,11 +202,11 @@ export function superHangOnJoining(
           })),
         ),
       );
-      const marks = { pens: laid.pens, owner: laid.owner, pieces: a.parts.map(() => ({ shadowPen: SHADOW_PEN })) };
+      // Its pen 10 a color, as every part's: its hardware shades no pen (`SHADOW_PALETTE`).
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
       const grid = partsOnGrid(
         colors.picture,
-        pictureBody(colors.picture, undefined, marks),
+        colors.picture.pixels,
         texels.across,
         texels.down,
         colors.picture.height - 1,

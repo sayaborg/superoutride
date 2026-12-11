@@ -23131,7 +23131,7 @@
           "palette": "p129",
           "at": { "joint": "c0", "offset": 12.284832 },
           "lateral": 0.316153,
-          "groundOffset": 8.624121,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -23140,7 +23140,7 @@
           "palette": "p129",
           "at": { "joint": "c0", "offset": 12.284832 },
           "lateral": -3.787517,
-          "groundOffset": 8.624121,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -23843,7 +23843,7 @@
           "palette": "p127",
           "at": { "joint": "end", "offset": -12.284831999999938 },
           "lateral": 0.316153,
-          "groundOffset": 8.624121,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -23852,7 +23852,7 @@
           "palette": "p127",
           "at": { "joint": "end", "offset": -12.284831999999938 },
           "lateral": -3.787517,
-          "groundOffset": 8.624121,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -26455,7 +26455,7 @@
           "palette": "p130",
           "at": { "joint": "s1", "offset": -12.284831999999996 },
           "lateral": 0.316153,
-          "groundOffset": 10.291237,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -26464,7 +26464,7 @@
           "palette": "p130",
           "at": { "joint": "s1", "offset": -12.284831999999996 },
           "lateral": -3.787517,
-          "groundOffset": 10.291237,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -27103,7 +27103,7 @@
           "palette": "p127",
           "at": { "joint": "end", "offset": -12.284833 },
           "lateral": 0.316153,
-          "groundOffset": 10.291237,
+          "groundOffset": 8.207342,
           "body": null
         },
         {
@@ -27112,7 +27112,7 @@
           "palette": "p127",
           "at": { "joint": "end", "offset": -12.284833 },
           "lateral": -3.787517,
-          "groundOffset": 10.291237,
+          "groundOffset": 8.207342,
           "body": null
         },
         {

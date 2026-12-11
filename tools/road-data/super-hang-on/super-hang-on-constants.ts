@@ -30,6 +30,13 @@ export const ENDING: readonly (readonly EndingFigure[])[] = [
   ],
   [{ list: 0x13810, palette: 0x1a, x: -48, height: 2 }],
 ];
+/**
+ * The palette its sprite hardware draws as shadow alone: a sprite of it darkens what lies beneath each pixel it draws
+ * and shows no color of its own. Its sprite entries hold no shadow bit, so no other palette shades, pen 10 among the
+ * colors ([Its sprites](../../../docs/super-hang-on-road-data.md#super-hang-ons-sprites)).
+ */
+export const SHADOW_PALETTE = 0x3f;
+
 /** The road's material: the ROMs hold none, so K's (2026-10-25). */
 export const ROAD_MATERIAL = 'ASPHALT';
 /** The ground's material beyond the road: the ROMs hold none, so K's (2026-10-25). */

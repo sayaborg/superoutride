@@ -15,7 +15,7 @@ import { mouthWindow } from '../shared/tunnel-window.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, type Laid } from '../shared/joined-pictures.js';
 import { boardColors, namedBoardMaster, paletteName, texelsAPixel, TRANSPARENT_PENS } from '../shared/pixel-grid.js';
-import { lowestRow, partsOnGrid } from '../shared/sprite-rules.js';
+import { partsOnGrid } from '../shared/sprite-rules.js';
 import { rgb555Of } from '../taito/palette.js';
 import { BIG_SPRITE, zBigSprite } from '../taito/z-sprites.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
@@ -113,7 +113,7 @@ function drawing(main: Uint8Array, sprites: Sprites, pixel: number) {
 
 /**
  * The kinds' pictures as boards, a pixel `pixel` metres across and `PIXEL_ASPECT` times that down, by `sprites`: one a
- * kind, standing on the ground at the thing's point where a piece reaches it, else floating at its lowest colored row's
+ * kind, standing on the ground at the thing's point where a piece reaches it, else floating at its bottom edge's
  * height (`groundOffset`, metres). With its colored columns from its point (metres on its image, right positive), its
  * width, how many colors it drew and the share of its pixels whose color another took.
  */
@@ -129,7 +129,13 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
       const source = joined.picture;
       const ground = d.groundRow(laid);
       const stands = ground < source.height;
-      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, stands ? ground : undefined);
+      const grid = partsOnGrid(
+        source,
+        source.pixels,
+        d.texels.across,
+        d.texels.down,
+        stands ? ground : source.height - 1,
+      );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
@@ -158,7 +164,7 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
  * Gates' middles as bands across the road ([Strips](../../../docs/original-road-data.md#strips)), by `sprites`, a pixel
  * `pixel` metres across: each kind its picture drawn once, its point the thing's, and beyond its edges its band, the
  * columns of its outermost piece (the last 128 of the picture's), a board extending right and its mirror left, all cut
- * from one grid (`bandBoards`), floating at its lowest colored row's height (`groundOffset`, metres), the bands `rise`
+ * from one grid (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres), the bands `rise`
  * metres higher where their last row lies above it; the band's names the picture's and `-band`, `-band-mirrored`. A
  * bank of cloud (`clear`) is one too, its bands keeping its ragged edges' clear pixels.
  */
@@ -192,7 +198,7 @@ export function chaseHqBands(
       const { picture, bands, rise } = bandBoards(
         { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
         joined.picture,
-        { body: joined.picture.pixels },
+        { body: joined.picture.pixels, base: h - 1 },
         [BIG_SPRITE, BIG_SPRITE + w],
         BIG_SPRITE - laid.left / pixel,
         d.texels,
@@ -237,7 +243,7 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
   const images = new Map(
     [...lines].map(([name, { piece, lines: used }]) => {
       const source = { width: BIG_SPRITE, height: BIG_SPRITE, pixels: d.pensOf(piece) };
-      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down);
+      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, BIG_SPRITE - 1);
       const palettes = [...used]
         .sort((a, b) => a - b)
         .map((line) => ({
@@ -254,7 +260,7 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
       return [
         name,
         {
-          base: lowestRow(source, source.pixels),
+          base: BIG_SPRITE - 1,
           colored: [(from - half) * across, (to - half) * across] as const,
           image: courseImageFile(master),
         },

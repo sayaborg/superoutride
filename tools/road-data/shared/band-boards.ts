@@ -30,7 +30,7 @@ export interface BandNames {
 export function bandBoards(
   names: BandNames,
   source: ExtractPicture,
-  parts: { readonly body: Uint8Array; readonly base?: number },
+  parts: { readonly body: Uint8Array; readonly base: number },
   edges: readonly [number, number],
   point: number,
   texels: { readonly across: number; readonly down: number },

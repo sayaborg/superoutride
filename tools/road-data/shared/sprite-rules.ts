@@ -71,24 +71,15 @@ export function pictureBody(picture: ExtractPicture, shadowPen: number | undefin
   return body;
 }
 
-/** A picture's body's lowest row holding a pixel (its first where it holds none). */
-export function lowestRow(picture: ExtractPicture, body: Uint8Array) {
-  let row = picture.height - 1;
-  while (row > 0 && !body.subarray(row * picture.width, (row + 1) * picture.width).some((v) => v)) row--;
-  return row;
-}
-
 /**
  * A picture's body on the texel grid of `across` and `down` texels a pixel, the lines chosen from the extract's pixels
  * (`chosenGrid`): its indices, to its last row holding a pixel or its `base` row, whichever is lower, and its base
- * point's height (`anchorY`), the bottom edge of the grid's last row from the `base` row. The `base` row is by default
- * the body's lowest row holding a pixel, where an original that stands a picture on its lowest pixels stands it; one
- * whose original stands it on its bottom edge (the Sega originals') names that.
+ * point's height (`anchorY`), the bottom edge of the grid's last row from the `base` row, the row its original stands it on
+ * or measures its height from: its bottom edge's (`picture.height - 1`) where its ROM draws it from there.
  */
-export function partsOnGrid(picture: ExtractPicture, body: Uint8Array, across: number, down: number, base?: number) {
+export function partsOnGrid(picture: ExtractPicture, body: Uint8Array, across: number, down: number, base: number) {
   const { columns, rows } = chosenGrid(picture.pixels, picture.width, across, down);
   const drawn = (y: number) => body.subarray(y * picture.width, (y + 1) * picture.width).some((v) => v);
-  base ??= lowestRow(picture, body);
   const last = (keep: (y: number) => boolean) => rows.reduce((found, y, t) => (keep(y) ? t : found), 0);
   const kept = rows.slice(0, last((y) => y <= base || drawn(y)) + 1);
   return {

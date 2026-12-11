@@ -403,7 +403,7 @@ are [its bands](#its-bands), and the description that draws nothing (JAPAN's tun
   a joined thing at its first description's and the middle of its outer edges from that description's point as laid at
   its full size. A lateral unit is the road's half width over 0x40000, 24.03 µm, right positive, and a unit of height
   15/14 of it, up negative, as its heights' (`UP`); its picture stands on the ground where a piece reaches it, else
-  floats at its lowest colored row's height.
+  floats at its bottom edge's height.
 - **Its pit lanes' things.** A record of command 4 lies within its lap's pit lanes ([Its pit lanes](#its-pit-lanes));
   the original puts its thing out only while the word 0x84590 is set (S 0xC27E), which the study reads as its car's
   damage (not confirmed). They are placed whatever that word (this game has no
@@ -447,8 +447,8 @@ things, of 148 pictures in all; 2,670 have a body, of 2,694 parts.
 rule](original-road-data.md#strips) lays them (K, 2026-11-06), each its pieces drawn once at their full size as a
 thing's are, its picture, and beyond its edges its band, the piece the original repeats, 128 pixels, a board extending
 outward, all on one grid (`continentalCircusBands`, `bandBoards`), its base point and body a thing's ([Its
-things](#its-things)), at its station on the lap as laid. A board stands where its lowest colored row meets the ground,
-else lies at that row's height as the program holds it, below the ground where it reaches there, its part below standing
+things](#its-things)), at its station on the lap as laid. A board stands where its bottom edge meets the ground,
+else lies at that edge's height as the program holds it, below the ground where it reaches there, its part below standing
 at its depth so that the nearer road hides it, as the original draws the road over a side face of flag bit 15 (S
 0x6D6A). Its images are `contcirc-<address>`, `-band` and, for a band on both sides, `-band-mirrored`.
 
