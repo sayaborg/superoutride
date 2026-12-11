@@ -55,7 +55,7 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 4;
+export const BIG_RUN_CONVERSION_VERSION = 5;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -170,7 +170,6 @@ const SCREEN_PIXEL_HEIGHT = 6 / 7;
 const EYE = 600;
 
 /** An object's flags' bit 15: its lateral and height drawn by its own rule. */
-const OWN_RULE = 0x8000;
 
 /** BIG RUN's courses from its ROM set. */
 export function bigRunCourses(set: RomSet) {
@@ -216,7 +215,6 @@ export function bigRunCourses(set: RomSet) {
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
   const account: AccountRow[] = [];
-  const facesOf: { name: string; faces: { position: number; apart: number; picture: number }[] }[] = [];
   const sprites = assembleBigRunSprites(set);
   const carUnits = ownCarUnits(main, (tile, x, y) => spritePen(sprites, tile, x, y));
   const ACROSS = CAR_METRES / carUnits;
@@ -245,11 +243,10 @@ export function bigRunCourses(set: RomSet) {
     };
   };
   const uses = boardUses();
-  // Why an object is not placed where it is not: drawn by a rule the conversion does not yet lay (a picture between
-  // the roads, bit 14 on road 2; its own rule, bit 15, whose +6 is a lateral, M 0xB0FC), or moved or picked by the
-  // program (its kind).
-  const notLaid = (o: BigRunObject): NotPlacedReason | null =>
-    o.face || o.flags & OWN_RULE ? 'unread' : o.kind !== 0 ? 'moving' : null;
+  // Why an object is not placed where it is not: a picture between the roads (bit 14 on road 2), whose rule the
+  // conversion does not yet lay, or moved or picked by the program (its kind). One of its own height rule (bit 15) is
+  // placed as any other, its height all shrunk with the road's.
+  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face ? 'unread' : o.kind !== 0 ? 'moving' : null);
   for (const { stage, end } of stages) {
     const colors = spritePalette(main, stage);
     for (const o of bigRunObjects(main, stage)) {
@@ -445,7 +442,6 @@ export function bigRunCourses(set: RomSet) {
       const sorted = [...values].sort((a, b) => a - b);
       return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
     };
-    facesOf.push({ name, faces });
     return {
       course: `courses/${id}.course.json`,
       name,
@@ -478,7 +474,6 @@ export function bigRunCourses(set: RomSet) {
   skyBands.write(outputs);
   return {
     outputs,
-    faces: facesOf,
     report: {
       positionMetres: Number(metres.toPrecision(6)),
       carUnits: round1(carUnits),

@@ -1043,15 +1043,17 @@ export function layBoardCourse(stage: BoardStage) {
               b,
               positionAt,
             );
-            // An outer run's material out to within a unit of the picture's end, inside the limits, whose ground reaches on.
+            // An outer run's material out to within a unit of the picture's end, inside the limits, whose ground reaches on;
+            // none where the road over it leaves the run nothing within that unit.
+            const [inner, outer] = k === 0 ? [1 - LIMIT_UNITS, run.to] : [run.from, LIMIT_UNITS - 1];
             const reaching =
-              outerRun && !away
+              outerRun && !away && inner < outer
                 ? [
                     stripElement(
                       positionAt(a),
                       positionAt(b),
-                      fromCentre(road, k === 0 ? 1 - LIMIT_UNITS : run.from),
-                      fromCentre(road, k === 0 ? run.to : LIMIT_UNITS - 1),
+                      fromCentre(road, inner),
+                      fromCentre(road, outer),
                       null,
                       ground,
                     ),

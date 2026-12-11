@@ -39,12 +39,15 @@ export interface BigRunObject {
    * M 0xB1B0 to 0xB1DC): 1/2 (00), none (11), 1/8 (01 or 10); none where bit 15 is clear.
    */
   readonly unshrunkHeight: number;
+  /** Whether it is drawn with its shadow (its flags' bit 9, the sprite's attribute's 0x1000, M 0xB284 on). */
+  readonly shadow: boolean;
 }
 
 /** Its flags' bits: a picture between the roads or across from the other (14), drawn by its own rule (15, 12, 13). */
 const FACE = 0x4000;
 const OWN_RULE = 0x8000;
 const RULE_BITS = 0x3000;
+const SHADOW = 0x200;
 
 /**
  * The rows of the screen a picture between the roads spans at a distance where road 2's row lies `difference` rows
@@ -139,6 +142,7 @@ export function bigRunObjects(main: Uint8Array, stage: number): readonly BigRunO
       faceTo: face ? 1 : null,
       acrossFromOtherRoad: (flags & FACE) !== 0 && road === 1,
       unshrunkHeight: !(flags & OWN_RULE) ? 0 : rule === 0 ? 1 / 2 : rule === RULE_BITS ? 0 : 1 / 8,
+      shadow: (flags & SHADOW) !== 0,
     });
   }
   return out;

@@ -1,14 +1,14 @@
 # Original road data
 
 OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP
-SPEED's, CONTINENTAL CIRCUS's and CISCO HEAT's courses are raised from the road data in their program ROMs by the [rules
+SPEED's, CONTINENTAL CIRCUS's, BIG RUN's and CISCO HEAT's courses are raised from the road data in their program ROMs by the [rules
 of the originals](#rules-of-the-originals). This document owns those rules and the parts the originals share; each
 original's ROM set, programs, tables' format and addresses, dump and conversion into course documents are its own
 document's: [OUTRUN](outrun-road-data.md), [SUPER HANG-ON](super-hang-on-road-data.md), [TURBO
 OUTRUN](turbo-outrun-road-data.md), [ENDURO RACER](enduro-racer-road-data.md), [POLE POSITION
 II](pole-position-ii-road-data.md), [FINAL LAP 2](final-lap-2-road-data.md), [CHASE H.Q.](chase-hq-road-data.md), [TOP
-SPEED](top-speed-road-data.md), [CONTINENTAL CIRCUS](continental-circus-road-data.md) and [CISCO
-HEAT](cisco-heat-road-data.md). What the conversion does not yet cover is NEXT's
+SPEED](top-speed-road-data.md), [CONTINENTAL CIRCUS](continental-circus-road-data.md), [BIG RUN](big-run-road-data.md)
+and [CISCO HEAT](cisco-heat-road-data.md). What the conversion does not yet cover is NEXT's
 ([Courses of the originals](NEXT.md#courses-of-the-originals)).
 
 The road data tool (`tools/road-data/`) lies in layers, each a directory, lowest first. A module imports only its own
@@ -93,14 +93,14 @@ holds and links the section here that states its rule; this is their one map.
   the chip draws at the bottom by its control word 6, every pen its color, the other over it, its pen 0 transparent)
   and its sprites (`z-sprites`: a sprite's tiles from its four ROMs, 16 pixels across and its board's rows down, 16 on
   CHASE H.Q.'s and 8 on CONTINENTAL CIRCUS's, laid by the spritemap, at its full size).
-- **The JALECO board** (`jaleco/`), how JALECO's driving board is read, CISCO HEAT's: its palette words as this
+- **The JALECO board** (`jaleco/`), how JALECO's driving board is read, BIG RUN's and CISCO HEAT's: its palette words as this
   repository's color (`palette`: RRRRGGGGBBBBRGBx), its Mega System 1 tile planes' tiles (`ms1-tiles`) and the skies
   they draw over its road layer's sky rows (`ms1-skies`), its road ROMs' lines and their paints (`road-lines`), its
   road CPUs' course tables and the stretches its main program holds the car on a road over (`road-tables`), its two
   roads' plan (`road-plan`) and their 3D road (`road-heights`), its zoomed sprites' tiles (`zoom-sprites`) and its
   objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`).
 - **Each original** (`outrun/`, `super-hang-on/`, `turbo-outrun/`, `enduro-racer/`, `pole-position-ii/`, `final-lap-2/`,
-  `chase-hq/`, `top-speed/`, `continental-circus/`, `cisco-heat/`): its modules, one role a suffix ([An original's
+  `chase-hq/`, `top-speed/`, `continental-circus/`, `big-run/`, `cisco-heat/`): its modules, one role a suffix ([An original's
   modules](#an-originals-modules)). CHASE H.Q.'s (`chase-hq/`) are its main and sub programs' and tile, road and sprite
   ROMs (`chase-hq-rom`), its things' pieces and a pixel's laterals at their full size (`chase-hq-things`), its things'
   places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
@@ -120,7 +120,10 @@ holds and links the section here that states its rule; this is their one map.
   (`continental-circus-road-colors`), its heights (`continental-circus-heights`), its sprites' ROMs and colors
   (`continental-circus-sprites`), its things' descriptions and hits (`continental-circus-things`) and pictures
   (`continental-circus-boards`), its laps' inputs on their models and its conversion (`continental-circus-course`) and
-  its commands (`continental-circus-commands`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
+  its commands (`continental-circus-commands`). BIG RUN's (`big-run/`) are its programs' and tile, road and sprite ROMs
+  (`big-run-rom`), its course tables, tick, road position, goals, checkpoints, grids and held stretches
+  (`big-run-road`), its skies (`big-run-backgrounds`), its road's picture (`big-run-road-picture`), its objects
+  (`big-run-objects`), its conversion (`big-run-course`) and its commands (`big-run-commands`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
   sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
   (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
@@ -177,10 +180,10 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
 
 - **What stays out.** The ROMs and any raw data taken from them are not committed and appear in no PR: K's zips lie in
   `reference-media/<original>/rom/` (`outrun`, `super-hang-on`, `turbo-outrun`, `enduro-racer`, `pole-position-ii`,
-  `final-lap-2`, `chase-hq`, `top-speed`, `continental-circus`, `cisco-heat`), the tool's dumps beside them in
+  `final-lap-2`, `chase-hq`, `top-speed`, `continental-circus`, `big-run`, `cisco-heat`), the tool's dumps beside them in
   `rom-data/`.
 - **The sets.** Each original is raised from its MAME parent set, which its chapter names (K, 2026-10-23): `outrun`,
-  `shangon`, `toutrun`, `enduror`, `polepos2`, `finalap2`, `chasehq`, `topspeed`, `contcirc` and `cischeat`. Where the
+  `shangon`, `toutrun`, `enduror`, `polepos2`, `finalap2`, `chasehq`, `topspeed`, `contcirc`, `bigrun` and `cischeat`. Where the
   parent's program is encrypted for data too, its tables and its instructions' operands are read from a decrypted
   bootleg (below).
 - **No decryption.** No decrypting code and no key enter the repository or are used. A set whose main CPU's program is
@@ -688,7 +691,9 @@ grade of the road and lie outside it.
   again within the limit would change the large form. Where the road is still steeper, the
   [vertical curves](#vertical-curves) hold it at the limit there and nowhere else. The factors are SUPER HANG-ON's
   0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496. CISCO HEAT's tables
-  take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)).
+  take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)). BIG RUN's keep
+  0.537, 0.25 over its steepest grade, and take no vertical curves, until its road's width and least radii are decided
+  (K, 2026-12-11; [its heights](big-run-road-data.md#its-heights)).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables) is read back piece by piece: each piece, of the
   roads this game allows, the flattest within its width of the road that looks nearest the original, the original's
@@ -1047,6 +1052,8 @@ limit, every original's `GRADE_LIMIT` but CISCO HEAT's, `CISCO_HEAT_GRADE_LIMIT`
 | Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II          | 600 m | 60 m |
 | Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q. | 500 m | 50 m |
 | Steep or off-road | ENDURO RACER, CISCO HEAT                                   | 100 m | 10 m |
+
+BIG RUN takes no least radii yet (K, 2026-12-11).
 
 A group's crest is the radius on which a car at the speed its kind of road is driven at is just weightless, v² = g·r:
 a circuit's 276 km/h, a public road's 252 km/h, a steep or off-road course's 113 km/h; its dip a tenth of its crest
@@ -1679,11 +1686,12 @@ Every original's courses can be raised again from K's ROM zips and this reposito
 | CHASE H.Q.         | `chasehq.zip`                 | `reference-media/chase-hq/rom/`           | [CHASE H.Q.'s ROM set](chase-hq-road-data.md#chase-hqs-rom-set)                             |
 | TOP SPEED          | `topspeed.zip`                | `reference-media/top-speed/rom/`          | [TOP SPEED's ROM set](top-speed-road-data.md#top-speeds-rom-set)                            |
 | CONTINENTAL CIRCUS | `contcirc.zip`                | `reference-media/continental-circus/rom/` | [CONTINENTAL CIRCUS's ROM set](continental-circus-road-data.md#continental-circuss-rom-set) |
+| BIG RUN            | `bigrun.zip`                  | `reference-media/big-run/rom/`            | [BIG RUN's ROM set](big-run-road-data.md#its-rom-set)                                       |
 | CISCO HEAT         | `cischeat.zip`                | `reference-media/cisco-heat/rom/`         | [CISCO HEAT's ROM set](cisco-heat-road-data.md#its-rom-set)                                 |
 
 `npm run road-data -- originals` ([Development](development.md#road-data-commands)) runs, in this order,
 `outrun-course`, `super-hang-on-course`, `turbo-outrun-course`, `enduro-racer-course`, `pole-position-ii-course`,
-`final-lap-2-course`, `chase-hq-course`, `top-speed-course`, `continental-circus-course` and `cisco-heat-course`, each
+`final-lap-2-course`, `chase-hq-course`, `top-speed-course`, `continental-circus-course`, `big-run-course` and `cisco-heat-course`, each
 finding its zips in its ROM directory. A conversion takes its original's ROM set alone
 and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and saves or
 compares the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
@@ -1747,7 +1755,7 @@ and the kinds its original has none of. CISCO HEAT's road colors and passages ar
 ## Raising an original from its ROMs
 
 The way OUTRUN, SUPER HANG-ON, TURBO OUTRUN, ENDURO RACER, POLE POSITION II, FINAL LAP 2, CHASE H.Q., TOP SPEED,
-CONTINENTAL CIRCUS and CISCO HEAT were raised, as steps and checks for the next original. Each original's tables and
+CONTINENTAL CIRCUS, BIG RUN and CISCO HEAT were raised, as steps and checks for the next original. Each original's tables and
 rules are in its own road data document; this is the procedure they share. Research (reading the program, emulating it,
 deciding) is done on K's machine with the research tools ([Development](development.md#research-tools)) and K's local
 kit (its harnesses and decrypting code); the road data tool reads the ROMs' tables and instructions and writes the
@@ -1767,7 +1775,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 ### 0. Rules
 
 - First check the boundary (K, 2026-11-03): the tool raises an original whose road surface its road layer draws a
-  line at a time, as the ten raised do. An original whose road surface is drawn by sprites (SUPER MONACO GP, RACING
+  line at a time, as the eleven raised do. An original whose road surface is drawn by sprites (SUPER MONACO GP, RACING
   HERO, POWER DRIFT, RAD MOBILE) is left to a later model ([NEXT](NEXT.md#originals-with-a-sprite-road-surface)): its
   road's boards laid on the road as Strips are far more than a Section holds.
   The rules of the originals (what never enters the repository, decryption, other projects' code, the picture rule) are in
@@ -1841,6 +1849,9 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
   Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
   rule (its lines' number or places).
+
+  BIG RUN, raised again after these rules, keeps its own car's scale (1.76 m) until its road's width is decided (K,
+  2026-12-11; [its conversion](big-run-road-data.md#its-conversion)).
 
   A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
   red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the

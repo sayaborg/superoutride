@@ -83,7 +83,7 @@ Each line is one area as it stands, with the document that owns it.
   [Series documents](content-and-gameplay.md#series-documents)).
 - **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
   HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s
-  five, TOP SPEED's four, CONTINENTAL CIRCUS's eight and CISCO HEAT's five courses are raised from the ROMs by the road
+  five, TOP SPEED's four, CONTINENTAL CIRCUS's eight, BIG RUN's six and CISCO HEAT's five courses are raised from the ROMs by the road
   data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
   EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
   straight between the originals' points, their material ended at the plan's clearance and their ground at each
@@ -144,6 +144,18 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage BX-4 — BIG RUN back on one road
+
+K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (road 2, P) and one
+height laid; where its two roads part in height, road 1's picture is not drawn and the far view shows through; road 1's
+objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
+to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its road's width and least radii are
+decided. Each PR waits for K in DEV before main.
+
+1. BX-4a: BIG RUN's conversion, outputs, series and documents restored on today's parts.
+2. BX-4b: road 1 not drawn where the two roads part in height; its objects at its own height.
+3. BX-4c: the pictures between the roads, baked to the heights apart.
 
 ## Stage CHS — CISCO HEAT's strips against the original
 
@@ -2174,8 +2186,8 @@ The PRs, in order:
 
 Stage RW set every original's scale across by one of two rules (K, 2026-12-08 and 2026-12-09; [4. Length and
 time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
-road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. All ten originals take it (RW-4 to
-RW-13); CISCO HEAT's scale was already so (RW-8, without Stage JS's JS-4, which had not reached main). K drives in
+road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. All ten originals then raised take it (RW-4
+to RW-13; BIG RUN, back later, keeps its own car's scale until its width is decided); CISCO HEAT's scale was already so (RW-8, without Stage JS's JS-4, which had not reached main). K drives in
 DEV each original's start and its tightest corner, POLE POSITION II's and CONTINENTAL CIRCUS's boards and gates, and
 POLE POSITION II's kerbs.
 
@@ -2454,12 +2466,13 @@ specifications follow [Era](product.md#era): one consistent model year, market a
 | TURBO OUTRUN  | Stage order: New York, Washington D.C., Pittsburgh, Indianapolis, Chicago, St. Louis, Memphis, Atlanta, Miami, New Orleans, San Antonio, Dallas, Oklahoma City, Denver, Grand Canyon, Los Angeles. The reference course is raised from the ROMs of MAME's `toutrun` (K's decision; [TURBO OUTRUN](turbo-outrun-road-data.md)). F40 and 959 are period road specifications.                                                                                                                                                                                                                                                     |
 | FINAL LAP 2   | The reference game is of 1990; the tribute's cars are of 1989 or before ([Era](product.md#era)). The catalog has `FERRARI_640` (1989) and `MCLAREN_MP4_4` (1988).                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | CHASE H.Q.    | The 928 is the S4 of 1987, US, five-speed manual (K, 2026-11-20). The rival's car is the Turbo Esprit of 1984, UK, Type 82 (K, 2026-11-22). The car chased on the second stage is the Countach 5000 QV of 1985, Europe (K, 2026-11-23). The car chased in the third stage is the 911 Turbo 3.3 of 1986, Europe, 4MT, the existing definition (K, 2026-11-23). The car chased in the fourth stage is the GTO of 1984, Europe, 5MT, the existing definition (K, 2026-11-23). Starting point for the tribute: catching a stage's rival becomes passing it before the stage end, with no arrest ([Concept](product.md#1-concept)). |
+| BIG RUN       | Reference route toward Dakar: Tunis, Tozeur, Tumu, Agadez, Bamako, Saint-Louis; the mapping to stages is unverified. A rally-raid 959 is a different vehicle from the road 959; 205 T16 is not the 205 GTI; PAJERO generation is open.                                                                                                                                                                                                                                                                                                                                                                                         |
 | CISCO HEAT    | Reference stages: Golden Gate Bridge → Fisherman's Wharf, Fisherman's Wharf → Union Square, Union Square → Moscone Center, Moscone Center → Twin Peaks, Twin Peaks → Treasure Island; internal forks are unverified. BROUGHAM TUNED starts from the 1989 Brougham. 300ZX candidate: 1989–early 1990 Z32 Twin Turbo, without mixing US and Japanese outputs or two-seat and 2+2 data. Ordinary road appearances, without police livery or lights; BROUGHAM TUNED is one explicit finished specification, used unchanged on every course.                                                                                        |
 
 ### Courses of the originals
 
 OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP
-SPEED's, CONTINENTAL CIRCUS's and CISCO HEAT's courses are raised from their ROMs' road data ([Original road
+SPEED's, CONTINENTAL CIRCUS's, BIG RUN's and CISCO HEAT's courses are raised from their ROMs' road data ([Original road
 data](original-road-data.md));
 RACING HERO is not made (K, 2026-10-22). Their time limits come from reference driving, as for every course.
 
@@ -2557,6 +2570,16 @@ Left by the stages that raised them, beside what follows:
   grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m
   (Stage RW; K, 2026-12-08). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factors 0.371 to 0.989) by
   driving in DEV, its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
+- BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. One
+  road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's picture is not
+  drawn, its pictures between the roads are boards baked to the heights apart, and its heights keep BX-2's factor, 0.537,
+  until its road's width and least radii are decided ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
+  the original draws them ([its chapter](big-run-road-data.md#its-conversion)): a scene's steps up and down along it (21
+  of its 26 scenes, 2 to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the
+  horizon, its ramp's first row's. Not read into the course: the rows' and objects' priorities, its objects' unshrunk
+  heights (bit 15), the program's own limit to the car's lateral, and how the program meets its hits. Its objects of
+  kinds other than 0, which the program moves or picks, are not placed. K adjusts its scale (1.76 m, its own car, a
+  unit across 20.7 mm) by driving in DEV.
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course

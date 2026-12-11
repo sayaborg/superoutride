@@ -108,7 +108,8 @@ height's rise a position, the sine of its grade's angle, as the table's heights 
 evenly to the next record's, a straight's at once where it ends. Laid on from the first record, it departs from the
 table's heights by up to 25.8 positions where a record starts. Its steepest grade among the records starting before a
 goal is the tangent of 25° (STARTING RUN's and SPECIAL STAGE 2's), so its factor f, the least of its lens ratio (2.7 to
-3.1) and 0.25 ÷ its steepest grade, is 0.25 ÷ 0.466, 0.537, as K decided (2026-11-09).
+3.1) and 0.25 ÷ its steepest grade, is 0.25 ÷ 0.466, 0.537, as K decided (2026-11-09), kept until its road's width and
+least radii are decided (K, 2026-12-11).
 
 ## Its road across
 
@@ -178,14 +179,18 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   across; its height its picture's top edge over that road, its board's base its drawn height below it ([its
   objects](#its-objects), Their places), in units up, a unit up a screen pixel's height over its width of a unit across
   (6/7), as its pictures are drawn, at the course's height as their road is drawn; past the road not taken's end none
-  does. A hit (flags' bits 9 and 10, which the program puts in its list of things the car meets) has a body as wide as
-  its picture's colored columns. Objects of the other kinds, which the program moves or picks, are not placed.
+  does. One across from the other road (flags' bit 14 on road 1) takes its lateral from road 2's centre; one of the
+  program's own height rule (bit 15) stands as any other, its height all shrunk with the road's. A hit (flags' bits 9
+  and 10, which the program puts in its list of things the car meets) has a body as wide as its picture's colored
+  columns. Its pictures have no shadow: pen 0 is not drawn, and its flags' bit 9 is read and makes none. Objects of the
+  other kinds, which the program moves or picks, and its pictures between the roads (bit 14 on road 2) are not placed.
 - **Its scale across** is its own car's straight picture's (K, 2026-11-09), as wide as a real car of its kind in 1989,
   the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
   specifications](https://www.ultimatecarpage.com/spec/4960/Peugeot-405-T16-Grand-Raid.html), Dimensions): its frame
   0, 64 colored columns, drawn at the zoom its distance gives (M 0x12200, the table at 0x13B000: 102,000 ÷ (d + 600))
   over the road's pixels a unit there, 600 ÷ (d + 600), is 85.0 units at every distance, so a unit across is
-  1.76 m ÷ 85.0, 20.7 mm. Up is the plan's own scale, its screen drawing a unit up as a unit across.
+  1.76 m ÷ 85.0, 20.7 mm. Up is the plan's own scale, its screen drawing a unit up as a unit across. It keeps this scale,
+  not [the lanes' rule](original-road-data.md#4-length-and-time), until its road's width is decided (K, 2026-12-11).
 - **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its stage's
   sky changes, laid where a scene starts and over 1.6 s at 200 km/h where the sky changes; a sky's yaw is its back
   plane facing its middle column where its scene loads, turning 8 pixels a degree.
@@ -200,13 +205,13 @@ notes](research/big-run.md#its-objects)).
   descriptor (+4, bytes into the descriptors' table at M 0xB07A), its kind (+6: 0 a picture standing where it is put,
   others moved or picked by the program), its lateral from its road's centre (+8), its height over the road (+A) and
   its flags (+C), whose bit 7 puts it on road 1 and else on road 2, and whose bits 0 to 5 are its palette entry.
-- **A descriptor** (12 bytes): its scales across and down (the high bytes of +0 and +2, 128 its own size), its sprite's
+- **A descriptor** (12 bytes): its scales down and across (the high bytes of +0 and +2, 128 its own size), its sprite's
   tiles across and down (+4) from its first tile (+6), and its attribute (+0xA).
 - **A sprite's tiles** are 16 × 16 pixels at 4 bits, a tile's left 8 columns, 4 bytes a row, before its right 8 (MAME's
   description untangles them so), the left pixel of a byte its high nibble; pen 15 is not drawn and pen 0 is a shadow
   where the attribute's bit 12 asks for one. A zoom of 128 draws a tile at its size.
 - **Their size.** An object's zoom at distance d (M 0xAB28, the table at 0x11DE00) is 153,000 ÷ (d + 600), times its
-  descriptor's scale over 128 (M 0xB25A to 0xB27E: its x and y zooms alike), so a sprite's pixel at scale 128 spans
+  descriptor's scales over 128 (M 0xB254 to 0xB280: +0's down, +2's across), so a sprite's pixel at scale 128 spans
   1.992 units at every distance (255 ÷ 128 at 0, where the table's whole numbers round least), the road's pixels a unit
   there 600 ÷ (d + 600); its lateral (+8) and height (+A) are scaled as the road's units (M 0xB0F2 to 0xB1A4, the table
   at 0x122E00).

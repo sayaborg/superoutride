@@ -172,7 +172,7 @@ ARCADE TRIBUTE, a dash and the reference title, as ARCADE TRIBUTE - OUTRUN. Its 
 selection: one class for each course, in the reference game's order (K, 2026-10-31). A series' vehicles and rule values
 are written here when it is produced, in the order K decides.
 
-The reference games are these ten. WEC LE MANS 24, among the twelve K chose (2026-11-05), is left out as the only one
+The reference games are these eleven. WEC LE MANS 24, among the twelve K chose (2026-11-05), is left out as the only one
 whose cars are Group C sports prototypes (K, 2026-11-08); its circuit, the Circuit de la Sarthe, comes as a real course
 of its own ([C03](NEXT.md#selected-real-courses); K, 2026-11-09), not as that game. A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
@@ -189,6 +189,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–D                                                            |
 | ARCADE TRIBUTE - CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
 | ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
+| ARCADE TRIBUTE - BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
 
 CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its four roads, TOP SPEED A to D, each
@@ -200,6 +201,7 @@ clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-doc
 one a stage, on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's
 side where the original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km
 beyond its start (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05).
+BIG RUN's are its six stages ([its conversion](big-run-road-data.md#its-conversion); K, 2026-11-09).
 
 ### The game's own series
 

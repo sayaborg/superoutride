@@ -17,7 +17,6 @@ import { HEIGHT_TICKS_COMMANDS } from './height-ticks-commands.js';
 import { GOAL_TICKS_COMMANDS } from './goal-ticks-commands.js';
 import { ROW_TICKS_COMMANDS } from './row-ticks-commands.js';
 import { RESEARCH_COMMANDS } from './research-commands.js';
-import { BIG_RUN_COMMANDS } from './big-run/big-run-commands.js';
 
 /** Every registered original's commands by name, the one raising them all, and the checks across them. */
 const COMMANDS: RoadDataCommands = Object.freeze({
@@ -30,8 +29,6 @@ const COMMANDS: RoadDataCommands = Object.freeze({
   ...GOAL_TICKS_COMMANDS,
   ...ROW_TICKS_COMMANDS,
   ...RESEARCH_COMMANDS,
-  // BIG RUN, not registered among the originals: its research on its pictures between the roads (BX-3).
-  ...BIG_RUN_COMMANDS,
 });
 
 const [command, ...rest] = process.argv.slice(2);
