@@ -127,6 +127,45 @@ export interface BoardHeights {
   readonly parted: readonly { readonly from: number; readonly to: number }[];
 }
 
+/** The positions the two roads' heights are sampled at for where they part (K, 2026-12-11). */
+export const PARTED_STEP = 8;
+
+/**
+ * Where two roads part in height (`BoardHeights.parted`): each run of positions sampled every `PARTED_STEP` from 0 at
+ * which they lie more than `least` apart (`apart`), to the next sample or `end`.
+ */
+export function partedStretches(apart: (p: number) => number, least: number, end: number) {
+  const parted: { from: number; to: number }[] = [];
+  for (let p = 0; p < end; p += PARTED_STEP) {
+    if (!(apart(p) > least)) continue;
+    const last = parted.at(-1);
+    if (last && last.to === p) last.to = Math.min(p + PARTED_STEP, end);
+    else parted.push({ from: p, to: Math.min(p + PARTED_STEP, end) });
+  }
+  return parted;
+}
+
+/**
+ * A picture between the roads' heights are rounded to, metres, one board baked for each picture, height and mirroring
+ * (K, 2026-12-11; K changes it), and the most it is stretched to, times its height at its own scale.
+ */
+export const FACE_STEP = 0.5;
+export const FACE_MOST = 4;
+
+/**
+ * A picture between the roads where they lie `apart` metres (the other road over the course's, less where under) and
+ * its own height at its scale is `own` metres: its height, `apart` rounded to `FACE_STEP` and held at `FACE_MOST` times
+ * `own`; whether it is held there; and whether it hangs from the course's road, the other lying lower, or stands on it.
+ */
+export function faceHeight(apart: number, own: number) {
+  const most = FACE_MOST * own;
+  return {
+    height: Math.min(Math.round(Math.abs(apart) / FACE_STEP) * FACE_STEP, most),
+    capped: Math.abs(apart) > most,
+    hanging: apart < 0,
+  };
+}
+
 /** A sky's knot along a course: its station, its image and how long its change takes, metres. */
 export interface BoardSkyKnot {
   readonly s: number;

@@ -16,7 +16,13 @@ import { micrometre } from '../shared/section-writing.js';
 import { GRADE_LIMIT } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
-import { layBoardCourse, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
+import {
+  faceHeight,
+  layBoardCourse,
+  partedStretches,
+  type BoardCourseRoads,
+  type BoardSkyKnot,
+} from '../jaleco/board-course.js';
 import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import { bigRunDescriptor, bigRunObjects, ownCarUnits, spritePalette, type BigRunObject } from './big-run-objects.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
@@ -94,13 +100,7 @@ function courseHeights(
   ]
     .map((k) => ({ at: k.at, change: k.change * f }))
     .sort((a, b) => a.at - b.at);
-  const parted: { from: number; to: number }[] = [];
-  for (let p = 0; p < end; p += PARTED_STEP) {
-    if (!(Math.abs(roads[0].height(p) - roads[1].height(p)) > PARTED)) continue;
-    const last = parted.at(-1);
-    if (last && last.to === p) last.to = Math.min(p + PARTED_STEP, end);
-    else parted.push({ from: p, to: Math.min(p + PARTED_STEP, end) });
-  }
+  const parted = partedStretches((p) => Math.abs(roads[0].height(p) - roads[1].height(p)), PARTED, end);
   return {
     bends,
     kinks,
@@ -149,15 +149,8 @@ function focalRows(road1: Uint8Array) {
 
 /** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
 const RUN_OUT = 2000;
-/** How far apart its two roads part, its heights' units (K, 2026-12-11), and the positions they are sampled at. */
+/** How far apart its two roads part, its heights' units (K, 2026-12-11), sampled every `PARTED_STEP` positions. */
 const PARTED = 1;
-const PARTED_STEP = 8;
-/**
- * A picture between the roads' heights are rounded to, metres, one board baked for each descriptor, height and
- * mirroring (K, 2026-12-11; K changes it), and the most it is stretched to, times its height at its own scale.
- */
-const FACE_STEP = 0.5;
-const FACE_MOST = 4;
 /** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
 const BX2_GRADE = 0.25;
 /** The material beneath a clear run, which shows no ground: the desert's. */
@@ -434,13 +427,12 @@ export function bigRunCourses(set: RomSet) {
         const faceAt = (o: BigRunObject) => {
           const p = o.position;
           const apart = own!.rise(1, p) + own!.rise(2, p);
-          const most = FACE_MOST * drawnUnits(o.descriptor) * UP;
-          const height = Math.min(Math.round(Math.abs(apart) / FACE_STEP) * FACE_STEP, most);
+          const { height, capped: held } = faceHeight(apart, drawnUnits(o.descriptor) * UP);
           if (height === 0) {
             unplaced.set(o, 'empty');
             return null;
           }
-          if (Math.abs(apart) > most) capped.push(p);
+          if (held) capped.push(p);
           const sprite = faceOf(o, height);
           const colors = spritePalette(main, stage);
           faceUses.add(sprite, stage, o.color, colors[o.color]!);
