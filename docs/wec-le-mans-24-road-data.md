@@ -13,7 +13,7 @@ and `wecleman_v.cpp` at MAME commit `148ff819fe7d13dde7a208f65566f4e747b5f3c5`; 
 
 The main 68000's program is two pairs of 64 KiB ROMs, its even and odd bytes from 0 and from 0x20000, 256 KiB in all;
 the sub 68000's is a pair of 32 KiB ROMs from 0 (`wec-le-mans-24-rom`). Its sixteen 128 KiB sprite ROMs make its sprite
-space. Its programs are plain. Its graphics ROMs' address lines and data bits are wired in another order, with no key:
+space, and its two road ROMs, 32 KiB and 16 KiB, its road picture ([Its road](#its-road)). Its programs are plain. Its graphics ROMs' address lines and data bits are wired in another order, with no key:
 they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 [Rules of the originals](original-road-data.md#rules-of-the-originals)). Its sound program and samples are not read.
 
@@ -45,3 +45,76 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   The program writes the two times' words it changes between, and how far between, to the board's device at 0x60000
   and takes its answer as the pen (M 0x472E); what that device answers between them is not read, so a picture is
   coloured at one time of day.
+
+## Its road tables
+
+- **Its lap and clock.** Its lap is 0x9F7ED road positions (M 0x8722), its line at 0x9F6ED (M 0x27AC), the player at
+  0x997ED at GO (M 0x80E2), 0x5F00 positions before the line. The race ends at the line's fourth crossing (M 0x27C6),
+  the first its start's: three laps. A tick is every second frame of the video's 60 (the frame interrupt's work, M
+  0x124C, while $1CA's bit 7 is set): 30 ticks a second. The speed word over 2^7 is the positions a tick (M 0x89BA);
+  its km/h shown are the word over 2^3 to its first three digits (M 0x209E). A road position is so 1/67.5 m
+  (0.0148148 m), and its lap 9,678.4 m (`wec-le-mans-24-course`).
+- **Its curve and height tables.** The sub program reads both from its road position (S 0x493A), as it sets them (S
+  0x12B4): the curve table's positions are longs at S 0x793C and its records 22 bytes at S 0x7D08, the height table's at
+  S 0x7428 and S 0x74F0 (`roadTable`). A record's first word is its flags, 0x8000 its side (the road turns right, its
+  grade falls), its second its radius in positions (0 straight), its third its angle in 16,384ths of a turn, and its
+  word at 14 its heading there. A table ends at a word 0xFFFF or a position past the lap.
+- **Its curve table** has 242 records and 19 corners, each a run of records turning one way
+  ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)), numbered from the line C1 to C19
+  (`corners`): 950° to the right and 660° to the left, −290° net. It is stylized in steps of 60°, so the course is not
+  made from it ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)); its
+  corners are the position map's anchors. Its corners C12 and C13 have no counterpart on the model.
+- **Its height table** has 47 records. Its grade's angle at a position is its record's heading turned along its arc,
+  the radius in positions, up or down by its side (`gradeAngle`).
+
+## Its road
+
+- **Its road picture** is two road ROMs, 32 KiB and 16 KiB, of 256 lines of 512 pixels, each pixel a pen of 3 bits in
+  three planes of 16 KiB, bit 2 the last, bit 0 the first; a line is 64 bytes a plane, a byte's pixels its bits 7, 0, 1,
+  2, 3, 4, 5 and 6 from the left (`konami/gx602-road`, MAME's description). Its address lines are wired in another
+  order, with no key: a byte's place's bit 15 − k is its address's bit 15, 14, 7, 12, 4, 2, 5, 6, 13, 8, 9, 11, 3, 10, 1,
+  0 for k = 0 to 15.
+- **Its pens' colours.** A row's colour word's bit 0 picks one of two sets, each of the pens' palette entries: pens 0
+  to 7 take 0x3F1, 0x3F3, 0x3F5, 0x3FD, 0x3FD, 0x3FB, 0x3FD and 0x7FF in the first, 0x3F0, 0x3F2, 0x3F4, 0x3FC, 0x3FC,
+  0x3FB, 0x3FC and 0x7FE in the second; outside its 512 pixels a row is pen 7. Pens 3 and 4 are drawn again raised, a
+  kerb that stands: pen 3 twice, its middle 0x3F9 and 0x3F8 and its top 0x3F7 and 0x3F6, pen 4 once, its middle (MAME's
+  description). The course lays the kerb flat (K, 2026-12-11): each pen takes its highest drawing's entries.
+- **Its race's colours.** The main program sets a colour code a palette's stretch at a race's start, the road's the
+  127th (M 0x4502, $97C, code 0x81), and the sky's without clouds (M 0x44A4, $9FE, code 0x80). A code's words at a time
+  of day lie at the long at 0xD00C plus its offset, the offset the long at 0xD008's word at 16 bytes a code plus 2 a
+  time (M 0x4596): the road's 15 to the palette's 0x3F0 on, the sky's 16 to 0x7F0 on (`raceColours`). The course is
+  coloured at the day's time, 0, for now.
+- **Its road across** is its nearest line's (255), each run of one pen a band, the two sets' colours its stripe's two
+  halves, runs of the same colours one band: its kerbs, pens 3, 4 and 6, black and white by turns, an edge line of pen
+  5 the asphalt's grey in both, its body of pen 0, two lane lines of pen 2 white every other half, and its middle of pen
+  1 in the body's colours. Its track, from its kerbs' inner edges, 422 pixels, is three lanes (`TRACK_LANES`), so a
+  pixel is 0.025592 m, the road's middle at the line's. Kerbs and track are asphalt; the ground beyond its edges is pen
+  7's colour, and `GRASS` by its colour (`groundMaterial`) until K decides its material.
+- **Its stripes.** A row's colours are the second set where its road position's bit 9 is set (S 0x50F0): its stripes'
+  period is 1,024 positions, 15.17 m, counted from the course's line.
+- **Its car's limit.** The main program holds the player's lateral within ±0x180 (M 0x91A2) and gives the sub program
+  0x120/256 of it (M 0x91D8); the sub program moves its rows' road by the lateral times 512/65,536 a row, adding up from
+  the horizon over its 112 rows (S 0x1530), so its nearest row, line 255, by 378 pixels at the limit: 9.674 m either
+  side of the road's middle (`wecLeMans24RoadPicture`).
+- **Its sky** is the road layer's rows above the road, each one of the sky's 16 colours (palette 0x7F0 on): from the
+  screen's top, 0x56 rows of its first colour, two rows each of the next twelve, and the 14th down to the horizon, two
+  rows on its level road (S 0x17B2, `skyRows`). Laid as a ramp alone (`skyBands`), at its pixels' aspect, 15/14 (its
+  320 × 224 pixels at 4:3, `konami/gx602-display`); its tile layers' bands are not yet laid.
+
+## Its course
+
+Its one course, LE MANS, is laid on its model's plane, `sarthe_1986`
+([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)): the model's segments
+are its lap, from the model's start line, the original's line there, 13,581.16 m. Its road across is its original's
+([Its road](#its-road)); its laps are its original's three; the player's car stands alone on the road's middle at its
+original's place at GO, 360.3 m before the line ([the grid](original-road-data.md#the-grid)), not mapped.
+
+- **Its heights** (K, 2026-12-11): the height table's grade at factor 1, at each record's position and at 32 points
+  along each arc, taken to the model by the position map, straight between them. The lap's mean grade, 0.0534, is taken
+  off so that the lap closes in height; then the vertical curves' rule (600 m and 60 m, 30 %). Its heights span about
+  384 m, which K decides in DEV.
+- **Its checkpoints**: two, at positions 0x37E00 and 0x71800, each where the main program finds the player crossing it
+  (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
+  the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
+  Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
+- **Not yet laid**: its objects (WE-5b), its skies' bands and its colours over the lap's three stretches (WE-6).

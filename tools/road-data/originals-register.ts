@@ -39,6 +39,9 @@ import { BIG_RUN_COMMANDS } from './big-run/big-run-commands.js';
 import { CISCO_HEAT_ROMS } from './cisco-heat/cisco-heat-rom.js';
 import { CISCO_HEAT_CONVERSION } from './cisco-heat/cisco-heat-course.js';
 import { CISCO_HEAT_COMMANDS } from './cisco-heat/cisco-heat-commands.js';
+import { WEC_LE_MANS_24_ROMS } from './wec-le-mans-24/wec-le-mans-24-rom.js';
+import { WEC_LE_MANS_24_CONVERSION } from './wec-le-mans-24/wec-le-mans-24-course.js';
+import { WEC_LE_MANS_24_COMMANDS } from './wec-le-mans-24/wec-le-mans-24-commands.js';
 
 /** An original as the tool raises it: its ROM source (its name, `source.original`), its conversion and its commands. */
 export interface RegisteredOriginal {
@@ -63,6 +66,7 @@ export const ORIGINALS: readonly RegisteredOriginal[] = Object.freeze([
   },
   { source: BIG_RUN_ROMS, conversion: BIG_RUN_CONVERSION, commands: BIG_RUN_COMMANDS },
   { source: CISCO_HEAT_ROMS, conversion: CISCO_HEAT_CONVERSION, commands: CISCO_HEAT_COMMANDS },
+  { source: WEC_LE_MANS_24_ROMS, conversion: WEC_LE_MANS_24_CONVERSION, commands: WEC_LE_MANS_24_COMMANDS },
 ]);
 
 /** An original's conversion command's name: `<original>-course`. */

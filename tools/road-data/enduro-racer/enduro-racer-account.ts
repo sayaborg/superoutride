@@ -9,8 +9,10 @@ import { readFords, readJumps, readScenery, readStartTemplates, readStripes } fr
 
 /** The words a stage's road and ground colors load: palette 0x38–0x3F and background colors 0x7D0–0x7D7. */
 const STAGE_COLORS = 8;
-/** The road's colors the course draws: surface, narrow bands and middle band, each A then B (`readRoadColors`). */
-const ROAD_DRAWN = 6;
+/** The road's colors the course draws: its surface's, A then B (`readRoadColors`). */
+const ROAD_DRAWN = 2;
+/** The road's edge bands' colors, narrow and middle, each A then B: read, not placed (K, 2026-12-12). */
+const ROAD_EDGE_BANDS = 6;
 /**
  * The ground's colors the course draws (`readGroundColors`): 0x7D1 right of the road's fold and 0x7D3 left of it, and
  * 0x7D0 and 0x7D2 where the stripes change.
@@ -61,10 +63,11 @@ export function enduroRacerAccount(
   const palettes = tally(readTilePalettes(main).keys(), (p) =>
     named.has(p) ? 'placed' : p < SOURCED_PALETTES.from ? 'hud' : 'empty',
   );
-  // The road's last two words are its pen 3's, beyond the edge bands, where the ground shows (`empty`).
+  // The road's edge bands' words are read and not placed, the course drawing no edge band (`unread`); its last two
+  // words are its pen 3's, beyond the edge bands, where the ground shows (`empty`).
   const road = tally(
-    stageList.flatMap(() => Array.from({ length: STAGE_COLORS }, (_, k) => k < ROAD_DRAWN)),
-    (drawn) => (drawn ? 'placed' : 'empty'),
+    stageList.flatMap(() => Array.from({ length: STAGE_COLORS }, (_, k) => k)),
+    (k) => (k < ROAD_DRAWN ? 'placed' : k < ROAD_EDGE_BANDS ? 'unread' : 'empty'),
   );
   // The ground's words 4 to 7 (0x7D4–0x7D7) are the next stage's own (its words 8 bytes on), which no ground row shows.
   const ground = tally(

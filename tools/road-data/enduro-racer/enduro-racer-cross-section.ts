@@ -9,13 +9,10 @@
 import { romDiffers } from '../shared/conversion-errors.js';
 import { edgeSlope, ROAD_LINE_PIXELS, ROAD_LINES, roadLine } from '../sega-16/rom-images.js';
 
-/** The road's features across, units from its centre: the surface's edge and the edge bands' inner bands' edges. */
+/** The road's features across, units from its centre: the surface's edge and the edge bands' outer edge. */
 export interface CrossSection {
   /** The surface's half width: where the edge bands begin. */
   readonly surface: number;
-  /** The narrow inner band's outer edge, the middle band's outer edge. */
-  readonly inner: number;
-  readonly middle: number;
   /** The edge bands' outer edge: where the ground begins. */
   readonly edges: number;
 }
@@ -24,7 +21,8 @@ export interface CrossSection {
  * The road's cross-section from the road ROM: outward from the centre (a line's right end), the surface's edge (0 to
  * 1), the narrow band's (1 to 2), the middle band's (2 to 1) and the edge bands' (1 to 3), each the pixels from the
  * centre to where the outer value begins, fitted against the line over every line that shows all four (K, 2026-10-31:
- * lines 8 to 11 and 13 to 128 of today's ROM; the others lack one or draw no road), with those lines.
+ * lines 8 to 11 and 13 to 128 of today's ROM; the others lack one or draw no road), with those lines: the
+ * surface's edge, which gives the scale, and the edge bands' outer edge, to which the surface is drawn.
  */
 export function roadCrossSection(rom: Uint8Array, unitsALine: number): CrossSection & { readonly lines: number[] } {
   const steps = [
@@ -47,11 +45,7 @@ export function roadCrossSection(rom: Uint8Array, unitsALine: number): CrossSect
     found.forEach((pixels, k) => edges[k]!.push([row, pixels!]));
   }
   if (lines.length < 2) throw romDiffers('The road ROM has no two lines showing all four edges');
-  const [surface, inner, middle, outer] = edges.map((points) => edgeSlope(points) * unitsALine) as [
-    number,
-    number,
-    number,
-    number,
-  ];
-  return { surface, inner, middle, edges: outer, lines };
+  // The narrow and middle bands' edges are found only to reach the outer edge beyond them: the course draws no edge band.
+  const [surface, outer] = [edges[0]!, edges[3]!].map((points) => edgeSlope(points) * unitsALine) as [number, number];
+  return { surface, edges: outer, lines };
 }

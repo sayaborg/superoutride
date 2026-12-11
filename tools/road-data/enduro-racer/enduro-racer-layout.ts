@@ -60,11 +60,12 @@ import {
   type LaneDocument,
   type CoursePosition,
 } from '../../../src/course/course-document.js';
-/** The road's colors a stretch shows: each feature's band A and band B, and the ground's left and right of P. */
+/**
+ * The road's colors a stretch shows: its surface's band A and band B, out to the edge bands' outer edges. The original
+ * draws its edge bands over them, barely seen; the course draws none (K, 2026-12-12).
+ */
 interface RoadColors {
   readonly surface: readonly [number, number];
-  readonly narrow: readonly [number, number];
-  readonly middle: readonly [number, number];
 }
 /** A stage's ground's colors left and right of P, and on the row where the stripes change (`change`). */
 interface Ground {
@@ -331,7 +332,7 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
     end,
   )) {
     const left = colors.ground.left;
-    const water = { surface: [left, left], narrow: [left, left], middle: [left, left] } as const;
+    const water = { surface: [left, left] } as const;
     let at = from;
     for (const [a, b] of wetSpans.filter(([a, b]) => a < to && b > from)) {
       stretches.push({ from: at, to: a, colors, before: null });
@@ -568,17 +569,7 @@ function sectionStrips(
   const own = context.stretches
     .map((t) => ({ ...t, from: Math.max(t.from, origin), to: Math.min(t.to, origin + stations.size) }))
     .filter((t) => stations.apart(t.from - origin, t.to - origin));
-  const widths = {
-    surface: cross.surface * unit,
-    inner: cross.inner * unit,
-    middle: cross.middle * unit,
-    edges: cross.edges * unit,
-  };
-  return [
-    ...groundStrips(own, pen),
-    ...roadSurfaceStrips(own, pen, widths.edges, context.slopes),
-    ...roadBandStrips(own, pen, widths, context.slopes),
-  ];
+  return [...groundStrips(own, pen), ...roadSurfaceStrips(own, pen, cross.edges * unit, context.slopes)];
 }
 
 type Edge = number | Lateral | null;
@@ -665,43 +656,6 @@ function roadSurfaceStrips(
           ),
         );
     }
-  return strips;
-}
-
-/**
- * The road's edge bands over stretches `own`, off the jumps' slopes: their narrow and middle bands over the surface,
- * each band where its color is not the surface's.
- */
-function roadBandStrips(
-  own: readonly ColorStretch<StretchColors>[],
-  { banded }: StripPen,
-  widths: { readonly surface: number; readonly inner: number; readonly middle: number; readonly edges: number },
-  slopes: readonly RampSlope[],
-): StripElementDocument[] {
-  const { surface, inner, middle, edges } = widths;
-  const strips: StripElementDocument[] = [];
-  const features = [
-    ...[
-      [-edges, -middle],
-      [-inner, -surface],
-      [surface, inner],
-      [middle, edges],
-    ].map(([l, r]) => ({ left: l!, right: r!, colors: (t: ColorStretch<StretchColors>) => t.colors.road.narrow })),
-    ...[
-      [-middle, -inner],
-      [inner, middle],
-    ].map(([l, r]) => ({ left: l!, right: r!, colors: (t: ColorStretch<StretchColors>) => t.colors.road.middle })),
-  ];
-  for (const f of features)
-    for (const t of own)
-      for (const { from, to, slope } of bySlope(t.from, t.to, slopes)) {
-        const colors = f.colors(t),
-          under = t.colors.road.surface;
-        if (!slope)
-          for (const band of [0, 1] as const)
-            if (colors[band] !== under[band])
-              strips.push(...banded(band, from, to, lateral(f.left), lateral(f.right), colors[band]));
-      }
   return strips;
 }
 

@@ -65,7 +65,9 @@ unchecked.
   arcs; only the headings are used.
 - **Road colors.** Stage s's road takes palette 0x38–0x3F, the 8 [palette words](original-road-data.md#palette-words)
   at 0xD948 + 16s (stage 5's at 0xD948 + 0x60, the program moving its copy on 0x20 bytes in stage 5 at 0xD8B8):
-  surface, edge's narrow bands and edge's middle band, each band A then B. The ground is background colors
+  surface, edge's narrow bands and edge's middle band, each band A then B. The original draws its edge bands, but
+  they are barely seen and the course does not draw them (K, 2026-12-12): of the road's words it places the
+  surface's. The ground is background colors
   0x7D0–0x7D7, the 8 words at 0xD918 + 8s: 0x7D3 left of the road's fold and 0x7D1 right of it, 0x7D2 and 0x7D0 on the
   row where the stripes change. Only stage 5's sides differ.
 - **Stripes.** The road's bands A and B change every 2 positions; the border's shape on the road's rows is the sub
@@ -234,7 +236,8 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   pixels, `ZOOM_UNIT`; as the research notes read the sub CPU), so an edge's units are 128 times its pixels' slope
   against the line, fitted over every line showing all four edges (K, 2026-10-31: 120 lines, 8 to 11 and 13 to 128; 1 to
   7 and 12 lack one, the others draw no road): the surface's half 191.99 units (a lane, 4.5 m, so a unit is 0.0234390
-  m), the edge bands to 236.92 units (5.553 m), their narrow, middle and narrow bands 22 %, 56 % and 22 % of them.
+  m), the edge bands to 236.92 units (5.553 m). The edge bands' inner edges are found only on the way to their outer
+  edge: the course, drawing no edge band (K, 2026-12-12), keeps the surface's edge and the outer edge.
 - **Plan.** The course's heading table is the stages' road paths' headings in running order, stage s's position p at
   2048s + p, then the road past the goal (below), every path ending and beginning at (0, 4096), straight ahead. It
   becomes P by the [plan from a heading table](original-road-data.md#plan-from-a-heading-table), its lanes a lane
@@ -252,8 +255,9 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   (`centerLateral` −2.25).
 - **Strips.** Each stage's colors from its head, position 2048 × (n − 1) (K, 2026-12-11), at once; stage 3's sky
   comes in at 4068 (below), over stage 2's colors to 4096: its ground everywhere (stage 5's sea left of P and its
-  white sand right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands'
-  narrow and middle bands over it, each in band B and band A by turns every 2 positions: band B over positions
+  white sand right) with its change bands (below), and its surface to the edge bands' outer edges, in band B and band
+  A by turns every 2 positions. The original draws its edge bands' narrow and middle bands over the surface, but they
+  are barely seen and the course does not draw them (K, 2026-12-12). Band B lies over positions
   [0, 2) + 4k and band A over [2, 4) + 4k, the borders at even positions. This was confirmed on the original: in a
   research harness the bike stood still while the road
   position (0x126188 and 0x126184) was stepped from 0 to 3.9375 by 1/16, the road layer's nearest row showing band B at
@@ -266,8 +270,8 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   road's nearest line, which so shows the high word, band B, while that bit is 0. The borders stand at the stations of even positions: the
   bands are a stripe's halves, its period 4 positions from the entry, written as every original's
   (`section-writing`, [Original road data](original-road-data.md)). Over the fords
-  (5236–5286, 5456–5526 and 5596–5656) the surface and edge bands take the ground's color left of P, but where a ramp
-  stands (Ramps, below).
+  (5236–5286, 5456–5526 and 5596–5656) the surface, to the edge bands' outer edges, takes the ground's color left of
+  P, but where a ramp stands (Ramps, below).
 - **The ground's change bands.** The sub CPU's row loop (S 0xBA6 to 0xC28), from the horizon toward the bike, takes one
   bit a row from its pattern's step (a0 = 0xD4E + (the position's long & 0x1F0), four longs, high bit first); on a set
   bit it swaps the stripe words and takes the row's ground word from $48(A5), else from $46(A5), both set by
@@ -454,12 +458,13 @@ row a table over the five stages:
   117–127) draws nothing in the race: `empty`.
 - **Skies** (M 0xD878) and **back layers' offsets** (M 0xD05E): a stage's ramp, colors and top, and its offset, placed
   in its sky.
-- **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface, narrow and
-  middle bands' (words 0–5) and the ground's 0x7D0 to 0x7D3 (words 0 to 3) are placed in the strips. The road's words
-  6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7 (0x7D4–0x7D7), the
-  next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The ground's 0x7D0 and 0x7D2
-  (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands' (The ground's change bands,
-  above).
+- **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface's (words 0
+  and 1) and the ground's 0x7D0 to 0x7D3 (words 0 to 3) are placed in the strips. The road's edge bands' narrow and
+  middle bands' (words 2–5) are read but not placed, the course drawing no edge band (K, 2026-12-12): `unread`. The
+  road's words 6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7
+  (0x7D4–0x7D7), the next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The
+  ground's 0x7D0 and 0x7D2 (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands'
+  (The ground's change bands, above).
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
 - **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
 

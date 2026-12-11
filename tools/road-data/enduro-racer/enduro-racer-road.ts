@@ -82,8 +82,9 @@ export const readPastGoal = (sub: Uint8Array, stages: Stages): RoadPath =>
 
 /**
  * Stage s's road colors: palette 0x38–0x3F, the 8 words at 0xD948 + 16s: surface, edge's narrow band and edge's middle
- * band, each band A then B. The program copies them from a copy of the table's address moved on 0x20 bytes in stage 5
- * (`lea.l (a0), a3; cmpi.w #4, $4040E; bne.b; lea.l $20(a3), a3` at 0xD8B8), so stage 5's are at 0xD948 + 0x60.
+ * band, each band A then B; the course draws the surface's and reads the edge bands' without placing them. The
+ * program copies them from a copy of the table's address moved on 0x20 bytes in stage 5 (`lea.l (a0), a3; cmpi.w #4,
+ * $4040E; bne.b; lea.l $20(a3), a3` at 0xD8B8), so stage 5's are at 0xD948 + 0x60.
  */
 export function readRoadColors({ main, mainInstructions }: EnduroRacerPrograms, stage: number) {
   const [moved, by] = instruction(
