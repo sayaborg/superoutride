@@ -164,11 +164,13 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   part's own, and what is left after a repeat lies on at its period as written, so that no two parts overlap. A picture's most common inner run
   across, its stripes and its ground, is laid beneath each stretch of its inner runs, and each other inner run over it
   only where it differs: its ground where that differs, and its stripes' parts that differ, or its own colors where those
-  are no more, so that two pictures keep within the format's 64 active strips; they show as before. Road 1 is drawn at
-  the course's height wherever the two share their plan, however far apart in height the original holds them (K,
-  2026-11-13, replacing the rule of 2026-11-11): where road 2's side is clear, road 1's picture shows beside it, a
-  river's water at the road's own height. VICTORY RUN's road 1 is drawn as the road not taken as far as it heads within
-  60° of P, with no material.
+  are no more, so that two pictures keep within the format's 64 active strips; they show as before. One road is driven
+  and one height laid (K, 2026-12-11). Where the two roads lie apart in height by more than a unit of their tables'
+  heights, sampled every 8 positions (`PARTED`, `PARTED_STEP`), the road the course does not take is not drawn: where
+  the other's side is clear, the far view shows through, its ground's material kept within the limits. Elsewhere road 1
+  is drawn at the course's height wherever the two share their plan (K, 2026-11-13): where road 2's side is clear, road
+  1's picture shows beside it, a river's water at the road's own height. VICTORY RUN's road 1 is drawn as the road not
+  taken as far as it heads within 60° of P, with no material.
 - **Its materials.** The town's road `ASPHALT`, the desert's `DIRT`; a river's (kind 2) and a one-line picture's, and
   the ground beside the road, by their colors (`groundMaterial`), water only in a river, a ground the rule makes
   `WATER` elsewhere stopping the conversion for K; under a clear run and between the roads `SAND`, and the lanes keep
@@ -178,8 +180,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   sprites' palette ([its objects](#its-objects)): its lateral its picture's left edge from its road's centre in units
   across; its height its picture's top edge over that road, its board's base its drawn height below it ([its
   objects](#its-objects), Their places), in units up, a unit up a screen pixel's height over its width of a unit across
-  (6/7), as its pictures are drawn, at the course's height as their road is drawn; past the road not taken's end none
-  does. One across from the other road (flags' bit 14 on road 1) takes its lateral from road 2's centre; one of the
+  (6/7), as its pictures are drawn, at its own road's height: the course's, and the other road's height over or under
+  the course's, f times its table's, where the course does not take it (K, 2026-12-11); past the road not taken's end
+  none does. One across from the other road (flags' bit 14 on road 1) takes its lateral from road 2's centre; one of the
   program's own height rule (bit 15) stands as any other, its height all shrunk with the road's. A hit (flags' bits 9
   and 10, which the program puts in its list of things the car meets) has a body as wide as its picture's colored
   columns. Its pictures have no shadow: pen 0 is not drawn, and its flags' bit 9 is read and makes none. Objects of the

@@ -55,13 +55,14 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 5;
+export const BIG_RUN_CONVERSION_VERSION = 6;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
  * held road where the original holds the car on one, P elsewhere), each road's bends and kinks within the stretches the
  * course takes it over, a kink where it changes road by the two grades' difference there; how far apart the original's
- * two roads lie.
+ * two roads lie, where they part (more than `PARTED` of their heights' units apart, sampled every `PARTED_STEP`
+ * positions; K, 2026-12-11), and how far road `road` lies above the road the course takes (`rise`).
  */
 function courseHeights(
   taken: BoardCourseRoads,
@@ -93,10 +94,20 @@ function courseHeights(
   ]
     .map((k) => ({ at: k.at, change: k.change * f }))
     .sort((a, b) => a.at - b.at);
+  const parted: { from: number; to: number }[] = [];
+  for (let p = 0; p < end; p += PARTED_STEP) {
+    if (!(Math.abs(roads[0].height(p) - roads[1].height(p)) > PARTED)) continue;
+    const last = parted.at(-1);
+    if (last && last.to === p) last.to = Math.min(p + PARTED_STEP, end);
+    else parted.push({ from: p, to: Math.min(p + PARTED_STEP, end) });
+  }
   return {
     bends,
     kinks,
     apart: (p: number) => Math.abs(roads[0].height(p) - roads[1].height(p)) * f * metres,
+    parted,
+    rise: (road: RoadNumber, p: number) =>
+      (roads[road - 1]!.height(p) - roads[taken.course(p) - 1]!.height(p)) * f * metres,
   };
 }
 
@@ -138,6 +149,9 @@ function focalRows(road1: Uint8Array) {
 
 /** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
 const RUN_OUT = 2000;
+/** How far apart its two roads part, its heights' units (K, 2026-12-11), and the positions they are sampled at. */
+const PARTED = 1;
+const PARTED_STEP = 8;
 /** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
 const BX2_GRADE = 0.25;
 /** The material beneath a clear run, which shows no ground: the desert's. */
@@ -303,6 +317,9 @@ export function bigRunCourses(set: RomSet) {
         set,
       };
     };
+    // Its heights as laid, for its objects each at its own road's height.
+    let own: ReturnType<typeof courseHeights> | undefined;
+    let atOwnHeight = 0;
     const { laid, plan, path, station, placed, skyKnots, heights } = layBoardCourse({
       id,
       name,
@@ -319,7 +336,7 @@ export function bigRunCourses(set: RomSet) {
       grid: stageGrid(main, stage),
       lanes,
       // Its heights, f times its roads' profiles, in metres.
-      heights: (on) => courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile]),
+      heights: (on) => (own = courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile])),
       cuts: town0 ? [town0] : [],
       colorChanges: [],
       rightAngles: [],
@@ -388,8 +405,8 @@ export function bigRunCourses(set: RomSet) {
       },
       // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's top edge
       // over its road, its sprite drawn down from it (its foot its drawn height below), a unit up a screen pixel's
-      // height over its width of a unit across, as its picture is drawn; at the course's height, as its road is, and none
-      // past the road not taken.
+      // height over its width of a unit across, as its picture is drawn; at its own road's height, the course's where the
+      // course takes it and the other road's where it lies apart from it (K, 2026-12-11), and none past the road not taken.
       sprites: ({ station, shown1, leavesAt, notTakenEnd }) => {
         const placeOf = (o: BigRunObject) => {
           const p = o.position;
@@ -407,12 +424,14 @@ export function bigRunCourses(set: RomSet) {
           }
           const palette = uses.paletteOf(board.name, stage, o.color);
           const hit = (o.flags & HIT) === HIT;
+          const rise = own!.rise(o.road, p);
+          if (Math.abs(rise) > PARTED * f * metres) atOwnHeight++;
           return {
             s: station(p),
             image: board.name,
             palette,
             lateral: (centre + o.lateral) * ACROSS,
-            groundOffset: lift,
+            groundOffset: lift + rise,
             body: hit
               ? [{ across: (board.colored[0] + board.colored[1]) / 2, width: board.colored[1] - board.colored[0] }]
               : null,
@@ -460,8 +479,11 @@ export function bigRunCourses(set: RomSet) {
         apart: round1(Math.max(...Array.from({ length: Math.ceil(end / 64) }, (_, k) => heights.apart(k * 64)))),
       },
       held: held.map((h) => [h.road, h.from, h.to]),
-      // Its objects: placed and their hits (those not placed are its account's).
-      objects: { placed: placed.length, hits: placed.filter((t) => t.body).length },
+      // Its objects: placed, their hits and those at their own road's height apart from the course's (those not placed
+      // are its account's).
+      objects: { placed: placed.length, hits: placed.filter((t) => t.body).length, atOwnHeight },
+      // Where its roads part in height, and its road not taken's picture is not drawn beside the course's, positions.
+      parted: heights.parted.map((g) => [g.from, g.to]),
       // Its faces: how many, how far apart its roads lie at them and their pictures' heights, least, median and most.
       faces: {
         count: faces.length,

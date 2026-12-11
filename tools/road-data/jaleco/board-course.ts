@@ -120,6 +120,11 @@ export interface BoardHeights {
   readonly kinks: readonly { readonly at: number; readonly change: number }[];
   /** How far apart in height the two roads lie at position `p`, metres. */
   apart(p: number): number;
+  /**
+   * Where the original's two roads part in height, in order: there the road the course does not take beside it is not
+   * pictured, the far view showing through where the other road leaves no picture (K, 2026-12-11).
+   */
+  readonly parted: readonly { readonly from: number; readonly to: number }[];
 }
 
 /** A sky's knot along a course: its station, its image and how long its change takes, metres. */
@@ -240,7 +245,8 @@ export interface BoardStage {
 /**
  * Stage `stage`'s course: its plan (road 2 as P, road 1 beside it), road 1's centre where it parts from P and meets it
  * again (where it jumps back onto P, its own to a position before), and as the road not taken where it leaves; its lanes over both roads; its grid; its Sections cut where a
- * picture changes, the roads part and meet and a hold changes; each road drawn at the course's height (K, 2026-11-13);
+ * picture changes, the roads part and meet and a hold changes; each road drawn at the course's height (K, 2026-11-13),
+ * but the road it does not take beside it not where the two part in height (K, 2026-12-11);
  * its pictures' strips, road 2's clear runs first, road 1's picture over them, then
  * road 2's own; its limits `LIMIT_UNITS` beyond the outermost road's centre; its skies and sprites by its hooks.
  */
@@ -644,6 +650,7 @@ export function layBoardCourse(stage: BoardStage) {
   const pictureChanges = [
     ...changes(road1.plan),
     ...changes(road2.plan),
+    ...heights.parted.flatMap((g) => [g.from, g.to]),
     ...streets.flatMap((t) => [t.from, t.to]),
     ...stage.colorChanges,
   ];
@@ -672,6 +679,11 @@ export function layBoardCourse(stage: BoardStage) {
       road === 1 &&
       (crossingAt(p) || (streets.some((t) => t.from <= p && p <= t.to) && Math.abs(lateral1.at(p)) < 1e-9))
     );
+  // Whether road `road` is pictured at `p`: where it is drawn, but not where it lies beside the road the course takes
+  // and the original's two roads part in height there.
+  const pictured = (road: RoadNumber, p: number) =>
+    drawn(road, p) &&
+    !(p < leavesAt && original(road, p) !== roads.course(p) && heights.parted.some((g) => g.from <= p && p < g.to));
   // The course's limit on a side, LIMIT_UNITS beyond the outermost road's centre there, along its street where two
   // cross.
   const limit = (p: number, side: -1 | 1) => {
@@ -701,7 +713,7 @@ export function layBoardCourse(stage: BoardStage) {
   const stripsOver = (a: number, b: number) => {
     const at = (a + b) / 2;
     return [
-      ...([1, 2] as const).filter((road) => drawn(road, at)).map((road) => runsOf(road, at)),
+      ...([1, 2] as const).filter((road) => pictured(road, at)).map((road) => runsOf(road, at)),
       ...lined
         .filter((d) => d.from <= at && at <= d.to)
         .map((d) => byPaint(stage.runsOf(original(2, at), d.picture, at))),
@@ -946,7 +958,7 @@ export function layBoardCourse(stage: BoardStage) {
               );
         const shown = (road: RoadNumber, over: RoadNumber): readonly ColoredRun[] => {
           const runs = runsOf(road, at);
-          if (road === over || !drawn(over, at)) return runs;
+          if (road === over || !pictured(over, at)) return runs;
           // A run beneath is left out only where the road over it paints it at every station of the stretch.
           const shifts = centresOf(over).flatMap((o) => centresOf(road).map((r) => o - r));
           const [least, most] = [Math.min(...shifts), Math.max(...shifts)];
@@ -979,7 +991,7 @@ export function layBoardCourse(stage: BoardStage) {
           });
         };
         const layer = (road: RoadNumber, clear: boolean) => {
-          if (!drawn(road, at)) return [];
+          if (!pictured(road, at)) return [];
           // The road not taken's picture has no material: the car never reaches it.
           const away = road === 1 && at >= leavesAt;
           const groundOf = (material: Material | null) => (away ? null : (material ?? stage.clearGround));

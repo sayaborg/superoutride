@@ -341,7 +341,14 @@ function courseHeights(
       return change === 0 ? [] : [{ at: p, change }];
     }),
   ].sort((a, b) => a.at - b.at);
-  return { bends, kinks, apart: (p: number) => Math.abs(roads[0].height(p * metres) - roads[1].height(p * metres)) };
+  // Both its roads are pictured at the course's height wherever they lie (One road layer, NEXT), its pictures between
+  // the roads (its flags' bit 11) not yet made.
+  return {
+    bends,
+    kinks,
+    apart: (p: number) => Math.abs(roads[0].height(p * metres) - roads[1].height(p * metres)),
+    parted: [],
+  };
 }
 
 /**
