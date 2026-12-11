@@ -113,5 +113,8 @@ original's place at GO, 360.3 m before the line ([the grid](original-road-data.m
   along each arc, taken to the model by the position map, straight between them. The lap's mean grade, 0.0534, is taken
   off so that the lap closes in height; then the vertical curves' rule (600 m and 60 m, 30 %). Its heights span about
   384 m, which K decides in DEV.
-- **Not yet laid**: its objects and its checkpoint gates (WE-5), its skies' bands and its colours over the lap's three
-  stretches (WE-6).
+- **Its checkpoints**: two, at positions 0x37E00 and 0x71800, each where the main program finds the player crossing it
+  (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
+  the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
+  Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
+- **Not yet laid**: its objects (WE-5b), its skies' bands and its colours over the lap's three stretches (WE-6).

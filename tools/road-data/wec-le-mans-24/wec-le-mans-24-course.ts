@@ -10,6 +10,7 @@ import { layCourse } from '../shared/circuit-layout.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { courseModel } from '../shared/course-models.js';
 import { CoursePath } from '../shared/course-path.js';
+import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { positionMap, type PositionMap } from '../shared/position-map.js';
 import { accountRow, readAccount } from '../shared/read-account.js';
@@ -24,7 +25,7 @@ import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './we
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 1;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 2;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
@@ -64,6 +65,20 @@ function wecLeMans24Clock(main: Uint8Array) {
     laps: crossings - 1,
     metres: kmhAWord / 3.6 / TICKS_A_SECOND / positionsAWord,
   };
+}
+
+/**
+ * Its checkpoints, road positions, each by the instructions that test the player's crossing of it, its position before
+ * a tick ($42) short of it and after the tick ($46) at it or past: the first (M 0x2850) and the second (M 0x2816).
+ */
+function checkpointPositions(main: Uint8Array): number[] {
+  return [0x2850, 0x2816].map((at, k) => {
+    const what = `checkpoint ${k + 1}`;
+    const after = instruction(main, at, [0x0cae, null, null, 0x0046], `${what} reached (cmpi.l #, $46)`);
+    const before = instruction(main, at + 10, [0x0cae, null, null, 0x0042], `${what} not yet (cmpi.l #, $42)`);
+    if (after[0] !== before[0] || after[1] !== before[1]) throw romDiffers(`${what}'s two tests name two positions`);
+    return after[0] * 0x10000 + after[1];
+  });
 }
 
 /**
@@ -135,12 +150,15 @@ function wecLeMans24Course(set: RomSet) {
   const sky = `${ID}-sky`;
   skyBands.lay(sky, () => ({ layers: [], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
   const period = stripePeriod(sub);
+  // Its checkpoints' gates, where the map puts their positions.
+  const checkpoints = checkpointPositions(main).map((p, k) => ({ id: `${ID}-CP${k + 1}`, s: round1(map(p)) }));
   const laid = layCourse({
     radii: VERTICAL_RADII['wec-le-mans-24'],
     limit: GRADE_LIMIT,
     id: ID,
     name: NAME,
     lap,
+    checkpoints,
     crossSection: picture.crossSection,
     laps: clock.laps,
     // The player's car alone, on the road's middle, where its original stands it at GO, its metres before the line.
@@ -196,6 +214,7 @@ function wecLeMans24Course(set: RomSet) {
       },
       laps: clock.laps,
       gridFromLine: round3(model.length - laid.grid[0]!.s),
+      checkpoints: checkpoints.map((c) => c.s),
       pixelMetres: Number(picture.pixel.toPrecision(5)),
       limit: round3(picture.limit),
       stripes: { positions: period, metres: round3(period * clock.metres) },
