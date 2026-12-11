@@ -112,12 +112,13 @@ stops sooner on its left (JAPAN's and MONACO's narrowest, 5.24 m left of P):
 
 JAPAN's, MONACO's and ITALY's roads narrow along their laps: their pictures' left edge lines move in, a pixel (now and
 then two or three) each step of four tile rows, while their right ones stay (column 644). Each edge lies where its
-picture's rows put it, at their curve table positions on the lap as laid, joined as [a lateral changed straight between
-points](original-road-data.md#a-lateral-changed-straight-between-points); its two lanes are the halves of the road
-between its edge lines' middles wherever it is (K, 2026-11-04). A row's left edge line is where it draws the line as the
-first row does (its lightest run and the two runs either side), its leftmost place (`leftEdges`); every row draws its
-right one where the first does. The edge is written at each step of its picture (0x40 units), where its rows' points
-lie, the knots that lie straight between others within a micrometre dropped. Under its surface its bands, one a material
+picture's rows put it, at their curve table positions on the lap as laid, straight between them as [a lateral changed
+straight between points](original-road-data.md#a-lateral-changed-straight-between-points) is; its two lanes are the
+halves of the road between its edge lines' middles wherever it is (K, 2026-11-04). A row's left edge line is where it
+draws the line as the first row does (its lightest run and the two runs either side), its leftmost place
+(`leftEdges`); every row draws its right one where the first does. The edge is written at each step of its picture
+(0x40 units), its first row's point, the knots that lie straight between others within a micrometre dropped. Under
+its surface its bands, one a material
 (its widest band's colors), left of P go with the left edge line, the outermost's outer side staying at the picture's
 edge, the others stay; the ground (`SAND`) reaches the limits: the outermost band left of P, the ground, keeps its
 colors to the picture's edge and its material ends at the left limit, inside the picture or beyond it, and right of P,

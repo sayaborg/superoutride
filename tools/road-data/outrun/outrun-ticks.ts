@@ -57,8 +57,8 @@ import type { RomSet } from '../shared/rom-set.js';
  * they stand as the original projects them at their line (`ahead`, positions ahead of the car at GO), across from the grid's
  * road (`startRoad`) as from COCONUT BEACH's left road at the game's start's width (450). A point is taken by
  * its whole-road position, and its stretch is the one its position lies in. `width(p)` is the road width (units) at
- * road position p, which an object's lateral follows; `originalWidth(p)` the original's, straight between its points,
- * by which the roads are apart for an object, where it was wider than 280 as it appeared.
+ * road position p, straight between the original's points, which an object's lateral follows and by which the roads
+ * are apart for an object, where it was wider than 280 as it appeared.
  */
 export function roadObjectsAtSpeed(
   main: Uint8Array,

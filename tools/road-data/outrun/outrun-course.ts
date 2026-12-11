@@ -40,7 +40,7 @@ import { assemblePrograms, assembleTiles, assembleSprites } from './outrun-rom.j
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 90;
+export const CONVERSION_VERSION = 91;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {

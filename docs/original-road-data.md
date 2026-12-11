@@ -30,7 +30,7 @@ holds and links the section here that states its rule; this is their one map.
     (`screen-frames`), its measure (`screen-measure`) and solve (`screen-solve`, by `box-minimiser`), and the
     pieces K's researcher solved and their reader (`screen-pieces`, the file `screen-pieces.json`);
   - _across_: a function of the road position in straight pieces (`piecewise-linear`: a road width or an offset), a lateral
-    changed straight between points (`monotone-cubic`), [lanes by a mask](#lanes-by-a-mask) (`lane-mask`), [two
+    changed straight between points, laid straight between them, [lanes by a mask](#lanes-by-a-mask) (`lane-mask`), [two
     roads](#two-roads) drawn together, each from its own
     picture across (`two-roads`), the ground's material by its color (`ground-material`), the grid (`grid-rule`), [a
     road's surface](#a-road-laid-out) in bands across and its Strips along it (`road-surface`), [a course's
@@ -1197,19 +1197,14 @@ have no median, w ≤ h.
 
 ### A lateral changed straight between points
 
-Where an original changes a lateral straight between its points (a road width), the course lays it as one monotone cubic
-through those points over the whole course (`monotoneCubic`, Fritsch–Carlson): between two points a cubic Hermite, a
-point's slope the mean of its sides', level where they differ in sign or one side is level, and at the course's ends,
-and an interval's two slopes scaled together where it would overshoot (α² + β² ≤ 9). The curve is one over the whole
-course, unbroken at Sections and pieces, and every line made from the lateral (a road's centre, the lanes) is taken from
-it. The format lays a lateral straight between knots, so a course writes the curve's value at each of the original's
-positions (`writtenAt`). The road passes the original's points; between them, where a point's side is level, the curve
-is the smooth step and departs from the original's straight line by at most 9.6 % of the change (1.9 m where OUTRUN's
-roads part from 0 to 768). What is drawn follows the joined lateral: the roads, the lanes and the objects' laterals.
-What the original's program decides by the lateral's value (whether the roads are apart as an object appears) is decided
-by the original's, straight between its points. OUTRUN's and TURBO OUTRUN's road widths are joined so, and FINAL LAP 2's
-roads' left edges, their pictures' rows the points and each step of the picture the positions written; SUPER HANG-ON's
-and ENDURO RACER's roads, of two fixed lanes, change none.
+Where an original changes a lateral straight between its points (a road width, a lane's width, a road's edge), the
+course lays it straight between those same points, their positions and values the original's, as the format lays a
+lateral between its knots; points that lie straight between others are dropped, and a corner at a point stays a corner.
+What is drawn (the roads, the lanes, the objects' laterals) and what the original's program decides by the lateral's
+value (whether the roads are apart as an object appears) both follow this one lateral. A change the original makes at
+once is a jump, as it is. OUTRUN's and TURBO OUTRUN's road widths are laid so, FINAL LAP 2's roads' left edges, their
+pictures' rows the points, and TOP SPEED's and CHASE H.Q.'s lanes ([Lanes by a mask](#lanes-by-a-mask)); SUPER
+HANG-ON's and ENDURO RACER's roads, of two fixed lanes, change none.
 
 ### Lanes by a mask
 
@@ -1222,9 +1217,10 @@ its length the whole change's or a lane's, a side's edge taking it for each lane
 straight from the old mask's lanes to the new's over the stretch, both sides together; where it takes a lane's length a
 lane, it moves from where it stands toward the newest mask's lanes, a change while it still moves taking over from
 there (TOP SPEED's main program moves its edges so). Each lane's width goes straight from one value to the other while
-the edge crosses it, and each lane's points are joined by the monotone cubic ([A lateral changed straight between
-points](#a-lateral-changed-straight-between-points)). A change the original makes at once (at its forks and merges) is
-a jump, which lies at a Section's cut, each lane's width there starting a new join, or the conversion stops.
+the edge crosses it, straight between its points ([A lateral changed straight between
+points](#a-lateral-changed-straight-between-points)), and a Section writes each lane's width at its points as well as
+at its own stations (`withLanePoints`). A change the original makes at once (at its forks and merges) is a jump, which
+lies at a Section's cut, each lane's width there starting a new line, or the conversion stops.
 
 ### The ground beside the road
 

@@ -14,7 +14,7 @@ import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '.
 import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
-import { laneWidths } from '../shared/lane-mask.js';
+import { laneWidths, withLanePoints } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
@@ -96,7 +96,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 25;
+export const TOP_SPEED_CONVERSION_VERSION = 26;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -859,9 +859,9 @@ export function topSpeedCourses(set: RomSet) {
       finish: { id: `${id}-GOAL`, s: back + goal },
       section: (span, positionAt) => {
         const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
-        const widths = LANES.map((_, k) =>
-          simplified(steps(span.from, span.to).map((s) => [s, micrometre(widthOf(k, s))])),
-        );
+        // Where the Section writes its lanes: the heights' steps and the lanes' points.
+        const laneStations = withLanePoints(steps(span.from, span.to), lanes);
+        const widths = LANES.map((_, k) => simplified(laneStations.map((s) => [s, micrometre(widthOf(k, s))])));
         const present = LANES.filter((_, k) => widths[k]!.some(([, w]) => w !== 0));
         const laneDocs: LaneDocument[] = present.map((lane) => {
           const knots = widths[LANES.indexOf(lane)]!;
@@ -876,7 +876,7 @@ export function topSpeedCourses(set: RomSet) {
         // P lies between lanes c and d: the centre lane d's centre half its width right of it, else c's half left.
         const centerLane = centreFrom(span.from);
         const centre = simplified(
-          steps(span.from, span.to).map((s) => [
+          laneStations.map((s) => [
             s,
             micrometre(((LANES.indexOf(centerLane) < 3 ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2),
           ]),

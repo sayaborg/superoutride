@@ -186,7 +186,7 @@ original's, not a course's Section. Its amounts are the original's in the speed-
 - **Width.** The width points each stage runs (those before its end), by OUTRUN's rule ([Main
   CPU](outrun-road-data.md#main-cpu)), from the leg's start width at the entry (450, the word at 0x1DE14 for its first
   stage): a stage played on starts at the width the stage before it left, still approaching that stage's target. The
-  width passes the points' corners, joined as [a lateral changed straight between
+  width is laid straight between the points' corners, as [a lateral changed straight between
   points](original-road-data.md#a-lateral-changed-straight-between-points) is.
 - **Cross-section.** The road ROM's nearest line, checked (`checkTurboOutrunRoadRom`), draws each road: the lane lines from 66 to 79 units (value 1); the edge band from 214 to
   250 in three parts, 214 to 223 (2), to 246 in the lines' color (1) and to 250 (2); neither a centre line nor outer
@@ -200,8 +200,8 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   its lane lines' middle 72.5, its outer lanes' outer edge the edge band at 214 and its half width 250. a and f are
   141.5 units (3.513 m), b and e 145 (3.6 m) from w = 72.5, and the roads' outer edges lie at ∓(w + 214). So w = 218 has no median: the original's six lanes
   there are one road. The centre lane b's centre is road 0's (−w) where both its lines show (w ≥ 72.5), else
-  −(w + 72.5) / 2: the Section's `centerLateral`, taken from the joined width at every position the lanes' widths are
-  written at.
+  −(w + 72.5) / 2: the Section's `centerLateral`, taken from the width at every point the lanes' widths are written
+  at.
 - **Stations.** A course position, a stage's start plus its position, is its station along P. GO is station 174 ([The
   road's plan](original-road-data.md#the-roads-plan)).
 - **Colors and stripes.** Over each stage's stretch its ground's 15th and 16th words, then its surface over the

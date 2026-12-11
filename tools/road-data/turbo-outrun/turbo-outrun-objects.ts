@@ -89,8 +89,8 @@ export interface PlacingReport {
 
 /**
  * The objects on leg `leg`'s course: `objects` from the scenery model, each stage's from its course position
- * `start(stage)`, by the road width `width` (units, by course position), which their laterals follow, and the
- * original's (`originalWidth`, straight between its points), by which the roads are apart for one as it comes out;
+ * `start(stage)`, by the road width `width` (units, by course position, straight between the original's points), which
+ * their laterals follow and by which the roads are apart for one as it comes out;
  * with the leg's start figures and the runs' stops, and those of `objects` below the road (`belowGround`).
  */
 export function turboOutrunPlacements(
@@ -101,7 +101,6 @@ export function turboOutrunPlacements(
     readonly leg: number;
     readonly start: (stage: number) => number;
     readonly width: PiecewiseLinear;
-    readonly originalWidth: PiecewiseLinear;
     /** The road positions ahead of the car at which an object standing at a line stands (`lineAhead`). */
     readonly ahead: (line: number) => number;
     readonly clock: ProgramClock;
@@ -173,7 +172,7 @@ export function turboOutrunPlacements(
     // Across, units from P: a girl's and her sign's x × 32; an item marked by b7 from P; else left from road 0's centre,
     // right from road 1's, but from road 0's where the roads were wider apart than 280 as it came out.
     const w = width.at(g);
-    const apart = inputs.originalWidth.at(inputs.start(o.from.stage) + o.from.position) > rightFromLeftWidth;
+    const apart = width.at(inputs.start(o.from.stage) + o.from.position) > rightFromLeftWidth;
     const fromP = !(o.item.flags & 2) && o.item.b7 !== 0;
     const x = holding ? 32 * o.item.x : 16 * o.item.x + (fromP ? 0 : o.item.x < 0 || apart ? -w : w);
     const anchor = lies ? ON_ROAD_ANCHOR : STANDING_ANCHOR;

@@ -1,10 +1,10 @@
 /**
  * Lanes by a mask ([Lanes by a mask](../../../docs/original-road-data.md#lanes-by-a-mask)): a road whose original sets
  * its lane slots by a mask's bits, laid as OUTRUN's lanes, each its slot's width where its bit is set, each side's
- * edge moving straight over the stretch its original takes, each lane's width joined by the monotone cubic.
+ * edge moving straight over the stretch its original takes, each lane's width straight between its points.
  */
 import { contractUnmet } from './conversion-errors.js';
-import { monotoneCubic } from './monotone-cubic.js';
+import { levelBeyond } from './piecewise-linear.js';
 
 /** An original's lane slots and how its road's edges move when its mask changes. */
 export interface MaskLanes {
@@ -32,13 +32,28 @@ export interface MaskChange {
   readonly length: number;
 }
 
-/** A lane's width from station `from` (metres) to the next piece's, which a jump starts. */
+/**
+ * A lane's width from station `from` (metres) to the next piece's, which a jump starts: straight between its `knots`
+ * `[station, width]`, the first at `from`, level beyond them.
+ */
 export interface WidthPiece {
   readonly from: number;
+  readonly knots: readonly (readonly [number, number])[];
   readonly width: (station: number) => number;
 }
 
 type Knot = [number, number];
+
+/** A piece of a lane's width through `knots`, straight between them, level beyond them. */
+function widthPiece(knots: readonly Knot[]): WidthPiece {
+  const from = knots[0]![0];
+  if (knots.length === 1) return { from, knots, width: () => knots[0]![1] };
+  const line = levelBeyond(
+    knots.map(([s, w]) => [s - from, w] as const),
+    knots.at(-1)![0] - from,
+  );
+  return { from, knots, width: (s) => line.at(s - from) };
+}
 
 /** How many slots of `lanes` are set in `mask` on each side, left and right, the slots set lying outward from P. */
 function sidesOf(lanes: MaskLanes, mask: number): [number, number] {
@@ -59,7 +74,7 @@ function sidesOf(lanes: MaskLanes, mask: number): [number, number] {
 /**
  * Each lane's width along the road, mask `first` from station `start`, then each change in `changes` in order, each
  * side's edge moving straight from the old mask's lanes to the new's over the change's stretch, each lane's width
- * straight as the edge crosses it and the lane's points joined by the monotone cubic. A jump lies at one of `cuts`
+ * straight as the edge crosses it, straight between its points. A jump lies at one of `cuts`
  * (Sections' cuts), where its lanes' next pieces start, or the conversion stops.
  */
 export function laneWidths(
@@ -105,7 +120,7 @@ export function laneWidths(
   }
   return lanes.names.map((lane, k) => ({
     lane,
-    pieces: runs[k]!.map((knots): WidthPiece => ({ from: knots[0]![0], width: monotoneCubic(knots) })),
+    pieces: runs[k]!.map(widthPiece),
   }));
 }
 
@@ -126,8 +141,8 @@ function edgeAt(edge: Edge, s: number): number {
 /**
  * Each lane's width along the road where a side's edge moves a lane over a change's length (`perLane`): from where it
  * stands at a change's start toward the change's mask's lanes, a newer change taking over one still moving; a change
- * of no length a jump. Each lane's width goes straight as the edge crosses it, its points joined by the monotone cubic;
- * a jump lies at one of `cuts`, where the lane's next piece starts, or the conversion stops.
+ * of no length a jump. Each lane's width goes straight as the edge crosses it, straight between its points; a jump
+ * lies at one of `cuts`, where the lane's next piece starts, or the conversion stops.
  */
 function movingEdges(
   lanes: MaskLanes,
@@ -188,13 +203,28 @@ function movingEdges(
           ),
         ]);
     }
-    // A point within a level run, or ending the last, adds nothing to the join.
-    const pieces = runs.map((knots): WidthPiece => {
-      const kept = knots.filter(
-        ([, v], j) => j === 0 || v !== knots[j - 1]![1] || (j < knots.length - 1 && knots[j + 1]![1] !== v),
-      );
-      return { from: kept[0]![0], width: monotoneCubic(kept) };
-    });
+    // A point within a level run, or ending the last, adds nothing to the line.
+    const pieces = runs.map((knots) =>
+      widthPiece(
+        knots.filter(
+          ([, v], j) => j === 0 || v !== knots[j - 1]![1] || (j < knots.length - 1 && knots[j + 1]![1] !== v),
+        ),
+      ),
+    );
     return { lane, pieces };
   });
+}
+
+/**
+ * Stations `stations` (increasing) with every point of `lanes`' widths strictly between the first and the last, in
+ * order: where a Section writes its lanes, so that each lane's width is written at its points, straight between.
+ */
+export function withLanePoints(
+  stations: readonly number[],
+  lanes: readonly { readonly pieces: readonly WidthPiece[] }[],
+): number[] {
+  const [first, last] = [stations[0]!, stations.at(-1)!];
+  const points = lanes.flatMap((l) => l.pieces.flatMap((p) => p.knots.map(([s]) => s)));
+  const all = [...stations, ...points.filter((s) => s > first + 1e-9 && s < last - 1e-9)].sort((a, b) => a - b);
+  return all.filter((s, i) => i === 0 || s - all[i - 1]! > 1e-9);
 }

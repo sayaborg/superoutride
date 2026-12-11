@@ -32,11 +32,9 @@ import {
   type Span,
   type GoalOptions,
   sliceSpan,
-  joinedWidth,
   withEntry,
 } from './outrun-pieces.js';
 import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL } from './outrun-constants.js';
-import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { climbsAlong, tableRuns } from '../out-run-hardware/hills.js';
@@ -235,9 +233,9 @@ export interface RoadOptions {
    */
   readonly cameraDistance: number;
   /**
-   * The road's objects, by road position from the entry: given GO's, the road width (units) at each and the
-   * original's (straight between its points), where each stretch the original runs ends, and the road's end; with where each checkpoint banner passes the car, and what the
-   * placing reports.
+   * The road's objects, by road position from the entry: given GO's, the road width (units) at each, straight between
+   * the original's points, where each stretch the original runs ends, and the road's end; with where each checkpoint
+   * banner passes the car, and what the placing reports.
    */
   readonly objects: (
     points: readonly {
@@ -248,7 +246,6 @@ export interface RoadOptions {
     road: {
       readonly go: number;
       readonly width: (position: number) => number;
-      readonly originalWidth: (position: number) => number;
       /** The centre of the road the grid stands on at GO, units from the middle. */
       readonly startRoad: number;
       readonly resets: readonly number[];
@@ -530,10 +527,6 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
       width: (position) => {
         const { k, p } = spanAt(position);
         return laid[k]!.road.span.width.at(p);
-      },
-      originalWidth: (position) => {
-        const { k, p } = spanAt(position);
-        return laid[k]!.road.span.original.at(p);
       },
       // The centre lane is the grid's road's middle lane.
       startRoad: entered.offset.at(go) / UNIT_METRES - entered.middle(go),
@@ -1319,57 +1312,34 @@ function routeSteps(route: OutrunRoute, inputs: RouteInputs): Step[] {
 
 /**
  * A route's spans from COCONUT BEACH's GO: each stage of rows 0 to 3 and its fork piece's side taken, and the last stage
- * with its goal, their road width joined over the whole road (`joinedWidth`). A stage entered by a left side (L) has the
- * road taken as its right half (its centre lane e); by a right side (R), its left (b).
+ * with its goal. A stage entered by a left side (L) has the road taken as its right half (its centre lane e); by a
+ * right side (R), its left (b).
  */
 export function routeSpans(route: OutrunRoute, inputs: RouteInputs): RoadSpan[] {
-  const steps = routeSteps(route, inputs);
-  // Each piece's own width first, the original's straight between its points; then the pieces again on the join.
-  const pieces = (widths?: readonly PiecewiseLinear[]) => {
-    const spans: RoadSpan[] = [];
-    const built: PiecewiseLinear[] = [];
-    const width = () => widths?.[built.length];
-    let centreLane: 'b' | 'e' = 'b';
-    steps.forEach(({ stage, goal, next }, k) => {
-      const id = inputs.idOf(stage);
-      const start = k === 0 ? inputs.startWidth : inputs.fork.rules.touching;
-      // Each side leaves by its road taken's lane that continues as the next stage's centre lane: L's b as e, R's e as b.
-      if (goal) {
-        const options = { ...goal, path: inputs.goals.path, parting: inputs.goals.parting };
-        const last = lastStageSpans(stage, options, { start, centreLane, id, width: width(), clock: inputs.clock });
-        built.push(last.width);
-        spans.push(...last.spans);
-      } else {
-        const span = stageSpan(stage, { start, fork: inputs.fork, centreLane, width: width(), clock: inputs.clock });
-        built.push(span.width);
-        spans.push({ span, id, leaves: next!.side < 0 ? 'b' : 'e' });
-        const fork = forkSpan(
-          inputs.fork,
-          next!.side,
-          stage,
-          next!.stage,
-          span.width.at(span.length),
-          inputs.clock,
-          width(),
-        );
-        built.push(fork.width);
-        spans.push({
-          span: fork,
-          id: `${id}-${next!.side < 0 ? 'left' : 'right'}`,
-          leaves: fork.centreLane,
-        });
-      }
-      if (next) centreLane = next.side < 0 ? 'e' : 'b';
-    });
-    return { spans, built };
-  };
-  return pieces(joinedWidth(pieces().built)).spans;
+  const spans: RoadSpan[] = [];
+  let centreLane: 'b' | 'e' = 'b';
+  routeSteps(route, inputs).forEach(({ stage, goal, next }, k) => {
+    const id = inputs.idOf(stage);
+    const start = k === 0 ? inputs.startWidth : inputs.fork.rules.touching;
+    // Each side leaves by its road taken's lane that continues as the next stage's centre lane: L's b as e, R's e as b.
+    if (goal) {
+      const options = { ...goal, path: inputs.goals.path, parting: inputs.goals.parting };
+      spans.push(...lastStageSpans(stage, options, { start, centreLane, id, clock: inputs.clock }));
+    } else {
+      const span = stageSpan(stage, { start, fork: inputs.fork, centreLane, clock: inputs.clock });
+      spans.push({ span, id, leaves: next!.side < 0 ? 'b' : 'e' });
+      const fork = forkSpan(inputs.fork, next!.side, stage, next!.stage, span.width.at(span.length), inputs.clock);
+      spans.push({ span: fork, id: `${id}-${next!.side < 0 ? 'left' : 'right'}`, leaves: fork.centreLane });
+    }
+    if (next) centreLane = next.side < 0 ? 'e' : 'b';
+  });
+  return spans;
 }
 
 /**
  * A last stage and its goal: one span on lane b, or, entered from a fork's left side, the stage on lane e to the last
  * position more than `GATE_ROOM` before its finish (`stage.length`), as any cut keeps from a gate, and the rest with its
- * goal on lane b (the goal's lane e ends), joined by lane b; with its road width.
+ * goal on lane b (the goal's lane e ends), joined by lane b.
  */
 function lastStageSpans(
   stage: Stage,
@@ -1378,21 +1348,17 @@ function lastStageSpans(
     readonly start: number;
     readonly centreLane: 'b' | 'e';
     readonly id: string;
-    readonly width: PiecewiseLinear | undefined;
     readonly clock: ProgramClock;
   },
-): { readonly spans: RoadSpan[]; readonly width: PiecewiseLinear } {
-  const { start, centreLane, id, width, clock } = on;
-  const own = stageSpan(stage, { start, fork: null, goal, centreLane: 'b', width, clock });
-  if (centreLane === 'b') return { spans: [{ span: own, id, leaves: 'b' }], width: own.width };
-  const entered = stageSpan(stage, { start, fork: null, goal, centreLane: 'e', width, clock });
+): RoadSpan[] {
+  const { start, centreLane, id, clock } = on;
+  const own = stageSpan(stage, { start, fork: null, goal, centreLane: 'b', clock });
+  if (centreLane === 'b') return [{ span: own, id, leaves: 'b' }];
+  const entered = stageSpan(stage, { start, fork: null, goal, centreLane: 'e', clock });
   // The goal's Section begins at the last position more than `GATE_ROOM` before its finish, the stage's end.
   const cut = stage.length - (Math.floor(GATE_ROOM / positionMetres(clock)) + 1);
-  return {
-    spans: [
-      { span: sliceSpan(entered, 0, cut), id, leaves: 'b' },
-      { span: sliceSpan(own, cut, own.length), id: `${id}-goal`, leaves: 'b' },
-    ],
-    width: own.width,
-  };
+  return [
+    { span: sliceSpan(entered, 0, cut), id, leaves: 'b' },
+    { span: sliceSpan(own, cut, own.length), id: `${id}-goal`, leaves: 'b' },
+  ];
 }

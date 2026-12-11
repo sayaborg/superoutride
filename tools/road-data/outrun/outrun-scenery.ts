@@ -119,7 +119,6 @@ export interface RoadObjectsOptions {
   readonly end: number;
   readonly resets: readonly number[];
   readonly width: (p: number) => number;
-  readonly originalWidth: (p: number) => number;
   /** The centre of the road the grid stands on at GO, units from the middle (COCONUT BEACH's left road, −450). */
   readonly startRoad: number;
   readonly ahead: (line: number) => number;
@@ -159,8 +158,8 @@ export interface RoadObjectsRun {
  * they pass the car or, nearer, where they stand as the original projects them at their line (`ahead`, positions ahead
  * of the car at GO), across from the grid's road (`startRoad`) as from COCONUT BEACH's left road at the game's start's
  * width (450). A point is taken by its whole-road position, and its stretch is the one its position lies in. `width(p)`
- * is the road width (units) at road position p, which an object's lateral follows; `originalWidth(p)` the original's,
- * straight between its points, by which the roads are apart for an object, where it was wider than 280 as it appeared.
+ * is the road width (units) at road position p, straight between the original's points, which an object's lateral
+ * follows and by which the roads are apart for an object, where it was wider than 280 as it appeared.
  */
 export function roadObjects(main: Uint8Array, points: readonly SceneryPoint[], options: RoadObjectsOptions) {
   const unit = phaseUnit(options.clock);
@@ -399,7 +398,7 @@ export function runRoadObjects(
         const slot = freeSlot();
         held.add(slot);
         const order = sorted(depth >>> 8, slot);
-        const apart = options.originalWidth(road) > rightFromLeftWidth;
+        const apart = options.width(road) > rightFromLeftWidth;
         const read: EntryRead = { type: running.point.type, entry: running.entry / 8, outcome: 'beyond' };
         entries.push(read);
         live.push({

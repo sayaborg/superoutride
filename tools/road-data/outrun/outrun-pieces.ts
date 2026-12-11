@@ -21,7 +21,6 @@ import {
   straightThrough,
   type LinearPiece,
 } from '../shared/piecewise-linear.js';
-import { monotoneCubic, writtenAt } from '../shared/monotone-cubic.js';
 import { pathHeadings, type HeadingTable } from '../shared/heading-plan.js';
 import { type ForkStretch, type Parting, type Stage, type Stretch } from './outrun-road.js';
 import { widthRate, type ProgramClock } from '../out-run-hardware/clock.js';
@@ -74,13 +73,11 @@ export interface Span {
   readonly length: number;
   /** The original's road path P over the span: its headings at the span's positions. */
   readonly headings: HeadingTable;
-  /** The road width, units: the road's joined width (`joinedWidth`), which what is drawn follows. */
-  readonly width: PiecewiseLinear;
   /**
-   * The original's road width, units, straight between its points: what the original's program decides by a width
-   * (whether the roads are apart as an object appears) is decided by it.
+   * The road width, units, straight between the original's points: what is drawn follows it, and what the original's
+   * program decides by a width (whether the roads are apart as an object appears) is decided by it.
    */
-  readonly original: PiecewiseLinear;
+  readonly width: PiecewiseLinear;
   /** The centre lane's centre, metres right of P. */
   readonly offset: PiecewiseLinear;
   /** The original's middle, units right of P. */
@@ -146,44 +143,6 @@ function offsetOf(
 }
 
 /**
- * The road width of spans laid one after another, the original's straight between its points, joined as one monotone
- * cubic through them over the whole road (`monotoneCubic`), written at each span's every position: each span's, from
- * the joined width at its positions, straight between them.
- */
-export function joinedWidth(widths: readonly PiecewiseLinear[]): PiecewiseLinear[] {
-  const knots: [number, number][] = [];
-  let start = 0;
-  for (const width of widths) {
-    for (const q of width.pieces)
-      for (const [p, v] of [
-        [q.from, q.a],
-        [q.to, q.a + q.b * (q.to - q.from)],
-      ] as const) {
-        const last = knots.at(-1);
-        if (last && Math.abs(start + p - last[0]) < 1e-9) {
-          if (Math.abs(v - last[1]) >= 1e-6) throw romDiffers(`The road width jumps at ${start + p}`);
-          continue;
-        }
-        knots.push([start + p, v]);
-      }
-    start += width.pieces.at(-1)!.to;
-  }
-  const curve = monotoneCubic(knots);
-  start = 0;
-  return widths.map((width) => {
-    const end = width.pieces.at(-1)!.to;
-    const at = [...Array.from({ length: Math.ceil(end) }, (_, p) => p), end];
-    const own = start;
-    start += end;
-    return writtenAt(
-      curve,
-      at.filter((p, i) => i === 0 || p > at[i - 1]!),
-      own,
-    );
-  });
-}
-
-/**
  * A stretch's road path P over its positions `[from, to]`, from `from`: its heading at each position there, and at
  * `to`, where it is no position (or the path's end, its entries' count), the last one's carried on.
  */
@@ -227,24 +186,22 @@ const drivenAt = (w: number) => {
 /** Lane widths nearer than this, units, are one: the lanes' rule gives one width by two sums (`drivenLanes`). */
 const SAME_WIDTH = 1e-9;
 /**
- * Lanes `[lane, start, end]` changing one after another from `from`, each by `spread` a position, joined as a width the
- * original changes is (`monotoneCubic`), each beginning where the one before it ends.
+ * Lanes `[lane, start, end]` changing one after another from `from`, each by `spread` a position, straight from its
+ * start to its end as a width the original changes is, each beginning where the one before it ends.
  */
 function inTurn(lanes: readonly (readonly [string, number, number])[], from: number, spread: number) {
   let at = from;
   const timed = lanes.map(([lane, start, end]) => {
     const change = Math.abs(end - start);
-    const to = at + (change > SAME_WIDTH ? change / spread : 0);
+    const from = at;
+    const to = from + (change > SAME_WIDTH ? change / spread : 0);
     const timing = {
       lane,
-      from: at,
+      from,
       to,
       width:
-        to > at
-          ? monotoneCubic([
-              [at, start],
-              [to, end],
-            ])
+        to > from
+          ? (p: number) => start + (end - start) * Math.min(1, Math.max(0, (p - from) / (to - from)))
           : () => end,
     };
     at = to;
@@ -330,26 +287,22 @@ export function stageSpan(
     readonly goal?: GoalOptions;
     /** Its centre lane: b, or e where it is entered from a fork's left side (the road taken is its right half). */
     readonly centreLane?: 'b' | 'e';
-    /** Its road width, the road's joined width (`joinedWidth`); the original's, straight between its points, if none. */
-    readonly width?: PiecewiseLinear;
     readonly clock: ProgramClock;
   },
 ): Span {
   const { fork, clock } = options;
   const centre = options.centreLane ?? 'b';
-  if (options.goal) return goalSpan(stage, options.goal, options.start, centre, clock, options.width);
+  if (options.goal) return goalSpan(stage, options.goal, options.start, centre, clock);
   if (fork === null) throw romDiffers('A stage of rows 1 to 4 ends in its fork stretch');
   const length = stage.length + fork.rules.parts;
   const knots = roadWidths(takenAt(stage.widthsHeights), stage.length, options.start, clock);
   if (knots.at(-1)![1] > fork.rules.touching) throw romDiffers(`Stage ${stage.number} ends wider than six lanes`);
-  const original = levelBeyond(knots, length);
-  const width = options.width ?? original;
+  const width = levelBeyond(knots, length);
   return {
     clock,
     length,
     headings: headingsOver(stage.path, 0, length),
     width,
-    original,
     offset: offsetOf(width, [{ to: length, f: (w) => sideOf(centre) * centreLaneAt(w), breaks: LANE_RULE_WIDTHS }]),
     middle: () => 0,
     order: STAGE_ORDER,
@@ -388,7 +341,6 @@ export function forkSpan(
   to: Stage,
   w0: number,
   clock: ProgramClock,
-  given?: PiecewiseLinear,
 ): Span {
   const { rules } = fork;
   const start = rules.parts;
@@ -397,7 +349,7 @@ export function forkSpan(
   const length = end - start;
   const comesIn = at(rules.closes);
   const apart = at(start + (rules.apart - w0) / rules.spread);
-  const original = levelBeyond(
+  const width = levelBeyond(
     [
       [0, w0],
       [apart, rules.apart],
@@ -406,7 +358,6 @@ export function forkSpan(
     ],
     length,
   );
-  const width = given ?? original;
   const left = side < 0;
   const parted = partedLanes(w0, side, 0, rules.spread);
   const coming = inTurn(
@@ -441,7 +392,6 @@ export function forkSpan(
     choice: { parts: 0, side },
     headings: mirrored(headingsOver(fork.path, start, end), side),
     width,
-    original,
     offset: new PiecewiseLinear([
       ...takenOffset(span, centreLane, side, taken, [0, comesIn], breaks).pieces,
       ...takenOffset(span, centreLane, side, taken, [comesIn, length], breaks).pieces,
@@ -506,14 +456,7 @@ export interface GoalOptions {
  * the width there differs from its target (as every width point does): the width then closes at 256 × its rate
  * (`widthRate`) units a position to 0, the road taken coming back to P.
  */
-function goalSpan(
-  stage: Stage,
-  goal: GoalOptions,
-  start: number,
-  centre: 'b' | 'e',
-  clock: ProgramClock,
-  given?: PiecewiseLinear,
-): Span {
+function goalSpan(stage: Stage, goal: GoalOptions, start: number, centre: 'b' | 'e', clock: ProgramClock): Span {
   const offsetAt = stage.length;
   const at = (p: number) => p + offsetAt;
   const end = goal.path.x.length;
@@ -534,8 +477,7 @@ function goalSpan(
   const returned = apart + (parting.apart - point.value) / rate;
   if (closes) knots.push([returned, point.value]);
   knots.push([length, knots.at(-1)![1]]);
-  const original = levelBeyond(knots, length);
-  const width = given ?? original;
+  const width = levelBeyond(knots, length);
   const parted = partedLanes(w0, -1, parts, parting.spread);
   const lanes = (p: number) => (p < parts ? drivenAt(width.at(p)) : new Map([...parted.widths(p), ['m0', 0]]));
   return {
@@ -543,7 +485,6 @@ function goalSpan(
     length,
     headings: joined(headingsOver(stage.path, 0, stage.length), headingsOver(goal.path, 0, end)),
     width,
-    original,
     offset: new PiecewiseLinear([
       ...offsetOf(width, [{ to: parts, f: (w) => sideOf(centre) * centreLaneAt(w), breaks: LANE_RULE_WIDTHS }]).pieces,
       ...takenOffset({ width, lanes }, centre, -1, (p) => -width.at(p), [parts, length], parted.breaks).pieces,
@@ -603,7 +544,6 @@ export function sliceSpan(span: Span, from: number, to: number): Span {
     length: to - from,
     headings: slicedTable(span.headings, from, to),
     width: cut(span.width),
-    original: cut(span.original),
     offset: cut(span.offset),
     middle: (p) => span.middle(p + from),
     lanes: (p) => span.lanes(p + from),
@@ -655,7 +595,6 @@ export function withEntry(span: Span, entry: number): Span {
       headings: [span.headings.headings[0]!, ...span.headings.headings],
     },
     width: moved(span.width),
-    original: moved(span.original),
     offset: moved(span.offset),
     middle: (p) => span.middle(back(p)),
     lanes: (p) => span.lanes(back(p)),

@@ -11,7 +11,6 @@ import { layCourse } from '../shared/circuit-layout.js';
 import { GRADE_LIMIT, PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
-import { monotoneCubic } from '../shared/monotone-cubic.js';
 import { profileOf, type Bend, type Profile } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { screenPieces, steepestGrade, type Piece } from '../shared/screen-pieces.js';
@@ -61,7 +60,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 24;
+export const FINAL_LAP_2_CONVERSION_VERSION = 25;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -279,15 +278,14 @@ function heightsReport(profile: Profile, length: number) {
 }
 
 /**
- * Where course `c`'s road's left edge line lies along its lap, as `layCourse` takes it: its tile rows' (`leftEdges`),
- * joined as [a lateral changed straight between points](../../../docs/original-road-data.md#a-lateral-changed-straight-between-points)
- * and written at each step of its picture (`STEP_UNITS`), where the rows' points lie, at their stations, straight
- * between, from the line to the line again, the knots that lie straight between others dropped; none where it stays.
+ * Where course `c`'s road's left edge line lies along its lap, as `layCourse` takes it: its tile rows' (`leftEdges`), at
+ * each step of its picture (`STEP_UNITS`), its first row's, at their stations, straight between them as [a lateral
+ * changed straight between points](../../../docs/original-road-data.md#a-lateral-changed-straight-between-points) is,
+ * from the line to the line again, the knots that lie straight between others dropped; none where it stays.
  */
 function edgesAlong(edges: Float64Array, station: (u: number) => number, length: number, right: number) {
   if (edges.every((x) => x === edges[0])) return undefined;
-  const joined = monotoneCubic(Array.from(edges, (x, k) => [k * ROW_UNITS, x] as const));
-  return { left: lapLine((k) => joined(k * STEP_UNITS), station, length), right };
+  return { left: lapLine((k) => edges[(k * STEP_UNITS) / ROW_UNITS]!, station, length), right };
 }
 
 /**

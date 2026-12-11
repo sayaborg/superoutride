@@ -18,7 +18,7 @@ import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { laneWidths } from '../shared/lane-mask.js';
+import { laneWidths, withLanePoints } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
@@ -91,7 +91,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 21;
+export const CHASE_HQ_CONVERSION_VERSION = 22;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -770,20 +770,26 @@ export function chaseHqCourses(set: RomSet) {
       frame: SectionFrame,
     ) => {
       const { positionAt } = frame;
-      // Every edge is straight between the table's steps, on which the lanes' steps lie.
-      const knots = [
-        a,
-        ...Array.from({ length: notTaken.steps + 1 }, (_, k) => notTakenAt(k)).filter(
-          (s) => s > a + 1e-6 && s < b - 1e-6,
+      // Every edge is straight between the table's steps, on which the lanes' steps lie, and the lanes' points.
+      const knots = withLanePoints(
+        [
+          a,
+          ...Array.from({ length: notTaken.steps + 1 }, (_, k) => notTakenAt(k)).filter(
+            (s) => s > a + 1e-6 && s < b - 1e-6,
+          ),
+          b,
+        ],
+        lanes,
+      );
+      // The knots on the heights' steps and the lanes' points, where the Section writes its lanes, straight between.
+      const onSteps = withLanePoints(
+        knots.filter(
+          (s, i) =>
+            i === 0 ||
+            i === knots.length - 1 ||
+            Math.abs((s - back) / STEP_METRES - Math.round((s - back) / STEP_METRES)) < 1e-6,
         ),
-        b,
-      ];
-      // The knots on the heights' steps, where the Section writes its lanes, straight between.
-      const onSteps = knots.filter(
-        (s, i) =>
-          i === 0 ||
-          i === knots.length - 1 ||
-          Math.abs((s - back) / STEP_METRES - Math.round((s - back) / STEP_METRES)) < 1e-6,
+        lanes,
       );
       const sideOf = (s: number) => {
         const [l, r] = notTaken.edges(at(s));
@@ -870,6 +876,7 @@ export function chaseHqCourses(set: RomSet) {
       finish: { id: `${id}-GOAL`, s: back + goal },
       section: (span, positionAt) => {
         const frame = { from: span.from, to: span.to, size: positionAt(span.to).offset, positionAt };
+        // The heights' steps from `from` to `to`, and the lanes' points between them, where the Section writes its lanes.
         const steps = (from: number, to: number) => {
           const out = [from];
           for (
@@ -878,7 +885,7 @@ export function chaseHqCourses(set: RomSet) {
             s += STEP_METRES
           )
             out.push(s);
-          return [...out, to];
+          return withLanePoints([...out, to], lanes);
         };
         const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
         const widths = LANES.map((_, k) =>

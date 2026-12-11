@@ -574,8 +574,8 @@ rule](original-road-data.md#profile-from-the-originals-screen):
   An amount the ROMs give down (a sprite's height, an object's height y) is 15/14 of its units across
   (`PIXEL_ASPECT`).
 - **Road width.** From 0x1C2 (450) at the game's GO, else 0xD4 (212), each width point approaches its target from where
-  it is taken by |speed| × 16 / 303 units a position until it is reached or the next point begins, straight between its
-  corners, joined as [a lateral changed straight between
+  it is taken by |speed| × 16 / 303 units a position until it is reached or the next point begins, laid straight
+  between its corners as [a lateral changed straight between
   points](original-road-data.md#a-lateral-changed-straight-between-points) is.
 - **Plan.** Each span's plan is its road path P: S's path table's headings at the span's positions (a goal piece's
   after its stage's, turning on from the heading the stage reaches; a fork's R side the table's mirror; a fractional end
@@ -620,8 +620,8 @@ kilometres (SEASIDE TOWN, OLD CAPITAL), c and d are 1 unit (2.5 cm) wide, betwee
 is measured between its lines' middles; a lane narrower than a vehicle is not there for it ([Lanes and the racing
 line](content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines come from the two roads' picture, not the
 lanes. A lane or median 0 throughout a Section is
-left out. Each width, and the centre lane's centre, is written at every position the joined width is, as its rule
-gives it, knots in line dropped.
+left out. Each width, and the centre lane's centre, is written at the road width's corners and wherever its rule
+changes slope, as its rule gives it, knots in line dropped.
 
 ### Pieces
 

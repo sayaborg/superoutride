@@ -20,7 +20,6 @@ import { moundGrades, type Mound } from '../shared/jump-mound.js';
 import { centreLaneAt, drivenLanes, LANE_RULE_WIDTHS, UNIT_METRES } from './turbo-outrun-cross-section.js';
 import { PATH_POSITIONS, type TurboOutrunStage } from './turbo-outrun-road.js';
 import { roadWidths, takenAt, type HeightTable, type WidthHeightPoint } from '../out-run-hardware/road-tables.js';
-import { monotoneCubic, writtenAt } from '../shared/monotone-cubic.js';
 import type { StageRun } from './turbo-outrun-scenery.js';
 import { GRADE_LIMIT, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
@@ -100,20 +99,9 @@ export function layTurboOutrun(inputs: LayoutInputs) {
       .map((p) => ({ ...p, position: start + p.position })),
   );
   const knots = roadWidths(points, total, inputs.startWidth, clock);
-  // The width as its points give it, straight between its knots, level beyond them: what the original's program
-  // decides by the width is decided by it (whether the roads are apart as an object comes out).
-  const original = levelBeyond(knots, total);
-  // The width drawn: joined as one monotone cubic over the course (`monotoneCubic`, Original road data), written at
-  // each stage's every position, straight between them.
-  const joined = monotoneCubic(knots);
-  const at = [
-    ...new Set([
-      0,
-      ...course.flatMap(({ start, length }) => Array.from({ length: Math.ceil(length) }, (_, k) => start + k)),
-      total,
-    ]),
-  ].sort((x, y) => x - y);
-  const width = writtenAt(joined, at);
+  // The width as its points give it, straight between its knots, level beyond them: what is drawn follows it, and what
+  // the original's program decides by the width is decided by it (whether the roads are apart as an object comes out).
+  const width = levelBeyond(knots, total);
   // Lane b's centre, metres right of P.
   const offset = width.map((w) => centreLaneAt(w) * UNIT_METRES, [LANE_RULE_WIDTHS[0]!]);
   // Where a lane's width changes slope: where the road width passes a width at which the lanes' rule changes.
@@ -249,7 +237,6 @@ export function layTurboOutrun(inputs: LayoutInputs) {
       fidelity: planFidelity(table, plan.elements, plan.start, metresAPosition, VECTOR_RESOLUTION, plan.widened),
     },
     width,
-    original,
     offset,
     laneBreaks,
     pieces,
