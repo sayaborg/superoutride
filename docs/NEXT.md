@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage BX-4](#stage-bx-4--big-run-back-on-one-road)'s BX-4d; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -151,11 +151,15 @@ K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. 
 height laid; where its two roads part in height, road 1's picture is not drawn and the far view shows through; road 1's
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
 to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its road's width and least radii are
-decided. Each PR waits for K in DEV before main.
+decided.
 
-1. BX-4a: BIG RUN's conversion, outputs, series and documents restored on today's parts.
-2. BX-4b: road 1 not drawn where the two roads part in height; its objects at its own height.
-3. BX-4c: the pictures between the roads, baked to the heights apart.
+- BX-4a to BX-4c, done: its conversion, outputs, series and documents restored on today's parts; the road the course
+  does not take not drawn where the two roads part in height, each object at its own road's height; the pictures
+  between the roads baked to the heights apart (`FACE_STEP` 0.5 m).
+- BX-4d: the pictures between the roads' facing, read by running the program's object routine (M 0xAAF8) on the
+  research CPU. The original's screen shows a wall standing on STARTING RUN's right from 141,000 to 148,700 and cliffs
+  falling on both sides of SPECIAL STAGE 1's plateau from 162,000 to 174,000, with road 2's row word above road 1's at
+  both, where the course hangs both; SPECIAL STAGE 2's valley walls stand.
 
 ## Stage CHS — CISCO HEAT's strips against the original
 
