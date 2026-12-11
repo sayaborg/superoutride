@@ -183,13 +183,16 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   `final-lap-2`, `chase-hq`, `top-speed`, `continental-circus`, `big-run`, `cisco-heat`), the tool's dumps beside them in
   `rom-data/`.
 - **The sets.** Each original is raised from its MAME parent set, which its chapter names (K, 2026-10-23): `outrun`,
-  `shangon`, `toutrun`, `enduror`, `polepos2`, `finalap2`, `chasehq`, `topspeed`, `contcirc`, `bigrun` and `cischeat`. Where the
+  `shangon`, `toutrun`, `enduror`, `polepos2`, `finalap2`, `chasehq`, `topspeed`, `contcirc`, `bigrun` and `cischeat`;
+  WEC LE MANS 24 from the set K names, `weclemana`, its version 2.00 (K, 2026-12-11). Where the
   parent's program is encrypted for data too, its tables and its instructions' operands are read from a decrypted
   bootleg (below).
 - **No decryption.** No decrypting code and no key enter the repository or are used. A set whose main CPU's program is
   encrypted for instruction fetches alone (FD1094) is read as the ROMs' bytes, its tables being plain; one encrypted for
   data too (FD1089) is read from MAME's decrypted bootleg set. What a chapter says of an encrypted program's code was
   found by decrypting it for the description; the tool cannot check it and takes it as described.
+  A board's fixed wiring that swaps a ROM's address lines or its data bits, with no key (WEC LE MANS 24's graphics
+  ROMs), is the ROMs' arrangement, not encryption: its reader puts their bytes in order (K, 2026-12-11).
 - **Reading a set.** Every ROM read is found in the set's zips by its CRC-32 and size, whatever a zip names it, each zip
   entry checked against the CRC-32 its archive records; a set missing one is refused, naming the set and the ROM. No
   key is read. A dump records the ROMs read by MAME's names and CRC-32s, from the set's table.
@@ -603,7 +606,8 @@ Where K changes an original's road width, its courses with a model are solved ag
 
 **The models.** The models are K's course sources (2026-11-08, `tools/road-data/shared/course-sources/`, read by
 `course-models`), saved as K gave them: their notes (`COURSES.md`) and a layout a file (`tracks/<id>.json`, schema 3.0),
-fourteen layouts, all used. Each layout is a circuit's centreline over the years its original took it as lines and arcs
+fifteen layouts, fourteen laps' models and WEC LE MANS 24's plane ([A course laid on its model's
+plane](#a-course-laid-on-its-models-plane)), with that course's position map (`maps/<original>.json`). Each layout is a circuit's centreline over the years its original took it as lines and arcs
 at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's estimate,
 its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with its
 circuit's elevation, its highest point less its lowest (`elevation_m`), K's, which no conversion reads (K, 2026-12-08).
@@ -611,6 +615,30 @@ Its reader admits each segment's geometry against itself and its stations, its j
 first segment leaving its start pose; a model's course is its file's original and course, which its conversion
 checks. Each original's chapter names its models' sources; the
 files hold them whole.
+
+### A course laid on its model's plane
+
+WEC LE MANS 24's LE MANS is laid on its model's plane, not as [a lap on its model](#a-lap-on-its-model) (K,
+2026-12-11). Its plane is its model `sarthe_1986`, the Circuit de la Sarthe of 1986, its lines and arcs as they are
+(13,581.16 m); neither its curve table nor `solveLap` makes it. Its curve table is stylized in steps of 60° and turns
+−290° net, so a lap closed on its model shrinks its corners to 43 % of their angles, and a lap closed without one
+takes another shape by no one rule (Stage WE's study).
+
+- **The position map.** One map takes an original position to a station on the model (K's, approved 2026-12-11,
+  `tools/road-data/shared/course-sources/maps/wec_le_mans_24.json`). Its anchors are the original's line and its
+  corners, each corner a run of its curve table ([Plan from a curve table](#plan-from-a-curve-table)) numbered in its
+  order from the line, C1 to C19, against a range of the model's segments, inclusive; an anchor is the run's middle
+  against the middle of its segments' stations, the line against the model's start line. Between anchors the map is
+  linear, in order round the lap. The map names its model's segment count; a model with other segments stops its
+  conversion, and a revised model's map is approved again by K.
+- **What it maps.** The original's objects, its heights, its checkpoints and its colour changes go through the map.
+  Its start grid does not: the grid lies before the model's start line by [the grid](#the-grid). Its rivals are not
+  mapped either: the series' rules place them.
+- **Corners without a counterpart.** Its corners C12 and C13 have none on the model; the objects within their runs are
+  not placed. The objects on the straights between and beside them (S9, S10, S11) are placed.
+- **Heights.** Its grade, at factor 1, is laid at the mapped stations; then [Vertical curves](#vertical-curves)' rule
+  applies as to every original: its lap's mean grade taken off, grades held within 30 %, vertical radii of 600 m over
+  crests and 60 m through dips.
 
 ### A road laid out
 

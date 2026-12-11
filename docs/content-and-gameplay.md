@@ -1269,7 +1269,8 @@ FrontEndSelection {
 
 `series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
 them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS IN OUTRUN, GHOST RIDERS IN TURBO OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
-POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), SUPER HANG-ON, TOP SPEED and CONTINENTAL
+POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), WEC LE MANS 24 (1986, after OUTRUN until
+its month is confirmed), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
 (August and October 1990); the [course texts](#course-texts) and the series' title tracks' `selectionOrder` follow it.
 Each series is listed by its series ID, which also names its picture: the

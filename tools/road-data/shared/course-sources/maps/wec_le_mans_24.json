@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "wec_le_mans_24",
+  "game": "WEC LE MANS 24",
+  "mame_set": "weclemana",
+  "model": "sarthe_1986",
+  "model_segment_count": 79,
+  "approved": "2026-12-11",
+  "line": { "original_position": 653037, "model_m": 0 },
+  "anchors": [
+    { "original_corner": "C1", "model_segments": [1, 5] },
+    { "original_corner": "C2", "model_segments": [7, 9] },
+    { "original_corner": "C3", "model_segments": [11, 13] },
+    { "original_corner": "C4", "model_segments": [15, 19] },
+    { "original_corner": "C5", "model_segments": [21, 23] },
+    { "original_corner": "C6", "model_segments": [25, 25] },
+    { "original_corner": "C7", "model_segments": [29, 29] },
+    { "original_corner": "C8", "model_segments": [31, 33] },
+    { "original_corner": "C9", "model_segments": [35, 37] },
+    { "original_corner": "C10", "model_segments": [39, 39] },
+    { "original_corner": "C11", "model_segments": [41, 41] },
+    { "original_corner": "C14", "model_segments": [47, 49] },
+    { "original_corner": "C15", "model_segments": [51, 55] },
+    { "original_corner": "C16", "model_segments": [57, 61] },
+    { "original_corner": "C17", "model_segments": [63, 65] },
+    { "original_corner": "C18", "model_segments": [71, 73] },
+    { "original_corner": "C19", "model_segments": [75, 77] }
+  ],
+  "unmatched_corners": ["C12", "C13"]
+}
