@@ -8,7 +8,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import type { OutrunPrograms } from './outrun-rom.js';
 import { instruction, long, s8, shiftCount, sword, u8, word } from '../cpu/program-words.js';
 import type { ProgramClock } from '../out-run-hardware/clock.js';
-import { readFarColors, readHeightCounts, readLineDistances } from '../out-run-hardware/hills.js';
+import { readFarColors, readHeightCounts, readLineDistances, readStripeStart } from '../out-run-hardware/hills.js';
 import {
   readColors,
   readCurves,
@@ -366,6 +366,9 @@ export const lineDistances = ({ sub }: OutrunPrograms, clock: ProgramClock) =>
 
 /** The far ground's colors by `clock` (`readFarColors`), read from the same stripes. */
 export const farColors = ({ sub }: OutrunPrograms, clock: ProgramClock) => readFarColors(sub, STRIPES_AT, clock);
+
+/** Where the stripes' periods begin, metres along P from GO, by `clock` (`readStripeStart`), read from the same stripes. */
+export const stripeStart = ({ sub }: OutrunPrograms, clock: ProgramClock) => readStripeStart(sub, STRIPES_AT, clock);
 
 /** The height tables a list of width and height points names: its kind 0 points' values. */
 const heightNumbers = (points: readonly WidthHeightPoint[]) => points.filter((p) => p.kind === 0).map((p) => p.value);

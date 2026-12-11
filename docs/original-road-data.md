@@ -962,7 +962,9 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
   drawn in whole phases, so the near lines' distances are steps, many lines alike; a line's distance is the law ln(L /
   (L − k)) / a positions for line k, L and a the least squares' over the lines read: L 521.3 and a 0.1412, within 0.06
   positions of the lines read (root mean square), the most 0.50 at line 509. From this game's camera a line lies its
-  distance × the position's metres + 6 m.
+  distance × the position's metres + 6 m. The same table places the stripes along P: the nearest line's stripe, centred
+  at its phase from the phase word's 0 at GO, is each pair's second word over half a period about that centre
+  (`readStripeStart`).
 - **Counts** (`readHeightCounts`, read with the clock from each sub program). Each tick a share count gains 12 × the
   phase word's gain that tick (`muls.w #$c`, S 0x1C48) and is divided by the table's step to a share held at 255
   (`cmpi.w #$ff`, S 0x1C74); at a value's end it starts again from 1 (S 0x1CD0), what it gained past the end dropped.

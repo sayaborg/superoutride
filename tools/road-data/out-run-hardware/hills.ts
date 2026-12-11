@@ -4,7 +4,7 @@
  * distances are fitted, to the stripes the original draws (`readLineDistances`).
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { phaseGains, phaseUnit, type ProgramClock, type HeightCounts } from './clock.js';
+import { phaseGains, phaseUnit, stripePeriod, type ProgramClock, type HeightCounts } from './clock.js';
 import { driveTable, level, levelWords, procedureTick } from './height-procedure.js';
 import { instruction, word } from '../cpu/program-words.js';
 import type { HeightTable, WidthHeightPoint } from './road-tables.js';
@@ -75,6 +75,39 @@ const MOST_L = 4096;
 const L_FINENESS = 1e-9;
 
 /**
+ * Line `k`'s stripe from the nearest (line 0), of `lines`, in the stripe table at `stripes`: the centre, phases from 0
+ * below the period, between its on edge and its off edge, the phases whose word's low byte is 0xFF; one run of them, or
+ * the conversion stops.
+ */
+function lineStripeCentre(sub: Uint8Array, stripes: number, lines: number, k: number): number {
+  const on = Array.from(
+    { length: STRIPE_PHASES },
+    (_, p) => (word(sub, stripes + 2 * (lines * p + lines - 1 - k)) & 0xff) === STRIPE_ON,
+  );
+  const starts = on.flatMap((x, p) => (x && !on.at(p - 1) ? [p] : []));
+  const ends = on.flatMap((x, p) => (!x && on.at(p - 1) ? [p] : []));
+  if (starts.length !== 1 || ends.length !== 1) throw romDiffers(`Line ${k}'s stripe is not one run`);
+  return ((starts[0]! + ends[0]! + (ends[0]! < starts[0]! ? STRIPE_PHASES : 0)) / 2) % STRIPE_PHASES;
+}
+
+/** The stripe table's address in the sub program's `lea $109EE.l, a0` at `at`. */
+function stripeTable(sub: Uint8Array, at: number): number {
+  const [high, low] = instruction(sub, at, [0x41f9, null, null], "the stripes' address");
+  return high! * 0x10000 + low!;
+}
+
+/**
+ * Where the stripes' periods begin, metres along P from GO ([Hills](../../../docs/original-road-data.md#hills), A
+ * line's distance): the phase word is 0 at GO, and the nearest line, where the car's picture stands, shows its stripe
+ * (each pair's second word) over half a period about its centre in the stripe table the sub program copies to the road
+ * at `at`; a period begins with the other half (each pair's first word), a quarter period past that centre.
+ */
+export function readStripeStart(sub: Uint8Array, at: number, clock: ProgramClock): number {
+  const centre = lineStripeCentre(sub, stripeTable(sub, at), clock.lines, 0);
+  return ((centre + STRIPE_PHASES / 4) / STRIPE_PHASES) * stripePeriod(clock);
+}
+
+/**
  * The lines' distances ahead of the car, positions, near to far, the farthest line (at the horizon) left out
  * ([Hills](../../../docs/original-road-data.md#hills), A line's distance): read from the stripes the sub program copies to
  * the road at `at` (`lea $109EE.l, a0`), 32 phases of a word for each of `lines` lines, far to near. Each line's stripe,
@@ -84,20 +117,11 @@ const L_FINENESS = 1e-9;
  * least squares' over the lines read.
  */
 export function readLineDistances(sub: Uint8Array, at: number, lines: number, clock: ProgramClock): Float64Array {
-  const [high, low] = instruction(sub, at, [0x41f9, null, null], "the stripes' address");
-  const stripes = high! * 0x10000 + low!;
+  const stripes = stripeTable(sub, at);
   const read: number[] = [];
   let last = 0;
   for (let k = 0; k < lines - 1; k++) {
-    const on = Array.from(
-      { length: STRIPE_PHASES },
-      (_, p) => (word(sub, stripes + 2 * (lines * p + lines - 1 - k)) & 0xff) === STRIPE_ON,
-    );
-    const starts = on.flatMap((x, p) => (x && !on.at(p - 1) ? [p] : []));
-    const ends = on.flatMap((x, p) => (!x && on.at(p - 1) ? [p] : []));
-    if (starts.length !== 1 || ends.length !== 1) throw romDiffers(`Line ${k}'s stripe is not one run`);
-    const centre = (starts[0]! + ends[0]! + (ends[0]! < starts[0]! ? STRIPE_PHASES : 0)) / 2;
-    const ahead = (STRIPE_PHASES - (centre % STRIPE_PHASES)) % STRIPE_PHASES;
+    const ahead = (STRIPE_PHASES - lineStripeCentre(sub, stripes, lines, k)) % STRIPE_PHASES;
     const beyond = (ahead - last + STRIPE_PHASES) % STRIPE_PHASES;
     if (k > 0 && beyond >= STRIPE_PHASES / 2) break;
     read.push(k === 0 ? 0 : read[k - 1]! + beyond);
@@ -139,8 +163,7 @@ export interface FarColor {
  * by this game's camera as the grades are read (`GAME_CAMERA` on the original's rows, `originalRowsARow`).
  */
 export function readFarColors(sub: Uint8Array, at: number, clock: ProgramClock): FarColor[] {
-  const [high, low] = instruction(sub, at, [0x41f9, null, null], "the stripes' address");
-  const stripes = high! * 0x10000 + low!;
+  const stripes = stripeTable(sub, at);
   const { lines } = clock;
   const index = (line: number, phase: number) => sub[stripes + 2 * (lines * phase + line)]!;
   const far: number[] = [];

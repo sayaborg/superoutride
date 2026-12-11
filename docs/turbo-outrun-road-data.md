@@ -206,9 +206,10 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   road's plan](original-road-data.md#the-roads-plan)).
 - **Colors and stripes.** Over each stage's stretch its ground's 15th and 16th words, then its surface over the
   asphalt, then its lane lines and edge bands as the roads' picture shows them, each in its pair's halves (road 1's are
-  road 0's on every stage), by halves of OUTRUN's stripe period (6.320988 m) counted from GO along P. The next
-  stage's colors come in over its change (Skies, [Sky baking](original-road-data.md#sky-baking)), the leg's first
-  stage's at the course's.
+  road 0's on every stage), by halves of OUTRUN's stripe period (6.320988 m) placed as OUTRUN's are ([its
+  colors](outrun-road-data.md#course-documents)) from each course's GO along P, where the phase word is 0 again: the
+  sub program reads OUTRUN's stripe table from S 0x1A08. The next stage's colors come in over its change (Skies, [Sky
+  baking](original-road-data.md#sky-baking)), the leg's first stage's at the course's.
 - **Materials.** ASPHALT under both roads (each centre ± 250 units, its edge bands, its kerbs, among it; K, 2026-12-09),
   and between them where the ground there is narrow ([Two roads](original-road-data.md#two-roads)); SAND beyond the
   outermost lanes to the car's [lateral limit](original-road-data.md#the-ground-beside-the-road), 500 units from its

@@ -586,7 +586,11 @@ rule](original-road-data.md#profile-from-the-originals-screen):
   the conversion takes the first two of each, checking neither the repeat nor that the centre line is the surface's.
   The ground's two colors are the stage's (`groundStripes`, [Main CPU](#main-cpu)). Each half is half a period of
   32 × 303 / 3072 positions, 2048 / 324 = 6.320988 m (the road's fine position gains km/h / 64 three times a tick, 32
-  of it a period), counted from GO along P.
+  of it a period). The phase word ($53C(a5), 0x26053C from the main CPU) is 0 at GO, and the sub program draws the
+  stripe table's row its low five bits select (S 0x1ABC to 0x1B10). The nearest line, where the car's picture stands
+  at 1:1, shows its stripe at phases 31 and 0 to 12, centred at phase 6 (`stripeStart`,
+  [Hills](original-road-data.md#hills)): each pair's second word (the ground's 16th) lies over [−2, 14) phase units
+  from GO along P, and its first (the ground's 15th) over [14, 30), from 2.765432 m after GO, each every period.
 
 ### Cross-section
 

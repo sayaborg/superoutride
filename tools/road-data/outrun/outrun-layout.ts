@@ -224,6 +224,8 @@ export interface RoadOptions {
   readonly distances: Float64Array;
   /** The far ground's colors (`farColors`), each the stage's ground's word by its index. */
   readonly farColors: readonly FarColor[];
+  /** Where the stripes' periods begin, metres along P from GO (`stripeStart`). */
+  readonly stripeStart: number;
   readonly kmh: number;
   /** The frames a fork's change of stage takes from where its width passes 360 (`readStageChangeFrames`). */
   readonly changeFrames: number;
@@ -872,8 +874,8 @@ function sectionStrips(frame: SectionFrame, within: LeavingWithin | null) {
   )
     .map((t) => ({ ...t, from: Math.max(t.from, from), to: Math.min(t.to, to) }))
     .filter((t) => t.to > t.from);
-  // The stripes' painters, the periods counted from GO.
-  const painters = stripePainters(frame.atStation, stripePeriod(span.clock), go - roadOrigin);
+  // The stripes' painters, the periods beginning where the original's stripes put them from GO.
+  const painters = stripePainters(frame.atStation, stripePeriod(span.clock), go - roadOrigin + options.stripeStart);
   const paint: StripPaint = { stretches, painters };
   const strips: StripElementDocument[] = [
     ...groundStrips(frame, paint),

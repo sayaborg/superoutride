@@ -71,6 +71,7 @@ import { lineAhead } from '../out-run-hardware/object-approach.js';
 import {
   lineDistances,
   farColors,
+  stripeStart,
   readClock,
   readConstants,
   readLegOrder,
@@ -94,7 +95,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 64;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 65;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -165,6 +166,7 @@ export function turboOutrunCourses(set: RomSet) {
     pick: (stage: TurboOutrunStage) => stage.ground.words.rgb555[index]!,
   }));
   const ahead = (line: number) => lineAhead(distances, line);
+  const stripes = stripeStart(programs, clock);
   const { objects, runs, reads } = turboOutrunObjects(programs.main, stages, {
     kmh,
     slots: constants.objectSlots.count,
@@ -310,6 +312,7 @@ export function turboOutrunCourses(set: RomSet) {
             finish,
             camera,
             far,
+            stripes,
           }),
         ),
         chainLinks(pieces, CENTRE_LANE),
@@ -374,6 +377,8 @@ interface SectionContext {
   readonly camera: number;
   /** The far ground's colors (`farColors`), each picking its stage's ground's word. */
   readonly far: readonly FarPick<TurboOutrunStage>[];
+  /** Where the stripes' periods begin, metres along P from GO (`stripeStart`). */
+  readonly stripes: number;
 }
 
 /** A Section's frame, shared by its parts. */
@@ -392,7 +397,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
   const { size, joint } = frame.stations;
   const { lanes, centerLateral } = sectionLanes(context, frame);
   // The strips: the ground, the sand between the verges, each road's asphalt, and the lines and edge bands the roads'
-  // picture shows, each in its two colors by halves of the stripes' period counted from GO.
+  // picture shows, each in its two colors by halves of the stripes' period, from where the original's stripes put them.
   const strips = [...groundStrips(context, frame), ...asphaltStrips(context, frame), ...markingStrips(context, frame)];
   return {
     id: piece.id,
@@ -415,7 +420,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
 /**
  * A Section's frame: its plan, P's elements over `[piece.from, piece.to]` as written, the Section's length theirs as the
  * next one's start is; its stations as written; the lanes at a course position; GO's station; its stripes' painters,
- * the periods counted from GO; and the color stretches within it, from its start.
+ * the periods beginning where the original's stripes put them from GO; and the color stretches within it, from its start.
  */
 function sectionFrame(piece: Piece, context: SectionContext) {
   const { from, to, origin } = piece;
@@ -438,7 +443,7 @@ function sectionFrame(piece: Piece, context: SectionContext) {
     /** The lanes driven at course position `g`, units, by name. */
     lanes: (g: number) => lanesAt(context.layout.width.at(g)),
     go,
-    painters: stripePainters(stations.at, stripePeriod(context.layout.clock), go),
+    painters: stripePainters(stations.at, stripePeriod(context.layout.clock), go + context.stripes),
     owned,
   };
 }
