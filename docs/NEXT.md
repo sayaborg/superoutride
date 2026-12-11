@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them)'s SW-2 to SW-4; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -144,6 +144,28 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage SW — Stripes and widths as the ROMs place them
+
+K's decision of 2026-12-11: what the originals' programs place, the courses place so: OUT RUN's, RENDEZVOUS IN
+OUTRUN's and TURBO OUTRUN's stripes from their stripe table, every original's road and lane widths straight between
+the original's points (CHASE H.Q.'s mask changes by its change table), OUT RUN's fork and goal stretches by their
+program's comparisons, and ENDURO RACER's road and ground colors at each stage's head. The conversions had placed
+them by rules of their own: stripes from GO, widths joined by one monotone cubic, the fork's stretch by rounded
+lengths, and stage 3's colors at 4,068.
+
+- SW-1, done: OUT RUN's and TURBO OUTRUN's stripes are placed from the stripe table the sub program draws (S 0x1ABC,
+  S 0x1A08; `readStripeStart`), the phase word 0 at GO: the nearest line's stripe centred at phase 6, its second word
+  over [−2, 14) phase units from GO and its first from 2.765432 m after GO for 3.160494 m, where it began at
+  3.160494 m (OUTRUN conversion version 90, TURBO OUTRUN's 65). Only those originals' courses change; their racing
+  lines and reference times keep their times.
+- SW-2: road and lane widths straight between the originals' points, `monotone-cubic` removed; CHASE H.Q.'s mask
+  changes moved by its ROM's change table.
+- SW-3: OUT RUN's fork and goal stretches read by their program's comparisons.
+- SW-4: ENDURO RACER's road and ground colors changing at each stage's head.
+
+For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
+each section's start.
 
 ## Stage PA — Objects over another passage's road
 
@@ -2169,8 +2191,6 @@ its heights made from its tables by a formula (CR-2b's three trials) are not tak
 Its work:
 
 - **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **OUTRUN's horizon** (the stage auditor, 2026-12-04): no tool reads its row, 0xE0 less the window's farthest word ÷
-  16 (S 0x14B0–0x14C4; TURBO OUTRUN's S 0x140A); its chapter and the screen's reading assume it.
 - **STAGE 5's bridge** (K, 2026-12-04, passed on by Stage RU): at 9.0 to 9.3 km on STAGE 5 the original's upper
   deck, its other road, covers the road overhead; this is how its two roads' heights are drawn, not a tunnel, and is
   read with them.
