@@ -13,6 +13,7 @@ import { selectVehicleSprite, type VehicleSpriteImages } from '../vehicle/vehicl
 import {
   collectVisibleCourseSprites,
   spriteWidthRatio,
+  type CoursePictureDrawing,
   type CourseSprite,
   type SpriteShadowPlace,
   type VisibleCourseSprite,
@@ -96,6 +97,8 @@ interface RenderScene {
   readonly worldSprites: readonly CourseSprite[];
   /** The visible walls on the resident Route. */
   readonly walls: readonly RouteWall[];
+  /** How the course pictures are drawn: as boards in the road's section, or at their full width. */
+  readonly coursePictures: CoursePictureDrawing;
 }
 
 interface RenderPlayer {
@@ -244,7 +247,7 @@ function paintOutsideWindow(
  */
 export function renderDriving(
   target: SoftwareSurface,
-  { sky, skyYaw, windows, guide, camera, player, terrainParameters, worldSprites, walls }: RenderScene,
+  { sky, skyYaw, windows, guide, camera, player, terrainParameters, worldSprites, walls, coursePictures }: RenderScene,
   { ground, workspace }: RenderOptions,
   measurements: RenderMeasurements | null = null,
   watched: string | null = null,
@@ -298,13 +301,13 @@ export function renderDriving(
         projection.x,
         projection.y,
         projection.scale,
-        spriteWidthRatio(picture, renderCamera),
+        spriteWidthRatio(picture, renderCamera, coursePictures),
         workspace.windowMask!,
       );
     }
   };
   const visibleSprites = visible
-    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd)
+    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd, coursePictures)
     : [];
   // A picture that all lies on the ground is drawn into the ground rows it lies on, as a shadow is, in its colors; the
   // others stand.

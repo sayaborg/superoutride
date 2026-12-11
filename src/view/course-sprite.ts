@@ -30,8 +30,8 @@ interface CourseSpritePlace {
   shadow: SpriteShadowPlace | null;
   /**
    * A course picture's road heading: the road's plan heading at its base point's station, read when it is placed. It
-   * stands as a board in the road's section there (`boardWidthRatio`). A picture without one (a vehicle's, a puff's, an
-   * explosion's, a knocked object's) keeps its width.
+   * is drawn as a board in the road's section there (`boardWidthRatio`). A picture without one (a vehicle's, a puff's,
+   * an explosion's, a knocked object's once it flies) keeps its width.
    */
   heading?: number;
 }
@@ -43,26 +43,27 @@ export interface VisibleCourseSprite extends CourseSpritePlace {
   asset: SpriteAsset;
   d: number;
   projection: PseudoProjection;
-  /** The share of its width it is drawn at: a standing board's `boardWidthRatio`, else 1. */
+  /** The share of its width it is drawn at: a board's `boardWidthRatio`, else 1. */
   widthRatio: number;
 }
 
-// Stage BW trial only: DEV compares the board drawing with the former one. Removed when the trial is decided.
-let boards = true;
-/** Stage BW trial, DEV only: whether course pictures stand as boards in the road's section (the default) or not. */
-export function setCourseBoards(on: boolean): void {
-  boards = on;
-}
+/**
+ * How course pictures are drawn, the player's COURSE PICTURES setting: `BOARD`, each in the road's section at its base
+ * point (`boardWidthRatio`), or `NORMAL`, every picture at its full width.
+ */
+export type CoursePictureDrawing = 'BOARD' | 'NORMAL';
+export const COURSE_PICTURE_DRAWINGS: readonly CoursePictureDrawing[] = Object.freeze(['BOARD', 'NORMAL']);
 
 /**
- * The share of its width `sprite` is drawn at by `camera`: a course picture standing, not lying, its board's
- * `boardWidthRatio` at its road heading; any other picture 1.
+ * The share of its width `sprite` is drawn at by `camera` under `drawing`: a picture with a road heading drawn as a
+ * board, whatever part of it stands or lies, its `boardWidthRatio` there; any other picture 1.
  */
 export function spriteWidthRatio(
-  sprite: Readonly<Pick<CourseSpritePlace, 'heading'>> & { readonly asset: SpriteAsset },
+  sprite: Readonly<Pick<CourseSpritePlace, 'heading'>>,
   camera: Readonly<Pick<PseudoCamera, 'yaw'>>,
+  drawing: CoursePictureDrawing,
 ): number {
-  return boards && sprite.heading !== undefined && !sprite.asset.lies ? boardWidthRatio(sprite.heading, camera) : 1;
+  return drawing === 'BOARD' && sprite.heading !== undefined ? boardWidthRatio(sprite.heading, camera) : 1;
 }
 
 export function compileCourseSprite(
@@ -87,20 +88,21 @@ export function compileCourseSprite(
 }
 
 /**
- * The pictures `sprites` within the depth interval, far to near. A standing board seen edge on or from behind it, its
- * width ratio not above 0, is not drawn.
+ * The pictures `sprites` within the depth interval, far to near, drawn by `drawing`. A board seen edge on or from
+ * behind, its width ratio not above 0, is not drawn: its section turns from the camera as the road's visible end does.
  */
 export function collectVisibleCourseSprites(
   sprites: readonly CourseSprite[],
   camera: PseudoCamera,
   dStart: number,
   dEnd: number,
+  drawing: CoursePictureDrawing,
 ): readonly VisibleCourseSprite[] {
   const visible: VisibleCourseSprite[] = [];
   for (const sprite of sprites) {
     const d = pseudoDepth(sprite.sRender, camera.s);
     if (d < dStart || d > dEnd) continue;
-    const widthRatio = spriteWidthRatio(sprite, camera);
+    const widthRatio = spriteWidthRatio(sprite, camera, drawing);
     if (!(widthRatio > 0)) continue;
     const projection = pseudoProject({ x: sprite.x, y: sprite.y, z: sprite.z, s: sprite.sRender }, camera);
     visible.push({ ...sprite, d, projection, widthRatio });

@@ -4,6 +4,7 @@ import type { CompiledVehicleDefinition } from '../vehicle/definition-document.j
 import type { CameraDefinition, CameraState } from '../view/camera.js';
 import { RENDER_FAR_DEPTH_METERS, RENDER_NEAR_DEPTH_METERS } from '../view/camera.js';
 import { createCourseScene } from '../view/course-scene.js';
+import type { CoursePictureDrawing } from '../view/course-sprite.js';
 import { routeCamera, type RoutePlace } from '../view/route-camera.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
 import type { Run, RunLook, RunSight } from './run-assembly.js';
@@ -114,10 +115,11 @@ export function createCourseFilm(
   course: CompiledCourse,
   vehicles: readonly CompiledVehicleDefinition[],
   definition: CameraDefinition,
+  coursePictures: CoursePictureDrawing,
   subject: string,
   random: () => number,
 ): Film {
-  const scene = createCourseScene(course.entry, course.gates, vehicles);
+  const scene = createCourseScene(course.entry, course.gates, vehicles, false, coursePictures);
   const { runtime } = scene;
   const steps = tickerSteps(subject);
   const room =
@@ -164,6 +166,7 @@ export function createDemoReel(
   finished: () => boolean,
   vehicles: readonly CompiledVehicleDefinition[],
   definition: CameraDefinition,
+  coursePictures: CoursePictureDrawing,
   subjects: DemoSubjects,
   random: () => number,
 ): DemoReel {
@@ -187,7 +190,7 @@ export function createDemoReel(
     cut: (by) => director.cut(by),
   };
   return {
-    films: [createCourseFilm(run.course, vehicles, definition, subjects.course, random), race],
+    films: [createCourseFilm(run.course, vehicles, definition, coursePictures, subjects.course, random), race],
     dispose: () => run.dispose(),
   };
 }

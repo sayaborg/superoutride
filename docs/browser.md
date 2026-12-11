@@ -464,8 +464,10 @@ SETTINGS' entries are MASTER, MUSIC and EFFECTS with their volumes, which LEFT a
 0–100 (to the adjacent multiple of 5, stopping at the ends), CAR CAMERA and BIKE CAMERA (FACING or MOVING; [camera
 yaw](architecture.md#camera-and-fixed-metric)) for runs with a vehicle of that form, CAR STEERING and BIKE STEERING
 (FRONT or CENTER), CAR STEERING USE and BIKE STEERING USE (100%, 95% and 90%; [steering
-rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW DOWN](#slow-down)) and CARD DESIGN
-([card styles](#card-styles)), the choices wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
+rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW DOWN](#slow-down)), COURSE PICTURES
+(BOARD, the course pictures drawn as boards in the road's section, or NORMAL, every picture at its full width;
+[Sprites and Painter](architecture.md#sprites-and-painter)) and CARD DESIGN ([card styles](#card-styles)), the choices
+wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS' card is to show the keyboard, touch and gamepad controls once its contents are designed.
 CLEAR RECORDS? offers NO (first) and YES: YES empties the records, saves the player record with its settings unchanged
 and returns to SETTINGS, as NO and BACK do. The player record is the one owner of every volume. Each change, from
@@ -937,7 +939,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 ## Player record
 
 [`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: a
-localStorage entry `super-outride-player` holding `{ "version": 10, "settings": { … }, "records": { … } }`. The
+localStorage entry `super-outride-player` holding `{ "version": 11, "settings": { … }, "records": { … } }`. The
 composition root opens it once at page load; shell controls read the admitted settings and records and change them only
 through the record.
 
@@ -949,6 +951,7 @@ through the record.
 | `cameras`          | `car` and `bike`, each `FACING` or `MOVING`: what the camera yaw follows for that form; default `FACING` and `MOVING` (`DEFAULT_CAMERAS`)                                                       |
 | `steering`         | `car` and `bike`, each `{ "reference": "front" or "center", "utilization": 1, 0.95 or 0.9 }`: the player's steering rule for that form; default `center` and 0.95 for both (`DEFAULT_STEERING`) |
 | `slowDown`         | Whether the HUD shows SLOW DOWN; default `true` (ON)                                                                                                                                            |
+| `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
 
 `records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class. A key is the JSON array
 `[series ID, class ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
@@ -977,15 +980,14 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 10 with exactly these keys and value types, and version 9 with one more setting,
-`engineSoundQuality` (the choice between the engine's former kernels; K, 2026-11-24), which is dropped without notice
-whatever its value; there are no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 11 with exactly these keys and value types, and version 10 without `coursePictures` (K,
+2026-12-11), which is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the
 game continues. SETTINGS and the DEV volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves
-the cameras, steering and SLOW DOWN, and a run reads its vehicle form's camera and steering rule and SLOW DOWN when it
-is assembled. The race
+the cameras, steering, SLOW DOWN and COURSE PICTURES, and a run reads its vehicle form's camera and steering rule, SLOW
+DOWN and COURSE PICTURES when it is assembled, as the attract demo reads COURSE PICTURES. The race
 applies the player's steering rule only while the player's own input reaches the player's vehicle; whenever a driver
 drives it (the run driver on request, the takeover after GOAL) it drives by that driver's rule, switching at once.
 Steering is no record condition: it changes no record key or identity, and a run with any steering choice is a

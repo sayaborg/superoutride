@@ -7,6 +7,7 @@ import {
   type PlayerRecord,
   type VolumeName,
 } from './player-record.js';
+import { COURSE_PICTURE_DRAWINGS } from '../view/course-sprite.js';
 import type { VehicleForm } from '../vehicle/definition-document.js';
 import { STEERING_REFERENCES, type SteeringRule } from '../vehicle/steering-rule.js';
 
@@ -57,7 +58,8 @@ function stepVolume(value: number, by: -1 | 1): number {
  * SETTINGS' cards, one a setting, each showing its value, which UP (the next, or more) and DOWN change and the player
  * record keeps: MASTER, MUSIC and EFFECTS volumes in steps of five, stopping at 0 and 100 and applied at once through
  * `setVolume`; CAR CAMERA and BIKE CAMERA (FACING or MOVING); CAR STEERING and BIKE STEERING (FRONT or CENTER); CAR
- * STEERING USE and BIKE STEERING USE (100%, 95% or 90%); SLOW DOWN (ON or OFF), the choices wrapping; CARD DESIGN, the
+ * STEERING USE and BIKE STEERING USE (100%, 95% or 90%); SLOW DOWN (ON or OFF); COURSE PICTURES (BOARD or NORMAL),
+ * the choices wrapping; CARD DESIGN, the
  * cards' style while their design is tried (K, 2026-11-12), which lasts for the page and no record keeps; then CONTROLS
  * and CLEAR RECORDS, whose CONFIRM opens their own rows. CONFIRM on a value does nothing. While the MUSIC card is in focus,
  * `audition` plays a track.
@@ -123,6 +125,14 @@ export function settingCards(
       'SLOW DOWN',
       () => (player.settings.slowDown ? 'ON' : 'OFF'),
       () => player.updateSettings({ slowDown: !player.settings.slowDown }),
+    ),
+    value(
+      'COURSE PICTURES',
+      () => player.settings.coursePictures,
+      (by) =>
+        player.updateSettings({
+          coursePictures: stepChoice(COURSE_PICTURE_DRAWINGS, player.settings.coursePictures, by),
+        }),
     ),
     value('CARD DESIGN', () => cardStyle.current().name, cardStyle.step),
     { name: 'CONTROLS', confirm: () => (open.controls(), 'confirm' as const) },

@@ -25,7 +25,7 @@ const place = (heading, lies) => ({
   asset: lies ? { ...asset, lies: true } : asset,
   ...(heading !== undefined && { heading }),
 });
-const visible = (sprite) => collectVisibleCourseSprites([sprite], camera, 1, 100)[0];
+const visible = (sprite, drawing = 'BOARD') => collectVisibleCourseSprites([sprite], camera, 1, 100, drawing)[0];
 const draw = (sprite) => {
   const surface = new SoftwareSurface(320, 240);
   surface.clear(0);
@@ -68,8 +68,33 @@ test('a board in a section turned by θ keeps its base point and height and shri
   for (const [row, count] of facingRows) assert.ok(Math.abs(turnedRows.get(row) - count / 2) <= 1, `row ${row}`);
 });
 
-test('a board seen edge on or from behind is not drawn; a lying picture keeps its width', () => {
+test('a picture that all lies is a board alike: as before at θ = 0, narrower across alone by cos θ', () => {
+  const theta = Math.PI / 4;
+  const facing = visible(place(camera.yaw, true)),
+    turned = visible(place(camera.yaw + theta, true)),
+    former = visible(place(undefined, true));
+  assert.equal(facing.widthRatio, 1);
+  assert.deepEqual(draw(facing), draw(former));
+  assert.ok(Math.abs(turned.widthRatio - Math.cos(theta)) < 1e-12);
+  const bounds = scaledSpriteBounds(turned.asset, turned.projection.scale, turned.widthRatio),
+    full = scaledSpriteBounds(former.asset, former.projection.scale);
+  assert.equal(bounds.top, full.top);
+  assert.equal(bounds.bottom, full.bottom);
+  assert.ok(Math.abs(bounds.left - full.left * Math.cos(theta)) < 1e-9);
+});
+
+test('a board seen edge on or from behind is not drawn', () => {
   assert.equal(visible(place(camera.yaw + Math.PI / 2 + 0.01)), undefined);
   assert.equal(visible(place(camera.yaw + Math.PI)), undefined);
-  assert.equal(visible(place(camera.yaw + Math.PI / 3, true)).widthRatio, 1);
+  assert.equal(visible(place(camera.yaw + Math.PI, true)), undefined);
+});
+
+test('NORMAL draws every picture at its full width, as pictures were drawn before boards', () => {
+  for (const lies of [false, true])
+    for (const heading of [camera.yaw + Math.PI / 3, camera.yaw + Math.PI]) {
+      const normal = visible(place(heading, lies), 'NORMAL'),
+        former = visible(place(undefined, lies), 'NORMAL');
+      assert.equal(normal.widthRatio, 1);
+      assert.deepEqual(draw(normal), draw(former));
+    }
 });

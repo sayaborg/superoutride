@@ -585,15 +585,19 @@ A board whose image extends sideways (`extend`, [Image assets](image-assets.md#c
 its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: its full
 size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
 
-A course image stands as a board in the road's section at its base point's station. The projection draws that section
-as one screen row, its lateral extent foreshortened by `cos θ`, θ the road's plan heading there less the camera's yaw;
-the board is drawn across at `cos θ · f/d` px/m and down at `f/d` px/m, its base point where it projects, so a picture
-that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera looking back reads θ
-on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read once, when the picture is placed. Its
-lying rows, its repetitions when it extends sideways and its shadow are drawn at the same width, as is a window's
-picture ([Ground and background](#ground-and-background)); a board seen edge on or from behind, `cos θ ≤ 0`, is not
-drawn. Every other picture keeps its width: a vehicle's, a tire puff's, an explosion's and its pieces', a knocked
-object's once it flies, and an image that all lies.
+Every picture with a road heading is a board in the road's section at its base point's station: a course image,
+standing, lying or both, a window's picture ([Ground and background](#ground-and-background)) and a movable object's
+while it stands. Every point of that section has one depth, so the projection draws the section as one screen row and a
+point `ℓ` metres across it `ℓ cos θ · f/d` pixels from its base point, θ the road's plan heading there less the
+camera's yaw: a board is drawn across at `cos θ · f/d` px/m and down at `f/d` px/m, its base point where it projects,
+and a picture that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera
+looking back reads θ on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read
+once, when the picture is placed. A picture's parts differ only down: its standing and lying rows, its repetitions when
+it extends sideways and its shadow share its width. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn:
+its section has turned from the camera as the road does where it is no longer seen. A picture without a road heading
+keeps its width: a vehicle's and its shadow, a tire puff's, an explosion's and its pieces', and a knocked object's once
+it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
+full width instead; a run and the attract demo read it when they are assembled.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading

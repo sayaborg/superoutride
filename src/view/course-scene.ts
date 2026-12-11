@@ -8,7 +8,7 @@ import { cameraDistance, type CameraState } from './camera.js';
 import { CAMERA_DEFINITION } from './camera-definition.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import { createRenderWorkspace, renderDriving, type RenderMeasurements, type ShownPicture } from './renderer.js';
-import type { CourseSprite } from './course-sprite.js';
+import type { CoursePictureDrawing, CourseSprite } from './course-sprite.js';
 import type { SpriteAsset } from '../image/sprite.js';
 import type { VehicleSpriteImages } from '../vehicle/vehicle-sprite-set.js';
 import { createCourseWorld } from '../race/course-world.js';
@@ -33,13 +33,15 @@ const loadingWindow = (looksBack: boolean): CourseLoadingWindow =>
 
 /**
  * The race's course world plus its rendering, shared by browser, tools, scenarios and smoke checks; `looksBack` when
- * its onlooker has cameras looking back (a watched run's).
+ * its onlooker has cameras looking back (a watched run's); its course pictures drawn by `coursePictures`, the player's
+ * COURSE PICTURES setting, as boards unless it says otherwise.
  */
 export function createCourseScene(
   section: CompiledSection,
   gates: CompiledCourse['gates'],
   vehicles: readonly CompiledVehicleDefinition[],
   looksBack = false,
+  coursePictures: CoursePictureDrawing = 'BOARD',
 ) {
   const runtime = createCourseWorld(section, gates, vehicles, loadingWindow(looksBack));
   const rendering = createCourseRouteVisualReaders(runtime.window);
@@ -220,6 +222,7 @@ export function createCourseScene(
           terrainParameters: terrain,
           worldSprites: shown,
           walls: view.walls,
+          coursePictures,
         },
         { ground: view.ground, workspace: renderWorkspace },
         measurements,

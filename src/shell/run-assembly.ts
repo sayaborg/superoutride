@@ -285,8 +285,9 @@ async function assembleCourseRun(
   ) => {
     // The composition root alone draws randomness: every assembly, a DEV rebuild included, takes a new seed from it.
     const setup = prepared.resolve(page.drawSeed(), tuned);
-    // A watched run's onlooker also looks back, so its window keeps the drawing depth behind the field.
-    const scene = createCourseScene(course.entry, course.gates, vehicles, watched);
+    // A watched run's onlooker also looks back, so its window keeps the drawing depth behind the field. Its course
+    // pictures are drawn by the player's COURSE PICTURES, read once as the camera is.
+    const scene = createCourseScene(course.entry, course.gates, vehicles, watched, page.player.settings.coursePictures);
     // The player drives by its own steering rule for the vehicle's form, read once as the camera's is.
     const race = createCourseRace({
       setup,
