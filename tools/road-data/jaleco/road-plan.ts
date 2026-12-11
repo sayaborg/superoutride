@@ -8,6 +8,7 @@ import {
   arcPlan,
   crossingStreets,
   meetingsWithP,
+  onesWithP,
   secondRoad,
   type ArcPlanLimits,
   type ArcRecord,
@@ -30,8 +31,9 @@ export const arcRecord = (r: RoadPlanRecord): ArcRecord => ({
 
 /**
  * A stage's plan to `end`: road 2's table laid as P (K, 2026-11-09), and road 1 beside it from its own table, each
- * record checked within `limits` but where road 1 jumps back onto P, no arc tighter than `least` (metres,
- * `leastLaneRadius`) at `metres` a position; and the streets that cross at a turn of P's (`streets`).
+ * record checked within `limits` but where road 1 jumps back onto P and where each changes road (`changes`: its records
+ * from there the other road's), no arc tighter than `least` (metres, `leastLaneRadius`) at `metres` a position; and the
+ * streets that cross at a turn of P's (`streets`).
  */
 export function twoRoadPlan(
   road1: readonly RoadPlanRecord[],
@@ -40,10 +42,11 @@ export function twoRoadPlan(
   metres: number,
   least: (from: number, to: number, side: 'left' | 'right') => number,
   limits: ArcPlanLimits,
+  changes: readonly number[] = [],
 ) {
   const [p, q] = [road2, road1].map((records) => records.map(arcRecord));
-  const pPlan = arcPlan(p!, end, metres, least, limits);
-  const qPlan = arcPlan(q!, end, metres, least, limits, meetingsWithP(p!, q!, end));
+  const pPlan = arcPlan(p!, end, metres, least, limits, changes);
+  const qPlan = arcPlan(q!, end, metres, least, limits, [...meetingsWithP(p!, q!, end), ...changes]);
   return {
     p: pPlan,
     road1: qPlan,
@@ -51,6 +54,10 @@ export function twoRoadPlan(
     streets: (turn: ArcTurn) => crossingStreets(p!, pPlan, turn),
   };
 }
+
+/** Where a stage's two roads lie at one place to `end`: the runs of road 1's records one with road 2's (`onesWithP`). */
+export const roadsTogether = (road1: readonly RoadPlanRecord[], road2: readonly RoadPlanRecord[], end: number) =>
+  onesWithP(road2.map(arcRecord), road1.map(arcRecord), end);
 
 /**
  * A turn the original shows at right angles (K, 2026-11-15): about the start of the record at `at`, to `side`, laid as

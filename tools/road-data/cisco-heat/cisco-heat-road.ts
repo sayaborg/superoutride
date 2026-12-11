@@ -4,7 +4,7 @@
  * each stage's goal and checkpoint, and a road position's length; each table found by the instruction that reads it.
  */
 import { instruction, long, word } from '../cpu/program-words.js';
-import { heldStretches, type HeldStretch, type RoadTablesAt } from '../jaleco/road-tables.js';
+import { heldStretches, type HeldStretch, type RoadNumber, type RoadTablesAt } from '../jaleco/road-tables.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
 
@@ -103,6 +103,122 @@ export function ciscoHeatHeld(main: Uint8Array, stage: number): readonly HeldStr
   instruction(main, 0x5d92, [0x2d58, 0x0058, 0x2d50, 0x005c], "the roads' lists (+0x58, +0x5C)");
   instruction(main, 0x7718, [0x206e, 0x0058, 0x3028, 0x0008, 0x0800, 0x0001], "road 1's hold (btst #1)");
   return heldStretches(main, 0x2210 + ((disp << 16) >> 16), stage);
+}
+
+/** Why the car changes road where it does: the stage's start, a hold, the two roads at one place, or a corner. */
+export type CarRoadCause = 'start' | 'hold' | 'together' | 'corner';
+
+/** A stretch the car is on a road over, positions `[from, to)`, and what puts it on that road at `from`. */
+export interface CarRoadStretch extends HeldStretch {
+  readonly cause: CarRoadCause;
+}
+
+/** How far ahead of a right angle the main program takes the corner, positions (M 0x61F6, 0x623C). */
+const CORNER_AHEAD = 0x4e20;
+/** The ticks it lets pass after a corner and at STAGE 5's start before the road's rule runs again (M 0x6396, 0x5C06). */
+const CORNER_TICKS = 3;
+const START_TICKS = 10;
+/** The stage the main program starts on road 1 (`$f011a` 4, M 0x5BF4): STAGE 5. */
+const START_STAGE = 4;
+/** A plan record of the main program's first two lists: 12 bytes, its start at +4 and its flags at +0xA. */
+const PLAN_BYTES = 12;
+/** A plan record's flags: bit 15 lets the car onto its road, bit 14 marks a right angle. */
+const ONTO_FLAG = 0x8000;
+const CORNER_FLAG = 0x4000;
+
+/**
+ * The road the main program puts its car on along stage `stage` to `end` ([CISCO HEAT road
+ * data](../../../docs/cisco-heat-road-data.md#the-road-its-car-is-on)): its car at its road's centre at `speed`
+ * positions a tick, the two roads at one place over `together`. The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1
+ * and 0 on road 2: 0 at a stage's start, 1 in STAGE 5 with its rule waiting 10 ticks (M 0x5BF0 to 0x5C06). Each tick
+ * (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: its +0x54 to the record of road 2's plan starting
+ * next), the road's rule (M 0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0) and its ticks are past
+ * (`$f026e`): a hold of road 1 (+0x58, flags' bit 1) puts it on road 1, else one of road 2 (+0x5C) on road 2; else road
+ * 2's centre at the car's row as near the screen's middle as road 1's or nearer (`$903ae`, `$983ae`, from 0x180) and
+ * that record of road 2's letting it on (+0xA bit 15) put it on road 2, or road 1's nearer and the next record of road
+ * 1's plan (+0x50) likewise on road 1. A car at its road's centre so leaves road 1 for road 2 only where the two lie at
+ * one place, and road 2 for road 1 only by a hold or a corner. A corner (M 0x619C to 0x63B4) is taken from
+ * `CORNER_AHEAD` before a record of road 1's plan marked a right angle (+0xA bit 14), the road's rule not run until its
+ * turn ends on road 1 (M 0x6382), here at the corner, the rule then waiting 3 ticks. Each change lies where what makes
+ * it begins, the rule's ticks positions at `speed`.
+ */
+export function ciscoHeatCarRoads(
+  main: Uint8Array,
+  stage: number,
+  end: number,
+  speed: number,
+  together: readonly { readonly from: number; readonly to: number }[],
+): readonly CarRoadStretch[] {
+  if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
+    throw new RangeError(`CISCO HEAT has no stage ${stage}`);
+  if (!(speed > 0)) throw new RangeError(`A car's speed is ${speed}`);
+  const [disp] = instruction(main, 0x220e, [0x41fa, null], "the main's lists of the roads (lea pc)");
+  instruction(main, 0x5d84, [0x41f9, 0x000f, 0x0240, 0x2d58, 0x0050, 0x2d58, 0x0054], "the car's lists (+0x50, +0x54)");
+  instruction(main, 0x5bf0, [0x426e, 0x0014, 0x0c79, 0x0004, 0x000f, 0x011a], "its road at the start (clr, STAGE 5's)");
+  instruction(main, 0x5c00, [0x3d7c, 0x0001, 0x0014, 0x33fc, START_TICKS], "STAGE 5's (road 1, its ticks)");
+  instruction(main, 0x76ee, [0x4a79, 0x000f, 0x025e, 0x6600], 'no corner taken (tst.w $f025e)');
+  instruction(main, 0x7738, [0x3039, 0x0009, 0x03ae, 0x0440, 0x0180], "road 2's centre from the middle ($903ae)");
+  instruction(main, 0x7748, [0x3239, 0x0009, 0x83ae, 0x0441, 0x0180], "road 1's centre from the middle ($983ae)");
+  instruction(main, 0x7758, [0xb240, 0x6400], 'road 2 as near or nearer (cmp.w, bcc)');
+  instruction(main, 0x77a2, [0x206e, 0x0054, 0x4a68, 0x000a, 0x6a00], "road 2's plan lets it on (tst.w $a, bpl)");
+  instruction(main, 0x61f6, [0x0680, 0x0000, CORNER_AHEAD], "a corner's look ahead (addi.l)");
+  instruction(main, 0x6222, [0x3229, 0x000a, 0x0241, CORNER_FLAG], "a corner's mark (andi.w #$4000)");
+  instruction(main, 0x6382, [0x3d7c, 0x0001, 0x0014, 0x4279, 0x000f, 0x025e], 'its turn ends on road 1');
+  instruction(main, 0x6396, [0x33fc, CORNER_TICKS, 0x000f, 0x026e], "its rule's ticks after it");
+  const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
+  const lists = [0, 4, 8].map((k) => long(main, table + k));
+  // Road 1's plan list and road 2's: its starts and flags, each list to the next.
+  const [plan1, plan2] = ([0, 1] as const).map((k) => {
+    const out: { start: number; flags: number }[] = [];
+    for (let at = lists[k]!; at + PLAN_BYTES <= lists[k + 1]!; at += PLAN_BYTES)
+      out.push({ start: long(main, at + 4), flags: word(main, at + 10) });
+    return out;
+  }) as [{ start: number; flags: number }[], { start: number; flags: number }[]];
+  const held = ciscoHeatHeld(main, stage);
+  const holds = (road: RoadNumber, p: number) => held.some((h) => h.road === road && h.from <= p && p < h.to);
+  const atOne = (p: number) => together.some((t) => t.from <= p && p < t.to);
+  const letsOnto2 = (p: number) => ((plan2.find((r) => r.start > p)?.flags ?? 0) & ONTO_FLAG) !== 0;
+  const corners = plan1.filter((r) => r.flags & CORNER_FLAG).map((r) => r.start);
+  // Where what the rule reads may change: its holds, the roads' meeting and parting, road 2's records and the corners.
+  const events = new Set([
+    0,
+    ...held.flatMap((h) => [h.from, h.to]),
+    ...together.flatMap((t) => [t.from, t.to]),
+    ...plan2.map((r) => r.start),
+    ...corners.flatMap((c) => [c - CORNER_AHEAD, c]),
+  ]);
+  let road: RoadNumber = stage === START_STAGE ? 1 : 2;
+  let waits = stage === START_STAGE ? START_TICKS * speed : 0;
+  let corner: number | null = null;
+  const out: CarRoadStretch[] = [{ road, from: 0, to: end, cause: 'start' }];
+  const put = (onto: RoadNumber, p: number, cause: CarRoadCause) => {
+    if (onto === road) return;
+    road = onto;
+    out[out.length - 1] = { ...out.at(-1)!, to: p };
+    out.push({ road, from: p, to: end, cause });
+  };
+  events.add(waits);
+  const order = () => [...events].filter((p) => p >= 0 && p < end).sort((a, b) => a - b);
+  let last = -1;
+  for (let k = 0, at = order(); k < at.length; k++) {
+    const p = at[k]!;
+    if (corner !== null) {
+      if (p < corner) continue;
+      put(1, corner, 'corner');
+      [last, corner, waits] = [corner, null, corner + CORNER_TICKS * speed];
+      events.add(waits);
+      at = order();
+      continue;
+    }
+    if (p >= waits) {
+      if (holds(1, p)) put(1, p, 'hold');
+      else if (holds(2, p)) put(2, p, 'hold');
+      else if (road === 1 && atOne(p) && letsOnto2(p)) put(2, p, 'together');
+    }
+    const ahead = corners.find((c) => c - CORNER_AHEAD <= p && p <= c && c > last);
+    if (ahead !== undefined) corner = ahead;
+  }
+  return out;
 }
 
 /** A stage's turn at right angles: its marked record's start, positions, and its side. */

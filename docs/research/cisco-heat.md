@@ -108,6 +108,31 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   within 1.5 positions of its records' heights record by record (`arcRoad`).
 - **Held stretches.** As the study found, and past each goal, both roads, stretches its last records hold (not
   courses').
+
+## The road its car is on
+
+- **Its word.** The player's +0x14, 1 on road 1 and 0 on road 2, copied to `$f0218` each tick (M 0x706A, 0x7072) and
+  so to both road CPUs with the bytes from 0xF0202 (their `$c00b6`; R1 flips it, R1 0x144C, so that each reads whether
+  the car is on its own road). It is set at a stage's start (M 0x5BF0: 0, but 1 in STAGE 5, `$f011a` 4, with `$f026e`
+  10), at a restart from its table (M 0x5BB8), by the road's rule (M 0x7772, 0x77B6), at a corner's turn's end (M
+  0x6382: 1) and where the car reaches the screen's edge within a turn (M 0x6782: 0, from M 0x66CC and 0x66FC). M 0xB73E
+  to 0xBEB6 write the other cars' +0x14, not the player's.
+- **The tick's order.** M 0x5F50 moves the car's lists on (M 0x5DF8: +0x50 and +0x54, a record a tick, to the first
+  starting after its position), M 0x5F54 runs the road's rule (M 0x76EE), M 0x5F58 the corner (M 0x619C), M 0x5F68
+  copies the word (M 0x706A).
+- **The road's rule** (M 0x76EE to 0x77E0). It runs only with `$f025e` 0 (no corner taken) and `$f0024` 4; while
+  `$f026e` is not 0 it takes 1 from it and does no more. A hold of road 1 (+0x58's record, +8 bit 1) puts the car on
+  road 1 (M 0x7718), else one of road 2 (+0x5C's) on road 2 (M 0x7728). Else it takes each road's centre at the car's
+  row from its road CPU's shared word 0x3AE (`$903ae` the second road CPU's, `$983ae` the first's) less 0x180, as a
+  distance from the screen's middle: road 2's as near as road 1's or nearer (`cmp.w`, `bcc`, unsigned) goes to M 0x77A2,
+  which puts the car on road 2 where +0x54's record's +0xA is negative and the car is on road 1; else M 0x775E puts it
+  on road 1 where +0x50's is negative and it is on road 2. Changing road it adds the difference of the two centres to
+  `$f0208` and its negative to `$30(a6)`, the car's place across.
+- **Open.** Where a corner's turn ends: it is made at a quarter turn of the player's steering ([the
+  turn](#its-right-angles)), its place along the road past the corner not read. Which road the board shows where the
+  two lie at one place: MAME's description draws the second layer over the first; the road CPUs branch on the car's
+  road (R1 0x158C, 0x16B0, 0x19F8, 0x1A5E, 0x2A06, 0x2AFE), those read being the horizon's height and a corner's cross
+  street, the rest not read.
 - **The speedometer.** M 0x15CBA holds the speed (`$f319a`, 16.16) within 0 and 0xA00000 and takes four times its whole
   units (0 to 640) as its index into M 0x3B00, three words an index, each the offset of a digit's picture in M 0x15EBA's
   table (0 a blank, 4(k + 1) digit k); the speeds there are ⌊index × 7/16⌋ but at 24 multiples of 16, one less, 280 km/h
@@ -132,7 +157,8 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   takes back by `$64(a6)` a tick. What `$f0222` moves is not read.
 - **The mark.** A first list's record whose last word has bit 14 set is a right angle at its start, a cross street's
   record (kind 22); bit 11 set (0x78xx) turns it left, bit 10 (0x74xx) right. Bit 15 marks records 500 positions before
-  some of the tables' heading jumps (STAGES 4 and 5); what reads it is not read.
+  some of the tables' heading jumps (STAGES 4 and 5): the road's rule lets the car onto that road where the next record
+  of its plan has it ([the road its car is on](#the-road-its-car-is-on)).
 - **The turn.** M 0x619C looks 20,000 positions ahead for a marked record (`$f025e`, its start to `$f0270`, its side to
   `$f0276`). From 0x180 positions before its start the player's steering (`$26(a6)`, at least 0x24 a tick) adds four
   times itself to an angle (`$f021e`), whose sine and cosine (M 0x2DC0) go to `$f0262` and `$f0264`; at a quarter turn

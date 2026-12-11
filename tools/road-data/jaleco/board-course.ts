@@ -185,8 +185,8 @@ export interface BoardSprite {
 
 /**
  * Which of the original's roads the course takes where: P is road 2 but from `switchAt` on, road 1 there; `course(p)` the
- * original's road the course takes at `p`, its held road or P; `original(road, p)` the original's road a course's road
- * (2 P, 1 the other) is at `p`.
+ * original's road the course takes at `p`, its held road or road 2; `original(road, p)` the original's road a course's
+ * road (2 P, 1 the other) is at `p`.
  */
 export interface BoardCourseRoads {
   readonly switchAt: number;
@@ -254,7 +254,7 @@ export interface BoardStage {
   /** A road position and a unit across, metres. */
   readonly metres: number;
   readonly across: number;
-  /** The stretches the original holds the car on a road over; elsewhere road 2. */
+  /** The stretches the original holds the car on a road over, the course's road there; elsewhere road 2. */
   readonly held: readonly HeldStretch[];
   readonly grid: readonly BoardGridSlot[];
   readonly lanes: ReturnType<typeof lanesOverTwoRoads>;
@@ -311,20 +311,21 @@ export function layBoardCourse(stage: BoardStage) {
     const corner = stage.rightAngles.find((a) => from <= a.at && a.at <= to);
     return corner ? (radii.get(corner.at) ?? reach) : reach;
   };
-  const planOf = (one: readonly RoadPlanRecord[], p: readonly RoadPlanRecord[]) =>
-    twoRoadPlan(one, p, end, metres, leastAt, stage.planLimits);
+  const planOf = (one: readonly RoadPlanRecord[], p: readonly RoadPlanRecord[], changes: readonly number[] = []) =>
+    twoRoadPlan(one, p, end, metres, leastAt, stage.planLimits, changes);
   // Its roads' records, each right angle turned by its degrees.
   const tabled = stage.roads.map((r) => rightAngled(r.plan, stage.rightAngles)) as [
     readonly RoadPlanRecord[],
     readonly RoadPlanRecord[],
   ];
-  // Its plan: road 2 as P, road 1 beside it; but where the original holds the car on road 1 after road 1 has left P for
-  // good, the course follows road 1 from where it left, road 2 the other road from there (K, 2026-11-12).
+  // Its plan: road 2 as P, road 1 beside it; but where the course is on road 1 after road 1 has left P for good, P is
+  // road 1 from the first of its records there, road 2 the other road from there.
   const leftAt = (planned: ReturnType<typeof planOf>) =>
     planned.beside.partings.find((g) => !g.meets)?.from ?? Infinity;
   const first = planOf(tabled[0], tabled[1]);
-  const switchAt = stage.held.some((h) => h.road === 1 && h.from >= leftAt(first) && h.from < end)
-    ? leftAt(first)
+  const onto = stage.held.find((h) => h.road === 1 && h.to > leftAt(first) && h.from < end);
+  const switchAt = onto
+    ? (tabled[0].find((r) => r.start >= Math.max(onto.from, leftAt(first)))?.start ?? Infinity)
     : Infinity;
   const original = (road: RoadNumber, p: number): RoadNumber => (p >= switchAt ? (road === 1 ? 2 : 1) : road);
   const [road1, road2] = ([1, 2] as const).map((road) => ({
@@ -362,15 +363,19 @@ export function layBoardCourse(stage: BoardStage) {
     const angle = (corner.degrees * Math.PI) / 180;
     radii.set(corner.at, Math.max(reach, Math.min(CROSSING_RADIUS, (2 * (room - 1) * metres) / angle)));
   }
-  const once = planOf(...records);
+  // Where P changes road, each road's plan goes on from where it reaches, its jump from the table reported.
+  const roadChanges = switchAt < Infinity ? [switchAt] : [];
+  const once = planOf(...records, roadChanges);
   // The road the original holds the car on, where it does, as the course's road: P or the other.
-  const held = stage.held.map((h) => ({ ...h, road: h.from >= switchAt ? (h.road === 1 ? 2 : 1) : h.road }) as const);
-  const heldOn = (p: number): RoadNumber => held.find((h) => h.from <= p && p < h.to)?.road ?? 2;
-  // The other road, where it leaves P and never meets it again, is the road not taken from where the original holds the
-  // car on P after it, or from where it leaves.
+  const heldOn = (p: number): RoadNumber => original(stage.held.find((h) => h.from <= p && p < h.to)?.road ?? 2, p);
+  // The other road, where it leaves P and never meets it again, is the road not taken from where the course is on P
+  // after it.
   const leaving = once.beside.partings.find((g) => !g.meets);
   const leavesAt = leaving
-    ? Math.max(leaving.from, held.find((h) => h.road === 2 && h.from >= leaving.from)?.from ?? leaving.from)
+    ? ([leaving.from, ...stage.held.flatMap((h) => [h.from, h.to]), switchAt]
+        .filter((p) => p >= leaving.from && p < end)
+        .sort((a, b) => a - b)
+        .find((p) => heldOn(p) === 2) ?? Infinity)
     : Infinity;
   // No turn bends tighter than the course reaches on its inside there: its reach, or its limit beyond road 1's centre
   // where road 1 lies on that side of P before it is the road not taken, so that no limit folds past a turn's centre.
@@ -389,7 +394,7 @@ export function layBoardCourse(stage: BoardStage) {
   let plan = once;
   for (let pass = 0; ; pass++) {
     if (pass === PLAN_PASSES) throw contractUnmet(`${name}'s plan does not keep its turns' least radii`);
-    const next = twoRoadPlan(...records, end, metres, insideOf(plan), stage.planLimits);
+    const next = twoRoadPlan(...records, end, metres, insideOf(plan), stage.planLimits, roadChanges);
     const keeps =
       JSON.stringify([next.p.elements, next.road1.elements]) === JSON.stringify([plan.p.elements, plan.road1.elements]);
     plan = next;
@@ -702,7 +707,8 @@ export function layBoardCourse(stage: BoardStage) {
   ];
   const sectionCuts = [
     ...plan.beside.partings.flatMap((g) => [g.from, g.to]),
-    ...held.flatMap((h) => [h.from, h.to]),
+    ...stage.held.flatMap((h) => [h.from, h.to]),
+    switchAt,
     ...stage.cuts,
     // A right angle: the road on either side of it comes near itself; its turn a Section either side of its middle.
     ...stage.rightAngles.map((a) => a.at),

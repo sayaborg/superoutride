@@ -59,6 +59,41 @@ The main program holds the car on a road where its lists of the roads' records s
 record, its end at +4 and its flags at +8), a record whose flags' bit 1 is set holding the car on its road from the end
 of the record before to its own end; each list's first record ends at 0, before the road.
 
+### The road its car is on
+
+The main program keeps the road its car is on (`ciscoHeatCarRoads`) in the player's +0x14, copied each tick to
+`$f0218` (M 0x706A): 1 road 1, 0 road 2. It is 0 at a stage's start, but 1 in STAGE 5, whose rule then waits 10 ticks
+(M 0x5BF0 to 0x5C06). Each tick (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: +0x50 and +0x54 to the
+records of road 1's and road 2's plans, the main's first two lists, 12 bytes a record, starting next), its rule (M
+0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0), the game runs (`$f0024` 4) and its wait (`$f026e`) is
+past:
+
+1. a hold of road 1 (+0x58, its flags' bit 1) puts it on road 1 (M 0x7718);
+2. else a hold of road 2 (+0x5C) on road 2 (M 0x7728);
+3. else road 2's centre at the car's row (`$903ae`, the second road CPU's) as near the screen's middle (0x180) as road
+   1's (`$983ae`) or nearer and +0x54's flags (+0xA) negative put it on road 2 (M 0x77A2), or road 1's nearer and
+   +0x50's negative on road 1 (M 0x775E).
+
+Changing road it adds the two roads' centres' difference to the car's place across (`$f0208`, M 0x7780, 0x77C0), so
+that the car stays where it is on the screen. A corner (M 0x619C to 0x63B4) is taken from 20,000 positions before a
+record of road 1's plan marked a right angle (+0xA bit 14, M 0x61F6 to 0x6260, `$f025e` set), and its turn ends with
+the car on road 1, `$f025e` cleared and the rule waiting 3 ticks (M 0x6382 to 0x6396); it changes road besides only
+where the car reaches the screen's edge within its turn (M 0x66AA, 0x6782). No other routine writes the player's +0x14
+but its restart (M 0x5BB8).
+
+The course takes this road ([its road](#its-conversion)): its car at its road's centre at its top speed, where the
+two roads lie at one place where road 1's record is one with road 2's (`roadsTogether`). Such a car leaves road 1 for
+road 2 only where the two lie at one place, and road 2 for road 1 only by a hold or a corner; a corner's turn is taken
+to end at its corner, where it ends past it as the car turns being open. Each stage's road:
+
+| Stage | Road 2                                                             | Road 1                                                                |
+| ----- | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1     | 0 to 167,384                                                       | from the corner at 167,384                                            |
+| 2     | 0 to 92,476                                                        | from the corner at 92,476                                             |
+| 3     | 0 to 26,418                                                        | from the corner at 26,418                                             |
+| 4     | 0 to 31,248, 120,000 to 173,744 (a hold) and from 188,496 (a hold) | 31,248 to 120,000 and 173,744 to 188,496, from corners                |
+| 5     | 45,378 (a hold) to 164,732, and 201,356 (one place) to 507,330     | 0 to 45,378, 164,732 (a corner) to 201,356, and from 507,330 (a hold) |
+
 Its main program holds each stage's goal (M 0x224E: 350,000 positions in STAGE 1, 600,000 in the others), which ends the
 stage where the car's position plus 90 reaches it (M 0x17B44), and its checkpoint (M 0x225C: 356,136, 312,237, 251,000
 and 336,000 in STAGES 2 to 5; STAGE 1's, at 800,000, past its goal, none). A road position is 16.2 mm (1.75 / 108 m,
@@ -284,14 +319,14 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   over more where it lies on their inside. The plan is laid again until its turns keep, road 1 lying as P turns. Where
   road 1 jumps back onto P, or is the road not taken from its Section's end, its centre jumps at a Section's cut: its
   picture and the course's limits are held at its own centre to the cut and at P's from it, so that neither sweeps
-  across. Its heights are road 2's from its tables ([its heights](#its-heights)), and road 1's where
-  the main program holds the car on road 1, a kink where it changes road by the two grades' difference there. In STAGE 5
-  road 1 leaves road 2 at 340,872 and never meets it again, and the main program holds the car on road 1 from 507,330
-  past the goal, so the course follows road 1 from 340,872, where the two are last one ([Stage
-  CS](NEXT.md#stage-cs--cisco-heat-from-the-roms), K, 2026-11-12): road 2 is its other road from there, and from 507,330
-  the road not taken, drawn as far as it heads within 60° of road 1. As a rule of the board's: where the original holds
-  the car on road 1 after it has left P for good, the course follows it from where it left, and the other road is not
-  taken from where the car is held on the course's road.
+  across. The course takes [the road its car is on](#the-road-its-car-is-on), its heights that road's from its tables
+  ([its heights](#its-heights)), a kink where it changes road by the two grades' difference there. In STAGE 5 road 1
+  leaves road 2 at 340,872 and never meets it again, and the car is on road 2 to 507,330 and on road 1 from there past
+  the goal: road 1 is the road not taken from 340,872, drawn as far as it heads within 60° of road 2, and P is road 1
+  from 507,330, where road 1 lies 220 positions (3.6 m) beside road 2; each plan goes on there from where it reaches,
+  its jump reported (`plan.jumpsBack`), and road 2 is the road not taken from there. As a rule of the board's: where
+  the course is on road 1 after it has left P for good, P is road 1 from the first of its records there, and the other
+  road is not taken from where the course is on P after it has left.
 - **Its right angles** ([Stage CS](NEXT.md#stage-cs--cisco-heat-from-the-roms), K, 2026-11-15, 2026-11-27 and
   2026-11-28). Its main program's first plan list marks them (`ciscoHeatRightAngles`,
   [research](research/cisco-heat.md#its-right-angles)): a record whose last word has bit 14 set is a turn of 90° about
@@ -346,7 +381,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   drawn by a corner, a picture's neighbouring runs of one paint are one, its colors and material its widest run's, so
   that the lines it is read from and the strips at a station keep within the format's. Each run's
   colors are its rows' past the nearest over 510 positions (`drawnEntry`) in its layer's palette as its stage loads it
-  ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
+  ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and its car changes road, and where its pictures
   change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
 - **Its two heights.** One road is driven and one height laid (K, 2026-12-11, BIG RUN's rule). Where its two roads lie
   more than `PARTED`, 0.25 m (half `FACE_STEP`, where a picture between them rounds to more than nothing), apart in
@@ -354,14 +389,11 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   does not take, beside it or the road not taken, is not drawn: in its place its ground's color, its outer runs' on
   each side of its centre, lies beneath the course's road's picture with no material (`partedGround`), and where its
   outer run is clear the far view shows. STAGE 4 parts from 512,848 to 568,240, road 1 lying with road 2 up to 16.9 m
-  below it; STAGE 5 from 507,728 to 563,248 and 577,576 to 602,000, road 2 up to 58.6 and 8.4 m above road 1, which
-  the course takes, and from 563,296 to 577,520 up to 20.5 m below it. Its course's report lists each stretch
+  below it; STAGE 5 from 422,304 to 492,312, road 1 up to 8.4 m below road 2, which the course takes, from 507,728 to
+  563,248 and 577,576 to 602,000, road 2 up to 58.6 and 8.4 m above road 1, which it takes, and from 563,296 to 577,520
+  up to 20.5 m below it. Its course's report lists each stretch
   (`parted`): the road taken, how far above it the other lies, least and most, and how far apart their centres lie
   across.
-- **Where its heights wait** (`WAITING`, K, 2026-12-12): STAGE 5 from 340,872, where its course follows road 1, to
-  507,330, where the original holds the car on it, until the original's screens say which road its car is on there
-  (Stage JX-2). There its roads do not part, its objects stand at the course's height and its 12 pictures between the
-  roads (0x441C, 422,000 to 479,000) stand as any other object.
 - **Its open edges.** Where every road drawn has its outer run on a side clear (STAGE 4 from 565,701 to its end, where
   its pictures' kinds change, road 2 from 6 to 8 and road 1 from 20 to 24; STAGE 5 from 495,294 to 556,330; STAGE 1
   from 0 to 33,988 on both sides, 209,982 to 210,606 and 302,352 to its end on its left), nothing is laid there and
@@ -371,7 +403,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   material (K, 2026-12-09); a one-line picture's and the ground beside the road by their colors (`groundMaterial`);
   under a clear run, between its roads and beyond its limits the city's `ASPHALT`, which draws no color.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
-- **Its grid** is its own car alone at its start on road 2, at the centre of the lane right of its middle (71 units).
+- **Its grid** is its own car alone at its start on the road it is on there (road 1 in STAGE 5, road 2 in the others),
+  at the centre of the lane right of its middle (71 units).
 - **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-02 and
   2026-12-08): its road's middle lies on its centre line, so the lane beside it, from that line's middle to its lane
   line's (142 units, its lane picture's), the lane nearest its middle, is `LANE_METRES`, 3.6 m, a unit across 25.4 mm;
@@ -416,10 +449,11 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   past, which the course format refuses. A standing object of any kind stands so at its first frame, its record's
   descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
 - **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
-  from 513,816 to 559,816; STAGE 5's 12 of 0x441C, from 422,000 to 479,000, wait) stand where their records put them
+  from 513,816 to 559,816; STAGE 5's 12 of 0x441C from 422,000 to 479,000) stand where their records put them
   as BIG RUN's do ([its pictures between the roads](big-run-road-data.md#its-conversion)), each a
   board of its descriptor's sprite at its record's scale across, stretched down to the two roads' height difference
-  there without mixing colors: hanging from the course's road where the other lies lower (STAGE 4's, 1 to 17 m),
+  there without mixing colors: hanging from the course's road where the other lies lower (STAGE 4's, 1 to 17 m;
+  STAGE 5's, 4 to 16.6 m, two at their own size at 422,000),
   standing on it where higher; its height rounded to `FACE_STEP`, 0.5 m, one board a descriptor, scale, height and
   mirroring, named `ciscoheat-<descriptor>-<scale>-face-<centimetres>cm`, and held at `FACE_MOST`, 4 times its
   picture's height at its own scale (none is). Where the two lie at one height it stands at its own size, as the

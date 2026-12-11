@@ -75,9 +75,9 @@ const poseOf = (r: ArcRecord): ArcPose => ({ x: r.x!, y: r.y!, heading: r.headin
  *   it is laid as a turn of the jump's angle, its curvature added to the records' either side, over the fewest whole
  *   positions alike either side of the record's start at which the curvature on each side keeps `least`, the distances
  *   along the road unchanged; between two straights, a turn of its angle alone;
- * - a record where the road, a second road, meets P again (`meets`, its starts), departing beyond `limits` from what
- *   its record before reaches, jumps back onto P: the plan starts again from it, neither a turn nor a departure, and
- *   how far it jumps is reported;
+ * - a record where the road, a second road, meets P again, or where a road's records become the other road's (`meets`,
+ *   its starts), departing beyond `limits` from what its record before reaches, jumps back onto P: the plan starts again
+ *   from it, neither a turn nor a departure, and how far it jumps is reported;
  * - the plan is laid on from the first record's heading and position, and how far it departs from the table's headings
  *   and positions where each record starts is reported, a position since the last turn or jump back, with no limit.
  * Stops where a turn takes more than the records beside it hold, two turns overlap or reach the table's start or `end`,
@@ -301,6 +301,20 @@ function oneWithP(p: readonly ArcRecord[], q: readonly ArcRecord[], end: number)
     const i = pAt.get(r.start);
     return i !== undefined && sameRecord(p[i]!, endOf(p, i), r, endOf(q, j));
   });
+}
+
+/** Where a second road `q` is one with P's `p` (`oneWithP`): its runs of such records, positions `[from, to)`. */
+export function onesWithP(p: readonly ArcRecord[], q: readonly ArcRecord[], end: number) {
+  const one = oneWithP(p, q, end);
+  const runs: { from: number; to: number }[] = [];
+  q.forEach((r, j) => {
+    if (!one[j]) return;
+    const to = j + 1 < q.length ? q[j + 1]!.start : end;
+    const last = runs.at(-1);
+    if (last && last.to === r.start) runs[runs.length - 1] = { from: last.from, to };
+    else runs.push({ from: r.start, to });
+  });
+  return runs;
 }
 
 /** Where a second road `q` meets P's `p` again: the starts of its records one with P's after one that is not. */

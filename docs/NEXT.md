@@ -226,18 +226,29 @@ where its pictures leave its sides clear and no road lies beneath, its far view 
   hanging, 1 to 17 m) boards baked as BIG RUN's, their hits gone; its objects at their own road's height; its skies'
   far view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting
   and faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.
-- CHF-2, done (K, 2026-12-12): STAGE 5 from 340,872 to 507,330 waits for Stage JX-2 (`WAITING`): no parting, no own
-  heights, its 12 pictures between the roads (0x441C) ordinary boards with their hits as before CHF. Every object on
-  the road not driven stands at that road's own centre, as the course lays it, and height; its report counts them
-  (`otherRoad`) and lists those within the course's road's limits where their road lies apart (`onCourse`), which
-  JX-2 checks against the original's screens: among them STAGE 5's signs at 44,000 to 50,700, road 1 laid 4.3 to
-  6.6 m left of the course there.
+- CHF-2, done (K, 2026-12-12): every object on the road not driven stands at that road's own centre, as the course
+  lays it, and height; its report counts them (`otherRoad`) and lists those within the course's road's limits where
+  their road lies apart (`onCourse`), which JX-2 checks against the original's screens: among them STAGE 5's signs at
+  44,000 to 50,700, road 1 laid 4.3 to 6.6 m left of the course there.
+- CHF-3, done (K, 2026-12-12, Stage JX-2): the course takes the road the main program puts its car on
+  ([the road its car is on](cisco-heat-road-data.md#the-road-its-car-is-on)), its car at its road's centre at its top
+  speed, in place of P with its holds and of STAGE 5's road 1 from 340,872 (K, 2026-11-12); P is road 1 from where the
+  course is on road 1 after road 1 has left for good (STAGE 5's 507,330, 3.6 m beside road 2), board-course's rule.
+  STAGE 5's wait (`WAITING`) is gone: road 1 parts below it from 422,304 to 492,312, and its 12 pictures between the
+  roads (0x441C) hang 4 to 16.6 m. Conversion version 14; BIG RUN, whose plan never changes road, unchanged by
+  construction. Open for Stage JX-3: where a corner's turn ends (taken at its corner); which road the board shows where
+  the two lie at one place (road 2 over road 1, as MAME's description draws them; the road CPUs read the car's road,
+  R1 0x144C, 0x19F8, 0x2A06, not read here), on which the colour before STAGES 1 to 5's first corners and STAGE 4's
+  173,744 hangs, the car at its road's centre being on road 2 there; and both roads' 18° jump at STAGE 5's 351,908,
+  laid as a turn whichever road the course takes.
 
-What remains is K's DEV check, and JX-2's answer for STAGE 5's waiting stretch. For K to look at in DEV: STAGE 4 from
-513,816 to 559,816 (the right cliff hanging, the ground below it); STAGE 4 from 565,701 to its goal (no ground at its
-sides, the far view below); STAGE 5 from 507,728 (road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520
-(road 2 below); STAGE 5 at 50,000 (road 1's signs, still before the course's road: road 1 lies there); STAGE 1 from
-its start to 33,988 and from 302,352 (its open edges).
+What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
+ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from 360,000
+to 505,000 (the sky open, thin pillars on both sides, the far view's orange sky); STAGE 5 from 507,728 (beneath the
+bridge, road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520 (road 2 below); STAGE 5 at 50,000 (road 1's
+signs, still before the course's road: road 1 lies there); STAGE 1 from its start to 33,988 and from 302,352 (its open
+edges); STAGE 2's corners at 160,213 and 263,107, STAGE 3's at 50,006 and 128,364, STAGE 4's at 52,248 and 73,248
+(the car on road 1 before each).
 
 ## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
 
@@ -2242,8 +2253,8 @@ K decided (2026-11-12):
 - **One road layer.** The board takes no second road layer: its courses are raised on one road layer and one height,
   the road not driven not drawn where its two roads part in height ([Stage
   CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)).
-- **STAGE 5's end.** Its course follows road 1 there, as its main program holds the car on it from 507,330 past its
-  goal; road 2 is the road not taken from there, drawn clear to 515,706 and going on 16° right of road 1 from 556,330.
+- **STAGE 5's end.** Its course follows road 1 there, as its main program puts the car on it from 507,330 past its
+  goal; road 2 is the road not taken from there.
 - **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a
   turn of 90° about that record's start, left with bit 11 and right with bit 10, 29 over its five stages, which its road
   tables run straight through. Each is laid as two straight streets crossing at 45° at that start (K, 2026-11-27,
