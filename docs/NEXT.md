@@ -314,13 +314,18 @@ stripes from GO, widths joined by one monotone cubic, the fork's stretch by roun
   4096, 6144 and 8192, where they changed at 2048, 4068, 6144 and 8192 (conversion version 57). Stage 3's sky still
   comes in at 4068; below its horizon it is now stage 2's ground color, the farthest ground where it first shows.
   Only ENDURO RACER's course and stage 3's sky change, its heights not.
+- SW-5, done: ENDURO RACER's course draws no edge bands (K, 2026-12-12): the original's are barely seen, and the
+  course's 0.23 m narrow bands flickered on and off every 2 positions. The surface's color runs to the edge bands'
+  outer edges, 5.553 m from the centre, on every stage, over the fords and on the ramps; widths, lanes, materials,
+  objects, limits, stripes, the ground and the ramps' bands are unchanged (conversion version 59). The road's edge
+  band colors are read and not placed (`unread`).
 
 What remains is K's DEV check.
 
 For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
 each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
 345.7 to 358.0 m); OUT RUN's forks before and after, and GATEWAY 54.5 m in; ENDURO RACER
-stage 3's head, 4068 to 4096 (5,006 to 5,040 m).
+stage 3's head, 4068 to 4096 (5,006 to 5,040 m); ENDURO RACER's road's edges, on every stage.
 
 ## Stage PA — Objects over another passage's road
 
