@@ -91,6 +91,14 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   between the two roads. STARTING RUN has 45 (0xFA8, laterals −232 and 45, 138,400 to 156,000); SPECIAL STAGE 1 250
   (0xFA8, −232 and 140, 158,400 to 280,900; 112 of them to 183,000); SPECIAL STAGE 2 80 (0x1E30, 200 and −323, 213,400
   to 229,000); the other stages none. CISCO HEAT draws its faces by its flags' bit 11 (M 0xE6FC to 0xE742) the same way.
+- **A face's top and its sign.** Its sprite's y, its top edge, is road 2's row at its distance (M 0xB196 to 0xB1A2, the
+  row word at `(a2)` and the one before) and its height, taken from 0xF0 (M 0xB1DE); the difference is road 2's row word
+  less road 1's (M 0xB21A, `$4000(a2)`), a row word growing up the screen. So a face hangs from road 2's row down to road
+  1's where road 2's row lies above road 1's; where it lies below, the difference is negative, read as 0x1FF, and the face
+  is drawn from road 2's row down to the screen's bottom, its priority 0x400, behind the near road rows. By the tables'
+  heights road 1 lies lower than road 2 at every face of the three stages (STARTING RUN up to 62.5 units, SPECIAL STAGE 1
+  up to 563, SPECIAL STAGE 2 up to 5.4), so no face takes 0x1FF there: each hangs from road 2. Where the course takes
+  road 1 (SPECIAL STAGE 2, 211,885 to 229,233), the faces stand on it, up to road 2.
 - **Across from the other road (bit 14 with bit 7: road 1's objects).** Only the lateral's centre is taken from road
   2's row table, 0x883BE (M 0xB0C6 to 0xB0CE); the zoom is road 1's. SPECIAL STAGE 1 has 26 (descriptor 0x564,
   laterals 170 and −323, 157,000 to 163,000).

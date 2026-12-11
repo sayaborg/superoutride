@@ -186,7 +186,16 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   program's own height rule (bit 15) stands as any other, its height all shrunk with the road's. A hit (flags' bits 9
   and 10, which the program puts in its list of things the car meets) has a body as wide as its picture's colored
   columns. Its pictures have no shadow: pen 0 is not drawn, and its flags' bit 9 is read and makes none. Objects of the
-  other kinds, which the program moves or picks, and its pictures between the roads (bit 14 on road 2) are not placed.
+  other kinds, which the program moves or picks, are not placed.
+- **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
+  STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
+  stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen
+  lines shrink a picture (K, 2026-12-11). The original draws one from road 2's row down to road 1's, its zoom down half
+  their rows' difference ([its objects](#its-objects)); the course lays one from the height of the road it takes to the
+  other's: hanging from it, its top there, where the other lies lower, and standing on it, its bottom there, where the
+  other lies higher. Its height is rounded to `FACE_STEP`, 0.5 m, one board a descriptor, height and mirroring, named
+  `bigrun-<descriptor>-face-<centimetres>cm`, and held at `FACE_MOST`, 4 times its picture's height at its own scale;
+  none stands where it rounds to nothing. Its +A is not taken, and it has no body.
 - **Its scale across** is its own car's straight picture's (K, 2026-11-09), as wide as a real car of its kind in 1989,
   the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
   specifications](https://www.ultimatecarpage.com/spec/4960/Peugeot-405-T16-Grand-Raid.html), Dimensions): its frame

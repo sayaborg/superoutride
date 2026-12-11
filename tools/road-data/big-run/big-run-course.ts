@@ -55,7 +55,7 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 6;
+export const BIG_RUN_CONVERSION_VERSION = 7;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -152,6 +152,12 @@ const RUN_OUT = 2000;
 /** How far apart its two roads part, its heights' units (K, 2026-12-11), and the positions they are sampled at. */
 const PARTED = 1;
 const PARTED_STEP = 8;
+/**
+ * A picture between the roads' heights are rounded to, metres, one board baked for each descriptor, height and
+ * mirroring (K, 2026-12-11; K changes it), and the most it is stretched to, times its height at its own scale.
+ */
+const FACE_STEP = 0.5;
+const FACE_MOST = 4;
 /** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
 const BX2_GRADE = 0.25;
 /** The material beneath a clear run, which shows no ground: the desert's. */
@@ -257,14 +263,24 @@ export function bigRunCourses(set: RomSet) {
     };
   };
   const uses = boardUses();
-  // Why an object is not placed where it is not: a picture between the roads (bit 14 on road 2), whose rule the
-  // conversion does not yet lay, or moved or picked by the program (its kind). One of its own height rule (bit 15) is
-  // placed as any other, its height all shrunk with the road's.
-  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face ? 'unread' : o.kind !== 0 ? 'moving' : null);
+  // Its pictures between the roads (bit 14 on road 2): each its descriptor's sprite at its own scale across, stretched
+  // down to `height` metres without mixing colors (as chosen lines shrink a picture), one a descriptor, height and
+  // mirroring, named by its height in centimetres; baked once the courses have placed them.
+  const faceUses = boardUses();
+  const faceOf = (o: BigRunObject, height: number) => {
+    const sprite = boardOf(o);
+    const rows = sprite.down * SPRITE_TILE * unitMetres * SCREEN_PIXEL_HEIGHT;
+    const mirrored = sprite.mirrored ? '-mirrored' : '';
+    const name = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}-face-${Math.round(height * 100)}cm${mirrored}`;
+    return { ...sprite, name, yScale: height / rows };
+  };
+  // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
+  // (bit 15) is placed as any other, its height all shrunk with the road's.
+  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face || o.kind === 0 ? null : 'moving');
   for (const { stage, end } of stages) {
     const colors = spritePalette(main, stage);
     for (const o of bigRunObjects(main, stage)) {
-      if (notLaid(o) || o.position >= end) continue;
+      if (o.face || notLaid(o) || o.position >= end) continue;
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
@@ -320,6 +336,8 @@ export function bigRunCourses(set: RomSet) {
     // Its heights as laid, for its objects each at its own road's height.
     let own: ReturnType<typeof courseHeights> | undefined;
     let atOwnHeight = 0;
+    // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
+    const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
     const { laid, plan, path, station, placed, skyKnots, heights } = layBoardCourse({
       id,
       name,
@@ -408,7 +426,34 @@ export function bigRunCourses(set: RomSet) {
       // height over its width of a unit across, as its picture is drawn; at its own road's height, the course's where the
       // course takes it and the other road's where it lies apart from it (K, 2026-12-11), and none past the road not taken.
       sprites: ({ station, shown1, leavesAt, notTakenEnd }) => {
+        // A picture between the roads at road 2's centre and its lateral, from the course's height to the other road's,
+        // their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height: hanging from
+        // it where the other road lies lower, standing on it where higher; none where it rounds to nothing.
+        const faceAt = (o: BigRunObject) => {
+          const p = o.position;
+          const apart = own!.rise(1, p) + own!.rise(2, p);
+          const most = FACE_MOST * drawnUnits(o.descriptor) * UP;
+          const height = Math.min(Math.round(Math.abs(apart) / FACE_STEP) * FACE_STEP, most);
+          if (height === 0) {
+            unplaced.set(o, 'empty');
+            return null;
+          }
+          if (Math.abs(apart) > most) capped.push(p);
+          const sprite = faceOf(o, height);
+          const colors = spritePalette(main, stage);
+          faceUses.add(sprite, stage, o.color, colors[o.color]!);
+          (apart < 0 ? hanging : standing).push(height);
+          return {
+            s: station(p),
+            image: sprite.name,
+            palette: faceUses.paletteOf(sprite.name, stage, o.color),
+            lateral: o.lateral * ACROSS,
+            groundOffset: apart < 0 ? -height : 0,
+            body: null,
+          };
+        };
         const placeOf = (o: BigRunObject) => {
+          if (o.face) return faceAt(o);
           const p = o.position;
           // Its lateral from road 2's centre where it is placed across from it (bit 14 on road 1).
           const centre = o.road === 2 || o.acrossFromOtherRoad ? 0 : shown1.at(p);
@@ -452,11 +497,7 @@ export function bigRunCourses(set: RomSet) {
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     account.push(objectRow);
-    // Its pictures between the roads (not placed): each one's position, how far apart its course's two roads lie there
-    // and its picture's height at its descriptor's own scale, metres.
-    const faces = objects
-      .filter((o) => o.face)
-      .map((o) => ({ position: o.position, apart: heights.apart(o.position), picture: drawnUnits(o.descriptor) * UP }));
+    const faces = objects.filter((o) => o.face);
     const spread = (values: readonly number[]) => {
       const sorted = [...values].sort((a, b) => a - b);
       return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
@@ -484,15 +525,22 @@ export function bigRunCourses(set: RomSet) {
       objects: { placed: placed.length, hits: placed.filter((t) => t.body).length, atOwnHeight },
       // Where its roads part in height, and its road not taken's picture is not drawn beside the course's, positions.
       parted: heights.parted.map((g) => [g.from, g.to]),
-      // Its faces: how many, how far apart its roads lie at them and their pictures' heights, least, median and most.
+      // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
+      // none where one rounds to nothing, and where one is held at its most.
       faces: {
         count: faces.length,
-        apart: spread(faces.map((x) => x.apart)),
-        picture: spread(faces.map((x) => x.picture)),
+        hanging: hanging.length,
+        standing: standing.length,
+        heights: spread([...hanging, ...standing]),
+        flat: faces.filter((o) => unplaced.get(o) === 'empty').length,
+        capped,
       },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
     };
   });
+  // Its pictures between the roads' boards, baked from every course's.
+  const faceBoards = zoomBoards(sprites, faceUses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT);
+  for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
   skyBands.write(outputs);
   return {
     outputs,
