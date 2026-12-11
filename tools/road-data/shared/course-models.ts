@@ -16,6 +16,8 @@ export interface CourseModel {
   readonly length: number;
   readonly path: CoursePath;
   readonly turns: number;
+  /** Its file's segments' stations, metres from its start line, in their order (its path may join straights). */
+  readonly segments: readonly { readonly start: number; readonly end: number }[];
   /** Its geometry as the file holds it, for the solved laps' digests. */
   readonly geometry: unknown;
 }
@@ -175,6 +177,12 @@ export function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<st
         length: path.length,
         path,
         turns: Math.round(turning),
+        segments: Object.freeze(
+          layout.segments.map((s) => {
+            const { s_start_m: start, s_end_m: end } = s as { s_start_m: number; s_end_m: number };
+            return Object.freeze({ start, end });
+          }),
+        ),
         geometry: layout.segments,
       }),
     );

@@ -635,8 +635,12 @@ takes another shape by no one rule (Stage WE's study).
   corners, each corner a run of its curve table ([Plan from a curve table](#plan-from-a-curve-table)) numbered in its
   order from the line, C1 to C19, against a range of the model's segments, inclusive; an anchor is the run's middle
   against the middle of its segments' stations, the line against the model's start line. Between anchors the map is
-  linear, in order round the lap. The map names its model's segment count; a model with other segments stops its
-  conversion, and a revised model's map is approved again by K.
+  linear, in order round the lap, and from the last anchor on to the line again at the model's length. The map is
+  admitted once, against its model and its original's corners (`position-map`): its model named, its segments as many
+  as the model's (a model with other segments stops its conversion, and a revised model's map is approved again by K),
+  its line within the original's lap, each anchor's segment range within the model's, every corner of the original
+  anchored or named as having no counterpart once, and its anchors in order, their positions and stations running on
+  round the lap. One function takes a position to its station (`positionMap`).
 - **What it maps.** The original's objects, its heights, its checkpoints and its colour changes go through the map.
   Its start grid does not: the grid lies before the model's start line by [the grid](#the-grid). Its rivals are not
   mapped either: the series' rules place them.
