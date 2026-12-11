@@ -88,7 +88,7 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   0xB21E). Where that half is 0x80 or more, the size word's rows of tiles are cut by the rows below the screen's bottom,
   in multiples of 0x10 (M 0xB230 to 0xB250). The two descriptors so used, 0xFA8 (3 tiles across, 16 down) and 0x1E30
   (4 across, 16 down), are 256 pixels down at their own scale, so at that zoom the picture spans exactly the rows
-  between the two roads. STARTING RUN has 45 (0xFA8, laterals −232 and 45, 138,400 to 156,000); SPECIAL STAGE 1 250
+  between the two roads. STARTING RUN has 45 (0xFA8, lateral −232, 138,400 to 156,000); SPECIAL STAGE 1 250
   (0xFA8, −232 and 140, 158,400 to 280,900; 112 of them to 183,000); SPECIAL STAGE 2 80 (0x1E30, 200 and −323, 213,400
   to 229,000); the other stages none. CISCO HEAT draws its faces by its flags' bit 11 (M 0xE6FC to 0xE742) the same way.
 - **A face's top and its sign.** Its sprite's y, its top edge, is road 2's row at its distance (M 0xB196 to 0xB1A2, the
@@ -99,6 +99,19 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   heights road 1 lies lower than road 2 at every face of the three stages (STARTING RUN up to 62.5 units, SPECIAL STAGE 1
   up to 563, SPECIAL STAGE 2 up to 5.4), so no face takes 0x1FF there: each hangs from road 2. Where the course takes
   road 1 (SPECIAL STAGE 2, 211,885 to 229,233), the faces stand on it, up to road 2.
+- **Faces run on the research CPU (BX-4d).** Each road CPU's frame (R2 0x19F0 and 0x806, R1 0x19CA and 0x806, from
+  the main's words at `$f0f00` and `$f0f20`, M 0x2302) and then the object routine (M 0xAAF8) run on `cpu-68000` give
+  the original's row words, so the routine's sprites can be read without the board. A road CPU adds each row's line to
+  the one before, a line counted up from the screen's bottom, and stops at 0xDF, the screen's top (R2 0x1484 to
+  0x14A8): a row word grows up the screen, and a road lower than the car's lies below the screen's bottom (negative
+  words). `$f047e` is 1 where the car is on road 1: road 1's profile record's bit 1 or road 1's centre nearer the car
+  sets it and road 2's record's bit 1 or road 2's centre clears it (M 0x4B2E to 0x4C14), the car's lateral moved by the
+  centres' difference. Every face's sprite runs from road 2's row (its top) down to road 1's, unflipped (its y word's
+  bit 12 never set, M 0xB1FC): STARTING RUN's hang on the car's left, SPECIAL STAGE 1's on both sides; in SPECIAL STAGE
+  2, where the car is on road 1 below road 2, the same sprites stand on both sides up to road 2. The wall standing on
+  STARTING RUN's right to the screen's top is descriptor 0x558 (a column of layered rock, 13 records from 143,200 to
+  151,600, lateral 180, height 301, flags 0x3220: no face), with 0x16D4 and 0x87C before it; near SPECIAL STAGE 1's
+  159,000 the standing walls are road 1's 0x564 objects across from road 2 (below).
 - **Across from the other road (bit 14 with bit 7: road 1's objects).** Only the lateral's centre is taken from road
   2's row table, 0x883BE (M 0xB0C6 to 0xB0CE); the zoom is road 1's. SPECIAL STAGE 1 has 26 (descriptor 0x564,
   laterals 170 and −323, 157,000 to 163,000).
