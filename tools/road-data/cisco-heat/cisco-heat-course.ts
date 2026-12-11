@@ -92,6 +92,15 @@ export const CISCO_HEAT_CONVERSION_VERSION = 13;
 const PARTED = FACE_STEP / 2;
 
 /**
+ * Where each stage's two heights wait, positions from and to: there its roads do not part, its objects stand at the
+ * course's height and its pictures between the roads stand as any other object, until the original's screens say which
+ * road its car is on (K, 2026-12-12; Stage JX-2): STAGE 5 from where its course follows road 1 to where the original
+ * holds the car on it.
+ */
+const WAITING: readonly (readonly (readonly [number, number])[])[] = [[], [], [], [], [[340_872, 507_330]]];
+const waits = (stage: number, p: number) => WAITING[stage]!.some(([from, to]) => from <= p && p < to);
+
+/**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
  * tables keep within 0.01° and 13.6 positions.
  */
@@ -325,8 +334,8 @@ function levelledRoad(profile: readonly RoadProfileRecord[], end: number, metres
  * The course's heights, metres: the read grades of the road it takes (`taken.course`: the held road where the original
  * holds the car on one, P elsewhere; K, 2026-11-11), each road's changes within the stretches the course takes it over,
  * a kink where it changes road by the two grades' difference there; how far apart the original's two roads lie, where
- * they part (more than `PARTED` apart, sampled every `PARTED_STEP` positions; K, 2026-12-11), and how far road `road`
- * lies above the road the course takes (`rise`).
+ * they part (more than `PARTED` apart, sampled every `PARTED_STEP` positions, none where they wait, `waiting`; K,
+ * 2026-12-11), and how far road `road` lies above the road the course takes (`rise`).
  */
 function courseHeights(
   taken: BoardCourseRoads,
@@ -334,6 +343,7 @@ function courseHeights(
   end: number,
   metres: number,
   roads: readonly [ReadRoad, ReadRoad],
+  waiting: readonly (readonly [number, number])[],
 ) {
   const switches = [...new Set([...held.flatMap((h) => [h.from, h.to]), taken.switchAt])]
     .filter((p) => p > 0 && p < end)
@@ -365,7 +375,7 @@ function courseHeights(
     bends,
     kinks,
     apart,
-    parted: partedStretches(apart, PARTED, end),
+    parted: partedStretches((p) => (waiting.some(([from, to]) => from <= p && p < to) ? 0 : apart(p)), PARTED, end),
     rise: (road: RoadNumber, p: number) => height(road, p) - height(taken.course(p), p),
   };
 }
@@ -482,7 +492,7 @@ export function ciscoHeatCourses(set: RomSet) {
   objects.forEach(({ plain }, stage) => {
     const colors = ciscoHeatSpritePalette(main, stage);
     for (const o of plain) {
-      if (o.face) continue;
+      if (o.face && !waits(stage, o.position)) continue;
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
@@ -587,6 +597,10 @@ export function ciscoHeatCourses(set: RomSet) {
     let own: ReturnType<typeof courseHeights> | undefined;
     const [hanging, standing, ownSize, capped]: [number[], number[], number[], number[]] = [[], [], [], []];
     let atOwnHeight = 0;
+    // Its objects on the road the course does not take, at that road's centre and height: how many, and those standing
+    // within the course's road's limits where that road lies apart from it, across or in height.
+    let otherRoad = 0;
+    const onCourse: (string | number)[][] = [];
     // Where the road not taken is drawn to, as its sprites are given it.
     let drawnTo = Infinity;
     const {
@@ -618,7 +632,7 @@ export function ciscoHeatCourses(set: RomSet) {
       held,
       grid,
       lanes,
-      heights: (on) => (own = courseHeights(on, held, end, metres, read)),
+      heights: (on) => (own = courseHeights(on, held, end, metres, read, WAITING[stage]!)),
       cuts: [],
       colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
@@ -798,7 +812,7 @@ export function ciscoHeatCourses(set: RomSet) {
           };
         };
         return objects[stage]!.plain.flatMap((o) => {
-          if (o.face) return [faceAt(o)];
+          if (o.face && !waits(stage, o.position)) return [faceAt(o)];
           const to = moved.get(o);
           // On the street ahead of a corner, which the course does not take, where no place beyond its limit is.
           if (to === null) {
@@ -815,10 +829,22 @@ export function ciscoHeatCourses(set: RomSet) {
           const place = ciscoHeatPlace(main, o, pixel);
           // At its own road's height: the course's where the course takes it, the other road's where it lies apart
           // from it (K, 2026-12-11).
-          const rise = own!.rise(o.road, p);
+          const rise = waits(stage, p) ? 0 : own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
           const lift = place.bottom * upOf(o) + rise;
           const scale = acrossOf(o);
+          if (!to && o.road !== on.course(p)) {
+            otherRoad++;
+            const centre = road === 2 ? 0 : shown1.at(p);
+            const driven = on.original(2, p) === on.course(p) ? 0 : shown1.at(p);
+            const [left, right] = [centre + o.lateral, centre + o.lateral + place.width];
+            if (
+              (Math.abs(centre - driven) > 1 || Math.abs(rise) > PARTED) &&
+              left < driven + LIMIT_UNITS &&
+              right > driven - LIMIT_UNITS
+            )
+              onCourse.push([p, `0x${o.descriptor.toString(16)}`, o.road, o.lateral, round1(rise)]);
+          }
           const board = boards.get(boardOf(o).name);
           // A sprite of its shadow alone, which draws no board.
           if (!board) {
@@ -925,6 +951,8 @@ export function ciscoHeatCourses(set: RomSet) {
         hits: placed.filter((t) => t.body).length,
         bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * upOf(o))),
         atOwnHeight,
+        otherRoad,
+        onCourse,
       },
       // Where its roads part in height, and the road the course does not take is not pictured: from, to, the road the
       // course takes, the other road's height over it least and most, metres, and how far apart their centres lie
@@ -943,7 +971,8 @@ export function ciscoHeatCourses(set: RomSet) {
       // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
       // where one is at its own size and where one is held at its most.
       faces: {
-        count: objects[stage]!.plain.filter((o) => o.face).length,
+        count: objects[stage]!.plain.filter((o) => o.face && !waits(stage, o.position)).length,
+        waiting: objects[stage]!.plain.filter((o) => o.face && waits(stage, o.position)).length,
         hanging: hanging.length,
         standing: standing.length,
         heights: spread([...hanging, ...standing]),

@@ -219,17 +219,23 @@ height the road not driven is not drawn, its objects at its own height and its g
 pictures between the roads (flags' bit 11) boards stretched to the heights apart, hanging or standing, with no body;
 where its pictures leave its sides clear and no road lies beneath, its far view below the horizon.
 
-- CHF-1, done: its two roads part where they lie more than 0.25 m apart (`PARTED`, half `FACE_STEP`), STAGE 4 once and
-  STAGE 5 four times; the road not driven there drawn as its ground's color (`partedGround`, board-course); its 59
-  pictures between the roads (STAGE 4's 47 hanging, 1 to 17 m; STAGE 5's 12 standing, 4 to 16.6 m, 2 at their own size)
-  boards baked as BIG RUN's, its 59 hits gone; its 219 objects of STAGE 5 at their own road's height; its skies' far
-  view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting and
-  faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.
+- CHF-1, done: its two roads part where they lie more than 0.25 m apart (`PARTED`, half `FACE_STEP`); the road not
+  driven there drawn as its ground's color (`partedGround`, board-course); its pictures between the roads (STAGE 4's 47
+  hanging, 1 to 17 m) boards baked as BIG RUN's, their hits gone; its objects at their own road's height; its skies'
+  far view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting
+  and faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.
+- CHF-2, done (K, 2026-12-12): STAGE 5 from 340,872 to 507,330 waits for Stage JX-2 (`WAITING`): no parting, no own
+  heights, its 12 pictures between the roads (0x441C) ordinary boards with their hits as before CHF. Every object on
+  the road not driven stands at that road's own centre, as the course lays it, and height; its report counts them
+  (`otherRoad`) and lists those within the course's road's limits where their road lies apart (`onCourse`), which
+  JX-2 checks against the original's screens: among them STAGE 5's signs at 44,000 to 50,700, road 1 laid 4.3 to
+  6.6 m left of the course there.
 
-What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
-brown ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from
-422,000 to 479,000 (the pillars reaching up to the bridge above); STAGE 5 from 507,728 (road 2 not drawn, up to 58.6 m
-above) and from 563,296 to 577,520 (road 2 below); STAGE 1 from its start to 33,988 and from 302,352 (its open edges).
+What remains is K's DEV check, and JX-2's answer for STAGE 5's waiting stretch. For K to look at in DEV: STAGE 4 from
+513,816 to 559,816 (the right cliff hanging, the ground below it); STAGE 4 from 565,701 to its goal (no ground at its
+sides, the far view below); STAGE 5 from 507,728 (road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520
+(road 2 below); STAGE 5 at 50,000 (road 1's signs, still before the course's road: road 1 lies there); STAGE 1 from
+its start to 33,988 and from 302,352 (its open edges).
 
 ## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
 

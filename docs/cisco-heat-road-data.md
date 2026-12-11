@@ -354,10 +354,14 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   does not take, beside it or the road not taken, is not drawn: in its place its ground's color, its outer runs' on
   each side of its centre, lies beneath the course's road's picture with no material (`partedGround`), and where its
   outer run is clear the far view shows. STAGE 4 parts from 512,848 to 568,240, road 1 lying with road 2 up to 16.9 m
-  below it; STAGE 5 from 422,304 to 492,312, 507,728 to 563,248 and 577,576 to 602,000, road 2 up to 8.4, 58.6 and
-  8.4 m above road 1, which the course takes, and from 563,296 to 577,520 up to 20.5 m below it. Its course's report
-  lists each stretch (`parted`): the road taken, how far above it the other lies, least and most, and how far apart
-  their centres lie across.
+  below it; STAGE 5 from 507,728 to 563,248 and 577,576 to 602,000, road 2 up to 58.6 and 8.4 m above road 1, which
+  the course takes, and from 563,296 to 577,520 up to 20.5 m below it. Its course's report lists each stretch
+  (`parted`): the road taken, how far above it the other lies, least and most, and how far apart their centres lie
+  across.
+- **Where its heights wait** (`WAITING`, K, 2026-12-12): STAGE 5 from 340,872, where its course follows road 1, to
+  507,330, where the original holds the car on it, until the original's screens say which road its car is on there
+  (Stage JX-2). There its roads do not part, its objects stand at the course's height and its 12 pictures between the
+  roads (0x441C, 422,000 to 479,000) stand as any other object.
 - **Its open edges.** Where every road drawn has its outer run on a side clear (STAGE 4 from 565,701 to its end, where
   its pictures' kinds change, road 2 from 6 to 8 and road 1 from 20 to 24; STAGE 5 from 495,294 to 556,330; STAGE 1
   from 0 to 33,988 on both sides, 209,982 to 210,606 and 302,352 to its end on its left), nothing is laid there and
@@ -399,9 +403,12 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   them, at their first frame, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
-  unit up a screen pixel's height over its width of a unit across (6/7), at their own road's height: the course's
-  where the course takes it and the other road's where it lies apart from it (K, 2026-12-11; STAGE 5's 219 more than
-  `PARTED` from the course's); past the road not taken's end none does. A hit has a
+  unit up a screen pixel's height over its width of a unit across (6/7), each at its own road's centre and height: the
+  course's where the course takes it and the other road's where it lies apart from it (K, 2026-12-11 and 2026-12-12;
+  STAGE 5's 22 more than `PARTED` from the course's, outside where its heights wait); past the road not taken's end
+  none does. Its course's report counts those on the road the course does not take (`otherRoad`) and lists those
+  standing within the course's road's limits where their road lies apart from it, across or in height (`onCourse`:
+  STAGE 1's 32, 2's 8, 4's 51 and 5's 245, 207 of them where its heights wait). A hit has a
   body between the columns its program meets the car between ([its objects](#its-objects), Their hits), within its
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. Descriptor 0x0FF0's hits, 9.1 m wide, most across its road's middle (30 over the five stages),
@@ -409,14 +416,14 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   past, which the course format refuses. A standing object of any kind stands so at its first frame, its record's
   descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
 - **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
-  from 513,816 to 559,816, and STAGE 5's 12 of 0x441C at +200 and −344 from 422,000 to 479,000) stand where their
-  records put them as BIG RUN's do ([its pictures between the roads](big-run-road-data.md#its-conversion)), each a
+  from 513,816 to 559,816; STAGE 5's 12 of 0x441C, from 422,000 to 479,000, wait) stand where their records put them
+  as BIG RUN's do ([its pictures between the roads](big-run-road-data.md#its-conversion)), each a
   board of its descriptor's sprite at its record's scale across, stretched down to the two roads' height difference
   there without mixing colors: hanging from the course's road where the other lies lower (STAGE 4's, 1 to 17 m),
-  standing on it where higher (STAGE 5's, 4 to 16.6 m); its height rounded to `FACE_STEP`, 0.5 m, one board a
-  descriptor, scale, height and mirroring, named `ciscoheat-<descriptor>-<scale>-face-<centimetres>cm`, and held at
-  `FACE_MOST`, 4 times its picture's height at its own scale (none is). Where the two lie at one height (STAGE 5's
-  2 at 422,000) it stands at its own size, as the original draws it where the two roads' rows meet. It has no body.
+  standing on it where higher; its height rounded to `FACE_STEP`, 0.5 m, one board a descriptor, scale, height and
+  mirroring, named `ciscoheat-<descriptor>-<scale>-face-<centimetres>cm`, and held at `FACE_MOST`, 4 times its
+  picture's height at its own scale (none is). Where the two lie at one height it stands at its own size, as the
+  original draws it where the two roads' rows meet. It has no body.
 
 ## Its objects
 
