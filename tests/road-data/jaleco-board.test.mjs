@@ -47,6 +47,7 @@ const SKIES = Object.freeze({
   sizes: [0x92f6, 0x8ec8],
   planeRam: [0x9c000, 0x94000],
   rows: 0xeb8,
+  entryBits: 5,
 });
 
 /** A main program with a stage's scenes for plane 1 and none for plane 0, where `SKIES` reads them. */
@@ -90,7 +91,7 @@ test("a scene's picture is its columns side by side, its bottom row its offset b
   const tiles = new Uint8Array(32 * 8);
   tiles[4 * 32] = 0x3f; // tile 1's top-left pixel pen 3, the next pen 15 (not drawn)
   const [scene] = boardScenes(main, SKIES, 1, 0);
-  const picture = scenePicture(main, tiles, scene);
+  const picture = scenePicture(main, SKIES, tiles, scene);
   assert.equal(picture.width, 32);
   assert.equal(picture.pixels.length, 32 * 15 * 16);
   // Row 14's first pixel row, column 0: pen 3 in entry 0, then pen 15 transparent.
@@ -102,7 +103,12 @@ test("a scene's picture is its columns side by side, its bottom row its offset b
   assert.equal(picture.middle, SKY_MIDDLE);
   // A tile taking an entry the scene loads none of is refused.
   const none = program({ entries: 0 });
-  assert.throws(() => scenePicture(none, tiles, boardScenes(none, SKIES, 1, 0)[0]), /entry 0 it loads none of/);
+  assert.throws(() => scenePicture(none, SKIES, tiles, boardScenes(none, SKIES, 1, 0)[0]), /entry 0 it loads none of/);
+  // A tile word's palette entry is its top bits, as many as its board's planes take: bit 11 is entry 1's of five, but
+  // of four (BIG RUN's) no entry's.
+  main[0x30000] = 0x08;
+  assert.throws(() => scenePicture(main, SKIES, tiles, scene), /entry 1 it loads none of/);
+  assert.equal(scenePicture(main, { ...SKIES, entryBits: 4 }, tiles, scene).pixels[at], 30 << 10);
 });
 
 test("the sky's ramp is the road layer's rows, a line's band one pen of its entry; a plane with no scene no band", () => {

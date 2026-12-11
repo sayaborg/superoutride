@@ -28,6 +28,8 @@ export interface BoardSkies {
   readonly planeRam: readonly [number, number];
   /** The road CPU program's `lea` of the sky's rows. */
   readonly rows: number;
+  /** The bits of a plane's tile word its palette entry takes, its top bits (`tileOf`). */
+  readonly entryBits: number;
 }
 
 /**
@@ -112,7 +114,12 @@ export function sceneWidth(scene: BoardScene): number | null {
  * from the plane's first, the tiles' pens in their palette entries' RGB555 (`TRANSPARENT` at pen 15 and above its first
  * row), its bottom row's place below the horizon, and `SKY_MIDDLE` at the middle.
  */
-export function scenePicture(main: Uint8Array, tiles: Uint8Array, scene: BoardScene): SkyBand | null {
+export function scenePicture(
+  main: Uint8Array,
+  board: BoardSkies,
+  tiles: Uint8Array,
+  scene: BoardScene,
+): SkyBand | null {
   const width = sceneWidth(scene);
   if (width === null) return null;
   const columns = width / TILE;
@@ -121,7 +128,7 @@ export function scenePicture(main: Uint8Array, tiles: Uint8Array, scene: BoardSc
   const palettes = Array.from({ length: scene.entries }, (_, e) => paletteEntry(main, scene.palette, e));
   for (let c = 0; c < columns; c++) {
     for (let r = 0; r < scene.rows; r++) {
-      const { tile, entry } = tileOf(word(main, scene.from + c * scene.stride + 2 * r));
+      const { tile, entry } = tileOf(word(main, scene.from + c * scene.stride + 2 * r), board.entryBits);
       const colors = palettes[entry];
       if (!colors)
         throw romDiffers(`A scene's tile at 0x${scene.from.toString(16)} takes entry ${entry} it loads none of`);
@@ -177,8 +184,9 @@ export function boardSky(
   front: BoardScene | undefined,
 ): SkyBands {
   const ramp = skyRamp(road, board, palette);
-  const layers = [back && scenePicture(main, tiles[0], back), front && scenePicture(main, tiles[1], front)].filter(
-    (band): band is SkyBand => !!band,
-  );
+  const layers = [
+    back && scenePicture(main, board, tiles[0], back),
+    front && scenePicture(main, board, tiles[1], front),
+  ].filter((band): band is SkyBand => !!band);
   return { layers, facing: 0, ramp };
 }

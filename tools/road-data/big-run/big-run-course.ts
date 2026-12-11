@@ -1,0 +1,497 @@
+/**
+ * BIG RUN's conversion ([BIG RUN road data](../../../docs/big-run-road-data.md#its-conversion)): its six courses, each
+ * its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`), its heights,
+ * pictures, colors, materials, skies and objects as its programs give them.
+ */
+import { instruction } from '../cpu/program-words.js';
+import { contractUnmet } from '../shared/conversion-errors.js';
+import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { groundMaterial } from '../shared/ground-material.js';
+import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
+import type { Profile } from '../shared/road-profile.js';
+import type { Material } from '../shared/road-surface.js';
+import type { RomSet } from '../shared/rom-set.js';
+import { lensRatio } from '../shared/screen-pieces.js';
+import { micrometre } from '../shared/section-writing.js';
+import { GRADE_LIMIT } from '../shared/shared-constants.js';
+import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
+import { lanesOverTwoRoads } from '../shared/two-roads.js';
+import { layBoardCourse, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
+import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
+import { bigRunDescriptor, bigRunObjects, ownCarUnits, spritePalette, type BigRunObject } from './big-run-objects.js';
+import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
+import { BIG_RUN_SKIES, STAGES } from './big-run-backgrounds.js';
+import { boardScenes, boardSky, sceneWidth, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
+import {
+  nearestLine,
+  rowEntry,
+  SKY_ENTRIES,
+  skyChangeAt,
+  stagePalettes,
+  STRIPE_PERIOD,
+  stripes,
+  townEnd,
+  type LayerPalette,
+} from './big-run-road-picture.js';
+import { lineRuns, paintedRuns, roadPictureOf } from '../jaleco/road-lines.js';
+import {
+  assembleBigRunMain,
+  assembleBigRunRoadCpu,
+  assembleBigRunSprites,
+  BIG_RUN_ROAD_ROMS,
+  BIG_RUN_TILE_ROMS,
+  concatenated,
+} from './big-run-rom.js';
+import {
+  PLAN_LIMITS,
+  bigRunHeld,
+  bigRunProfile,
+  bigRunRoadTables,
+  positionMetres,
+  stageCheckpoint,
+  stageGoal,
+  stageGrid,
+  TICK_SECONDS,
+} from './big-run-road.js';
+import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
+
+export const BIG_RUN_CONVERSION_VERSION = 4;
+
+/**
+ * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
+ * held road where the original holds the car on one, P elsewhere), each road's bends and kinks within the stretches the
+ * course takes it over, a kink where it changes road by the two grades' difference there; how far apart the original's
+ * two roads lie.
+ */
+function courseHeights(
+  taken: BoardCourseRoads,
+  held: readonly HeldStretch[],
+  end: number,
+  metres: number,
+  f: number,
+  roads: readonly [Profile, Profile],
+) {
+  const switches = [...new Set([...held.flatMap((h) => [h.from, h.to]), taken.switchAt])]
+    .filter((p) => p > 0 && p < end)
+    .sort((a, b) => a - b)
+    .filter((p) => taken.course(p - 1) !== taken.course(p));
+  const stretches = [0, ...switches].map((from, k) => ({ from, to: switches[k] ?? end, road: taken.course(from) }));
+  const bends = stretches.flatMap(({ from, to, road }) =>
+    roads[road - 1]!.bends.flatMap((b) => {
+      const [a, z] = [Math.max(b.from, from), Math.min(b.to, to)];
+      return z > a ? [{ from: a, to: z, curvature: (b.curvature * f) / metres }] : [];
+    }),
+  );
+  const kinks = [
+    ...stretches.flatMap(({ from, to, road }) =>
+      roads[road - 1]!.kinks.filter((k) => (k.at > from || (k.at === 0 && from === 0)) && k.at < to),
+    ),
+    ...switches.flatMap((p) => {
+      const change = roads[taken.course(p) - 1]!.grade(p + 1e-6) - roads[taken.course(p - 1) - 1]!.grade(p - 1e-6);
+      return change === 0 ? [] : [{ at: p, change }];
+    }),
+  ]
+    .map((k) => ({ at: k.at, change: k.change * f }))
+    .sort((a, b) => a.at - b.at);
+  return {
+    bends,
+    kinks,
+    apart: (p: number) => Math.abs(roads[0].height(p) - roads[1].height(p)) * f * metres,
+  };
+}
+
+/** Its courses' names, a stage each (K, 2026-11-09). */
+const NAMES = Object.freeze([
+  'STARTING RUN',
+  'SPECIAL STAGE 1',
+  'SPECIAL STAGE 2',
+  'SPECIAL STAGE 3',
+  'SPECIAL STAGE 4',
+  'VICTORY RUN',
+]);
+const idOf = (name: string) => `big-run-${name.toLowerCase().replace(/ /g, '-')}`;
+
+/**
+ * Its scale across (K, 2026-11-09): its own car's straight picture (`ownCarUnits`) is as wide as a Peugeot 405 Turbo 16
+ * Grand Raid, 1.76 m (Ultimatecarpage).
+ */
+const CAR_METRES = 1.76;
+
+/** Its screen: 224 rows shown at 4:3 of 256 columns, a pixel 7/6 as wide as high. */
+const SCREEN_ROWS = 224;
+const PIXEL_ASPECT = 7 / 6;
+/**
+ * Its eye's focal length, pixels: a row's depth z and scale s (R1's tables at 0x1ADC and 0x1B9A, s 16,384 a pixel a
+ * unit) keep (z + F) × s = F × 16,384; the slice whose scale is nearest half gives F.
+ */
+function focalRows(road1: Uint8Array) {
+  const at = (k: number) =>
+    [
+      road1[0x1adc + 2 * k]! * 256 + road1[0x1adc + 2 * k + 1]!,
+      road1[0x1b9a + 2 * k]! * 256 + road1[0x1b9a + 2 * k + 1]!,
+    ] as const;
+  let k = 0;
+  while (at(k)[1] > 0x2000) k++;
+  const [z, s] = at(k);
+  return (z * s) / (0x4000 - s);
+}
+
+/** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
+const RUN_OUT = 2000;
+/** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
+const BX2_GRADE = 0.25;
+/** The material beneath a clear run, which shows no ground: the desert's. */
+const CLEAR_GROUND: Material = 'SAND';
+/** The ramp's sets: the first, and the last its change fades to. */
+const LAST_SKY_SET = 15;
+/** The sky's change: two of its entries a call, a call a tick, through its 16 sets (M 0xBC66 to 0xBCD6). */
+const SKY_FADE_TICKS = 48;
+/** The speed a sky's change is laid at, km/h: its fade's ticks laid over the road a car covers at it. */
+const FADE_KMH = 200;
+
+/**
+ * A sprite's pixel at its descriptor's scale 128, units across: the objects' zoom at distance d (M 0xAB28: the table at
+ * 0x11DE00, a word a position, its low byte the zoom, 128 a tile's own size) over the road's pixels a unit there,
+ * 600 ÷ (d + 600) ([its camera](../../../docs/big-run-road-data.md#its-camera)), at the nearest distance, 0, where the
+ * table's whole numbers round its 153,000 ÷ (d + 600) least.
+ */
+function spritePixelUnits(main: Uint8Array) {
+  const [high, low] = instruction(main, 0xab28, [0x43f9, null, null], "the objects' zoom (lea)");
+  const d = 0;
+  const zoom = main[high * 0x10000 + low + 2 * d + 1]!;
+  return zoom / 128 / (EYE / (d + EYE));
+}
+/** An object's flags: mirrored (bit 8, M 0xB186), and a hit (bits 9 and 10, M 0xB52A to 0xB540). */
+const MIRRORED = 0x100;
+const HIT = 0x600;
+/** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
+const SCREEN_PIXEL_HEIGHT = 6 / 7;
+/** Its eye's distance behind the plane a unit is a pixel at, positions. */
+const EYE = 600;
+
+/** An object's flags' bit 15: its lateral and height drawn by its own rule. */
+const OWN_RULE = 0x8000;
+
+/** BIG RUN's courses from its ROM set. */
+export function bigRunCourses(set: RomSet) {
+  const main = assembleBigRunMain(set);
+  const cpus = [assembleBigRunRoadCpu(set, 0), assembleBigRunRoadCpu(set, 1)] as const;
+  const programOf = (road: RoadNumber) => cpus[road - 1]!;
+  const rom = concatenated(set, BIG_RUN_ROAD_ROMS);
+  const tiles = [concatenated(set, BIG_RUN_TILE_ROMS[0]!), concatenated(set, BIG_RUN_TILE_ROMS[1]!)] as const;
+  const metres = positionMetres(main);
+  const outputs = new OriginalOutputs();
+  // Its town's picture, whose lanes its two roads keep wherever they go (K, 2026-11-11).
+  const town = paintedRuns(lineRuns(rom, nearestLine(programOf(2), 2, 0, 0, true)));
+  const lanes = lanesOverTwoRoads(roadPictureOf(town));
+  // Each stage's end, past its goal by RUN_OUT or to the first record of either road past it, and its tables to it.
+  const stages = Array.from({ length: STAGES }, (_, stage) => {
+    const goal = stageGoal(main, stage);
+    const reach = (road: RoadNumber) => bigRunRoadTables(programOf(road), road, stage, goal + RUN_OUT);
+    const after = [1, 2]
+      .flatMap((r) => {
+        const t = reach(r as RoadNumber);
+        return [...t.plan, ...t.profile].map((p) => p.start);
+      })
+      .filter((s) => s > goal);
+    const end = Math.min(goal + RUN_OUT, ...after);
+    return {
+      stage,
+      goal,
+      end,
+      roads: [bigRunRoadTables(programOf(1), 1, stage, end), bigRunRoadTables(programOf(2), 2, stage, end)] as const,
+    };
+  });
+  // Its heights' factor as BX-2 laid them (K, 2026-11-09): its lens ratio, or BX2_GRADE over its steepest record's
+  // grade where that is less. BIG RUN takes no least vertical radii, so the vertical curves' rule does not hold its
+  // grades; its heights are to be solved again if it is restored.
+  const steepest = Math.max(
+    ...stages.flatMap((s) =>
+      s.roads.map((t) =>
+        Math.max(...t.profile.filter((r) => r.start < s.goal).map((r) => Math.abs(Math.tan(r.grade * ANGLE_RADIANS)))),
+      ),
+    ),
+  );
+  const f = Math.min(lensRatio(focalRows(cpus[0]), SCREEN_ROWS), BX2_GRADE / steepest);
+  const skies = new Set<string>();
+  const skyBands = new SkyBandsReport();
+  const account: AccountRow[] = [];
+  const facesOf: { name: string; faces: { position: number; apart: number; picture: number }[] }[] = [];
+  const sprites = assembleBigRunSprites(set);
+  const carUnits = ownCarUnits(main, (tile, x, y) => spritePen(sprites, tile, x, y));
+  const ACROSS = CAR_METRES / carUnits;
+  // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
+  const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
+  // A descriptor's sprite's drawn height, units up: its rows of tiles at its scale down (128 its own size).
+  const drawnUnits = (descriptor: number) => {
+    const d = bigRunDescriptor(main, descriptor);
+    return (d.down * SPRITE_TILE * spritePixelUnits(main) * d.yScale) / 128;
+  };
+  // A sprite's pixel at scale 128, metres: its zoom at a distance over the road's pixels a unit there (M 0x11DE00).
+  const unitMetres = spritePixelUnits(main) * ACROSS;
+  // Its objects' boards: one a descriptor and mirroring over every stage, a palette each set of its colors a stage's
+  // sprites' palette gives the entry its objects take.
+  const boardOf = (o: BigRunObject) => {
+    const d = bigRunDescriptor(main, o.descriptor);
+    const mirrored = (o.flags & MIRRORED) !== 0;
+    return {
+      name: `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${mirrored ? '-mirrored' : ''}`,
+      tile: d.tile,
+      across: d.across,
+      down: d.down,
+      xScale: d.xScale / 128,
+      yScale: d.yScale / 128,
+      mirrored,
+    };
+  };
+  const uses = boardUses();
+  // Why an object is not placed where it is not: drawn by a rule the conversion does not yet lay (a picture between
+  // the roads, bit 14 on road 2; its own rule, bit 15, whose +6 is a lateral, M 0xB0FC), or moved or picked by the
+  // program (its kind).
+  const notLaid = (o: BigRunObject): NotPlacedReason | null =>
+    o.face || o.flags & OWN_RULE ? 'unread' : o.kind !== 0 ? 'moving' : null;
+  for (const { stage, end } of stages) {
+    const colors = spritePalette(main, stage);
+    for (const o of bigRunObjects(main, stage)) {
+      if (notLaid(o) || o.position >= end) continue;
+      const entry = colors[o.color];
+      if (!entry)
+        throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
+      uses.add(boardOf(o), stage, o.color, entry);
+    }
+  }
+  const boards = new Map(zoomBoards(sprites, uses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT).map((b) => [b.name, b]));
+  for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
+  const courses = stages.map(({ stage, goal, end, roads: [road1, road2] }) => {
+    const name = NAMES[stage]!;
+    const id = idOf(name);
+    const town0 = stage === 0 ? townEnd(programOf(2), 2) : 0;
+    const inTown = (p: number) => p < town0;
+    // The road the original holds the car on, where it does; its heights the course's there (K, 2026-11-11).
+    const held = bigRunHeld(main, stage);
+    const profiles = [bigRunProfile(road1.profile, end), bigRunProfile(road2.profile, end)] as const;
+    // A road's palette, its layer's (road 1 the first road CPU's), by its stage and sky's set.
+    const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
+    // Its objects: those of kind 0, a picture standing where it is put, up to its end; the others, which the program
+    // moves or picks, are not placed (counted).
+    const objects = bigRunObjects(main, stage).filter((o) => o.position < end);
+    const plain = objects.filter((o) => !notLaid(o));
+    const unplaced = new Map<BigRunObject, NotPlacedReason>();
+    const stripeOf = [stripes(programOf(1), 1), stripes(programOf(2), 2)] as const;
+    // Its skies: each plane's scene in force and the ramp's set, changing where a scene starts or the ramp's change
+    // begins (over its fade at the own car's top speed).
+    const scenes = ([0, 1] as const).map((plane) => boardScenes(main, BIG_RUN_SKIES, plane, stage));
+    const sceneAt = (plane: 0 | 1, p: number): BoardScene | undefined =>
+      [...scenes[plane]!].reverse().find((sc) => sc.start <= p);
+    const skyRecord = skyChangeAt(main, stage);
+    const [first, last] = SKY_ENTRIES;
+    const rampChanges =
+      skyRecord < end &&
+      Array.from(
+        { length: last - first + 1 },
+        (_, e) => palettes[0][1][first + e]!.join() !== palettes[1][1][first + e]!.join(),
+      ).some(Boolean);
+    const changeAt = rampChanges ? skyRecord : Infinity;
+    const skyChanges = [...new Set([0, ...scenes.flat().map((sc) => sc.start), ...(rampChanges ? [skyRecord] : [])])]
+      .filter((p) => p >= 0 && p < end)
+      .sort((a, b) => a - b);
+    const fade = (SKY_FADE_TICKS * TICK_SECONDS * FADE_KMH) / 3.6;
+    const skyName = (p: number) => {
+      const [back0, front] = [sceneAt(0, p), sceneAt(1, p)];
+      const set = p >= changeAt ? LAST_SKY_SET : 0;
+      return {
+        image: `big-run-sky-${stage}-${back0 ? scenes[0]!.indexOf(back0) : 'none'}-${front ? scenes[1]!.indexOf(front) : 'none'}-${set}`,
+        back: back0,
+        front,
+        set,
+      };
+    };
+    const { laid, plan, path, station, placed, skyKnots, heights } = layBoardCourse({
+      id,
+      name,
+      planLimits: PLAN_LIMITS,
+      radii: null,
+      limit: GRADE_LIMIT,
+      roads: [road1, road2],
+      goal,
+      end,
+      checkpoint: stageCheckpoint(main, stage),
+      metres,
+      across: ACROSS,
+      held,
+      grid: stageGrid(main, stage),
+      lanes,
+      // Its heights, f times its roads' profiles, in metres.
+      heights: (on) => courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile]),
+      cuts: town0 ? [town0] : [],
+      colorChanges: [],
+      rightAngles: [],
+      acrossKinds: new Set(),
+      stripePeriod: STRIPE_PERIOD,
+      clearGround: CLEAR_GROUND,
+      laneGround: 'DIRT',
+      // A road's picture at `p` across: its painted runs and each run's colors over a stripe's period, its material.
+      runsOf: (road, r, p) => {
+        const t = inTown(p);
+        const line = nearestLine(programOf(road), road, r.kind, r.variant, t);
+        const palette: LayerPalette = palettes[0][road - 1]!;
+        const runs = paintedRuns(lineRuns(rom, line));
+        const one = runs.filter((x) => x.pen !== null).length === 1;
+        return runs.map((run) => {
+          const colors = stripeOf[road - 1]!.map((stripe) => {
+            if (run.pen === null) return null;
+            const color = palette[rowEntry(r.kind, r.variant, t, stripe)]![run.pen];
+            if (color === undefined) throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks`);
+            return color;
+          });
+          const river = r.kind === 2;
+          const material: Material | null =
+            run.pen === null
+              ? null
+              : river || one || run.paint === 'outside'
+                ? groundMaterial(colors[0]!)
+                : t
+                  ? 'ASPHALT'
+                  : 'DIRT';
+          if (material === 'WATER' && !(river && r.variant === 0))
+            throw contractUnmet(`${name}'s ground at ${p} reads as water where no river is`);
+          return { run, colors, material };
+        });
+      },
+      skies: ({ station, path, back }) => {
+        const knots = skyChanges.map((p, i) => ({
+          s: i === 0 ? 0 : station(p),
+          p,
+          ...skyName(p),
+          transition: p === changeAt && i > 0 ? fade : 0,
+        }));
+        for (const k of knots) {
+          skies.add(k.image);
+          const palette = palettes[k.set === 0 ? 0 : 1][1];
+          skyBands.lay(
+            k.image,
+            () => boardSky(main, BIG_RUN_SKIES, tiles, programOf(2), palette, k.back, k.front),
+            PIXEL_ASPECT,
+          );
+        }
+        // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
+        // scene loads, turning its pixels a turn (`bandTurn`).
+        const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
+        const yawOf = (k: BoardSkyKnot, s: number) => {
+          const knot = k as (typeof knots)[number];
+          const loaded = knot.back ? headingAt(knot.back.start) : 0;
+          const facing = [knot.back, knot.front].map((scene) => scene && sceneWidth(scene)).find((w) => !!w);
+          const turn = facing ? bandTurn(facing) : SKY_WIDTH;
+          const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
+          return micrometre(
+            sectionYawOrigin(origin, ((path.pose(s).heading - path.pose(back).heading) * 180) / Math.PI),
+          );
+        };
+        return { knots, yawOf };
+      },
+      // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's top edge
+      // over its road, its sprite drawn down from it (its foot its drawn height below), a unit up a screen pixel's
+      // height over its width of a unit across, as its picture is drawn; at the course's height, as its road is, and none
+      // past the road not taken.
+      sprites: ({ station, shown1, leavesAt, notTakenEnd }) => {
+        const placeOf = (o: BigRunObject) => {
+          const p = o.position;
+          // Its lateral from road 2's centre where it is placed across from it (bit 14 on road 1).
+          const centre = o.road === 2 || o.acrossFromOtherRoad ? 0 : shown1.at(p);
+          const lift = (o.height - drawnUnits(o.descriptor)) * UP;
+          if (o.road === 1 && p >= leavesAt && p >= notTakenEnd) {
+            unplaced.set(o, 'off-course');
+            return null;
+          }
+          const board = boards.get(boardOf(o).name);
+          if (!board) {
+            unplaced.set(o, 'empty');
+            return null;
+          }
+          const palette = uses.paletteOf(board.name, stage, o.color);
+          const hit = (o.flags & HIT) === HIT;
+          return {
+            s: station(p),
+            image: board.name,
+            palette,
+            lateral: (centre + o.lateral) * ACROSS,
+            groundOffset: lift,
+            body: hit
+              ? [{ across: (board.colored[0] + board.colored[1]) / 2, width: board.colored[1] - board.colored[0] }]
+              : null,
+          };
+        };
+        return plain.flatMap((o) => {
+          const at = placeOf(o);
+          return at ? [at] : [];
+        });
+      },
+    });
+    outputs.course(id, laid.document);
+    const objectRow = accountRow({
+      table: `objects, ${name}`,
+      read: 'M 0xAAF8',
+      ...tally(objects, (o) => notLaid(o) ?? unplaced.get(o) ?? 'placed'),
+    });
+    if (objectRow.placed !== placed.length)
+      throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
+    account.push(objectRow);
+    // Its pictures between the roads (not placed): each one's position, how far apart its course's two roads lie there
+    // and its picture's height at its descriptor's own scale, metres.
+    const faces = objects
+      .filter((o) => o.face)
+      .map((o) => ({ position: o.position, apart: heights.apart(o.position), picture: drawnUnits(o.descriptor) * UP }));
+    const spread = (values: readonly number[]) => {
+      const sorted = [...values].sort((a, b) => a - b);
+      return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
+    };
+    facesOf.push({ name, faces });
+    return {
+      course: `courses/${id}.course.json`,
+      name,
+      records: [road1!.plan.length, road2!.plan.length],
+      length: round1(path.length),
+      goal: round1(station(goal)),
+      sections: laid.document.sections.length,
+      plan: {
+        heading: round3((plan.p.fidelity.heading * 180) / Math.PI),
+        position: round1(plan.p.fidelity.position),
+        departure: [round3((plan.p.departure.heading * 180) / Math.PI), round1(plan.p.departure.position)],
+        partings: plan.beside.partings.map((g) => [g.from, g.to, g.meets, round1(g.miss)]),
+      },
+      heights: {
+        departure: profiles.map((p) => round1(p.departure)),
+        apart: round1(Math.max(...Array.from({ length: Math.ceil(end / 64) }, (_, k) => heights.apart(k * 64)))),
+      },
+      held: held.map((h) => [h.road, h.from, h.to]),
+      // Its objects: placed and their hits (those not placed are its account's).
+      objects: { placed: placed.length, hits: placed.filter((t) => t.body).length },
+      // Its faces: how many, how far apart its roads lie at them and their pictures' heights, least, median and most.
+      faces: {
+        count: faces.length,
+        apart: spread(faces.map((x) => x.apart)),
+        picture: spread(faces.map((x) => x.picture)),
+      },
+      skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
+    };
+  });
+  skyBands.write(outputs);
+  return {
+    outputs,
+    faces: facesOf,
+    report: {
+      positionMetres: Number(metres.toPrecision(6)),
+      carUnits: round1(carUnits),
+      acrossMetres: Number(ACROSS.toPrecision(6)),
+      factor: round3(f),
+      skies: skies.size,
+      courses,
+      account: readAccount(account),
+    },
+  };
+}
+
+export const BIG_RUN_CONVERSION: Conversion = (set) => {
+  const { outputs, report } = bigRunCourses(set);
+  return { outputs, report: { conversion: BIG_RUN_CONVERSION_VERSION, ...report } };
+};

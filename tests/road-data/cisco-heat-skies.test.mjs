@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { scenePicture, sceneWidth } from '../../tools/road-data/jaleco/ms1-skies.ts';
+import { ciscoHeatSkies } from '../../tools/road-data/cisco-heat/cisco-heat-backgrounds.ts';
 
 test('a scene whose columns are 0xFFFFFFFF clears its plane: no band', () => {
   const scene = {
@@ -16,5 +17,5 @@ test('a scene whose columns are 0xFFFFFFFF clears its plane: no band', () => {
     entries: 0,
   };
   assert.equal(sceneWidth(scene), null);
-  assert.equal(scenePicture(new Uint8Array(0), new Uint8Array(0), scene), null);
+  assert.equal(scenePicture(new Uint8Array(0), ciscoHeatSkies(), new Uint8Array(0), scene), null);
 });

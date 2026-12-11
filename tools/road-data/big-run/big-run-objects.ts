@@ -1,0 +1,397 @@
+/**
+ * BIG RUN's objects ([BIG RUN road data](../../../docs/big-run-road-data.md#its-objects), [research
+ * notes](../../../docs/research/big-run.md#its-objects)): each stage's records beside its roads, each its picture's
+ * descriptor, its road, lateral and height, and what its flags' bits 14 and 15 draw it by; a descriptor's sprite (its
+ * tiles, their number across and down, its scales and its attribute); its sprite's priority against the road's rows;
+ * and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
+ */
+import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { romDiffers } from '../shared/conversion-errors.js';
+import { PENS, rgb555Of } from '../jaleco/palette.js';
+import type { RoadNumber } from '../jaleco/road-tables.js';
+
+/** A record of an object. */
+export interface BigRunObject {
+  readonly position: number;
+  /** Its picture's descriptor, bytes into the descriptors' table. */
+  readonly descriptor: number;
+  /** Its kind: 0 a picture standing where it is put, others moved or picked by the program. */
+  readonly kind: number;
+  /** Its road (its flags' bit 7: road 1), lateral from that road's centre (units) and height over it. */
+  readonly road: RoadNumber;
+  readonly lateral: number;
+  readonly height: number;
+  /** Its palette entry (its flags' bits 0 to 5, M 0xB284) and its flags. */
+  readonly color: number;
+  readonly flags: number;
+  /**
+   * Whether it is a picture between the two roads (its flags' bit 14 on road 2, M 0xB208 to 0xB250): drawn from its own
+   * road's row (`faceFrom`, road 2) down to the other road's (`faceTo`, road 1), its zoom down half their rows'
+   * difference (`faceZoom`); `faceFrom` and `faceTo` null where it is none.
+   */
+  readonly face: boolean;
+  readonly faceFrom: RoadNumber | null;
+  readonly faceTo: RoadNumber | null;
+  /** Whether its lateral is from road 2's centre, its height over its own road (its flags' bit 14 on road 1, M 0xB0C6). */
+  readonly acrossFromOtherRoad: boolean;
+  /**
+   * The share of its height (+A) drawn without the road's scale at its distance (its flags' bit 15, by bits 12 and 13,
+   * M 0xB1B0 to 0xB1DC): 1/2 (00), none (11), 1/8 (01 or 10); none where bit 15 is clear.
+   */
+  readonly unshrunkHeight: number;
+}
+
+/** Its flags' bits: a picture between the roads or across from the other (14), drawn by its own rule (15, 12, 13). */
+const FACE = 0x4000;
+const OWN_RULE = 0x8000;
+const RULE_BITS = 0x3000;
+
+/**
+ * The rows of the screen a picture between the roads spans at a distance where road 2's row lies `difference` rows
+ * above road 1's (road 2's row word less road 1's, M 0xB21A: the word 0x4000 on in the rows' tables): its zoom down is
+ * half the difference, at most 0x1FF, a negative difference read as more (unsigned, M 0xB220), so 0xFF at most; drawn
+ * at its descriptor's tiles down at that zoom. Where its zoom is 0x80 or more and its rows would pass the screen's
+ * bottom (row 0xF0 less its top), the program takes the rows past it, in whole tiles of 16, from its tiles down
+ * (M 0xB236 to 0xB24C).
+ */
+export function faceZoom(difference: number): number {
+  const d = difference >= 0 && difference < 0x1ff ? difference : 0x1ff;
+  return d >> 1;
+}
+
+/**
+ * Checks that the main program draws objects' bits 14 and 15 as `BigRunObject` reads them: road 2's rows' tables at
+ * 0x883BE (centres) and 0x885BE (rows), road 1's at 0x8C3BE and 0x8C5BE, a road 1 object with bit 14 taking road 2's
+ * centres (M 0xB096 to 0xB0CE); a road 2 object with bit 14 zoomed down by its rows' difference (M 0xB208 to 0xB250);
+ * bit 15's unshrunk share of its height (M 0xB1A4 to 0xB1DC).
+ */
+function checkObjectRules(main: Uint8Array) {
+  instruction(main, 0xb096, [0x0806, 0x0007, 0x6618], "an object's road (btst #7)");
+  instruction(main, 0xb09e, [0x43f9, 0x0008, 0x83be, 0x45f9, 0x0008, 0x85be], "road 2's rows (lea $883be, $885be)");
+  instruction(main, 0xb0b4, [0x43f9, 0x0008, 0xc3be, 0x45f9, 0x0008, 0xc5be], "road 1's rows (lea $8c3be, $8c5be)");
+  instruction(
+    main,
+    0xb0c6,
+    [0x0806, 0x000e, 0x6708, 0x4e71, 0x43f9, 0x0008, 0x83be],
+    "bit 14 on road 1: road 2's centres",
+  );
+  instruction(main, 0xb196, [0x3412, 0x3a22], "an object's row (move.w (a2), -(a2))");
+  instruction(
+    main,
+    0xb1a4,
+    [0x3a28, 0x000a, 0xda79, 0x000f, 0x604a, 0x4243, 0x3006, 0x6a20, 0x4e71, 0x0240, 0x3000, 0x660a],
+    "an object's height and bit 15 (move.w $a(a0), tst, andi.w #$3000)",
+  );
+  instruction(main, 0xb1be, [0xe245, 0x3605, 0x6010], 'bit 15, bits 12 and 13 00: half unshrunk (asr.w #1)');
+  instruction(main, 0xb1c6, [0x0c40, 0x3000, 0x6708, 0x4e71, 0x3605, 0xe643, 0x9a43], '11: none, else an eighth');
+  instruction(main, 0xb1d4, [0xcbc7, 0xda85, 0x4845, 0xd445, 0xd443], 'the shrunk and unshrunk parts (muls.w d7)');
+  instruction(main, 0xb208, [0x0806, 0x000e, 0x6746, 0x4e71, 0x0806, 0x0007, 0x663e], 'bit 14 on road 2: a face');
+  instruction(
+    main,
+    0xb218,
+    [0x3002, 0x3412, 0x946a, 0x4000, 0x0c42, 0x01ff, 0x6506, 0x4e71, 0x343c, 0x01ff, 0x3a02, 0xe242],
+    "the roads' rows' difference (sub.w $4000(a2), cmpi.w #$1ff, asr.w #1)",
+  );
+  instruction(main, 0xb230, [0x0c42, 0x0080, 0x6530], 'a face of 0x80 or more (cmpi.w #$80)');
+  instruction(
+    main,
+    0xb238,
+    [0x4440, 0x0640, 0x00f0, 0x6b26, 0x4e71, 0x9a40, 0x6b20, 0x4e71, 0x0245, 0x00f0, 0x9b6d, 0x0000],
+    "its tiles past the screen's bottom (addi.w #$f0, andi.w #$f0, sub.w d5, (a5))",
+  );
+  instruction(main, 0xb266, [0x0241, 0xff00, 0x302c, 0x0002], "its zoom across (its descriptor's +2)");
+  instruction(main, 0xb27e, [0xe15a, 0x3b42, 0x0002], 'its zooms, down in the high byte (rol.w #8)');
+}
+
+const RECORD_BYTES = 16;
+const ROAD_1 = 0x80;
+const COLOR = 0x3f;
+
+/**
+ * Stage `stage`'s objects (M 0x9874: its table of a pointer a stage), 16 bytes each in the order of their positions to
+ * one at 0xFFFFFFFF or before the one before: position (+0), descriptor (+4), kind (+6), lateral (+8), height (+A),
+ * flags (+C), each on road 1 where its flags' bit 7 is set (M 0xB096), on road 2 else, its palette entry its flags'
+ * bits 0 to 5.
+ */
+export function bigRunObjects(main: Uint8Array, stage: number): readonly BigRunObject[] {
+  const [disp] = instruction(main, 0x9874, [0x41fa, null], "the stages' objects (lea pc)");
+  const table = 0x9876 + ((disp << 16) >> 16);
+  checkObjectRules(main);
+  const out: BigRunObject[] = [];
+  for (let at = long(main, table + 4 * stage); ; at += RECORD_BYTES) {
+    const position = long(main, at);
+    if (position === 0xffffffff || (out.length && position < out.at(-1)!.position)) break;
+    const flags = word(main, at + 0xc);
+    const road: RoadNumber = flags & ROAD_1 ? 1 : 2;
+    const face = (flags & FACE) !== 0 && road === 2;
+    const rule = flags & RULE_BITS;
+    out.push({
+      position,
+      descriptor: word(main, at + 4),
+      kind: word(main, at + 6),
+      road,
+      lateral: sword(main, at + 8),
+      height: sword(main, at + 0xa),
+      color: flags & COLOR,
+      flags,
+      face,
+      faceFrom: face ? 2 : null,
+      faceTo: face ? 1 : null,
+      acrossFromOtherRoad: (flags & FACE) !== 0 && road === 1,
+      unshrunkHeight: !(flags & OWN_RULE) ? 0 : rule === 0 ? 1 / 2 : rule === RULE_BITS ? 0 : 1 / 8,
+    });
+  }
+  return out;
+}
+
+/**
+ * What an object's priority waits on as the car drives, the words the program reads then (M 0xB284 to 0xB51E), whose
+ * meanings are not read:
+ * - `roadWordBelow`: its road's word at 0x88040 (road 2) or 0x8C040 (road 1) is not 0 and less than its distance;
+ * - `roadWord2Clear`, `roadWordCSet`: that road's word 2 on is 0; its word 0xC on is not;
+ * - `road2RowNegative`: road 2's row word at 0x887BE is negative;
+ * - `objectWord16Set`: its object's word `$16(a6)` is not 0;
+ * - `faceAtMost`: its zoom's high byte, down, is 0xFF (a face whose roads' difference is 0x1FE or more, `faceZoom`);
+ * - `word416Is25`: the main's word `$f0416` is 0x25;
+ * - `carOnRoad1`: the car's road `$f047e` is not 0 (road 1);
+ * - `carRightOf`, `carLeftOf`: the car's lateral `$f0488` is more than 0xC0, or less than −0xC0.
+ */
+export type PriorityTest =
+  | 'roadWordBelow'
+  | 'roadWord2Clear'
+  | 'roadWordCSet'
+  | 'road2RowNegative'
+  | 'objectWord16Set'
+  | 'faceAtMost'
+  | 'word416Is25'
+  | 'carOnRoad1'
+  | 'carRightOf'
+  | 'carLeftOf';
+
+/** A sprite's priority (its +E word's 0x100 to 0x500, 1 to 5 of its bits 8 to 10): one, or the two a test leaves it. */
+export type ObjectPriority =
+  number | { readonly test: PriorityTest; readonly yes: ObjectPriority; readonly no: ObjectPriority };
+
+/** Undecided: the rule asked a test its answers do not hold yet. */
+const UNDECIDED = Symbol('undecided');
+
+/**
+ * The priority a rule gives, `ask` each test it reads: a test it reads is asked of each answer in turn, its two results
+ * one where they agree.
+ */
+function decided(rule: (ask: (test: PriorityTest) => boolean) => number): ObjectPriority {
+  const go = (answers: ReadonlyMap<PriorityTest, boolean>): ObjectPriority => {
+    let open: PriorityTest | null = null;
+    try {
+      return rule((test) => {
+        const answer = answers.get(test);
+        if (answer !== undefined) return answer;
+        open = test;
+        throw UNDECIDED;
+      });
+    } catch (e) {
+      if (e !== UNDECIDED || open === null) throw e;
+      const test: PriorityTest = open;
+      const yes = go(new Map([...answers, [test, true]]));
+      const no = go(new Map([...answers, [test, false]]));
+      return JSON.stringify(yes) === JSON.stringify(no) ? yes : { test, yes, no };
+    }
+  };
+  return go(new Map());
+}
+
+/** The stage (`$f012a`) compared at `at`: `cmpi.w #stage, $f012a.l`. */
+const stageIs = (main: Uint8Array, at: number, stage: number) =>
+  instruction(main, at, [0x0c79, stage, 0x000f, 0x012a], `the stage ${stage} (cmpi.w $f012a)`);
+/** The position the car's (`$f2a26`) is compared with at `at`: `cmpi.l #p, $f2a26.l`. */
+function positionAt(main: Uint8Array, at: number) {
+  const [high, low] = instruction(main, at, [0x0cb9, null, null, 0x000f, 0x2a26], 'a position (cmpi.l $f2a26)');
+  return high * 0x10000 + low;
+}
+const windowAt = (main: Uint8Array, from: number, to: number) =>
+  [positionAt(main, from), positionAt(main, to)] as const;
+
+/**
+ * Each object's sprite's priority (M 0xB284 to 0xB51E) by its record, its stage and the car's position `at`
+ * (`$f2a26`), and where it rests on words the program reads as the car drives (`PriorityTest`), on them. With its
+ * flags' bit 14: on road 2 (a face) 0x400 at its most zoom down, else 0x200 where `$f0416` is 0x25 and 0x300 where not;
+ * on road 1, 0x200, 0x100 where it stands on the side of the road opposite the car's (its lateral's sign against the
+ * car's beyond ±0xC0), raised before 0x24DD8. Without: 0x100 or 0x200 by its road's words, its road, its lateral's
+ * sign and the stage's windows, raised where they say. Raised: by 0x200, but not in stage 0 before 0x186A0; in stage
+ * 2, 0x500 where the car is within 0x20B00 to 0x21900 and its record at 0x22500 or on. The windows' positions are read
+ * from their instructions.
+ */
+export function objectPriority(main: Uint8Array): (o: BigRunObject, stage: number, at: number) => ObjectPriority {
+  instruction(main, 0xb284, [0x3006, 0x0240, 0x003f, 0x3b40, 0x000e, 0x0806, 0x000e, 0x6600], 'its color, bit 14');
+  instruction(main, 0xb296, [0x3413, 0x6700, null, 0xb46e, 0x000a, 0x6400], "its road's word below its distance");
+  instruction(main, 0xb2a4, [0x3a3c, 0x0200, 0x4a6b, 0x0002, 0x6700], "0x200, its road's word 2 on");
+  instruction(main, 0xb2b0, [0x4a79, 0x0008, 0x87be, 0x6b00], "road 2's row word (tst.w $887be)");
+  instruction(main, 0xb2ba, [0x4a6b, 0x000c, 0x6600], "its road's word 0xC on");
+  instruction(main, 0xb2c2, [0x0806, 0x0007, 0x6600], 'its road (btst #7)');
+  instruction(main, 0xb2ca, [0x4a68, 0x0008, 0x6b3e], "its lateral's sign (tst.w 8(a0))");
+  instruction(main, 0xb33a, [0x0806, 0x0007, 0x6628, 0x4e71, 0x3a3c, 0x0400, 0x0c6d, 0xff00, 0x0002], 'a face, 0x400');
+  instruction(main, 0xb350, [0x3a3c, 0x0300, 0x0c79, 0x0025, 0x000f, 0x0416], '0x300, 0x200 where $f0416 is 0x25');
+  instruction(main, 0xb37a, [0x0c79, 0x00c0, 0x000f, 0x0488], "the car's lateral right (cmpi.w #$c0)");
+  instruction(main, 0xb396, [0x0c79, 0xff40, 0x000f, 0x0488], "the car's lateral left (cmpi.w #$ff40)");
+  instruction(main, 0xb3b2, [0x3a3c, 0x0100, 0x4a6e, 0x0016], "0x100, its object's word $16");
+  instruction(main, 0xb3ca, [0x4a79, 0x000f, 0x047e], "the car's road (tst.w $f047e)");
+  instruction(main, 0xb468, [0x4a79, 0x0008, 0x87be], "road 2's row word (tst.w $887be)");
+  instruction(main, 0xb4e4, [0x0645, 0x0200], 'raised (addi.w #$200)');
+  const [rh, rl] = instruction(main, 0xb510, [0x0c90, null, null, 0x6506, 0x4e71, 0x3a3c, 0x0500], '0x500, its record');
+  instruction(main, 0xb51e, [0xdb6d, 0x000e], 'its priority (add.w d5, $e(a5))');
+  for (const [at, stage] of [
+    [0xb2d2, 1],
+    [0xb2fe, 2],
+    [0xb30e, 1],
+    [0xb3be, 1],
+    [0xb458, 2],
+    [0xb472, 1],
+    [0xb4e8, 2],
+  ] as const)
+    stageIs(main, at, stage);
+  const first = positionAt(main, 0xb4d6);
+  const across = positionAt(main, 0xb36c);
+  const last = windowAt(main, 0xb4f4, 0xb502);
+  const lastRecord = rh * 0x10000 + rl;
+  const w1Ahead = windowAt(main, 0xb2de, 0xb2ec);
+  const w1Left = windowAt(main, 0xb31a, 0xb328);
+  const w1Road1 = windowAt(main, 0xb3d4, 0xb3e2);
+  const w1Near = windowAt(main, 0xb3fc, 0xb40a);
+  const w0Road1 = windowAt(main, 0xb430, 0xb43e);
+  const w0Row = windowAt(main, 0xb488, 0xb496);
+  const w1Row = windowAt(main, 0xb4a8, 0xb4b6);
+  return (o, stage, at) => {
+    const within = (w: readonly [number, number]) => at >= w[0] && at < w[1];
+    const road1 = o.road === 1;
+    const right = o.lateral >= 0;
+    // Stage 2's last window (M 0xB4F4).
+    const lastOf = (d: number) => (stage === 2 && within(last) && o.position >= lastRecord ? 0x500 : d);
+    // Raised (M 0xB4CC).
+    const raise = (d: number) => (stage === 0 && at < first ? d : stage === 2 ? lastOf(d + 0x200) : d + 0x200);
+    const road1Raised = () => (road1 ? raise(0x100) : 0x100);
+    return decided((ask) => {
+      if (o.flags & FACE) {
+        if (!road1) return ask('faceAtMost') ? 0x400 : ask('word416Is25') ? 0x200 : 0x300;
+        if (at < across) return raise(0x200);
+        if (ask('carRightOf')) return right ? 0x200 : 0x100;
+        if (ask('carLeftOf')) return right ? 0x100 : 0x200;
+        return 0x200;
+      }
+      // Its road's word not before it (M 0xB3B2).
+      const near = () => {
+        if (!ask('objectWord16Set')) {
+          if (stage === 1) {
+            if (ask('carOnRoad1')) return 0x100;
+            if (at >= w1Road1[0]) return at < w1Road1[1] ? road1Raised() : 0x100;
+            return within(w1Near) ? raise(0x100) : 0x100;
+          }
+          if (stage === 0) return ask('carOnRoad1') ? 0x100 : within(w0Road1) ? road1Raised() : 0x100;
+          return stage === 2 ? lastOf(0x100) : 0x100;
+        }
+        if (!ask('road2RowNegative')) return road1Raised();
+        if (stage === 1) return within(w1Row) ? road1Raised() : 0x100;
+        if (stage === 0) return within(w0Row) ? road1Raised() : 0x100;
+        return 0x100;
+      };
+      if (!ask('roadWordBelow')) return near();
+      if (ask('roadWord2Clear')) return raise(0x200);
+      if (ask('road2RowNegative')) return near();
+      if (ask('roadWordCSet') || road1) return raise(0x200);
+      if (!right) return stage !== 1 || !within(w1Left) ? raise(0x200) : 0x200;
+      if (stage === 1) return within(w1Ahead) ? raise(0x200) : 0x200;
+      return stage === 2 ? lastOf(0x200) : 0x200;
+    });
+  };
+}
+
+/**
+ * A picture's descriptor: its sprite's tiles from `tile`, `across` × `down`, its scales across and down (128 its own
+ * size), its attribute.
+ */
+export interface BigRunDescriptor {
+  readonly tile: number;
+  readonly across: number;
+  readonly down: number;
+  readonly xScale: number;
+  readonly yScale: number;
+  readonly attribute: number;
+}
+
+/**
+ * The descriptor at `offset` bytes into the descriptors' table (M 0xB07A: lea), 12 bytes: its scales down and across
+ * (the high bytes of +0 and +2: the program's zooms' word is the sprite's, down in its high byte (MAME's description),
+ * its +0's product swapped into it, M 0xB254 to 0xB280), its size (+4: tiles across less 1 in bits 0 to 3, down in
+ * bits 4 to 7), its first tile (+6) and its attribute (+0xA).
+ */
+export function bigRunDescriptor(main: Uint8Array, offset: number): BigRunDescriptor {
+  const [high, low] = instruction(main, 0xb07a, [0x43f9, null, null], "the descriptors' table (lea)");
+  const at = high * 0x10000 + low + offset;
+  const size = word(main, at + 4);
+  return {
+    tile: word(main, at + 6),
+    across: (size & 15) + 1,
+    down: ((size >> 4) & 15) + 1,
+    xScale: word(main, at + 2) >> 8,
+    yScale: word(main, at) >> 8,
+    attribute: word(main, at + 0xa),
+  };
+}
+
+/** The sprites' palette entries, each 16 pens. */
+const ENTRIES = 64;
+/** The entry a stage's list loads from (M 0xB88E: 0x9EB20, entry 25 of the sprites' palette at 0x9E800). */
+const STAGE_FIRST = 25;
+
+/**
+ * The sprites' palette in stage `stage`, RGB555, as the main program loads it: its first 24 entries from its table at
+ * M 0x179C, then its stage's list from entry 25 on (M 0xB884: a count less 1, then an entry's words' offset, signed, into the
+ * table at M 0xB894 for each), the others none (null).
+ */
+export function spritePalette(main: Uint8Array, stage: number): readonly (readonly number[] | null)[] {
+  const [bh, bl] = instruction(main, 0x179c, [0x41f9, null, null, 0x43f9, 0x0009, 0xe800, 0x303c, null], 'boot (lea)');
+  const boot = bh * 0x10000 + bl;
+  const bootEntries = (word(main, 0x17aa) + 1) / (PENS / 2);
+  const [disp] = instruction(main, 0xb884, [0x41fa, null], "the stages' sprite colors (lea pc)");
+  const lists = 0xb886 + ((disp << 16) >> 16);
+  const [th, tl] = instruction(main, 0xb894, [0x45f9, null, null], "the sprite colors' table (lea)");
+  const source = th * 0x10000 + tl;
+  const out: (readonly number[] | null)[] = Array.from({ length: ENTRIES }, () => null);
+  const entry = (at: number) => Array.from({ length: PENS }, (_, p) => rgb555Of(word(main, at + 2 * p)));
+  for (let e = 0; e < bootEntries; e++) out[e] = entry(boot + 2 * PENS * e);
+  const list = long(main, lists + 4 * stage);
+  const count = word(main, list) + 1;
+  for (let k = 0; k < count; k++) {
+    const e = STAGE_FIRST + k;
+    if (e >= ENTRIES) throw romDiffers(`Stage ${stage}'s sprite colors pass the palette`);
+    out[e] = entry(source + sword(main, list + 2 + 2 * k));
+  }
+  return out;
+}
+
+/**
+ * The own car's straight picture's width, units across (K, 2026-11-09: its scale across): its frame 0 (the frames' table
+ * at M 0x122C4, a pointer a frame; a frame's size at +4 and first tile at +6) drawn at the zoom its distance gives (M
+ * 0x12200: the table at 0x13B000, a word a position, its low byte the zoom), its colored columns' pixels at that zoom
+ * over the road's pixels a unit at that distance, 600 ÷ (d + 600): the same at every distance.
+ */
+export function ownCarUnits(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
+  const [zh, zl] = instruction(main, 0x12200, [0x43f9, null, null], "the car's zoom (lea)");
+  const [disp] = instruction(main, 0x122c4, [0x43fa, null], "the car's frames (lea pc)");
+  const frame = long(main, 0x122c6 + ((disp << 16) >> 16));
+  const size = word(main, frame + 4);
+  const tile = word(main, frame + 6);
+  const [across, down] = [(size & 15) + 1, ((size >> 4) & 15) + 1];
+  let [from, to] = [Infinity, -Infinity];
+  for (let ty = 0; ty < down; ty++)
+    for (let tx = 0; tx < across; tx++)
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++) {
+          const p = pen(tile + ty * across + tx, x, y);
+          if (p !== 15 && p !== 0) [from, to] = [Math.min(from, tx * 16 + x), Math.max(to, tx * 16 + x + 1)];
+        }
+  const zoom = main[zh * 0x10000 + zl + 2 * EYE + 1]!;
+  return ((to - from) * zoom) / 128 / (EYE / (EYE + EYE));
+}
+
+/** Its eye's distance behind the plane a unit is a pixel at, positions, at which the zooms are taken. */
+const EYE = 600;
