@@ -101,6 +101,43 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   rows on its level road (S 0x17B2, `skyRows`). Laid as a ramp alone (`skyBands`), at its pixels' aspect, 15/14 (its
   320 × 224 pixels at 4:3, `konami/gx602-display`); its tile layers' bands are not yet laid.
 
+## Its objects
+
+- **Its roadside list** (M 0x879C): the long at 0xB004 names the lists' base, whose second long names the race's list,
+  a word for each block of 0x2000 road positions, its records' offset from the base. A record is 6 bytes: its position
+  in its block doubled (bit 15 ends the block), its lateral and its type word (`roadside`). The program puts a record
+  out as the position 0x4000 ahead passes it, that position kept within the lap (M 0x8754), so a record at or past the
+  lap's end is never put out (`putOut`): of its 705 records, two flags at 0x9F998 are not. A second list at 0x1B000,
+  by lap, is not read.
+- **Its types.** The long at 0x24008 names a table of 8 bytes a type, its step's and its start's routines; a type's
+  start puts its pieces on the road, each a picture, a lateral, a height, a colour code and whether it is mirrored
+  (`objectPieces`). The 48 types its list names are written in nine forms, each form's words checked: one picture and
+  its code, mirrored right of the road's centre or not; one picture with another at one time of day (type 8); a
+  picture by its record's variant (type 5) or by its variant's high bits (type 0x4D), mirrored left of the centre;
+  pieces from a table, each in a slot of its own, with their offsets or mirrored, behind a gate of the lap word (drawn
+  below a lap, from it or on it alone); two pieces about the record's lateral (type 0x25); pieces stacked at its lateral
+  (type 0x4E); and a flag on a pole (types 0x55 to 0x5A). Type 0xC is drawn on the fourth lap alone, the finish's, and
+  is not laid.
+- **Its hits.** The long at 0x9AD4 names 8 bytes a type (M 0x8960): its word's bit 0 set, its next two words are its
+  default hit's middle and half width; a piece may set its own. The player's car meets a piece whose type's bit 1 is
+  set, where its lateral less the middle (negated where mirrored) lies within the half width of the car's (M 0x9A70).
+  Such a piece is a body across its middle, its width its hit's or, narrower, its picture's coloured columns.
+- **Its scale.** Its laterals are the car's units (M 0x9AB4 compares the two), its limit over 0x180, 0.025193 m. A
+  type's scale is the word at the long at 0x24004 plus twice its type (M 0x82B4), a picture's pixel that over 256 units:
+  0.0252 m, 0.0346 m or 0.0504 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
+  picture is laid at its first size, its column floor((w + 3) / 2) at its lateral, w its width at its scale's unit
+  ([Its pictures](#its-sprites)), its bottom on the ground raised by its height.
+- **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at the day's time; pens 0 and
+  15 are not drawn.
+- **Laid on its model.** Each record put out is laid where the position map puts its position, but those within C12 and
+  C13, which have no counterpart (K, 2026-12-11): 641 of the 703, 710 pieces, 651 of them hit. Pieces that stand
+  together are joined ([Things of several pieces](original-road-data.md#things-of-several-pieces)); 51 images, 3.31 M texels. Of the 130
+  records in a turn of both, 12 stand on a turn of the model's the other way to the original's (the report's
+  `opposite`).
+- **Not laid as drawn.** Types whose colours cycle (0x10, 0x1A, 0x35, 0x4C and 0x4F) and the flags (0x55 to 0x5A), which
+  wave, stand at their first frame; the flags, mirrored on odd laps, are laid as on the first. Type 8's picture of
+  another time and the pieces' colours over the lap's three stretches wait for WE-6.
+
 ## Its course
 
 Its one course, LE MANS, is laid on its model's plane, `sarthe_1986`
@@ -119,4 +156,4 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen; 
   (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
   the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
   Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
-- **Not yet laid**: its objects (WE-5b), its skies' bands and its colours over the lap's three stretches (WE-6).
+- **Not yet laid**: its skies' bands and its colours over the lap's three stretches (WE-6).

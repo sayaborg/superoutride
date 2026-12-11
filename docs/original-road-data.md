@@ -1381,7 +1381,7 @@ it a course image, the originals differing only by their flags and K's table. It
 (K, 2026-12-11), but where K's table says otherwise:
 
 - **Colors.** A board's colors in a palette are its pens but those its sprite hardware draws none of, which the
-  hardware names (`TRANSPARENT_PENS`, K, 2026-11-09): Sega's and Namco's pens 0 and 15, the TAITO Z system's pen 0
+  hardware names (`TRANSPARENT_PENS`, K, 2026-11-09): Sega's, Namco's and KONAMI's pens 0 and 15, the TAITO Z system's pen 0
   alone, its pen 15 a color (`boardColors`).
 - **No shadow.** An original's picture carries no shadow (K, 2026-12-11). In the Sega originals' pictures pen 10 is
   transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding

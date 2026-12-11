@@ -122,7 +122,10 @@ export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: 
     else bands.push({ left: at(run.from), right: at(run.to + 1), colors, material: 'ASPHALT' });
   }
   const crossSection: CrossSection = { bands, edge: middle * pixel };
-  return { crossSection, pixel, limit: lateralLimit(main, sub) * pixel, ground: ROAD_PEN_ENTRIES[7]!.map(colour) };
+  const held = lateralLimit(main, sub);
+  const limit = held.pixels * pixel;
+  // A lateral unit of the car's, which its objects share (M 0x9AB4 compares the two), metres.
+  return { crossSection, pixel, limit, unit: limit / held.units, ground: ROAD_PEN_ENTRIES[7]!.map(colour) };
 }
 
 /**
@@ -131,11 +134,11 @@ export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: 
  * the lateral times 512/65,536 a row, adding up from the horizon over its 112 rows (S 0x1530), so the nearest row by
  * 112 times that.
  */
-function lateralLimit(main: Uint8Array, sub: Uint8Array): number {
+function lateralLimit(main: Uint8Array, sub: Uint8Array): { pixels: number; units: number } {
   const [half, range] = instruction(main, 0x91a2, [0xd27c, null, 0xb27c, null], 'the lateral held (add.w, cmp.w)');
   if (range !== 2 * half) throw romDiffers('The lateral is not held either side alike');
   const [toSub] = instruction(main, 0x91d8, [0xc3fc, null, 0xe081], "the sub program's lateral (muls.w, asr.l #8)");
   instruction(sub, 0x1530, [0x3039, 0x0007, 0x3864, 0x48c0, 0xe180, 0xd080], 'the lateral times 512 (asl.l #8, add.l)');
   const [rows] = instruction(sub, 0x1540, [0x3c3c, null], "the road's rows less one (move.w)");
-  return ((rows + 1) * ((half * toSub) / 256) * 512) / 65536;
+  return { pixels: ((rows + 1) * ((half * toSub) / 256) * 512) / 65536, units: half };
 }

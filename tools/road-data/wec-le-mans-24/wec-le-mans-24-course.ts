@@ -20,12 +20,19 @@ import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
-import { assembleWecLeMans24Main, assembleWecLeMans24Road, assembleWecLeMans24Sub } from './wec-le-mans-24-rom.js';
+import { wecLeMans24Boards, type LaidPiece } from './wec-le-mans-24-boards.js';
+import { objectPieces, putOut, roadside, typeScale } from './wec-le-mans-24-objects.js';
+import {
+  assembleWecLeMans24Main,
+  assembleWecLeMans24Road,
+  assembleWecLeMans24Sprites,
+  assembleWecLeMans24Sub,
+} from './wec-le-mans-24-rom.js';
 import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 3;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 4;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
@@ -64,6 +71,64 @@ function wecLeMans24Clock(main: Uint8Array) {
     grid: gridHigh * 0x10000 + gridLow,
     laps: crossings - 1,
     metres: kmhAWord / 3.6 / TICKS_A_SECOND / positionsAWord,
+  };
+}
+
+/** Its corners with no counterpart on its model, whose objects are not placed (K, 2026-12-11, decision 5). */
+const NO_COUNTERPART = [12, 13];
+/** The lap its objects are put out on: its first (a type's lap gate and a flag's mirroring read it). */
+const FIRST_LAP = 1;
+
+/**
+ * Its objects on its course: the roadside list's records the program puts out, but those within a corner with no
+ * counterpart, each where the position map puts it, its pieces as its type puts them out on the first lap at the day's
+ * time; with the records each reason leaves out, and those whose corner turns the other way on its model.
+ */
+function wecLeMans24Objects(
+  main: Uint8Array,
+  pens: Uint8Array,
+  curve: readonly RoadRecord[],
+  map: PositionMap,
+  path: CoursePath,
+  unit: number,
+) {
+  const records = roadside(main);
+  const runs = corners(curve);
+  const within = (p: number, [from, to]: readonly [number, number]) =>
+    to > LAP ? p >= from || p < to - LAP : p >= from && p < to;
+  const kept = records.filter((r) => putOut(r) && !NO_COUNTERPART.some((n) => within(r.position, runs[n - 1]!)));
+  const laid: LaidPiece[] = kept.flatMap((r, record) =>
+    objectPieces(main, r, { lap: FIRST_LAP, time: DAY }).map((piece, order) => ({
+      record,
+      s: round3(map(r.position)),
+      scale: typeScale(main, r.type),
+      piece,
+      order,
+    })),
+  );
+  // A record within a corner of its curve table that its model turns the other way at its station.
+  const turnAt = (p: number) => {
+    const c = [...curve].reverse().find((r) => r.position <= p) ?? curve.at(-1)!;
+    return c.radius ? (c.right ? -1 : 1) : 0;
+  };
+  const opposite = kept.flatMap((r) => {
+    const original = turnAt(r.position);
+    const s = map(r.position);
+    const model = Math.sign(
+      path.pose(Math.min(s + 0.5, path.length)).heading - path.pose(Math.max(s - 0.5, 0)).heading,
+    );
+    return original && model && original !== model
+      ? [{ position: `0x${r.position.toString(16)}`, s: round1(s), type: `0x${r.type.toString(16)}` }]
+      : [];
+  });
+  return {
+    boards: wecLeMans24Boards(main, pens, laid, unit, DAY),
+    records: records.length,
+    placed: kept.length,
+    offCourse: records.length - kept.length,
+    beyondLap: records.filter((r) => !putOut(r)).length,
+    pieces: laid.length,
+    opposite,
   };
 }
 
@@ -131,6 +196,14 @@ function wecLeMans24Course(set: RomSet) {
   const map = positionMap('wec_le_mans_24', model, { lap: LAP, corners: corners(curve) });
   const lap = { pieces: model.path.elements.map((e) => ({ length: e.length, turn: e.turn })), length: model.length };
   const picture = wecLeMans24RoadPicture(main, sub, road, DAY);
+  const objects = wecLeMans24Objects(
+    main,
+    assembleWecLeMans24Sprites(set),
+    curve,
+    map,
+    new CoursePath(lap.pieces),
+    picture.unit,
+  );
   const heights = roadHeights(height, map, model.length);
   const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
   const ground = picture.ground[0]!;
@@ -169,7 +242,7 @@ function wecLeMans24Course(set: RomSet) {
     startLine: [],
     // Its sky has no bands yet: nothing faces it.
     skyYawOrigin: 0,
-    objects: [],
+    objects: objects.boards.placements,
     limits,
     lane: half,
     leastLaneRadius: leastLaneRadius(half),
@@ -177,6 +250,8 @@ function wecLeMans24Course(set: RomSet) {
   const outputs = new OriginalOutputs();
   outputs.course(ID, laid.document, ground);
   skyBands.write(outputs);
+  for (const { image } of objects.boards.images) outputs.file(image.path, image.bytes);
+  for (const piece of objects.boards.pieces) outputs.piece(piece);
   const path = new CoursePath(lap.pieces);
   const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
   const profile = laidProfile(laid.heights);
@@ -193,6 +268,13 @@ function wecLeMans24Course(set: RomSet) {
   const account = readAccount([
     accountRow({ table: 'curve table', read: 'S 0x493A', records: curve.length, placed: curve.length }),
     accountRow({ table: 'height table', read: 'S 0x493A', records: height.length, placed: height.length }),
+    accountRow({
+      table: 'roadside list',
+      read: 'M 0x879C',
+      records: objects.records,
+      placed: objects.placed,
+      notPlaced: { 'off-course': objects.offCourse },
+    }),
   ]);
   return {
     outputs,
@@ -216,6 +298,17 @@ function wecLeMans24Course(set: RomSet) {
       grid: { front: round3(model.length - laid.grid[0]!.s), rear: round3(model.length - laid.grid.at(-1)!.s) },
       originalGrid: round1((LINE - clock.grid) * clock.metres),
       checkpoints: checkpoints.map((c) => c.s),
+      // Its objects: records placed, past the lap's end, pieces, pictures and those turning the other way.
+      objects: {
+        placed: objects.placed,
+        beyondLap: objects.beyondLap,
+        noCounterpart: objects.offCourse - objects.beyondLap,
+        pieces: objects.pieces,
+        images: objects.boards.images.length,
+        texels: objects.boards.images.reduce((sum, i) => sum + i.texels, 0),
+        kept: objects.boards.kept,
+        opposite: objects.opposite,
+      },
       pixelMetres: Number(picture.pixel.toPrecision(5)),
       limit: round3(picture.limit),
       stripes: { positions: period, metres: round3(period * clock.metres) },
