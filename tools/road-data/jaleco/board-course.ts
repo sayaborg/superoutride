@@ -937,14 +937,29 @@ export function layBoardCourse(stage: BoardStage) {
         // picture beneath it shows, or none.
         // The original's second road covers its first wherever its pen is not clear (MAME's description): the road
         // beneath is laid only where the one over it is clear or does not reach, each road's runs from its own centre.
-        const centreOf = (road: RoadNumber) => (road === 2 ? 0 : shownIn(Math.max(0, at), positionOf(span.to)));
+        // Each road's centre at the stretch's ends and at road 1's knots between, as its Boundary lays it there.
+        const centresOf = (road: RoadNumber) =>
+          road === 2
+            ? [0]
+            : [a, ...road1Knots.filter(([s]) => s > a && s < b).map(([s]) => s), b].map((s) =>
+                shownIn(Math.max(0, positionOf(s)), positionOf(span.to)),
+              );
         const shown = (road: RoadNumber, over: RoadNumber): readonly ColoredRun[] => {
           const runs = runsOf(road, at);
           if (road === over || !drawn(over, at)) return runs;
-          const shift = centreOf(over) - centreOf(road);
-          const covers = runsOf(over, at)
-            .filter(({ run }) => run.pen !== null)
-            .map(({ run }) => [run.from + shift, run.to + shift] as const);
+          // A run beneath is left out only where the road over it paints it at every station of the stretch.
+          const shifts = centresOf(over).flatMap((o) => centresOf(road).map((r) => o - r));
+          const [least, most] = [Math.min(...shifts), Math.max(...shifts)];
+          const painted: [number, number][] = [];
+          for (const { run } of runsOf(over, at)) {
+            if (run.pen === null) continue;
+            const last = painted.at(-1);
+            if (last && last[1] === run.from) last[1] = run.to;
+            else painted.push([run.from, run.to]);
+          }
+          const covers = painted
+            .map(([from, to]) => [from + most, to + least] as const)
+            .filter(([from, to]) => to > from);
           return runs.flatMap((r) => {
             const pieces: ColoredRun[] = [];
             let from = r.run.from;

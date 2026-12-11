@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check of SW-1 and SW-2 and K's decision on SW-3's pieces, then SW-4; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original)'s CHS-2; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check of SW-1 and SW-2 and K's decision on SW-3's pieces, then SW-4; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -144,6 +144,23 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage CHS — CISCO HEAT's strips against the original
+
+K finds CISCO HEAT's strips unlike the original's: stretches seen through and fences broken off. The auditor ran the
+original through its five stages and compared its two road layers' rows and palettes with this game's strips at the
+same places; two differences have one fix the ROM decides, the rest match.
+
+- CHS-1, done: where the two roads overlap and road 1 moves along a stretch of strips, the road beneath is left out only
+  where the road over it paints it at every station of the stretch, so that no clear wedge opens between them
+  (STAGE 1 at 0.74 to 0.90 km, STAGE 2 at 0.28 to 0.37 km, STAGE 4 and STAGE 5, inside its road at 5.74 to 5.85 km
+  and 8.21 to 8.59 km), conversion version 9. Only the strips of STAGE 1, 2, 4 and 5 change, heights and racing
+  lines not.
+- CHS-2: STAGE 3 takes both colour-change lists in a race, as every stage does: its exclusion (M 0xF01C, M 0xF226)
+  is passed over while `$f0022` is set (M 0xF012, M 0xF21C), which the game sets as it starts.
+
+For K to look at in DEV: STAGE 5 at 5.8 km and 8.2 to 8.3 km and STAGE 1 at 0.74 to 0.84 km (CHS-1); STAGE 3's road
+colours along the whole stage (CHS-2).
 
 ## Stage SW — Stripes and widths as the ROMs place them
 

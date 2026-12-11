@@ -336,8 +336,10 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 - **Its lanes** are its most common picture's ([its road across](#its-road-across)) over its two roads, each at its
   own centre ([two roads](original-road-data.md#two-roads)).
 - **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, road 2's over road 1's,
-  as MAME draws the second road layer over the first at one priority, its pen 15 clear: road 1's runs are laid only
-  where road 2's picture is clear or does not reach, road 1's centre taken where each stretch of strips is middle. A
+  as MAME draws the second road layer over the first at one priority, its pen 15 clear: road 1's runs are left out
+  only where road 2's picture paints them at every station of a stretch of strips, each road's centre taken at the
+  stretch's ends and at road 1's centre's knots between as its Boundary lays it, and road 2's runs, laid after, cover
+  road 1's wherever they paint, so that no clear wedge opens between them where road 1 moves along a stretch. A
   picture's neighbouring runs of one paint, one color along its stripe and one material are one, so that its runs are
   laid as they are, its rails among them; a picture of more runs than half the format's active strips (kind 12's rails, 49) takes each run's most common color along its stripe alone. Along a crossing's line, and beside a street's half
   drawn by a corner, a picture's neighbouring runs of one paint are one, its colors and material its widest run's, so
