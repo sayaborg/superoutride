@@ -293,9 +293,9 @@ stripes from GO, widths joined by one monotone cubic, the fork's stretch by roun
   0x20 positions (SW-2b). The widths change most at OUTRUN's narrowings after a fork (4.14 m wider at GATEWAY's
   262 m, where the cubic had already narrowed), TURBO OUTRUN's by up to 2.15 m (NEW YORK, 611 m), TOP SPEED's by
   0.35 m (0.69 m on C), CHASE H.Q.'s by 2.42 m (3.5 m into a fork's Section); FINAL LAP 2's do not change. GATEWAY's
-  arch top follows its narrowing road as 20 pictures, where it was one. The racing lines are solved again; the
-  reference times change on OUT RUN (TESTAROSSA, by −1.6 to +10.9 s, C RIGHT 476.6 → 487.5 s) and TURBO OUTRUN (by
-  up to 20.2 s), TOP SPEED's and CHASE H.Q.'s keeping theirs.
+  arch top follows its narrowing road as 20 pictures, where it was one; K accepts them and keeps the joining rule
+  (2026-12-11). The racing lines are solved again; the reference times change on OUT RUN (TESTAROSSA, by −1.6 to
+  +10.9 s, C RIGHT 476.6 → 487.5 s) and TURBO OUTRUN (by up to 20.2 s), TOP SPEED's and CHASE H.Q.'s keeping theirs.
 - SW-3, done: OUT RUN's fork and goal stretches are read by their program's comparisons (OUTRUN conversion version
   92). A fork stretch is held at 776 (the road coming in 0 or 72 wide), 770 (162) or 772 (212), closes from 776 or
   768 and ends at 433 or 432, where it ended at 431.5; the goal stretches hold at 776 or 770. Each course is 10.01 m
@@ -314,8 +314,8 @@ What remains is K's DEV check.
 
 For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
 each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
-345.7 to 358.0 m); GATEWAY's arch over its narrowing road; OUT RUN's forks before and after, and GATEWAY 54.5 m in;
-ENDURO RACER stage 3's head, 4068 to 4096 (5,006 to 5,040 m).
+345.7 to 358.0 m); OUT RUN's forks before and after, and GATEWAY 54.5 m in; ENDURO RACER
+stage 3's head, 4068 to 4096 (5,006 to 5,040 m).
 
 ## Stage PA — Objects over another passage's road
 
