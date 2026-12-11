@@ -41,7 +41,7 @@ export interface BigRunObject {
   readonly unshrunkHeight: number;
   /**
    * Whether its pen 0 is drawn as a shadow (its flags' bit 9, the sprite's color word's bit 12, M 0xB52A), else as its
-   * palette entry's color 0. Its hit (bit 10) is taken only with it (M 0xB538).
+   * palette entry's color 0. Bit 10 with it orders its drawing (M 0xB538); neither is a hit.
    */
   readonly shadow: boolean;
 }
@@ -69,8 +69,10 @@ export function faceZoom(difference: number): number {
  * Checks that the main program draws objects' bits 14 and 15 as `BigRunObject` reads them: road 2's rows' tables at
  * 0x883BE (centres) and 0x885BE (rows), road 1's at 0x8C3BE and 0x8C5BE, a road 1 object with bit 14 taking road 2's
  * centres (M 0xB096 to 0xB0CE); a road 2 object with bit 14 zoomed down by its rows' difference (M 0xB208 to 0xB250);
- * bit 15's unshrunk share of its height (M 0xB1A4 to 0xB1DC); bit 9 its sprite's shadow, the color word's bit 12, and
- * bit 10 its hit only with it (M 0xB52A to 0xB540). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and never
+ * bit 15's unshrunk share of its height (M 0xB1A4 to 0xB1DC); bit 9 its sprite's shadow, the color word's bit 12
+ * (M 0xB52A), and bit 10 with it its drawing order, the sprite listed by M 0x12CB6 instead (M 0xB538 to 0xB540), and
+ * one 0x1800 positions or more ahead with bit 10 not drawn (M 0xAB16 to 0xAB22). Neither bit is a hit; the routine that
+ * decides what the car meets is not read. The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and never
  * written after.
  */
 function checkObjectRules(main: Uint8Array) {
@@ -110,12 +112,18 @@ function checkObjectRules(main: Uint8Array) {
   instruction(main, 0xb266, [0x0241, 0xff00, 0x302c, 0x0002], "its zoom across (its descriptor's +2)");
   instruction(main, 0xb27e, [0xe15a, 0x3b42, 0x0002], 'its zooms, down in the high byte (rol.w #8)');
   instruction(main, 0xab12, [0x3628, 0x000c], 'its flags (move.w $c(a0), d3)');
+  instruction(
+    main,
+    0xab16,
+    [0x0c42, 0x1800, 0x650a, 0x4e71, 0x0803, 0x000a, 0x6600, 0x0b76],
+    'bit 10: not drawn 0x1800 positions or more ahead (cmpi.w #$1800, d2; btst #10, d3)',
+  );
   instruction(main, 0xab3e, [0x3c03], 'its flags kept (move.w d3, d6)');
   instruction(
     main,
     0xb52a,
-    [0x0806, 0x0009, 0x671c, 0x4e71, 0x006d, 0x1000, 0x000e, 0x0806, 0x000a, 0x670e],
-    'bit 9: its shadow (ori.w #$1000, $e(a5)); bit 10 with it: its hit',
+    [0x0806, 0x0009, 0x671c, 0x4e71, 0x006d, 0x1000, 0x000e, 0x0806, 0x000a, 0x670e, 0x4e71, 0x4eb9, 0x0001, 0x2cb6],
+    'bit 9: its shadow (ori.w #$1000, $e(a5)); bit 10 with it: its drawing order (jsr $12cb6)',
   );
 }
 
