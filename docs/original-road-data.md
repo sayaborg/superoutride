@@ -99,8 +99,11 @@ holds and links the section here that states its rule; this is their one map.
   road CPUs' course tables and the stretches its main program holds the car on a road over (`road-tables`), its two
   roads' plan (`road-plan`) and their 3D road (`road-heights`), its zoomed sprites' tiles (`zoom-sprites`) and its
   objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`).
+- **The KONAMI board** (`konami/`), how KONAMI's WEC LE MANS 24 board (GX602) is read: its sprite space from its
+  sprite ROMs through its wiring, a picture's pens at a sprite address and the pens it draws (`gx602-sprites`), and its
+  palette words as this repository's color (`gx602-palette`: xxxxBBBBGGGGRRRR).
 - **Each original** (`outrun/`, `super-hang-on/`, `turbo-outrun/`, `enduro-racer/`, `pole-position-ii/`, `final-lap-2/`,
-  `chase-hq/`, `top-speed/`, `continental-circus/`, `big-run/`, `cisco-heat/`): its modules, one role a suffix ([An original's
+  `chase-hq/`, `top-speed/`, `continental-circus/`, `big-run/`, `cisco-heat/`, `wec-le-mans-24/`): its modules, one role a suffix ([An original's
   modules](#an-originals-modules)). CHASE H.Q.'s (`chase-hq/`) are its main and sub programs' and tile, road and sprite
   ROMs (`chase-hq-rom`), its things' pieces and a pixel's laterals at their full size (`chase-hq-things`), its things'
   places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
@@ -128,7 +131,10 @@ holds and links the section here that states its rule; this is their one map.
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
   (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
   (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`), its conversion (`cisco-heat-course`) and its
-  commands (`cisco-heat-commands`).
+  commands (`cisco-heat-commands`). WEC LE MANS 24's (`wec-le-mans-24/`), while [Stage WE](NEXT.md#stage-we--wec-le-mans-24)
+  raises it, are its programs' and sprite ROMs (`wec-le-mans-24-rom`), its pictures and colours
+  (`wec-le-mans-24-sprites`) and its commands (`wec-le-mans-24-commands`), which the tool's entry reads until the
+  register holds it.
 - **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
   the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the
   order they are raised; the one list of them, which the entry and `originals` read), what the commands share

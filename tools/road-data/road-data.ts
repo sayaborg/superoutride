@@ -17,8 +17,12 @@ import { HEIGHT_TICKS_COMMANDS } from './height-ticks-commands.js';
 import { GOAL_TICKS_COMMANDS } from './goal-ticks-commands.js';
 import { ROW_TICKS_COMMANDS } from './row-ticks-commands.js';
 import { RESEARCH_COMMANDS } from './research-commands.js';
+import { WEC_LE_MANS_24_COMMANDS } from './wec-le-mans-24/wec-le-mans-24-commands.js';
 
-/** Every registered original's commands by name, the one raising them all, and the checks across them. */
+/**
+ * Every registered original's commands by name, the one raising them all, the checks across them, and the commands of
+ * an original not yet registered (WEC LE MANS 24's, while Stage WE raises it).
+ */
 const COMMANDS: RoadDataCommands = Object.freeze({
   ...Object.assign({}, ...ORIGINALS.map((original) => original.commands)),
   ...ORIGINALS_COMMANDS,
@@ -28,6 +32,7 @@ const COMMANDS: RoadDataCommands = Object.freeze({
   ...HEIGHT_TICKS_COMMANDS,
   ...GOAL_TICKS_COMMANDS,
   ...ROW_TICKS_COMMANDS,
+  ...WEC_LE_MANS_24_COMMANDS,
   ...RESEARCH_COMMANDS,
 });
 

@@ -33,7 +33,8 @@ function layerOf(relative) {
 }
 
 // The road data tool's layers, lowest first: the rules every original shares, the CPUs, Sega's 16-bit hardware, the Out
-// Run hardware, the Pole Position hardware, the Namco System 2 hardware, then each original; its commands (the tool's
+// Run hardware, the Pole Position hardware, the Namco System 2 hardware, Taito's, JALECO's and KONAMI's,
+// then each original; its commands (the tool's
 // root and each original's `-commands` module) lie above them all.
 const roadDataLayers = [
   'shared',
@@ -44,6 +45,7 @@ const roadDataLayers = [
   'namco-system-2',
   'taito',
   'jaleco',
+  'konami',
 ];
 
 /** A road data module's layer: its rank, and its directory where it is an original's. */
