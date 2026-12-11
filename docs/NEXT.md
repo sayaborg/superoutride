@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them)'s SW-4, then K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -198,11 +198,17 @@ stripes from GO, widths joined by one monotone cubic, the fork's stretch by roun
   at most 0.89 points (GATEWAY, 54.5 m in: 4.20 → 3.31 %); OUT RUN B's do not change. The reference times (TESTAROSSA)
   are B 441.28 → 447.03 s, C LEFT 454.96 → 452.07 s, C RIGHT 487.48 → 503.56 s, D 455.78 → 472.77 s and E 456.32 →
   455.87 s, their recoveries C RIGHT 2 → 4, D 0 → 1.
-- SW-4: ENDURO RACER's road and ground colors changing at each stage's head.
+- SW-4, done: ENDURO RACER's road and ground colors change at each stage's head, position 2048 × (n − 1): at 2048,
+  4096, 6144 and 8192, where they changed at 2048, 4068, 6144 and 8192 (conversion version 57). Stage 3's sky still
+  comes in at 4068; below its horizon it is now stage 2's ground color, the farthest ground where it first shows.
+  Only ENDURO RACER's course and stage 3's sky change, its heights not.
+
+What remains is K's DEV check.
 
 For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
 each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
-345.7 to 358.0 m); GATEWAY's arch over its narrowing road; OUT RUN's forks before and after, and GATEWAY 54.5 m in.
+345.7 to 358.0 m); GATEWAY's arch over its narrowing road; OUT RUN's forks before and after, and GATEWAY 54.5 m in;
+ENDURO RACER stage 3's head, 4068 to 4096 (5,006 to 5,040 m).
 
 ## Stage PA — Objects over another passage's road
 

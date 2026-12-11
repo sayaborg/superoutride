@@ -54,7 +54,7 @@ import { layCourse, pair, skyName } from './enduro-racer-layout.js';
 import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const ENDURO_RACER_CONVERSION_VERSION = 56;
+export const ENDURO_RACER_CONVERSION_VERSION = 57;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {

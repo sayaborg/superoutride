@@ -245,11 +245,12 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   the original puts there (10342), on which that stands: to 10343, past the finish (10254).
 - **Lanes.** a and b, 4.5 m each, either side of P; the centre lane a, its centre half a lane left of P
   (`centerLateral` −2.25).
-- **Strips.** Each stage's colors from where its sky comes in (the third stage's at 4068, the others' at their
-  start): its ground everywhere (stage 5's sea left of P and its white sand
-  right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands' narrow and middle bands over it, each in band
-  B and band A by turns every 2 positions: band B over positions [0, 2) + 4k and band A over [2, 4) + 4k, the borders
-  at even positions. This was confirmed on the original: in a research harness the bike stood still while the road
+- **Strips.** Each stage's colors from its head, position 2048 × (n − 1) (K, 2026-12-11), at once; stage 3's sky
+  comes in at 4068 (below), over stage 2's colors to 4096: its ground everywhere (stage 5's sea left of P and its
+  white sand right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands'
+  narrow and middle bands over it, each in band B and band A by turns every 2 positions: band B over positions
+  [0, 2) + 4k and band A over [2, 4) + 4k, the borders at even positions. This was confirmed on the original: in a
+  research harness the bike stood still while the road
   position (0x126188 and 0x126184) was stepped from 0 to 3.9375 by 1/16, the road layer's nearest row showing band B at
   0–1.875 and band A at 1.9375–3.875, the nearest border coming down to that row as the position neared 2 and reaching
   it at 1.875 (the nearest row lies about 0.1 position ahead of the road position, within the pattern's steps of 1/16).

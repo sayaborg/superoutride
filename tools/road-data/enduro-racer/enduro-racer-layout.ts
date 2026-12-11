@@ -318,15 +318,15 @@ function jumpsAndFords({ inputs, along }: Laying) {
 }
 
 /**
- * The colors along the road to `end`: each stage's from where its sky comes in, so they change at once with it, the
- * road's in the ground's colors over the fords `wetSpans`.
+ * The colors along the road to `end`: each stage's from its head (its first position, `stagePositions` a stage), at
+ * once, the road's in the ground's colors over the fords `wetSpans`.
  */
 function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: number) {
   const stretches: ColorStretch<StretchColors>[] = [];
   const stages = inputs.stages.map(({ road, ground }, stage) => ({ stage, ground, road, wet: false }));
   for (const { from, to, colors } of colorStretches(
     stages,
-    inputs.skyChanges.map((c) => ({ at: along(c.at), length: 0 })),
+    stages.slice(1).map(({ stage }) => ({ at: along(stage * inputs.stagePositions), length: 0 })),
     0,
     end,
   )) {
