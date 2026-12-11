@@ -1,8 +1,8 @@
 /**
  * The JALECO board's zoomed sprites' tiles ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-objects)):
  * 16 × 16 tiles of 4 bits a pixel, a tile's left 8 columns, 4 bytes a row, before its right 8 (MAME's description
- * untangles them so); the left pixel of a byte its high nibble; pen 15 not drawn and pen 0 a shadow where the sprite
- * asks for one.
+ * untangles them so); the left pixel of a byte its high nibble; pen 15 never drawn, and pen 0 a shadow where the
+ * sprite's attribute's bit 12 is set and its palette entry's color 0 where it is not.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 
@@ -10,7 +10,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 export const SPRITE_TILE = 16;
 const TILE_BYTES = (SPRITE_TILE * SPRITE_TILE) / 2;
 const HALF_BYTES = TILE_BYTES / 2;
-/** The pen not drawn, and the pen drawn as a shadow where a sprite's attribute's bit 12 is set. */
+/** The pen never drawn, and the pen drawn as a shadow where a sprite's attribute's bit 12 is set, else as a color. */
 export const SPRITE_CLEAR = 15;
 export const SPRITE_SHADOW = 0;
 

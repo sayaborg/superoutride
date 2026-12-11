@@ -1,9 +1,10 @@
 /**
  * The JALECO board's objects' pictures as course images ([CISCO HEAT road
  * data](../../../docs/cisco-heat-road-data.md#its-objects)): each a sprite of the board's zoomed sprites in a palette
- * entry, mirrored where its object asks, at its scales, pen 15 and pen 0 (its shadow, or a color no board keeps)
- * transparent, none where it draws nothing else; by chosen lines and the sprites' rules, its base point its bottom
- * row's left edge, where its object's lateral and height put it, lying there where K's table says so.
+ * entry, mirrored where its object asks, at its scales, pen 15 transparent and pen 0 transparent where its use draws
+ * it as a shadow (its sprite's attribute's bit 12) and its palette entry's color 0 where it does not, none where it
+ * draws nothing; by chosen lines and the sprites' rules, its base point its bottom row's left edge, where its object's
+ * lateral and height put it, lying there where K's table says so.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
@@ -14,10 +15,13 @@ import { SPRITE_CLEAR, SPRITE_SHADOW, SPRITE_TILE, spritePen } from './zoom-spri
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
 const MASTER_TEXELS = 1024 * 1024;
+/** The index pen 0 takes where it is a color: pen 15's, free as pen 15 lies at the transparent index 0. */
+const COLORED_SHADOW = 15;
 
 /**
  * A board to draw: its image's name; its sprite's tiles from `tile`, `across` × `down`; its scales across and down,
- * 1 its own size; whether its objects mirror it; and its palettes, each its name and 16 colors.
+ * 1 its own size; whether its objects mirror it; whether they draw its pen 0 as a shadow (its sprite's attribute's bit
+ * 12) or as a color; and its palettes, each its name and 16 colors. A board drawn both ways is two uses, two names.
  */
 export interface BoardUse {
   readonly name: string;
@@ -27,6 +31,7 @@ export interface BoardUse {
   readonly xScale: number;
   readonly yScale: number;
   readonly mirrored: boolean;
+  readonly shadows: boolean;
   readonly palettes: readonly { readonly name: string; readonly colors: readonly number[] }[];
 }
 
@@ -62,8 +67,9 @@ export function boardUses() {
 /**
  * The boards of `uses` from the sprites' tiles `rom`, a sprite's pixel at its own size `unitMetres` metres across, at its
  * use's scale across, and down its scale down's share of that times `aspect` (a screen pixel's height over its width):
- * each its name, colored columns from its left edge (metres), its width and its image, its palettes the use's, pens 0
- * and 15 transparent; one a name.
+ * each its name, colored columns from its left edge (metres), its width and its image, its palettes the use's: pen 15
+ * transparent (index 0), pens 1 to 14 their own indices, and pen 0 transparent where the use draws it as a shadow,
+ * else index 15 in its palette's color 0; one a name.
  */
 export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetres: number, aspect: number) {
   const seen = new Set<string>();
@@ -79,9 +85,13 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
           for (let x = 0; x < SPRITE_TILE; x++) {
             const pen = spritePen(rom, use.tile + ty * use.across + tx, x, y);
             const X = tx * SPRITE_TILE + x;
-            // Pen 15 and pen 0 lie clear, every other pen its own index.
-            pixels[(ty * SPRITE_TILE + y) * width + (use.mirrored ? width - 1 - X : X)] =
-              pen === SPRITE_CLEAR || pen === SPRITE_SHADOW ? 0 : pen;
+            // Pen 15 lies clear, and pen 0 where it is a shadow; pen 0 a color takes `COLORED_SHADOW`.
+            const clear = pen === SPRITE_CLEAR || (pen === SPRITE_SHADOW && use.shadows);
+            pixels[(ty * SPRITE_TILE + y) * width + (use.mirrored ? width - 1 - X : X)] = clear
+              ? 0
+              : pen === SPRITE_SHADOW
+                ? COLORED_SHADOW
+                : pen;
           }
     const pixel = unitMetres * use.xScale;
     const texels = texelsAPixel(pixel, (aspect * use.yScale) / use.xScale);
@@ -93,14 +103,17 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
       grid,
       grid.indices,
       { x: -0.5, y: grid.anchorY },
-      use.palettes.map((p) => ({ name: p.name, colors: [0, ...p.colors.slice(1, 15), 0] })),
+      use.palettes.map((p) => ({
+        name: p.name,
+        colors: [0, ...p.colors.slice(1, COLORED_SHADOW), use.shadows ? 0 : p.colors[SPRITE_SHADOW]!],
+      })),
       spriteTable().get(tableKey(name))?.lies ? { lies: true } : {},
     );
     let [from, to] = [Infinity, -Infinity];
     pixels.forEach((v, at) => {
       if (v) [from, to] = [Math.min(from, at % width), Math.max(to, (at % width) + 1)];
     });
-    // A sprite of its shadow alone (pen 0) draws no board.
+    // A sprite drawing nothing but its shadow (pen 0) draws no board.
     if (from === Infinity) return [];
     const across = grid.width / width / SPRITE_SOURCE_TEXELS_PER_METER;
     return [

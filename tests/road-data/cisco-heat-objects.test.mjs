@@ -31,6 +31,9 @@ function program(records) {
   put(0xe746, [0x3a28, 0x000a, 0x0806, 0x000a]); // move.w $a(a0), d5; btst #10, d6
   put(0xe766, [0x4442, 0x0642, 0x00e8]); // neg.w d2; addi.w #$e8, d2
   put(0xe2d4, [0x0806, 0x0008]); // btst #8, d6
+  put(0xe882, [0x0806, 0x0009, 0x6700, 0x0006, 0x0045, 0x1000, 0x0246, 0x007f]); // btst #9; beq; ori.w #$1000, d5
+  put(0xe89c, [0x3b45, 0x000e]); // move.w d5, $e(a5)
+  put(0x28c08, [0x3c28, 0x000c, 0x0246, 0xfeff, 0x8c43]); // move.w $c(a0), d6; andi.w #$feff, d6; or.w d3, d6
   put(0xe3a2, [0x2d51, 0x00a0]); // move.l (a1), $a0(a6)
   put(0xe3b2, [0x3d69, 0x0008, 0x00a4]); // move.w 8(a1), $a4(a6)
   put(0xe8d8, [0x4a6e, 0x00a4]); // tst.w $a4(a6)
@@ -55,7 +58,7 @@ function program(records) {
 
 const RECORDS = [
   { position: 1000, descriptor: 0x10, kind: 0, lateral: -300, height: 0, flags: 0x3005 },
-  { position: 1500, descriptor: 0x10, kind: 0, lateral: 0, height: 0, flags: 0x3105 },
+  { position: 1500, descriptor: 0x10, kind: 0, lateral: 0, height: 0, flags: 0x3305 },
   { position: 2000, descriptor: 0x10, kind: 0x16d, lateral: 200, height: 48, flags: 0x0480 },
 ];
 
@@ -64,6 +67,8 @@ test("a stage's records are read as its program draws them: road, height below w
   const [a, m, b] = ciscoHeatObjects(main, 1);
   assert.deepEqual([a.position, a.road, a.lateral, a.height, a.color, a.scale, a.kind], [1000, 2, -300, 0, 5, 1, 0]);
   assert.deepEqual([a.mirrored, m.mirrored], [false, true]);
+  // Its pen 0 a shadow where its flags' bit 9 is set.
+  assert.deepEqual([a.shadows, m.shadows], [false, true]);
   assert.deepEqual([b.road, b.height, b.scale, b.kind], [1, -48, 0.5, 0x6d]);
   assert.deepEqual(objectScales(main).slice(0, 4), [0.5, 0, 0, 1]);
   assert.deepEqual(ciscoHeatDescriptor(main, 0x10), { tile: 0x186b, across: 2, down: 6, meets: [6, 24] });

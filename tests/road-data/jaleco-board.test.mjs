@@ -239,12 +239,22 @@ test("a sprite tile's left eight columns lie before its right, four bytes a row,
   );
 });
 
-test('a board is its sprite in its palette entry, mirrored as its object asks, pens 0 and 15 clear', () => {
-  const rom = new Uint8Array(128 * 4);
-  // Tile 2: column 3 pen 5 in every row; column 4 pen 0.
-  for (let y = 0; y < 16; y++) rom[2 * 128 + 4 * y + 1] = 0x05;
-  const palettes = [{ name: 'p040', colors: Array.from({ length: 16 }, (_, p) => p * 100) }];
-  const sprite = { name: 'board-000c', tile: 2, across: 1, down: 1, xScale: 1, yScale: 1, mirrored: false };
+test('a board is its sprite in its palette entry, mirrored as its object asks, pen 15 clear', () => {
+  const rom = new Uint8Array(128 * 4).fill(0xff);
+  // Tile 2: column 3 pen 5 and column 4 pen 0 in every row, the rest pen 15.
+  for (let y = 0; y < 16; y++) rom[2 * 128 + 4 * y + 1] = 0xf5;
+  for (let y = 0; y < 16; y++) rom[2 * 128 + 4 * y + 2] = 0x0f;
+  const palettes = [{ name: 'p040', colors: Array.from({ length: 16 }, (_, p) => p * 100 + 1) }];
+  const sprite = {
+    name: 'board-000c',
+    tile: 2,
+    across: 1,
+    down: 1,
+    xScale: 1,
+    yScale: 1,
+    mirrored: false,
+    shadows: true,
+  };
   const [board] = zoomBoards(rom, [{ ...sprite, palettes }], 0.05, 1);
   assert.equal(board.name, 'board-000c');
   assert.ok(Math.abs(board.colored[0] - 3 * 0.05) < 1e-9 && Math.abs(board.colored[1] - 4 * 0.05) < 1e-9);
@@ -252,11 +262,19 @@ test('a board is its sprite in its palette entry, mirrored as its object asks, p
   assert.ok(Math.abs(mirrored.colored[0] - 12 * 0.05) < 1e-9);
   const [half] = zoomBoards(rom, [{ ...sprite, xScale: 0.5, palettes }], 0.05, 1);
   assert.ok(Math.abs(half.colored[0] - 3 * 0.025) < 1e-9);
+  // Its pen 0 a color where its use draws no shadow: index 15, in its palette's color 0; a shadow's slot 15 none.
+  const [colored] = zoomBoards(rom, [{ ...sprite, name: 'colored', shadows: false, palettes }], 0.05, 1);
+  assert.ok(Math.abs(colored.colored[1] - 5 * 0.05) < 1e-9);
+  const image = (b) => JSON.parse(new TextDecoder().decode(b.image.bytes));
+  assert.equal(image(colored).palettes.p040.colors[15], 1);
+  assert.ok(image(colored).indices.includes(15));
+  assert.equal(image(board).palettes.p040.colors[15], 0);
+  assert.ok(!image(board).indices.includes(15));
 });
 
 test("boards' uses keep one palette a set of colors, named by its entry and, where colors differ, its stage", () => {
   const uses = boardUses();
-  const sprite = { name: 'b', tile: 0, across: 1, down: 1, xScale: 1, yScale: 1, mirrored: false };
+  const sprite = { name: 'b', tile: 0, across: 1, down: 1, xScale: 1, yScale: 1, mirrored: false, shadows: true };
   const red = Array.from({ length: 16 }, () => 1);
   const blue = Array.from({ length: 16 }, () => 2);
   uses.add(sprite, 0, 40, red);

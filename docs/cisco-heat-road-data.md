@@ -398,14 +398,15 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
 4 MiB), each picture a board of its sprite (`jaleco/zoom-boards`):
 
 - **A sprite's tiles** are 16 × 16 pixels at 4 bits, a tile's left 8 columns, 4 bytes a row, before its right 8 (MAME's
-  description untangles them so), the left pixel of a byte its high nibble; pen 15 is not drawn and pen 0 is a shadow
-  where the sprite's attribute's bit 12 asks for one. A zoom of 128 draws a tile at its size.
+  description untangles them so), the left pixel of a byte its high nibble; pen 15 is never drawn, and pen 0 is a
+  shadow where the sprite's attribute's bit 12 is set and its palette entry's color 0 where it is not. A zoom of 128
+  draws a tile at its size.
 
 - **Their records.** A stage's list (M 0xDAF2: a pointer a stage; M 0xDDFE walks it, drawing those up to 20,000
   positions ahead) holds 16 bytes a record in the order of their positions: position (+0), descriptor (+4, its offset
   into the table at 0x40000), kind (+6's low byte, 0 a picture standing where it is put), lateral (+8), height (+A) and
-  flags (+C): road 1 where bit 7 is set, its picture mirrored by bit 8, its height below its road by bit 10, its palette
-  entry bits 0 to 6 and its scale bits 12 to 14.
+  flags (+C): road 1 where bit 7 is set, its picture mirrored by bit 8, its pen 0 a shadow by bit 9, its height below
+  its road by bit 10, its palette entry bits 0 to 6 and its scale bits 12 to 14.
 - **Their pictures.** A descriptor (10 bytes) gives its sprite's size (+4: tiles across less 1 in bits 0 to 3, down in
   bits 4 to 7) and first tile (+6). A sprite is drawn at its distance's zoom (the table at M 0x122272, a word a
   position, its low byte, 128 a tile's own size) times its scale, which its flags pick of 1/2, 5/8, 3/4, 1, 5/4, 3/2,
@@ -419,8 +420,16 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   is the road's row less its height at that scale (M 0xE5E6 to 0xE7B2: 0xE8 less their sum), from which the board draws
   its sprites up (MAME's description: its zoomed sprites' y their bottom edge, x their left edge): its height is its
   picture's bottom edge over its road. Read so, the pictures of kind 0 stand on their roads, 83 to 96 % of them in each
-  stage at 0, where read from their top edges they would sink 2 to 6 m. Its flags' bit 8 mirrors its picture and bit 9
-  draws its pen 0 as a shadow (M 0xE2D4, 0xE882).
+  stage at 0, where read from their top edges they would sink 2 to 6 m. Its flags' bit 8 mirrors its picture (M 0xE2D4).
+- **Their shadows.** A record's flags' bit 9 sets its sprite's attribute's bit 12 (M 0xE882: `btst #9`, `ori.w #$1000`
+  to its color's word, which M 0xE89C writes with its palette entry): its pen 0 a shadow, and where the bit is clear its
+  palette entry's color 0. A kind's routine rewrites only the record's bit 8 (M 0x28C0C: `andi.w #$feff`), so the bit
+  is each record's own. Where the road covers a sprite the program draws it behind the road with no shadow (M 0xE7CE),
+  which a board, standing in front, does not take. Of the standing objects before each stage's end, 654 of 1,331 set
+  the bit in STAGE 1, 1,078 of 2,309 in STAGE 2, 1,143 of 2,496 in STAGE 3, 1,422 of 2,292 in STAGE 4 and 941 of
+  2,038 in STAGE 5; no picture is drawn both ways. Each picture is a board with pen 0 transparent where its objects
+  shade and its palette's color 0 where they do not (`jaleco/zoom-boards`), two boards, the latter's `-unshaded`,
+  where they did both (`shadingNames`).
 - **Their kinds.** An object whose flags' bit 15 is set runs its kind's routine each frame (M 0xE110 calls M
   0x28A84; the routines' table at M 0x28C2C, a long a kind, `objectMotion`). A routine picks the object's frame, its
   record's descriptor or one 12 bytes on (M 0x28BB6), and may write offsets across, up and along ($f6024, $f6026,
@@ -446,7 +455,7 @@ start to its end ([its conversion](#its-conversion)):
 - **The sky's rows** (R2 0x1B80): its 224 rows, each placed in every sky's ramp ([its skies](#its-skies)).
 - **Objects** (M 0xDDFE): the stage's records before its end ([its objects](#its-objects)). One of kind 0 is placed
   where its sprite stands on the course; on the street ahead of a right angle where no place beyond the course's limit
-  is, or past the road not taken's end, `off-course`; a sprite of its shadow alone, `empty`. Those its kind's routine
+  is, or past the road not taken's end, `off-course`; a sprite of nothing but its shadow, `empty`. Those its kind's routine
   moves are `moving`.
 - **Plane 0's scenes** (M 0xA600) and **plane 1's scenes** (M 0xA1A6): the scenes to the table's end, each placed where
   it starts before the stage's end, `empty` where it clears its plane (its columns 0xFFFFFFFF), `off-course` past the

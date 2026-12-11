@@ -260,6 +260,8 @@ export function bigRunCourses(set: RomSet) {
       xScale: d.xScale / 128,
       yScale: d.yScale / 128,
       mirrored,
+      // Its pen 0 not drawn, as its chapter reads its pictures: where its program sets its sprites' bit 12 is not read.
+      shadows: true,
     };
   };
   const uses = boardUses();

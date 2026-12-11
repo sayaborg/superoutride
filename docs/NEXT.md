@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage WE](#stage-we--wec-le-mans-24)'s WE-2; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road)'s BX-4d; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-2; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road)'s BX-4d; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -207,6 +207,23 @@ decided.
   research CPU. The original's screen shows a wall standing on STARTING RUN's right from 141,000 to 148,700 and cliffs
   falling on both sides of SPECIAL STAGE 1's plateau from 162,000 to 174,000, with road 2's row word above road 1's at
   both, where the course hangs both; SPECIAL STAGE 2's valley walls stand.
+
+## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
+
+K found CISCO HEAT's pictures clear in scattered places in DEV: their pen 0 was always clear, where the board draws it
+as a shadow only where a sprite's attribute's bit 12 is set and as its palette's color 0 otherwise. Stage GP's rule
+(K, 2026-12-11) applies: the ROM's flag alone decides.
+
+- CHP-1, done: a record's flags' bit 9 sets its sprite's bit 12 (M 0xE882, M 0xE89C; a kind's routine keeps it,
+  M 0x28C0C); a board's pen 0 is clear where its objects shade and its palette's color 0 where they do not, a picture
+  drawn both ways two boards, the latter's `-unshaded` (none is). Conversion version 12. Of the 517 pictures, 319 are
+  drawn with pen 0 a color: 134 images gain colored pixels and 21 their palettes' unused slot alone; no picture is
+  newly placed, no body widens and no course or racing line changes. BIG RUN's pen 0 stays clear: its flag is not read
+  without its ROM.
+
+What remains is K's DEV check. For K to look at in DEV: the pictures filled where they were clear (STAGE 3's
+`ciscoheat-5280-15` at 5.55 km and `5274-15` at 8.22 km, STAGE 1's `120c-15` from 2.36 km); shadows under objects still clear; no new
+holes or dark blocks through STAGE 1 to 5.
 
 ## Stage CHS — CISCO HEAT's strips against the original
 

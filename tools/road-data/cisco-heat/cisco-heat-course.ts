@@ -20,7 +20,7 @@ import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
 import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
-import { spriteTable, tableKey } from '../shared/sprite-rules.js';
+import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber, type RoadProfileRecord } from '../jaleco/road-tables.js';
 import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
@@ -74,7 +74,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 11;
+export const CISCO_HEAT_CONVERSION_VERSION = 12;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -414,20 +414,37 @@ export function ciscoHeatCourses(set: RomSet) {
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
   // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
-  // mirroring, in its stage's sprites' palette; a sprite's pixel at its own size `pixel` units across, and a unit up a
-  // screen pixel's height over its width of a unit across, as its pictures are drawn; a vehicle's at its own scale.
+  // mirroring, its pen 0 a shadow or a color as its record asks, in its stage's sprites' palette; a sprite's pixel at its
+  // own size `pixel` units across, and a unit up a screen pixel's height over its width of a unit across, as its pictures
+  // are drawn; a vehicle's at its own scale.
   const pixel = spritePixelUnits(main);
   const upOf = (o: CiscoHeatObject) => acrossOf(o) / PIXEL_ASPECT;
+  const motion = objectMotion(main);
+  const pictureOf = (o: CiscoHeatObject) =>
+    `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`;
+  // Each stage's objects before its end, and those standing, which its boards draw.
+  const objects = Array.from({ length: STAGES }, (_, stage) => {
+    const end = stageEnd(main, cpus, stage);
+    const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
+    return { all, plain: all.filter((o) => motion(o) === 'standing') };
+  });
+  // A picture drawn with its pen 0 a shadow by one object and a color by another is two boards (`shadingNames`).
+  const shading = shadingNames(
+    objects.flatMap((o) => o.plain),
+    pictureOf,
+    (o) => o.shadows,
+  );
   const boardOf = (o: CiscoHeatObject) => {
     const d = ciscoHeatDescriptor(main, o.descriptor);
     return {
-      name: `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`,
+      name: shading(pictureOf(o), o.shadows),
       tile: d.tile,
       across: d.across,
       down: d.down,
       xScale: o.scale,
       yScale: o.scale,
       mirrored: o.mirrored,
+      shadows: o.shadows,
     };
   };
   const uses = boardUses();
@@ -437,19 +454,14 @@ export function ciscoHeatCourses(set: RomSet) {
   const account: AccountRow[] = [
     accountRow({ table: "the sky's rows", read: 'R2 0x1B80', records: ramp, placed: ramp }),
   ];
-  const motion = objectMotion(main);
-  const objects = Array.from({ length: STAGES }, (_, stage) => {
-    const end = stageEnd(main, cpus, stage);
+  objects.forEach(({ plain }, stage) => {
     const colors = ciscoHeatSpritePalette(main, stage);
-    const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
-    const plain = all.filter((o) => motion(o) === 'standing');
     for (const o of plain) {
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
       (VEHICLES.has(o.descriptor) ? vehicles : uses).add(boardOf(o), stage, o.color, entry);
     }
-    return { all, plain };
   });
   const boards = new Map(
     [
