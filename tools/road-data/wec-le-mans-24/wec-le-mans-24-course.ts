@@ -25,7 +25,7 @@ import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './we
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 2;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 3;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
@@ -161,8 +161,7 @@ function wecLeMans24Course(set: RomSet) {
     checkpoints,
     crossSection: picture.crossSection,
     laps: clock.laps,
-    // The player's car alone, on the road's middle, where its original stands it at GO, its metres before the line.
-    grid: { places: [{ ahead: -(LINE - clock.grid) * clock.metres, right: 0 }] },
+    // No original places: on its model's plane its grids stand from just before the line (K, 2026-12-12).
     skies: [{ s: 0, image: sky, transition: 0 }],
     beyond: ground,
     road: { bends: heights.bends, kinks: heights.kinks },
@@ -213,7 +212,9 @@ function wecLeMans24Course(set: RomSet) {
         left: turned(false),
       },
       laps: clock.laps,
-      gridFromLine: round3(model.length - laid.grid[0]!.s),
+      // Its car grid's front and rear slots, metres before the line; its original's place at GO, its original's metres.
+      grid: { front: round3(model.length - laid.grid[0]!.s), rear: round3(model.length - laid.grid.at(-1)!.s) },
+      originalGrid: round1((LINE - clock.grid) * clock.metres),
       checkpoints: checkpoints.map((c) => c.s),
       pixelMetres: Number(picture.pixel.toPrecision(5)),
       limit: round3(picture.limit),

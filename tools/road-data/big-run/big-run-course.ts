@@ -12,6 +12,7 @@ import type { Profile } from '../shared/road-profile.js';
 import type { Material } from '../shared/road-surface.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
+import { shadingNames } from '../shared/sprite-rules.js';
 import { micrometre } from '../shared/section-writing.js';
 import { GRADE_LIMIT } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
@@ -61,7 +62,7 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 7;
+export const BIG_RUN_CONVERSION_VERSION = 8;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -174,7 +175,7 @@ function spritePixelUnits(main: Uint8Array) {
   const zoom = main[high * 0x10000 + low + 2 * d + 1]!;
   return zoom / 128 / (EYE / (d + EYE));
 }
-/** An object's flags: mirrored (bit 8, M 0xB186), and a hit (bits 9 and 10, M 0xB52A to 0xB540). */
+/** An object's flags: mirrored (bit 8, M 0xB186), and a hit (bit 10, taken only with bit 9, M 0xB52A to 0xB540). */
 const MIRRORED = 0x100;
 const HIT = 0x600;
 /** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
@@ -240,21 +241,31 @@ export function bigRunCourses(set: RomSet) {
   };
   // A sprite's pixel at scale 128, metres: its zoom at a distance over the road's pixels a unit there (M 0x11DE00).
   const unitMetres = spritePixelUnits(main) * ACROSS;
-  // Its objects' boards: one a descriptor and mirroring over every stage, a palette each set of its colors a stage's
-  // sprites' palette gives the entry its objects take.
+  // Each stage's objects its course lays (before its end, none the program moves or picks: `notLaid`).
+  // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
+  // (bit 15) is placed as any other, its height all shrunk with the road's.
+  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face || o.kind === 0 ? null : 'moving');
+  const laid = stages.map(({ stage, end }) =>
+    bigRunObjects(main, stage).filter((o) => !notLaid(o) && o.position < end),
+  );
+  // Its objects' boards: one a descriptor and mirroring over every stage, its pen 0 a shadow or a color as its record
+  // asks (M 0xB52A), a palette each set of its colors a stage's sprites' palette gives the entry its objects take; a
+  // picture drawn both ways two boards, the one of color `-unshaded` (`shadingNames`).
+  const pictureOf = (o: BigRunObject) =>
+    `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${(o.flags & MIRRORED) !== 0 ? '-mirrored' : ''}`;
+  const shading = shadingNames(laid.flat(), pictureOf, (o) => o.shadow);
+  const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
   const boardOf = (o: BigRunObject) => {
     const d = bigRunDescriptor(main, o.descriptor);
-    const mirrored = (o.flags & MIRRORED) !== 0;
     return {
-      name: `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${mirrored ? '-mirrored' : ''}`,
+      name: pictureOf(o) + unshaded(o),
       tile: d.tile,
       across: d.across,
       down: d.down,
       xScale: d.xScale / 128,
       yScale: d.yScale / 128,
-      mirrored,
-      // Its pen 0 not drawn, as its chapter reads its pictures: where its program sets its sprites' bit 12 is not read.
-      shadows: true,
+      mirrored: (o.flags & MIRRORED) !== 0,
+      shadows: o.shadow,
     };
   };
   const uses = boardUses();
@@ -266,16 +277,14 @@ export function bigRunCourses(set: RomSet) {
     const sprite = boardOf(o);
     const rows = sprite.down * SPRITE_TILE * unitMetres * SCREEN_PIXEL_HEIGHT;
     const mirrored = sprite.mirrored ? '-mirrored' : '';
-    const name = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}-face-${Math.round(height * 100)}cm${mirrored}`;
+    const face = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}-face-${Math.round(height * 100)}cm`;
+    const name = `${face}${mirrored}${unshaded(o)}`;
     return { ...sprite, name, yScale: height / rows };
   };
-  // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
-  // (bit 15) is placed as any other, its height all shrunk with the road's.
-  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face || o.kind === 0 ? null : 'moving');
-  for (const { stage, end } of stages) {
+  for (const { stage } of stages) {
     const colors = spritePalette(main, stage);
-    for (const o of bigRunObjects(main, stage)) {
-      if (o.face || notLaid(o) || o.position >= end) continue;
+    for (const o of laid[stage]!) {
+      if (o.face) continue;
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
