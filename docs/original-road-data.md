@@ -1655,7 +1655,10 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
 
 1. **The start line.** On a circuit, its line: a grid's front slot stands where its original's front place does, but
    never nearer the line than half its kind's grid body, so that no body crosses the line at GO; an original's grid
-   nearer moves back so far, whole, and the general form's front slot stands so far before the line. On a course that is not a circuit, the front of the places its
+   nearer moves back so far, whole, and the general form's front slot stands so far before the line. On a course laid
+   on its model's plane ([A course laid on its model's plane](#a-course-laid-on-its-models-plane)) its original's
+   places are not mapped: each grid is the general form alone, its front slot half its kind's grid body before the line
+   (K, 2026-12-12). On a course that is not a circuit, the front of the places its
    original stands vehicles in at GO, of either kind, where a grid's front slot stands.
 2. **The original's grid**, where the original stands vehicles of the grid's kind at GO: their places front to back,
    its own vehicle's among them. Where its program lays them by a rule (POLE POSITION II's rows of two, FINAL LAP 2's

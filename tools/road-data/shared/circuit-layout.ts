@@ -75,8 +75,11 @@ export function layCourse(options: {
    * where absent.
    */
   readonly checkpoints?: readonly CourseGate[];
-  /** The original's cars at GO, metres ahead of the line and right of P ([the grid](../../../docs/original-road-data.md#the-grid)). */
-  readonly grid: OriginalGrid;
+  /**
+   * The original's cars at GO, metres ahead of the line and right of P ([the grid](../../../docs/original-road-data.md#the-grid));
+   * absent on a course laid on its model's plane, whose grids stand from just before the line.
+   */
+  readonly grid?: OriginalGrid;
   /**
    * Its skies along the lap: each its station of the lap from its line, its image and the metres over which it comes in
    * by lines (0 at once), in their order, the first at the line.
@@ -192,7 +195,7 @@ export function layCourse(options: {
   // The grids from the line, in the last Section.
   const grids: StartGrids = {
     origin: { s: length, lateral: 0 },
-    originals: { car: options.grid },
+    originals: options.grid ? { car: options.grid } : {},
     line: length,
     lanes: ['a', 'b'],
     meet: 0,

@@ -191,6 +191,9 @@ made once K's car model exists, not in this stage.
   ground, Mulsanne's and Arnage's tight arcs.
 - WE-5a, done: its checkpoints' gates where the position map puts them, the lap in three Sections
   ([its chapter](wec-le-mans-24-road-data.md#its-course)).
+- WE-G, done: its grids by decision 7 from just before the model's line (K, 2026-12-12), the shared rule's case for a
+  course on its model's plane; its cars' sixteenth slot stands 183 m back, past the 178.1 m straight before the line,
+  which holds fifteen (reported, not fitted).
 - WE-5b: its objects, the 705 less those within C12 and C13, their lateral places kept and their pictures by today's
   rules; objects that land in a corner turning the other way are placed so and listed. The objects' reader comes in
   this PR, which uses it. DEV: the sparse Hunaudières and the empty stretches after Arnage and in Ford's second half.

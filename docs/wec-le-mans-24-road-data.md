@@ -106,8 +106,10 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 Its one course, LE MANS, is laid on its model's plane, `sarthe_1986`
 ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)): the model's segments
 are its lap, from the model's start line, the original's line there, 13,581.16 m. Its road across is its original's
-([Its road](#its-road)); its laps are its original's three; the player's car stands alone on the road's middle at its
-original's place at GO, 360.3 m before the line ([the grid](original-road-data.md#the-grid)), not mapped.
+([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x5F00 positions (360.3 m of
+its original's metres) before the line with its rivals ahead, is not mapped: its grids stand from just before the
+model's line by [the grid](original-road-data.md#the-grid)'s rule, its cars' front slot 3 m before it and its
+sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen; its bikes' within 11.4 m.
 
 - **Its heights** (K, 2026-12-11): the height table's grade at factor 1, at each record's position and at 32 points
   along each arc, taken to the model by the position map, straight between them. The lap's mean grade, 0.0534, is taken
