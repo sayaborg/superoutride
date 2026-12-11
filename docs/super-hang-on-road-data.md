@@ -278,10 +278,8 @@ its table's line (`positionDrift`) and its grades:
   where narrower. A picture is its sprite's largest size on its
   texel grid by [chosen lines](original-road-data.md#chosen-lines), a pixel 224/191 units across and 224/191 × the pixel
   aspect down, by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (every sprite drawn with
-  shadows allowed), its base point the middle of its base, in every palette it is shown in. K's table keeps pen 10 a
-  color in the crowds 000, 002, 004, 008 and 009 (their shadows painted in pen 10 at their feet), in the goal's
-  pictures (`shangon-frame-<address>`) 0x13734 (the START gate's signal, a piece of its picture), 0x13810, 0x1393C, 0x13E5A and 0x13EB4 (their shadows painted at their feet in pens 10, 7, 1, 1
-  and 1) and in 0x1395A; the pictures are published by the [rules of the
+  shadows allowed, its pen 10 transparent), its base point the middle of its bottom edge, in every palette it is shown
+  in; the goal's pictures are `shangon-frame-<address>`. The pictures are published by the [rules of the
   originals](original-road-data.md#rules-of-the-originals).
 - **Gates.** START, all six parts, its signal's lamps off (K, 2026-12-05: a start's signal stands with its lamps off; the
   original lights them in the countdown), stands where it passes the bike, 1.70 positions past GO;
@@ -341,11 +339,10 @@ keep their legs and signal as pieces, and their corners and banner are one band 
   box at 0x61C00 its line less 0x80 gives (0x7C90); the boxes are read from 0 up (0xA6A4), each object in that order
   numbered in `$6` and writing its sprite at 0x61400 + 12 × that number (0x2C3C), and the list is copied in that order
   to the sprites (0x184C). A gate's parts have one depth (0x1E80 as they come out), so one line: they are drawn in
-  their objects' order, 27 to 32, the legs, the signal, the corners and the banner last. Each part's pen 10 is a shadow
-  where it stands, a color where it floats, and the signal keeps K's table's (0x13734, above).
-- **Its place.** The band stands at the gate's station, its outer edges' middle, at its lowest colored row's height
-  lowered 0.06 m (two rows), as the legs it rests on are drawn two rows lower than the original (`shangon-076`'s painted
-  shadow). Named `shangon-joined-075` by its first drawn part, drawn in the banner's three palettes 0x2E, 0x2F and 0x30
+  their objects' order, 27 to 32, the legs, the signal, the corners and the banner last. Each part's pen 10 is
+  transparent.
+- **Its place.** The band stands at the gate's station, its outer edges' middle, at its lowest colored row's height.
+  Named `shangon-joined-075` by its first drawn part, drawn in the banner's three palettes 0x2E, 0x2F and 0x30
   (`p045+p046`, `p045+p047`, `p045+p048`); 52 placements. A gate's pieces and band are written together at their
   middle across, in their objects' order, the band after the legs and the signal, as the original draws it over them.
 

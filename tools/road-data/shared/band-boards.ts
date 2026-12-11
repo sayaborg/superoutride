@@ -5,7 +5,7 @@
  */
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 import { chosenGrid, namedBoardMaster, turned } from './pixel-grid.js';
-import { partsOnGrid, type ExtractPicture, type PictureParts } from './sprite-rules.js';
+import { partsOnGrid, type ExtractPicture } from './sprite-rules.js';
 
 /**
  * A band's images: the picture drawn once, the band beyond its edge (its right on both sides), and on both sides that
@@ -18,7 +18,7 @@ export interface BandNames {
 }
 
 /**
- * `source` (its parts `parts`) on one grid of `texels` a pixel, cut at its columns `edges`: the picture between them
+ * `source` (its body and base row, `parts`) on one grid of `texels` a pixel, cut at its columns `edges`: the picture between them
  * drawn once, its base point the column edge `point` (source pixels from its left); and its bands, `sides`: on `both`,
  * the band beyond its right edge, from its first row holding a pixel to its last, a board extending right, and its
  * mirror a board extending left; on `right` that band alone; on `left` the band beyond its left edge, its own columns so
@@ -30,7 +30,7 @@ export interface BandNames {
 export function bandBoards(
   names: BandNames,
   source: ExtractPicture,
-  parts: PictureParts,
+  parts: { readonly body: Uint8Array; readonly base?: number },
   edges: readonly [number, number],
   point: number,
   texels: { readonly across: number; readonly down: number },
@@ -42,7 +42,7 @@ export function bandBoards(
   readonly bands: readonly CourseImageDocument[];
   readonly rise: number;
 } {
-  const grid = partsOnGrid(source, parts, texels.across, texels.down);
+  const grid = partsOnGrid(source, parts.body, texels.across, texels.down, parts.base);
   // The grid's columns, as `partsOnGrid` chose them: a source column each.
   const { columns } = chosenGrid(source.pixels, source.width, texels.across, texels.down);
   const before = (x: number) => columns.filter((column) => column < x).length;

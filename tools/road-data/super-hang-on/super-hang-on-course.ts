@@ -43,13 +43,7 @@ import {
   readGateBringOuts,
 } from './super-hang-on-sprites.js';
 import { roadCrossSection } from './super-hang-on-cross-section.js';
-import {
-  pictureName,
-  pictureNames,
-  standsLower,
-  superHangOnPictures,
-  type PictureUse,
-} from './super-hang-on-boards.js';
+import { pictureName, superHangOnPictures, type PictureUse } from './super-hang-on-boards.js';
 import { shownGateParts, superHangOnJoining } from './super-hang-on-joined.js';
 import { floats } from '../shared/sprite-rules.js';
 import { superHangOnCourse } from './super-hang-on-layout.js';
@@ -62,7 +56,7 @@ import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion }
 import { LANE_METRES, TRACK_LANES, VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 49;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 50;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -174,17 +168,15 @@ export function superHangOnCourses(set: RomSet) {
   const yawOrigin = skyYawOrigin(backgroundScroll(main).middle, bandTurn(BACK_WIDTH));
   const ending = endingPlaces(main, rules, positions.finish);
   const uses: PictureUse[] = [];
-  const coloredWidths = new Map<string, number>();
-  const picture = (list: number, mirrored: boolean, palette: number, lift = 0) => {
-    const use = { list, mirrored, palette, shades: !floats(lift, scales.pixelUnits) };
+  const coloredWidths = new Map<number, number>();
+  const picture = (list: number, mirrored: boolean, palette: number) => {
+    const use = { list, mirrored, palette };
     uses.push(use);
-    const key = `${list} ${use.shades}`;
-    if (!coloredWidths.has(key)) {
+    if (!coloredWidths.has(list)) {
       const { width, pixels } = spritePixels(words, sizeList(main, list)[0]!);
-      const shadowPen = use.shades ? SHADOW_PEN : undefined;
-      coloredWidths.set(key, coloredColumns(pixels, width, shadowPen) * scales.pixelUnits * unit);
+      coloredWidths.set(list, coloredColumns(pixels, width, SHADOW_PEN) * scales.pixelUnits * unit);
     }
-    return { use, palette: paletteName(palette), colored: coloredWidths.get(key)! };
+    return { use, palette: paletteName(palette), colored: coloredWidths.get(list)! };
   };
   const courses = readCourses(main).map((course, c) => {
     const sections = course.sections.map((n) => readSection(programs, n, positions.length));
@@ -219,8 +211,6 @@ export function superHangOnCourses(set: RomSet) {
           floats: floats(figure.height, scales.pixelUnits),
         })),
       ],
-      lower: ({ part }) =>
-        standsLower(main, words, { list: part.sprite, mirrored: part.mirrored, palette: 0, shades: true }, pixel),
     },
   );
   // The grades: each course's sines, times one factor for the four, the hills' lens ratio (K, 2026-12-06).
@@ -288,7 +278,7 @@ export function superHangOnCourses(set: RomSet) {
   const pictures = superHangOnPictures(main, words, uses, scales.pixelUnits * unit);
   const joined = joining.pictures();
   const ground = micrometre(limit - lane);
-  const named = pictureNames(main, uses);
+  const named = (use: PictureUse) => pictureName(main, use);
   const written = built.map((b) => ({
     ...b,
     road: {

@@ -5,9 +5,9 @@
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, word } from '../cpu/program-words.js';
-import { boardName, type Cast, type SpriteUse } from './outrun-boards.js';
+import { boardName, type SpriteUse } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
-import { frameShown, objectSize, routinePixelUnits } from './outrun-sprites.js';
+import { frameShown, objectSize } from './outrun-sprites.js';
 import { paletteName } from '../shared/pixel-grid.js';
 
 /**
@@ -182,27 +182,6 @@ function readSceneObjects(main: Uint8Array): SceneObject[] {
 }
 const SCENE_SETUP = 0x588a;
 
-/**
- * The scale shadow object `shadow`'s routine (0x5C48) draws it at against its figure's (routine `figure`): one not the
- * car's (`cmpi.b #car, $6(a5); bne.w`) takes `move.w #k, d4` and zooms its figure's line ($1c) shifted by k less a
- * 2^j-th of that (`move.w $1c(a6), d2; move.w d2, d3; asr.w d4, d3; move.w d3, d4; asr.w #j, d4; sub.w d4, d3;
- * move.b d3, $8(a5)`), where its figure zooms its line × its pixel units / 4 (`routinePixelUnits`).
- */
-function shadowScale(main: Uint8Array, shadow: SceneObject, figure: number) {
-  const { routine } = shadow;
-  const [car, skip] = instruction(main, routine + 0x10, [0x0c2d, null, 0x0006, 0x6600, null], "a shadow's car test");
-  if (shadow.id === (car! & 0xff)) throw romDiffers(`The figure's shadow ${shadow.id} is the car's`);
-  const [k, j] = instruction(
-    main,
-    routine + 0x18 + ((skip! << 16) >> 16),
-    [0x383c, null, 0x3b6e, 0x000c, 0x000c, 0x342e, 0x001c, 0x3602, 0xe863, 0x3803, null, 0x9644, 0x1b43, 0x0008],
-    "a figure's shadow's zoom",
-  );
-  if ((j! & 0xf1ff) !== 0xe044) throw romDiffers(`The shadow at 0x${routine.toString(16)} zooms its figure unread`);
-  const less = (j! >> 9) & 7 || 8;
-  return (2 ** -k! - 2 ** -(k! + less)) / (routinePixelUnits(main, figure) / 4);
-}
-
 /** A figure as the scene's last tick shows it. */
 export interface GoalFigure {
   /** Its frame: the address of its size, 10 bytes as a size list's. */
@@ -217,8 +196,6 @@ export interface GoalFigure {
   /** Its object's routine and anchor. */
   readonly routine: number;
   readonly anchor: number;
-  /** The shadow it casts where its shadow's object runs at the last tick (none for goal 4's third). */
-  readonly cast?: Cast;
   /**
    * Whether it is drawn with shadows allowed: its object's byte 7's bit 2, which the scene's set-up leaves clear and a
    * second half's goal test sets (7, 0x5DEC and 0x5E4C at goals 2 to 4).
@@ -238,9 +215,9 @@ export const goalFigures = (main: Uint8Array, g: number): GoalFigure[] => goalSc
 /**
  * How each object goal `g`'s scene sets up ends at its last tick ([the read
  * account](../../../docs/original-road-data.md#the-read-account)): the car's door and inside (its first slot's) and the
- * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown, or the shadow it
- * casts then, stands (`placed`); one that ran and ended before it, the dust and smoke and their shadows, is the scene's
- * `effect`; one that never runs in the scene, its ticks leaving it, draws nothing there (`empty`).
+ * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown stands (`placed`); one
+ * that ran in it, the dust and smoke and the shadows, the figures' among them, which no picture casts (K, 2026-12-11),
+ * is the scene's `effect`; one that never runs in the scene, its ticks leaving it, draws nothing there (`empty`).
  */
 export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed' | 'effect' | 'empty')[] {
   const { setUp, shown, ran } = goalScene(main, g);
@@ -262,8 +239,8 @@ function isCarShadow(main: Uint8Array, shadow: SceneObject) {
 }
 
 /**
- * Goal `g`'s scene run to its last tick: its figures then, its objects set up, those shown then (a shadow where its
- * figure casts it) and those that ran in it (a shadow where its ticks lie within the scene).
+ * Goal `g`'s scene run to its last tick: its figures then, its objects set up, those shown then and those that ran in it
+ * (a shadow where its ticks lie within the scene).
  */
 function goalScene(main: Uint8Array, g: number) {
   const clock = readSceneClock(main);
@@ -273,23 +250,14 @@ function goalScene(main: Uint8Array, g: number) {
   const lists = (table: number) => ({ list: long(main, table + 8 * g), next: long(main, table + 8 * g + 4) });
   const times = (id: number) =>
     [word(main, clock.times + 20 * id + 4 * g), word(main, clock.times + 20 * id + 4 * g + 2)] as const;
-  const shadowOf = (o: SceneObject) =>
-    setUp.find(({ shadow, slot, offset }) => shadow !== undefined && slot === o.slot && offset === o.offset + 64);
   const objects = setUp
     .filter((o) => o.lists !== undefined && o.slot !== setUp[0]!.slot)
-    .map((o) => ({ ...o, ...lists(o.lists!), cast: shadowOf(o), byte7: 0, block: 0, left: 0, setUp: o }));
+    .map((o) => ({ ...o, ...lists(o.lists!), byte7: 0, block: 0, left: 0, setUp: o }));
   const [shown, ran] = [new Set<SceneObject>(), new Set<SceneObject>()];
   for (const o of setUp) {
     const [first, last] = times(o.id);
     if (o.shadow !== undefined && first <= last && first < length) ran.add(o);
   }
-  // The shadow a figure casts at `tick`: its shadow object's frame, at its scale against the figure's.
-  const cast = (o: (typeof objects)[number], tick: number) => {
-    if (o.cast === undefined) return {};
-    const [first, last] = times(o.cast.id);
-    if (tick < first || tick > last) return {};
-    return { cast: { sizes: o.cast.shadow!, scale: shadowScale(main, o.cast, o.routine) } };
-  };
   const figures: GoalFigure[] = [];
   for (let tick = 0; tick < length; tick++)
     for (const o of objects) {
@@ -305,7 +273,6 @@ function goalScene(main: Uint8Array, g: number) {
       const b = o.list + 8 * o.block;
       if (tick === length - 1) {
         shown.add(o.setUp);
-        if (o.cast !== undefined && cast(o, tick).cast !== undefined) shown.add(o.cast);
         figures.push({
           frame: ((main[b + 1]! & 15) << 16) | word(main, b + 2),
           palette: main[b]!,
@@ -315,7 +282,6 @@ function goalScene(main: Uint8Array, g: number) {
           line: 2 * main[b + 6]!,
           routine: o.routine,
           anchor: o.anchor,
-          ...cast(o, tick),
           shadows: (o.byte7 & 4) !== 0,
         });
       }
@@ -335,8 +301,6 @@ export function figureUse(main: Uint8Array, figure: GoalFigure): SpriteUse {
     anchor: figure.anchor,
     routine: figure.routine,
     palette: figure.palette,
-    shadow: figure.cast !== undefined,
-    ...(figure.cast === undefined ? {} : { cast: figure.cast }),
   };
 }
 
@@ -368,9 +332,9 @@ export function goalFigurePlacements(
         palette: paletteName(figure.palette),
         hit: null,
         width: objectSize(main, use).width,
-        shades: false,
+        shades: figure.shadows,
         // A goal's figures move in the original, each apart: none joins another.
-        use: { ...use, shadows: false },
+        use: { ...use, shadows: figure.shadows },
         unit: `figure ${number} ${k}`,
         // The goal's scene's objects, after the scenery's slots.
         order: k,

@@ -6,7 +6,6 @@
 import { keptKeys, type Color } from '../../graphics/screen-pictures.js';
 import { contractUnmet } from './conversion-errors.js';
 import type { ExtractPicture } from './sprite-rules.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 
 /** A picture's colors beside its transparent index 0, as a board's: 15. */
 const KEPT = 15;
@@ -296,13 +295,6 @@ export function touchingThings(pieces: readonly JoinPiece[]): TouchingThing[] {
 export const joinedThings = (pieces: readonly JoinPiece[]): number[][] =>
   touchingThings(pieces).map((thing) => [...thing.pieces]);
 
-/**
- * How much lower than the original a standing picture is drawn, metres: its shadow frame's rows below its base, which
- * the sprites' rules take out of it (K, 2026-10-22); what rests on it is lowered as much.
- */
-export const drawnLower = (shadow: { readonly height: number; readonly anchorY: number } | undefined) =>
-  shadow ? (shadow.height - shadow.anchorY - 0.5) / SPRITE_SOURCE_TEXELS_PER_METER : 0;
-
 /** A piece as the plan reads it: its picture's identity (its original's id and its mirroring), shading and scale aside. */
 export interface PlanPiece extends JoinPiece {
   readonly id: string;
@@ -310,13 +302,12 @@ export interface PlanPiece extends JoinPiece {
 
 /**
  * What the plan does with one road's pieces: the things baked whole (their pieces, drawing order); in the things whose
- * reused standing pieces stay pieces, the bands baked of their floating pieces, and the floating pieces and bands each
- * with the standing pieces they rest on; and each kept thing's reused pieces with why.
+ * reused standing pieces stay pieces, the bands baked of their floating pieces; and each kept thing's reused pieces
+ * with why.
  */
 export interface RoadPlan {
   readonly baked: readonly (readonly number[])[];
   readonly bands: readonly (readonly number[])[];
-  readonly restsOn: ReadonlyMap<number, readonly number[]>;
   readonly kept: readonly {
     readonly pieces: readonly number[];
     readonly touches: readonly (readonly [number, number])[];
@@ -360,8 +351,7 @@ export function bandOrder(
  * pieces](../../../docs/original-road-data.md#things-of-several-pieces), K, 2026-11-06). A thing a standing piece of
  * which the original reuses (placed in no thing, in a thing of another arrangement, or twice in this one) is not baked:
  * its pieces stay pieces, but its floating pieces that touch and are never placed apart (touching no other floating
- * piece) are baked as one band; each floating piece and band resting on standing pieces, directly or through other
- * floating ones, is lowered with the most lowered of them. Any other thing is baked whole. A piece is its `id`: a
+ * piece) are baked as one band. Any other thing is baked whole. A piece is its `id`: a
  * mirrored one another piece.
  */
 export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
@@ -403,7 +393,6 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
     const plan = {
       baked: [] as number[][],
       bands: [] as number[][],
-      restsOn: new Map<number, number[]>(),
       kept: [] as RoadPlan['kept'][number][],
     };
     for (const thing of things[r]!) {
@@ -430,30 +419,17 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
       // Bands: the floating pieces never placed apart, as their touches among them join them.
       const banded = thing.pieces.filter((k) => pieces[k]!.floats && !apart.has(pieces[k]!.id));
       const seen = new Set<number>();
-      const units: number[][] = [];
-      for (const k of thing.pieces) {
-        if (!pieces[k]!.floats || seen.has(k)) continue;
+      for (const k of banded) {
+        if (seen.has(k)) continue;
         const unit = [k];
         seen.add(k);
-        if (banded.includes(k))
-          for (let i = 0; i < unit.length; i++)
-            for (const n of neighbours.get(unit[i]!)!)
-              if (banded.includes(n) && !seen.has(n)) {
-                seen.add(n);
-                unit.push(n);
-              }
-        units.push(unit.sort((a, b) => pieces[a]!.order - pieces[b]!.order));
-      }
-      for (const unit of units) {
-        if (unit.length > 1) plan.bands.push(unit);
-        // The standing pieces it rests on: those it touches, directly or through floating pieces.
-        const reached = new Set(unit);
-        const rests = new Set<number>();
-        for (const k of reached)
-          for (const n of neighbours.get(k)!)
-            if (!pieces[n]!.floats) rests.add(n);
-            else reached.add(n);
-        if (rests.size) for (const k of unit) plan.restsOn.set(k, [...rests]);
+        for (let i = 0; i < unit.length; i++)
+          for (const n of neighbours.get(unit[i]!)!)
+            if (banded.includes(n) && !seen.has(n)) {
+              seen.add(n);
+              unit.push(n);
+            }
+        if (unit.length > 1) plan.bands.push(unit.sort((a, b) => pieces[a]!.order - pieces[b]!.order));
       }
     }
     return plan;

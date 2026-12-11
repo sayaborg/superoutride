@@ -432,6 +432,10 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
 - **Their hits.** The program meets the car with an object at height 0 on the car's road between its descriptor's
   columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its +0 is its +2
   (M 0xE8AE to 0xE964): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
+- **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom
+  edge and meet the car in the original; by K's table they lie on the ground where the original puts them, with no
+  body, so that the car passes over them (K, 2026-12-11; [Pictures from the
+  extract](original-road-data.md#pictures-from-the-extract)).
 
 ## Its read account
 

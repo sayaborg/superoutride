@@ -24,18 +24,9 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import {
-  floats,
-  paintedShadow,
-  partsOnGrid,
-  pictureParts,
-  spriteTable,
-  tableKey,
-  unionFrames,
-  type ShadowFrame,
-} from '../shared/sprite-rules.js';
+import { floats, partsOnGrid, pictureBody, tableKey } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
-import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
+import { anchorPoint, OUTRUN_SPRITES, spritePixels } from '../sega-16/sprite-pixels.js';
 import { boardName, standsByEdge } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import {
@@ -44,7 +35,6 @@ import {
   objectSize,
   routineFamily,
   routinePixelUnits,
-  shadowSizes,
   spritePalette,
 } from './outrun-sprites.js';
 import { UNIT_METRES } from './outrun-cross-section.js';
@@ -105,7 +95,7 @@ export function outrunJoining(
     // Its bottom edge below its anchor's height by the anchor's byte (top, bottom or middle).
     const anchorY = anchorPoint(use.anchor & 12, size.width, size.height, OUTRUN_SPRITES).y;
     const bottom = o.y / pixelUnits - (size.height - (anchorY + 0.5));
-    const id = tableKey(boardName(main, { ...use, mirrored: false, shadow: false })).replace(/^outrun-/, '');
+    const id = tableKey(boardName(main, { ...use, mirrored: false })).replace(/^outrun-/, '');
     return {
       piece: {
         unit: o.unit,
@@ -126,7 +116,7 @@ export function outrunJoining(
     };
   };
 
-  /** An arrangement's key: its pieces (id, mirroring, shading, shadow) at their laid places. */
+  /** An arrangement's key: its pieces (id, mirroring, shading) at their laid places. */
   const keyOf = (pieces: readonly ArrangedPiece[], laid: Laid, mirrored = false) =>
     JSON.stringify(
       pieces.map((p, k) => {
@@ -136,7 +126,6 @@ export function outrunJoining(
           p.id,
           p.placement.use.mirrored !== mirrored,
           p.placement.use.shadows,
-          p.placement.use.shadow,
           mirrored ? laid.width - x - w : x,
           y,
           times,
@@ -173,23 +162,16 @@ export function outrunJoining(
 
   /**
    * Road `road`'s placements by the plan: its things baked whole and its bands each one placement (`thing`), the pieces
-   * of its kept things as they are, each floating piece and band lowered as the most lowered standing piece it rests on
-   * is drawn (`lower`, metres), a band written among them at its slot between the pieces the original draws under and
-   * over it (`bandOrder`).
+   * of its kept things as they are, a band written among them at its slot between the pieces the original draws under
+   * and over it (`bandOrder`).
    */
   const unlayered: string[] = [];
-  const joinRoad = (
-    road: number,
-    placements: readonly ObjectPlacement[],
-    lower: (o: ObjectPlacement) => number,
-  ): ObjectPlacement[] => {
+  const joinRoad = (road: number, placements: readonly ObjectPlacement[]): ObjectPlacement[] => {
     const plan = plans[road]!;
     const placed = placements.map(placedPiece);
     const things = [...plan.baked, ...plan.bands];
     const joined = new Set(things.flat());
-    const lowered = (k: number) => Math.max(0, ...(plan.restsOn.get(k) ?? []).map((n) => lower(placements[n]!)));
-    const down = (k: number) => lowered(k) / (UNIT_METRES * PIXEL_ASPECT);
-    const out: ObjectPlacement[] = placements.flatMap((o, k) => (joined.has(k) ? [] : [{ ...o, y: o.y - down(k) }]));
+    const out: ObjectPlacement[] = placements.filter((_, k) => !joined.has(k));
     for (const thing of things) {
       const members = thing.map((k) => placed[k]!);
       const pieces = members.map(({ piece, placement, id }) => ({ piece, placement, id }));
@@ -222,7 +204,7 @@ export function outrunJoining(
       const crop = croppedPieces(laid);
       const middle = crop.left + (crop.width * crop.fine) / 2;
       const stands = members.some((m) => !m.piece.floats);
-      const height = (stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect) - lowered(thing[0]!);
+      const height = stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect;
       const columns = Math.max(1, Math.round(crop.width * texelsAPixel(crop.fine, PIXEL_ASPECT).across));
       extents.set(arrangement.name, [-columns / 80, columns / 80]);
       // Written where its first piece in the document is: the nearest, of pieces as near the lowest slot.
@@ -269,24 +251,14 @@ export function outrunJoining(
     });
   };
 
-  /** The shadow size list's outline at `address` (the scenery's, or a routine's own). */
-  const shadowOf = (address: number | undefined) => {
-    const size = shadowSizes(main, address)[0]!;
-    return { width: size.width, pixels: outline(spritePixels(words, size, OUTRUN_SPRITES), size.width) };
-  };
-
   /**
    * Each arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)
    * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, each piece's pen 10
-   * a shadow where it is drawn with shadows allowed, each piece's own shadow picture laid at its base point; a
-   * reflection its arrangement's picture mirrored. With what the report says of it.
+   * clear where it is drawn with shadows allowed; a reflection its arrangement's picture mirrored. With what the report
+   * says of it.
    */
   const pictures = () => {
-    const table = spriteTable();
     const build = (a: Arrangement, combinations: readonly (readonly number[])[]) => {
-      for (const p of a.pieces)
-        if (typeof table.get(tableKey(boardName(main, p.placement.use)))?.base === 'number')
-          throw contractUnmet(`${a.name}'s piece ${p.id} has a base in K's table`);
       const laid = croppedPieces(layPieces(a.pieces.map((p) => p.piece)));
       const colors = joinedColors(
         laid,
@@ -300,49 +272,19 @@ export function outrunJoining(
       const marks = {
         pens: laid.pens,
         owner: laid.owner,
-        pieces: a.pieces.map((p) => ({
-          shadowPen: p.placement.use.shadows ? SHADOW_PEN : undefined,
-          entry: table.get(tableKey(boardName(main, p.placement.use))),
-        })),
+        pieces: a.pieces.map((p) => ({ shadowPen: p.placement.use.shadows ? SHADOW_PEN : undefined })),
       };
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
       const grid = partsOnGrid(
         colors.picture,
-        pictureParts(colors.picture, undefined, undefined, marks),
+        pictureBody(colors.picture, undefined, marks),
         texels.across,
         texels.down,
+        colors.picture.height - 1,
       );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
-      const scale = { x: grid.width / laid.width, y: grid.gridHeight / laid.height };
-      // Each piece's own shadow picture at its base point, on the ground.
-      let shadow: ShadowFrame | undefined = paintedShadow(grid, point, false);
-      a.pieces.forEach((p, k) => {
-        const { use } = p.placement;
-        if (!use.shadow) return;
-        const cast = shadowOf(use.cast?.sizes);
-        const times = laid.places[k]!.times;
-        const castScale = (use.cast?.scale ?? 1) * times;
-        const pixelUnits = routinePixelUnits(main, use.routine);
-        const byEdge = standsByEdge(main, use);
-        const aside = byEdge ? 0 : objectAside(main, use) / pixelUnits;
-        const frame = shadowFrame(
-          cast.pixels,
-          cast.width,
-          { x: scale.x * castScale, y: scale.y * castScale },
-          use.anchor & 12,
-          (-aside / castScale) * times,
-          OUTRUN_SPRITES,
-        );
-        // The piece's base point on the joined grid, texels.
-        const width = p.piece.pixels.width;
-        const pointX = byEdge
-          ? anchorPoint(use.anchor, width, 0, OUTRUN_SPRITES).x
-          : anchorPoint(use.anchor & 12, width, 0, OUTRUN_SPRITES).x + aside;
-        const at = (laid.places[k]!.x + (pointX + 0.5) * times) * scale.x - 0.5;
-        shadow = unionFrames(shadow, { ...frame, anchorX: frame.anchorX - (at - point.x) });
-      });
-      return { grid, point, shadow, colors, laid };
+      return { grid, point, colors, laid };
     };
     return [...arrangements.values()].map((a) => {
       const own = a.mirrors?.of ?? a;
@@ -352,20 +294,8 @@ export function outrunJoining(
       const made = build(own, combinations);
       const mirrored = a.mirrors !== undefined;
       const indices = turned(made.grid.indices, made.grid.width, mirrored);
-      const shadow = made.shadow && {
-        ...made.shadow,
-        ...(mirrored ? { anchorX: made.shadow.width - 1 - made.shadow.anchorX } : {}),
-        indices: turned(made.shadow.indices, made.shadow.width, mirrored),
-      };
       const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
-      const master = namedBoardMaster(
-        a.name,
-        made.grid,
-        indices,
-        point,
-        made.colors.palettes,
-        shadow ? { shadow } : {},
-      );
+      const master = namedBoardMaster(a.name, made.grid, indices, point, made.colors.palettes);
       return {
         name: a.name,
         image: courseImageFile(master),

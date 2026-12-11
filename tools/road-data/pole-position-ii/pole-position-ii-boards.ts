@@ -17,7 +17,7 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import { partsOnGrid, pictureParts, spriteTable, tableKey, type ExtractPicture } from '../shared/sprite-rules.js';
+import { partsOnGrid, type ExtractPicture } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT } from '../pole-position-hardware/display.js';
 import { spritePens, spritePixels } from '../pole-position-hardware/sprites.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
@@ -93,14 +93,12 @@ export function polePositionIIBoards(p: PolePositionII, pictures: readonly Board
     sources.get(name)!.colors.add(picture.color);
   }
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
-  const table = spriteTable();
   return [...sources]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([name, { picture, colors }]) => {
       const sorted = [...colors].sort((a, b) => a - b);
       const source = shownIn(p, boardPixels(p, picture), sorted);
-      const parts = pictureParts(source, undefined, table.get(tableKey(name)));
-      const grid = partsOnGrid(source, parts, texels.across, texels.down);
+      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down);
       const anchor = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       const master = boardMaster(name, grid, grid.indices, anchor, sorted, (color) => colorsOf(p, color));
       return {
@@ -209,12 +207,7 @@ export function objectImage(
 ) {
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   const source = part.picture;
-  const grid = partsOnGrid(
-    source,
-    pictureParts(source, undefined, spriteTable().get(tableKey(name))),
-    texels.across,
-    texels.down,
-  );
+  const grid = partsOnGrid(source, source.pixels, texels.across, texels.down);
   const x = options.anchor === undefined ? grid.width / 2 - 0.5 : (options.anchor * grid.width) / source.width - 0.5;
   const anchor = options.lies ? { x, y: grid.height / 2 - 0.5 } : { x, y: grid.anchorY };
   const indices = turned(grid.indices, grid.width, options.mirrored === true);

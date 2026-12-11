@@ -3,13 +3,13 @@
  * data](../../../docs/cisco-heat-road-data.md#its-objects)): each a sprite of the board's zoomed sprites in a palette
  * entry, mirrored where its object asks, at its scales, pen 15 and pen 0 (its shadow, or a color no board keeps)
  * transparent, none where it draws nothing else; by chosen lines and the sprites' rules, its base point its bottom
- * row's left edge, where its object's lateral and height put it.
+ * row's left edge, where its object's lateral and height put it, lying there where K's table says so.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { namedBoardMaster, texelsAPixel } from '../shared/pixel-grid.js';
-import { partsOnGrid, pictureParts } from '../shared/sprite-rules.js';
+import { partsOnGrid, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_CLEAR, SPRITE_SHADOW, SPRITE_TILE, spritePen } from './zoom-sprites.js';
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
@@ -86,8 +86,7 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
     const pixel = unitMetres * use.xScale;
     const texels = texelsAPixel(pixel, (aspect * use.yScale) / use.xScale);
     const source = { width, height, pixels };
-    const parts = pictureParts(source, undefined, { base: height - 1, reason: "the object's point on the ground" });
-    const grid = partsOnGrid(source, parts, texels.across, texels.down);
+    const grid = partsOnGrid(source, pixels, texels.across, texels.down, height - 1);
     if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
     const master = namedBoardMaster(
       name,
@@ -95,6 +94,7 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
       grid.indices,
       { x: -0.5, y: grid.anchorY },
       use.palettes.map((p) => ({ name: p.name, colors: [0, ...p.colors.slice(1, 15), 0] })),
+      spriteTable().get(tableKey(name))?.lies ? { lies: true } : {},
     );
     let [from, to] = [Infinity, -Infinity];
     pixels.forEach((v, at) => {

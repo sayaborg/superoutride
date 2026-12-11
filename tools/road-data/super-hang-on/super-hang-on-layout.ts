@@ -103,8 +103,8 @@ export interface SuperHangOnCourseInputs {
   readonly gates: readonly GatePart[];
   /** How each gate comes out, and its signal lit (`readGateBringOuts`). */
   readonly bringOuts: ReturnType<typeof readGateBringOuts>;
-  /** A picture's names, shown by a use lifted `lift` road units (0 on the ground). */
-  readonly picture: (list: number, mirrored: boolean, palette: number, lift?: number) => PictureNames;
+  /** A picture's names. */
+  readonly picture: (list: number, mirrored: boolean, palette: number) => PictureNames;
   /**
    * A gate's parts as they come out at station `s`, its things of several pieces joined ([Things of several
    * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each one picture, its middle's lateral and its
@@ -114,7 +114,7 @@ export interface SuperHangOnCourseInputs {
     parts: readonly ShownPart[],
     s: number,
   ) => {
-    readonly rest: readonly (ShownPart & { readonly lower: number; readonly order: number })[];
+    readonly rest: readonly (ShownPart & { readonly order: number })[];
     readonly things: readonly {
       readonly image: string;
       readonly palette: string;
@@ -262,12 +262,12 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     const { rest, things } = inputs.joinGate(shownParts, stationOf(q));
     const middle =
       shownParts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / shownParts.length;
-    for (const { part, palette, lift, lower, order } of rest)
+    for (const { part, palette, lift, order } of rest)
       placed.push({
         s: stationOf(q),
         lateral: across(part.x * inputs.scales.pixelUnits),
-        picture: inputs.picture(part.sprite, part.mirrored, palette, lift),
-        groundOffset: lift * unit * PIXEL_ASPECT - lower,
+        picture: inputs.picture(part.sprite, part.mirrored, palette),
+        groundOffset: lift * unit * PIXEL_ASPECT,
         body: null,
         block: { lateral: middle, order },
       });
@@ -275,7 +275,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
       placed.push({
         s: stationOf(q),
         lateral: thing.lateral,
-        picture: { use: { list: 0, mirrored: false, palette: 0, shades: false }, palette: thing.palette, colored: 0 },
+        picture: { use: { list: 0, mirrored: false, palette: 0 }, palette: thing.palette, colored: 0 },
         image: thing.image,
         groundOffset: thing.height,
         body: null,
@@ -297,7 +297,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     placed.push({
       s: stationOf(length * count + inputs.endingAt),
       lateral: across(figure.x),
-      picture: inputs.picture(figure.list, false, figure.palette, figure.height),
+      picture: inputs.picture(figure.list, false, figure.palette),
       groundOffset: figure.height * unit * PIXEL_ASPECT,
       body: null,
     });

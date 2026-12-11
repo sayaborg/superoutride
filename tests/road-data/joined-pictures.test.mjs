@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { drawnLower, joinedColors, joinPlan, touchingThings } from '../../tools/road-data/shared/joined-pictures.ts';
+import { joinedColors, joinPlan, touchingThings } from '../../tools/road-data/shared/joined-pictures.ts';
 
 /** Pieces laid on one row: each pixel its piece and pen, −1 and 0 where none. */
 const laid = (pixels) => ({
@@ -93,15 +93,13 @@ test('a standing piece placed alone, in another arrangement or twice in one keep
       { id: 'post-mirrored', why: ['elsewhere'] },
     ]);
   assert.deepEqual(twice.kept[0].reused, [{ id: 'post', why: ['twice'] }]);
-  // Its banner's two touching pieces, placed nowhere apart, are one band, resting on both posts.
+  // Its banner's two touching pieces, placed nowhere apart, are one band.
   assert.deepEqual([alone.baked, alone.bands], [[], [[2, 3]]]);
-  assert.deepEqual(alone.restsOn.get(2), [0, 1]);
 });
 
 test('a floating piece placed apart anywhere is no band', () => {
   const [plan] = joinPlan([gate('a', 'post', 'post'), [piece('band-b', { left: 40, bottom: 8, unit: 'c' })]]);
   assert.deepEqual(plan.bands, []);
-  assert.ok(plan.restsOn.has(2) && plan.restsOn.has(3));
 });
 
 test('floating pieces touch with three clear pixels between, a standing and a floating one only side by side', () => {
@@ -111,9 +109,4 @@ test('floating pieces touch with three clear pixels between, a standing and a fl
   const standing = (gap) =>
     touchingThings([piece('a', { left: 0, height: 8 }), piece('b', { left: 4 + gap, bottom: 4 })]).length;
   assert.deepEqual([standing(0), standing(1)], [1, 0]);
-});
-
-test('a picture is drawn lower than its original by its shadow frame below its base, none without one', () => {
-  assert.equal(drawnLower({ height: 102, anchorY: 99.5 }), 2 / 40);
-  assert.equal(drawnLower(undefined), 0);
 });

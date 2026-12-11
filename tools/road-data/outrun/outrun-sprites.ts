@@ -10,11 +10,10 @@ import { readColors } from '../out-run-hardware/road-tables.js';
 import type { SpriteSize } from '../sega-16/sprite-pixels.js';
 import { stripFractions } from '../out-run-hardware/strips.js';
 
-/** The main CPU's tables: sprites' size lists, palettes, hit extents, the shadow and the start's objects. */
+/** The main CPU's tables: sprites' size lists, palettes, hit extents and the start's objects. */
 const SPRITES = 0x11ed2;
 const PALETTES = 0x14ed8;
 const EXTENTS = 0x1212a;
-const SHADOW = 0xff56;
 const START_OBJECTS = 0x2b6e;
 /** A sprite lists five sizes, the largest first. */
 const SIZES = 5;
@@ -32,8 +31,6 @@ const sizesAt = (main: Uint8Array, address: number) =>
   Array.from({ length: SIZES }, (_, k) => sizeAt(main, address + 10 * k));
 /** Sprite `index`'s sizes: the long at 0x11ED2 + index × 4 is its size list. */
 export const spriteSizes = (main: Uint8Array, index: number) => sizesAt(main, long(main, SPRITES + 4 * index));
-/** The shadow a shadowed object casts: the size list at 0xFF56 (the scenery's, at the object's scale), or at `address`. */
-export const shadowSizes = (main: Uint8Array, address = SHADOW) => sizesAt(main, address);
 /** A frame's size: the 10 bytes at `address`, as a size list's first. */
 export const frameSize = (main: Uint8Array, address: number) => sizeAt(main, address);
 /** A family's sizes: the longs at its address point at them, as many as it has. */

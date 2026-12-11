@@ -8,7 +8,7 @@ import type { CourseImageDocument } from '../../../src/image/sprite.js';
 import { boardMaster, turned } from '../shared/pixel-grid.js';
 import { micrometre } from '../shared/section-writing.js';
 import { anchorPoint, OUTRUN_SPRITES } from '../sega-16/sprite-pixels.js';
-import { partsOnGrid, pictureParts, type ExtractPicture, type TableEntry } from '../shared/sprite-rules.js';
+import { partsOnGrid, pictureBody, type ExtractPicture, type TableEntry } from '../shared/sprite-rules.js';
 import { SHADOW_PEN } from '../sega-16/display.js';
 
 /** A picture's colored columns: from its leftmost colored column to its rightmost, `[from, to)`. */
@@ -76,14 +76,13 @@ export function stripExtent(nearest: ExtractPicture, pixel: number, use: StripUs
 
 /**
  * A strip's board `name` from its `sizes` (its nearest's fraction 1), shown as `use`, by the sprites' rules
- * (`pictureParts`) on the texel grid of `texels` a pixel, `pixel` metres, in the palettes' `colors`: a looping one casts
- * no shadow, its pen 10 a color; any other as its use is drawn, with shadows allowed (`shadows`) or not.
- * A looping one (`loops`) is its nearest size's colored columns, repeating away from the road (`extend`) to the frame's
- * edge, its first unit where they stand in the original's picture; any other one wide picture (`wideStrip`) from its
- * edge to `reach` metres, in whole columns (the reach rounded to the micrometre). Its edge nearest the road, its original's anchor across (its left edge, or its right; on the
- * unmirrored picture the left), is the board's base point. It lies about its original's anchor down where K's `entry`
- * says so, stands on it where `entry`'s base is the anchor, its rows below lying on the nearer ground, and else stands
- * on its base.
+ * (`pictureBody`) on the texel grid of `texels` a pixel, `pixel` metres, in the palettes' `colors`, drawn with shadows
+ * allowed (`shadows`) or not. A looping one (`loops`) is its nearest size's colored columns, repeating away from the
+ * road (`extend`) to the frame's edge, its first unit where they stand in the original's picture; any other one wide
+ * picture (`wideStrip`) from its edge to `reach` metres, in whole columns (the reach rounded to the micrometre). Its
+ * edge nearest the road, its original's anchor across (its left edge, or its right; on the unmirrored picture the
+ * left), is the board's base point; down, its original's anchor, but its bottom edge where K's `entry` stands it
+ * there (`standsOnBottom`). It lies about that point where `entry` says so.
  */
 export function stripBoard(
   name: string,
@@ -116,26 +115,24 @@ export function stripBoard(
         }),
       }
     : wideStrip(sizes, Math.ceil((reach - 1e-6) / pixel));
-  const parts = pictureParts(picture, !loops && shadows ? SHADOW_PEN : undefined, entry);
-  const grid = partsOnGrid(picture, parts, texels.across, texels.down);
+  const grid = partsOnGrid(
+    picture,
+    pictureBody(picture, shadows ? SHADOW_PEN : undefined),
+    texels.across,
+    texels.down,
+    picture.height - 1,
+  );
   // The edge on the unmirrored picture, the board's first column from it, and the base point as shown.
   const edge = -0.5 - (loops ? from : 0) * texels.across;
-  const atAnchor = parts.lies || entry?.base === 'anchor';
   const point = {
     x: use.mirrored ? grid.width - 1 - edge : edge,
-    y: atAnchor ? anchorPoint(use.anchor & 12, grid.width, grid.gridHeight, OUTRUN_SPRITES).y : grid.anchorY,
-  };
-  const shadow = grid.shadow && {
-    width: grid.width,
-    height: grid.gridHeight,
-    anchorX: point.x,
-    anchorY: point.y,
-    indices: turned(grid.shadow, grid.width, use.mirrored),
+    y: entry?.standsOnBottom
+      ? grid.anchorY
+      : anchorPoint(use.anchor & 12, grid.width, grid.gridHeight, OUTRUN_SPRITES).y,
   };
   return boardMaster(name, grid, turned(grid.indices, grid.width, use.mirrored), point, palettes, colors, {
     ...(loops ? { extend: right ? ('left' as const) : ('right' as const) } : {}),
-    ...(parts.lies ? { lies: true as const } : {}),
-    ...(shadow ? { shadow } : {}),
+    ...(entry?.lies ? { lies: true as const } : {}),
   });
 }
 

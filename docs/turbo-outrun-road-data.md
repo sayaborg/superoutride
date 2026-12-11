@@ -272,12 +272,14 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
 - **Height.** Its y road units, half of them for a half-scale kind (its flags' bit 0), 15/14 of them up.
 - **Picture.** Its kind's size list, but the walkers' (routines 0x34, 0x38) and routine 0x60's the first of their frame
   lists (0x8A0E, 0x92E4); a pixel of its largest size 2 road units, a half-scale kind's 1; mirrored by its flags' bit 0;
-  in its kind's palette, a blinking kind's (0x2C, 0x30, 0x40, 0x44) as its record has it. A board stands on its base by
-  [the sprites' rules](original-road-data.md#pictures-from-the-extract), drawn with shadows allowed where its kind
-  shades, and across at the middle of its kind's hit extents.
+  in its kind's palette, a blinking kind's (0x2C, 0x30, 0x40, 0x44) as its record has it. A board stands on its
+  routine's anchor by [the sprites' rules](original-road-data.md#pictures-from-the-extract), its pen 10 transparent
+  where its kind shades and a color else, and across at the middle of its kind's hit extents.
 - **Anchor.** Each routine sets its object's anchor (byte 9, which the sprite list's builder at 0x118D8 places at
   0x11A66), read from the program decrypted locally: the top edge for the on-road 0x08, 0x4C and 0x50 (0x6572,
-  0x62A4, 0x63A8), the strips' as [TURBO OUTRUN's strips](#turbo-outruns-strips) says. What lies and what stands meet
+  0x62A4, 0x63A8), the strips' as [TURBO OUTRUN's strips](#turbo-outruns-strips) says. The standing routines' anchors
+  are not read from the decrypted program: those objects stand on their bottom edge (`STANDING_ANCHOR`), as before
+  (K, 2026-12-11). What lies and what stands meet
   the ground by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (K, 2026-10-26).
 - **Lying on the ground.** What routines 0x08, 0x4C and 0x50 draw on the road lies on it about their anchor, its top
   edge (K, 2026-10-26), but what the car hits as a standing thing (collision classes 0 and 1), which stands: the
@@ -318,14 +320,10 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   list's builder puts in its entry's shadow bit (0x11A5A); 0x275A2, 0x26D82 and 0x26DB4 are shown by kinds that shade
   and kinds that do not, the latter's their `-unshaded` images. In the original, a kind whose flags' bit 1 is set casts
   the shadow picture (the size list at 0x2667A) on the road, at its scale and anchor (0x1170A); these are read from its
-  program decrypted locally. The board's shadow frame joins it (`-shadowed`) by [the sprites'
-  rules](original-road-data.md#pictures-from-the-extract) ([Shadows](architecture.md#shadows)). K's table keeps pen 10 a color in the cars standing as scenery (23C0E,
-  240BE, 241EA, 24348, 243AC, 2450A, 2456E, 2469A, 246FE, 2482A, 2488E, 249BA, 24A1E, 275D4, 27606, 27CBE), the heaps of
-  snow and stone (2712E, at 1 unit a pixel too, 27160, 27192), 24C44, 2523E, 26904, 26FA8, 2766A, 2769C, 27A84, 27AB6,
-  27DFE and 2801A, and the figures holding up boards (27E62, 27E94, 27EC6 and 27EF8 at 1 unit a pixel, 27F8E, at 1.333
-  units too).
+  program decrypted locally. The shadow picture is not drawn ([the sprites'
+  rules](original-road-data.md#pictures-from-the-extract)).
 - **Boards** (`turboOutrunBoards`). `toutrun-<size list, five hex digits>`, with `-u<thousandths>` where a pixel is not
-  2 road units, then `-mirrored`, `-shadowed` and `-unshaded` as shown (`pictureNames`): its largest size's pixels onto its texel grid by [chosen
+  2 road units, then `-mirrored` and `-unshaded` as shown (`pictureNames`): its largest size's pixels onto its texel grid by [chosen
   lines](original-road-data.md#chosen-lines), in every palette it is shown in (`p<palette>`, the lowest its default).
   Published with the strips' boards by the [rules of the originals](original-road-data.md#rules-of-the-originals).
 
@@ -351,16 +349,11 @@ K, 2026-11-06) are baked into one picture each (`turbo-outrun-joined`) but where
   elsewhere, so they stay pieces. Five designs stand on nothing reused and are baked whole: 264D6 on 2640E (and on its
   reflection), 260EE twice, 26F76 twice with 26FA8 where no post stands, and a girder pair alone (22 places). The
   joined pictures, 17, come to about 8.3 MB; none has a body, so a thing's bodies are its kept pieces' own.
-- **Lowered to rest.** A floating piece or band resting on kept standing pieces goes down as the most lowered of them
-  is drawn (its painted shadow's rows below its base, `standsLower`): the bands on the rock posts 26EE0 by 0.05 m (the
-  arch tops and their girders), the pieces 27D9A by 0.05 m, 26E4A by 0.025 m and 260EE by 0.125 m where they rest on
-  posts and buildings drawn lower; the bridges' posts 278FE, the cars and the buildings under the boards are drawn as
-  the original, so what rests on them stays.
 - **Its picture.** Laid at the original's own size, a half-scale piece's pixel 1 road unit and any other's 2, so that a
   piece's pixel is one or two of the finest; each piece's left edge its base point (its x, across at its hit extents'
   middle) less its anchor's pixels, its bottom its height less its anchor down, to the nearest pixel, half right and
-  up, as the original's rounding lies in its encrypted program. Each piece's pen 10 is a shadow where it is drawn with
-  shadows allowed, and each shadowed piece's own shadow picture (0x2667A) is laid at its base point; a reflection of an
+  up, as the original's rounding lies in its encrypted program. Each piece's pen 10 is transparent where it is drawn
+  with shadows allowed and a color else; a reflection of an
   arrangement named before is that picture mirrored (`-mirrored`).
 - **Its drawing order.** The sprite list's builder (0x118D8) lies in the encrypted program alone, so the order is the
   rule [a drawing order the program hides](original-road-data.md#rules-of-the-originals) takes: TURBO OUTRUN's board,
@@ -372,7 +365,7 @@ K, 2026-11-06) are baked into one picture each (`turbo-outrun-joined`) but where
   them; a band is written between its kept thing's pieces drawn under it and those drawn over it (`bandOrder`), each
   band of TURBO OUTRUN's having such a place. K checks the rule in the decrypted program.
 - **Its place.** Where its first piece in the document stands, its outer edges' middle, on the ground where a piece
-  stands, else at its lowest colored row's height, lowered to rest; its pieces' bodies its parts, each at its piece's
+  stands, else at its lowest colored row's height; its pieces' bodies its parts, each at its piece's
   lateral. Its palette is named by the palettes of the pieces it shows. Named `toutrun-joined-<size list>` by its first
   drawn piece, an exact reflection of one named before its `-mirrored`, another arrangement of one name `-2` on. No
   thing crosses a Section (the conversion fails where one would).
@@ -384,21 +377,20 @@ by the families OUTRUN's strips are ([Strips and patches](outrun-road-data.md#st
 nearest drawn again smaller, with its own dithering, so the families are read by their shape (where a crest, a tree or
 the edge of what lies beyond falls) rather than pixel by pixel. 9,952 strip pieces stand and 513 far strips.
 Each strip's board is made by [Strips](original-road-data.md#strips): the fog and the flower beds loop (K, 2026-10-24)
-and the others do not; the scenery's reach is 48.31 m (974 pixels of 2 road units; GRAND CANYON's 0x26A30 reaches farthest). The grass bank, the flower beds
-and the far strip stand on their base; the dunes (1,924 pieces) stand out nearer on their original's middle, their
-rows below it lying on the nearer ground; the waves (735) lie on the ground ([Lying
-boards](original-road-data.md#lying-boards)) by their middle. Under what lies is the ground's
-`SAND` (K, 2026-10-25; the dunes on PITTSBURGH and DENVER snow-colored).
+and the others do not; the scenery's reach is 48.31 m (974 pixels of 2 road units; GRAND CANYON's 0x26A30 reaches farthest). Each stands on its routine's anchor: the grass bank and the far strip on their bottom edge; the flower beds, the dunes
+(1,924 pieces) and the waves (735) on their middle, their rows below it lying on the nearer ground ([Lying
+boards](original-road-data.md#lying-boards)). Under what lies is the ground's `SAND` (K, 2026-10-25; the dunes on
+PITTSBURGH and DENVER snow-colored).
 
 TURBO OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 
-| Strip                 | Meets the ground               | Loops | Board                     |
-| --------------------- | ------------------------------ | ----- | ------------------------- |
-| 2603a fog (far strip) | stands (floats)                | yes   | unit 969 × 132 (24.23 m)  |
-| 26fda grass bank      | stands                         | no    | wide 1933 × 134 (48.33 m) |
-| 2725a waves           | lies                           | no    | wide 1933 × 66 (48.33 m)  |
-| 272fa dunes           | stands out nearer (its anchor) | no    | wide 1933 × 66 (48.33 m)  |
-| 2743a flower beds     | stands                         | yes   | unit 437 × 64 (10.93 m)   |
+| Strip                 | Meets the ground     | Loops | Board                     |
+| --------------------- | -------------------- | ----- | ------------------------- |
+| 2603a fog (far strip) | stands (floats)      | yes   | unit 969 × 132 (24.23 m)  |
+| 26fda grass bank      | stands               | no    | wide 1933 × 134 (48.33 m) |
+| 2725a waves           | stands on its middle | no    | wide 1933 × 66 (48.33 m)  |
+| 272fa dunes           | stands on its middle | no    | wide 1933 × 66 (48.33 m)  |
+| 2743a flower beds     | stands on its middle | yes   | unit 437 × 64 (10.93 m)   |
 
 - **Strip A** (routines 0x0C to 0x14, the grass bank and its flowers, 0x26FDA): VINEYARD's trees' family drawn the other
   way round, 9 sizes 224 wide and 3 to 63 rows, the nearest last; size k (1 to 7) is the nearest shrunk to k/8 with more

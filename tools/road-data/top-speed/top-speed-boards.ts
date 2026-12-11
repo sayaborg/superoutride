@@ -12,7 +12,7 @@ import { contractUnmet } from '../shared/conversion-errors.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces } from '../shared/joined-pictures.js';
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
-import { partsOnGrid, pictureParts } from '../shared/sprite-rules.js';
+import { partsOnGrid } from '../shared/sprite-rules.js';
 import { mouthWindow } from '../shared/tunnel-window.js';
 import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMap } from './top-speed-sprites.js';
 import { SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
@@ -77,8 +77,7 @@ export function topSpeedBoards(
       );
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
-      const parts = pictureParts(source, undefined, { base: ground, reason: "the thing's point on the ground" });
-      const grid = partsOnGrid(source, parts, texels.across, texels.down);
+      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, ground);
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
@@ -100,6 +99,76 @@ export function topSpeedBoards(
       };
     });
 }
+
+/**
+ * The ground patches' pictures ([Its things](../../../docs/top-speed-road-data.md#its-things)), a pixel `pixel` metres
+ * across and down (the flat things' full size): each descriptor's pieces, of a fixed width on the screen, laid by their
+ * columns at their full size as one picture, its rows from its first holding a pixel to its pieces' bottom edge, on
+ * which it stands; its columns its pieces' whole width, so that it repeats outward as a board extending sideways
+ * (`extend`) the way its side `side` names (right of P 1, left −1), its base point its edge nearest the road
+ * (`topspeed-<index>-right` or `-left`).
+ */
+export function topSpeedFlatBoards(
+  main: Uint8Array,
+  sub: Uint8Array,
+  gfx: Uint8Array,
+  shown: readonly { readonly index: number; readonly side: number }[],
+  pixel: number,
+) {
+  const palettes = thingPalettes(main);
+  const texels = texelsAPixel(pixel, PIXEL_ASPECT);
+  return [...new Map(shown.map((s) => [`${s.index} ${s.side}`, s])).values()]
+    .sort((a, b) => a.index - b.index || a.side - b.side)
+    .map(({ index, side }) => {
+      const name = `${thingName(index)}-${side > 0 ? 'right' : 'left'}`;
+      const thing = topSpeedThing(sub, index);
+      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
+      const laid = layPieces(
+        thing.pieces.map((p, k) => ({
+          unit: name,
+          s: 0,
+          pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, map, p) },
+          pixel,
+          aspect: PIXEL_ASPECT,
+          left: p.x * pixel,
+          bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
+          floats: false,
+          joins: true,
+          order: thing.pieces.length - 1 - k,
+        })),
+      );
+      const y0 = Math.floor(laid.owner.findIndex((k) => k >= 0) / laid.width);
+      if (y0 < 0) throw contractUnmet(`${name} draws no pixel`);
+      const rows = {
+        ...laid,
+        height: laid.height - y0,
+        pens: laid.pens.subarray(y0 * laid.width),
+        owner: laid.owner.subarray(y0 * laid.width),
+        places: laid.places.map((p) => ({ ...p, y: p.y - y0 })),
+        top: laid.top - y0 * laid.fine * laid.aspect,
+      };
+      const joined = joinedColors(
+        rows,
+        thing.pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
+      );
+      const source = joined.picture;
+      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
+      const anchor = { x: side > 0 ? -0.5 : grid.width - 0.5, y: grid.anchorY };
+      const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes, {
+        extend: side > 0 ? 'right' : 'left',
+      });
+      return { index, side, name, palette: joined.palettes[0]!.name, image: courseImageFile(master) };
+    });
+}
+
+/** A piece's pens as it is drawn, flipped as its flags say. */
+const piecePens = (gfx: Uint8Array, map: ReturnType<typeof topSpeedSpriteMap>, p: TopSpeedPiece) => {
+  const pens = topSpeedBigSprite(gfx, map, p.sprite);
+  return Uint8Array.from({ length: pens.length }, (_, at) => {
+    const [x, y] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
+    return pens[(p.flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - x : x)]!;
+  });
+};
 
 /** A tunnel mouth's pair: its left and right descriptors as shown, and its right one's point `apart` pixels right of the left's. */
 export interface MouthPair {
@@ -169,11 +238,7 @@ export function topSpeedMouthWindows(
     const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
     const middle = -laid.left / pixel + pair.apart / 2;
     const { picture: source, x } = mouthWindow(face, middle, laid.height - 1 - ground);
-    const parts = pictureParts(source, undefined, {
-      base: source.height - 1,
-      reason: "the mouth's middle on the ground",
-    });
-    const grid = partsOnGrid(source, parts, texels.across, texels.down);
+    const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
     const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
     const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
     return { ...pair, name, width: source.width, height: source.height, image: courseImageFile(master) };
@@ -247,7 +312,7 @@ export function topSpeedBands(
       const { picture, bands, rise } = bandBoards(
         { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
         joined.picture,
-        pictureParts(joined.picture, undefined),
+        { body: joined.picture.pixels },
         edges,
         (edges[0] + edges[1]) / 2,
         texels,

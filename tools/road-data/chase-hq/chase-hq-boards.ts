@@ -15,7 +15,7 @@ import { mouthWindow } from '../shared/tunnel-window.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, type Laid } from '../shared/joined-pictures.js';
 import { boardColors, namedBoardMaster, paletteName, texelsAPixel, TRANSPARENT_PENS } from '../shared/pixel-grid.js';
-import { partsOnGrid, pictureParts } from '../shared/sprite-rules.js';
+import { lowestRow, partsOnGrid } from '../shared/sprite-rules.js';
 import { rgb555Of } from '../taito/palette.js';
 import { BIG_SPRITE, zBigSprite } from '../taito/z-sprites.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
@@ -129,12 +129,7 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
       const source = joined.picture;
       const ground = d.groundRow(laid);
       const stands = ground < source.height;
-      const parts = pictureParts(
-        source,
-        undefined,
-        stands ? { base: ground, reason: "the thing's point on the ground" } : undefined,
-      );
-      const grid = partsOnGrid(source, parts, d.texels.across, d.texels.down);
+      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, stands ? ground : undefined);
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
@@ -197,7 +192,7 @@ export function chaseHqBands(
       const { picture, bands, rise } = bandBoards(
         { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
         joined.picture,
-        pictureParts(joined.picture, undefined),
+        { body: joined.picture.pixels },
         [BIG_SPRITE, BIG_SPRITE + w],
         BIG_SPRITE - laid.left / pixel,
         d.texels,
@@ -242,8 +237,7 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
   const images = new Map(
     [...lines].map(([name, { piece, lines: used }]) => {
       const source = { width: BIG_SPRITE, height: BIG_SPRITE, pixels: d.pensOf(piece) };
-      const parts = pictureParts(source, undefined);
-      const grid = partsOnGrid(source, parts, d.texels.across, d.texels.down);
+      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down);
       const palettes = [...used]
         .sort((a, b) => a - b)
         .map((line) => ({
@@ -260,7 +254,7 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
       return [
         name,
         {
-          base: parts.base,
+          base: lowestRow(source, source.pixels),
           colored: [(from - half) * across, (to - half) * across] as const,
           image: courseImageFile(master),
         },
@@ -280,11 +274,7 @@ export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: rea
     [...faces].map(([kind, face]) => {
       const name = `${thingName(kind)}-window`;
       const { picture: source, x } = mouthWindow(face.picture, face.x, face.base);
-      const parts = pictureParts(source, undefined, {
-        base: source.height - 1,
-        reason: "the mouth's point on the ground",
-      });
-      const grid = partsOnGrid(source, parts, d.texels.across, d.texels.down);
+      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, source.height - 1);
       const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
       const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
       return [

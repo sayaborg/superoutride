@@ -23,7 +23,7 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import { floats, paintedShadow, partsOnGrid, pictureParts, spriteTable, tableKey } from '../shared/sprite-rules.js';
+import { floats, partsOnGrid, pictureBody, tableKey } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { pictureName } from './super-hang-on-boards.js';
 import {
@@ -87,8 +87,6 @@ export function superHangOnJoining(
     readonly gates: readonly (readonly ShownPart[])[];
     /** Every other placement's picture (its name, mirrored or not) and whether it floats: the scenery, the crowd. */
     readonly others: readonly { readonly id: string; readonly floats: boolean }[];
-    /** How much lower than the original a standing part is drawn, metres. */
-    readonly lower: (part: ShownPart) => number;
   },
 ) {
   const arrangements = new Map<string, Arrangement>();
@@ -132,9 +130,8 @@ export function superHangOnJoining(
   /**
    * A gate's parts at station `s` by the plan: its things baked whole and its bands, each its picture's name and
    * palette, its outer edges' middle (metres right of P), its height (metres: on the ground where a part stands, else its
-   * lowest colored row's, lowered as the most lowered part it rests on is drawn) and its place in the gate's drawing
-   * order (a band's between the parts the original draws under and over it, `bandOrder`); the parts left as they are,
-   * each lowered so, in its object's order.
+   * lowest colored row's) and its place in the gate's drawing order (a band's between the parts the original draws under
+   * and over it, `bandOrder`); the parts left as they are, in its object's order.
    */
   const joinGate = (parts: readonly ShownPart[], s: number) => {
     const pieces = parts.map((part) => pieceOf(part, s));
@@ -142,11 +139,10 @@ export function superHangOnJoining(
     if (!plan) throw new Error('A gate comes out with parts the plan has not counted');
     const things = [...plan.baked, ...plan.bands];
     const joined = new Set(things.flat());
-    const lowered = (k: number) => Math.max(0, ...(plan.restsOn.get(k) ?? []).map((n) => original.lower(parts[n]!)));
     const order = (k: number) => parts[k]!.object;
     const kept = (thing: readonly number[]) => plan.kept.find((t) => t.pieces.includes(thing[0]!));
     return {
-      rest: parts.flatMap((part, k) => (joined.has(k) ? [] : [{ ...part, lower: lowered(k), order: order(k) }])),
+      rest: parts.flatMap((part, k) => (joined.has(k) ? [] : [{ ...part, order: order(k) }])),
       unlayered: plan.bands
         .filter((band) => bandOrder(band, kept(band)!, order) === null)
         .map((band) => band.map((k) => nameOf(parts[k]!))),
@@ -181,7 +177,7 @@ export function superHangOnJoining(
           image: arrangement.name,
           palette: [...new Set(palettes.map(paletteName))].join('+'),
           lateral: crop.left + (crop.width * crop.fine) / 2,
-          height: (stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect) - lowered(thing[0]!),
+          height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
           order: (band ? bandOrder(thing, kept(thing)!, order) : null) ?? order(thing[0]!),
         };
       }),
@@ -190,15 +186,11 @@ export function superHangOnJoining(
 
   /**
    * Each arrangement's picture: its parts laid at the original's own size and cropped, its colors their (part, pen)
-   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, a standing part's pen
-   * 10 a shadow; with what the report says of it.
+   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, every part's pen 10
+   * clear, as every sprite's pen 10 is the hardware's shadow; with what the report says of it.
    */
-  const pictures = () => {
-    const table = spriteTable();
-    return [...arrangements.values()].map((a) => {
-      for (const part of a.parts)
-        if (typeof table.get(tableKey(nameOf(part)))?.base === 'number')
-          throw contractUnmet(`${a.name}'s part ${nameOf(part)} has a base in K's table`);
+  const pictures = () =>
+    [...arrangements.values()].map((a) => {
       const laid = croppedPieces(layPieces(a.pieces));
       const combinations = [...a.combinations.values()];
       const colors = joinedColors(
@@ -210,21 +202,18 @@ export function superHangOnJoining(
           })),
         ),
       );
-      const marks = {
-        pens: laid.pens,
-        owner: laid.owner,
-        pieces: a.parts.map((part, k) => ({
-          shadowPen: a.pieces[k]!.floats ? undefined : SHADOW_PEN,
-          entry: table.get(tableKey(nameOf(part))),
-        })),
-      };
+      const marks = { pens: laid.pens, owner: laid.owner, pieces: a.parts.map(() => ({ shadowPen: SHADOW_PEN })) };
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
-      const parts = pictureParts(colors.picture, undefined, undefined, marks);
-      const grid = partsOnGrid(colors.picture, parts, texels.across, texels.down);
+      const grid = partsOnGrid(
+        colors.picture,
+        pictureBody(colors.picture, undefined, marks),
+        texels.across,
+        texels.down,
+        colors.picture.height - 1,
+      );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
-      const shadow = paintedShadow(grid, point, false);
-      const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes, shadow ? { shadow } : {});
+      const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes);
       return {
         name: a.name,
         image: courseImageFile(master),
@@ -242,9 +231,8 @@ export function superHangOnJoining(
         },
       };
     });
-  };
 
-  /** Each gate's plan, for the report: what is baked, its bands, its kept things with why, and what is lowered. */
+  /** Each gate's plan, for the report: what is baked, its bands and its kept things with why. */
   const planned = () =>
     original.gates.map((parts) => {
       const plan = plans.get(gateKey(parts))!;
@@ -253,10 +241,6 @@ export function superHangOnJoining(
         baked: plan.baked.map(names),
         bands: plan.bands.map(names),
         kept: plan.kept.map((t) => ({ pieces: names(t.pieces), reused: t.reused })),
-        lowered: [...plan.restsOn].map(([k, on]) => ({
-          piece: nameOf(parts[k]!),
-          by: Math.round(Math.max(...on.map((n) => original.lower(parts[n]!))) * 1e6) / 1e6,
-        })),
       };
     });
 

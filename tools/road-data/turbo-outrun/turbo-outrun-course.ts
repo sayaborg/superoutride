@@ -54,7 +54,7 @@ import {
 import { stageBands } from './turbo-outrun-backgrounds.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
 import { turboOutrunJoining } from './turbo-outrun-joined.js';
-import { pictureName, pictureNames, standsLower, turboOutrunBoards, type PictureUse } from './turbo-outrun-boards.js';
+import { pictureNames, turboOutrunBoards, type PictureUse } from './turbo-outrun-boards.js';
 import { sceneryReach } from '../out-run-hardware/strips.js';
 import {
   CHANGE_COLOR_FRAMES,
@@ -95,7 +95,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 66;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 67;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -249,18 +249,12 @@ export function turboOutrunCourses(set: RomSet) {
   });
 
   // Each leg's things of several pieces, planned over every leg, then joined leg by leg, their pictures built once
-  // every leg is laid; none may cross a Section. What rests on a kept standing piece is lowered as it is drawn.
+  // every leg is laid; none may cross a Section.
   const words = assembleTurboOutrunSprites(set);
   const joining = turboOutrunJoining(programs.main, words, positionMetres(clock));
   const plan = joining.plan(legs.map((leg) => leg.placing.placed));
-  const lowers = new Map<string, number>();
-  const lower = (o: PlacedObject) => {
-    const name = `${pictureName(o.use)} ${o.use.shades}`;
-    if (!lowers.has(name)) lowers.set(name, standsLower(programs.main, words, o.use));
-    return lowers.get(name)!;
-  };
   const laid = legs.map((leg, k) => {
-    const { placed, spans } = joining.joinLeg(k, leg.placing.placed, lower);
+    const { placed, spans } = joining.joinLeg(k, leg.placing.placed);
     for (const [from, to] of spans)
       if (leg.layout.pieces.some((piece) => from < piece.to && to >= piece.to && piece !== leg.layout.pieces.at(-1)))
         throw contractUnmet(`A thing of several pieces at ${from} crosses a Section of leg ${leg.leg + 1}`);

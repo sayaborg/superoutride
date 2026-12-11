@@ -20,6 +20,7 @@ import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
 import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
+import { spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber, type RoadProfileRecord } from '../jaleco/road-tables.js';
 import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
@@ -73,7 +74,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 10;
+export const CISCO_HEAT_CONVERSION_VERSION = 11;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -733,8 +734,9 @@ export function ciscoHeatCourses(set: RomSet) {
             return [];
           }
           // A hit within its picture's columns, as the course format holds a solid part; none for a descriptor whose
-          // hit would close the road (`OPEN`) where it stands on it.
+          // hit would close the road (`OPEN`) where it stands on it, nor where K's table passes the car through it.
           const meets = (to || !OPEN.has(o.descriptor)) &&
+            !spriteTable().get(tableKey(board.name))?.noBody &&
             place.meets && {
               from: Math.max(place.meets.from, 0),
               to: Math.min(place.meets.to, place.width),

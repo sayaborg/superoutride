@@ -9,7 +9,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { boardMaster, coloredColumns, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
-import { partsOnGrid, pictureParts, type ExtractPicture } from '../shared/sprite-rules.js';
+import { partsOnGrid, type ExtractPicture } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { SPRITE_CLEAR, SPRITE_SIZE, spritePens } from '../namco-system-2/sprites.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
@@ -118,11 +118,7 @@ export function finalLap2Boards(p: FinalLap2, kinds: readonly number[], pixel: n
     .map((kind) => ({ kind, name: objectName(kind), layout: objectLayout(p, kind) }));
   return pictures.map(({ kind, name, layout }) => {
     const { source, colors, distinct, replaced } = objectPicture(p, layout, name);
-    const parts = pictureParts(source, undefined, {
-      base: source.height - 1 - layout.y,
-      reason: "the slave's layout's base point",
-    });
-    const grid = partsOnGrid(source, parts, texels.across, texels.down);
+    const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1 - layout.y);
     const anchor = { x: (layout.x * grid.width) / source.width - 0.5, y: grid.anchorY };
     const master = boardMaster(name, grid, grid.indices, anchor, [0], () => colors);
     return {
@@ -156,10 +152,7 @@ export function underpassBoards(p: FinalLap2, c: number, pixel: number) {
     rgb,
     beside: BAND_BESIDE,
   });
-  const parts = pictureParts(source, undefined, {
-    base: source.height - 1 - layout.y,
-    reason: "the slave's layout's base point",
-  });
+  const parts = { body: source.pixels, base: source.height - 1 - layout.y };
   const { picture: master, bands } = bandBoards(
     { picture: UNDERPASS_NAMES.joined, band: UNDERPASS_NAMES.band, mirrored: UNDERPASS_NAMES.mirrored },
     source,

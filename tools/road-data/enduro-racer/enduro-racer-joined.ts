@@ -25,7 +25,7 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import { floats, paintedShadow, partsOnGrid, pictureParts, spriteTable, tableKey } from '../shared/sprite-rules.js';
+import { floats, partsOnGrid, pictureBody } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { pictureName } from './enduro-racer-boards.js';
 import { readSpritePalette, sizeSetPixels } from './enduro-racer-sprites.js';
@@ -85,10 +85,7 @@ export function enduroRacerJoining(
   });
   // A piece's body: the original's hit, or its colored pixels where narrower.
   const body = (k: number) =>
-    Math.min(
-      scale.hitWidth * scale.unit,
-      coloredColumns(sources[k]!.pixels, sources[k]!.width, objects[k]!.use.shades ? SHADOW_PEN : undefined) * pixel,
-    );
+    Math.min(scale.hitWidth * scale.unit, coloredColumns(sources[k]!.pixels, sources[k]!.width, SHADOW_PEN) * pixel);
   // The plan: things baked whole, and in those whose reused standing pieces stay pieces, the bands of their floating
   // pieces; a piece is its picture's name, mirrored or not.
   const [plan] = joinPlan([pieces.map((piece, k) => ({ ...piece, id: pictureName(objects[k]!.use) }))]);
@@ -105,11 +102,9 @@ export function enduroRacerJoining(
     return at ?? order(thing[0]!);
   };
   const joined = new Set(thingsOf.flat());
-  // What a floating piece or band rests on: the standing objects whose drawing lower than the original's it follows.
-  const restsOn = (thing: readonly number[]) => (plan!.restsOn.get(thing[0]!) ?? []).map((k) => objects[k]!);
   const arrangements = new Map<string, Arrangement>();
   const named = new Set<string>();
-  const things = thingsOf.map((thing): ObjectSpot & { readonly restsOn: readonly ObjectPiece[] } => {
+  const things = thingsOf.map((thing): ObjectSpot => {
     const members = thing.map((k) => objects[k]!);
     const laid = layPieces(thing.map((k) => pieces[k]!));
     // An arrangement is what it draws: its pieces at their places, and which of them shows each pixel.
@@ -154,22 +149,17 @@ export function enduroRacerJoining(
       ),
       onRoad: false,
       what: members.map((m) => m.what).join('+'),
-      restsOn: restsOn(thing),
       order: thingOrder(thing),
     };
   });
 
   /**
    * Each arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)
-   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, a standing piece's pen
-   * 10 a shadow; with what the report says of it.
+   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, every piece's pen 10
+   * clear, as scenery is drawn with shadows allowed; with what the report says of it.
    */
-  const pictures = () => {
-    const table = spriteTable();
-    return [...arrangements.values()].map((a) => {
-      for (const p of a.pieces)
-        if (typeof table.get(tableKey(pictureName(p.use)))?.base === 'number')
-          throw contractUnmet(`${a.name}'s piece ${pictureName(p.use)} has a base in K's table`);
+  const pictures = () =>
+    [...arrangements.values()].map((a) => {
       const laid = croppedPieces(layPieces(a.laid));
       const combinations = [...a.combinations.values()];
       const colors = joinedColors(
@@ -181,25 +171,18 @@ export function enduroRacerJoining(
           })),
         ),
       );
-      const marks = {
-        pens: laid.pens,
-        owner: laid.owner,
-        pieces: a.pieces.map((p) => ({
-          shadowPen: p.use.shades ? SHADOW_PEN : undefined,
-          entry: table.get(tableKey(pictureName(p.use))),
-        })),
-      };
+      const marks = { pens: laid.pens, owner: laid.owner, pieces: a.pieces.map(() => ({ shadowPen: SHADOW_PEN })) };
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
       const grid = partsOnGrid(
         colors.picture,
-        pictureParts(colors.picture, undefined, undefined, marks),
+        pictureBody(colors.picture, undefined, marks),
         texels.across,
         texels.down,
+        colors.picture.height - 1,
       );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
-      const shadow = paintedShadow(grid, point, false);
-      const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes, shadow ? { shadow } : {});
+      const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes);
       return {
         name: a.name,
         image: courseImageFile(master),
@@ -221,11 +204,10 @@ export function enduroRacerJoining(
         },
       };
     });
-  };
 
   return {
     things,
-    rest: objects.flatMap((o, k) => (joined.has(k) ? [] : [{ ...o, restsOn: restsOn([k]) }])),
+    rest: objects.filter((_, k) => !joined.has(k)),
     /** The bands the original's layering with their kept pieces cannot be kept for. */
     unlayered,
     /** The things whose reused standing pieces stay pieces, with why each is reused. */

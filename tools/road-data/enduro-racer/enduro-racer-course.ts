@@ -41,7 +41,7 @@ import {
   readStartTemplates,
 } from './enduro-racer-road.js';
 import { roadCrossSection } from './enduro-racer-cross-section.js';
-import { enduroRacerBoards, jumpColor, pictureNames, type PictureUse } from './enduro-racer-boards.js';
+import { enduroRacerBoards, jumpColor, pictureName } from './enduro-racer-boards.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { acrossPixels, enduroRacerObjects, objectZoom, type ObjectSpot } from './enduro-racer-scenery.js';
 import { enduroRacerJoining } from './enduro-racer-joined.js';
@@ -128,27 +128,16 @@ export function enduroRacerCourse(set: RomSet) {
     across: acrossPixels(programs),
   });
   const uses = joining.rest.map((o) => o.use);
-  const named = pictureNames(uses);
   const pictures = enduroRacerBoards(main, words, uses, unit, zoom.pixelUnits);
-  // What rests on standing pieces left as pieces goes down as the most lowered of them is drawn.
-  const lower = new Map(pictures.map((p) => [p.name, p.lower]));
-  const lowered = (restsOn: readonly { readonly use: PictureUse }[]) =>
-    Math.max(0, ...restsOn.map((o) => lower.get(named(o.use))!));
   const spots = [
-    ...joining.rest.map(({ use, rows: _rows, object, unit: _unit, palette, restsOn, ...o }): ObjectSpot => ({
+    ...joining.rest.map(({ use, rows: _rows, object, unit: _unit, palette, ...o }): ObjectSpot => ({
       ...o,
-      image: named(use),
+      image: pictureName(use),
       palette: paletteName(palette),
-      height: o.height - lowered(restsOn),
       order: object,
     })),
-    ...joining.things.map(({ restsOn, ...thing }) => ({ ...thing, height: thing.height - lowered(restsOn) })),
+    ...joining.things,
   ];
-  // What was lowered, and by how much (metres), for the report.
-  const loweredBy = [...joining.rest, ...joining.things].flatMap((o) => {
-    const by = lowered(o.restsOn);
-    return by > 0 ? [{ what: o.what, by: Math.round(by * 1e6) / 1e6 }] : [];
-  });
   // The jumps: K's ramp at each (`JUMP`), in its kind's color.
   const jumps = readJumps(main).jumps;
   const kinds = new Map(
@@ -209,7 +198,6 @@ export function enduroRacerCourse(set: RomSet) {
     joinedPieces: joining.pieces(),
     kept: joining.kept,
     unlayered: joining.unlayered,
-    loweredBy,
     backgroundColumns: comings.filter((c) => c !== null),
     skies,
     skyBands,
@@ -310,7 +298,6 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       joined: built.joined.map((thing) => thing.report),
       kept: built.kept,
       unlayered: built.unlayered,
-      lowered: built.loweredBy,
       skies: skies.length,
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,

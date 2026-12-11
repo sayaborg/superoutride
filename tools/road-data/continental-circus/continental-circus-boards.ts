@@ -13,7 +13,7 @@ import { contractUnmet } from '../shared/conversion-errors.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, touchingThings, type JoinPiece } from '../shared/joined-pictures.js';
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
-import { floats, partsOnGrid, pictureParts } from '../shared/sprite-rules.js';
+import { floats, partsOnGrid } from '../shared/sprite-rules.js';
 import { BIG_SPRITE } from '../taito/z-sprites.js';
 import { UP } from './continental-circus-road-picture.js';
 import { continentalCircusSprite, spriteColors, type ContinentalCircusSprites } from './continental-circus-sprites.js';
@@ -188,12 +188,7 @@ export function continentalCircusBoards(
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * UP)) - 1;
       const stands = ground < source.height;
-      const parts = pictureParts(
-        source,
-        undefined,
-        stands ? { base: ground, reason: "the thing's point on the ground" } : undefined,
-      );
-      const grid = partsOnGrid(source, parts, texels.across, texels.down);
+      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, stands ? ground : undefined);
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const lateral = d.pointOf(described, laid);
       const point = (lateral - laid.left) / pixel;
@@ -282,7 +277,7 @@ export function continentalCircusBands(
       } = bandBoards(
         { picture: name, band: `${name}-band`, ...(sides === 'both' ? { mirrored: `${name}-band-mirrored` } : {}) },
         joined.picture,
-        pictureParts(joined.picture, undefined),
+        { body: joined.picture.pixels },
         [before, before + w],
         before + point,
         texels,

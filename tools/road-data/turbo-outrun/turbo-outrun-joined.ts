@@ -26,21 +26,12 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import {
-  floats,
-  paintedShadow,
-  partsOnGrid,
-  pictureParts,
-  spriteTable,
-  tableKey,
-  unionFrames,
-  type ShadowFrame,
-} from '../shared/sprite-rules.js';
+import { floats, partsOnGrid, pictureBody } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
-import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
+import { anchorPoint, OUTRUN_SPRITES, spritePixels } from '../sega-16/sprite-pixels.js';
 import { pictureName, type PictureUse } from './turbo-outrun-boards.js';
 import type { PlacedObject } from './turbo-outrun-objects.js';
-import { readShadowSize, readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
+import { readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
 import { UNIT_METRES } from './turbo-outrun-cross-section.js';
 
 /** The largest picture the course format admits (`imageMasterTexels`). */
@@ -113,7 +104,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
     };
   };
 
-  /** An arrangement's key: its pieces (id, scale, mirroring, shading, shadow) at their laid places. */
+  /** An arrangement's key: its pieces (id, scale, mirroring, shading) at their laid places. */
   const keyOf = (pieces: readonly Placed[], laid: Laid, mirrored = false) =>
     JSON.stringify(
       pieces.map((p, k) => {
@@ -125,7 +116,6 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
           use.units,
           use.mirrored !== mirrored,
           use.shades,
-          use.shadow,
           (mirrored ? -1 : 1) * use.aside,
           mirrored ? laid.width - x - w : x,
           y,
@@ -178,20 +168,16 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
    * first piece in the document is (the nearest, of pieces as near the first drawn), at its outer edges' middle,
    * standing where a piece stands, else at its lowest colored row's height, its pieces' bodies its parts, its picture
    * named as first met (`toutrun-joined-<size list>`, a reflection `-mirrored`, another arrangement of one name `-2`
-   * on); the pieces of its kept things as they are, each floating piece and band lowered as the most lowered standing
-   * piece it rests on is drawn (`lower`, metres), a band drawn among them between the pieces the original draws under
-   * and over it (`bandOrder`). With each joined thing's pieces' course positions, for the Sections' check.
+   * on); the pieces of its kept things as they are, a band drawn among them between the pieces the original draws
+   * under and over it (`bandOrder`). With each joined thing's pieces' course positions, for the Sections' check.
    */
   const unlayered: string[] = [];
-  const joinLeg = (leg: number, placements: readonly PlacedObject[], lower: (o: PlacedObject) => number) => {
+  const joinLeg = (leg: number, placements: readonly PlacedObject[]) => {
     const plan = plans[leg]!;
     const placed = placements.map(placedPiece);
     const things = [...plan.baked, ...plan.bands];
     const joined = new Set(things.flat());
-    const lowered = (k: number) => Math.max(0, ...(plan.restsOn.get(k) ?? []).map((n) => lower(placements[n]!)));
-    const out: PlacedObject[] = placements.flatMap((o, k) =>
-      joined.has(k) ? [] : [lowered(k) ? { ...o, height: o.height - lowered(k) } : o],
-    );
+    const out: PlacedObject[] = placements.filter((_, k) => !joined.has(k));
     const spans: (readonly [number, number])[] = [];
     for (const thing of things) {
       const members = thing.map((k) => placed[k]!);
@@ -239,7 +225,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
         ...first.placement,
         ...(order === null ? {} : { order }),
         x: middle,
-        height: (stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect) - lowered(thing[0]!),
+        height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
         body: null,
         joined: {
           image: arrangement.name,
@@ -265,17 +251,11 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
   /**
    * Each arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)
    * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, each piece's pen 10
-   * a shadow where it is drawn with shadows allowed, each shadowed piece's own shadow picture (0x2667A) laid at its base
-   * point; a reflection its arrangement's picture mirrored. With what the report says of it.
+   * clear where it is drawn with shadows allowed; a reflection its arrangement's picture mirrored. With what the report
+   * says of it.
    */
   const pictures = () => {
-    const table = spriteTable();
-    const castSize = readShadowSize(main);
-    const cast = outline(spritePixels(words, castSize, OUTRUN_SPRITES), castSize.width);
     const build = (a: Arrangement, combinations: readonly (readonly number[])[]) => {
-      for (const p of a.pieces)
-        if (typeof table.get(tableKey(pictureName(p.placement.use)))?.base === 'number')
-          throw contractUnmet(`${a.name}'s piece ${p.id} has a base in K's table`);
       const laid = croppedPieces(layPieces(a.pieces.map((p) => p.piece)));
       const colors = joinedColors(
         laid,
@@ -289,39 +269,19 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
       const marks = {
         pens: laid.pens,
         owner: laid.owner,
-        pieces: a.pieces.map((p) => ({
-          shadowPen: p.placement.use.shades ? SHADOW_PEN : undefined,
-          entry: table.get(tableKey(pictureName(p.placement.use))),
-        })),
+        pieces: a.pieces.map((p) => ({ shadowPen: p.placement.use.shades ? SHADOW_PEN : undefined })),
       };
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
       const grid = partsOnGrid(
         colors.picture,
-        pictureParts(colors.picture, undefined, undefined, marks),
+        pictureBody(colors.picture, undefined, marks),
         texels.across,
         texels.down,
+        colors.picture.height - 1,
       );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
-      const scale = { x: grid.width / laid.width, y: grid.gridHeight / laid.height };
-      // Each shadowed piece's own shadow picture at its base point, on the ground.
-      let shadow: ShadowFrame | undefined = paintedShadow(grid, point, false);
-      a.pieces.forEach((p, k) => {
-        const { use } = p.placement;
-        if (!use.shadow) return;
-        const times = laid.places[k]!.times;
-        const frame = shadowFrame(
-          cast,
-          castSize.width,
-          { x: scale.x * times, y: scale.y * times },
-          use.anchor,
-          -use.aside / use.units,
-          OUTRUN_SPRITES,
-        );
-        const at = (laid.places[k]!.x + (pointX(use, p.piece.pixels.width) + 0.5) * times) * scale.x - 0.5;
-        shadow = unionFrames(shadow, { ...frame, anchorX: frame.anchorX - (at - point.x) });
-      });
-      return { grid, point, shadow, colors, laid };
+      return { grid, point, colors, laid };
     };
     return [...arrangements.values()].map((a) => {
       const own = a.mirrors?.of ?? a;
@@ -329,20 +289,8 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
       const made = build(own, combinations);
       const mirrored = a.mirrors !== undefined;
       const indices = turned(made.grid.indices, made.grid.width, mirrored);
-      const shadow = made.shadow && {
-        ...made.shadow,
-        ...(mirrored ? { anchorX: made.shadow.width - 1 - made.shadow.anchorX } : {}),
-        indices: turned(made.shadow.indices, made.shadow.width, mirrored),
-      };
       const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
-      const master = namedBoardMaster(
-        a.name,
-        made.grid,
-        indices,
-        point,
-        made.colors.palettes,
-        shadow ? { shadow } : {},
-      );
+      const master = namedBoardMaster(a.name, made.grid, indices, point, made.colors.palettes);
       return {
         name: a.name,
         image: courseImageFile(master),

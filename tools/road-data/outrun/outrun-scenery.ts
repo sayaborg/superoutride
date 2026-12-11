@@ -5,7 +5,7 @@
  */
 import { liesBelowGround } from '../shared/sprite-rules.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { boardName, liftedUse, standsByEdge, type BoardUse } from './outrun-boards.js';
+import { boardName, standsByEdge, type BoardUse } from './outrun-boards.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { readStartWidth } from './outrun-cross-section.js';
 import { readSceneryType } from './outrun-road.js';
@@ -78,7 +78,7 @@ export interface ObjectPlacement {
   readonly hit: number | null;
   /** Its board's width, road units, which bounds the hit width. */
   readonly width: number;
-  /** Whether it is drawn with shadows allowed, standing (`liftedUse`), its board's pen 10 shading. */
+  /** Whether it is drawn with shadows allowed, its board's pen 10 clear. */
   readonly shades: boolean;
   /**
    * The sprite's use as drawn there, what put it out at once (the start's objects at one line, or one tick's turns) and
@@ -263,8 +263,8 @@ export function runRoadObjects(
       palette: paletteName(use.palette),
       hit: routineHits(main, use.routine) && !y && right > left ? Math.min(width, right - left) : null,
       width,
-      shades: liftedUse(main, use, lift).shadows,
-      use: liftedUse(main, use, lift),
+      shades: use.shadows,
+      use,
       unit,
       order,
       slot,
@@ -297,7 +297,6 @@ export function runRoadObjects(
       anchor: o.anchor & 15,
       routine: o.routine,
       palette: o.palette,
-      shadow: (o.flags & 0x10) !== 0,
       shadows: o.shadows,
     };
     const sized = options.go + options.ahead(o.line);
@@ -412,7 +411,6 @@ export function runRoadObjects(
                     sprite: e.sprite,
                     mirrored: (e.flags & 1) !== 0,
                     palette: e.palette,
-                    shadow: (e.flags & 2) !== 0,
                     ...shown,
                   },
                   unit,

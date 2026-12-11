@@ -1763,7 +1763,7 @@
           "palette": "p045+p046",
           "at": { "joint": "s0", "offset": 187.377778 },
           "lateral": -0.09773,
-          "groundOffset": 2.855709,
+          "groundOffset": 2.905709,
           "body": null
         },
         {
@@ -2942,7 +2942,7 @@
           "palette": "p045+p047",
           "at": { "joint": "c41", "offset": 92.677226 },
           "lateral": -0.09773,
-          "groundOffset": 2.855709,
+          "groundOffset": 2.905709,
           "body": null
         },
         {
@@ -5872,7 +5872,7 @@
               "palette": "p045+p047",
               "at": { "joint": "s0", "offset": 88.005556 },
               "lateral": -0.09773,
-              "groundOffset": 2.855709,
+              "groundOffset": 2.905709,
               "body": null
             }
           ]
@@ -10678,7 +10678,7 @@
               "palette": "p045+p047",
               "at": { "joint": "s0", "offset": 88.005556 },
               "lateral": -0.09773,
-              "groundOffset": 2.855709,
+              "groundOffset": 2.905709,
               "body": null
             }
           ]
@@ -14675,7 +14675,7 @@
           "palette": "p045+p047",
           "at": { "joint": "s0", "offset": 88.005556 },
           "lateral": -0.09773,
-          "groundOffset": 2.855709,
+          "groundOffset": 2.905709,
           "body": null
         },
         {
@@ -17746,7 +17746,7 @@
           "palette": "p045+p047",
           "at": { "joint": "c1", "offset": -89.517917 },
           "lateral": -0.09773,
-          "groundOffset": 2.855709,
+          "groundOffset": 2.905709,
           "body": null
         },
         {
@@ -20209,7 +20209,7 @@
               "palette": "p045+p047",
               "at": { "joint": "s0", "offset": 88.005556 },
               "lateral": -0.09773,
-              "groundOffset": 2.855709,
+              "groundOffset": 2.905709,
               "body": null
             }
           ]
@@ -26504,7 +26504,7 @@
               "palette": "p045+p047",
               "at": { "joint": "s0", "offset": 88.005557 },
               "lateral": -0.09773,
-              "groundOffset": 2.855709,
+              "groundOffset": 2.905709,
               "body": null
             }
           ]
@@ -30377,7 +30377,7 @@
               "palette": "p045+p047",
               "at": { "joint": "s0", "offset": 88.005557 },
               "lateral": -0.09773,
-              "groundOffset": 2.855709,
+              "groundOffset": 2.905709,
               "body": null
             }
           ]
@@ -33097,7 +33097,7 @@
           "palette": "p045+p048",
           "at": { "joint": "s0", "offset": 88.005557 },
           "lateral": -0.09773,
-          "groundOffset": 2.855709,
+          "groundOffset": 2.905709,
           "body": null
         },
         {

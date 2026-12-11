@@ -386,11 +386,10 @@ original's hit narrows. Every object stands, one over another passage's road in 
 - **Pictures.** `enduror-<size set, five hex digits>` (and `-mirrored`): the unscaled size's drawn
   rows (0 to height − 2) on the texel grid by [chosen lines](original-road-data.md#chosen-lines), a pixel 128/125
   lateral units across and 15/14 times that down, chosen once with pixel 10 among the colors, by [the sprites'
-  rules](original-road-data.md#pictures-from-the-extract), every use that stands drawn with shadows allowed: the board takes the
-  picture and its shadow frame pixel 10 and the ground's shadow, so neither is a texel off the other. A board's base
-  point is the middle of its words' width on its base's bottom edge (the program puts a size's bottom edge a row below
-  its last drawn row, 0.8 texel lower), in every palette it is shown in, the lowest its default. K's table paints 0x11144's shadow in pixel 14 and stands 0x1099C, 0x10AD2, 0x10F78, 0x11176,
-  0x115B8 and 0x11676 on the row above the ground painted at their foot. The pictures are published by the [rules of
+  rules](original-road-data.md#pictures-from-the-extract), every use drawn with shadows allowed, its pixel 10
+  transparent. A board's base point is the middle of its words' width on its bottom edge (the program puts a size's
+  bottom edge a row below its last drawn row, 0.8 texel lower), the ground painted at a foot standing, in every palette
+  it is shown in, the lowest its default. The pictures are published by the [rules of
   the originals](original-road-data.md#rules-of-the-originals).
 
 ### Things of several pieces
@@ -407,9 +406,7 @@ K, 2026-11-06) keep their posts as pieces, and their banners and boards are one 
   arrangements; a checkpoint's posts are one piece twice (`enduror-111f8` mirrored): every one keeps its posts as
   pieces. Its banners and board, placed apart nowhere, are one band: the start's `enduror-joined-10744` (10744, 106E0
   and the board 10712), the goal's `enduror-joined-106e0` (106E0, the board 1170C and 10744), and the checkpoints'
-  `enduror-joined-110d6` (110D6, 110A4 and 11108), one picture for all four as they draw alike. The checkpoints' band
-  rests on posts drawn a row lower than the original (`enduror-111f8` mirrored's painted shadow) and goes down 0.030 m;
-  the start's and goal's posts have no painted shadow, and their bands stay.
+  `enduror-joined-110d6` (110D6, 110A4 and 11108), one picture for all four as they draw alike.
 - **Its picture.** Laid at the original's own size, each piece's unscaled size where the program first draws it 1:1,
   at depth number 0x7A (the zoom's cap less 5): its middle x × w / 16384 pixels right of the screen's middle, cut
   toward 0 (0x8BAC to 0x8BE8: the x made positive, scaled and its sign put back), w its depth word halved, plus 0x180
@@ -427,8 +424,8 @@ K, 2026-11-06) keep their posts as pieces, and their banners and boards are one 
   pieces are objects 4 to 12: its banners, its posts, then its board; the goal's its left banner, its board, its right
   banner and its posts; a checkpoint's left post over its banner, its right banner over its post but at the fourth,
   where the post is over it.
-- **Its place.** A band stands at its pieces' position, their outer edges' middle, at its lowest colored row's height
-  less what it is lowered; the posts stand as their own pictures with their bodies. The objects at one position are
+- **Its place.** A band stands at its pieces' position, their outer edges' middle, at its lowest colored row's height;
+  the posts stand as their own pictures with their bodies. The objects at one position are
   written in the draw list's order, their objects' numbers, a band between the posts the original draws under its
   banners and those it draws over them: a checkpoint's right post, its band, then its left post, but at the fourth both
   posts after the band; the start's and the goal's band before their posts. Named `enduror-joined-<size set>` by its

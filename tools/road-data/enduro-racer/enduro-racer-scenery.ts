@@ -17,7 +17,6 @@ import {
   takesScaledX,
 } from './enduro-racer-road.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
-import { floats } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { bottomMiddle, SPACE_HARRIER_SPRITES } from '../sega-16/sprite-pixels.js';
 
@@ -194,8 +193,6 @@ export function enduroRacerObjects(programs: EnduroRacerPrograms, unit: number):
         sizes: type.sizes,
         mirrored: (type.flags & MIRRORED) !== 0,
         palette: type.palette,
-        // Its height in unscaled pixels: it stands below one.
-        shades: !floats(item.height ?? 0, 1),
       },
       palette: type.palette,
       rows: item.height ?? 0,
@@ -216,7 +213,6 @@ export function enduroRacerObjects(programs: EnduroRacerPrograms, unit: number):
         sizes: template.sizes,
         mirrored: (template.flags & MIRRORED) !== 0,
         palette: template.palette,
-        shades: !floats(template.height, 1),
       },
       palette: template.palette,
       rows: template.height,

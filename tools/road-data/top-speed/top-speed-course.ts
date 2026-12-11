@@ -71,6 +71,7 @@ import {
   mouthWindowName,
   topSpeedBands,
   topSpeedBoards,
+  topSpeedFlatBoards,
   topSpeedMouthWindows,
   waterColors,
   type MouthPair,
@@ -96,7 +97,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 26;
+export const TOP_SPEED_CONVERSION_VERSION = 27;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -304,17 +305,17 @@ export function topSpeedCourses(set: RomSet) {
   // A flat run's piece `k`'s edges, metres right of its road's P, inner and outer.
   const pieceEdges = (w: FlatRun, k: number) =>
     [w.lateral + w.side * k * shoreWidth, w.lateral + w.side * (k + 1) * shoreWidth] as const;
-  // A flat run's Strips of color from `start` to `end`, a piece each outward from its inner edge, a lateral by
-  // `beside`; an open one's last reaching on outward.
+  // Water's Strips of color from `start` to `end`, a piece each outward from its inner edge, a lateral by `beside`,
+  // its last reaching on outward; a patch's none, as its picture shows it.
   const flatStrips = (
     w: FlatRun,
     start: Parameters<typeof stripElement>[0],
     end: Parameters<typeof stripElement>[0],
     beside: (x: number) => Lateral,
   ) =>
-    w.colors.map((color, k) => {
+    (w.open ? w.colors : []).map((color, k) => {
       const [inner, outer] = pieceEdges(w, k);
-      const beyond = w.open && k === w.colors.length - 1 ? null : beside(outer);
+      const beyond = k === w.colors.length - 1 ? null : beside(outer);
       return w.side > 0
         ? stripElement(start, end, beside(inner), beyond, color, null)
         : stripElement(start, end, beyond, beside(inner), color, null);
@@ -324,6 +325,28 @@ export function topSpeedCourses(set: RomSet) {
   const flatInner = (shown: number, side: number) => {
     const xs = topSpeedThing(sub, shown).pieces.map((piece) => piece.x);
     return (side > 0 ? Math.min(...xs) : -(Math.max(...xs) + BIG_SPRITE)) * flatPixel;
+  };
+  // Its ground patches' pictures, a descriptor's by its side, standing at their inner edges and repeating outward.
+  const flatBoards = new Map(
+    topSpeedFlatBoards(
+      main,
+      sub,
+      sprites,
+      [...spawned.flat().map(picturedOf), ...besideBranches.flat(2)]
+        .filter(isPatch)
+        .map((p) => ({ index: p.shown, side: p.lateral < P ? -1 : 1 })),
+      flatPixel,
+    ).map((b) => [`${b.index} ${b.side}`, b]),
+  );
+  for (const b of flatBoards.values()) outputs.file(b.image.path, b.image.bytes);
+  // A ground patch as it stands: its picture at its inner edge, metres right of its road's P, with no body.
+  const patchOf = (p: ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>) => {
+    const side = p.lateral < P ? -1 : 1;
+    const board = flatBoards.get(`${p.shown} ${side}`)!;
+    return {
+      lateral: (p.lateral - P) * metresAcross + side * flatInner(p.shown, side),
+      sprites: [{ image: board.name, palette: board.palette, lateral: 0, groundOffset: 0, body: null }],
+    };
   };
   const shownOf = (pick: (types: readonly number[]) => boolean) => [
     ...new Set(
@@ -487,9 +510,9 @@ export function topSpeedCourses(set: RomSet) {
     // Laid on back for its grids and the camera behind their rearmost slot, as CHASE H.Q.'s are.
     const back = Math.ceil(gridReach(stand(go)) + cameraDistance(CAMERA_DEFINITION));
     // Its things at their stations, in station order.
-    // Its water and its ground patches, flat on the ground from their inner edges outward (their strips of a fixed
-    // width on the screen, a replacement): each piece a piece wide, water's last reaching on outward; each record's,
-    // joined where the next goes on alike.
+    // Its water and its ground patches' ground, flat on the ground from their inner edges outward (water's strips of a
+    // fixed width on the screen, a replacement; a patch's its material): each piece a piece wide, water's last reaching
+    // on outward; each record's, joined where the next goes on alike.
     const flatRuns: FlatRun[] = [];
     for (const p of spawned[course]!.map(picturedOf)) {
       const flat = flatOf(p);
@@ -530,6 +553,10 @@ export function topSpeedCourses(set: RomSet) {
         sprites: spritesOf(t.shown, (colored) => bodyOf(t.hit, lateral, metresAcross, colored, t.posts)),
       };
     });
+    // Its ground patches, each where its record puts it out.
+    const patchThings = spawned[course]!.map(picturedOf).flatMap((p) =>
+      isPatch(p) ? [{ s: back + p.record * RECORD_METRES + p.ahead * POSITION_METRES, ...patchOf(p) }] : [],
+    );
     // Its cloud banks, each a band across the road at P, with no body.
     const bankThings = spawned[course]!.flatMap((p) => {
       const band = p.bank && bankBands.get(p.index);
@@ -649,9 +676,18 @@ export function topSpeedCourses(set: RomSet) {
         }
       return [...runs.values()];
     });
-    const things = [...ownThings, ...bankThings, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
+    const branchPatches = notTaken.flatMap((n, j) =>
+      besideBranches[course]![j]!.filter(isPatch).flatMap((p) => {
+        const d = p.at * POSITION_METRES;
+        const patch = patchOf(p);
+        return [{ ...patch, s: back + n.from * RECORD_METRES + d, lateral: offsetOf(n, d) + patch.lateral }];
+      }),
+    );
+    const things = [...ownThings, ...patchThings, ...bankThings, ...besideThings, ...branchPatches].sort(
+      (a, b) => a.s - b.s || a.lateral - b.lateral,
+    );
     // Its things as the read account counts them: its own road's placed where they stand on the course (a flat thing
-    // as the ground's Strips, a piece of no picture that hits as its gate's body, a bank as its band), one of no piece
+    // as the ground's Strips or its picture, a piece of no picture that hits as its gate's body, a bank as its band), one of no piece
     // and no hit drawing nothing; those beside a road not taken placed where they lie on it as drawn, a piece of no
     // picture drawing nothing there, as they have no body.
     const onCourse = (s: number) => s >= 0 && s <= length;
@@ -1005,7 +1041,7 @@ export function topSpeedCourses(set: RomSet) {
           const fromOuter = (x: number): Lateral => ({ boundary: outerId, offset: micrometre(sign * x) });
           const band = (inner: Lateral, outer: Lateral, part: Part) =>
             sign > 0 ? parted(inner, outer, part, null, a, b) : parted(outer, inner, part, null, a, b);
-          // Its water and ground patches, from their inner edges right of its P.
+          // Its water, from its inner edge right of its P.
           const water = besideFlats[j]!.flatMap((w) => {
             const [wa, wb] = [Math.max(a, w.from), Math.min(b, w.to)];
             if (!(wb - wa > 1e-6)) return [];

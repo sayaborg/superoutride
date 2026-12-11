@@ -10,7 +10,7 @@ import { long } from '../cpu/program-words.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import type { ProgramClock } from '../out-run-hardware/clock.js';
 import { farUp } from '../out-run-hardware/hills.js';
-import { floats, liesBelowGround } from '../shared/sprite-rules.js';
+import { liesBelowGround } from '../shared/sprite-rules.js';
 import { type PictureUse } from './turbo-outrun-boards.js';
 import { readConstants } from './turbo-outrun-road.js';
 import { readStartFigures } from './turbo-outrun-start.js';
@@ -185,9 +185,8 @@ export function turboOutrunPlacements(
       units: pixel,
       mirrored,
       palette: kind.palette,
-      shadow: (kind.flags & 2) !== 0,
-      // Drawn with shadows allowed where its kind shades and it stands.
-      shades: (kind.flags & 4) !== 0 && !floats(height, pixel),
+      // Drawn with shadows allowed where its kind shades.
+      shades: (kind.flags & 4) !== 0,
       anchor,
       aside,
       lies,
@@ -225,7 +224,6 @@ export function turboOutrunPlacements(
           units: f.pixel,
           mirrored: f.mirrored,
           palette: f.palette,
-          shadow: false,
           shades: false,
           anchor: 8,
           aside: 0,
@@ -279,7 +277,6 @@ function stripPiece(
     units: strip ? 2 : FAR_UNITS,
     mirrored,
     palette: kind.palette,
-    shadow: false,
     shades: (kind.flags & 4) !== 0,
     anchor: down | (right ? 2 : 1),
     aside: 0,

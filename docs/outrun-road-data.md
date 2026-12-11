@@ -121,7 +121,7 @@ Dalton Bayside"), set 1's after set 0's, in banks of 0x10000 words:
 - **Hit extents.** The signed words at 0x1212A + sprite × 4: how far left and right of its object, in road units, the
   car hits it.
 - **Shadow.** A shadowed object casts the size list at 0xFF56 (192 × 7 pixels at its largest), drawn at the object's
-  scale and anchor.
+  scale and anchor; it is not drawn ([the sprites' rules](original-road-data.md#pictures-from-the-extract)).
 - **Objects.** A scenery entry's drawing chooses its routine, which sets its anchor, its scale and whether the car hits
   it; a routine also draws the sprite's size its scale selects. The objects standing at the game's start are the
   16-byte records counted by the word at 0x2B6E, {u8 flags, u8 anchor, u8 priority, u8 palette, word sprite × 4, signed
@@ -172,7 +172,7 @@ drawing 12 VINEYARD's trees ([VINEYARD's trees](#vineyards-trees)); drawings 5 a
 
 `npm run road-data -- outrun-course` also writes a board for each sprite OUTRUN's stages
 (to their length), the fork and goal stretches and the objects standing at the start (of the first stage) show,
-mirrored and shadowed as shown, and the figures after each goal, each a course image named by [the sprites'
+mirrored and unshaded as shown, and the figures after each goal, each a course image named by [the sprites'
 rules](original-road-data.md#pictures-from-the-extract); with `--check` it rebuilds them and fails where one differs. Each is made from the largest
 size's pixels on its texel grid at 40 texels/m (`sceneryBoards`):
 
@@ -195,19 +195,14 @@ size's pixels on its texel grid at 40 texels/m (`sceneryBoards`):
   [the figures after the goals](#the-figures-after-the-goals) say. Drawing 0 raised takes routine 0x4042
   (`y ? 0x4042 : 0x4048`), but the bushes and dead trees one unit up (129, 132 and 133), lifted less than their
   routine's pixel of 2 units, stand.
-- **Base point.** On its base by [the sprites' rules](original-road-data.md#pictures-from-the-extract), drawn with
-  shadows allowed as its drawing allows them (Flags, above), a
-  strip as [Strips](original-road-data.md#strips) says; what its original draws on the road (drawing 13) lies about the
-  bottom or middle its anchor gives ([Lying boards](original-road-data.md#lying-boards)). K's table
-  stands the goal's grass frames 0x11AA4 and 0x11DB0 above the grass painted at their feet, keeps pen 10 a color in
-  021 (a crowd, its shadow painted in pen 10 at its feet), 027, 119 and 135, and paints the shadows of 020, 077 and
-  084 to 087 in pen 9 and of the figures 0x11A86 and 0x11DBA in pen 10. Across, an object anchored by an edge that has no body (its routine
-  never hits: the strips) stands by that edge (`standsByEdge`), and its base point is there; any other's is at the
-  middle of the sprite's hit extents, so a solid object's body stands there; a [thing of several
-  pieces](#things-of-several-pieces)' at its outer edges' middle.
-- **Shadow.** A board's shadow frame is its own shadow and, where shadowed (a scenery entry's bit 1, a start object's
-  flags' 0x10), the original's shadow (a figure's at 3/8
-  of the board's scale), by [the sprites' rules](original-road-data.md#pictures-from-the-extract).
+- **Base point.** On its routine's anchor by [the sprites' rules](original-road-data.md#pictures-from-the-extract)
+  (its bottom edge, middle row or top edge, the anchor byte's bits 2 and 3), its pen 10 transparent where it is drawn
+  with shadows allowed (Flags, above) and a color else, with no shadow; a strip as
+  [Strips](original-road-data.md#strips) says; what its original draws on the road (drawing 13) lies about the bottom
+  or middle its anchor gives ([Lying boards](original-road-data.md#lying-boards)). Across, an object anchored by an
+  edge that has no body (its routine never hits: the strips) stands by that edge (`standsByEdge`), and its base point
+  is there; any other's is at the middle of the sprite's hit extents, so a solid object's body stands there; a [thing
+  of several pieces](#things-of-several-pieces)' at its outer edges' middle.
 
 ## Placing scenery
 
@@ -265,8 +260,7 @@ OUTRUN's things of several pieces ([Things of several pieces](original-road-data
   on its post 022), the goal's banner (134 and 135), the board over two boards 052, and the SEGA board (097 over 096).
 - **Baked or kept.** A checkpoint's post 016 stands in both halves, two arrangements, and a fork's post 022 stands alone
   at three places: a checkpoint's halves (42 places each) and the forks' signs (30) keep their pieces, 010 on 016 and
-  046 on 022, each drawn by its own picture where it stands. Neither post is drawn lower than the original (no painted
-  shadow), so neither sign is lowered, and each is one floating piece, no band. The start gate's legs 013 and 119 and
+  046 on 022, each drawn by its own picture where it stands, each sign one floating piece, no band. The start gate's legs 013 and 119 and
   the SEGA board's stand 097 are used nowhere else; the arch top, the goal's banner and 052 have no standing piece: all
   are baked, six pictures.
 - **Its picture.** Laid at the original's own size, a pixel of 2 road units, each piece where its board's base point
@@ -280,8 +274,8 @@ OUTRUN's things of several pieces ([Things of several pieces](original-road-data
   nearest, within a line by slot: a tick's second turn's piece (line 0x100) under its first's (0x104, the nearer), the
   start's in their records' order (slots from 3, the flag waver's 95). Objects standing at one station are written by
   their slots too, so that this game, drawing pictures at one distance in the order they are written, draws them as
-  the sprite list does; a thing is written where its first piece in that order is. Each piece's pen 10 is a shadow where it is drawn with shadows allowed, and each shadowed piece's own shadow
-  picture (0xFF56) is laid at its base point.
+  the sprite list does; a thing is written where its first piece in that order is. Each piece's pen 10 is transparent
+  where it is drawn with shadows allowed and a color else.
 - **Its place.** At its nearest piece's station (a tick's second piece comes 0.198 m nearer), its outer edges' middle;
   its pieces' bodies its parts. Named `outrun-joined-<sprite>` by its first drawn piece; one placed where rounding lays
   its pieces otherwise is `-2`.
@@ -303,15 +297,15 @@ A strip or patch is brought out, approaches and stands as an object does (`roadO
   road through it. Its board, `outrun-strip-<family>`, is made by [Strips](original-road-data.md#strips): the grass
   and the stones loop (K, 2026-10-24) and the sea's or a lake's edge and the sand do not; the scenery's reach is
   57.80 m (1140 pixels of 2 road units; COCONUT BEACH's sea reaches farthest, its edge 45.33 m beyond the lanes and its
-  nearest picture 12.47 m). By K's table the grass stands on its base, the sand stands out
-  nearer on its original's middle, its rows below it lying on the nearer ground, and the sea's or a lake's edge and the
-  stones lie on the ground ([Lying boards](original-road-data.md#lying-boards)).
+  nearest picture 12.47 m). Each stands on its routine's middle anchor, its rows below it lying on the nearer ground;
+  by K's table the grass stands on its bottom edge and the stones lie on the ground ([Lying
+  boards](original-road-data.md#lying-boards)).
 - **Depth.** From line 256 on (half its approach) the nearest size is drawn at the objects' scale; before it, the size
   its line chooses (one each 16 lines) at line 256's scale, as wide but fewer rows, so a far strip lies flatter
   than a near one and no narrower. A board is one picture at every depth, reduced as the camera draws it: a far strip
   stands as tall for its width as a near one, and narrows. The original shrinks the stones' far sizes outward, which
-  their looping board does not ([Strips](original-road-data.md#strips)). Standing on its base at the original's middle anchor's place, the grass stands half its
-  height higher (K, 2026-10-22).
+  their looping board does not ([Strips](original-road-data.md#strips)). Standing on its bottom edge at the original's
+  middle anchor's place, the grass stands half its height higher, twice the original's height (K, 2026-12-11).
 - **Far sizes.** The far sizes of the sea, sand and stones are the nearest shrunk, (k + 1)/16 across and their own rows'
   share of the nearest's down, with what lies beyond it: size k covers 16/(k + 1) times the nearest's width. The grass's
   far sizes are not shrunk across, so its nearest size repeats outward. The sea's and the sand's boards are made from
@@ -329,19 +323,19 @@ A strip or patch is brought out, approaches and stands as an object does (`roadO
 
 OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 
-| Strip                         | Meets the ground               | Loops | Board                    |
-| ----------------------------- | ------------------------------ | ----- | ------------------------ |
-| 4246 CLOUDY MOUNTAIN's clouds | stands (floats)                | yes   | unit 990 × 135 (24.75 m) |
-| 435c VINEYARD's trees         | stands                         | yes   | unit 446 × 137 (11.15 m) |
-| 4548 grass                    | stands                         | yes   | unit 462 × 67 (11.55 m)  |
-| 45c8 stones                   | lies                           | yes   | unit 491 × 33 (12.28 m)  |
-| 4588 sand                     | stands out nearer (its anchor) | no    | wide 2312 × 67 (57.80 m) |
-| 4608 sea and lakes            | lies                           | no    | wide 2312 × 67 (57.80 m) |
+| Strip                         | Meets the ground              | Loops | Board                    |
+| ----------------------------- | ----------------------------- | ----- | ------------------------ |
+| 4246 CLOUDY MOUNTAIN's clouds | stands (floats)               | yes   | unit 990 × 135 (24.75 m) |
+| 435c VINEYARD's trees         | stands                        | yes   | unit 446 × 137 (11.15 m) |
+| 4548 grass                    | stands on its bottom edge (K) | yes   | unit 462 × 67 (11.55 m)  |
+| 45c8 stones                   | lies (K)                      | yes   | unit 491 × 33 (12.28 m)  |
+| 4588 sand                     | stands on its middle          | no    | wide 2312 × 67 (57.80 m) |
+| 4608 sea and lakes            | stands on its middle          | no    | wide 2312 × 67 (57.80 m) |
 
 ### OUTRUN's lying boards
 
-On OUTRUN's roads the sea and lakes (drawing 3, `outrun-strip-4608`, on COCONUT BEACH, ALPS, SEASIDE TOWN and LAKESIDE),
-the sand strips' rows below their middle (drawings 10 and 14, `outrun-strip-4588`), DEATH VALLEY's stones (drawing 11,
+On OUTRUN's roads the rows below their middle of the sea and lakes (drawing 3, `outrun-strip-4608`, on COCONUT BEACH,
+ALPS, SEASIDE TOWN and LAKESIDE) and of the sand strips (drawings 10 and 14, `outrun-strip-4588`), DEATH VALLEY's stones (drawing 11,
 `outrun-strip-45c8`) and the patches of sand (drawing 13, `outrun-001`, a lying
 image) lie ([Lying boards](original-road-data.md#lying-boards)): under them is the road's `ASPHALT` or the ground's `SAND` (K, 2026-10-25). ALPS's grass strip at the original's lowest
 height (−32768, 894 m below the road) lies wholly below the ground
@@ -424,7 +418,7 @@ ninth figure (9, 0x12618), each on its bottom middle and with two longs at its t
 frame's low bits, u8 x, s8 y up, u8 depth (its line twice it, drawn at a quarter of the line's scale), u8 bit 7 the
 list's last, bit 6 mirrored, bits 0–5 ticks}. Objects 5, 7 and, but at goal 4, 9 are shadows (0x5C48): the size list their set-up
 names (`move.l #$103B6, $18`, 80 × 15 at its largest) under the object before them, at 3/8 of its scale
-(`shadowScale`: a shadow not the car's, `cmpi.b #3, $6(a5)`, zooms its figure's line / 8 less a quarter of that,
+(a shadow not the car's, `cmpi.b #3, $6(a5)`, zooms its figure's line / 8 less a quarter of that,
 `move.w #3, d4` and `asr.w #2, d4`, against the figure's line / 4).
 
 Each object runs from its first tick to its last, {word, word} at 0x123A2 + 20 × object + 4g (0x5CC4), by the scene's
@@ -465,7 +459,8 @@ Each stands, at its road's goal, as the start's objects do
 0.03 m at line 510, 3.40 m at 400), across from
 the left road's centre there (the goal's driver keeps to the road taken's centre on the straight) by its x road units,
 up by its y × 15/14, a pixel 1 road unit, on its bottom middle, with no body. Its board is its frame's pixels in its
-palette, `outrun-frame-<address>`, shadowed by the original's shadow at its anchor.
+palette, `outrun-frame-<address>`, its pen 10 transparent where it is drawn with shadows allowed; the shadow it casts
+is not drawn ([the sprites' rules](original-road-data.md#pictures-from-the-extract)).
 
 This game's driver after GOAL stops the car at the finish plus its runout (`speedCap² / (2a)`), short of the figures.
 No car passes where the original stops it, so the objects that pass the car beyond the goal stretch's 401 stand with no
@@ -838,9 +833,9 @@ over the roads raised, a row a table:
   object: each placed where it stands at the game's start, off the course as an entry is.
 - **The figures after the goals** (M 0x588A), each object its set-up makes at each goal raised ([The figures after the
   goals](#the-figures-after-the-goals)), counted by object, not by its lists' blocks: placed where it is a figure the
-  scene's last tick shows or the shadow it casts then; `moving` for the car's door, inside and shadow (the shadow its
-  routine tests as the car's); `effect` for one that ran and ended before the last tick, the dust and smoke and their
-  shadows; `empty` for one that never runs in the scene, its ticks leaving it (two goals each set one up), which
+  scene's last tick shows; `moving` for the car's door, inside and shadow (the shadow its routine tests as the car's);
+  `effect` for one that ran in it, the dust and smoke and the shadows, the figures' among them, which no picture casts
+  (K, 2026-12-11); `empty` for one that never runs in the scene, its ticks leaving it (two goals each set one up), which
   draws nothing there.
 - **Backgrounds' layers** (M 0xD9C6), **sky ramps** (M 0x8D06) and **tile palettes** (M 0xDD94), each stage's layers'
   entry, its ramp and its palettes with its patch ([Backgrounds](#backgrounds)), a record a stage, placed in its sky.

@@ -46,6 +46,8 @@ const RUNOFF = 8;
 const HOLE = { open: 96, from: 100, to: 104, close: 108, near: 1, far: 7, middle: 4 };
 /** Sector 2's invisible solid wall, its ends free: 3 m right of its right lane, from 20 m to 80 m into its straight. */
 const WALL = { from: 20, to: 80, offset: 3 };
+/** A movable object's picture, an original's picture given a shadow. */
+const MOVABLE = 'movable-fixture';
 
 /**
  * A synthetic flat circuit of three Sections, each a 200 m straight and a 120° right arc of 80 m radius with two lanes
@@ -143,7 +145,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
         k === 1
           ? objects.map(({ offset, l, movable }) => ({
               kind: 'sprite',
-              image: 'outrun-015-shadowed',
+              image: MOVABLE,
               palette: 'p054',
               at: { joint: 's1', offset },
               lateral: l,
@@ -156,7 +158,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
                     ? {
                         mass: 50,
                         launchDegrees: 30,
-                        knocked: { airborne: 'outrun-015-shadowed', landed: 'outrun-015-shadowed' },
+                        knocked: { airborne: MOVABLE, landed: MOVABLE },
                       }
                     : null,
                 },
@@ -224,18 +226,28 @@ const template = content.manifest.files.find((file) => file.kind === 'course' &&
 // The fixtures are delivered alone, without measured products: their drivers drive their centre lines.
 const files = content.manifest.files.filter((file) => file.kind !== 'racing-line');
 const fixtures = { ring: () => ring(), line };
+// A movable object's picture carries a shadow: an original's picture, its whole frame its shadow.
+const pictureEntry = content.manifest.files.find((file) => file.kind === 'image' && file.id === 'outrun-015');
+const movableImage = async () => {
+  const image = JSON.parse(new TextDecoder().decode(await content.bytes('image', pictureEntry.id)));
+  const { width, height, anchorX, anchorY = height - 0.5 } = image;
+  const shadow = { width, height, anchorX, anchorY, indices: Array(width * height).fill(1) };
+  return new TextEncoder().encode(JSON.stringify({ ...image, name: MOVABLE, shadow }));
+};
 const delivered = {
   ...content,
   get manifest() {
     return {
       ...content.manifest,
-      files: [...files, ...Object.keys(fixtures).map((id) => ({ ...template, id }))],
+      files: [...files, ...Object.keys(fixtures).map((id) => ({ ...template, id })), { ...pictureEntry, id: MOVABLE }],
     };
   },
   bytes: async (kind, id) =>
     kind === 'course' && id in fixtures
       ? new TextEncoder().encode(JSON.stringify(fixtures[id]()))
-      : content.bytes(kind, id),
+      : kind === 'image' && id === MOVABLE
+        ? movableImage()
+        : content.bytes(kind, id),
 };
 /** The ring with `objects` standing in Sector 2's straight, delivered as a fixture of its own. */
 async function ringWith(objects, rightRunoff) {

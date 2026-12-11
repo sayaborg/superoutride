@@ -311,17 +311,22 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   - its ground patches, the other roadside things of type 0x1F: sand grains, grass and dunes, flat things as water is,
     of one piece of a fixed width on the screen outward from their head's point, the dunes of two, placed one to four
     a record 0x920 beyond the outermost lane's centre (5.3 m beyond the lanes; the left grass and dunes, whose
-    anchor is a piece's width, a piece farther). Each is laid in water's form (K, 2026-11-10), as the ground's Strips
-    over each record that places it, from its point outward. Where it differs from water: its width is its pieces',
-    each a piece wide at the flat things' full size (3.0 m, the dunes 6.0 m), the ground beyond; it is one color, its
-    piece's most frequent (its picture's colored pixels 17 to 33 % of a piece, in its lower rows); and it has a
-    material, by its color as the ground's ([The ground beside the
-    road](original-road-data.md#the-ground-beside-the-road)), the grass `GRASS` and the sand and the dunes `SAND`,
-    within the limits. The sub program treats a car over one as over water: within its box it sets the car's flag a
-    tunnel's wall sets and no more (S 0x7772 to 0x7790, 0x7AEE), with no crash and no change of speed; the flag is
-    read where the words of the board's outputs are made (S 0x146AC), what they drive not confirmed. That each
-    record's patches are one stretch of one color is a replacement that cannot be avoided, as water's. The courses
-    lay 7 to 22 such stretches, 442 to 1,179 m a course, of 61 to 169 patches.
+    anchor is a piece's width, a piece farther). The original draws a piece 128 pixels wide at every distance, its
+    rows alone shrinking, its bottom row on the ground. Each is its picture (K, 2026-12-11): its descriptor's pieces
+    laid at their full size as one picture (`topSpeedFlatBoards`, `topspeed-<index>-right` or `-left`), a piece
+    3.0 m wide (the flat things' full size), standing on its bottom edge at its inner edge, its point, with no body,
+    and repeating outward as a board extending sideways (`extend`: right of P right, left of P left), placed where its
+    record puts it out. Near, it is as wide as the original's; far, it reaches on outward where the original's
+    picture ends at its 128 pixels: a replacement that cannot be avoided, as a picture of this game narrows with its
+    distance. The ground beneath it keeps its color, and has a material over each record that places it, by its
+    piece's most frequent color (its picture's colored pixels 17 to 33 % of a piece, in its lower rows) as the
+    ground's ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), the grass `GRASS` and
+    the sand and the dunes `SAND`, from its point outward a piece wide (3.0 m, the dunes 6.0 m) within the limits.
+    The sub program treats a car over one as over water: within its box it sets the car's flag a tunnel's wall sets
+    and no more (S 0x7772 to 0x7790, 0x7AEE), with no crash and no change of speed; the flag is read where the words
+    of the board's outputs are made (S 0x146AC), what they drive not confirmed. That each record's patches are one
+    stretch of one material is a replacement that cannot be avoided, as water's colors. The courses lay 7 to 22 such
+    stretches, 442 to 1,179 m a course, of 61 to 169 patches.
   - an overpass by its event 4: its near face at the record's middle and its far face 0xE80 positions (11.1 m) beyond,
     each a deck at P, the codes 0x58 and 0x98 and twice the stage, and six posts a position nearer from 0x800 every
     0x3000 laterals (S 0x6AE4 to 0x6B6A), the two nearest P met each from its side and the others by none (the table at
@@ -379,8 +384,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   places the things of the branch it does not take that lie on its road not taken as it is drawn, within 0x2800
   positions (30.7 m) of the branch's start ([Its roads not taken](#top-speeds-courses); K, 2026-11-10), the camera
   five records behind in the fork's section: each at its lateral from that road's P as it slides away, its picture
-  with no body, and water and a ground patch as the ground's Strips, of color alone, from its point outward of that P
-  over its records there. The car,
+  with no body, water as the ground's Strips, of color alone, from its point outward of that P over its records there,
+  and a ground patch as its picture. The car,
   held within its limits, reaches none of them: the nearest's box lies 1.17 m beyond the limits, and the conversion
   reports any whose box or water would lie within them (`notTaken.reached`) and gives it no body. The courses place 6
   to 15 such things at their 7 or 8 forks, 44 in all, water at two forks (one of B's, one of C's) and a ground
@@ -413,7 +418,7 @@ things the original puts out (`branchRecords`):
 
 - **Its roadside things** (S 0x6812), **its events' things** (S 0x69DE: a tunnel's mouths and lamps, an overpass, water,
   a gantry) and **its cloud banks** (S 0x6BB0): each thing its records put out ([Where it stands](#its-things)). Beside
-  its own road a thing is placed where it stands on its course (water and a ground patch as the ground's Strips, a gate's
+  its own road a thing is placed where it stands on its course (water as the ground's Strips, a gate's
   right post as a part of the gate's body, a bank as its band), `off-course` past its end, and `empty` where its
   descriptor has no piece and no hit. Beside a road not taken it is placed where it lies on the road as drawn
   ([Beside a road not taken](#its-things)), `off-course` beyond it, `empty` where its descriptor has no piece, and

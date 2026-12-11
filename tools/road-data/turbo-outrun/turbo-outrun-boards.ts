@@ -1,8 +1,8 @@
 /**
  * TURBO OUTRUN's objects as boards ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-objects)): each
  * picture an object shows, mirrored as shown, becomes a course image of its largest size's pixels in every palette it
- * is shown in, on the texel grid of its pixels at the road's scale, by the sprites' rules, its shadow its own and the
- * original's. The pictures are the ROMs', provisional: the product draws its own.
+ * is shown in, on the texel grid of its pixels at the road's scale, by the sprites' rules. The pictures are the ROMs',
+ * provisional: the product draws its own.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -16,20 +16,10 @@ import {
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
-import {
-  partsOnGrid,
-  pictureParts,
-  shadingNames,
-  paintedShadow,
-  spriteTable,
-  tableKey,
-  unionFrames,
-  type TableEntry,
-} from '../shared/sprite-rules.js';
-import { drawnLower } from '../shared/joined-pictures.js';
-import { anchorPoint, outline, OUTRUN_SPRITES, shadowFrame, spritePixels } from '../sega-16/sprite-pixels.js';
+import { partsOnGrid, pictureBody, shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
+import { anchorPoint, OUTRUN_SPRITES, spritePixels } from '../sega-16/sprite-pixels.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
-import { readShadowSize, readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
+import { readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
 import { UNIT_METRES } from './turbo-outrun-cross-section.js';
 
 /** A strip's family: how many sizes its list holds and the nearest's place. */
@@ -56,16 +46,15 @@ export interface TurboOutrunBoard {
 
 /**
  * One way an object shows a picture: its size list, the road units a pixel of its largest size spans, mirrored or not,
- * in a palette, shadowed or not, its base point by `anchor` (`anchorPoint`: across its middle, left or right edge, down
- * its middle or bottom), and across from a middle anchor the road units its base point stands aside, as shown: where
- * its body stands. A strip's picture is its family's nearest size.
+ * in a palette, its base point by `anchor` (`anchorPoint`: across its middle, left or right edge, down its middle, top
+ * or bottom edge), and across from a middle anchor the road units its base point stands aside, as shown: where its
+ * body stands. A strip's picture is its family's nearest size.
  */
 export interface PictureUse {
   readonly sizes: number;
   readonly units: number;
   readonly mirrored: boolean;
   readonly palette: number;
-  readonly shadow: boolean;
   readonly anchor: number;
   readonly aside: number;
   /** Whether its kind's pixel 10 shades (its flags' bit 2): it is drawn with shadows allowed. */
@@ -78,15 +67,14 @@ export interface PictureUse {
 
 /**
  * A picture's image name: `toutrun-<size list, five hex digits>`, then its scale where a pixel is not 2 road units
- * (`-u<thousandths of a unit>`), whether mirrored and whether shadowed; a strip's `toutrun-strip-<size list>` and
- * whether mirrored.
+ * (`-u<thousandths of a unit>`) and whether mirrored; a strip's `toutrun-strip-<size list>` and whether mirrored.
  */
-export function pictureName(use: Pick<PictureUse, 'sizes' | 'units' | 'mirrored' | 'shadow' | 'strip'>) {
+export function pictureName(use: Pick<PictureUse, 'sizes' | 'units' | 'mirrored' | 'strip'>) {
   const list = use.sizes.toString(16).padStart(5, '0');
   const mirrored = use.mirrored ? '-mirrored' : '';
   if (use.strip) return `toutrun-strip-${list}${mirrored}`;
   const scale = use.units === 2 ? '' : `-u${Math.round(use.units * 1000)}`;
-  return `toutrun-${list}${scale}${mirrored}${use.shadow ? '-shadowed' : ''}`;
+  return `toutrun-${list}${scale}${mirrored}`;
 }
 
 /** A picture's pixels: its largest size's, a strip's nearest size's (its edge nearest the road on the left). */
@@ -102,37 +90,16 @@ function picturePixels(main: Uint8Array, words: Uint32Array, use: Pick<PictureUs
  * latter's `-unshaded` after it (`shadingNames`): its pen 10 a color where the other's is shadow.
  */
 export function pictureNames(uses: readonly PictureUse[]) {
-  const shaded = (use: PictureUse) => use.shades || use.strip !== undefined;
-  const names = shadingNames(uses, pictureName, shaded);
-  return (use: PictureUse) => names(pictureName(use), shaded(use));
+  const names = shadingNames(uses, pictureName, (use) => use.shades);
+  return (use: PictureUse) => names(pictureName(use), use.shades);
 }
-
-/** A standing use's picture by the sprites' rules on its texel grid, with its base point and its painted shadow. */
-function standingGrid(size: ReturnType<typeof picturePixels>, use: PictureUse, entry: TableEntry | undefined) {
-  const texels = texelsAPixel(use.units * UNIT_METRES, PIXEL_ASPECT);
-  const grid = partsOnGrid(
-    size,
-    pictureParts(size, use.shades ? SHADOW_PEN : undefined, entry),
-    texels.across,
-    texels.down,
-  );
-  const scale = { x: grid.width / size.width, y: grid.gridHeight / size.height };
-  const aside = (use.aside / use.units) * scale.x;
-  const point = { x: anchorPoint(use.anchor, grid.width, 0, OUTRUN_SPRITES).x + aside, y: grid.anchorY };
-  return { grid, scale, aside, point, painted: paintedShadow(grid, point, use.mirrored) };
-}
-
-/** How much lower than the original a standing use's picture is drawn, metres (`drawnLower`): its painted shadow's rows. */
-export const standsLower = (main: Uint8Array, words: Uint32Array, use: PictureUse) =>
-  drawnLower(standingGrid(picturePixels(main, words, use), use, spriteTable().get(tableKey(pictureName(use)))).painted);
 
 /**
  * The boards `uses` need: one a name (`pictureNames`), carrying every palette it is shown in (the lowest its default),
  * its largest size's pixels (a strip's nearest) by chosen lines (a mirrored picture the unmirrored one's mirrored) onto
- * the texel grid of its pixels at 40 texels/m, in the palettes' own colors, with its width in metres. What stands does
- * by the sprites' rules (`pictureParts`), drawn with shadows allowed where its kind shades, on its base, across at its
- * anchor's, `aside` across; a shadowed board's frame joins the shadow picture (the size list at 0x2667A) at its scale
- * and base point. What its routine puts on the road lies about its anchor (its top edge). A strip is `stripBoard`'s:
+ * the texel grid of its pixels at 40 texels/m, in the palettes' own colors, with its width in metres, by the sprites'
+ * rules (`pictureBody`), drawn with shadows allowed where its kind shades; its base point its anchor's, `aside` across.
+ * What its routine puts on the road lies about its anchor (its top edge). A strip is `stripBoard`'s:
  * a looping one its nearest size's colored columns repeated, any other one wide picture of its sizes to the scenery's
  * `reach` (without it, its board is not made).
  */
@@ -148,16 +115,12 @@ export function turboOutrunBoards(
     const name = nameOf(use);
     groups.set(name, [...(groups.get(name) ?? []), use]);
   }
-  const shadow = readShadowSize(main);
-  const shadowPixels = outline(spritePixels(words, shadow, OUTRUN_SPRITES), shadow.width);
   const table = spriteTable();
   return [...groups]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .flatMap(([name, group]) => {
       const [first] = group as [PictureUse];
-      // A standing picture's anchor down is its height's, not its picture's: its uses agree across.
-      const across = (u: PictureUse) => (u.strip || u.lies ? u.anchor : u.anchor & 3);
-      if (group.some((u) => across(u) !== across(first) || u.aside !== first.aside || u.units !== first.units))
+      if (group.some((u) => u.anchor !== first.anchor || u.aside !== first.aside || u.units !== first.units))
         throw contractUnmet(`Board ${name} is shown with different base points or scales`);
       if (group.some((u) => !u.lies !== !first.lies)) throw contractUnmet(`Board ${name} both lies and stands`);
       const size = picturePixels(main, words, first);
@@ -194,29 +157,15 @@ export function turboOutrunBoards(
         };
         return [entry(stripBoard(name, sizes, shown, palettes, colors), extent)];
       }
-      if (first.lies) {
-        const grid = partsOnGrid(
-          size,
-          pictureParts(size, undefined, table.get(tableKey(name))),
-          texels.across,
-          texels.down,
-        );
-        const point = anchorPoint(first.anchor, grid.width, grid.height, OUTRUN_SPRITES);
-        const aside = (first.aside / first.units) * (grid.width / size.width);
-        const indices = turned(grid.indices, grid.width, first.mirrored);
-        const board = boardMaster(name, grid, indices, { x: point.x + aside, y: point.y }, palettes, colors, {
-          lies: true,
-        });
-        return [entry(board)];
-      }
-      const { grid, scale, aside, point, painted } = standingGrid(size, first, table.get(tableKey(name)));
-      const frame = unionFrames(
-        painted,
-        first.shadow
-          ? shadowFrame(shadowPixels, shadow.width, scale, first.anchor, -aside / scale.x, OUTRUN_SPRITES)
-          : undefined,
-      );
+      const body = pictureBody(size, first.shades ? SHADOW_PEN : undefined);
+      const grid = partsOnGrid(size, body, texels.across, texels.down, size.height - 1);
+      const point = anchorPoint(first.anchor, grid.width, grid.gridHeight, OUTRUN_SPRITES);
+      const aside = (first.aside / first.units) * (grid.width / size.width);
       const indices = turned(grid.indices, grid.width, first.mirrored);
-      return [entry(boardMaster(name, grid, indices, point, palettes, colors, frame ? { shadow: frame } : {}))];
+      const lies = first.lies === true || table.get(tableKey(name))?.lies === true;
+      const board = boardMaster(name, grid, indices, { x: point.x + aside, y: point.y }, palettes, colors, {
+        ...(lies ? { lies: true as const } : {}),
+      });
+      return [entry(board)];
     });
 }

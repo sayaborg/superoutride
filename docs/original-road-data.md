@@ -40,7 +40,7 @@ holds and links the section here that states its rule; this is their one map.
   - _pictures_: the originals' pixels on this game's texel grid (`pixel-grid`: a pixel's texels at its width in metres
     and its original's aspect, its pixels by [chosen lines](#chosen-lines) `chosenLines`, a picture turned as shown,
     palettes' names and a board's master), the [sprites' rules](#pictures-from-the-extract) (`sprite-rules`: a picture
-    of the extract made its body, its shadow frame and its base), a picture and the band it lies in cut from one grid
+    of the extract made its body and its base), a picture and the band it lies in cut from one grid
     ([`band-boards`](#strips)), and a background baked into one sky
     ([`sky-baking`](#sky-baking));
   - _writing_: a course document by the course format's types, its Links one rule (`course-writing`); how Sections
@@ -1274,11 +1274,10 @@ conversion holds the level road's distances.
 OUTRUN's and TURBO OUTRUN's strips, and the bands every original draws fixed on the screen (below), are boards of this
 rule. A strip, OUTRUN's or TURBO OUTRUN's, is drawn from its edge nearest the road outward, a size for each depth (each
 chapter's strips). Its board (`stripBoard`, `strips.ts`) is made from its nearest size, its edge nearest the road on the
-left (a mirrored one's columns mirrored), by [the sprites' rules](#pictures-from-the-extract): a looping one casts no
-shadow, its pen 10 a color (K, 2026-10-28), and any other is one picture by those rules as every other picture is. How it meets the ground is K's table's (K,
-2026-10-24): it stands on its base; one standing out nearer stands on its original's anchor (`base`: `anchor`), its rows
-below lying on the nearer ground; one that lies lies about its original's anchor (`lies`). Its edge nearest the road is
-the board's base point across. Whether it loops is K's decision by what it shows (K, 2026-10-24), each chapter's table:
+left (a mirrored one's columns mirrored), by [the sprites' rules](#pictures-from-the-extract) as every other picture
+is, its pen 10 by its routine's flag. It stands on its original's anchor (its routine's, bottom, middle or top), its
+rows below lying on the nearer ground, but where K's table lays it (`lies`) or stands it on its bottom edge
+(`standsOnBottom`). Its edge nearest the road is the board's base point across. Whether it loops is K's decision by what it shows (K, 2026-10-24), each chapter's table:
 
 - **Looping.** Its unit is the nearest size's colored columns, from its leftmost colored column to its rightmost,
   repeating away from the road (`extend`: right, or left mirrored) to the frame's edge, the first where its columns
@@ -1329,54 +1328,43 @@ letters' strokes, poles) neither break nor change their width: every texel is a 
 
 Base points and hit widths are each original's own rules ([Boards](outrun-road-data.md#boards), [SUPER
 HANG-ON's courses](super-hang-on-road-data.md#super-hang-ons-courses)); in every original a body is as wide as its hit
-width, at most its picture's colored columns, the shadow's pixels aside (`coloredColumns`), and is written as one part on
-its placement's lateral (`spriteElement`: `[{ across: 0, width, movable: null }]`). A separate shadow picture is put on
-the grid the same way.
+width, at most its picture's colored columns (`coloredColumns`), and is written as one part on
+its placement's lateral (`spriteElement`: `[{ across: 0, width, movable: null }]`).
 
 ### Pictures from the extract
 
 The extract is a picture as its ROM holds it (its pixels, pen 10 among them, its palettes, sizes and mirroring, its
-anchor and height) with each use's flags from the original: whether it is drawn with shadows allowed, a separate
-shadow picture, whether it lies. It is made from the ROMs again by every conversion and never committed. One set of
-rules (`sprite-rules`) makes it a course image, the originals differing only by their flags and K's table:
+anchor and height) with each use's flags from the original: whether it is drawn with shadows allowed, and whether it
+lies. It is made from the ROMs again by every conversion and never committed. One set of rules (`sprite-rules`) makes
+it a course image, the originals differing only by their flags and K's table. Its place and size are always its ROM's
+(K, 2026-12-11), but where K's table says otherwise:
 
 - **Colors.** A board's colors in a palette are its pens but those its sprite hardware draws none of, which the
   hardware names (`TRANSPARENT_PENS`, K, 2026-11-09): Sega's and Namco's pens 0 and 15, the TAITO Z system's pen 0
   alone, its pen 15 a color (`boardColors`).
-- **Shadow pen.** In a use drawn with shadows allowed that stands, lifted less than a pixel of its original's at the
-  picture's largest size, pen 10 is shadow, taken from the picture into its shadow frame; in a use lifted a pixel or
-  more, which floats, in any other use, or where K's table says so, it is a color: only what stands casts the ground's
-  shadow (K, 2026-10-27). A use's own height decides, not its routine's flags. A picture shown by uses of both kinds is
-  two images, the colored one's `-unshaded` after its name.
-- **The ground's shadow.** Its seeds are the shadow pixels with only shadow or transparency below them in their
-  column, and it is what is reached from them through shadow pixels' eight neighbours. K's `paintedShadow` makes the
-  pixels of its indices from its row down shadow pixels too, taken from the picture where reached; those not reached
-  stay (a rock's black cracks).
-- **Fill A.** In a row of the ground's shadow, the picture's pixels between its leftmost and rightmost pixels are
-  shadow too and stay in the picture.
-- **Base.** A picture stands on its base point, on the bottom edge of its lowest row holding a pixel once its shadow is
-  taken, or of K's `base` row, the ground painted below that lying on the nearer ground. Its course image keeps its
-  rows to the lower of those, its shadow frame the whole grid (`paintedShadow`), both anchored at the base point. On the ground the
-  base is at the original's point, the picture drawn lower than the original by its shadow's rows (K, 2026-10-22);
-  raised, at the original's height, with no ground's shadow, its shadow picture (below) on the road beneath it
-  ([Shadows](architecture.md#shadows)); but one resting on a kept standing piece of a thing goes down as that piece is
-  drawn ([Things of several pieces](#things-of-several-pieces), lowered to rest).
-- **Shadow pictures.** A shadow picture its original draws apart is laid where and as large as it draws it, on the
-  picture's shadow frame's grid by its anchor, a floating use's as a standing one's.
-- **Lying.** A picture its original draws by a routine that puts it on the road lies about its original's anchor
-  (`lies`, [Lying boards](#lying-boards)), in its colors, with no shadow: its body and rows by these rules as every
-  picture's (`pictureParts`, `partsOnGrid`), no pen taken for shadow.
-- **K's table** (`sprite-table.json`) holds K's judgement of a look where the rules cannot tell (K, 2026-10-24),
-  keyed by a picture's name less what it is drawn as (mirrored, flipped, shadowed, unshaded, a frame's part;
-  `tableKey`), each key a picture some original draws (`originals` fails naming one that is not):
-  `penIsColour`, `paintedShadow`, `base`, `lies` or `frame`, one a picture of the extract with its reason (a crowd both
-  `penIsColour` and `paintedShadow`; the auditor's candidates of 2026-10-24, K confirming them on the pictures), rows the
-  extract's pixel rows from 0 at the top: `penIsColour`, pen 10 stays a colour in a use drawn with shadows allowed;
-  `paintedShadow`, pixels of its indices from its row down, reached as the ground's shadow is, are shadow; `base`, the
-  row standing on the ground, or the original's anchor (`anchor`), the rows below lying on the nearer ground; `lies`,
-  the whole picture lies on the ground.
+- **No shadow.** An original's picture carries no shadow (K, 2026-12-11). In the Sega originals' pictures pen 10 is
+  transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding
+  (`pictureBody`); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
+  A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. The other originals' sprite
+  hardware draws no shadow and their programs draw none apart; a shadow painted into a picture is a part of it.
+- **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
+  (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
+  bottom edge, the other originals' their chapters'. Its image keeps the original's rows, its bottom edge the
+  original's, so that what lies below the base point folds onto the nearer ground ([Sprites and
+  Painter](architecture.md#sprites-and-painter)) and the rest stands (`partsOnGrid`). A picture sunk into the ground
+  keeps its height, and one wholly below it is not placed (`liesBelowGround`).
+- **Lying.** A picture lies on the ground about its base point (`lies`, [Lying boards](#lying-boards)) where its
+  original's routine puts it on the road (each chapter's) or K's table lays it, in its colors.
+- **K's table** (`sprite-table.json`) holds K's judgements, each where K draws a picture otherwise than its ROM, with
+  its reason and K's date (K, 2026-12-11). It is keyed by a picture's name less what it is drawn as (mirrored, flipped,
+  unshaded, a frame's part; `tableKey`), each key a picture some original draws (`originals` fails naming one that is
+  not), and an entry holds one or more of: `lies`, the whole picture lies on the ground about its base point;
+  `standsOnBottom`, it stands on its bottom edge in place of its original's anchor, all of it standing; `noBody`, it has
+  no body where its original meets it. An entry neither lies and stands on its bottom edge nor holds no judgement. It
+  holds OUTRUN's strips 4548 (`standsOnBottom`) and 45C8 (`lies`) and CISCO HEAT's puddles 0x55B0 and 0x55BC (`lies`,
+  `noBody`).
 - **Names.** A picture's image is named `<original>-<picture>`, then what it is drawn as, in this order and each only
-  where it holds: `-mirrored`, `-flipped`, `-shadowed`, `-unshaded`. The original is its short name
+  where it holds: `-mirrored`, `-flipped`, `-unshaded`. The original is its short name
   (`outrun`, `shangon`, `toutrun`, `enduror`); the picture its original's own id: OUTRUN's sprite (three
   digits), a strip's family (`strip-<address>`) or a frame (`frame-<address>`); SUPER HANG-ON's sprite (three digits)
   or size list (`frame-<address>`); TURBO OUTRUN's size list (five hex digits, `-u<thousandths>` after it where a pixel
@@ -1428,7 +1416,7 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   A tile layer an original lays only in a frame it draws a thing, from the thing's place and size, is one of its
   pieces, laid as the original leaves it at the thing's full size (FINAL LAP 2's underpass's bank).
 - **Reused standing pieces** (`joinPlan`, counted over every road of the original once its things are found). A piece
-  is its id with its mirroring (shading, its shadow and its scale aside). A thing is not baked where a standing piece
+  is its id with its mirroring (shading and its scale aside). A thing is not baked where a standing piece
   of it is reused: placed in no thing anywhere, in a thing of another arrangement (its pieces at their laid places,
   drawing order, shading and palettes aside), or twice in this thing. Every such thing has a floating piece, so
   something rests on the reused piece. Its pieces stand as they would unjoined, each its own picture and body.
@@ -1437,11 +1425,6 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   of its own laid as below; a board used apart elsewhere stays a piece even beside a girder. At one station a band is
   written between the thing's pieces the original draws under the band pieces they touch and those it draws over them
   (`bandOrder`); where no place is both, the chapter says so.
-- **Lowered to rest.** A standing picture is drawn its shadow's rows lower than its original (its painted shadow's rows
-  below its base, `drawnLower`), a floating one not (K, 2026-10-22), so what rests on a kept standing piece would float
-  above it: a floating piece or band resting on standing pieces, touching them directly or through other floating
-  pieces, goes down as the most lowered of them is drawn (an overlap hides a row, a gap would show the sky). Whether it
-  floats and its pen 10 are decided at its original height; its shadow on the road stays.
 - **Accepted.** A kept post and a baked band part where the camera turns θ: a post a across from the band's middle
   moves a(1 − cos θ) against it, 0.22 m at 10° and 0.87 m at 20° for TURBO OUTRUN's rock arch's posts 14.5 m out; a
   board on a building at one lateral hardly moves.
@@ -1456,7 +1439,7 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   is a pixel a pixel; that the original's thing changes its shape as it is drawn smaller is a replacement that cannot
   be avoided, its chapter's.
 - **Its place.** Its base point is the middle of its outer edges, its lateral that middle's; it stands where a piece of
-  it stands on the ground, else floats at its lowest colored row's height, lowered to rest as above. A piece with a body
+  it stands on the ground, else floats at its lowest colored row's height. A piece with a body
   gives its body a part, as wide as the piece's body was, its middle the piece's base point's lateral less the thing's.
   Each palette combination is a palette, named by the palettes its pieces use, first appearing in drawing order, joined
   by `+` (`p019+p016`), the least name its default; two combinations of one name, or a name over 128 code units, stop
@@ -1890,7 +1873,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
   the height the original draws it, its mirroring and palette; spawn and approach rules decide where it stands (simulate
   them tick by tick at the speed the original's layout assumes).
 - Bodies follow the original's hit routines: an object it tests gets a body as wide as its extents, at most its
-  picture's colored columns, the shadow's pixels aside (`coloredColumns`); the rest pass through.
+  picture's colored columns (`coloredColumns`); the rest pass through.
 - Every object stands where its original puts it, one over another passage's road in the plan too: a course's
   passages are not drawn to each other, a depth being chainage
   ([Height and projection](architecture.md#height-and-projection)), nor do they meet, an object being met at its

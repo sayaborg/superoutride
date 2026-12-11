@@ -1,6 +1,6 @@
 /** OUTRUN's conversion ([OUTRUN road data](../../../docs/outrun-road-data.md)). */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
-import { boardName, boardNames, boardShapes, liftedUse, sceneryBoards, type BoardUse } from './outrun-boards.js';
+import { boardName, boardNames, boardShapes, sceneryBoards, type BoardUse } from './outrun-boards.js';
 import { outrunJoining } from './outrun-joined.js';
 import { positionMetres } from '../out-run-hardware/clock.js';
 import { sceneryRoutine, startObjects } from './outrun-sprites.js';
@@ -40,7 +40,7 @@ import { assemblePrograms, assembleTiles, assembleSprites } from './outrun-rom.j
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 92;
+export const CONVERSION_VERSION = 93;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {
@@ -66,14 +66,14 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   // What lies on the ground, its materials beneath it, and each board's width and reach across.
   const { uses } = outrunSceneryUses(programs);
   const words = assembleSprites(set);
-  const { colored, extents, lower } = boardShapes(programs.main, words, uses);
+  const { colored, extents } = boardShapes(programs.main, words, uses);
   const boardImage = boardNames(programs.main, uses);
   // A board's width and reach by its sprite's name alone, however it is drawn.
   const byName = <T>(shapes: ReadonlyMap<string, T>) =>
     new Map(
       uses.map((u) => [boardName(programs.main, u), shapes.get(boardImage(boardName(programs.main, u), u.shadows))!]),
     );
-  const [rawColored, rawExtents, rawLower] = [byName(colored), byName(extents), byName(lower)];
+  const [rawColored, rawExtents] = [byName(colored), byName(extents)];
   // Things of several pieces, joined road by road; the pictures their pieces would have drawn as they remain.
   const joining = outrunJoining(programs.main, words, positionMetres(clock), (o) => rawColored.get(o.image)!);
   const joinedKey = (u: BoardUse) => `${boardName(programs.main, u)} ${u.shadows}`;
@@ -127,7 +127,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const plan = joining.plan(prepared.map((road) => road.objects.placements));
   const roads = prepared.map((road, k) => {
     const all = road.objects.placements;
-    const joined = joining.joinRoad(k, all, (o) => rawLower.get(o.image)!);
+    const joined = joining.joinRoad(k, all);
     for (const o of all) joinedUses.add(joinedKey(o.use));
     for (const o of joined) if (!joining.extents.has(o.image)) placedUses.add(joinedKey(o.use));
     return road.place(joined);
@@ -223,19 +223,7 @@ export function outrunSceneryUses(programs: OutrunPrograms) {
     for (const e of readSceneryType(programs.main, type).entries) {
       const shown = sceneryRoutine(programs.main, e.flags, e.y);
       if (!shown) continue;
-      uses.push(
-        liftedUse(
-          programs.main,
-          {
-            sprite: e.sprite,
-            mirrored: (e.flags & 1) !== 0,
-            palette: e.palette,
-            shadow: (e.flags & 2) !== 0,
-            ...shown,
-          },
-          e.y,
-        ),
-      );
+      uses.push({ sprite: e.sprite, mirrored: (e.flags & 1) !== 0, palette: e.palette, ...shown });
     }
   readGoalStretches(programs).stretches.forEach((_, g) =>
     uses.push(
@@ -246,21 +234,14 @@ export function outrunSceneryUses(programs: OutrunPrograms) {
     ),
   );
   for (const o of startObjects(programs.main))
-    uses.push(
-      liftedUse(
-        programs.main,
-        {
-          sprite: o.sprite,
-          mirrored: (o.flags & 1) !== 0,
-          anchor: o.anchor & 15,
-          routine: o.routine,
-          palette: o.palette,
-          shadow: (o.flags & 0x10) !== 0,
-          shadows: o.shadows,
-        },
-        o.y,
-      ),
-    );
+    uses.push({
+      sprite: o.sprite,
+      mirrored: (o.flags & 1) !== 0,
+      anchor: o.anchor & 15,
+      routine: o.routine,
+      palette: o.palette,
+      shadows: o.shadows,
+    });
   return { uses };
 }
 

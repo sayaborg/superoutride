@@ -44037,7 +44037,7 @@
           "at": { "joint": "s0", "offset": 29.62037 },
           "lateral": -6.490141,
           "groundOffset": 0,
-          "body": [{ "across": 3.131478, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44100,7 +44100,7 @@
           "at": { "joint": "s0", "offset": 42.583333 },
           "lateral": -7.859155,
           "groundOffset": 0,
-          "body": [{ "across": 1.919293, "width": 2.626401, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44121,13 +44121,20 @@
           "body": [{ "across": 3.598674, "width": 0.378808, "movable": null }]
         },
         {
-          "kind": "sprite",
-          "image": "ciscoheat-55b0-8-mirrored",
-          "palette": "p122",
-          "at": { "joint": "s0", "offset": 55.546296 },
-          "lateral": -3.95493,
-          "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
+          "kind": "repeat",
+          "every": 35.648148,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "ciscoheat-55b0-8-mirrored",
+              "palette": "p122",
+              "at": { "joint": "s0", "offset": 55.546296 },
+              "lateral": -3.95493,
+              "groundOffset": 0,
+              "body": null
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -44154,7 +44161,7 @@
           "at": { "joint": "s0", "offset": 66.888889 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": [{ "across": 3.131478, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44166,13 +44173,29 @@
           "body": [{ "across": 4.924501, "width": 7.576156, "movable": null }]
         },
         {
+          "kind": "repeat",
+          "every": 8.101852,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "ciscoheat-55b0-8-mirrored",
+              "palette": "p122",
+              "at": { "joint": "s0", "offset": 74.990741 },
+              "lateral": -7.757746,
+              "groundOffset": 0,
+              "body": null
+            }
+          ]
+        },
+        {
           "kind": "sprite",
           "image": "ciscoheat-55b0-8-mirrored",
           "palette": "p122",
-          "at": { "joint": "s0", "offset": 74.990741 },
+          "at": { "joint": "s0", "offset": 123.601852 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44190,7 +44213,7 @@
           "at": { "joint": "s0", "offset": 79.851852 },
           "lateral": -0.253521,
           "groundOffset": 0,
-          "body": [{ "across": 2.121324, "width": 2.626401, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44200,15 +44223,6 @@
           "lateral": 8.112676,
           "groundOffset": 0,
           "body": [{ "across": 1.212185, "width": 1.136423, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "ciscoheat-55b0-8-mirrored",
-          "palette": "p122",
-          "at": { "joint": "s0", "offset": 83.092593 },
-          "lateral": -7.757746,
-          "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -44239,15 +44253,6 @@
         },
         {
           "kind": "sprite",
-          "image": "ciscoheat-55b0-8-mirrored",
-          "palette": "p122",
-          "at": { "joint": "s0", "offset": 91.194444 },
-          "lateral": -3.95493,
-          "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
-        },
-        {
-          "kind": "sprite",
           "image": "ciscoheat-57d8-15",
           "palette": "p098",
           "at": { "joint": "s0", "offset": 95.407407 },
@@ -44262,7 +44267,7 @@
           "at": { "joint": "s0", "offset": 99.296296 },
           "lateral": -3.95493,
           "groundOffset": 0,
-          "body": [{ "across": 3.131478, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44280,7 +44285,7 @@
           "at": { "joint": "s0", "offset": 107.398148 },
           "lateral": -1.521127,
           "groundOffset": 0,
-          "body": [{ "across": 1.919293, "width": 2.626401, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44307,7 +44312,7 @@
           "at": { "joint": "s0", "offset": 115.5 },
           "lateral": -2.687324,
           "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -44317,15 +44322,6 @@
           "lateral": 11.408451,
           "groundOffset": 0,
           "body": [{ "across": 3.598674, "width": 0.378808, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "ciscoheat-55b0-8-mirrored",
-          "palette": "p122",
-          "at": { "joint": "s0", "offset": 123.601852 },
-          "lateral": -7.757746,
-          "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -79719,7 +79715,7 @@
           "at": { "joint": "s0", "offset": 14.259259 },
           "lateral": -2.788732,
           "groundOffset": 0,
-          "body": [{ "across": 2.121324, "width": 2.626401, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -79737,7 +79733,7 @@
           "at": { "joint": "s0", "offset": 27.222222 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": [{ "across": 3.131478, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
@@ -79764,7 +79760,7 @@
           "at": { "joint": "s0", "offset": 40.185185 },
           "lateral": -2.687324,
           "groundOffset": 0,
-          "body": [{ "across": 3.333508, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "repeat",
@@ -79889,7 +79885,7 @@
           "at": { "joint": "s0", "offset": 53.148148 },
           "lateral": -4.056338,
           "groundOffset": 0,
-          "body": [{ "across": 1.919293, "width": 2.626401, "movable": null }]
+          "body": null
         },
         {
           "kind": "repeat",
@@ -79932,7 +79928,7 @@
           "at": { "joint": "s0", "offset": 66.111111 },
           "lateral": -9.025352,
           "groundOffset": 0,
-          "body": [{ "across": 3.131478, "width": 4.242647, "movable": null }]
+          "body": null
         },
         {
           "kind": "sprite",
