@@ -42,6 +42,14 @@
 | [JAPAN](tracks/suzuka_1962_1983.json) | 鈴鹿。1962年9月完成～1983年3月のシケイン設置前。 | 8の字 | 6,004.15 | 6,051.17 | 43（地形推定） | 6.004 | 1977年に路面補修。最初のレイアウト変更は1983年3月の最終コーナー手前のシケイン新設。CCはシケインなし、PP2は初期シケインあり、FL2はさらに1・2コーナーとスプーンを改修した形。 |
 
 
+## WEC LE MANS 24
+
+| Course | Historical reference | Direction | Official lap (m) | Plan length (m) | Elevation range (m) |
+| --- | --- | --- | ---: | ---: | ---: |
+| [LE MANS](tracks/sarthe_1986.json) | Circuit de la Sarthe, 1986 (ACO circuit no. 8) | Clockwise | 13,528 | 13,528.00 | 37 (later-layout estimate) |
+
+The 1986 plan includes the revised Mulsanne corner, the fast Dunlop curve and the uninterrupted Hunaudières straight. The plan is scaled to the official lap length. Corner radii and the pit-straight start position are approximate.
+
 ## 高低差の補足
 
 | 配置 | 採用値 | 根拠と読み方 |

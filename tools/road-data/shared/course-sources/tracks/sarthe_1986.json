@@ -1,0 +1,1825 @@
+{
+  "schema_version": "3.0",
+  "id": "sarthe_1986",
+  "game": "WEC LE MANS 24",
+  "game_course": "LE MANS",
+  "display_name": "サルト・サーキット",
+  "configuration": "1986 Le Mans 24 Hours — Circuit N° 8",
+  "layout_note": "1986年改修後のミュルサンヌ。ダンロップとユノディエールはシケイン設置前。コナミ作品用の実在コースのお手本。",
+  "direction": "右回り",
+  "status": "provisional_historical_reconstruction",
+  "geometry_basis": "period_layout_map_with_estimated_registration",
+  "absolute_position_accuracy_m": null,
+  "coordinate_system": "local_planar_x_east_y_south_m",
+  "coordinate_note": "原点は1986年配置図のピット直線上の旗。+xはUTM東、+yは南。",
+  "units": {
+    "length": "m",
+    "heading": "rad; zero = +x, positive toward +y",
+    "arc_sweep": "rad; positive = right, negative = left"
+  },
+  "georeferencing": {
+    "crs": "EPSG:32631",
+    "origin_utm_en_m": [
+      291501.7585,
+      5314502.9662
+    ],
+    "equations": [
+      "E=origin_E+x",
+      "N=origin_N-y"
+    ]
+  },
+  "start_pose": {
+    "x_m": 0.0,
+    "y_m": 0.0,
+    "heading_rad": -1.5141922030470347
+  },
+  "start_finish_status": "estimated_race_start_line",
+  "start_finish_basis": {
+    "quantity": "race_start_line",
+    "method": "historical_layout_map_marker",
+    "confidence": "低",
+    "source": "RacingCircuits.info 1986 map; OpenStreetMap start-finish node for approximate global placement",
+    "source_urls": [
+      "https://www.racingcircuits.info/europe/france/le-mans.html",
+      "https://www.openstreetmap.org/node/3599294865"
+    ],
+    "note": "配置図の旗を起点とした。地理座標は後年のラインを仮採用。1986年当日の位置は未測定。"
+  },
+  "reference_length_m": 13528,
+  "geometric_length_2d_m": 13527.999999999996,
+  "reference_difference_m": -3.637978807091713e-12,
+  "scale_method": "uniform_scale_to_official_lap_length",
+  "scale_factor_m_per_source_unit": 3.30567950396487,
+  "raw_length_m": null,
+  "segments": [
+    {
+      "index": 0,
+      "type": "line",
+      "s_start_m": 0,
+      "s_end_m": 110.62088857975748,
+      "length_m": 110.62088857975748,
+      "start_xy_m": [
+        0.0,
+        0.0
+      ],
+      "end_xy_m": [
+        6.2582552803192035,
+        -110.44371974458974
+      ],
+      "start_heading_rad": -1.5141922030470347,
+      "end_heading_rad": -1.5141922030470347,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 1,
+      "type": "arc",
+      "s_start_m": 110.62088857975748,
+      "s_end_m": 402.37616650356495,
+      "length_m": 291.75527792380745,
+      "start_xy_m": [
+        6.2582552803192035,
+        -110.44371974458974
+      ],
+      "end_xy_m": [
+        76.4993723230991,
+        -391.8493732163832
+      ],
+      "start_heading_rad": -1.5141922030470347,
+      "end_heading_rad": -1.1381809763857982,
+      "basis": "historical_circuit_map",
+      "corner": "Dunlop",
+      "center_xy_m": [
+        780.9372706497581,
+        -66.54680057435654
+      ],
+      "radius_m": 775.9217205146412,
+      "sweep_rad": 0.37601122666123665
+    },
+    {
+      "index": 2,
+      "type": "line",
+      "s_start_m": 402.37616650356495,
+      "s_end_m": 402.62434490331515,
+      "length_m": 0.24817839975019287,
+      "start_xy_m": [
+        76.4993723230991,
+        -391.8493732163832
+      ],
+      "end_xy_m": [
+        76.60342028280739,
+        -392.0746875305825
+      ],
+      "start_heading_rad": -1.1381809763857977,
+      "end_heading_rad": -1.1381809763857977,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 3,
+      "type": "arc",
+      "s_start_m": 402.62434490331515,
+      "s_end_m": 598.0921672883931,
+      "length_m": 195.4678223850779,
+      "start_xy_m": [
+        76.60342028280739,
+        -392.0746875305825
+      ],
+      "end_xy_m": [
+        202.3114577451435,
+        -538.4959106232485
+      ],
+      "start_heading_rad": -1.1381809763857977,
+      "end_heading_rad": -0.584552876255708,
+      "basis": "historical_circuit_map",
+      "corner": "Dunlop",
+      "center_xy_m": [
+        397.14321384876956,
+        -244.05252726799117
+      ],
+      "radius_m": 353.06701798399956,
+      "sweep_rad": 0.5536281001300898
+    },
+    {
+      "index": 4,
+      "type": "line",
+      "s_start_m": 598.0921672883931,
+      "s_end_m": 605.2100807846015,
+      "length_m": 7.117913496208422,
+      "start_xy_m": [
+        202.3114577451435,
+        -538.4959106232485
+      ],
+      "end_xy_m": [
+        208.24750508318354,
+        -542.4237643043388
+      ],
+      "start_heading_rad": -0.584552876255708,
+      "end_heading_rad": -0.584552876255708,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 5,
+      "type": "arc",
+      "s_start_m": 605.2100807846015,
+      "s_end_m": 771.8795888912092,
+      "length_m": 166.66950810660776,
+      "start_xy_m": [
+        208.24750508318354,
+        -542.4237643043388
+      ],
+      "end_xy_m": [
+        353.15830423777277,
+        -624.492052517613
+      ],
+      "start_heading_rad": -0.584552876255708,
+      "end_heading_rad": -0.4460453761965789,
+      "basis": "historical_circuit_map",
+      "corner": "Dunlop",
+      "center_xy_m": [
+        872.2740768475201,
+        461.0996568164603
+      ],
+      "radius_m": 1203.3247877223714,
+      "sweep_rad": 0.138507500059129
+    },
+    {
+      "index": 6,
+      "type": "line",
+      "s_start_m": 771.8795888912092,
+      "s_end_m": 1180.7896904799468,
+      "length_m": 408.9101015887377,
+      "start_xy_m": [
+        353.15830423777277,
+        -624.492052517613
+      ],
+      "end_xy_m": [
+        722.0607158534348,
+        -800.8963661991683
+      ],
+      "start_heading_rad": -0.446045376196579,
+      "end_heading_rad": -0.446045376196579,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 7,
+      "type": "arc",
+      "s_start_m": 1180.7896904799468,
+      "s_end_m": 1228.2391388291387,
+      "length_m": 47.44944834919194,
+      "start_xy_m": [
+        722.0607158534348,
+        -800.8963661991683
+      ],
+      "end_xy_m": [
+        762.2490619701662,
+        -825.9380041315646
+      ],
+      "start_heading_rad": -0.446045376196579,
+      "end_heading_rad": -0.6684283547029698,
+      "basis": "historical_circuit_map",
+      "corner": "Esses du Tertre Rouge",
+      "center_xy_m": [
+        630.0134301578629,
+        -993.388629948854
+      ],
+      "radius_m": 213.36816634025053,
+      "sweep_rad": -0.22238297850639074
+    },
+    {
+      "index": 8,
+      "type": "line",
+      "s_start_m": 1228.2391388291387,
+      "s_end_m": 1228.2848583309317,
+      "length_m": 0.04571950179302009,
+      "start_xy_m": [
+        762.2490619701662,
+        -825.9380041315646
+      ],
+      "end_xy_m": [
+        762.2849424827965,
+        -825.966338945091
+      ],
+      "start_heading_rad": -0.6684283547029697,
+      "end_heading_rad": -0.6684283547029697,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 9,
+      "type": "arc",
+      "s_start_m": 1228.2848583309317,
+      "s_end_m": 1269.1131362882993,
+      "length_m": 40.82827795736753,
+      "start_xy_m": [
+        762.2849424827965,
+        -825.966338945091
+      ],
+      "end_xy_m": [
+        779.8689649481371,
+        -861.3549000759367
+      ],
+      "start_heading_rad": -0.6684283547029697,
+      "end_heading_rad": -1.5508603186751992,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        733.6102544672585,
+        -862.2772362993899
+      ],
+      "radius_m": 46.267904636614475,
+      "sweep_rad": -0.8824319639722294
+    },
+    {
+      "index": 10,
+      "type": "line",
+      "s_start_m": 1269.1131362882993,
+      "s_end_m": 1311.1965016990298,
+      "length_m": 42.08336541073061,
+      "start_xy_m": [
+        779.8689649481371,
+        -861.3549000759367
+      ],
+      "end_xy_m": [
+        780.7078836894974,
+        -903.4299028642727
+      ],
+      "start_heading_rad": -1.5508603186751984,
+      "end_heading_rad": -1.5508603186751984,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 11,
+      "type": "arc",
+      "s_start_m": 1311.1965016990298,
+      "s_end_m": 1363.123454227209,
+      "length_m": 51.926952528179235,
+      "start_xy_m": [
+        780.7078836894974,
+        -903.4299028642727
+      ],
+      "end_xy_m": [
+        803.6439599791798,
+        -948.0314607225815
+      ],
+      "start_heading_rad": -1.5508603186751984,
+      "end_heading_rad": -0.6407770579399398,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        837.7539102137551,
+        -902.2924821251205
+      ],
+      "radius_m": 57.057364714330994,
+      "sweep_rad": 0.9100832607352586
+    },
+    {
+      "index": 12,
+      "type": "line",
+      "s_start_m": 1363.123454227209,
+      "s_end_m": 1458.0657608588676,
+      "length_m": 94.94230663165851,
+      "start_xy_m": [
+        803.6439599791798,
+        -948.0314607225815
+      ],
+      "end_xy_m": [
+        879.7526998896351,
+        -1004.7897314659945
+      ],
+      "start_heading_rad": -0.6407770579399408,
+      "end_heading_rad": -0.6407770579399408,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 13,
+      "type": "arc",
+      "s_start_m": 1458.0657608588676,
+      "s_end_m": 1530.0191571427604,
+      "length_m": 71.95339628389276,
+      "start_xy_m": [
+        879.7526998896351,
+        -1004.7897314659945
+      ],
+      "end_xy_m": [
+        943.5615308349065,
+        -1037.2892421823822
+      ],
+      "start_heading_rad": -0.6407770579399408,
+      "end_heading_rad": -0.3013843801960591,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        1006.4940141213553,
+        -834.8387869705484
+      ],
+      "radius_m": 212.00633072641438,
+      "sweep_rad": 0.33939267774388165
+    },
+    {
+      "index": 14,
+      "type": "line",
+      "s_start_m": 1530.0191571427604,
+      "s_end_m": 1675.5585157759042,
+      "length_m": 145.53935863314385,
+      "start_xy_m": [
+        943.5615308349065,
+        -1037.2892421823822
+      ],
+      "end_xy_m": [
+        1082.5409155804548,
+        -1080.4915051681996
+      ],
+      "start_heading_rad": -0.30138438019605895,
+      "end_heading_rad": -0.30138438019605895,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 15,
+      "type": "arc",
+      "s_start_m": 1675.5585157759042,
+      "s_end_m": 1706.107713913751,
+      "length_m": 30.54919813784687,
+      "start_xy_m": [
+        1082.5409155804548,
+        -1080.4915051681996
+      ],
+      "end_xy_m": [
+        1112.5582110417936,
+        -1085.6840317488197
+      ],
+      "start_heading_rad": -0.30138438019605895,
+      "end_heading_rad": -0.04119438256266622,
+      "basis": "historical_circuit_map",
+      "corner": "Tertre Rouge",
+      "center_xy_m": [
+        1117.393521654746,
+        -968.3725231006615
+      ],
+      "radius_m": 117.41111655218444,
+      "sweep_rad": 0.26018999763339273
+    },
+    {
+      "index": 16,
+      "type": "line",
+      "s_start_m": 1706.107713913751,
+      "s_end_m": 1706.1307790176388,
+      "length_m": 0.023065103887813822,
+      "start_xy_m": [
+        1112.5582110417936,
+        -1085.6840317488197
+      ],
+      "end_xy_m": [
+        1112.5812565779718,
+        -1085.6849816328247
+      ],
+      "start_heading_rad": -0.04119438256266639,
+      "end_heading_rad": -0.04119438256266639,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 17,
+      "type": "arc",
+      "s_start_m": 1706.1307790176388,
+      "s_end_m": 1720.7679445190506,
+      "length_m": 14.637165501411788,
+      "start_xy_m": [
+        1112.5812565779718,
+        -1085.6849816328247
+      ],
+      "end_xy_m": [
+        1126.0930608080373,
+        -1081.009821240349
+      ],
+      "start_heading_rad": -0.04119438256266639,
+      "end_heading_rad": 0.7074182665896271,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        1113.3864773727514,
+        -1066.1491805660964
+      ],
+      "radius_m": 19.552388699264533,
+      "sweep_rad": 0.7486126491522935
+    },
+    {
+      "index": 18,
+      "type": "line",
+      "s_start_m": 1720.7679445190506,
+      "s_end_m": 1850.7463672030435,
+      "length_m": 129.978422683993,
+      "start_xy_m": [
+        1126.0930608080373,
+        -1081.009821240349
+      ],
+      "end_xy_m": [
+        1224.882148147815,
+        -996.5402611255213
+      ],
+      "start_heading_rad": 0.7074182665896273,
+      "end_heading_rad": 0.7074182665896273,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 19,
+      "type": "arc",
+      "s_start_m": 1850.7463672030435,
+      "s_end_m": 1888.674533990208,
+      "length_m": 37.9281667871643,
+      "start_xy_m": [
+        1224.882148147815,
+        -996.5402611255213
+      ],
+      "end_xy_m": [
+        1249.3121896983764,
+        -967.7392379662114
+      ],
+      "start_heading_rad": 0.7074182665896273,
+      "end_heading_rad": 1.0272371621329028,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        1147.8119096231555,
+        -906.4048500429958
+      ],
+      "radius_m": 118.59263888312732,
+      "sweep_rad": 0.3198188955432756
+    },
+    {
+      "index": 20,
+      "type": "line",
+      "s_start_m": 1888.674533990208,
+      "s_end_m": 2275.367319407063,
+      "length_m": 386.69278541685486,
+      "start_xy_m": [
+        1249.3121896983764,
+        -967.7392379662114
+      ],
+      "end_xy_m": [
+        1449.3040739437367,
+        -636.7791851963398
+      ],
+      "start_heading_rad": 1.0272371621329026,
+      "end_heading_rad": 1.0272371621329026,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 21,
+      "type": "arc",
+      "s_start_m": 2275.367319407063,
+      "s_end_m": 2398.0979080254087,
+      "length_m": 122.7305886183456,
+      "start_xy_m": [
+        1449.3040739437367,
+        -636.7791851963398
+      ],
+      "end_xy_m": [
+        1501.6051992777636,
+        -525.9879074961709
+      ],
+      "start_heading_rad": 1.0272371621329026,
+      "end_heading_rad": 1.232247149059,
+      "basis": "historical_circuit_map",
+      "corner": "Courbe d’Antarès",
+      "center_xy_m": [
+        936.9298106927874,
+        -327.1626816673258
+      ],
+      "radius_m": 598.6566335550663,
+      "sweep_rad": 0.20500998692609737
+    },
+    {
+      "index": 22,
+      "type": "line",
+      "s_start_m": 2398.0979080254087,
+      "s_end_m": 2425.2490634603237,
+      "length_m": 27.151155434914976,
+      "start_xy_m": [
+        1501.6051992777636,
+        -525.9879074961709
+      ],
+      "end_xy_m": [
+        1510.6226131144792,
+        -500.37791942221196
+      ],
+      "start_heading_rad": 1.2322471490590001,
+      "end_heading_rad": 1.2322471490590001,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 23,
+      "type": "arc",
+      "s_start_m": 2425.2490634603237,
+      "s_end_m": 2495.299578626707,
+      "length_m": 70.05051516638348,
+      "start_xy_m": [
+        1510.6226131144792,
+        -500.37791942221196
+      ],
+      "end_xy_m": [
+        1531.811866382922,
+        -433.62090990282445
+      ],
+      "start_heading_rad": 1.2322471490590001,
+      "end_heading_rad": 1.2946444066794351,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        451.6934938623898,
+        -127.52331033497154
+      ],
+      "radius_m": 1122.65374854298,
+      "sweep_rad": 0.06239725762043509
+    },
+    {
+      "index": 24,
+      "type": "line",
+      "s_start_m": 2495.299578626707,
+      "s_end_m": 6079.357757023047,
+      "length_m": 3584.0581783963403,
+      "start_xy_m": [
+        1531.811866382922,
+        -433.62090990282445
+      ],
+      "end_xy_m": [
+        2509.0246593232823,
+        3014.64360771229
+      ],
+      "start_heading_rad": 1.2946444066794351,
+      "end_heading_rad": 1.2946444066794351,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 25,
+      "type": "arc",
+      "s_start_m": 6079.357757023047,
+      "s_end_m": 6265.384518328834,
+      "length_m": 186.02676130578703,
+      "start_xy_m": [
+        2509.0246593232823,
+        3014.64360771229
+      ],
+      "end_xy_m": [
+        2536.6417877250046,
+        3198.1057362307065
+      ],
+      "start_heading_rad": 1.2946444066794351,
+      "end_heading_rad": 1.5481256367033476,
+      "basis": "historical_circuit_map",
+      "corner": "Courbe des Hunaudières",
+      "center_xy_m": [
+        1802.9426567835037,
+        3214.742052081062
+      ],
+      "radius_m": 733.8877173991854,
+      "sweep_rad": 0.25348123002391254
+    },
+    {
+      "index": 26,
+      "type": "line",
+      "s_start_m": 6265.384518328834,
+      "s_end_m": 7247.460607604891,
+      "length_m": 982.0760892760577,
+      "start_xy_m": [
+        2536.6417877250046,
+        3198.1057362307065
+      ],
+      "end_xy_m": [
+        2558.9042232760175,
+        4179.929462309422
+      ],
+      "start_heading_rad": 1.5481256367033478,
+      "end_heading_rad": 1.5481256367033478,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 27,
+      "type": "arc",
+      "s_start_m": 7247.460607604891,
+      "s_end_m": 7294.30020864357,
+      "length_m": 46.83960103867831,
+      "start_xy_m": [
+        2558.9042232760175,
+        4179.929462309422
+      ],
+      "end_xy_m": [
+        2552.696435613042,
+        4226.16408451161
+      ],
+      "start_heading_rad": 1.5481256367033478,
+      "end_heading_rad": 1.8604047275666948,
+      "basis": "historical_circuit_map",
+      "corner": "Mulsanne approach",
+      "center_xy_m": [
+        2408.9500121899064,
+        4183.329610290404
+      ],
+      "radius_m": 149.99275458751504,
+      "sweep_rad": 0.31227909086334693
+    },
+    {
+      "index": 28,
+      "type": "line",
+      "s_start_m": 7294.30020864357,
+      "s_end_m": 7418.551571766244,
+      "length_m": 124.25136312267415,
+      "start_xy_m": [
+        2552.696435613042,
+        4226.16408451161
+      ],
+      "end_xy_m": [
+        2517.2131095999684,
+        4345.241096620969
+      ],
+      "start_heading_rad": 1.8604047275666948,
+      "end_heading_rad": 1.8604047275666948,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 29,
+      "type": "arc",
+      "s_start_m": 7418.551571766244,
+      "s_end_m": 7443.660981497401,
+      "length_m": 25.10940973115668,
+      "start_xy_m": [
+        2517.2131095999684,
+        4345.241096620969
+      ],
+      "end_xy_m": [
+        2497.3096858413314,
+        4355.913267462004
+      ],
+      "start_heading_rad": 1.8604047275666948,
+      "end_heading_rad": 3.438411083897912,
+      "basis": "historical_circuit_map",
+      "corner": "Mulsanne",
+      "center_xy_m": [
+        2501.963647600369,
+        4340.696964869
+      ],
+      "radius_m": 15.912109371685139,
+      "sweep_rad": 1.578006356331217
+    },
+    {
+      "index": 30,
+      "type": "line",
+      "s_start_m": 7443.660981497401,
+      "s_end_m": 8116.448639599455,
+      "length_m": 672.7876581020541,
+      "start_xy_m": [
+        2497.3096858413314,
+        4355.913267462004
+      ],
+      "end_xy_m": [
+        1853.9417735558106,
+        4159.136840175052
+      ],
+      "start_heading_rad": 3.438411083897912,
+      "end_heading_rad": 3.438411083897912,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 31,
+      "type": "arc",
+      "s_start_m": 8116.448639599455,
+      "s_end_m": 8221.248583640057,
+      "length_m": 104.7999440406022,
+      "start_xy_m": [
+        1853.9417735558106,
+        4159.136840175052
+      ],
+      "end_xy_m": [
+        1757.75695306596,
+        4118.031821181158
+      ],
+      "start_heading_rad": 3.438411083897912,
+      "end_heading_rad": 3.6525007555003968,
+      "basis": "historical_circuit_map",
+      "corner": "Courbe du Golf",
+      "center_xy_m": [
+        1997.1145311922096,
+        3691.028137081434
+      ],
+      "radius_m": 489.51424539149036,
+      "sweep_rad": 0.21408967160248452
+    },
+    {
+      "index": 32,
+      "type": "line",
+      "s_start_m": 8221.248583640057,
+      "s_end_m": 8691.652746908545,
+      "length_m": 470.4041632684866,
+      "start_xy_m": [
+        1757.75695306596,
+        4118.031821181158
+      ],
+      "end_xy_m": [
+        1347.4230095239293,
+        3888.0184920074557
+      ],
+      "start_heading_rad": 3.6525007555003963,
+      "end_heading_rad": 3.6525007555003963,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 33,
+      "type": "arc",
+      "s_start_m": 8691.652746908545,
+      "s_end_m": 8796.442621183229,
+      "length_m": 104.78987427468445,
+      "start_xy_m": [
+        1347.4230095239293,
+        3888.0184920074557
+      ],
+      "end_xy_m": [
+        1260.8847200577243,
+        3829.1563806591744
+      ],
+      "start_heading_rad": 3.6525007555003963,
+      "end_heading_rad": 3.8252918807666956,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        1643.960585793374,
+        3359.0081363199965
+      ],
+      "radius_m": 606.4540300503643,
+      "sweep_rad": 0.17279112526629917
+    },
+    {
+      "index": 34,
+      "type": "line",
+      "s_start_m": 8796.442621183229,
+      "s_end_m": 9296.61178187024,
+      "length_m": 500.16916068701113,
+      "start_xy_m": [
+        1260.8847200577243,
+        3829.1563806591744
+      ],
+      "end_xy_m": [
+        873.1329019189789,
+        3513.216961098325
+      ],
+      "start_heading_rad": 3.8252918807666956,
+      "end_heading_rad": 3.8252918807666956,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 35,
+      "type": "arc",
+      "s_start_m": 9296.61178187024,
+      "s_end_m": 9365.2940374912,
+      "length_m": 68.68225562095839,
+      "start_xy_m": [
+        873.1329019189789,
+        3513.216961098325
+      ],
+      "end_xy_m": [
+        835.7322259260542,
+        3456.848335599862
+      ],
+      "start_heading_rad": 3.8252918807666956,
+      "end_heading_rad": 4.427869608431358,
+      "basis": "historical_circuit_map",
+      "corner": "Indianapolis",
+      "center_xy_m": [
+        945.130561574771,
+        3424.854377309089
+      ],
+      "radius_m": 113.98074052146242,
+      "sweep_rad": 0.6025777276646628
+    },
+    {
+      "index": 36,
+      "type": "line",
+      "s_start_m": 9365.2940374912,
+      "s_end_m": 9505.152166898562,
+      "length_m": 139.858129407363,
+      "start_xy_m": [
+        835.7322259260542,
+        3456.848335599862
+      ],
+      "end_xy_m": [
+        796.4745834645889,
+        3322.612968167525
+      ],
+      "start_heading_rad": 4.427869608431358,
+      "end_heading_rad": 4.427869608431358,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 37,
+      "type": "arc",
+      "s_start_m": 9505.152166898562,
+      "s_end_m": 9547.925121920809,
+      "length_m": 42.772955022246514,
+      "start_xy_m": [
+        796.4745834645889,
+        3322.612968167525
+      ],
+      "end_xy_m": [
+        762.5386829346186,
+        3304.8170317412373
+      ],
+      "start_heading_rad": 4.427869608431358,
+      "end_heading_rad": 2.821266451796014,
+      "basis": "historical_circuit_map",
+      "corner": "Indianapolis",
+      "center_xy_m": [
+        770.9217020349025,
+        3330.0860052829667
+      ],
+      "radius_m": 26.623223566810676,
+      "sweep_rad": -1.606603156635344
+    },
+    {
+      "index": 38,
+      "type": "line",
+      "s_start_m": 9547.925121920809,
+      "s_end_m": 9835.643946776572,
+      "length_m": 287.718824855764,
+      "start_xy_m": [
+        762.5386829346186,
+        3304.8170317412373
+      ],
+      "end_xy_m": [
+        489.4553219173817,
+        3395.4128380013026
+      ],
+      "start_heading_rad": 2.8212664517960144,
+      "end_heading_rad": 2.8212664517960144,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 39,
+      "type": "arc",
+      "s_start_m": 9835.643946776572,
+      "s_end_m": 9856.905516202783,
+      "length_m": 21.261569426210794,
+      "start_xy_m": [
+        489.4553219173817,
+        3395.4128380013026
+      ],
+      "end_xy_m": [
+        473.17869751717666,
+        3385.9738939496974
+      ],
+      "start_heading_rad": 2.8212664517960144,
+      "end_heading_rad": 4.512948693793599,
+      "basis": "historical_circuit_map",
+      "corner": "Arnage",
+      "center_xy_m": [
+        485.4978636390344,
+        3383.4838530697675
+      ],
+      "radius_m": 12.568299706867263,
+      "sweep_rad": 1.6916822419975845
+    },
+    {
+      "index": 40,
+      "type": "line",
+      "s_start_m": 9856.905516202783,
+      "s_end_m": 10382.119430194416,
+      "length_m": 525.2139139916327,
+      "start_xy_m": [
+        473.17869751717666,
+        3385.9738939496974
+      ],
+      "end_xy_m": [
+        369.12292648618376,
+        2871.1709685835376
+      ],
+      "start_heading_rad": 4.512948693793598,
+      "end_heading_rad": 4.512948693793598,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 41,
+      "type": "arc",
+      "s_start_m": 10382.119430194416,
+      "s_end_m": 10484.994114297746,
+      "length_m": 102.8746841033307,
+      "start_xy_m": [
+        369.12292648618376,
+        2871.1709685835376
+      ],
+      "end_xy_m": [
+        337.3159934123595,
+        2773.5776947140116
+      ],
+      "start_heading_rad": 4.512948693793598,
+      "end_heading_rad": 4.281714053802399,
+      "basis": "historical_circuit_map",
+      "corner": "Courbe du Buisson",
+      "center_xy_m": [
+        -66.95128477169355,
+        2959.313510211281
+      ],
+      "radius_m": 444.89304935993135,
+      "sweep_rad": -0.23123463999119956
+    },
+    {
+      "index": 42,
+      "type": "line",
+      "s_start_m": 10484.994114297746,
+      "s_end_m": 10862.777253455886,
+      "length_m": 377.78313915813976,
+      "start_xy_m": [
+        337.3159934123595,
+        2773.5776947140116
+      ],
+      "end_xy_m": [
+        179.59750458991974,
+        2430.2921306194166
+      ],
+      "start_heading_rad": 4.2817140538024,
+      "end_heading_rad": 4.2817140538024,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 43,
+      "type": "arc",
+      "s_start_m": 10862.777253455886,
+      "s_end_m": 10956.160727649274,
+      "length_m": 93.38347419338784,
+      "start_xy_m": [
+        179.59750458991974,
+        2430.2921306194166
+      ],
+      "end_xy_m": [
+        134.24165606081246,
+        2348.768608185373
+      ],
+      "start_heading_rad": 4.2817140538024,
+      "end_heading_rad": 4.1276487200772065,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        -371.18237647156775,
+        2683.341427183731
+      ],
+      "radius_m": 606.1290488615444,
+      "sweep_rad": -0.1540653337251933
+    },
+    {
+      "index": 44,
+      "type": "line",
+      "s_start_m": 10956.160727649274,
+      "s_end_m": 11040.395957673596,
+      "length_m": 84.23523002432114,
+      "start_xy_m": [
+        134.24165606081246,
+        2348.768608185373
+      ],
+      "end_xy_m": [
+        87.74525662055105,
+        2278.5285995269023
+      ],
+      "start_heading_rad": 4.127648720077206,
+      "end_heading_rad": 4.127648720077206,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 45,
+      "type": "arc",
+      "s_start_m": 11040.395957673596,
+      "s_end_m": 11122.947941340664,
+      "length_m": 82.55198366706901,
+      "start_xy_m": [
+        87.74525662055105,
+        2278.5285995269023
+      ],
+      "end_xy_m": [
+        51.00475710170391,
+        2204.8327470351765
+      ],
+      "start_heading_rad": 4.127648720077206,
+      "end_heading_rad": 4.372167708501841,
+      "basis": "historical_circuit_map",
+      "corner": "Virage Porsche",
+      "center_xy_m": [
+        369.2629616172637,
+        2092.1738437255667
+      ],
+      "radius_m": 337.60970548310917,
+      "sweep_rad": 0.24451898842463562
+    },
+    {
+      "index": 46,
+      "type": "line",
+      "s_start_m": 11122.947941340664,
+      "s_end_m": 11160.971026428497,
+      "length_m": 38.02308508783218,
+      "start_xy_m": [
+        51.00475710170391,
+        2204.8327470351765
+      ],
+      "end_xy_m": [
+        38.3166175225607,
+        2168.9891128218787
+      ],
+      "start_heading_rad": 4.372167708501841,
+      "end_heading_rad": 4.372167708501841,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 47,
+      "type": "arc",
+      "s_start_m": 11160.971026428497,
+      "s_end_m": 11255.583440885182,
+      "length_m": 94.61241445668483,
+      "start_xy_m": [
+        38.3166175225607,
+        2168.9891128218787
+      ],
+      "end_xy_m": [
+        44.73811669721059,
+        2077.2308009128483
+      ],
+      "start_heading_rad": 4.372167708501841,
+      "end_heading_rad": 5.192347927449768,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        147.0601708627969,
+        2130.4954328869053
+      ],
+      "radius_m": 115.35564046892931,
+      "sweep_rad": 0.8201802189479275
+    },
+    {
+      "index": 48,
+      "type": "line",
+      "s_start_m": 11255.583440885182,
+      "s_end_m": 11255.665725264544,
+      "length_m": 0.08228437936134285,
+      "start_xy_m": [
+        44.73811669721059,
+        2077.2308009128483
+      ],
+      "end_xy_m": [
+        44.77611091375762,
+        2077.1578135262953
+      ],
+      "start_heading_rad": 5.192347927449768,
+      "end_heading_rad": 5.192347927449768,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 49,
+      "type": "arc",
+      "s_start_m": 11255.665725264544,
+      "s_end_m": 11319.282366519661,
+      "length_m": 63.61664125511744,
+      "start_xy_m": [
+        44.77611091375762,
+        2077.1578135262953
+      ],
+      "end_xy_m": [
+        82.16650611474215,
+        2025.988140652453
+      ],
+      "start_heading_rad": 5.192347927449768,
+      "end_heading_rad": 5.4945167695199295,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        231.52218098809865,
+        2174.3700985632463
+      ],
+      "radius_m": 210.53342501920207,
+      "sweep_rad": 0.3021688420701614
+    },
+    {
+      "index": 50,
+      "type": "line",
+      "s_start_m": 11319.282366519661,
+      "s_end_m": 11406.968080186165,
+      "length_m": 87.6857136665042,
+      "start_xy_m": [
+        82.16650611474215,
+        2025.988140652453
+      ],
+      "end_xy_m": [
+        143.96656410294207,
+        1963.7825362919189
+      ],
+      "start_heading_rad": 5.49451676951993,
+      "end_heading_rad": 5.49451676951993,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 51,
+      "type": "arc",
+      "s_start_m": 11406.968080186165,
+      "s_end_m": 11497.729296261461,
+      "length_m": 90.76121607529542,
+      "start_xy_m": [
+        143.96656410294207,
+        1963.7825362919189
+      ],
+      "end_xy_m": [
+        181.5574730122534,
+        1883.1523035990947
+      ],
+      "start_heading_rad": 5.49451676951993,
+      "end_heading_rad": 4.802771250437988,
+      "basis": "historical_circuit_map",
+      "corner": "Virage du Pont",
+      "center_xy_m": [
+        50.88693920915078,
+        1871.3097394259553
+      ],
+      "radius_m": 131.2060773386,
+      "sweep_rad": -0.6917455190819429
+    },
+    {
+      "index": 52,
+      "type": "line",
+      "s_start_m": 11497.729296261461,
+      "s_end_m": 11499.20065142227,
+      "length_m": 1.4713551608096822,
+      "start_xy_m": [
+        181.5574730122534,
+        1883.1523035990947
+      ],
+      "end_xy_m": [
+        181.690276448396,
+        1881.6869540651644
+      ],
+      "start_heading_rad": 4.802771250437988,
+      "end_heading_rad": 4.802771250437988,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 53,
+      "type": "arc",
+      "s_start_m": 11499.20065142227,
+      "s_end_m": 11558.11031311953,
+      "length_m": 58.90966169726065,
+      "start_xy_m": [
+        181.690276448396,
+        1881.6869540651644
+      ],
+      "end_xy_m": [
+        182.40808230972905,
+        1822.8416694368439
+      ],
+      "start_heading_rad": 4.802771250437988,
+      "end_heading_rad": 4.646401876974892,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        -193.50602300030314,
+        1847.6832186825495
+      ],
+      "radius_m": 376.7340137815657,
+      "sweep_rad": -0.1563693734630956
+    },
+    {
+      "index": 54,
+      "type": "line",
+      "s_start_m": 11558.11031311953,
+      "s_end_m": 11627.78115641303,
+      "length_m": 69.6708432934984,
+      "start_xy_m": [
+        182.40808230972905,
+        1822.8416694368439
+      ],
+      "end_xy_m": [
+        177.8140408339075,
+        1753.3224549120403
+      ],
+      "start_heading_rad": 4.646401876974892,
+      "end_heading_rad": 4.646401876974892,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 55,
+      "type": "arc",
+      "s_start_m": 11627.78115641303,
+      "s_end_m": 11694.538288065529,
+      "length_m": 66.7571316524993,
+      "start_xy_m": [
+        177.8140408339075,
+        1753.3224549120403
+      ],
+      "end_xy_m": [
+        149.74975835817222,
+        1694.506282161528
+      ],
+      "start_heading_rad": 4.646401876974892,
+      "end_heading_rad": 3.887969887244431,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        89.9856724786798,
+        1759.1264210491104
+      ],
+      "radius_m": 88.01993132729554,
+      "sweep_rad": -0.758431989730461
+    },
+    {
+      "index": 56,
+      "type": "line",
+      "s_start_m": 11694.538288065529,
+      "s_end_m": 11764.481947596005,
+      "length_m": 69.9436595304761,
+      "start_xy_m": [
+        149.74975835817222,
+        1694.506282161528
+      ],
+      "end_xy_m": [
+        98.4003773144773,
+        1647.0156875669707
+      ],
+      "start_heading_rad": 3.8879698872444313,
+      "end_heading_rad": 3.8879698872444313,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 57,
+      "type": "arc",
+      "s_start_m": 11764.481947596005,
+      "s_end_m": 11835.88319750189,
+      "length_m": 71.40124990588397,
+      "start_xy_m": [
+        98.4003773144773,
+        1647.0156875669707
+      ],
+      "end_xy_m": [
+        60.70226228703767,
+        1587.331410097147
+      ],
+      "start_heading_rad": 3.8879698872444313,
+      "end_heading_rad": 4.4101089133817455,
+      "basis": "historical_circuit_map",
+      "corner": "Esses du Karting",
+      "center_xy_m": [
+        191.24973747046423,
+        1546.6219735059674
+      ],
+      "radius_m": 136.74758317549427,
+      "sweep_rad": 0.5221390261373144
+    },
+    {
+      "index": 58,
+      "type": "line",
+      "s_start_m": 11835.88319750189,
+      "s_end_m": 11843.065685599755,
+      "length_m": 7.182488097866017,
+      "start_xy_m": [
+        60.70226228703767,
+        1587.331410097147
+      ],
+      "end_xy_m": [
+        58.56405233116758,
+        1580.4745745689602
+      ],
+      "start_heading_rad": 4.4101089133817455,
+      "end_heading_rad": 4.4101089133817455,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 59,
+      "type": "arc",
+      "s_start_m": 11843.065685599755,
+      "s_end_m": 11914.741403111711,
+      "length_m": 71.67571751195582,
+      "start_xy_m": [
+        58.56405233116758,
+        1580.4745745689602
+      ],
+      "end_xy_m": [
+        56.82081110370777,
+        1509.737639809897
+      ],
+      "start_heading_rad": 4.4101089133817455,
+      "end_heading_rad": 4.9653910158702645,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        181.7914254990975,
+        1542.0478112230662
+      ],
+      "radius_m": 129.07982661558555,
+      "sweep_rad": 0.5552821024885188
+    },
+    {
+      "index": 60,
+      "type": "line",
+      "s_start_m": 11914.741403111711,
+      "s_end_m": 11939.462106584684,
+      "length_m": 24.72070347297275,
+      "start_xy_m": [
+        56.82081110370777,
+        1509.737639809897
+      ],
+      "end_xy_m": [
+        63.008688695491074,
+        1485.8039114938208
+      ],
+      "start_heading_rad": 4.9653910158702645,
+      "end_heading_rad": 4.9653910158702645,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 61,
+      "type": "arc",
+      "s_start_m": 11939.462106584684,
+      "s_end_m": 12012.702589943898,
+      "length_m": 73.24048335921431,
+      "start_xy_m": [
+        63.008688695491074,
+        1485.8039114938208
+      ],
+      "end_xy_m": [
+        102.41269488880718,
+        1425.6087842683075
+      ],
+      "start_heading_rad": 4.9653910158702645,
+      "end_heading_rad": 5.6185977021552915,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        171.56375872188886,
+        1513.8699727618273
+      ],
+      "radius_m": 112.1245157114877,
+      "sweep_rad": 0.6532066862850268
+    },
+    {
+      "index": 62,
+      "type": "line",
+      "s_start_m": 12012.702589943898,
+      "s_end_m": 12059.534268907155,
+      "length_m": 46.831678963256785,
+      "start_xy_m": [
+        102.41269488880718,
+        1425.6087842683075
+      ],
+      "end_xy_m": [
+        139.27724336168438,
+        1396.7260693611447
+      ],
+      "start_heading_rad": 5.6185977021552915,
+      "end_heading_rad": 5.6185977021552915,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 63,
+      "type": "arc",
+      "s_start_m": 12059.534268907155,
+      "s_end_m": 12127.255007989059,
+      "length_m": 67.72073908190414,
+      "start_xy_m": [
+        139.27724336168438,
+        1396.7260693611447
+      ],
+      "end_xy_m": [
+        175.68211527521132,
+        1341.0525582209866
+      ],
+      "start_heading_rad": 5.6185977021552915,
+      "end_heading_rad": 4.9644033043068845,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        75.43426283460174,
+        1315.239870509736
+      ],
+      "radius_m": 103.51776062991702,
+      "sweep_rad": -0.6541943978484074
+    },
+    {
+      "index": 64,
+      "type": "line",
+      "s_start_m": 12127.255007989059,
+      "s_end_m": 12127.312047524012,
+      "length_m": 0.057039534953319954,
+      "start_xy_m": [
+        175.68211527521132,
+        1341.0525582209866
+      ],
+      "end_xy_m": [
+        175.69633837754657,
+        1340.997320444894
+      ],
+      "start_heading_rad": 4.964403304306884,
+      "end_heading_rad": 4.964403304306884,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 65,
+      "type": "arc",
+      "s_start_m": 12127.312047524012,
+      "s_end_m": 12170.541109235492,
+      "length_m": 43.2290617114802,
+      "start_xy_m": [
+        175.69633837754657,
+        1340.997320444894
+      ],
+      "end_xy_m": [
+        178.63838170761156,
+        1298.111302868064
+      ],
+      "start_heading_rad": 4.964403304306884,
+      "end_heading_rad": 4.597362945055865,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        61.639271956767864,
+        1311.6289163833196
+      ],
+      "radius_m": 117.777406821673,
+      "sweep_rad": -0.36704035925101836
+    },
+    {
+      "index": 66,
+      "type": "line",
+      "s_start_m": 12170.541109235492,
+      "s_end_m": 12334.482311267724,
+      "length_m": 163.94120203223287,
+      "start_xy_m": [
+        178.63838170761156,
+        1298.111302868064
+      ],
+      "end_xy_m": [
+        159.82243161920806,
+        1135.2534576592925
+      ],
+      "start_heading_rad": 4.597362945055865,
+      "end_heading_rad": 4.597362945055865,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 67,
+      "type": "arc",
+      "s_start_m": 12334.482311267724,
+      "s_end_m": 12388.884216755594,
+      "length_m": 54.40190548787075,
+      "start_xy_m": [
+        159.82243161920806,
+        1135.2534576592925
+      ],
+      "end_xy_m": [
+        161.88535547502764,
+        1081.1031210520493
+      ],
+      "start_heading_rad": 4.597362945055865,
+      "end_heading_rad": 4.9035706543870665,
+      "basis": "historical_circuit_map",
+      "corner": "Maison Blanche",
+      "center_xy_m": [
+        336.31180461437697,
+        1114.8625748672866
+      ],
+      "radius_m": 177.66340895430668,
+      "sweep_rad": 0.30620770933120167
+    },
+    {
+      "index": 68,
+      "type": "line",
+      "s_start_m": 12388.884216755594,
+      "s_end_m": 12451.62521075603,
+      "length_m": 62.74099400043655,
+      "start_xy_m": [
+        161.88535547502764,
+        1081.1031210520493
+      ],
+      "end_xy_m": [
+        173.8073471881584,
+        1019.50524412634
+      ],
+      "start_heading_rad": 4.9035706543870665,
+      "end_heading_rad": 4.9035706543870665,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 69,
+      "type": "arc",
+      "s_start_m": 12451.62521075603,
+      "s_end_m": 12510.473968397333,
+      "length_m": 58.84875764130338,
+      "start_xy_m": [
+        173.8073471881584,
+        1019.50524412634
+      ],
+      "end_xy_m": [
+        172.43244721065906,
+        961.1238651553305
+      ],
+      "start_heading_rad": 4.9035706543870665,
+      "end_heading_rad": 4.474115377239299,
+      "basis": "historical_circuit_map",
+      "corner": null,
+      "center_xy_m": [
+        39.27283635838815,
+        993.466695343611
+      ],
+      "radius_m": 137.03116662612246,
+      "sweep_rad": -0.42945527714776793
+    },
+    {
+      "index": 70,
+      "type": "line",
+      "s_start_m": 12510.473968397333,
+      "s_end_m": 12923.009836221367,
+      "length_m": 412.5358678240336,
+      "start_xy_m": [
+        172.43244721065906,
+        961.1238651553305
+      ],
+      "end_xy_m": [
+        75.06352123477778,
+        560.2434160241315
+      ],
+      "start_heading_rad": 4.474115377239299,
+      "end_heading_rad": 4.474115377239299,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 71,
+      "type": "arc",
+      "s_start_m": 12923.009836221367,
+      "s_end_m": 12956.171778859512,
+      "length_m": 33.161942638145746,
+      "start_xy_m": [
+        75.06352123477778,
+        560.2434160241315
+      ],
+      "end_xy_m": [
+        54.65985790566181,
+        535.5345106755093
+      ],
+      "start_heading_rad": 4.474115377239299,
+      "end_heading_rad": 3.5701565941056312,
+      "basis": "historical_circuit_map",
+      "corner": "Ford",
+      "center_xy_m": [
+        39.41475556978622,
+        568.9020623429749
+      ],
+      "radius_m": 36.68523748747306,
+      "sweep_rad": -0.9039587831336674
+    },
+    {
+      "index": 72,
+      "type": "line",
+      "s_start_m": 12956.171778859512,
+      "s_end_m": 12971.115518945038,
+      "length_m": 14.943740085526493,
+      "start_xy_m": [
+        54.65985790566181,
+        535.5345106755093
+      ],
+      "end_xy_m": [
+        41.06757791621771,
+        529.3244146672072
+      ],
+      "start_heading_rad": 3.5701565941056317,
+      "end_heading_rad": 3.5701565941056317,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 73,
+      "type": "arc",
+      "s_start_m": 12971.115518945038,
+      "s_end_m": 13000.942693833496,
+      "length_m": 29.827174888457197,
+      "start_xy_m": [
+        41.06757791621771,
+        529.3244146672072
+      ],
+      "end_xy_m": [
+        24.011236941856815,
+        506.38473569380545
+      ],
+      "start_heading_rad": 3.5701565941056317,
+      "end_heading_rad": 4.575926418380153,
+      "basis": "historical_circuit_map",
+      "corner": "Ford",
+      "center_xy_m": [
+        53.39160171373143,
+        502.35034183026016
+      ],
+      "radius_m": 29.656064607000964,
+      "sweep_rad": 1.005769824274521
+    },
+    {
+      "index": 74,
+      "type": "line",
+      "s_start_m": 13000.942693833496,
+      "s_end_m": 13078.796816731912,
+      "length_m": 77.85412289841555,
+      "start_xy_m": [
+        24.011236941856815,
+        506.38473569380545
+      ],
+      "end_xy_m": [
+        13.420007126457076,
+        429.25438950452025
+      ],
+      "start_heading_rad": 4.575926418380153,
+      "end_heading_rad": 4.575926418380153,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 75,
+      "type": "arc",
+      "s_start_m": 13078.796816731912,
+      "s_end_m": 13101.209411133392,
+      "length_m": 22.412594401478948,
+      "start_xy_m": [
+        13.420007126457076,
+        429.25438950452025
+      ],
+      "end_xy_m": [
+        -0.4341987831731949,
+        413.2158907029308
+      ],
+      "start_heading_rad": 4.575926418380153,
+      "end_heading_rad": 3.423938147622252,
+      "basis": "historical_circuit_map",
+      "corner": "Raccordement",
+      "center_xy_m": [
+        -5.854697829791731,
+        431.90111468989244
+      ],
+      "radius_m": 19.455575174158287,
+      "sweep_rad": -1.1519882707579008
+    },
+    {
+      "index": 76,
+      "type": "line",
+      "s_start_m": 13101.209411133392,
+      "s_end_m": 13111.69734060391,
+      "length_m": 10.487929470518601,
+      "start_xy_m": [
+        -0.4341987831731949,
+        413.2158907029308
+      ],
+      "end_xy_m": [
+        -10.50685454183668,
+        410.2938587821545
+      ],
+      "start_heading_rad": 3.423938147622252,
+      "end_heading_rad": 3.423938147622252,
+      "basis": "historical_circuit_map",
+      "corner": null
+    },
+    {
+      "index": 77,
+      "type": "arc",
+      "s_start_m": 13111.69734060391,
+      "s_end_m": 13133.743579108741,
+      "length_m": 22.04623850483033,
+      "start_xy_m": [
+        -10.50685454183668,
+        410.2938587821545
+      ],
+      "end_xy_m": [
+        -22.304624013785386,
+        393.624985438662
+      ],
+      "start_heading_rad": 3.423938147622252,
+      "end_heading_rad": 4.7689931041325515,
+      "basis": "historical_circuit_map",
+      "corner": "Raccordement",
+      "center_xy_m": [
+        -5.940289264794534,
+        394.55226482212186
+      ],
+      "radius_m": 16.39058567690689,
+      "sweep_rad": 1.3450549565102992
+    },
+    {
+      "index": 78,
+      "type": "line",
+      "s_start_m": 13133.743579108741,
+      "s_end_m": 13527.999999999996,
+      "length_m": 394.256420891256,
+      "start_xy_m": [
+        -22.304624013785386,
+        393.624985438662
+      ],
+      "end_xy_m": [
+        0.0,
+        0.0
+      ],
+      "start_heading_rad": 4.768993104132551,
+      "end_heading_rad": 4.768993104132551,
+      "basis": "historical_circuit_map",
+      "corner": null
+    }
+  ],
+  "grade_separated_crossings": [],
+  "m_per_px": 3.30567950396487,
+  "scale_source_unit": "pixel of 1875 × 1110 map",
+  "attribution": [
+    {
+      "creator": "RacingCircuits.info",
+      "source": "https://www.racingcircuits.info/europe/france/le-mans.html",
+      "source_layer": "Circuit de la Sarthe 1986",
+      "modification": "Approximate straight and tangent circular arc reconstruction from the year-specific plan."
+    },
+    {
+      "creator": "Automobile Club de l’Ouest",
+      "source": "https://assets.lemans.org/explorer/pdf/courses/2018/24-heures-du-mans/press-kit/uk/statistiques-historiques-en.pdf",
+      "source_layer": "2018 historical statistics, p. 14, Circuit N° 8"
+    },
+    {
+      "creator": "OpenStreetMap contributors (ODbL)",
+      "source": "https://www.openstreetmap.org/copyright",
+      "modification": "Approximate origin and orientation only. The bearing of the long straight uses D338 at (lat, lon) (47.9386357, 0.2363559) to (47.9284765, 0.2412308)."
+    }
+  ],
+  "raw_length_definition": "No independent metric lap measurement; fitted map geometry is uniformly scaled to 13,528 m.",
+  "pixel_size_definition": "Nominal scale of the historical-layout diagram; not positional accuracy.",
+  "elevation_m": 37,
+  "elevation_basis": {
+    "quantity": "lap_max_minus_min_road_elevation",
+    "method": "later_layout_route_profile_proxy",
+    "confidence": "低",
+    "source": "plotaroute, Le Mans Circuit De La Sarthe, route 2269600",
+    "source_urls": [
+      "https://www.plotaroute.com/routeprofile/2269600"
+    ],
+    "note": "後年の13.624 km配置の標高範囲45～82 mを仮採用。1986年の縦断測量値ではない。"
+  }
+}
