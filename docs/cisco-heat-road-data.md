@@ -170,8 +170,9 @@ CPU's, road 2's the second's, alike but for their sky's fade.
   lays its first 14 over layer 0's entries 1 to 14, one a tick from its turn's fourteenth tick (M 0xF070), its turn
   beginning where its mark lies 0x4E20 positions ahead (M 0x61F6, M 0x6260); once its turn ends, the rest two a tick
   over both layers' entries 1 to 14, kind 1's over 43 to 56 (M 0xF12E), kind 2's 14 colours and every other kind's 84;
-  its next record waits for it to end (M 0xF214). Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`):
-  its race reads neither, and its records are `off-course`.
+  its next record waits for it to end (M 0xF214). Each list passes STAGE 3 over (M 0xF01C, M 0xF226: `cmpi.w #2`) only
+  while `$f0022` is 0 (M 0xF012, M 0xF21C: `tst.w`, `bne`). It is 0 in the attract demo and never in a race, so that
+  a race takes both lists in every stage, STAGE 3's too.
 - **Its colour steps** (`colourSteps`, K, 2026-12-09). Each round of a record's entries is one change at once, to the
   colours that round leaves. It is placed where the record's position, its turn's start or its mark lies, plus its ticks
   at the car's top speed (`topSpeed`: 160 positions a tick, M 0x15CCA), the tick that lays its last colour included. A
@@ -456,7 +457,7 @@ start to its end ([its conversion](#its-conversion)):
   end.
 - **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
 - **The colour changes** (M 0xF00A): its two lists' records ([its colours](#its-colours)), placed where the car takes
-  them before the end, as its colour steps; `off-course` past the end and in STAGE 3, which takes neither list.
+  them before the end, as its colour steps; `off-course` past the end.
 
 Its road colors and its passages are not yet in its account: what draws a deck's ceiling over its road is not yet
 found.

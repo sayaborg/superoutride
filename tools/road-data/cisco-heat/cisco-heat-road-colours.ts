@@ -272,12 +272,23 @@ const MOST_CHANGES = 64;
  *   0xF236: `tst.l`, `bmi`);
  * - its corners' list (M 0xDB3E, a long a stage, M 0xEDD2), one a right angle in its order, taken as the car turns it
  *   (M 0xF03C) and as the turn ends (M 0xF0B4), to the record whose kind is 0xFFFF.
- * Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226: `cmpi.w #2`).
+ * Each list passes STAGE 3 over (M 0xF01C, M 0xF226: `cmpi.w #2`) only while `$f0022` is 0 (M 0xF012, M 0xF21C:
+ * `tst.w`, `bne`). It is 0 in the attract demo and never in a race, so that a race takes both lists in every stage.
  */
 export function colourChanges(main: Uint8Array, stage: number): readonly ColourChange[] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
     throw new RangeError(`CISCO HEAT has no stage ${stage}`);
   instruction(main, 0xf00a, [0x6100, null, 0x6100, null], 'its fade and its position list each tick (bsr)');
+  for (const [at, list] of [
+    [0xf012, 'its corners'],
+    [0xf21c, 'its position list'],
+  ] as const)
+    instruction(
+      main,
+      at,
+      [0x4a79, 0x000f, 0x0022, 0x6600, 0x000e, 0x0c79, MORE_ENTRIES_STAGE, 0x000f, 0x011a],
+      `${list} in a race in every stage (tst.w $f0022, bne, cmpi.w)`,
+    );
   const positions = leaAt(main, 0xedce, "the stages' colors");
   const [disp] = instruction(main, 0xedd2, [0x43fa, null], "the stages' corners' colors (lea pc)");
   const corners = 0xedd4 + ((disp << 16) >> 16);
@@ -346,7 +357,7 @@ const MORE_ENTRY = 3 * STAGE_ENTRIES + 1;
  *   Its next record waits for it to end (M 0xF214).
  *
  * A step stands where its position, or its turn's start or end, lies plus its ticks at `speed`, the tick that lays its
- * last included. A step leaving every color as it was is none. Neither list is taken in STAGE 3 (M 0xF01C, M 0xF226).
+ * last included. A step leaving every color as it was is none.
  */
 export function colourSteps(
   main: Uint8Array,
@@ -359,8 +370,6 @@ export function colourSteps(
   const changes = colourChanges(main, stage);
   const taken = new Set<ColourChange>();
   const steps: ColourStep[] = [];
-  if (stage === MORE_ENTRIES_STAGE)
-    return Object.freeze({ changes, steps: Object.freeze([]), taken: Object.freeze([]) });
   for (const [at, what] of [
     [0xf068, [0x0441, TURN_DELAY]],
     [0x6260, [0x33fc, 0x0001, 0x000f, 0x025e]],

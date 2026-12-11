@@ -73,7 +73,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 9;
+export const CISCO_HEAT_CONVERSION_VERSION = 10;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -762,7 +762,7 @@ export function ciscoHeatCourses(set: RomSet) {
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     // Its colour changes along it, each placed where the car takes it before the end, its steps where any changes a
-    // color; none in STAGE 3, which takes neither list.
+    // color.
     const colourRow = accountRow({
       table: `the colour changes, ${name}`,
       read: 'M 0xF00A',
