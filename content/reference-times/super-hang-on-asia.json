@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "3e4cc05b5a787d701978afc2916dec52aa63bf5b57a627a382728f0c7cfebc22",
+  "courseBuildSha256": "9f36ceeaa4afb886b9720bcc23702888447843cd99e9ba42e4f479f06dd0b344",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -13,11 +13,11 @@
         ["asia-CP2", [45.49545199163737]],
         ["asia-CP3", [59.76658295107825]],
         ["asia-CP4", [68.63740914205292]],
-        ["asia-CP5", [114.04373423242981]],
-        ["asia-CP6", [98.96930924975419]],
-        ["asia-CP7", [67.5754617482612]],
-        ["asia-CP8", [42.80061192533117]],
-        ["asia-CP9", [54.11429428137285]]
+        ["asia-CP5", [124.8551845472349]],
+        ["asia-CP6", [99.00785786320989]],
+        ["asia-CP7", [80.7855722976957]],
+        ["asia-CP8", [41.86129646170332]],
+        ["asia-CP9", [57.56351815642415]]
       ]
     }
   ]
