@@ -100,8 +100,10 @@ holds and links the section here that states its rule; this is their one map.
   roads' plan (`road-plan`) and their 3D road (`road-heights`), its zoomed sprites' tiles (`zoom-sprites`) and its
   objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`).
 - **The KONAMI board** (`konami/`), how KONAMI's WEC LE MANS 24 board (GX602) is read: its sprite space from its
-  sprite ROMs through its wiring, a picture's pens at a sprite address and the pens it draws (`gx602-sprites`), and its
-  palette words as this repository's color (`gx602-palette`: xxxxBBBBGGGGRRRR).
+  sprite ROMs through its wiring, a picture's pens at a sprite address and the pens it draws (`gx602-sprites`), its
+  road picture's lines from its road ROMs through its wiring and each pen's palette entries in its two colour sets
+  (`gx602-road`), its palette words as this repository's color (`gx602-palette`: xxxxBBBBGGGGRRRR) and its pixels'
+  aspect (`gx602-display`).
 - **Each original** (`outrun/`, `super-hang-on/`, `turbo-outrun/`, `enduro-racer/`, `pole-position-ii/`, `final-lap-2/`,
   `chase-hq/`, `top-speed/`, `continental-circus/`, `big-run/`, `cisco-heat/`, `wec-le-mans-24/`): its modules, one role a suffix ([An original's
   modules](#an-originals-modules)). CHASE H.Q.'s (`chase-hq/`) are its main and sub programs' and tile, road and sprite
@@ -131,10 +133,11 @@ holds and links the section here that states its rule; this is their one map.
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
   (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
   (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`), its conversion (`cisco-heat-course`) and its
-  commands (`cisco-heat-commands`). WEC LE MANS 24's (`wec-le-mans-24/`), while [Stage WE](NEXT.md#stage-we--wec-le-mans-24)
-  raises it, are its programs' and sprite ROMs (`wec-le-mans-24-rom`), its pictures and colours
-  (`wec-le-mans-24-sprites`) and its commands (`wec-le-mans-24-commands`), which the tool's entry reads until the
-  register holds it.
+  commands (`cisco-heat-commands`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
+  (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
+  (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
+  (`wec-le-mans-24-road-picture`), its conversion (`wec-le-mans-24-course`) and its commands
+  (`wec-le-mans-24-commands`).
 - **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
   the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the
   order they are raised; the one list of them, which the entry and `originals` read), what the commands share
@@ -313,7 +316,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | Constant                      | Value                                  | Why                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([4. Length and time](#4-length-and-time))                                                                                                                                           |
-| `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5                                                                                                                                                   |
+| `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5, WEC LE MANS 24 3                                                                                                                                 |
 | `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
 | `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
 | `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
@@ -1085,11 +1088,11 @@ An original's road bends up and down no tighter than its least radii, its own in
 the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's, and its grade lies within its
 limit, every original's `GRADE_LIMIT` but CISCO HEAT's, `CISCO_HEAT_GRADE_LIMIT` (K, 2026-12-06):
 
-| Group             | Originals                                                  | Crest | Dip  |
-| ----------------- | ---------------------------------------------------------- | ----- | ---- |
-| Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II          | 600 m | 60 m |
-| Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q. | 500 m | 50 m |
-| Steep or off-road | ENDURO RACER, CISCO HEAT                                   | 100 m | 10 m |
+| Group             | Originals                                                         | Crest | Dip  |
+| ----------------- | ----------------------------------------------------------------- | ----- | ---- |
+| Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II, WEC LE MANS 24 | 600 m | 60 m |
+| Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q.        | 500 m | 50 m |
+| Steep or off-road | ENDURO RACER, CISCO HEAT                                          | 100 m | 10 m |
 
 BIG RUN takes no least radii yet (K, 2026-12-11).
 
@@ -1865,7 +1868,8 @@ Besides what its conversion writes, a raised original holds these in the reposit
     that line, the same either side. White and yellow lines count alike; a line in the surface's own color, which does
     not show (OUTRUN's middle line), is no line; a lane with no line on its outer side (one ending at an edge's band or
     a kerb) is not measured.
-  - **A racing road** (POLE POSITION II, CONTINENTAL CIRCUS, FINAL LAP 2, SUPER HANG-ON and ENDURO RACER): its track is
+  - **A racing road** (POLE POSITION II, CONTINENTAL CIRCUS, FINAL LAP 2, SUPER HANG-ON, ENDURO RACER and WEC LE MANS
+    24): its track is
     `TRACK_LANES` lanes. The track is the road from its kerbs' (its edges' bands') inner edges, its lines, thin lines
     and shoulders within it; where a side has no kerb, to its paving's edge. Its lines do not set the scale. Where its
     road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.

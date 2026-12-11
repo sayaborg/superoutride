@@ -1,0 +1,223 @@
+/**
+ * WEC LE MANS 24's course from its ROMs ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-course)):
+ * its conversion, its one course laid on its model's plane
+ * ([A course laid on its model's plane](../../../docs/original-road-data.md#a-course-laid-on-its-models-plane)) by the
+ * shared `circuit-layout`, its heights and its road across its original's.
+ */
+import { instruction, shiftCount } from '../cpu/program-words.js';
+import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
+import { layCourse } from '../shared/circuit-layout.js';
+import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { courseModel } from '../shared/course-models.js';
+import { CoursePath } from '../shared/course-path.js';
+import { groundMaterial } from '../shared/ground-material.js';
+import { positionMap, type PositionMap } from '../shared/position-map.js';
+import { accountRow, readAccount } from '../shared/read-account.js';
+import type { Bend, Kink } from '../shared/road-profile.js';
+import type { RomSet } from '../shared/rom-set.js';
+import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { SkyBandsReport } from '../shared/sky-baking.js';
+import { laidProfile } from '../shared/vertical-curves.js';
+import { PIXEL_ASPECT } from '../konami/gx602-display.js';
+import { assembleWecLeMans24Main, assembleWecLeMans24Road, assembleWecLeMans24Sub } from './wec-le-mans-24-rom.js';
+import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
+import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
+
+/** The conversion's version: raised when its outputs change. */
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 1;
+
+/** Its course's id and name, and its model (K, 2026-12-11). */
+const ID = 'wec-le-mans-24';
+const NAME = 'LE MANS';
+const MODEL = 'sarthe_1986';
+/** The time of day its road and sky are coloured at for now: the day's, its main program's first (M 0x44D4). */
+const DAY = 0;
+/** Its ticks a second: the frame interrupt's work every second frame of its 60 (M 0x124C, $1CA bit 7). */
+const TICKS_A_SECOND = 30;
+/** An arc of its height table laid at this many points along it, its grade straight between them. */
+const ARC_POINTS = 32;
+
+/**
+ * Its clock, each by the instruction that reads it: its lap (M 0x8722) and line (M 0x27AC) in road positions, the
+ * player's place at GO (M 0x80E2), its laps (M 0x27C6: the race ends at the line's fourth crossing, the first its
+ * start's), and a road position's metres: the speed word over 2^7 is the positions a tick (M 0x89BA), its shown km/h
+ * the word over 2^3 to its first three digits (M 0x209E).
+ */
+function wecLeMans24Clock(main: Uint8Array) {
+  const [lapHigh, lapLow] = instruction(main, 0x8722, [0x263c, null, null], 'the lap (move.l #, d3)');
+  const [lineHigh, lineLow] = instruction(main, 0x27ac, [0x0cae, null, null, 0x0046], 'the line (cmpi.l #, $46)');
+  const [gridHigh, gridLow] = instruction(
+    main,
+    0x80e2,
+    [0x2d7c, null, null, 0x0046],
+    'the place at GO (move.l #, $46)',
+  );
+  const [crossings] = instruction(main, 0x27c6, [0x0c6e, null, 0x0408], "the line's crossings to the goal (cmpi.w)");
+  if (lapHigh * 0x10000 + lapLow !== LAP || lineHigh * 0x10000 + lineLow !== LINE)
+    throw new Error("WEC LE MANS 24's lap and line are not its road tables'");
+  const [advance] = instruction(main, 0x89ba, [null], "the speed word's positions a tick (lsr.w)");
+  const [shown] = instruction(main, 0x209e, [null], "the speed word's km/h (lsr.w)");
+  const positionsAWord = 1 / 2 ** shiftCount(advance, 0xe048, 'positions a tick');
+  const kmhAWord = 1 / 2 ** shiftCount(shown, 0xe048, 'km/h shown') / 10;
+  return {
+    grid: gridHigh * 0x10000 + gridLow,
+    laps: crossings - 1,
+    metres: kmhAWord / 3.6 / TICKS_A_SECOND / positionsAWord,
+  };
+}
+
+/**
+ * Its stripes' period, road positions: a row's colours are the second set where its position's bit 9 is set, the first
+ * otherwise (S 0x50F0).
+ */
+function stripePeriod(sub: Uint8Array): number {
+  const [bit] = instruction(sub, 0x50f0, [0x0801, null, 0x6700, 0x000a, 0x317c, 0x00ff], "a row's colour set (btst)");
+  return 2 ** (bit + 1);
+}
+
+/**
+ * The road's heights before the vertical curves' rule, by decision 6 (K, 2026-12-11): the height table's grade at factor
+ * 1, at each record's position and at `ARC_POINTS` along an arc, taken to its station on the model by the map, straight
+ * between them; the lap's mean grade taken off, so that it closes in height.
+ */
+function roadHeights(height: readonly RoadRecord[], map: PositionMap, length: number) {
+  const fromLine = (p: number) => (((p - LINE) % LAP) + LAP) % LAP;
+  const along = new Set<number>([0]);
+  height.forEach((r, k) => {
+    const end = height[k + 1]?.position ?? LAP;
+    const points = r.radius ? ARC_POINTS : 1;
+    for (let j = 0; j < points; j++) along.add(fromLine(r.position + ((end - r.position) * j) / points));
+  });
+  const points = [...along]
+    .sort((a, b) => a - b)
+    .map((u) => [map((u + LINE) % LAP), Math.tan(gradeAngle(height, (u + LINE) % LAP))] as [number, number]);
+  points.push([length, points[0]![1]]);
+  let rise = 0;
+  for (let k = 1; k < points.length; k++)
+    rise += ((points[k]![1] + points[k - 1]![1]) / 2) * (points[k]![0] - points[k - 1]![0]);
+  const mean = rise / length;
+  const bends: Bend[] = [];
+  for (let k = 1; k < points.length; k++) {
+    const [[a, g], [b, h]] = [points[k - 1]!, points[k]!];
+    if (b > a && h !== g) bends.push({ from: a, to: b, curvature: (h - g) / (b - a) });
+  }
+  const start = points[0]![1] - mean;
+  const kinks: Kink[] = start ? [{ at: 0, change: start }] : [];
+  const grades = points.map(([, g]) => g - mean);
+  return { bends, kinks, mean, steepest: Math.max(...grades.map(Math.abs)) };
+}
+
+function wecLeMans24Course(set: RomSet) {
+  const [main, sub, road] = [assembleWecLeMans24Main(set), assembleWecLeMans24Sub(set), assembleWecLeMans24Road(set)];
+  const clock = wecLeMans24Clock(main);
+  const curve = roadTable(sub, 'curve');
+  const height = roadTable(sub, 'height');
+  const model = courseModel(MODEL, `WEC LE MANS 24 ${NAME}`);
+  const map = positionMap('wec_le_mans_24', model, { lap: LAP, corners: corners(curve) });
+  const lap = { pieces: model.path.elements.map((e) => ({ length: e.length, turn: e.turn })), length: model.length };
+  const picture = wecLeMans24RoadPicture(main, sub, road, DAY);
+  const heights = roadHeights(height, map, model.length);
+  const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
+  const ground = picture.ground[0]!;
+  const limits = {
+    left: [
+      [0, -picture.limit],
+      [model.length, -picture.limit],
+    ] as const,
+    right: [
+      [0, picture.limit],
+      [model.length, picture.limit],
+    ] as const,
+    ground: groundMaterial(ground),
+  };
+  const colour = raceColours(main, DAY);
+  const skyBands = new SkyBandsReport();
+  const sky = `${ID}-sky`;
+  skyBands.lay(sky, () => ({ layers: [], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
+  const period = stripePeriod(sub);
+  const laid = layCourse({
+    radii: VERTICAL_RADII['wec-le-mans-24'],
+    limit: GRADE_LIMIT,
+    id: ID,
+    name: NAME,
+    lap,
+    crossSection: picture.crossSection,
+    laps: clock.laps,
+    // The player's car alone, on the road's middle, where its original stands it at GO, its metres before the line.
+    grid: { places: [{ ahead: -(LINE - clock.grid) * clock.metres, right: 0 }] },
+    skies: [{ s: 0, image: sky, transition: 0 }],
+    beyond: ground,
+    road: { bends: heights.bends, kinks: heights.kinks },
+    interval: period * clock.metres,
+    startLine: [],
+    // Its sky has no bands yet: nothing faces it.
+    skyYawOrigin: 0,
+    objects: [],
+    limits,
+    lane: half,
+    leastLaneRadius: leastLaneRadius(half),
+  });
+  const outputs = new OriginalOutputs();
+  outputs.course(ID, laid.document, ground);
+  skyBands.write(outputs);
+  const path = new CoursePath(lap.pieces);
+  const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
+  const profile = laidProfile(laid.heights);
+  const stations = Array.from({ length: Math.floor(model.length) + 1 }, (_, s) => s);
+  const lengths = curve.map((r, k) => (curve[k + 1]?.position ?? LAP) - r.position);
+  const turned = (right: boolean) =>
+    round1(
+      curve.reduce(
+        (sum, r, k) => sum + (r.radius && r.right === right ? (lengths[k]! / r.radius) * (180 / Math.PI) : 0),
+        0,
+      ),
+    );
+  // Its curve table's records make the map's corners, its height table's the road's heights.
+  const account = readAccount([
+    accountRow({ table: 'curve table', read: 'S 0x493A', records: curve.length, placed: curve.length }),
+    accountRow({ table: 'height table', read: 'S 0x493A', records: height.length, placed: height.length }),
+  ]);
+  return {
+    outputs,
+    report: {
+      account,
+      course: `courses/${ID}.course.json`,
+      model: MODEL,
+      length: round3(model.length),
+      sections: laid.sections,
+      tightestRadius: round1(tightest),
+      // Its original's lap, metres, and its curve table: its corners and its turning either way, degrees.
+      original: {
+        lap: round1(LAP * clock.metres),
+        positionMetres: Number(clock.metres.toPrecision(6)),
+        corners: corners(curve).length,
+        right: turned(true),
+        left: turned(false),
+      },
+      laps: clock.laps,
+      gridFromLine: round3(model.length - laid.grid[0]!.s),
+      pixelMetres: Number(picture.pixel.toPrecision(5)),
+      limit: round3(picture.limit),
+      stripes: { positions: period, metres: round3(period * clock.metres) },
+      bands: picture.crossSection.bands.map((b) => ({
+        left: round3(b.left),
+        right: round3(b.right),
+        colors: b.colors,
+      })),
+      ground: { color: ground, material: limits.ground },
+      heights: {
+        meanGrade: Number(heights.mean.toPrecision(4)),
+        steepest: round3(heights.steepest),
+        range: [round1(Math.min(...stations.map(profile.height))), round1(Math.max(...stations.map(profile.height)))],
+        ...curveReport(laid.heights),
+      },
+      skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
+    },
+  };
+}
+
+export const WEC_LE_MANS_24_CONVERSION: Conversion = (set) => {
+  const { outputs, report } = wecLeMans24Course(set);
+  return { outputs, report: { conversion: WEC_LE_MANS_24_CONVERSION_VERSION, ...report } };
+};
