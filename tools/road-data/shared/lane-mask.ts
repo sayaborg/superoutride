@@ -54,11 +54,12 @@ type Knot = [number, number];
 function widthPiece(knots: readonly Knot[]): WidthPiece {
   const from = knots[0]![0];
   if (knots.length === 1) return { from, knots, width: () => knots[0]![1] };
+  const [last, value] = knots.at(-1)!;
   const line = levelBeyond(
     knots.map(([s, w]) => [s - from, w] as const),
-    knots.at(-1)![0] - from,
+    last - from,
   );
-  return { from, knots, width: (s) => line.at(s - from) };
+  return { from, knots, width: (s) => (s >= last ? value : line.at(s - from)) };
 }
 
 /** How many slots of `lanes` are set in `mask` on each side, left and right, the slots set lying outward from P. */
@@ -143,24 +144,12 @@ export function laneWidths(
         runs.push([[s0, width(e1)]]);
         continue;
       }
-      // The points where the edge crosses the lane's sides within the stretch, then its end.
+      // The points where the edge crosses the lane's sides within the stretch, its width there exact, then its end.
       const crossings = [i, i + 1]
         .filter((c) => (c - e0) * (c - e1) < 0)
-        .map((c) => s0 + ((s1 - s0) * (c - e0)) / (e1 - e0))
-        .sort((a, b) => a - b);
-      for (const s of [...crossings, s1])
-        knots.push([
-          s,
-          width(
-            edgeAt(
-              [
-                [s0, e0],
-                [s1, e1],
-              ],
-              s,
-            ),
-          ),
-        ]);
+        .map((c): Knot => [s0 + ((s1 - s0) * (c - e0)) / (e1 - e0), width(c)])
+        .sort((a, b) => a[0] - b[0]);
+      knots.push(...crossings, [s1, width(e1)]);
     }
     // A point within a level run, or ending the last, adds nothing to the line.
     const pieces = runs.map((knots) =>

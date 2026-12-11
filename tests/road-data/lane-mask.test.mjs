@@ -2,8 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { laneWidths } from '../../tools/road-data/shared/lane-mask.ts';
 
-/** Six slots a to f, bits 6 to 1, P between c and d, 3.6 m a slot. */
-const SLOTS = { names: ['a', 'b', 'c', 'd', 'e', 'f'], bits: [6, 5, 4, 3, 2, 1], centre: 3, width: 3.6 };
+/** Six slots a to f, bits 6 to 1, P between c and d, 3.6 m a slot, an edge moving straight over a change. */
+const SLOTS = {
+  names: ['a', 'b', 'c', 'd', 'e', 'f'],
+  bits: [6, 5, 4, 3, 2, 1],
+  centre: 3,
+  width: 3.6,
+  shape: [
+    [0, 0],
+    [1, 1],
+  ],
+};
 /** Each change's stretch ending at its record, of one length whatever it moves. */
 const ENDING = { ...SLOTS, placement: 'ending', perLane: false };
 /** Each change's stretch starting at its record, a side's edge taking its length a lane. */
@@ -33,6 +42,19 @@ test("a change takes its original's stretch, each lane changing as the side's ed
   assert.ok(near(at(starting, 128.4).e, 3.6) && near(at(starting, 128.4).f, 0));
   assert.ok(near(at(starting, 128.4 + 14.2).f, 1.8), 'a lane is half open half way across it');
   assert.ok(near(at(starting, 156.8).f, 3.6) && at(starting, 156.8).d === 3.6);
+});
+
+test("a change's edge moves by its original's shape, straight between its points", () => {
+  // A quarter of the move over the stretch's first half: one lane opening on the right over 12.3 m ending at 100 m.
+  const shape = [
+    [0, 0],
+    [0.5, 0.25],
+    [1, 1],
+  ];
+  const lanes = laneWidths({ ...ENDING, shape }, 0, 0x18, [{ mask: 0x1c, at: 100, length: 12.3 }], []);
+  assert.ok(near(at(lanes, 100 - 12.3 / 2).e, 0.9));
+  assert.ok(near(at(lanes, 100 - 12.3 / 4).e, 0.9 + 2.7 / 2));
+  assert.ok(near(at(lanes, 100).e, 3.6));
 });
 
 test('a change of no length jumps at a Section cut, and inside a Section stops the conversion', () => {
