@@ -187,9 +187,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   its sprite's color word's bit 12 (M 0xB52A): its pen 0 is then a shadow and is not drawn, else it is its palette
   entry's color 0 (black in most), as in CISCO HEAT; a picture drawn both ways is two boards, the one of color named
   `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
-  after by its kind or its priority. A hit (flags' bit 10, taken only with bit 9: the program puts it in its list of
-  things the car meets, M 0xB538 to 0xB540) has a body as wide as its picture's colored columns. Objects of the other
-  kinds, which the program moves or picks, are not placed.
+  after by its kind or its priority. The routine that decides what the car meets is not yet read, and no object has a
+  body: its flags' bits 9 and 10 draw it ([research](research/big-run.md#its-objects)), neither is a hit. Objects of the other kinds, which the program
+  moves or picks, are not placed.
 - **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
   STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
   stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen

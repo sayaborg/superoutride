@@ -223,6 +223,9 @@ decided.
 - BX-4f: raised again on [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)'s rules, which BIG RUN
   takes as CISCO HEAT does, from its ROM: `partedGround` (road 1's ground's color where it is not drawn, the road not
   taken too) and its skies' far view below the horizon (`SkyBandsReport`'s `farView`), both off for it until then.
+- BX-4g, done: no object has a body. The 81 hits the conversion gave where a record's flags' bits 9 and 10 are both
+  set had no ground: bit 9 is the shadow, bit 10 its drawing order (M 0xB538 to 0xB540, M 0xAB16). Hits wait for
+  Stage JX-3 to find the routine that decides what the car meets, or for K's sprite table. Conversion version 9.
 
 What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's

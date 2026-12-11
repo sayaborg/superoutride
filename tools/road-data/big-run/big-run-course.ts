@@ -62,7 +62,7 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 8;
+export const BIG_RUN_CONVERSION_VERSION = 9;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -175,9 +175,8 @@ function spritePixelUnits(main: Uint8Array) {
   const zoom = main[high * 0x10000 + low + 2 * d + 1]!;
   return zoom / 128 / (EYE / (d + EYE));
 }
-/** An object's flags: mirrored (bit 8, M 0xB186), and a hit (bit 10, taken only with bit 9, M 0xB52A to 0xB540). */
+/** An object's flags: mirrored (bit 8, M 0xB186). */
 const MIRRORED = 0x100;
-const HIT = 0x600;
 /** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
 const SCREEN_PIXEL_HEIGHT = 6 / 7;
 /** Its eye's distance behind the plane a unit is a pixel at, positions. */
@@ -473,7 +472,6 @@ export function bigRunCourses(set: RomSet) {
             return null;
           }
           const palette = uses.paletteOf(board.name, stage, o.color);
-          const hit = (o.flags & HIT) === HIT;
           const rise = own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED * f * metres) atOwnHeight++;
           return {
@@ -482,9 +480,7 @@ export function bigRunCourses(set: RomSet) {
             palette,
             lateral: (centre + o.lateral) * ACROSS,
             groundOffset: lift + rise,
-            body: hit
-              ? [{ across: (board.colored[0] + board.colored[1]) / 2, width: board.colored[1] - board.colored[0] }]
-              : null,
+            body: null,
           };
         };
         return plain.flatMap((o) => {
