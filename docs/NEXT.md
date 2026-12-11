@@ -2800,7 +2800,7 @@ and switching is a cut.
 | Records          | Whether TIME ATTACK records are kept by course and vehicle rather than by class, once several series run one course                                                                                                                                                                                                                                                                      |
 | Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                                                                                                    |
 | Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                                                                                                    |
-| Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the fourth circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                                                                                                           |
+| Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                                                                                                            |
 | Rivals           | Whether rivals follow closer than traffic (in dense traffic they keep the 1.5 s following time and queue)                                                                                                                                                                                                                                                                                |
 | Rivals           | Whether an ahead entry's lane is checked where it appears rather than against the course's fewest lanes (Stage 16)                                                                                                                                                                                                                                                                       |
 | Drivers          | Whether steering lookahead and response change: a lane change at about 47 m/s overshoots by about 1.7 m (with the rival racing line)                                                                                                                                                                                                                                                     |
@@ -2869,23 +2869,23 @@ ones below are to be made. A circuit keeps its 1989 layout; a mixed-surface cour
 into the late-1980s world ([Era](product.md#era)). Series courses are listed in the
 [product specification](product.md#5-series).
 
-| ID  | Course                         | Form    | Reference / identifying note                                                                                                  |
-| --- | ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| C01 | Nürburgring Nordschleife       | CIRCUIT | Germany, 1989                                                                                                                 |
-| C03 | Circuit de la Sarthe / Le Mans | CIRCUIT | France, 1989; before Mulsanne chicanes                                                                                        |
-| C16 | Tsukuba Circuit                | CIRCUIT | Japan, 1989; four-wheel layout, 2,045 m, without the motorcycle chicane added in 1990; made (`tsukuba`)                       |
-| C02 | Spa-Francorchamps              | CIRCUIT | Belgium, 1989; 1983–93 layout; the fourth circuit, this or C07                                                                |
-| C07 | Mount Panorama / Bathurst      | CIRCUIT | Australia, 1989; the fourth circuit, this or C02                                                                              |
-| M01 | Höljes                         | CIRCUIT | Sweden, current layout; rallycross, about 1.2 km, 60% tarmac and 40% gravel, its longest jump about 38 m                      |
-| M02 | Lohéac                         | CIRCUIT | France, current layout; rallycross, 1.07 km, 60% gravel and 40% tarmac                                                        |
-| M03 | Le Touquet                     | CIRCUIT | France, current layout; the Enduropale's loop of 13 to 15 km on the beaches of Le Touquet and Stella-Plage, without the dunes |
-| M04 | Fafe                           | LINEAR  | Portugal, current layout; the rally stage of 11.18 km on gravel, the Pedra Sentada jump near its end                          |
-| M05 | Erzberg                        | LINEAR  | Austria, current layout; the Iron Road Prolog, 13 to 15 km of gravel road up the iron-ore mine                                |
+| ID  | Course                    | Form    | Reference / identifying note                                                                                                  |
+| --- | ------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| C01 | Nürburgring Nordschleife  | CIRCUIT | Germany, 1989                                                                                                                 |
+| C16 | Tsukuba Circuit           | CIRCUIT | Japan, 1989; four-wheel layout, 2,045 m, without the motorcycle chicane added in 1990; made (`tsukuba`)                       |
+| C02 | Spa-Francorchamps         | CIRCUIT | Belgium, 1989; 1983–93 layout; the third circuit, this or C07                                                                 |
+| C07 | Mount Panorama / Bathurst | CIRCUIT | Australia, 1989; the third circuit, this or C02                                                                               |
+| M01 | Höljes                    | CIRCUIT | Sweden, current layout; rallycross, about 1.2 km, 60% tarmac and 40% gravel, its longest jump about 38 m                      |
+| M02 | Lohéac                    | CIRCUIT | France, current layout; rallycross, 1.07 km, 60% gravel and 40% tarmac                                                        |
+| M03 | Le Touquet                | CIRCUIT | France, current layout; the Enduropale's loop of 13 to 15 km on the beaches of Le Touquet and Stella-Plage, without the dunes |
+| M04 | Fafe                      | LINEAR  | Portugal, current layout; the rally stage of 11.18 km on gravel, the Pedra Sentada jump near its end                          |
+| M05 | Erzberg                   | LINEAR  | Austria, current layout; the Iron Road Prolog, 13 to 15 km of gravel road up the iron-ore mine                                |
 
 The left-out circuits' IDs are not used again: Monza (C04), Monaco (C09) and Suzuka (C15) are courses of the originals
 already (FINAL LAP 2's ITALY, MONACO and JAPAN, CONTINENTAL CIRCUS's MONACO and JAPAN, POLE POSITION II's SUZUKA), and
 Silverstone (C05), Laguna Seca (C06), Interlagos (C08), Phillip Island (C10), Mugello (C11), Assen (C12), Road America
-(C13) and Brands Hatch (C14) are left out to keep the list short (K, 2026-11-09).
+(C13) and Brands Hatch (C14) are left out to keep the list short (K, 2026-11-09). The Circuit de la Sarthe (C03) is not
+made apart: WEC LE MANS 24's course lies on its real plane, so the Sarthe is one course (K, 2026-12-11).
 
 The mixed-surface courses are made in the order of their IDs, the rallycross circuits first; whether M04 and M05 are
 the whole stage, its last part or an invented course is decided when they are made. A rallycross circuit's joker lap is
@@ -2905,15 +2905,15 @@ imagery is not traced, as its terms forbid it, and OpenStreetMap's lines are not
 the course data to the ODbL; either may only show where a road is. Others' videos and photographs only show how a
 place looks: no curve is taken from them and nothing is cut from them.
 
-| Country   | Courses       | Heights                                                                                   | Imagery to trace                                                                                                          |
-| --------- | ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Sweden    | M01           | Lantmäteriet's terrain model (Markhöjdmodell Nedladdning, grid 1+), 1 m, CC0              | Lantmäteriet's historical orthophotos, CC0, the latest from 2005; current ones need an application and terms of their own |
-| France    | C03, M02, M03 | IGN's LiDAR HD terrain model, 0.5 m, where flown, else RGE ALTI, 1 m; Licence Ouverte 2.0 | BD ORTHO, and IGN's historical aerial photographs for Sarthe's 1989 layout; Licence Ouverte 2.0                           |
-| Portugal  | M04           | DGT's terrain model from its 2024 LiDAR survey, 0.5 m and 2 m, CC BY 4.0                  | DGT's orthophotos (25 cm, 2018) and OrtoSat (30 cm, 2023)                                                                 |
-| Austria   | M05           | BEV's ALS terrain model and Styria's, 1 m, CC BY 4.0                                      | basemap.at's orthophoto, CC BY 4.0                                                                                        |
-| Germany   | C01           | LVermGeo Rheinland-Pfalz's DGM1, 1 m, dl-de/by-2-0                                        | LVermGeo Rheinland-Pfalz's DOP20 (20 cm), dl-de/by-2-0                                                                    |
-| Belgium   | C02           | SPW's terrain model of 2021–2022, 0.5 m                                                   | SPW's orthophotos of 2021 (25 cm), CC BY 4.0                                                                              |
-| Australia | C07           | NSW Spatial Services' 1 m DEM, through ELVIS, CC BY 3.0 AU                                | —                                                                                                                         |
+| Country   | Courses  | Heights                                                                                   | Imagery to trace                                                                                                          |
+| --------- | -------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Sweden    | M01      | Lantmäteriet's terrain model (Markhöjdmodell Nedladdning, grid 1+), 1 m, CC0              | Lantmäteriet's historical orthophotos, CC0, the latest from 2005; current ones need an application and terms of their own |
+| France    | M02, M03 | IGN's LiDAR HD terrain model, 0.5 m, where flown, else RGE ALTI, 1 m; Licence Ouverte 2.0 | BD ORTHO; Licence Ouverte 2.0                                                                                             |
+| Portugal  | M04      | DGT's terrain model from its 2024 LiDAR survey, 0.5 m and 2 m, CC BY 4.0                  | DGT's orthophotos (25 cm, 2018) and OrtoSat (30 cm, 2023)                                                                 |
+| Austria   | M05      | BEV's ALS terrain model and Styria's, 1 m, CC BY 4.0                                      | basemap.at's orthophoto, CC BY 4.0                                                                                        |
+| Germany   | C01      | LVermGeo Rheinland-Pfalz's DGM1, 1 m, dl-de/by-2-0                                        | LVermGeo Rheinland-Pfalz's DOP20 (20 cm), dl-de/by-2-0                                                                    |
+| Belgium   | C02      | SPW's terrain model of 2021–2022, 0.5 m                                                   | SPW's orthophotos of 2021 (25 cm), CC BY 4.0                                                                              |
+| Australia | C07      | NSW Spatial Services' 1 m DEM, through ELVIS, CC BY 3.0 AU                                | —                                                                                                                         |
 
 The courses' own documents: Euro RX's supplementary regulations (Part 1) give a rallycross circuit's length, widths,
 shares of gravel and tarmac and direction, as FIA's gave Höljes's in 2014 (1,210 m, 10 to 16 m wide, 40% gravel and 60%
