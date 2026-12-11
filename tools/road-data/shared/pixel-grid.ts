@@ -39,12 +39,13 @@ export function texelsAPixel(metres: number, aspect: number) {
 }
 
 /**
- * The pens each sprite hardware draws none of (K, 2026-11-09): Sega's and Namco's 0 and 15, the TAITO Z system's 0 alone,
- * its pen 15 a color.
+ * The pens each sprite hardware draws none of (K, 2026-11-09): Sega's, Namco's and KONAMI's 0 and 15, the TAITO Z
+ * system's 0 alone, its pen 15 a color.
  */
 export const TRANSPARENT_PENS = Object.freeze({
   sega: Object.freeze([0, 15]),
   namco: Object.freeze([0, 15]),
+  konami: Object.freeze([0, 15]),
   taito: Object.freeze([0]),
 } as const);
 

@@ -1,0 +1,253 @@
+/**
+ * WEC LE MANS 24's objects' pictures as course images ([WEC LE MANS 24 road
+ * data](../../../docs/wec-le-mans-24-road-data.md#its-objects)): each piece its picture's first size, the size its
+ * main program draws at full zoom, a pixel its type's scale over 256 lateral units across and the screen's aspect times
+ * that up; the pieces a record puts out joined by [Things of several
+ * pieces](../../../docs/original-road-data.md#things-of-several-pieces), the rest each its own picture, mirrored as its
+ * piece is; each coloured by its pieces' colour codes at a time of day, pens 0 and 15 clear.
+ */
+import { createHash } from 'node:crypto';
+import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
+import { courseImageFile } from '../../graphics/sprite-import.js';
+import { PIXEL_ASPECT } from '../konami/gx602-display.js';
+import { contractUnmet } from '../shared/conversion-errors.js';
+import { croppedPieces, joinedColors, joinPlan, layPieces, type JoinPiece } from '../shared/joined-pictures.js';
+import {
+  boardColors,
+  boardMaster,
+  coloredColumns,
+  namedBoardMaster,
+  paletteName,
+  texelsAPixel,
+  TRANSPARENT_PENS,
+  turned,
+} from '../shared/pixel-grid.js';
+import { floats, partsOnGrid } from '../shared/sprite-rules.js';
+import type { ObjectPiece } from './wec-le-mans-24-objects.js';
+import { colours, picture, sizePens } from './wec-le-mans-24-sprites.js';
+
+/** The largest picture the course format admits (`imageMasterTexels`). */
+const MASTER_TEXELS = 1024 * 1024;
+
+/** A piece as laid: its record's index (what put it out at once), its station, its type's scale and its drawing order. */
+export interface LaidPiece {
+  readonly record: number;
+  readonly s: number;
+  /** Its type's scale (M 0x82C6: the word at the long at 0x24004 plus twice its type), 256 a lateral unit a pixel. */
+  readonly scale: number;
+  readonly piece: ObjectPiece;
+  readonly order: number;
+}
+
+/** A placement for the course: its station, lateral and height, image, palette and body's parts. */
+export interface Placement {
+  readonly s: number;
+  readonly lateral: number;
+  readonly height: number;
+  readonly image: string;
+  readonly palette: string;
+  readonly body: readonly { readonly across: number; readonly width: number }[] | null;
+}
+
+/** A picture's name: `weclemana-<its three hex digits>`, `-mirrored` where drawn so. */
+export const pictureName = (n: number, mirrored: boolean) =>
+  `weclemana-${n.toString(16).padStart(3, '0')}${mirrored ? '-mirrored' : ''}`;
+
+/**
+ * The column of a picture's first size its base point stands on, from its left: the program draws a picture about its
+ * width at its scale's unit `w` plus 2, its left edge half that and a half before its point (M 0x8364); mirrored, the
+ * board's mirror moves it by its size's width at full zoom less that width (M 0x83E4).
+ */
+function anchorColumn(w: number, sizeWidth: number, mirrored: boolean) {
+  const left = Math.floor((w + 3) / 2);
+  return mirrored ? left + Math.floor((sizeWidth * 0x7f) / 0x80) - (w + 2) : left;
+}
+
+/**
+ * The pictures and placements of `laid`, a lateral unit `unit` metres, coloured at time of day `time`: the things the
+ * plan bakes (`joinPlan`, one road) one picture each, at their pieces' outer edges' middle, standing where a piece
+ * stands, else at their lowest colored row's height; every other piece its own picture at its point. A piece the
+ * player's car hits gives a part as wide as its hit's two halves, at most its colored columns, its middle the hit's.
+ */
+export function wecLeMans24Boards(
+  main: Uint8Array,
+  pens: Uint8Array,
+  laid: readonly LaidPiece[],
+  unit: number,
+  time: number,
+) {
+  const sources = laid.map(({ piece }) => {
+    const { width: w, sizes } = picture(main, piece.picture);
+    const size = sizes[0]!;
+    // Its pens 0 and 15 are not drawn ([Its sprites](../../../docs/wec-le-mans-24-road-data.md#its-sprites)): both 0.
+    const pixels = sizePens(pens, size).map((pen) => (pen === 15 ? 0 : pen));
+    return { w, size, pixels };
+  });
+  const pixelOf = (k: number) => (unit * laid[k]!.scale) / 256;
+  const pointOf = (k: number) => {
+    const { w, size } = sources[k]!;
+    return anchorColumn(w, size.width, laid[k]!.piece.mirrored);
+  };
+  const joins = laid.map(({ piece, record, s, order }, k): JoinPiece => {
+    const { size, pixels } = sources[k]!;
+    const pixel = pixelOf(k);
+    return {
+      unit: String(record),
+      s,
+      pixels: {
+        width: size.width,
+        height: size.height,
+        pixels: Uint8Array.from(turned(pixels, size.width, piece.mirrored)),
+      },
+      pixel,
+      aspect: PIXEL_ASPECT,
+      left: piece.lateral * unit - pointOf(k) * pixel,
+      bottom: piece.height * unit * PIXEL_ASPECT,
+      floats: floats(piece.height, 1),
+      joins: true,
+      order,
+    };
+  });
+  // Its coloured columns' width on its image's grid of whole texels, metres: a body's most.
+  const colouredOf = (k: number) =>
+    Math.floor(
+      coloredColumns(sources[k]!.pixels, sources[k]!.size.width) * texelsAPixel(pixelOf(k), PIXEL_ASPECT).across,
+    ) / SPRITE_SOURCE_TEXELS_PER_METER;
+  const partOf = (k: number, about: number) => {
+    const { piece } = laid[k]!;
+    if (!piece.hit) return [];
+    const centre = (piece.lateral + (piece.mirrored ? -piece.hit.centre : piece.hit.centre)) * unit;
+    return [{ across: centre - about, width: Math.min(2 * piece.hit.half * unit, colouredOf(k)) }];
+  };
+  const coloursOf = (code: number) => boardColors([...colours(main, code, time), 0], TRANSPARENT_PENS.konami);
+
+  const [plan] = joinPlan([
+    joins.map((j, k) => ({ ...j, id: pictureName(laid[k]!.piece.picture, laid[k]!.piece.mirrored) })),
+  ]);
+  const things = [...plan!.baked, ...plan!.bands];
+  const joined = new Set(things.flat());
+
+  // Joined things: one picture an arrangement, a palette each combination of its pieces' codes.
+  const arrangements = new Map<
+    string,
+    { name: string; ks: readonly number[]; codes: Map<string, readonly number[]> }
+  >();
+  const named = new Set<string>();
+  const placements: Placement[] = [];
+  for (const thing of things) {
+    const lay = layPieces(thing.map((k) => joins[k]!));
+    const places = thing.map((k, i) =>
+      JSON.stringify([
+        pictureName(laid[k]!.piece.picture, laid[k]!.piece.mirrored),
+        lay.places[i]!.x,
+        lay.places[i]!.y,
+      ]),
+    );
+    const sorted = places.map((_, i) => i).sort((a, b) => (places[a]! < places[b]! ? -1 : 1));
+    const owner = Int16Array.from(lay.owner, (o) => (o < 0 ? o : sorted.indexOf(o)));
+    const drawn = createHash('sha256').update(lay.pens).update(new Uint8Array(owner.buffer)).digest('hex');
+    const key = JSON.stringify([sorted.map((i) => places[i]), drawn]);
+    let arrangement = arrangements.get(key);
+    if (!arrangement) {
+      const stem = `weclemana-joined-${laid[thing[0]!]!.piece.picture.toString(16).padStart(3, '0')}`;
+      let name = stem;
+      for (let n = 2; named.has(name); n++) name = `${stem}-${n}`;
+      named.add(name);
+      arrangement = { name, ks: thing, codes: new Map() };
+      arrangements.set(key, arrangement);
+    }
+    const codes = thing.map((k) => laid[k]!.piece.code);
+    arrangement.codes.set(JSON.stringify(codes), codes);
+    const crop = croppedPieces(lay);
+    const middle = crop.left + (crop.width * crop.fine) / 2;
+    const stands = thing.some((k) => !joins[k]!.floats);
+    const parts = thing.flatMap((k) => partOf(k, middle));
+    placements.push({
+      s: laid[thing[0]!]!.s,
+      lateral: middle,
+      height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
+      image: arrangement.name,
+      palette: [...new Set(codes.map(paletteName))].join('+'),
+      body: parts.length ? parts : null,
+    });
+  }
+  const joinedImages = [...arrangements.values()].map((a) => {
+    const lay = croppedPieces(layPieces(a.ks.map((k) => joins[k]!)));
+    const combinations = [...a.codes.values()];
+    const coloured = joinedColors(
+      lay,
+      a.ks.map((_, i) => combinations.map((codes) => ({ name: paletteName(codes[i]!), colors: coloursOf(codes[i]!) }))),
+    );
+    const texels = texelsAPixel(lay.fine, PIXEL_ASPECT);
+    const grid = partsOnGrid(
+      coloured.picture,
+      coloured.picture.pixels,
+      texels.across,
+      texels.down,
+      coloured.picture.height - 1,
+    );
+    if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+    const master = namedBoardMaster(
+      a.name,
+      grid,
+      grid.indices,
+      { x: grid.width / 2 - 0.5, y: grid.anchorY },
+      coloured.palettes,
+    );
+    return { name: a.name, image: courseImageFile(master), texels: grid.width * grid.height };
+  });
+
+  // Pieces alone: one picture each picture and mirroring, a palette each code it is drawn in.
+  const alone = new Map<string, { k: number; codes: Set<number> }>();
+  laid.forEach(({ piece, s }, k) => {
+    if (joined.has(k)) return;
+    const name = pictureName(piece.picture, piece.mirrored);
+    if (!alone.has(name)) alone.set(name, { k, codes: new Set() });
+    alone.get(name)!.codes.add(piece.code);
+    const lateral = piece.lateral * unit;
+    const parts = partOf(k, lateral);
+    placements.push({
+      s,
+      lateral,
+      height: piece.height * unit * PIXEL_ASPECT,
+      image: name,
+      palette: paletteName(piece.code),
+      body: parts.length ? parts : null,
+    });
+  });
+  const aloneImages = [...alone]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([name, { k, codes }]) => {
+      const { size, pixels } = sources[k]!;
+      const texels = texelsAPixel(pixelOf(k), PIXEL_ASPECT);
+      // A mirrored picture is the unmirrored one's lines mirrored.
+      const source = { width: size.width, height: size.height, pixels };
+      const grid = partsOnGrid(source, pixels, texels.across, texels.down, size.height - 1);
+      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+      const { mirrored } = laid[k]!.piece;
+      const anchor = { x: (pointOf(k) * grid.width) / size.width - 0.5, y: grid.anchorY };
+      const master = boardMaster(
+        name,
+        grid,
+        turned(grid.indices, grid.width, mirrored),
+        anchor,
+        [...codes].sort((a, b) => a - b),
+        coloursOf,
+      );
+      return { name, image: courseImageFile(master), texels: grid.width * grid.height };
+    });
+  return {
+    placements: placements.sort((a, b) => a.s - b.s || a.lateral - b.lateral),
+    images: [...aloneImages, ...joinedImages],
+    /** The pieces' pictures a joined picture draws. */
+    pieces: [
+      ...new Set(
+        [...arrangements.values()].flatMap((a) => a.ks.map((k) => pictureName(laid[k]!.piece.picture, false))),
+      ),
+    ],
+    kept: plan!.kept.map((t) => ({
+      pieces: t.pieces.map((k) => pictureName(laid[k]!.piece.picture, laid[k]!.piece.mirrored)),
+      reused: t.reused,
+    })),
+  };
+}
