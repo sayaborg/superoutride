@@ -119,7 +119,8 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   shrink (M 0xB1A4 to 0xB1DC): its half where the bits are 00, none where 11, an eighth else. SPECIAL STAGE 1 has 244
   (descriptor 0x990, bits 11: none, 291,400 to 339,800), SPECIAL STAGE 2 31 (bits 00: half, 264,500 to 313,000).
 - **Priority against the road (M 0xB284 to 0xB51E).** The sprite's attribute word is the palette entry (flags' bits 0
-  to 5), a priority 0x100 to 0x500, and the shadow (flags' bit 9 to 0x1000). The priority is chosen by: road 2's row
+  to 5), a priority 0x100 to 0x500, and the shadow (flags' bit 9 to 0x1000, M 0xB52A, after the priority is added: its pen 0 not drawn, else drawn
+  in color 0); a hit (bit 10) is listed only with bit 9 (M 0xB538). The priority is chosen by: road 2's row
   word at the object's row (table 0x887BE), whether it is 0 or no nearer than the object, its words +2 and +C; the
   object's road (bit 7), bit 14 and its word +16; the own car's lateral (`$f0488`, ±0xC0) and the sign of the object's;
   `$f047e` and `$f0416`; the stage (`$f012a`) and position (`$f2a26`) in windows: stage 0 below 0x186A0 (kept), 0x21A48

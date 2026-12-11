@@ -183,10 +183,13 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   (6/7), as its pictures are drawn, at its own road's height: the course's, and the other road's height over or under
   the course's, f times its table's, where the course does not take it (K, 2026-12-11); past the road not taken's end
   none does. One across from the other road (flags' bit 14 on road 1) takes its lateral from road 2's centre; one of the
-  program's own height rule (bit 15) stands as any other, its height all shrunk with the road's. A hit (flags' bits 9
-  and 10, which the program puts in its list of things the car meets) has a body as wide as its picture's colored
-  columns. Its pictures have no shadow: pen 0 is not drawn, and its flags' bit 9 is read and makes none. Objects of the
-  other kinds, which the program moves or picks, are not placed.
+  program's own height rule (bit 15) stands as any other, its height all shrunk with the road's. Its flags' bit 9 sets
+  its sprite's color word's bit 12 (M 0xB52A): its pen 0 is then a shadow and is not drawn, else it is its palette
+  entry's color 0 (black in most), as in CISCO HEAT; a picture drawn both ways is two boards, the one of color named
+  `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
+  after by its kind or its priority. A hit (flags' bit 10, taken only with bit 9: the program puts it in its list of
+  things the car meets, M 0xB538 to 0xB540) has a body as wide as its picture's colored columns. Objects of the other
+  kinds, which the program moves or picks, are not placed.
 - **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
   STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
   stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen
@@ -195,7 +198,8 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   other's: hanging from it, its top there, where the other lies lower, and standing on it, its bottom there, where the
   other lies higher. Its height is rounded to `FACE_STEP`, 0.5 m, one board a descriptor, height and mirroring, named
   `bigrun-<descriptor>-face-<centimetres>cm`, and held at `FACE_MOST`, 4 times its picture's height at its own scale;
-  none stands where it rounds to nothing. Its +A is not taken, and it has no body.
+  none stands where it rounds to nothing. Its pen 0 follows its flags' bit 9 as any object's: STARTING RUN's and
+  SPECIAL STAGE 1's are drawn with their shadow, SPECIAL STAGE 2's with color 0. Its +A is not taken, and it has no body.
 - **Its scale across** is its own car's straight picture's (K, 2026-11-09), as wide as a real car of its kind in 1989,
   the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
   specifications](https://www.ultimatecarpage.com/spec/4960/Peugeot-405-T16-Grand-Raid.html), Dimensions): its frame

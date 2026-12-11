@@ -209,7 +209,13 @@ decided.
 - BX-4a to BX-4d, done: its conversion, outputs, series and documents restored on today's parts; the road the course
   does not take not drawn where the two roads part in height, each object at its own road's height; the pictures
   between the roads baked to the heights apart (`FACE_STEP` 0.5 m), their facing as the program's object routine draws
-  them run on the research CPU. Awaits K's DEV check.
+  them run on the research CPU.
+- BX-4e, done: each object's pen 0 a shadow only where its record's flags' bit 9 asks (M 0xB52A), else its palette
+  entry's color 0, as CHP-1 does for CISCO HEAT; 0x13A4 drawn both ways, two boards. Conversion version 8.
+
+What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
+and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's
+0x13A4 from 174,500 to 187,600, and 0x0750's crowd, whose color 0 lies under their feet like a shadow).
 
 ## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
 
@@ -221,8 +227,7 @@ as a shadow only where a sprite's attribute's bit 12 is set and as its palette's
   M 0x28C0C); a board's pen 0 is clear where its objects shade and its palette's color 0 where they do not, a picture
   drawn both ways two boards, the latter's `-unshaded` (none is). Conversion version 12. Of the 517 pictures, 319 are
   drawn with pen 0 a color: 134 images gain colored pixels and 21 their palettes' unused slot alone; no picture is
-  newly placed, no body widens and no course or racing line changes. BIG RUN's pen 0 stays clear: its flag is not read
-  without its ROM.
+  newly placed, no body widens and no course or racing line changes. BIG RUN's pen 0 follows its own flag from BX-4e.
 
 What remains is K's DEV check. For K to look at in DEV: the pictures filled where they were clear (STAGE 3's
 `ciscoheat-5280-15` at 5.55 km and `5274-15` at 8.22 km, STAGE 1's `120c-15` from 2.36 km); shadows under objects still clear; no new
