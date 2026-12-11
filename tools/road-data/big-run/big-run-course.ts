@@ -357,6 +357,8 @@ export function bigRunCourses(set: RomSet) {
       stripePeriod: STRIPE_PERIOD,
       clearGround: CLEAR_GROUND,
       laneGround: 'DIRT',
+      // Its far view where road 1 is not pictured, until it is raised again with its ground (K, 2026-12-11).
+      partedGround: false,
       // A road's picture at `p` across: its painted runs and each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
         const t = inTown(p);

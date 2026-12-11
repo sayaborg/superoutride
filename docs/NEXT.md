@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-4; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-4; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -208,6 +208,28 @@ decided.
   does not take not drawn where the two roads part in height, each object at its own road's height; the pictures
   between the roads baked to the heights apart (`FACE_STEP` 0.5 m), their facing as the program's object routine draws
   them run on the research CPU. Awaits K's DEV check.
+- BX-4f: raised again on [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)'s rules, which BIG RUN
+  takes as CISCO HEAT does, from its ROM: `partedGround` (road 1's ground's color where it is not drawn, the road not
+  taken too) and its skies' far view below the horizon (`SkyBandsReport`'s `farView`), both off for it until then.
+
+## Stage CHF — CISCO HEAT's two heights, faces and open edges
+
+K's decision (2026-12-11, BIG RUN's BX-4 rules): one road driven and one height laid; where its two roads part in
+height the road not driven is not drawn, its objects at its own height and its ground's color below the horizon; its
+pictures between the roads (flags' bit 11) boards stretched to the heights apart, hanging or standing, with no body;
+where its pictures leave its sides clear and no road lies beneath, its far view below the horizon.
+
+- CHF-1, done: its two roads part where they lie more than 0.25 m apart (`PARTED`, half `FACE_STEP`), STAGE 4 once and
+  STAGE 5 four times; the road not driven there drawn as its ground's color (`partedGround`, board-course); its 59
+  pictures between the roads (STAGE 4's 47 hanging, 1 to 17 m; STAGE 5's 12 standing, 4 to 16.6 m, 2 at their own size)
+  boards baked as BIG RUN's, its 59 hits gone; its 219 objects of STAGE 5 at their own road's height; its skies' far
+  view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting and
+  faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.
+
+What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
+brown ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from
+422,000 to 479,000 (the pillars reaching up to the bridge above); STAGE 5 from 507,728 (road 2 not drawn, up to 58.6 m
+above) and from 563,296 to 577,520 (road 2 below); STAGE 1 from its start to 33,988 and from 302,352 (its open edges).
 
 ## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
 
@@ -2204,10 +2226,9 @@ K decided (2026-11-12):
 - **Its skies** turn with the road at one rate, as every course's do: its program shifts its planes only through a
   curve, by its speed and up to a limit, and back on a straight, so its sky is baked as one turning a fixed number of
   pixels a degree, the rate at which its planes shift through its curves at its default speed, its chapter giving how.
-- **One road layer.** The board takes no second road layer for now: its courses are raised on one road layer, its two
-  roads where they lie apart drawn at the course's heights, and its courses' PR reports how far apart in height its two
-  roads lie where they part. A second road layer, which would draw them at their own heights, would be a stage of its
-  own, its courses raised again then.
+- **One road layer.** The board takes no second road layer: its courses are raised on one road layer and one height,
+  the road not driven not drawn where its two roads part in height ([Stage
+  CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)).
 - **STAGE 5's end.** Its course follows road 1 there, as its main program holds the car on it from 507,330 past its
   goal; road 2 is the road not taken from there, drawn clear to 515,706 and going on 16° right of road 1 from 556,330.
 - **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a

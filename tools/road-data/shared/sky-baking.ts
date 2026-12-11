@@ -151,10 +151,11 @@ function bandBases(layers: readonly SkyLayer[]) {
  * band its copies a turn (`bandCopies`) chosen to the sky's 1504 columns and its rows each way from the horizon at its
  * scale (`bandScale`) times its pixels' `aspect`, from the horizon or from the edge of the band it touches as placed
  * (`bandBases`), its `middle` over the facing band's; the ramp's rows at `aspect` alone,
- * `below` every row below the horizon; the ramp, then each band over it in its order; drawn as a tile picture as the
- * skies command draws one.
+ * `below` every row below the horizon, or where it is null its far view going on below the horizon, each row no band
+ * covers its column's row above it; the ramp, then each band over it in its order; drawn as a tile picture as the skies
+ * command draws one.
  */
-export function bakeSky(name: string, bands: SkyBands, aspect: number, below: number): TilePictureDocument {
+export function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | null): TilePictureDocument {
   const { layers, ramp } = bands;
   const wrap = (x: number) => ((x % SKY_WIDTH) + SKY_WIDTH) % SKY_WIDTH;
   const facing = layers[bands.facing];
@@ -206,22 +207,24 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
   });
   // Laid in the original's order.
   const laid = laidBands.sort((a, b) => a.band - b.band);
-  const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : below);
+  const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : (below ?? 0));
   const rampRows = skyRows(aspect, 1, (r) => [rampColor(r)]);
-  const pixels = new Uint32Array(SKY_WIDTH * SKY_HEIGHT);
+  const colors = new Int32Array(SKY_WIDTH * SKY_HEIGHT);
   for (let y = 0; y < SKY_HEIGHT; y++) {
     const sky = rampColor(rampRows[y]!);
     for (let x = 0; x < SKY_WIDTH; x++) {
-      let color = sky;
+      let color = below === null && y >= SKY_HORIZON ? TRANSPARENT : sky;
       for (const { layer, height, column, rows } of laid) {
         const row = height - 1 - (layer.bottom - rows[y]!);
         if (row < 0 || row >= height) continue;
         const p = layer.pixels[row * layer.width + column(x)]!;
         if (p !== TRANSPARENT) color = p;
       }
-      pixels[y * SKY_WIDTH + x] = rgb555ToRgba(color);
+      colors[y * SKY_WIDTH + x] = color === TRANSPARENT ? colors[(y - 1) * SKY_WIDTH + x]! : color;
     }
   }
+  const pixels = new Uint32Array(SKY_WIDTH * SKY_HEIGHT);
+  for (let k = 0; k < pixels.length; k++) pixels[k] = rgb555ToRgba(colors[k]!);
   return drawScreenPicture(
     name,
     { width: SKY_WIDTH, height: SKY_HEIGHT, pixels },
@@ -235,6 +238,12 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
  * the skies whose first showing's sides differ, those over no ground there, and those shown again over another ground.
  */
 export class SkyBandsReport {
+  /**
+   * Whether its skies show their far view below the horizon (`bakeSky`'s `below` null), where the original's planes
+   * show through its road's clear pens (K, 2026-12-11), not the farthest ground's color.
+   */
+  constructor(readonly farView = false) {}
+
   readonly #widths = new Set<number>();
   readonly #stacked = new Map<string, number>();
   readonly #laid = new Map<string, { readonly bands: SkyBands; readonly aspect: number }>();
@@ -264,10 +273,10 @@ export class SkyBandsReport {
           const key = `${a.top}..${a.bottom} on ${b.top}..${b.bottom}`;
           this.#stacked.set(key, (this.#stacked.get(key) ?? 0) + 1);
         }
-      const sky = bakeSky(name, bands, aspect, skyBelow(ground, bands.ramp.rows[0]!));
+      const sky = bakeSky(name, bands, aspect, this.farView ? null : skyBelow(ground, bands.ramp.rows[0]!));
       outputs.file(`images/${name}.json`, JSON.stringify(sky));
     }
-    this.#below = below;
+    this.#below = this.farView ? null : below;
   }
 
   /** Each width a band was laid at, in order, with its copies a turn and its scale to the thousandth. */

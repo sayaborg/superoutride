@@ -348,9 +348,24 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   colors are its rows' past the nearest over 510 positions (`drawnEntry`) in its layer's palette as its stage loads it
   ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and a hold changes, and where its pictures
   change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
+- **Its two heights.** One road is driven and one height laid (K, 2026-12-11, BIG RUN's rule). Where its two roads lie
+  more than `PARTED`, 0.25 m (half `FACE_STEP`, where a picture between them rounds to more than nothing), apart in
+  height ([its heights](#its-heights), as levelled), sampled every 8 positions (`PARTED_STEP`), the road the course
+  does not take, beside it or the road not taken, is not drawn: in its place its ground's color, its outer runs' on
+  each side of its centre, lies beneath the course's road's picture with no material (`partedGround`), and where its
+  outer run is clear the far view shows. STAGE 4 parts from 512,848 to 568,240, road 1 lying with road 2 up to 16.9 m
+  below it; STAGE 5 from 422,304 to 492,312, 507,728 to 563,248 and 577,576 to 602,000, road 2 up to 8.4, 58.6 and
+  8.4 m above road 1, which the course takes, and from 563,296 to 577,520 up to 20.5 m below it. Its course's report
+  lists each stretch (`parted`): the road taken, how far above it the other lies, least and most, and how far apart
+  their centres lie across.
+- **Its open edges.** Where every road drawn has its outer run on a side clear (STAGE 4 from 565,701 to its end, where
+  its pictures' kinds change, road 2 from 6 to 8 and road 1 from 20 to 24; STAGE 5 from 495,294 to 556,330; STAGE 1
+  from 0 to 33,988 on both sides, 209,982 to 210,606 and 302,352 to its end on its left), nothing is laid there and
+  its far view shows below the horizon, its sky's planes going on below it ([its skies](#its-skies)); its report
+  lists them (`openEdges`).
 - **Its materials.** Its road `ASPHALT`, its kerbs and verges, its edges' runs, among it, as a kerb is its road's
   material (K, 2026-12-09); a one-line picture's and the ground beside the road by their colors (`groundMaterial`);
-  under a clear run, between its roads and beyond its limits the city's `ASPHALT`.
+  under a clear run, between its roads and beyond its limits the city's `ASPHALT`, which draws no color.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
 - **Its grid** is its own car alone at its start on road 2, at the centre of the lane right of its middle (71 units).
 - **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-02 and
@@ -377,19 +392,31 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 - **Its skies** are its planes' scenes in force, each at its level, with the sky's entries' first set, and their last
   from where its fade begins, laid over its 96 ticks at 200 km/h; each plane's move to a level is a change over its
   span ([its skies](#its-skies), Their rows), and changes that overlap are joined; a sky's yaw is its facing band's middle column where its scene
-  loads, of its band's pixels a turn ([its skies](#its-skies)).
+  loads, of its band's pixels a turn ([its skies](#its-skies)). Below the horizon its planes go on as their scenes lay
+  them, each column where no band reaches its row above's color, as its road's clear pens show them (K, 2026-12-11; [the
+  color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
 - **Its objects** that stand (of kind 0, or of a kind whose routine picks frames alone) stand where their records put
   them, at their first frame, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
-  unit up a screen pixel's height over its width of a unit across (6/7), at the course's height as their road is drawn;
-  past the road not taken's end none does. A hit has a
+  unit up a screen pixel's height over its width of a unit across (6/7), at their own road's height: the course's
+  where the course takes it and the other road's where it lies apart from it (K, 2026-12-11; STAGE 5's 219 more than
+  `PARTED` from the course's); past the road not taken's end none does. A hit has a
   body between the columns its program meets the car between ([its objects](#its-objects), Their hits), within its
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. Descriptor 0x0FF0's hits, 9.1 m wide, most across its road's middle (30 over the five stages),
   and STAGE 4's barrier of 0x5484 and 0x5490 across its road at 3,015 m, are not laid: they would leave the car no way
   past, which the course format refuses. A standing object of any kind stands so at its first frame, its record's
   descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
+- **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
+  from 513,816 to 559,816, and STAGE 5's 12 of 0x441C at +200 and −344 from 422,000 to 479,000) stand where their
+  records put them as BIG RUN's do ([its pictures between the roads](big-run-road-data.md#its-conversion)), each a
+  board of its descriptor's sprite at its record's scale across, stretched down to the two roads' height difference
+  there without mixing colors: hanging from the course's road where the other lies lower (STAGE 4's, 1 to 17 m),
+  standing on it where higher (STAGE 5's, 4 to 16.6 m); its height rounded to `FACE_STEP`, 0.5 m, one board a
+  descriptor, scale, height and mirroring, named `ciscoheat-<descriptor>-<scale>-face-<centimetres>cm`, and held at
+  `FACE_MOST`, 4 times its picture's height at its own scale (none is). Where the two lie at one height (STAGE 5's
+  2 at 422,000) it stands at its own size, as the original draws it where the two roads' rows meet. It has no body.
 
 ## Its objects
 

@@ -17,11 +17,20 @@ import { micrometre } from '../shared/section-writing.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { VERTICAL_RADII } from '../shared/shared-constants.js';
-import { layBoardCourse, LIMIT_UNITS, type BoardCourseRoads, type BoardSkyKnot } from '../jaleco/board-course.js';
+import {
+  FACE_STEP,
+  faceHeight,
+  layBoardCourse,
+  LIMIT_UNITS,
+  partedStretches,
+  PARTED_STEP,
+  type BoardCourseRoads,
+  type BoardSkyKnot,
+} from '../jaleco/board-course.js';
 import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
-import { spritePen } from '../jaleco/zoom-sprites.js';
+import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber, type RoadProfileRecord } from '../jaleco/road-tables.js';
 import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
 import { joinedChanges } from '../shared/color-stretches.js';
@@ -74,7 +83,13 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 12;
+export const CISCO_HEAT_CONVERSION_VERSION = 13;
+
+/**
+ * How far apart in height its two roads part, metres: half `FACE_STEP`, where a picture between them rounds to more than
+ * nothing (K, 2026-12-11, BIG RUN's rule; its heights are read from angles, not a table's units).
+ */
+const PARTED = FACE_STEP / 2;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -309,7 +324,9 @@ function levelledRoad(profile: readonly RoadProfileRecord[], end: number, metres
 /**
  * The course's heights, metres: the read grades of the road it takes (`taken.course`: the held road where the original
  * holds the car on one, P elsewhere; K, 2026-11-11), each road's changes within the stretches the course takes it over,
- * a kink where it changes road by the two grades' difference there; how far apart the original's two roads lie.
+ * a kink where it changes road by the two grades' difference there; how far apart the original's two roads lie, where
+ * they part (more than `PARTED` apart, sampled every `PARTED_STEP` positions; K, 2026-12-11), and how far road `road`
+ * lies above the road the course takes (`rise`).
  */
 function courseHeights(
   taken: BoardCourseRoads,
@@ -342,13 +359,14 @@ function courseHeights(
       return change === 0 ? [] : [{ at: p, change }];
     }),
   ].sort((a, b) => a.at - b.at);
-  // Both its roads are pictured at the course's height wherever they lie (One road layer, NEXT), its pictures between
-  // the roads (its flags' bit 11) not yet made.
+  const height = (road: RoadNumber, p: number) => roads[road - 1]!.height(p * metres);
+  const apart = (p: number) => Math.abs(height(1, p) - height(2, p));
   return {
     bends,
     kinks,
-    apart: (p: number) => Math.abs(roads[0].height(p * metres) - roads[1].height(p * metres)),
-    parted: [],
+    apart,
+    parted: partedStretches(apart, PARTED, end),
+    rise: (road: RoadNumber, p: number) => height(road, p) - height(taken.course(p), p),
   };
 }
 
@@ -385,6 +403,12 @@ function aheadOfCorner(
   return { boards: [], row: [] };
 }
 
+/** Values' least, median and most, to a tenth. */
+function spread(values: readonly number[]) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
+}
+
 /** Heights' 10, 50 and 90 % points, metres, and how many lie above 1 m. */
 function bottoms(heights: readonly number[]) {
   const sorted = [...heights].sort((a, b) => a - b);
@@ -412,7 +436,8 @@ export function ciscoHeatCourses(set: RomSet) {
   const outputs = new OriginalOutputs();
   const board = ciscoHeatSkies();
   const skies = new Set<string>();
-  const skyBands = new SkyBandsReport();
+  // Its planes show through its road's clear pens below the horizon too (K, 2026-12-11).
+  const skyBands = new SkyBandsReport(true);
   // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
   // mirroring, its pen 0 a shadow or a color as its record asks, in its stage's sprites' palette; a sprite's pixel at its
   // own size `pixel` units across, and a unit up a screen pixel's height over its width of a unit across, as its pictures
@@ -457,6 +482,7 @@ export function ciscoHeatCourses(set: RomSet) {
   objects.forEach(({ plain }, stage) => {
     const colors = ciscoHeatSpritePalette(main, stage);
     for (const o of plain) {
+      if (o.face) continue;
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
@@ -472,6 +498,17 @@ export function ciscoHeatCourses(set: RomSet) {
   const paletteOf = (o: CiscoHeatObject, stage: number) =>
     (VEHICLES.has(o.descriptor) ? vehicles : uses).paletteOf(boardOf(o).name, stage, o.color);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
+  // Its pictures between the roads (flags' bit 11): each its descriptor's sprite at its record's scale across, stretched
+  // down to `height` metres without mixing colors, one a descriptor, scale, height and mirroring, named by its height in
+  // centimetres; baked once the courses have placed them, as BIG RUN's are.
+  const faceUses = boardUses();
+  const faceOf = (o: CiscoHeatObject, height: number) => {
+    const board = boardOf(o);
+    const metres = (board.down * SPRITE_TILE * pixel * ACROSS) / PIXEL_ASPECT;
+    const mirrored = o.mirrored ? '-mirrored' : '';
+    const name = `${pictureOf(o).replace(/-mirrored$/, '')}-face-${Math.round(height * 100)}cm${mirrored}`;
+    return { ...board, name, yScale: height / metres };
+  };
   const courses = Array.from({ length: STAGES }, (_, stage) => {
     const [id, name] = [idOf(stage), nameOf(stage)];
     const goal = stageGoal(main, stage);
@@ -544,6 +581,14 @@ export function ciscoHeatCourses(set: RomSet) {
     const across: { at: number; boards: (number | null)[]; row: [number, number] }[] = [];
     // Why each of its standing objects its sprites do not place is not placed.
     const unplaced = new Map<CiscoHeatObject, NotPlacedReason>();
+    // Its heights as laid, and its pictures between the roads: the heights of those hanging and standing, those at
+    // their own size where the roads lie at one height, and where one is held at its most; its objects at their own
+    // road's height apart from the course's.
+    let own: ReturnType<typeof courseHeights> | undefined;
+    const [hanging, standing, ownSize, capped]: [number[], number[], number[], number[]] = [[], [], [], []];
+    let atOwnHeight = 0;
+    // Where the road not taken is drawn to, as its sprites are given it.
+    let drawnTo = Infinity;
     const {
       laid,
       plan,
@@ -555,6 +600,7 @@ export function ciscoHeatCourses(set: RomSet) {
       leavesAt,
       heights,
       streets,
+      openEdges,
     } = layBoardCourse({
       id,
       name,
@@ -572,12 +618,13 @@ export function ciscoHeatCourses(set: RomSet) {
       held,
       grid,
       lanes,
-      heights: (on) => courseHeights(on, held, end, metres, read),
+      heights: (on) => (own = courseHeights(on, held, end, metres, read)),
       cuts: [],
       colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
       laneGround: CITY,
+      partedGround: true,
       // A road's picture at `p` across: its painted runs, each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
         const palette = paletteAt(p)[road - 1]!;
@@ -666,7 +713,7 @@ export function ciscoHeatCourses(set: RomSet) {
         return { knots, yawOf };
       },
       // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's bottom
-      // edge over its road, at the course's height as its road is, and none past the road not taken; a hit where its
+      // edge over its road, at its own road's height, and none past the road not taken; a hit where its
       // program meets the car with it, within its picture. Where two streets cross, what stands across the street
       // ahead stands beyond the course's limit (K, 2026-11-27): its arrow board on the street ahead where its picture
       // first lies wholly beyond it; a T's row along the far side of the street taken, each object as far from the
@@ -674,6 +721,7 @@ export function ciscoHeatCourses(set: RomSet) {
       // on the street back on the other, across as the next object of its picture past it stands, none within the
       // course's limits.
       sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, streets, limit, bend }) => {
+        drawnTo = Math.max(leavesAt, notTakenEnd);
         const centreOf = (road: RoadNumber, p: number) => (on.original(2, p) === road ? 0 : shown1.at(p));
         const moved = new Map<CiscoHeatObject, { p: number; lateral: number } | null>();
         const clear = (p: number, left: number, right: number) => left > limit(p, 1) || right < limit(p, -1);
@@ -722,7 +770,35 @@ export function ciscoHeatCourses(set: RomSet) {
           }
           across.push({ at: c.at, boards: stood, row: [placed, row.length - placed] });
         });
+        // A picture between the roads at its road's centre and its lateral, from the course's height to the other
+        // road's, their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height:
+        // hanging from the course's road where the other lies lower, standing on it where higher; at its own size, as
+        // the original draws it where the two roads' rows meet, where it rounds to nothing (K, 2026-12-12). It has
+        // no body.
+        const faceAt = (o: CiscoHeatObject) => {
+          const p = o.position;
+          const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
+          const apart = own!.rise(1, p) + own!.rise(2, p);
+          const place = ciscoHeatPlace(main, o, pixel);
+          const size = place.drawnHeight * upOf(o);
+          const face = faceHeight(apart, size);
+          const height = face.height === 0 ? size : face.height;
+          if (face.height === 0) ownSize.push(p);
+          if (face.capped) capped.push(p);
+          (face.hanging ? hanging : standing).push(height);
+          const sprite = faceOf(o, height);
+          faceUses.add(sprite, stage, o.color, ciscoHeatSpritePalette(main, stage)[o.color]!);
+          return {
+            s: station(p),
+            image: sprite.name,
+            palette: faceUses.paletteOf(sprite.name, stage, o.color),
+            lateral: bend(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral) * ACROSS,
+            groundOffset: face.hanging ? -height : 0,
+            body: null,
+          };
+        };
         return objects[stage]!.plain.flatMap((o) => {
+          if (o.face) return [faceAt(o)];
           const to = moved.get(o);
           // On the street ahead of a corner, which the course does not take, where no place beyond its limit is.
           if (to === null) {
@@ -737,7 +813,11 @@ export function ciscoHeatCourses(set: RomSet) {
             return [];
           }
           const place = ciscoHeatPlace(main, o, pixel);
-          const lift = place.bottom * upOf(o);
+          // At its own road's height: the course's where the course takes it, the other road's where it lies apart
+          // from it (K, 2026-12-11).
+          const rise = own!.rise(o.road, p);
+          if (Math.abs(rise) > PARTED) atOwnHeight++;
+          const lift = place.bottom * upOf(o) + rise;
           const scale = acrossOf(o);
           const board = boards.get(boardOf(o).name);
           // A sprite of its shadow alone, which draws no board.
@@ -844,10 +924,38 @@ export function ciscoHeatCourses(set: RomSet) {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
         bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * upOf(o))),
+        atOwnHeight,
+      },
+      // Where its roads part in height, and the road the course does not take is not pictured: from, to, the road the
+      // course takes, the other road's height over it least and most, metres, and how far apart their centres lie
+      // across, least and most, metres, where the road not taken is drawn, sampled every `PARTED_STEP` positions.
+      parted: heights.parted.map((g) => {
+        const [over, across]: [number[], number[]] = [[], []];
+        for (let p = g.from; p < g.to; p += PARTED_STEP) {
+          over.push(own!.rise(1, p) + own!.rise(2, p));
+          if (p < drawnTo) across.push(Math.abs(plan.beside.lateralAt(p)) * metres);
+        }
+        const span = (v: number[]) => (v.length ? [round1(Math.min(...v)), round1(Math.max(...v))] : [null, null]);
+        return [g.from, g.to, taken.course(g.from), ...span(over), ...span(across)];
+      }),
+      // Where its road is open at a side, its far view showing below the horizon: from, to and the side.
+      openEdges: openEdges.map((e) => [e.from, e.to, e.side < 0 ? 'left' : 'right']),
+      // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
+      // where one is at its own size and where one is held at its most.
+      faces: {
+        count: objects[stage]!.plain.filter((o) => o.face).length,
+        hanging: hanging.length,
+        standing: standing.length,
+        heights: spread([...hanging, ...standing]),
+        ownSize,
+        capped,
       },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
     };
   });
+  // Its pictures between the roads' boards, baked from every course's.
+  const faceBoards = zoomBoards(sprites, faceUses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT);
+  for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
   skyBands.write(outputs);
   return {
     outputs,

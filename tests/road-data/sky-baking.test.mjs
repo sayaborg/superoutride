@@ -113,6 +113,15 @@ test('a sky of no band is its ramp', () => {
   assert.equal(skyRow(sky, 320)[700], 0);
 });
 
+test('a sky that shows its far view below the horizon goes on with its bands, each column as its row above', () => {
+  // Blue, its 2 rows reaching the horizon, over red below it in its left half alone: below them, each column's color.
+  const near = band(1504, () => BLUE);
+  const low = band(1504, (x) => (x < 752 ? RED : TRANSPARENT), { bottom: 3 }, 4);
+  const sky = bakeSky('test', { layers: [near, low], facing: 0, ramp }, 1, null);
+  assert.deepEqual([skyRow(sky, 600)[0], skyRow(sky, 600)[1000]], [RED, BLUE]);
+  assert.equal(skyRow(sky, 0)[1000], GREEN);
+});
+
 test("below its horizon a sky is the farthest ground's color where it first shows", () => {
   const at = (offset) => ({ joint: 'a', offset });
   const strip = (left, right, color, from = 0, to = 100) => ({

@@ -122,7 +122,7 @@ export interface BoardHeights {
   apart(p: number): number;
   /**
    * Where the original's two roads part in height, in order: there the road the course does not take beside it is not
-   * pictured, the far view showing through where the other road leaves no picture (K, 2026-12-11).
+   * pictured (`partedGround`, K, 2026-12-11).
    */
   readonly parted: readonly { readonly from: number; readonly to: number }[];
 }
@@ -270,6 +270,13 @@ export interface BoardStage {
   readonly clearGround: Material;
   /** The lanes' material where the held road's picture gives none. */
   readonly laneGround: Material;
+  /**
+   * Where a road is not pictured as the two part in height (`BoardHeights.parted`), the road not taken too where true:
+   * its ground's color, its outer runs' on each side of its centre, laid in its place beneath the course's road's
+   * picture, with no material (K, 2026-12-11); where false the far view shows through, beside the course's road alone
+   * (BIG RUN's until it is raised again).
+   */
+  readonly partedGround: boolean;
   /** The original's road `road`'s picture across at position `p`, its record there `record`. */
   runsOf(road: RoadNumber, record: RoadPlanRecord, p: number): readonly ColoredRun[];
   /** Its skies' knots and each one's yaw origin in a Section from `s`. */
@@ -718,11 +725,15 @@ export function layBoardCourse(stage: BoardStage) {
       road === 1 &&
       (crossingAt(p) || (streets.some((t) => t.from <= p && p <= t.to) && Math.abs(lateral1.at(p)) < 1e-9))
     );
-  // Whether road `road` is pictured at `p`: where it is drawn, but not where it lies beside the road the course takes
-  // and the original's two roads part in height there.
+  // Whether road `road` is pictured at `p`: where it is drawn, but not where it lies beside the road the course takes,
+  // or is the road not taken where `partedGround`, and the original's two roads part in height there.
   const pictured = (road: RoadNumber, p: number) =>
     drawn(road, p) &&
-    !(p < leavesAt && original(road, p) !== roads.course(p) && heights.parted.some((g) => g.from <= p && p < g.to));
+    !(
+      (p < leavesAt || stage.partedGround) &&
+      original(road, p) !== roads.course(p) &&
+      heights.parted.some((g) => g.from <= p && p < g.to)
+    );
   // The course's limit on a side, LIMIT_UNITS beyond the outermost road's centre there, along its street where two
   // cross.
   const limit = (p: number, side: -1 | 1) => {
@@ -1206,8 +1217,23 @@ export function layBoardCourse(stage: BoardStage) {
         const halves = here.filter((d) => !d.course);
         // The original's second road over its first, whichever is P.
         const [under, over] = original(2, at) === 2 ? ([1, 2] as const) : ([2, 1] as const);
+        // A road not pictured as the two part in height: its ground's color in its place, beneath all.
+        const grounds = ([1, 2] as const).flatMap((road) => {
+          if (!stage.partedGround || !drawn(road, at) || pictured(road, at)) return [];
+          const runs = runsOf(road, at);
+          const [left, right] = [runs[0]!, runs.at(-1)!];
+          return [
+            ...(left.run.pen === null
+              ? []
+              : bandStrips(left.colors, null, null, roadLateral(road, 0), a, b, positionAt)),
+            ...(right.run.pen === null
+              ? []
+              : bandStrips(right.colors, null, roadLateral(road, 0), null, a, b, positionAt)),
+          ];
+        });
         if (!here.some((d) => d.course))
           return [
+            ...grounds,
             ...halves.flatMap((d) => [
               ...streetLayer(d, 'sides'),
               ...streetLayer(d, 'surface'),
@@ -1324,5 +1350,25 @@ export function layBoardCourse(stage: BoardStage) {
       };
     },
   });
-  return { laid, plan, path, station, placed, skyKnots, roads, leavesAt, heights, streets };
+  // Where its road is open at a side, positions: every road drawn there has no picture out to that side, its outer run
+  // clear, so that the far view shows below the horizon; read in each stretch its pictures are cut into, outside the
+  // turns where two streets cross.
+  const openEdges: { from: number; to: number; side: -1 | 1 }[] = [];
+  for (const side of [-1, 1] as const) {
+    const bounds = [0, ...cutsAt, end];
+    bounds.slice(0, -1).forEach((from, k) => {
+      const to = bounds[k + 1]!;
+      const at = (from + to) / 2;
+      const on = ([1, 2] as const).filter((road) => drawn(road, at));
+      const outerRun = (road: RoadNumber) => {
+        const runs = runsOf(road, at);
+        return side < 0 ? runs[0]! : runs.at(-1)!;
+      };
+      if (crossingAt(at) || !on.every((road) => outerRun(road).run.pen === null)) return;
+      const last = openEdges.at(-1);
+      if (last && last.side === side && last.to === from) last.to = to;
+      else openEdges.push({ from, to, side });
+    });
+  }
+  return { laid, plan, path, station, placed, skyKnots, roads, leavesAt, heights, streets, openEdges };
 }

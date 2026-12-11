@@ -1589,6 +1589,10 @@ written (`SkyBandsReport`, `skyGrounds`, `skyBelow`), giving no color of its own
   horizon, the sky going on below it where the original shows its background in place of the ground.
 - A picture shown again over another farthest ground keeps its first's, and no picture is added. The tunnel's inside,
   one color, is not a sky picture and lies outside the rule.
+- **Its far view.** A conversion whose original shows its planes through its road's clear pens below the horizon
+  (CISCO HEAT, K, 2026-12-11) lays its skies with their far view (`SkyBandsReport`'s `farView`): below the horizon
+  each band goes on at the rows its original places it at, and each row no band covers is its column's row above, the
+  last row going on to the sky's bottom; no farthest ground is read and its report gives no `skyBelow`.
 
 Each conversion's report gives what it found (`skyBelow`): the first showings whose sides differ (course, Section and
 station), those with no ground either side, and the pictures shown again over another ground.

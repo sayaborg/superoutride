@@ -24,12 +24,13 @@ export interface CiscoHeatObject {
   readonly height: number;
   /**
    * Its palette entry (its flags' bits 0 to 6), its scale (bits 12 to 14), whether it is mirrored (bit 8), whether its
-   * sprite draws its pen 0 as a shadow (bit 9) and its flags.
+   * sprite draws its pen 0 as a shadow (bit 9), whether it is a picture between the two roads (bit 11) and its flags.
    */
   readonly color: number;
   readonly scale: number;
   readonly mirrored: boolean;
   readonly shadows: boolean;
+  readonly face: boolean;
   readonly flags: number;
 }
 
@@ -43,6 +44,8 @@ const MIRRORED = 0x100;
  * #$1000` to its color's word, M 0xE89C); a kind's routine rewrites its mirroring alone (M 0x28C0C: `andi.w #$feff`).
  */
 const SHADOWS = 0x200;
+/** Its flags' bit that lays its picture between the two roads' rows, its height their difference (M 0xE6FC). */
+const FACE = 0x800;
 /** Its flags' bit that runs its kind's routine each frame (M 0xE110). */
 const ROUTINE = 0x8000;
 /** Its flags' bit that draws its height below its road (M 0xE74A). */
@@ -85,6 +88,7 @@ export function ciscoHeatObjects(main: Uint8Array, stage: number): readonly Cisc
   instruction(main, 0xe616, [0x3a28, 0x0008], "an object's lateral (move.w 8(a0))");
   instruction(main, 0xe746, [0x3a28, 0x000a, 0x0806, 0x000a], "an object's height (move.w $a(a0), btst #10)");
   instruction(main, 0xe2d4, [0x0806, 0x0008], "an object's mirroring (btst #8)");
+  instruction(main, 0xe6fc, [0x0806, 0x000b, 0x6700], "an object between the two roads' rows (btst #11, beq)");
   instruction(main, 0xe882, [0x0806, 0x0009, 0x6700, 0x0006, 0x0045, 0x1000, 0x0246, 0x007f], "an object's shadow");
   instruction(main, 0xe89c, [0x3b45, 0x000e], "an object's sprite's color word (move.w d5, $e(a5))");
   instruction(main, 0x28c08, [0x3c28, 0x000c, 0x0246, 0xfeff, 0x8c43], "a kind's mirroring (andi.w #$feff)");
@@ -106,6 +110,7 @@ export function ciscoHeatObjects(main: Uint8Array, stage: number): readonly Cisc
       scale: scales[(flags & SCALE_BITS) >> SCALE_SHIFT]!,
       mirrored: (flags & MIRRORED) !== 0,
       shadows: (flags & SHADOWS) !== 0,
+      face: (flags & FACE) !== 0,
       flags,
     });
   }
