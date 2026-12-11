@@ -48,7 +48,7 @@ export function liesOn(place: GroundPlace, y: number, d: number): boolean {
 
 /**
  * A shadow placed in one frame: its level's frame, where its texel grid starts on screen and its screen pixels per
- * texel, and the ground it lies on.
+ * texel down and across, and the ground it lies on.
  */
 export interface PlacedShadow extends GroundPlace {
   frame: SpriteFrame;
@@ -57,11 +57,13 @@ export interface PlacedShadow extends GroundPlace {
   left: number;
   top: number;
   scale: number;
+  scaleX: number;
 }
 
 /**
- * Place the shadow of `asset` with its anchor at (`xAnchor`, `yAnchor`) at depth `d`, drawn at `pixelsPerMeter` as the
- * picture is, lying on the ground of `terrain` about it; false when the selected level has no shadow.
+ * Place the shadow of `asset` with its anchor at (`xAnchor`, `yAnchor`) at depth `d`, drawn at `pixelsPerMeter` and its
+ * width at `widthRatio` of that as the picture is, lying on the ground of `terrain` about it; false when the selected
+ * level has no shadow.
  */
 export function placeShadow(
   asset: SpriteAsset,
@@ -71,6 +73,7 @@ export function placeShadow(
   d: number,
   terrain: readonly GroundRow[],
   out: PlacedShadow,
+  widthRatio = 1,
 ): boolean {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const frame = asset.levels[levelIndex]!.shadow;
@@ -79,7 +82,8 @@ export function placeShadow(
   out.frame = frame;
   out.flip = asset.flip === true;
   out.scale = scale;
-  out.left = xAnchor - scale * (frameAnchorX(frame, asset.flip) + 0.5);
+  out.scaleX = scale * widthRatio;
+  out.left = xAnchor - out.scaleX * (frameAnchorX(frame, asset.flip) + 0.5);
   out.top = yAnchor - scale * (frame.anchorY + 0.5);
   placeOnGround(terrain, d, yAnchor, out);
   return true;
@@ -88,7 +92,7 @@ export function placeShadow(
 /**
  * The pixels of one ground row that shadows darken, written to `out` as ascending, disjoint `[start, end)` pixel
  * pairs within `[0, width)`. A shadow lies only on the ground rows it lies on (`liesOn`); there a pixel is darkened when
- * the texel its centre meets, `((x + 0.5 − left) / scale, (y + 0.5 − top) / scale)`, is opaque, a texel's edge
+ * the texel its centre meets, `((x + 0.5 − left) / scaleX, (y + 0.5 − top) / scale)`, is opaque, a texel's edge
  * belonging to the greater texel, read mirrored across the frame when it is flipped.
  */
 export function shadowRowSpans(
@@ -101,16 +105,16 @@ export function shadowRowSpans(
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!liesOn(shadow, row.y, row.d)) continue;
-    const { frame, flip, left, top, scale } = shadow;
+    const { frame, flip, left, top, scale, scaleX } = shadow;
     const texelRow = Math.floor((row.y + 0.5 - top) / scale);
     if (!(texelRow >= 0 && texelRow < frame.height)) continue;
     const base = texelRow * frame.width;
     // The pixels whose centres the frame may hold, one more each side; each pixel's point decides.
     const x0 = Math.max(0, Math.floor(left - 0.5) - 1),
-      x1 = Math.min(width - 1, Math.ceil(left + scale * frame.width) + 1);
+      x1 = Math.min(width - 1, Math.ceil(left + scaleX * frame.width) + 1);
     let start = -1;
     for (let x = x0; x <= x1; x++) {
-      const texel = Math.floor((x + 0.5 - left) / scale);
+      const texel = Math.floor((x + 0.5 - left) / scaleX);
       const opaque =
         texel >= 0 &&
         texel < frame.width &&

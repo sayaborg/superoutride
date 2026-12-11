@@ -85,6 +85,7 @@ export function createRoadPreview() {
     left: 0,
     top: 0,
     scale: 0,
+    scaleX: 0,
     d: 0,
     row: 0,
     dNear: 0,

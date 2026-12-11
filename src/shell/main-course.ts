@@ -7,6 +7,7 @@ import { SLOW_DOWN } from '../race/slow-down.js';
 import { mountSafetyNetControls } from './safety-net-controls.js';
 import { PLANNED_DRIVER } from '../race/planned-driver.js';
 import { mountCameraControls } from './camera-controls.js';
+import { mountBoardControls } from './board-controls.js';
 import { CAMERA_DEFINITION } from '../view/camera-definition.js';
 import { createBrowserDevices } from './driving-shell.js';
 import { createAudioLifecycle } from './audio-lifecycle.js';
@@ -218,6 +219,7 @@ async function startPage(): Promise<void> {
       mountSlowDownControls((utilizations) => (slowDownUtilizations = utilizations));
       mountSafetyNetControls((seconds) => (progressSeconds = seconds));
       mountCameraControls((definition) => (cameraDefinition = definition));
+      mountBoardControls();
     }
 
     // Each vehicle's identity, which records are kept against.

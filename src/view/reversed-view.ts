@@ -125,7 +125,8 @@ export function halfBright(asset: SpriteAsset): SpriteAsset {
  * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent, ground and walls follow
  * the road; the sky stands where it stands, its turn the camera's; a picture stands at its reversed station. Every
  * picture without its own image for each direction is read `mirrored`, standing or lying, as the reversed ruler reads
- * it; a standing one alone, a board seen from behind, is also at `halfBright`. `view` is a forward view.
+ * it; a standing one alone, a board seen from behind, is also at `halfBright`. A course picture's road heading is the
+ * reversed road's, turned half round. `view` is a forward view.
  */
 export function reverseCourseView(view: CourseView): CourseView {
   const road = reverseRoad(view);
@@ -191,6 +192,7 @@ export function reverseCourseView(view: CourseView): CourseView {
     picture: (sprite: CourseSprite, oriented: boolean) => ({
       ...sprite,
       sRender: -sprite.sRender,
+      ...(sprite.heading !== undefined && { heading: wrapAngle(sprite.heading + Math.PI) }),
       asset: oriented ? sprite.asset : mirrored(sprite.asset.lies ? sprite.asset : halfBright(sprite.asset)),
     }),
   });

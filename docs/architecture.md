@@ -585,6 +585,16 @@ A board whose image extends sideways (`extend`, [Image assets](image-assets.md#c
 its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: its full
 size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
 
+A course image stands as a board in the road's section at its base point's station. The projection draws that section
+as one screen row, its lateral extent foreshortened by `cos θ`, θ the road's plan heading there less the camera's yaw;
+the board is drawn across at `cos θ · f/d` px/m and down at `f/d` px/m, its base point where it projects, so a picture
+that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera looking back reads θ
+on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read once, when the picture is placed. Its
+lying rows, its repetitions when it extends sideways and its shadow are drawn at the same width, as is a window's
+picture ([Ground and background](#ground-and-background)); a board seen edge on or from behind, `cos θ ≤ 0`, is not
+drawn. Every other picture keeps its width: a vehicle's, a tire puff's, an explosion's and its pieces', a knocked
+object's once it flies, and an image that all lies.
+
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
 the texel its centre meets ([Sprite read contract](#sprite-read-contract)): a course image has its full size alone, and
@@ -722,10 +732,11 @@ the one the [vehicle picture size selection](#vehicle-picture-size-selection) pi
 Drawn at `p` px/m at its base point, one texel of size `k` spans `p*2^k/40` screen pixels. The anchor is the picture's
 base point; every row of the picture is drawn, those below the anchor included.
 
-Within the size drawn, nothing reduced beforehand and `s` screen pixels a texel, its frame's left and top edges lie at
-`left = xAnchor − s(aX + 0.5)` and `top = yAnchor − s(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and the
-pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/s, (y + 0.5 − top)/s)`, a texel's edge belonging to the greater
-texel; a flipped image reads that texel's column mirrored, and a board extending sideways reads its point within the
+Within the size drawn, nothing reduced beforehand, `sy` screen pixels a texel down and `sx` across (`sx = sy`, but a
+standing board's `sx = sy cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's left and top edges lie at
+`left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and
+the pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/sx, (y + 0.5 − top)/sy)`, a texel's edge belonging to the
+greater texel; a flipped image reads that texel's column mirrored, and a board extending sideways reads its point within the
 image width it falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
 narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.

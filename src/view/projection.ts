@@ -68,3 +68,13 @@ export function pseudoProject(
   out.cameraRightDistance = xRight;
   return out;
 }
+
+/**
+ * The share of its width a board standing across the road's section at a point keeps on screen: the cosine of θ, the
+ * road's plan heading `roadHeading` there less the camera's yaw. A point's section projects to one screen row, its
+ * lateral extent foreshortened by this cosine, and a board standing in it shrinks across by the same share; its height
+ * keeps the projection's scale.
+ */
+export function boardWidthRatio(roadHeading: number, camera: Readonly<Pick<PseudoCamera, 'yaw'>>): number {
+  return Math.cos(roadHeading - camera.yaw);
+}

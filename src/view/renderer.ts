@@ -12,6 +12,7 @@ import { generateTerrainLines, createTerrainWorkspace, type TerrainRenderParamet
 import { selectVehicleSprite, type VehicleSpriteImages } from '../vehicle/vehicle-sprite-set.js';
 import {
   collectVisibleCourseSprites,
+  spriteWidthRatio,
   type CourseSprite,
   type SpriteShadowPlace,
   type VisibleCourseSprite,
@@ -180,7 +181,7 @@ function shownPicture(
   mask: SoftwareSurface,
 ): ShownPicture | null {
   const { x, y, scale } = sprite.projection;
-  const bounds = scaledSpriteBounds(sprite.asset, scale);
+  const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
   const left = Math.max(0, Math.floor(x + bounds.left)),
     right = Math.min(target.width - 1, Math.ceil(x + bounds.right)),
     top = Math.max(0, Math.floor(y + bounds.top)),
@@ -188,7 +189,7 @@ function shownPicture(
   if (left > right || top > bottom) return null;
   for (let row = top; row <= bottom; row++)
     mask.pixels.fill(UNWRITTEN, row * target.width + left, row * target.width + right + 1);
-  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1);
+  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio);
   for (let row = top; row <= bottom; row++)
     for (let i = row * target.width + left, end = row * target.width + right; i <= end; i++)
       if (mask.pixels[i] !== UNWRITTEN && mask.pixels[i] === target.pixels[i])
@@ -197,8 +198,8 @@ function shownPicture(
 }
 
 /**
- * Paint with `paint` every pixel of `target` outside the opening of the window picture `asset` at `x`, `y` and `scale`:
- * its colored texels, as drawn alone into `mask`.
+ * Paint with `paint` every pixel of `target` outside the opening of the window picture `asset` at `x`, `y`, `scale` and
+ * `widthRatio`: its colored texels, as drawn alone into `mask`.
  */
 function paintOutsideWindow(
   target: SoftwareSurface,
@@ -207,10 +208,11 @@ function paintOutsideWindow(
   x: number,
   y: number,
   scale: number,
+  widthRatio: number,
   mask: SoftwareSurface,
 ) {
   const width = target.width;
-  const bounds = scaledSpriteBounds(asset, scale);
+  const bounds = scaledSpriteBounds(asset, scale, widthRatio);
   const left = Math.max(0, Math.floor(x + bounds.left)),
     right = Math.min(width - 1, Math.ceil(x + bounds.right)),
     top = Math.max(0, Math.floor(y + bounds.top)),
@@ -218,7 +220,7 @@ function paintOutsideWindow(
   const open = left <= right && top <= bottom;
   if (open) {
     for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
-    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1);
+    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio);
   }
   for (let row = 0; row < target.height; row++) {
     if (!open || row < top || row > bottom) {
@@ -296,6 +298,7 @@ export function renderDriving(
         projection.x,
         projection.y,
         projection.scale,
+        spriteWidthRatio(picture, renderCamera),
         workspace.windowMask!,
       );
     }
@@ -323,7 +326,7 @@ export function renderDriving(
     pool = workspace.shadowPool,
     anchor = workspace.shadowAnchor;
   shadows.length = 0;
-  const cast = (asset: SpriteAsset, x: number, z: number, s: number, place: SpriteShadowPlace) => {
+  const cast = (asset: SpriteAsset, x: number, z: number, s: number, place: SpriteShadowPlace, widthRatio: number) => {
     anchor.x = x;
     anchor.y = place.y;
     anchor.z = z;
@@ -335,17 +338,18 @@ export function renderDriving(
       left: 0,
       top: 0,
       scale: 0,
+      scaleX: 0,
       d: 0,
       row: 0,
       dNear: 0,
       dFar: 0,
     });
-    if (placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow))
+    if (placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow, widthRatio))
       shadows.push(shadow);
   };
   for (const sprite of sprites)
-    if (sprite.shadow) cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow);
-  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow);
+    if (sprite.shadow) cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow, sprite.widthRatio);
+  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow, 1);
   // Walls reaching the visible interval; each paints a column after every terrain row at its stations.
   const shownWalls = workspace.walls,
     wallX = workspace.wallX,
@@ -383,7 +387,7 @@ export function renderDriving(
 
   const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
     const { x, y, scale } = sprite.projection;
-    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd);
+    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio);
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
   };
@@ -396,7 +400,7 @@ export function renderDriving(
   const drawSprite = (sprite: VisibleCourseSprite, index: number) => {
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
-    const bounds = scaledSpriteBounds(sprite.asset, scale);
+    const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
     const anchorRow = Math.floor(y),
       bottom = Math.min(height - 1, Math.ceil(y + bounds.bottom));
     // The ground the rows below lie on: the merge has drawn every farther terrain row, so the nearer ones start at

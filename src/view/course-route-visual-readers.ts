@@ -1,7 +1,8 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { RouteOccurrence, RouteWindow } from '../course/course-route.js';
 import { routeS, routeSectionS } from '../course/course-route.js';
-import { transformPlanarPoint } from '../core/planar-transform.js';
+import { transformPlanarPoint, type PlanarTransform } from '../core/planar-transform.js';
+import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
 import { createCourseRenderResources } from './course-render-resources.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
@@ -26,6 +27,16 @@ export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[]
     })),
     shareAt,
   );
+}
+
+/** A course picture's place in its occurrence's world: its point and its road heading turned with the Section. */
+function placeInWorld(transform: PlanarTransform, sprite: CourseSprite) {
+  return {
+    ...transformPlanarPoint(transform, sprite),
+    ...(sprite.heading !== undefined && {
+      heading: wrapAngle(sprite.heading + Math.atan2(transform.sine, transform.cosine)),
+    }),
+  };
 }
 
 /** Visual content over the same route ruler as the physical readers. Derived lists change with the route. */
@@ -68,7 +79,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
         .filter(({ sprite }) => route.at(routeS(occurrence, sprite.sRender)) === occurrence)
         .map(({ sprite, knocked, index }) => {
           const place = {
-            ...transformPlanarPoint(occurrence.worldFromSection, sprite),
+            ...placeInWorld(occurrence.worldFromSection, sprite),
             sRender: routeS(occurrence, sprite.sRender),
           };
           const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
@@ -81,7 +92,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
       const picture = sectionReaders(occurrence.section).windows[environment.index];
       if (!picture || route.at(environment.start) !== occurrence) return [];
       const place = {
-        ...transformPlanarPoint(occurrence.worldFromSection, picture),
+        ...placeInWorld(occurrence.worldFromSection, picture),
         sRender: routeS(occurrence, picture.sRender),
       };
       return [
