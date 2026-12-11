@@ -738,7 +738,9 @@ function sectionDocument(l: Laid, section: SectionInput): SectionDocument {
   const vergeAt = (side: 'left' | 'right') => (s: number) => {
     const p = (s + origin) / positionMetres(span.clock);
     const edge = written(p).get(verges[side].lane)![verges[side].side];
-    return span.offset.at(p) + edge * UNIT_METRES + (side === 'left' ? -1 : 1) * section.ground;
+    // The centre as the Section has it, where a cut parts two widths (a fork's 362).
+    const centre = span.offset.at(Math.min(Math.max(p, section.from + 1e-9), section.to - 1e-9));
+    return centre + edge * UNIT_METRES + (side === 'left' ? -1 : 1) * section.ground;
   };
 
   const stations = (p: number) => micrometre(local(p));
@@ -782,8 +784,10 @@ function sectionLanes(
   local: (p: number) => number,
   atStation: (s: number) => CoursePosition,
 ) {
-  // Its lanes as the Section has them: where a cut parts two lane arrangements (a fork's 362), each Section its own.
-  const own = (p: number) => span.lanes(Math.min(Math.max(p, from + 1e-9), to - 1e-9));
+  // Its lanes and centre as the Section has them: where a cut parts two lane arrangements and two widths (a fork's 362),
+  // each Section its own.
+  const inside = (p: number) => Math.min(Math.max(p, from + 1e-9), to - 1e-9);
+  const own = (p: number) => span.lanes(inside(p));
   const knots = [
     ...new Set([
       from,
@@ -806,7 +810,7 @@ function sectionLanes(
     return name.startsWith('m') ? { kind: 'median', width } : { kind: 'lane', id: name, width };
   });
   const centerLateral = lateralLine(
-    knots.map((p) => [micrometre(local(p)), micrometre(span.offset.at(p))]),
+    knots.map((p) => [micrometre(local(p)), micrometre(span.offset.at(inside(p)))]),
     atStation,
   );
   const knotLines = widths.map((w) => laneLinesOf(span, w));

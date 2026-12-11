@@ -86,7 +86,7 @@ fork leads to the next row's stage at the same place and the right road to the o
   heading vector of length 4096 at each position, as many as the word before the path holds bytes (four a position;
   the programs do not read it): 2280 to 2316 a stage, its 1948 and those ahead into the fork. Vectors at segment joins
   differ in length, so only their directions are used. The fork stretch's path is at 0x3A33E, 592 positions, of which
-  a fork piece uses 63 to 431.5; the goal stretches' at 0x3ACA0, 624 positions shared by all five.
+  a fork piece uses 63 to 432 or 433; the goal stretches' at 0x3ACA0, 624 positions shared by all five.
 - **Paths against curves.** Over each curve the path turns by 1/R a position, left where kind 3 says, right where 2
   says (the measured radius within 2.3 % of R in every stage). Every stage's path turns 0° or ±360° over its 1948
   positions and lines up with its curves (`pathOffset`), but for stage 0x38's, which runs 48 positions ahead of them
@@ -632,30 +632,36 @@ The roads are made of pieces, each one shape whatever comes before or after it (
   follows in the same span. COCONUT BEACH starts at 450 with its grid and start objects, after the road's entry ([The
   road's plan](original-road-data.md#the-roads-plan)): 186 m of straight before GO at its start's width, lanes and
   colors, level, the camera's distance behind the car grid's sixteenth slot, 180 m behind GO.
-- **Fork pieces** (`forkSpan`), the fork stretch's 63 to 431.5, where its roads have closed, L (left taken) and R its
+- **Fork pieces** (`forkSpan`), the fork stretch's 63 to where its roads have closed, L (left taken) and R its
   mirror, as the original's (K, 2026-10-24). As the main CPU's program runs the stretch (0x8780 to 0x89B6, read by
-  `readForkStretch`): from 63 the roads part by 8 a position (`cmpi.w #$3F, $260006` at 0x87CA, then `subi.w #$3F, d0`
-  and `asl.w #3, d0` at 0x87E4); past 0x168 (360) the route is chosen and the next stage's background comes in
-  (`cmpi.w #$168, d0` at 0x8832); past 0x300 (768) the road not taken is no longer drawn and the width holds
-  (`cmpi.w #$300, $260314` at 0x8898); from 362, the second curve's end (its curves' last entry), the car is carried 2w
-  across and the roads close by 8 a position to 212, the width the stretch's end sets (`move.w #$D4, $260314` at
-  0x8994), the next stage beginning at about 432 at that width. Here the width parts from w₀
-  to 768, holds, and closes from 362 to 212 at 431.5 (joined as the road's width is). The roads lie w either side of P
-  to 362, and w either side of the V's middle, 1536 on the side taken, from there, left and right alike: the road taken
-  from where the stage left it, the road coming in appearing at 362 2w beyond it. The road not taken leaves on its own
-  curvature, the original's mirror of P: each edge of its picture where it passes in the world, its centre w out from
-  the mirror of P across P's tangent at 63, taken on the road taken's cross-section at each position, drawn until the
-  original stops (768) or until any edge no longer passes once across (its foot along P stops moving on): its outer edge
-  first, 25 or 26 positions on (50 to 52 m, its centre 46 to 64 m out). The piece is two Sections, cut at 362. L's lanes
-  to 362 are a, b, c (taken, centre lane b) | d, e, f: at 63 the stage's (`drivenLanes(w₀)`), a, b, c widening to one
-  lane each and d, e, f narrowing to nothing one after another from the outside; from 362 g, h, i (the road coming in) |
-  m0 | a, b, c, g, h, i widening one after another from the inside from nothing beyond the median 2(w − 212), with a, b,
-  c the next stage's six lanes at 431.5; each lane by 8 a position, each change joined as a width is. R mirrors all: a,
-  b, c | d, e, f (taken, centre lane e), and from 362 d, e, f | m0 | j, k, l (coming in). The ground reaches from each
-  Section's outermost lanes, so it opens outward at 362's Link and closes with d, e, f on the side not taken, its edge
-  the course limit that closes the road not taken; the road not taken's ASPHALT lies within it, cut where its edges
-  cross the ground's edge, and beyond it the road is its colors alone. The fork piece's sky begins to change to the
-  next stage's where the original's width passes 360 (from w₀ = 0 at 108, from 212 at 81.5), and its road's and
+  `readForkStretch`), each tick by the road position's whole part: from 63 the roads part by 8 a position
+  (`cmpi.w #$3F, $260006` at 0x87CA, then `bge`; `subi.w #$3F, d0` and `asl.w #3, d0` at 0x87E4), w = w₀ + 8 × (the
+  position − 63); once w is above 0x168 (360) the route is chosen and the next stage's background comes in
+  (`cmpi.w #$168, d0` at 0x8832, then `ble`); once it is above 0x300 (768) the road not taken is no longer drawn and
+  the width holds at that value (`cmpi.w #$300, $260314` at 0x8898, then `bgt`): 776 from w₀ = 0, 770 from 162 and 772
+  from 212; from 362, the second curve's end (its curves' last entry), the car is carried twice the width held across
+  (0x890A) and the program keeps the width held shifted right by 3 (`asr.w #3, d0` at 0x893A), the width at each
+  position after that less the positions since, shifted left by 3 again (`asl.w #3, d0` at 0x8982), down by 8 a
+  position from 776 or 768, until it is 212 or less (`cmpi.w #$D4, d0` at 0x8984, then `ble`), where it is 212, the
+  width the stretch's end sets (`move.w #$D4, $260314` at 0x8994). The stretch ends there, at 362 + ⌊w ÷ 8⌋ − 26, 433
+  from w₀ = 0 and 432 from 162 or 212, and the next stage begins at 212. The width is laid straight between these whole
+  positions' values, jumping at 362 from the width held to its closing's first (a Section's cut). The roads lie w
+  either side of P to 362, and w either side of the V's middle, twice the width held on the side taken, from there,
+  left and right alike: the road taken from where the stage left it, the road coming in appearing at 362 twice the
+  width held beyond it. The road not taken leaves on its own curvature, the original's mirror of P: each edge of its
+  picture where it passes in the world, its centre w out from the mirror of P across P's tangent at 63, taken on the
+  road taken's cross-section at each position, drawn until the original stops (where the width holds) or until any
+  edge no longer passes once across (its foot along P stops moving on): its outer edge first, 25 or 26 positions on
+  (50 to 52 m, its centre 46 to 64 m out). The piece is two Sections, cut at 362. L's lanes to 362 are a, b, c (taken,
+  centre lane b) | d, e, f: at 63 the stage's (`drivenLanes(w₀)`), a, b, c widening to one lane each and d, e, f
+  narrowing to nothing one after another from the outside; from 362 g, h, i (the road coming in) | m0 | a, b, c, g, h,
+  i widening one after another from the inside from nothing beyond the median 2(w − 212), with a, b, c the next
+  stage's six lanes at the stretch's end; each lane by 8 a position, straight. R mirrors all: a, b, c | d, e, f (taken,
+  centre lane e), and from 362 d, e, f | m0 | j, k, l (coming in). The ground reaches from each Section's outermost
+  lanes, so it opens outward at 362's Link and closes with d, e, f on the side not taken, its edge the course limit
+  that closes the road not taken; the road not taken's ASPHALT lies within it, cut where its edges cross the ground's
+  edge, and beyond it the road is its colors alone. The fork piece's sky begins to change to the next stage's where
+  the original's width is first above 360 (from w₀ = 0 at 109, at 368; from 212 at 82, at 364), and its road's and
   ground's colors with it, over the change's 260.44 m (Skies, [Sky baking](original-road-data.md#sky-baking)). Entering a fork piece L leaves the stage by lane b, R by e; leaving, L by b and R by e, the road
   taken's middle lane, so the side taken enters the next stage's d, e, f (L), its centre lane e, or a, b, c (R), its
   centre lane b.
@@ -664,13 +670,16 @@ The roads are made of pieces, each one shape whatever comes before or after it (
   its stage in one span: the original's road past its GOAL to where its table ends (K, 2026-10-28). Each stage of row 5
   ends in the goal its place in the stage table numbers (the byte at 0xE4EC + its place, 0x8A04's `move.b (a0, d0.w)`):
   VINEYARD A (4), DEATH VALLEY B (3), DESOLATION HILL C (2), AUTOBAHN D (1), LAKESIDE E (0). The stage's last width w₀
-  holds to 182; from there the roads part by 8 a position to 768 (the roads' parting, `s_r` the position r of it; 0x8A7A, 0x8AA6 and 0x8AF6, as the fork's), the
+  holds to 182; from there the roads part by 8 a position until the width is above 768, where it holds at that value
+  (the roads' parting, `s_r` the position r of it; `cmpi.w #$B6, $260006` at 0x8A7A, then `bge`; 0x8AA6; and
+  `cmpi.w #$300, $260314` at 0x8AF6, then `bgt`: the fork's comparisons), the
   left road taken w left of P with its lanes a, b, c widening to one lane each and d, e, f narrowing to nothing from the
   outside as at a fork's L, the right road, not taken, leaving on its own curvature as at a fork (drawn 34 or 35
   positions on, 68 to 70 m); where the goal's width point acts, taken after its height points (A, B, D and E, whose
   second height point is at 182, from there), the width then closes at 256 × 16 / 303 units a position to 0, the road
   taken coming back to P with its three lanes; at C (taken at 162, where the width is still DESOLATION HILL's 0, its
-  target, so no change) it stays 768 to 624. The goal's height points run their tables; its scenery stands.
+  target, so no change) it stays at the width held, 776, to 624. The goal's height points run their tables; its scenery
+  stands.
 
 ### OUTRUN's roads
 
@@ -678,8 +687,8 @@ Each road (`outrunRoad`) is a LINEAR course of pieces: the first row's stage, CO
 counted from the left, right to the one after it), and the last stage with its goal. Each span is laid in the world
 after the one before, the next's centre lane's centre on the Link's lane's centre:
 
-- **Sections.** A fork piece is two Sections, cut at 362, where the original carries the car 2w (the centre lane changes
-  at its ends). A last stage entered from the left is two: its finish stands at the stage's end, 1948, and the cut at
+- **Sections.** A fork piece is two Sections, cut at 362, where the original carries the car twice the width held
+  (the centre lane changes at its ends) and the width jumps to its closing's first value. A last stage entered from the left is two: its finish stands at the stage's end, 1948, and the cut at
   the last position more than `GATE_ROOM` (2 m) before it ([Sections' cuts](original-road-data.md#sections-cuts)), 1947
   (2.0027 m before); its
   centre lane e before and b after, since the goal's road taken is the left one; they join by lane b. A span is

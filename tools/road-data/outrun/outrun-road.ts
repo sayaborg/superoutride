@@ -59,7 +59,7 @@ export const OUTRUN_HEIGHT_TABLES = 0x220a;
 /**
  * A sub CPU road path at `address`, its entries as many as the word before it holds bytes (four an entry), which the
  * programs do not read: a stage's 2280 to 2316, the stage's 1948 and those ahead; the fork stretch's 592, of which a
- * fork piece uses 63 to 431.5; the goal stretches' 624, shared by the five.
+ * fork piece uses 63 to 432 or 433; the goal stretches' 624, shared by the five.
  */
 function roadPath(sub: Uint8Array, address: number): Path {
   const bytes = word(sub, address - 2);
@@ -158,9 +158,10 @@ export function readStage({ main, sub }: OutrunPrograms, number: number): Stage 
 }
 
 /**
- * How the main CPU runs a stretch whose roads part: from road position `parts` the road width is the width the stretch
- * began at plus (the position − `parts`) shifted left, `spread` units a position, until it passes `apart`, where the
- * road not taken is no longer drawn and the width holds.
+ * How the main CPU runs a stretch whose roads part, by the road position's whole part: from the first position at or
+ * after `parts` the road width is the width the stretch began at plus (the position − `parts`) shifted left, `spread`
+ * units a position, until a value passes `apart` (is above it), where the road not taken is no longer drawn and the
+ * width holds at that value.
  */
 export interface Parting {
   readonly parts: number;
@@ -168,15 +169,20 @@ export interface Parting {
   readonly apart: number;
 }
 
+/** The 68000's branches a comparison takes, a word's displacement after each: greater or equal, greater, less or equal. */
+const BGE = 0x6c00;
+const BGT = 0x6e00;
+const BLE = 0x6f00;
+
 /**
- * A parting's instructions, checked: its start (`cmpi.w #parts, $260006`), its spread (`subi.w #parts, d0` then `asl.w
- * #n, d0`) and its end (`cmpi.w #apart, $260314`).
+ * A parting's instructions, checked: its start (`cmpi.w #parts, $260006`, then `bge`), its spread (`subi.w #parts, d0`
+ * then `asl.w #n, d0`) and its end (`cmpi.w #apart, $260314`, then `bgt`).
  */
 function readParting(main: Uint8Array, [start, spread, end]: readonly [number, number, number], what: string): Parting {
-  const [parts] = instruction(main, start, [0x0c79, null, 0x0026, 0x0006], `the ${what}'s parting`);
+  const [parts] = instruction(main, start, [0x0c79, null, 0x0026, 0x0006, BGE], `the ${what}'s parting`);
   const [less, shift] = instruction(main, spread, [0x0440, null, null], `the ${what}'s spread`);
   if (less !== parts) throw romDiffers(`The ${what}'s spread is not as read`);
-  const [apart] = instruction(main, end, [0x0c79, null, 0x0026, 0x0314], `the ${what}'s roads apart`);
+  const [apart] = instruction(main, end, [0x0c79, null, 0x0026, 0x0314, BGT], `the ${what}'s roads apart`);
   return { parts: parts!, spread: 2 ** shiftCount(shift!, 0xe140, `${what}'s spread`), apart: apart! };
 }
 
@@ -184,21 +190,36 @@ function readParting(main: Uint8Array, [start, spread, end]: readonly [number, n
 export interface ForkStretch extends Stretch {
   readonly path: Path;
   /**
-   * Its parting from 63 by 8 a position to 0x300 (768; 0x87CA, 0x87E4, 0x8898); the route chosen, and the next stage's
-   * sky wiping in, where the width passes `chosen`, 0x168 (360; `cmpi.w #$168, d0` at 0x8832); the roads closing from
-   * `closes`, where its curves end, 362 (their last entry's position): there the original carries the car 2w across,
-   * the road coming in appearing 2w beyond the road taken; the roads closed at `touching`, 0xD4 (212), the width the
-   * stretch's end sets and the next stage begins at (`move.w #$D4, $260314` at 0x8994), two roads touching as one of six
-   * equal lanes.
+   * Its parting from 63 by 8 a position until the width passes 0x300 (768; 0x87CA, 0x87E4, 0x8898); the route chosen,
+   * and the next stage's sky wiping in, where the width passes `chosen`, 0x168 (360; `cmpi.w #$168, d0`, then `ble`, at
+   * 0x8832); the roads closing from `closes`, where its curves end, 362 (their last entry's position): there the
+   * original carries the car twice the width held across, the road coming in appearing as far beyond the road taken,
+   * and keeps the width held shifted right by `closeShift`, 3 (`asr.w #3, d0` at 0x893A); each position after, the
+   * width is that less the positions since, shifted left by `closeShift` again (`asl.w #3, d0` at 0x8982), until a value
+   * is `touching` or less (`cmpi.w #$D4, d0`, then `ble`, at 0x8984), where it is `touching`, 0xD4 (212), the width
+   * the stretch's end sets and the next stage begins at (`move.w #$D4, $260314` at 0x8994), two roads touching as one
+   * of six equal lanes.
    */
-  readonly rules: Parting & { readonly chosen: number; readonly closes: number; readonly touching: number };
+  readonly rules: Parting & {
+    readonly chosen: number;
+    readonly closes: number;
+    readonly closeShift: number;
+    readonly touching: number;
+  };
 }
 
 /** The fork stretch: its tables' addresses at 0x1DFA4, its road path on the sub CPU, its rules. */
 export function readForkStretch({ main, sub }: OutrunPrograms): ForkStretch {
   const tables = stretch(main, long(main, FORK_STRETCH), long(main, FORK_STRETCH + 4), long(main, FORK_STRETCH + 8));
-  const [chosen] = instruction(main, 0x8832, [0x0c40, null], 'the route chosen');
+  const [chosen] = instruction(main, 0x8832, [0x0c40, null, BLE], 'the route chosen');
+  const [kept] = instruction(main, 0x893a, [null], 'the width held, shifted');
+  const [closing] = instruction(main, 0x8982, [null], "the roads' width closing");
+  const closeShift = shiftCount(kept!, 0xe040, 'width held');
+  if (shiftCount(closing!, 0xe140, "roads' width closing") !== closeShift)
+    throw romDiffers("The roads' width closes by a shift other than the one it is held by");
+  const [least] = instruction(main, 0x8984, [0x0c40, null, BLE], "the roads' width closed");
   const [touching] = instruction(main, 0x8994, [0x33fc, null, 0x0026, 0x0314], "the roads' width closed");
+  if (least !== touching) throw romDiffers("The roads' width closes to a width other than the one it sets");
   return {
     ...tables,
     path: roadPath(sub, FORK_PATH),
@@ -206,6 +227,7 @@ export function readForkStretch({ main, sub }: OutrunPrograms): ForkStretch {
       ...readParting(main, [0x87ca, 0x87e4, 0x8898], 'fork'),
       chosen: chosen!,
       closes: tables.curves.at(-1)!.position,
+      closeShift,
       touching: touching!,
     },
   };
@@ -213,7 +235,8 @@ export function readForkStretch({ main, sub }: OutrunPrograms): ForkStretch {
 
 /**
  * The five goal stretches: their blocks' addresses at 0xE514, each block its tables' addresses; their road path; their
- * parting, from 182 by 8 a position to 0x300 (768; 0x8A7A, 0x8AA6, 0x8AF6).
+ * parting, from 182 by 8 a position until the width passes 0x300 (768; 0x8A7A, 0x8AA6, 0x8AF6), compared as the fork
+ * stretch's parting is.
  */
 export function readGoalStretches({ main, sub }: OutrunPrograms): {
   stretches: Stretch[];

@@ -16,7 +16,11 @@ export function slicePiece(q: LinearPiece, from: number, to: number, shift = 0):
   return { from: from - shift, to: to - shift, a: valueAt(q, from - q.from), b: q.b };
 }
 
-/** A continuous function of the road position made of straight pieces, constant beyond its ends. */
+/**
+ * A function of the road position made of straight pieces, constant beyond its ends: continuous, but where a piece
+ * begins at another value than the one before it ends (OUTRUN's fork closing at 362), a jump, its value there the later
+ * piece's.
+ */
 export class PiecewiseLinear {
   constructor(readonly pieces: readonly LinearPiece[]) {
     requireInput(pieces.length > 0, '/widths', 'A function has at least one piece');

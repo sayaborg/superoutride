@@ -32,10 +32,34 @@ import {
   type WidthHeightPoint,
 } from '../out-run-hardware/road-tables.js';
 
-/** Where a fork piece ends, the fork stretch's: where its roads have closed. */
-const forkEnd = ({ closes, apart, spread, touching }: ForkStretch['rules']) => closes + (apart - touching) / spread;
-/** The middle of the V the road coming in closes, units from P on the side taken: twice the roads' 768 apart. */
-const vMiddle = ({ apart }: ForkStretch['rules']) => 2 * apart;
+/** The whole positions after its start at which a parting's width from `w0` first passes `beyond`, is above it. */
+const passing = ({ spread }: Parting, w0: number, beyond: number) =>
+  Math.max(0, Math.floor((beyond - w0) / spread) + 1);
+
+/**
+ * A parting from width `w0` on whole positions after its start (its `parts`): its width straight between them until
+ * it first passes `apart`, at `apart` positions on, where it holds at `held`.
+ */
+function partingWidth(parting: Parting, w0: number) {
+  const apart = passing(parting, w0, parting.apart);
+  return { apart, held: w0 + parting.spread * apart };
+}
+
+/**
+ * The fork stretch's roads closing from `closes` with `held` the width held: the width held shifted right by the
+ * rule's `closeShift`, less each whole position since, shifted left again, until it is `touching` or less, where it is
+ * `touching` and the stretch ends (`ends` positions after `closes`); its widths there straight between those
+ * positions, from its first at `closes`.
+ */
+function closing(rules: ForkStretch['rules'], held: number) {
+  const step = 2 ** rules.closeShift;
+  const kept = Math.floor(held / step);
+  const ends = Math.max(1, Math.ceil(kept - rules.touching / step));
+  const knots: [number, number][] = [[0, kept * step]];
+  if (ends > 1) knots.push([ends - 1, (kept - ends + 1) * step]);
+  knots.push([ends, rules.touching]);
+  return { ends, knots };
+}
 
 /** A line `units` right of lane `lane`'s `side`: where a road's centre is held. */
 export interface LaneRef {
@@ -323,16 +347,19 @@ export function stageSpan(
 }
 
 /**
- * A fork piece, the fork stretch from 63 to 431.5 as the side taken sees it, `side` −1 left (L) or 1 right (R, L's
- * mirror), as the original's (K, 2026-10-24). The width parts from the stage's last, w₀, by 8 a position from 63 to 768,
- * holds, and from 362 closes by 8 to 212 at 431.5. The roads are w either side of P to 362, and w either side of the V's
- * middle, 1536 on the side taken, from there, where the road coming in appears 2w beyond the road taken; the road not
- * taken leaves on its own curvature (`leaving`) until the original stops drawing it (768). The piece is two Sections, cut
- * at 362. L's lanes to 362 are a, b, c (taken, centre lane b) | d, e, f: at 63 the stage's, a, b, c widening to one
- * lane each and d, e, f narrowing to nothing one after another from the outside; from 362 g, h, i (coming in) | m0 |
- * a, b, c, g, h, i widening one after another from the inside, the median and the lanes beside it by the lanes' rule
- * (`drivenLanes`), six lanes with a, b, c at 431.5; each lane by 8 a position. R's are the mirror: a, b, c | d, e, f (taken, centre lane e), and from 362 d, e, f |
- * m0 | j, k, l (coming in).
+ * A fork piece, the fork stretch from 63 to its end as the side taken sees it, `side` −1 left (L) or 1 right (R, L's
+ * mirror), as the original's (K, 2026-10-24), by its program's comparisons on whole positions (`partingWidth`, `closing`).
+ * The width parts from the stage's last, w₀, by 8 a position from 63 until it passes 768, where it holds at that value
+ * (776, 770 or 772 from 0, 162 or 212); from 362 it closes from the width held less its last three bits by 8 a
+ * position, 212 where that is 212 or less, at the stretch's end (433, 432 or 432). The roads are w either side of P to
+ * 362, and from there w either side of the V's middle, twice the width held on the side taken, where the road coming in
+ * appears twice the width held beyond the road taken; the road not taken leaves on its own curvature (`leaving`) until
+ * the original stops drawing it, where the width holds. The piece is two Sections, cut at 362, where the width jumps
+ * to its closing's first value. L's lanes to 362 are a, b, c (taken, centre lane b) | d, e, f: at 63 the stage's, a,
+ * b, c widening to one lane each and d, e, f narrowing to nothing one after another from the outside; from 362 g, h, i
+ * (coming in) | m0 | a, b, c, g, h, i widening one after another from the inside, the median and the lanes beside it
+ * by the lanes' rule (`drivenLanes`), six lanes with a, b, c at its end; each lane by 8 a position. R's are the
+ * mirror: a, b, c | d, e, f (taken, centre lane e), and from 362 d, e, f | m0 | j, k, l (coming in).
  */
 export function forkSpan(
   fork: ForkStretch,
@@ -345,19 +372,21 @@ export function forkSpan(
   const { rules } = fork;
   const start = rules.parts;
   const at = (p: number) => p - start;
-  const end = forkEnd(rules);
-  const length = end - start;
   const comesIn = at(rules.closes);
-  const apart = at(start + (rules.apart - w0) / rules.spread);
-  const width = levelBeyond(
-    [
-      [0, w0],
-      [apart, rules.apart],
-      [comesIn, rules.apart],
-      [length, rules.touching],
-    ],
-    length,
-  );
+  const { apart, held } = partingWidth(rules, w0);
+  const closed = closing(rules, held);
+  const length = comesIn + closed.ends;
+  // The width parted and held to 362, then closing from there: a jump at the Sections' cut.
+  const width = new PiecewiseLinear([
+    ...levelBeyond(
+      [
+        [0, w0],
+        [apart, held],
+      ],
+      comesIn,
+    ).pieces,
+    ...straightThrough(closed.knots.map(([p, w]) => [comesIn + p, w] as const)).pieces,
+  ]);
   const left = side < 0;
   const parted = partedLanes(w0, side, 0, rules.spread);
   const coming = inTurn(
@@ -377,20 +406,20 @@ export function forkSpan(
     for (const l of inner) timed.set(l, timed.get(l)! + c - LANE);
     return timed.set('m0', m);
   };
-  // The road taken's centre from P: w on its side to 362, then w back from the V's middle.
-  const middle = vMiddle(rules);
+  // The road taken's centre from P: w on its side to 362, then w back from the V's middle, twice the width held out.
+  const middle = 2 * held;
   const taken = (p: number) => side * (p < comesIn ? width.at(p) : middle - width.at(p));
   const centreLane = left ? 'b' : 'e';
   const ruled = width.map((w) => w, LANE_RULE_WIDTHS).breaks.filter((p) => p > comesIn);
   const breaks = [...parted.breaks, ...coming.breaks, ...ruled];
   const span = { width, lanes };
   // The route is chosen, and the sky wipes in, where the original's width passes 360.
-  const chosen = (rules.chosen - w0) / rules.spread;
+  const chosen = passing(rules, w0, rules.chosen);
   return {
     clock,
     length,
     choice: { parts: 0, side },
-    headings: mirrored(headingsOver(fork.path, start, end), side),
+    headings: mirrored(headingsOver(fork.path, start, rules.closes + closed.ends), side),
     width,
     offset: new PiecewiseLinear([
       ...takenOffset(span, centreLane, side, taken, [0, comesIn], breaks).pieces,
@@ -465,7 +494,8 @@ function goalSpan(stage: Stage, goal: GoalOptions, start: number, centre: 'b' | 
   const w0 = knots.at(-1)![1];
   const parting = goal.parting;
   const parts = at(parting.parts);
-  const apart = at(parting.parts + (parting.apart - w0) / parting.spread);
+  const { apart: apartAfter, held } = partingWidth(parting, w0);
+  const apart = parts + apartAfter;
   const taken = takenAt(goal.stretch.widthsHeights);
   const heights = taken.filter((p) => p.kind === 0);
   const point = taken.find((p) => p.kind !== 0)!;
@@ -473,8 +503,8 @@ function goalSpan(stage: Stage, goal: GoalOptions, start: number, centre: 'b' | 
   const begun = point.position > parting.parts || (point.position === parting.parts && point.late === true);
   const closes = begun || w0 !== point.value;
   const rate = Math.abs(point.speed) * widthRate(clock);
-  knots.push([parts, w0], [apart, parting.apart]);
-  const returned = apart + (parting.apart - point.value) / rate;
+  knots.push([parts, w0], [apart, held]);
+  const returned = apart + (held - point.value) / rate;
   if (closes) knots.push([returned, point.value]);
   knots.push([length, knots.at(-1)![1]]);
   const width = levelBeyond(knots, length);
