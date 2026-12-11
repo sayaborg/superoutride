@@ -11,6 +11,7 @@ import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Band, Material } from '../shared/road-surface.js';
 import type { Lateral } from '../../../src/course/course-document.js';
 import { RECORD_METRES } from './chase-hq-plan.js';
+import { nearestRow } from './chase-hq-road-picture.js';
 import { POSITION_METRES, type ChaseHqRecord, type ChaseHqScale } from './chase-hq-road.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
@@ -29,13 +30,27 @@ const FORK = 3;
 /**
  * The lanes as the sub program draws them: a mask's slots a lane each (M 0x8148); a change to a record's mask taken
  * over the 0x1000 positions ending at its record (S 0x3D88 to 0x3D92), at once where it or the record before begins or
- * ends a second road or its kind is 7 (S 0x3E58 to 0x3E60).
+ * ends a second road or its kind is 7 (S 0x3E58 to 0x3E60). Over its stretch a side's edge moves by its row's entry of
+ * the change table (S 0x3D36) each 0x20 positions (S 0x3D96), times the lanes it moves (S 0x3DC0 to 0x3E1C): the
+ * change's shape the nearest row's entries (S 0x3D46, the last of the rows), each its share of a lane's pixels there
+ * (S 0x9D2) at the middle of its 0x20 positions, the record's new mask its whole lane.
  */
 export function maskLanes(scale: ChaseHqScale, sub: Uint8Array): MaskLanes & { readonly smoothing: number } {
   instruction(sub, 0x3d8a, [0x0247, 0x1fe0], "a change's stretch's positions (andi.w #$1fe0)");
   const [stretch] = instruction(sub, 0x3d8e, [0x0c47, null], "a change's stretch (cmpi.w)");
   instruction(sub, 0x3e58, [0x0c13, UNSMOOTHED], 'a record of no smoothing (cmpi.b #7)');
   instruction(sub, 0x3e60, [0x0201, 0x0003], "a record's second road (andi.b #3)");
+  const [high, low] = instruction(sub, 0x3d36, [0x4bf9, null, null], 'the change table (lea)');
+  const table = high * 0x10000 + low;
+  const [last] = instruction(sub, 0x3d46, [0x303c, null], "the change table's last row (move.w)");
+  const [row] = instruction(sub, 0x3d4a, [0x3a3c, null], "the change table's row (move.w)");
+  const step = shiftCount(instruction(sub, 0x3d96, [null], "a change's step (lsr.w)")[0], 0xe048, "a change's step");
+  instruction(sub, 0x3dc0, [0x0247, row - 1], "a change's entry (andi.w)");
+  if (stretch !== row << step) throw romDiffers("The change table's row is not its stretch's steps");
+  const { lanePixels } = nearestRow(sub);
+  const entries = Array.from(sub.subarray(table + last * row, table + (last + 1) * row));
+  if (entries.some((e, k) => e > lanePixels || (k > 0 && e < entries[k - 1]!)))
+    throw romDiffers("The change table's nearest row does not move a lane's pixels outward");
   return {
     names: LANES,
     bits: BITS,
@@ -43,6 +58,7 @@ export function maskLanes(scale: ChaseHqScale, sub: Uint8Array): MaskLanes & { r
     width: scale.lane,
     placement: 'ending',
     perLane: false,
+    shape: [[0, 0] as const, ...entries.map((e, k) => [(k + 0.5) / row, e / lanePixels] as const), [1, 1] as const],
     smoothing: stretch * POSITION_METRES,
   };
 }

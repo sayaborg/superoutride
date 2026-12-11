@@ -1,7 +1,8 @@
 /**
  * Lanes by a mask ([Lanes by a mask](../../../docs/original-road-data.md#lanes-by-a-mask)): a road whose original sets
  * its lane slots by a mask's bits, laid as OUTRUN's lanes, each its slot's width where its bit is set, each side's
- * edge moving straight over the stretch its original takes, each lane's width straight between its points.
+ * edge moving by its original's shape over the stretch its original takes, each lane's width straight between its
+ * points.
  */
 import { contractUnmet } from './conversion-errors.js';
 import { levelBeyond } from './piecewise-linear.js';
@@ -23,6 +24,11 @@ export interface MaskLanes {
    * where it stands, or its whole stretch's.
    */
   readonly perLane: boolean;
+  /**
+   * How far a side's edge has moved over a change's stretch: points `[share of the stretch, share of the move]`, from
+   * `[0, 0]` to `[1, 1]`, the edge straight between them.
+   */
+  readonly shape: readonly (readonly [number, number])[];
 }
 
 /** A change to mask `mask` at its record's start `at` (a station, metres), of length `length`; of none a jump. */
@@ -71,59 +77,6 @@ function sidesOf(lanes: MaskLanes, mask: number): [number, number] {
   return [side(lanes.centre - 1, -1), side(lanes.centre, 1)];
 }
 
-/**
- * Each lane's width along the road, mask `first` from station `start`, then each change in `changes` in order, each
- * side's edge moving straight from the old mask's lanes to the new's over the change's stretch, each lane's width
- * straight as the edge crosses it, straight between its points. A jump lies at one of `cuts`
- * (Sections' cuts), where its lanes' next pieces start, or the conversion stops.
- */
-export function laneWidths(
-  lanes: MaskLanes,
-  start: number,
-  first: number,
-  changes: readonly MaskChange[],
-  cuts: readonly number[],
-) {
-  if (lanes.perLane) return movingEdges(lanes, start, first, changes, cuts);
-  let sides = sidesOf(lanes, first);
-  const slot = (k: number): [side: 0 | 1, from: number] =>
-    k < lanes.centre ? [0, lanes.centre - 1 - k] : [1, k - lanes.centre];
-  const widthOf = (k: number, counts: readonly number[]) => {
-    const [side, i] = slot(k);
-    return i < counts[side]! ? lanes.width : 0;
-  };
-  const runs = lanes.names.map((_, k): Knot[][] => [[[start, widthOf(k, sides)]]]);
-  for (const change of changes) {
-    const next = sidesOf(lanes, change.mask);
-    lanes.names.forEach((_, k) => {
-      const [side, i] = slot(k);
-      const [n0, n1] = [sides[side]!, next[side]!];
-      if (widthOf(k, sides) === widthOf(k, next)) return;
-      const total = lanes.perLane ? change.length * Math.abs(n1 - n0) : change.length;
-      const from = lanes.placement === 'ending' ? change.at - total : change.at;
-      // The fractions of the stretch over which the side's edge crosses this lane.
-      const [f0, f1] = n1 > n0 ? [i - n0, i + 1 - n0] : [n0 - i - 1, n0 - i];
-      const [s0, s1] = [from + (total * f0) / Math.abs(n1 - n0), from + (total * f1) / Math.abs(n1 - n0)];
-      const run = runs[k]!;
-      const knots = run.at(-1)!;
-      const [last, value] = knots.at(-1)!;
-      if (s0 < last) throw contractUnmet(`Lane ${lanes.names[k]}'s mask changes overlap at ${s0} m`);
-      if (s1 === s0) {
-        if (!cuts.includes(s0)) throw contractUnmet(`Lane ${lanes.names[k]}'s mask jumps at ${s0} m, inside a Section`);
-        run.push([[s0, widthOf(k, next)]]);
-        return;
-      }
-      if (s0 > last) knots.push([s0, value]);
-      knots.push([s1, widthOf(k, next)]);
-    });
-    sides = next;
-  }
-  return lanes.names.map((lane, k) => ({
-    lane,
-    pieces: runs[k]!.map(widthPiece),
-  }));
-}
-
 /** A side's edge along the road: its stations and its lanes out from P there, straight between, a jump two at one. */
 type Edge = [station: number, lanes: number][];
 
@@ -139,12 +92,13 @@ function edgeAt(edge: Edge, s: number): number {
 }
 
 /**
- * Each lane's width along the road where a side's edge moves a lane over a change's length (`perLane`): from where it
- * stands at a change's start toward the change's mask's lanes, a newer change taking over one still moving; a change
- * of no length a jump. Each lane's width goes straight as the edge crosses it, straight between its points; a jump
- * lies at one of `cuts`, where the lane's next piece starts, or the conversion stops.
+ * Each lane's width along the road, mask `first` from station `start`, then each change in `changes` in order: each
+ * side's edge moving from where it stands at the change's stretch's start to the change's mask's lanes, by the
+ * original's shape over the stretch (its length a lane's where `perLane`, a newer change taking over one still moving),
+ * a change of no length a jump. Each lane's width goes straight as the edge crosses it, straight between its points; a
+ * jump lies at one of `cuts` (Sections' cuts), where the lane's next piece starts, or the conversion stops.
  */
-function movingEdges(
+export function laneWidths(
   lanes: MaskLanes,
   start: number,
   first: number,
@@ -153,13 +107,15 @@ function movingEdges(
 ) {
   const [left, right] = sidesOf(lanes, first);
   const edges: [Edge, Edge] = [[[start, left]], [[start, right]]];
+  const stretch = (change: MaskChange, lanesMoved: number) =>
+    lanes.perLane ? change.length * lanesMoved : change.length;
   for (const change of changes) {
     const next = sidesOf(lanes, change.mask);
     edges.forEach((edge, side) => {
       const [last] = edge.at(-1)!;
       const from =
         lanes.placement === 'ending'
-          ? change.at - change.length * Math.abs(next[side]! - edgeAt(edge, last))
+          ? change.at - stretch(change, Math.abs(next[side]! - edgeAt(edge, last)))
           : change.at;
       if (from < last && lanes.placement === 'ending')
         throw contractUnmet(`The mask's changes on a side overlap at ${from} m`);
@@ -167,7 +123,10 @@ function movingEdges(
       if (stands === next[side]) return;
       while (edge.length > 1 && edge.at(-1)![0] > from) edge.pop();
       if (edge.at(-1)![0] < from) edge.push([from, stands]);
-      edge.push([from + change.length * Math.abs(next[side]! - stands), next[side]!]);
+      const length = stretch(change, Math.abs(next[side]! - stands));
+      if (length === 0) edge.push([from, next[side]!]);
+      else
+        for (const [t, f] of lanes.shape.slice(1)) edge.push([from + length * t, stands + (next[side]! - stands) * f]);
     });
   }
   return lanes.names.map((lane, k) => {

@@ -69,7 +69,10 @@ function laneChange(main: Uint8Array) {
   return (section: number) => (section === GOAL ? metres / 2 : metres);
 }
 
-/** The lanes as the main program draws them: a mask's slots a lane each, each side's edge moving a lane at a time. */
+/**
+ * The lanes as the main program draws them: a mask's slots a lane each, each side's edge moving a lane at a time,
+ * straight.
+ */
 export function maskLanes(sub: Uint8Array): MaskLanes {
   return {
     names: LANES,
@@ -78,6 +81,10 @@ export function maskLanes(sub: Uint8Array): MaskLanes {
     width: laneLaterals(sub) * lateralMetres(sub),
     placement: 'starting',
     perLane: true,
+    shape: [
+      [0, 0],
+      [1, 1],
+    ],
   };
 }
 

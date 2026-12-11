@@ -40,8 +40,12 @@ Read with the research commands and `cpu-68000`; MAME's driver (commit 9c0b6db1)
   `cpu-68000` with a curve forced each way, a positive curve bends the road ahead right, as the forks' branches do (the
   left branch begins bending left, the right one right).
 - The lane mask's slots are 0x4A0 laterals each, its nibbles mapped to the road's two edge words by S's tables at
-  0xD1A4 and 0xD3A4 (S 0x3EF6, 0x3EFC); a mask's change is smoothed over 0x1000 units ending at its record (S 0x3D14,
-  0x3D88), not at forks, merges or a kind 7.
+  0xD1A4 and 0xD3A4 (S 0x3EF6, 0x3EFC); a mask's change is taken over 0x1000 units ending at its record (S 0x3D14
+  to 0x3E1C), not at forks, merges or a kind 7: a record's position masked to 0x1FE0 (S 0x3D8A), 0 below 0x1000, else
+  its entry (p − 0x1000) >> 5 of the row's 0x80 bytes in the table at S 0x9DA4 (0x68 rows, S 0x3D36 to 0x3D4A, the
+  nearest, row 0x67, at S 0xD124, its bytes 0 rising to 136), times 1, 2 or 3 for that many lanes, its sign by the
+  side (S 0x3DC0 to 0x3E1C). The entry is sign-extended (`ext.w`), so the nearest row's bytes above 127 (k ≥ 97) read
+  as −128 to −120 there.
 - The TC0150ROD draws a line's body between its edges, the edges outward from them and the ground beyond, in a palette
   line by the line's bank, 0 to 7, which its stripes step (S 0x348C): a body pen of bank b in line 0xC1 + 4b, an edge's
   and the ground's in line 0xC0 + 4b, from 0xC0 as MAME's driver draws CHASE H.Q.'s road. At the nearest row (S 0xA60)
@@ -67,7 +71,8 @@ Read with the research commands and `cpu-68000`; MAME's driver (commit 9c0b6db1)
   0x3BB4), their tiles mapped to dirt tiles (S 0x3B8A, 0x3BD2), their edges' words far beyond the screen (S 0x415C),
   and their bank stepping on through 14 and 15 at a rate by the car's speed (S 0x3BE8 to 0x3C6E).
 - The road palette's entries (0x2E952) step 1 a channel toward their target every fourth frame (0xF80, from the
-  interrupt's 0xED0); the sky's scene fades so too (13 steps).
+  interrupt's 0xED0), a step written only while it falls short of the target (0xF9E, `bcc`), so each channel stops a
+  step short of it; the sky's scene fades so too (13 steps).
 
 ## Heights
 

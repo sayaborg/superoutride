@@ -95,7 +95,7 @@ function dirtRows(sub: Uint8Array) {
 }
 
 /** The sub program's nearest row (S 0xA60), its road tile (S 0x3498) and a lane's pixels there (S 0x9D2, 9 a row). */
-function nearestRow(sub: Uint8Array) {
+export function nearestRow(sub: Uint8Array) {
   const [last] = instruction(sub, 0xa60, [0x303c, null], "the rows' count (move.w)");
   const tiles = long(...instruction(sub, 0x3498, [0x47f9, null, null], "the rows' road tiles (lea)"));
   const widths = long(...instruction(sub, 0x9d2, [0x41f9, null, null], "the rows' widths (lea)"));

@@ -90,7 +90,13 @@ tight bends the driver's line reaches the limits beside the road, on the ground:
 Its lanes are lanes a to f by its records' masks (`maskLanes`, [Lanes by a
 mask](original-road-data.md#lanes-by-a-mask)), bits 6 to 1, P between c and d, as the sub program draws them: a merge's
 record of kind 4 keeps the mask's left nibble and one of kind 5 its right (S 0x4BCE); a change of mask is taken over the
-12.3 m (0x1000 positions) ending at its record. The original makes it at once where its record or the one before begins
+12.3 m (0x1000 positions) ending at its record. Over it each side's edge moves as the sub program's change table moves
+it (S 0x3D14 to 0x3E1C): the table at S 0x9DA4, 0x68 rows of 0x80 bytes, a row's byte k the pixels a lane's edge has
+moved at positions 0x1000 + 0x20k to 0x1020 + 0x20k of the record before (a record's positions masked to 0x1FE0, none
+before 0x1000), times the lanes it moves, two or three times as far for two or three. The course's shape is the nearest
+row's (row 0x67, S 0xD124): byte k over a lane's 137 pixels at that row (S 0x9D2), at the middle of its 0x20
+positions, straight between, from no move at the stretch's start to the whole lane at its end, where the new mask's
+record starts; the row's last byte is 136. The original makes it at once where its record or the one before begins
 or ends a second road or its kind is 7 (S 0x3E58): each course's fork, 1,567 m beyond its stage's start, and its merge,
 2,574 to 3,139 m beyond it, stage 5 right's a kind 7 too. There the course takes it over the 12.3 m too, as the format's
 Link joins roads of the same lanes alone (K, 2026-11-08): a replacement K's decision makes, seen at each fork and merge
@@ -196,6 +202,8 @@ second ([Sky baking](original-road-data.md#sky-baking), `joinedChanges`): stage 
 3,184 m (47.4 m, its colors alone) are one of 121.1 m, its colors mixed from the set before the first to the set after
 the second, the set between not shown. The road's bands and the ground beyond them take each change's colors in pairs
 over it (`colorStretches`, `stretchColor`), each place's colors its stretch's whatever the Section's or the bands' cuts.
+The original's screen stays a step short of each road color it steps to, its step written only while short of the
+target (M 0xF80); the course takes the table's colors.
 The original's bands' scrolls go back to 0 where a record sets a background again; the sky here keeps facing as the road
 turns. The nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies, 4.0 to 8.2 MB, stage 2 left the most.
 

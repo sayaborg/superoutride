@@ -1213,10 +1213,12 @@ its slot's width where its bit is set and 0 where it is not, the slots set lying
 point the original measures its laterals from, or the conversion stops (`laneWidths`, `lane-mask`). Each original gives,
 in its chapter and module, which bit is which lane, where P lies among them, a slot's width, and where and over what
 length its road's edges move when the mask changes: its stretch ending or starting where the new mask's record starts,
-its length the whole change's or a lane's, a side's edge taking it for each lane it moves. Each side's edge moves
-straight from the old mask's lanes to the new's over the stretch, both sides together; where it takes a lane's length a
-lane, it moves from where it stands toward the newest mask's lanes, a change while it still moves taking over from
-there (TOP SPEED's main program moves its edges so). Each lane's width goes straight from one value to the other while
+its length the whole change's or a lane's, a side's edge taking it for each lane it moves, and the shape of the edge's
+move over it: points of the share of the stretch and the share of the move, from none to the whole, straight between
+(TOP SPEED's straight, CHASE H.Q.'s its change table's). Each side's edge moves by that shape from the old mask's lanes
+to the new's over the stretch, both sides together; where it takes a lane's length a lane, it moves from where it
+stands toward the newest mask's lanes, a change while it still moves taking over from there (TOP SPEED's main program
+moves its edges so). Each lane's width goes straight from one value to the other while
 the edge crosses it, straight between its points ([A lateral changed straight between
 points](#a-lateral-changed-straight-between-points)), and a Section writes each lane's width at its points as well as
 at its own stations (`withLanePoints`). A change the original makes at once (at its forks and merges) is a jump, which
