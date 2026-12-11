@@ -45,7 +45,8 @@ Read with the research commands and `cpu-68000`; MAME's driver (commit 9c0b6db1)
   its entry (p − 0x1000) >> 5 of the row's 0x80 bytes in the table at S 0x9DA4 (0x68 rows, S 0x3D36 to 0x3D4A, the
   nearest, row 0x67, at S 0xD124, its bytes 0 rising to 136), times 1, 2 or 3 for that many lanes, its sign by the
   side (S 0x3DC0 to 0x3E1C). The entry is sign-extended (`ext.w`), so the nearest row's bytes above 127 (k ≥ 97) read
-  as −128 to −120 there.
+  as −128 to −120 there. That row, the last nine bytes (128 to 136) among them, lies nearer than the screen's bottom
+  row and is not drawn; the rows drawn hold 127 or less, so the bytes may be used unsigned (MAME, 2026-12-11).
 - The TC0150ROD draws a line's body between its edges, the edges outward from them and the ground beyond, in a palette
   line by the line's bank, 0 to 7, which its stripes step (S 0x348C): a body pen of bank b in line 0xC1 + 4b, an edge's
   and the ground's in line 0xC0 + 4b, from 0xC0 as MAME's driver draws CHASE H.Q.'s road. At the nearest row (S 0xA60)

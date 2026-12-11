@@ -96,7 +96,9 @@ moved at positions 0x1000 + 0x20k to 0x1020 + 0x20k of the record before (a reco
 before 0x1000), times the lanes it moves, two or three times as far for two or three. The course's shape is the nearest
 row's (row 0x67, S 0xD124): byte k over a lane's 137 pixels at that row (S 0x9D2), at the middle of its 0x20
 positions, straight between, from no move at the stretch's start to the whole lane at its end, where the new mask's
-record starts; the row's last byte is 136. The original makes it at once where its record or the one before begins
+record starts; the row's last byte is 136. Read signed (`ext.w`), its last nine bytes (128 to 136) are negative, but
+that row lies nearer than the screen's bottom row and is not drawn; the rows drawn hold 127 or less, so the bytes may
+be used unsigned (checked in MAME, 2026-12-11). The original makes it at once where its record or the one before begins
 or ends a second road or its kind is 7 (S 0x3E58): each course's fork, 1,567 m beyond its stage's start, and its merge,
 2,574 to 3,139 m beyond it, stage 5 right's a kind 7 too. There the course takes it over the 12.3 m too, as the format's
 Link joins roads of the same lanes alone (K, 2026-11-08): a replacement K's decision makes, seen at each fork and merge
