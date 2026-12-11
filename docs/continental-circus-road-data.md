@@ -386,11 +386,12 @@ Its laps place 3,920 descriptions (3,853 of command 2, 59 of command 4 within th
 stations, 157 distinct: 142 of type 1, 7 side faces, 2 ceilings, 2 each of types 5 and 6 and one each of 2 and 3, of 6
 pieces at most; 92 hit within the car's limits, 2,700 placements. The 31 ceilings' and 7 side faces' placements are
 bands, and JAPAN's bridge's 4 descriptions with them ([Its bands](#its-bands)); one description (JAPAN's tunnel's end,
-0x312AA) draws nothing. 27 things join 70 placements, 19 of two descriptions and 8 of four, the start gantry of 9 pieces
-the largest, each course's own banner over its line; so its laps draw 148 pictures, 130 descriptions alone and 18
-joined, of 22 colors at most, 7 of them past 15 (`joinedColors`). 72 of them lie 1 or 2 pixels (3 to 5 cm) clear of the
-ground, their sprites' lowest rows clear, and so float by [the rule's](original-road-data.md#pictures-from-the-extract)
-pixel; 22 float higher.
+0x312AA) draws nothing. A description floats where its sprites' cells' lowest edge lies a pixel or more above the
+ground, not by its colored rows (K, 2026-12-12): 18 do, their cells 16 or 128 pixels up. So 8 things join 32
+placements, each of four descriptions, the start gantry, each course's own banner over its line; its laps draw 140
+pictures, 132 descriptions alone and 8 joined, of 22 colors at most (`joinedColors`). Of the descriptions whose cells
+stand, 70 lie 1 or 2 pixels (3 to 5 cm) clear of the ground, their sprites' lowest rows clear: those rows are taken, and
+each stands on the ground (K, 2026-12-12). 15 lie 7 to 11 pixels clear and keep their heights (`CLEAR_ROWS`).
 
 ### Its things placed
 
@@ -429,17 +430,17 @@ are [its bands](#its-bands), and the description that draws nothing (JAPAN's tun
 
 | Course  | Descriptions placed | Pictures placed (distinct) | With a body | Checkpoints, metres from the line |
 | ------- | ------------------- | -------------------------- | ----------- | --------------------------------- |
-| BRAZIL  | 520                 | 513 (40)                   | 373         | 1,668.5, 3,167.5                  |
-| AMERICA | 528                 | 521 (41)                   | 379         | 1,076.6, 2,898.6                  |
-| FRANCE  | 737                 | 733 (33)                   | 427         | 1,415.1                           |
-| MONACO  | 415                 | 409 (48)                   | 387         | 1,900.0                           |
-| GERMANY | 369                 | 365 (46)                   | 214         | 2,613.6                           |
-| SPAIN   | 575                 | 569 (43)                   | 389         | 1,975.7                           |
-| MEXICO  | 370                 | 365 (39)                   | 262         | 1,720.3                           |
-| JAPAN   | 363                 | 359 (42)                   | 239         | 2,078.1                           |
+| BRAZIL  | 520                 | 517 (39)                   | 377         | 1,668.5, 3,167.5                  |
+| AMERICA | 528                 | 525 (40)                   | 382         | 1,076.6, 2,898.6                  |
+| FRANCE  | 737                 | 734 (34)                   | 428         | 1,415.1                           |
+| MONACO  | 415                 | 412 (46)                   | 388         | 1,900.0                           |
+| GERMANY | 369                 | 366 (47)                   | 215         | 2,613.6                           |
+| SPAIN   | 575                 | 572 (43)                   | 392         | 1,975.7                           |
+| MEXICO  | 370                 | 367 (39)                   | 264         | 1,720.3                           |
+| JAPAN   | 363                 | 360 (43)                   | 240         | 2,078.1                           |
 
-So its laps place 3,877 descriptions, 59 of them its pit lanes', as 3,834 pictures, 70 descriptions joined into 27
-things, of 148 pictures in all; 2,670 have a body, of 2,694 parts.
+So its laps place 3,877 descriptions, 59 of them its pit lanes', as 3,853 pictures, 32 descriptions joined into 8
+things, of 140 pictures in all; 2,686 have a body, of 2,694 parts.
 
 ### Its bands
 
