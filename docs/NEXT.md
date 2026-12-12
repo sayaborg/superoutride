@@ -251,8 +251,9 @@ where its pictures leave its sides clear and no road lies beneath, its far view 
   R1 0x144C, 0x19F8, 0x2A06, not read here); and both roads' 18° jump at STAGE 5's 351,908, laid as a turn whichever
   road the course takes.
 - CHF-4, done (K, 2026-12-12): a corner puts the car on road 1 where it is taken, 20,000 positions before its mark (M
-  0x6268, the player's +0x14 by its address), so that the course is on road 1, its colour layer 0's, before all 29
-  corners. Conversion version 15. Open for Stage JX-3: STAGE 5's start, on road 1 by the ROM (M 0x5BF0 to 0x5C06,
+  0x6268, the player's +0x14 by its address), so that the course is on road 1 before all 29 corners; there the two
+  lie at one place and road 2 is drawn over road 1, so that layer 0's colour (STAGE 1's pink from 151,704) shows only
+  where road 2's pen is clear (the board's order above). Conversion version 15. Open for Stage JX-3: STAGE 5's start, on road 1 by the ROM (M 0x5BF0 to 0x5C06,
   `$f011a` 4) until road 2's hold at 45,378, where JX-2's MAME record changes road first at 144,863.
 
 What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
@@ -260,7 +261,7 @@ ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the 
 to 505,000 (the sky open, thin pillars on both sides, the far view's orange sky); STAGE 5 from 507,728 (beneath the
 bridge, road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520 (road 2 below); STAGE 5 at 50,000 (road 1's
 signs, still before the course's road: road 1 lies there); STAGE 1 from its start to 33,988 and from 302,352 (its open
-edges); STAGE 1 from 150,000 to 167,384 (the course's road pink); STAGE 2's corners at 92,476, 160,213 and 263,107,
+edges); STAGE 1 from 150,000 to 167,384 (the course on road 1, road 2 drawn over it); STAGE 2's corners at 92,476, 160,213 and 263,107,
 STAGE 3's at 26,418, 50,006 and 128,364, STAGE 4's at 31,248, 52,248 and 73,248, STAGE 5's at 164,732 (the car on
 road 1 from 20,000 positions before each).
 
