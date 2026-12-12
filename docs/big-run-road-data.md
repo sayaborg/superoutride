@@ -165,9 +165,15 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   across, its stripes and its ground, is laid beneath each stretch of its inner runs, and each other inner run over it
   only where it differs: its ground where that differs, and its stripes' parts that differ, or its own colors where those
   are no more, so that two pictures keep within the format's 64 active strips; they show as before. One road is driven
-  and one height laid (K, 2026-12-11). Where the two roads lie apart in height by more than a unit of their tables'
-  heights, sampled every 8 positions (`PARTED`, `PARTED_STEP`), the road the course does not take is not drawn: where
-  the other's side is clear, the far view shows through, its ground's material kept within the limits. Elsewhere road 1
+  and one height laid (K, 2026-12-11), by CISCO HEAT's rule and code (K, 2026-12-12). Where the two roads lie more than
+  `PARTED`, 0.25 m (half `FACE_STEP`, where a picture between them rounds to more than nothing), apart in height,
+  sampled every 8 positions (`PARTED_STEP`), the road the course does not take is not drawn: in its place its ground's
+  color, its outer runs' on each side of its centre, lies beneath the course's road's picture with no material, and
+  where its outer run is clear the far view shows. STARTING RUN parts from 139,232 to 156,264 and 190,216 to 193,512,
+  SPECIAL STAGE 1 from 158,712 to 182,656, 195,496 to 238,952 and 260,600 to 280,464, SPECIAL STAGE 2 from 213,976 to
+  228,616 and SPECIAL STAGE 4 from 341,928 to 348,440; its course's report lists each (`parted`). Where every road
+  drawn has its outer run on a side clear (VICTORY RUN from 189,331 to 215,001 on its left), nothing is laid there and
+  its far view shows below the horizon; its report lists them (`openEdges`). Elsewhere road 1
   is drawn at the course's height wherever the two share their plan (K, 2026-11-13): where road 2's side is clear, road
   1's picture shows beside it, a river's water at the road's own height. VICTORY RUN's road 1 is drawn as the road not
   taken as far as it heads within 60° of P, with no material.
@@ -226,7 +232,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   not [the lanes' rule](original-road-data.md#4-length-and-time), until its road's width is decided (K, 2026-12-11).
 - **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its stage's
   sky changes, laid where a scene starts and over 1.6 s at 200 km/h where the sky changes; a sky's yaw is its back
-  plane facing its middle column where its scene loads, turning 8 pixels a degree.
+  plane facing its middle column where its scene loads, turning 8 pixels a degree. Below the horizon its planes go on
+  as their scenes lay them, each column where no band reaches its row above's color, as its road's clear pens show them
+  (K, 2026-12-11; [the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
 
 ## Its objects
 

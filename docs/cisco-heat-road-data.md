@@ -390,7 +390,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   more than `PARTED`, 0.25 m (half `FACE_STEP`, where a picture between them rounds to more than nothing), apart in
   height ([its heights](#its-heights), as levelled), sampled every 8 positions (`PARTED_STEP`), the road the course
   does not take, beside it or the road not taken, is not drawn: in its place its ground's color, its outer runs' on
-  each side of its centre, lies beneath the course's road's picture with no material (`partedGround`), and where its
+  each side of its centre, lies beneath the course's road's picture with no material, and where its
   outer run is clear the far view shows. STAGE 4 parts from 512,848 to 568,240, road 1 lying with road 2 up to 16.9 m
   below it; STAGE 5 from 422,304 to 492,312, road 1 up to 8.4 m below road 2, which the course takes, from 507,728 to
   563,248 and 577,576 to 602,000, road 2 up to 58.6 and 8.4 m above road 1, which it takes, and from 563,296 to 577,520

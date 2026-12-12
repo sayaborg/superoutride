@@ -215,7 +215,7 @@ made once K's car model exists, not in this stage.
 ## Stage BX-4 — BIG RUN back on one road
 
 K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (road 2, P) and one
-height laid; where its two roads part in height, road 1's picture is not drawn and the far view shows through; road 1's
+height laid; where its two roads part in height, the road not driven is not drawn and its ground's color lies in its place; road 1's
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
 to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its road's width and least radii are
 decided.
@@ -226,9 +226,9 @@ decided.
   them run on the research CPU.
 - BX-4e, done: each object's pen 0 a shadow only where its record's flags' bit 9 asks (M 0xB52A), else its palette
   entry's color 0, as CHP-1 does for CISCO HEAT; 0x13A4 drawn both ways, two boards. Conversion version 8.
-- BX-4f: raised again on [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)'s rules, which BIG RUN
-  takes as CISCO HEAT does, from its ROM: `partedGround` (road 1's ground's color where it is not drawn, the road not
-  taken too) and its skies' far view below the horizon (`SkyBandsReport`'s `farView`), both off for it until then.
+- BX-4f, done: [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)'s rules, one for both originals
+  (K, 2026-12-12): its roads part more than `PARTED`, 0.25 m, apart; the road not driven there drawn as its ground's
+  color; its skies' far view below the horizon, VICTORY RUN's left open from 189,331 to 215,001. Conversion version 11.
 - BX-4g, done: the 81 hits the conversion gave where a record's flags' bits 9 and 10 are both set are gone: bit 9 is
   the shadow, bit 10 its drawing order (M 0xB538 to 0xB540, M 0xAB16). Conversion version 9.
 - BX-4h, done: hits come from the ROM's two tables (K, 2026-12-12): an object whose descriptor's states stop the car
@@ -250,7 +250,7 @@ pictures between the roads (flags' bit 11) boards stretched to the heights apart
 where its pictures leave its sides clear and no road lies beneath, its far view below the horizon.
 
 - CHF-1, done: its two roads part where they lie more than 0.25 m apart (`PARTED`, half `FACE_STEP`); the road not
-  driven there drawn as its ground's color (`partedGround`, board-course); its pictures between the roads (STAGE 4's 47
+  driven there drawn as its ground's color (board-course); its pictures between the roads (STAGE 4's 47
   hanging, 1 to 17 m) boards baked as BIG RUN's, their hits gone; its objects at their own road's height; its skies'
   far view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting
   and faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.

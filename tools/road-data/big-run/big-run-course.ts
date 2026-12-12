@@ -20,6 +20,7 @@ import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import {
   faceHeight,
   layBoardCourse,
+  PARTED,
   partedStretches,
   type BoardCourseRoads,
   type BoardSkyKnot,
@@ -75,14 +76,14 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 10;
+export const BIG_RUN_CONVERSION_VERSION = 11;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
  * held road where the original holds the car on one, P elsewhere), each road's bends and kinks within the stretches the
  * course takes it over, a kink where it changes road by the two grades' difference there; how far apart the original's
- * two roads lie, where they part (more than `PARTED` of their heights' units apart, sampled every `PARTED_STEP`
- * positions; K, 2026-12-11), and how far road `road` lies above the road the course takes (`rise`).
+ * two roads lie, where they part (more than `PARTED` metres apart, sampled every `PARTED_STEP` positions; K,
+ * 2026-12-11, 2026-12-12), and how far road `road` lies above the road the course takes (`rise`).
  */
 function courseHeights(
   taken: BoardCourseRoads,
@@ -114,12 +115,12 @@ function courseHeights(
   ]
     .map((k) => ({ at: k.at, change: k.change * f }))
     .sort((a, b) => a.at - b.at);
-  const parted = partedStretches((p) => Math.abs(roads[0].height(p) - roads[1].height(p)), PARTED, end);
+  const apart = (p: number) => Math.abs(roads[0].height(p) - roads[1].height(p)) * f * metres;
   return {
     bends,
     kinks,
-    apart: (p: number) => Math.abs(roads[0].height(p) - roads[1].height(p)) * f * metres,
-    parted,
+    apart,
+    parted: partedStretches(apart, end),
     rise: (road: RoadNumber, p: number) =>
       (roads[road - 1]!.height(p) - roads[taken.course(p) - 1]!.height(p)) * f * metres,
   };
@@ -163,8 +164,6 @@ function focalRows(road1: Uint8Array) {
 
 /** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
 const RUN_OUT = 2000;
-/** How far apart its two roads part, its heights' units (K, 2026-12-11), sampled every `PARTED_STEP` positions. */
-const PARTED = 1;
 /** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
 const BX2_GRADE = 0.25;
 /** The material beneath a clear run, which shows no ground: the desert's. */
@@ -239,7 +238,8 @@ export function bigRunCourses(set: RomSet) {
   );
   const f = Math.min(lensRatio(focalRows(cpus[0]), SCREEN_ROWS), BX2_GRADE / steepest);
   const skies = new Set<string>();
-  const skyBands = new SkyBandsReport();
+  // Its planes show through its road's clear pens below the horizon too (K, 2026-12-11).
+  const skyBands = new SkyBandsReport(true);
   const account: AccountRow[] = [];
   const sprites = assembleBigRunSprites(set);
   const carUnits = ownCarUnits(main, (tile, x, y) => spritePen(sprites, tile, x, y));
@@ -399,7 +399,7 @@ export function bigRunCourses(set: RomSet) {
     let atOwnHeight = 0;
     // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
     const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
-    const { laid, plan, path, station, placed, skyKnots, heights } = layBoardCourse({
+    const { laid, plan, path, station, placed, skyKnots, heights, openEdges } = layBoardCourse({
       id,
       name,
       planLimits: PLAN_LIMITS,
@@ -426,8 +426,6 @@ export function bigRunCourses(set: RomSet) {
       stripePeriod: STRIPE_PERIOD,
       clearGround: CLEAR_GROUND,
       laneGround: 'DIRT',
-      // Its far view where road 1 is not pictured, until it is raised again with its ground (K, 2026-12-11).
-      partedGround: false,
       // A road's picture at `p` across: its painted runs and each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
         const t = inTown(p);
@@ -536,7 +534,7 @@ export function bigRunCourses(set: RomSet) {
           }
           const palette = uses.paletteOf(board.name, stage, o.color);
           const rise = own!.rise(o.road, p);
-          if (Math.abs(rise) > PARTED * f * metres) atOwnHeight++;
+          if (Math.abs(rise) > PARTED) atOwnHeight++;
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
@@ -596,6 +594,8 @@ export function bigRunCourses(set: RomSet) {
       },
       // Where its roads part in height, and its road not taken's picture is not drawn beside the course's, positions.
       parted: heights.parted.map((g) => [g.from, g.to]),
+      // Where its road is open at a side, its far view showing below the horizon: from, to and the side.
+      openEdges: openEdges.map((e) => [e.from, e.to, e.side < 0 ? 'left' : 'right']),
       // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
       // none where one rounds to nothing, and where one is held at its most.
       faces: {
