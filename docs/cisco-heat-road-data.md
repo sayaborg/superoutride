@@ -61,12 +61,17 @@ of the record before to its own end; each list's first record ends at 0, before 
 
 ### The road its car is on
 
-The main program keeps the road its car is on (`ciscoHeatCarRoads`) in the player's +0x14, copied each tick to
-`$f0218` (M 0x706A): 1 road 1, 0 road 2. It is 0 at a stage's start, but 1 in STAGE 5, whose rule then waits 10 ticks
-(M 0x5BF0 to 0x5C06). Each tick (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: +0x50 and +0x54 to the
-records of road 1's and road 2's plans, the main's first two lists, 12 bytes a record, starting next), its rule (M
-0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0), the game runs (`$f0024` 4) and its wait (`$f026e`) is
-past:
+The main program keeps the road its car is on (`ciscoHeatCarRoads`) in the player's +0x14, copied each tick to `$f0218`
+(M 0x706A): 1 road 1, 0 road 2. At a race's start (`$f0022` not 0, M 0x5B8A) it is the car's place's on the stage's
+starting grid (M 0x5B94 to 0x5BC8): the grid (`$f0504`, a long a stage from the table at M 0x954, M 0x222A to 0x2238)
+holds a 14-byte record a place, its position at +0, its place across at +8 and its road at +0xA (0 road 2, negative road
+1, M 0x5BB8 to 0x5BC2); the places' offsets are at M 0x5DE8, by the car's place (`$f01c0`). The player's place is its
+cabinet's (`$f0020`, M 0x4FC, 0x2D74), in the order earlier results make (M 0x2536 to 0x25C4); neither is read from the
+ROM, so the course starts from the grid's first place, on road 2 in all five stages. The attract demo's start (`$f0022`
+0, M 0x5BCC to 0x5C06) sets 0, but 1 in STAGE 5 with a wait of 10 ticks; the course does not take it. Each tick (M
+0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: +0x50 and +0x54 to the records of road 1's and road 2's
+plans, the main's first two lists, 12 bytes a record, starting next), its rule (M 0x76EE to 0x77E0) runs where no corner
+is taken (`$f025e` 0), the game runs (`$f0024` 4) and its wait (`$f026e`) is past:
 
 1. a hold of road 1 (+0x58, its flags' bit 1) puts it on road 1 (M 0x7718);
 2. else a hold of road 2 (+0x5C) on road 2 (M 0x7728);
@@ -89,13 +94,13 @@ road 2 only where the two lie at one place, and road 2 for road 1 only by a hold
 before its mark; a corner's turn is taken to end at its corner, where it ends past it as the car turns being open. Each
 stage's road:
 
-| Stage | Road 2                                                             | Road 1                                                                             |
-| ----- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| 1     | 0 to 147,384                                                       | from 147,384 (the corner at 167,384)                                               |
-| 2     | 0 to 72,476                                                        | from 72,476 (the corner at 92,476)                                                 |
-| 3     | 0 to 6,418                                                         | from 6,418 (the corner at 26,418)                                                  |
-| 4     | 0 to 11,248, 120,000 to 153,744 (a hold) and from 188,496 (a hold) | 11,248 to 120,000 and 153,744 to 188,496, by corners                               |
-| 5     | 45,378 (a hold) to 144,732, and 201,356 (one place) to 507,330     | 0 to 45,378, 144,732 (the corner at 164,732) to 201,356, and from 507,330 (a hold) |
+| Stage | Road 2                                                             | Road 1                                                                |
+| ----- | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1     | 0 to 147,384                                                       | from 147,384 (the corner at 167,384)                                  |
+| 2     | 0 to 72,476                                                        | from 72,476 (the corner at 92,476)                                    |
+| 3     | 0 to 6,418                                                         | from 6,418 (the corner at 26,418)                                     |
+| 4     | 0 to 11,248, 120,000 to 153,744 (a hold) and from 188,496 (a hold) | 11,248 to 120,000 and 153,744 to 188,496, by corners                  |
+| 5     | 0 to 144,732, and 201,356 (one place) to 507,330                   | 144,732 (the corner at 164,732) to 201,356, and from 507,330 (a hold) |
 
 Its main program holds each stage's goal (M 0x224E: 350,000 positions in STAGE 1, 600,000 in the others), which ends the
 stage where the car's position plus 90 reaches it (M 0x17B44), and its checkpoint (M 0x225C: 356,136, 312,237, 251,000

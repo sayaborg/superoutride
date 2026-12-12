@@ -263,9 +263,7 @@ where its pictures leave its sides clear and no road lies beneath, its far view 
 - CHF-4, done (K, 2026-12-12): a corner puts the car on road 1 where it is taken, 20,000 positions before its mark (M
   0x6268, the player's +0x14 by its address), so that the course is on road 1 before all 29 corners; there the two
   lie at one place and road 2 is drawn over road 1, so that layer 0's colour (STAGE 1's pink from 151,704) shows only
-  where road 2's pen is clear (the board's order above). Conversion version 15. Open for Stage JX-3: STAGE 5's start,
-  on road 1 by the ROM (M 0x5BF0 to 0x5C06, `$f011a` 4) until road 2's hold at 45,378, where JX-2's MAME record
-  changes road first at 144,863.
+  where road 2's pen is clear (the board's order above). Conversion version 15.
 - CHF-5, done (K, 2026-12-12, Stage JX-3): a plane's steps move it by the rate times the low word of the position past
   the step's start (`mulu.w`), rising through each 65,536 positions and falling back
   ([its skies](cisco-heat-road-data.md#its-skies)): STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0 now
@@ -274,6 +272,10 @@ where its pictures leave its sides clear and no road lies beneath, its far view 
   share of the horizon's move in the engine. Its ground's colour is already pen 0 of the entry its row's variant and
   stripe pick (STAGE 5's sand where road 1's variant is 0xF and road 2's 0x1D, from 340,872); `CITY` is only a
   material, no colour. STAGE 1's white about 35,000 is plane 0's first scene's own fog, its entry 1's pens 0 and 1.
+- CHF-6, done (K, 2026-12-12): a stage starts its car on its place's road on the starting grid (M 0x5B94 to 0x5BC8),
+  the race's branch, not the attract demo's (M 0x5BCC to 0x5C06); STAGE 5 now starts on road 2 to the corner's 144,732,
+  as JX-2's MAME record changes road first at 144,863. Conversion version 17. Open for Stage JX-4: the player's place
+  (`$f01c0`, from the cabinet's `$f0020`), read as the grid's first place.
 
 What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
 ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from 360,000

@@ -3,7 +3,7 @@
  * its road CPUs hold the board's (`jaleco/road-tables`), the stretches its main program holds the car on a road over,
  * each stage's goal and checkpoint, and a road position's length; each table found by the instruction that reads it.
  */
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { heldStretches, type HeldStretch, type RoadNumber, type RoadTablesAt } from '../jaleco/road-tables.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
@@ -115,11 +115,16 @@ export interface CarRoadStretch extends HeldStretch {
 
 /** How far ahead of a right angle the main program takes the corner, positions (M 0x61F6, 0x623C). */
 const CORNER_AHEAD = 0x4e20;
-/** The ticks it lets pass after a corner and at STAGE 5's start before the road's rule runs again (M 0x6396, 0x5C06). */
+/** The ticks it lets pass after a corner before the road's rule runs again (M 0x6396). */
 const CORNER_TICKS = 3;
-const START_TICKS = 10;
-/** The stage the main program starts on road 1 (`$f011a` 4, M 0x5BF4): STAGE 5. */
-const START_STAGE = 4;
+/**
+ * A stage's starting grid (`$f0504`, M 0x222A to 0x2238): a record a car's place, 14 bytes, its position at +0, its
+ * place across at +8 and its road at +0xA (0 road 2, negative road 1); the places' offsets at M 0x5DE8, by the car's
+ * place (`$f01c0`). The player's place is its cabinet's (`$f0020`, M 0x4FC, 0x2D74) in the order earlier results make
+ * (M 0x2536 to 0x25C4), neither read here: the course starts from the grid's first place.
+ */
+const GRID_PLACE = 0;
+const GRID_ROAD = 0xa;
 /** A plan record of the main program's first two lists: 12 bytes, its start at +4 and its flags at +0xA. */
 const PLAN_BYTES = 12;
 /** A plan record's flags: bit 15 lets the car onto its road, bit 14 marks a right angle. */
@@ -130,7 +135,8 @@ const CORNER_FLAG = 0x4000;
  * The road the main program puts its car on along stage `stage` to `end` ([CISCO HEAT road
  * data](../../../docs/cisco-heat-road-data.md#the-road-its-car-is-on)): its car at its road's centre at `speed`
  * positions a tick, the two roads at one place over `together`. The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1
- * and 0 on road 2: 0 at a stage's start, 1 in STAGE 5 with its rule waiting 10 ticks (M 0x5BF0 to 0x5C06). Each tick
+ * and 0 on road 2: at a race's start (`$f0022` not 0, M 0x5B8A) its place's on the starting grid, 1 where its +0xA is
+ * negative (M 0x5B94 to 0x5BC8), from the grid's first place (`GRID_PLACE`). Each tick
  * (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: its +0x54 to the record of road 2's plan starting
  * next), the road's rule (M 0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0) and its ticks are past
  * (`$f026e`): a hold of road 1 (+0x58, flags' bit 1) puts it on road 1, else one of road 2 (+0x5C) on road 2; else road
@@ -155,8 +161,14 @@ export function ciscoHeatCarRoads(
   if (!(speed > 0)) throw new RangeError(`A car's speed is ${speed}`);
   const [disp] = instruction(main, 0x220e, [0x41fa, null], "the main's lists of the roads (lea pc)");
   instruction(main, 0x5d84, [0x41f9, 0x000f, 0x0240, 0x2d58, 0x0050, 0x2d58, 0x0054], "the car's lists (+0x50, +0x54)");
-  instruction(main, 0x5bf0, [0x426e, 0x0014, 0x0c79, 0x0004, 0x000f, 0x011a], "its road at the start (clr, STAGE 5's)");
-  instruction(main, 0x5c00, [0x3d7c, 0x0001, 0x0014, 0x33fc, START_TICKS], "STAGE 5's (road 1, its ticks)");
+  instruction(main, 0x5b8a, [0x4a79, 0x000f, 0x0022, 0x6700], 'a race or the attract demo (tst.w $f0022)');
+  const [places] = instruction(main, 0x5b94, [0x41fa, null], "the grid's places (lea pc)");
+  instruction(main, 0x5b9a, [0x3039, 0x000f, 0x01c0, 0xd040, 0x3030, 0x0000, 0x2079, 0x000f, 0x0504], 'its place');
+  instruction(main, 0x5bb8, [0x3d68, GRID_ROAD, 0x0014, 0x6a00], "its road from its place's (+0xA)");
+  instruction(main, 0x5bc2, [0x3d7c, 0x0001, 0x0014], 'road 1 where negative');
+  instruction(main, 0x2238, [0x23f0, 0x1000, 0x000f, 0x0504], "the stage's grid ($f0504)");
+  const grid = stageLong(main, 0x222a, 'the starting grids', stage);
+  const place = grid + sword(main, 0x5b96 + ((places << 16) >> 16) + 2 * GRID_PLACE);
   instruction(main, 0x76ee, [0x4a79, 0x000f, 0x025e, 0x6600], 'no corner taken (tst.w $f025e)');
   instruction(main, 0x7738, [0x3039, 0x0009, 0x03ae, 0x0440, 0x0180], "road 2's centre from the middle ($903ae)");
   instruction(main, 0x7748, [0x3239, 0x0009, 0x83ae, 0x0441, 0x0180], "road 1's centre from the middle ($983ae)");
@@ -189,8 +201,8 @@ export function ciscoHeatCarRoads(
     ...plan2.map((r) => r.start),
     ...corners.flatMap((c) => [c - CORNER_AHEAD, c]),
   ]);
-  let road: RoadNumber = stage === START_STAGE ? 1 : 2;
-  let waits = stage === START_STAGE ? START_TICKS * speed : 0;
+  let road: RoadNumber = sword(main, place + GRID_ROAD) === 0 ? 2 : 1;
+  let waits = 0;
   let corner: number | null = null;
   const out: CarRoadStretch[] = [{ road, from: 0, to: end, cause: 'start' }];
   const put = (onto: RoadNumber, p: number, cause: CarRoadCause) => {

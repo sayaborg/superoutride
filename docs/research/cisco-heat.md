@@ -118,15 +118,18 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
 
 ## The road its car is on
 
-- **Its word.** The player's +0x14, 1 on road 1 and 0 on road 2, copied to `$f0218` each tick (M 0x706A, 0x7072) and
-  so to both road CPUs with the bytes from 0xF0202 (their `$c00b6`; R1 flips it, R1 0x144C, so that each reads whether
-  the car is on its own road). It is set at a stage's start (M 0x5BF0: 0, but 1 in STAGE 5, `$f011a` 4, with `$f026e`
-  10), at a restart from its table (M 0x5BB8), by the road's rule (M 0x7772, 0x77B6), where a corner is taken (M
-  0x6268: `move.w #1` to `$f3194`, the player's +0x14 by its address, the player at `$f3180`, M 0x5FB4), at a corner's
-  turn's end (M 0x6382: 1) and where the car reaches the screen's edge within a turn (M 0x6782: 0, from M 0x66CC and
-  0x66FC). The main's other references to `$f3194` read it (M 0x32B6 `move.w` to d2; M 0x5E42, 0xCC5A, 0xCC86,
-  0xD60A, 0xE16E, 0xE47E, 0xE83C `tst.w`); `$f0218` is written only by the copy (M 0x7072) and the rule (M 0x7778,
-  0x77BA). M 0xB73E to 0xBEB6 write the other cars' +0x14, not the player's.
+- **Its word.** The player's +0x14, 1 on road 1 and 0 on road 2, copied to `$f0218` each tick (M 0x706A, 0x7072) and so
+  to both road CPUs with the bytes from 0xF0202 (their `$c00b6`; R1 flips it, R1 0x144C, so that each reads whether the
+  car is on its own road). It is set at a race's start from the car's place on the stage's starting grid (M 0x5B94 to
+  0x5BC8: `$f0504` from the table at M 0x954, 14 bytes a place, offsets at M 0x5DE8 by `$f01c0`, its +0xA, 1 where
+  negative; place 0 is on road 2 in all five stages, STAGES 1 and 3 put places 2, 3, 6 and 7 and STAGE 2 its odd places
+  on road 1), at the attract demo's start (M 0x5BF0: 0, but 1 in STAGE 5, `$f011a` 4, with `$f026e` 10), by the road's
+  rule (M 0x7772, 0x77B6), where a corner is taken (M 0x6268: `move.w #1` to `$f3194`, the player's +0x14 by its
+  address, the player at `$f3180`, M 0x5FB4), at a corner's turn's end (M 0x6382: 1) and where the car reaches the
+  screen's edge within a turn (M 0x6782: 0, from M 0x66CC and 0x66FC). The main's other references to `$f3194` read it
+  (M 0x32B6 `move.w` to d2; M 0x5E42, 0xCC5A, 0xCC86, 0xD60A, 0xE16E, 0xE47E, 0xE83C `tst.w`); `$f0218` is written only
+  by the copy (M 0x7072) and the rule (M 0x7778, 0x77BA). M 0xB73E to 0xBEB6 write the other cars' +0x14, not the
+  player's.
 - **The tick's order.** M 0x5F50 moves the car's lists on (M 0x5DF8: +0x50 and +0x54, a record a tick, to the first
   starting after its position), M 0x5F54 runs the road's rule (M 0x76EE), M 0x5F58 the corner (M 0x619C), M 0x5F68
   copies the word (M 0x706A).
