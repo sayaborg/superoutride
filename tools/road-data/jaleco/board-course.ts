@@ -122,7 +122,7 @@ export interface BoardHeights {
   apart(p: number): number;
   /**
    * Where the original's two roads part in height, in order: there the road the course does not take beside it is not
-   * pictured (`partedGround`, K, 2026-12-11).
+   * pictured, its ground's color laid in its place (K, 2026-12-11).
    */
   readonly parted: readonly { readonly from: number; readonly to: number }[];
 }
@@ -132,12 +132,12 @@ export const PARTED_STEP = 8;
 
 /**
  * Where two roads part in height (`BoardHeights.parted`): each run of positions sampled every `PARTED_STEP` from 0 at
- * which they lie more than `least` apart (`apart`), to the next sample or `end`.
+ * which they lie more than `PARTED` metres apart (`apart`), to the next sample or `end`.
  */
-export function partedStretches(apart: (p: number) => number, least: number, end: number) {
+export function partedStretches(apart: (p: number) => number, end: number) {
   const parted: { from: number; to: number }[] = [];
   for (let p = 0; p < end; p += PARTED_STEP) {
-    if (!(apart(p) > least)) continue;
+    if (!(apart(p) > PARTED)) continue;
     const last = parted.at(-1);
     if (last && last.to === p) last.to = Math.min(p + PARTED_STEP, end);
     else parted.push({ from: p, to: Math.min(p + PARTED_STEP, end) });
@@ -151,6 +151,12 @@ export function partedStretches(apart: (p: number) => number, least: number, end
  */
 export const FACE_STEP = 0.5;
 export const FACE_MOST = 4;
+
+/**
+ * How far apart in height two roads part, metres: half `FACE_STEP`, where a picture between them rounds to more than
+ * nothing (K, 2026-12-11, 2026-12-12), both originals alike.
+ */
+export const PARTED = FACE_STEP / 2;
 
 /**
  * A picture between the roads where they lie `apart` metres (the other road over the course's, less where under) and
@@ -270,13 +276,6 @@ export interface BoardStage {
   readonly clearGround: Material;
   /** The lanes' material where the held road's picture gives none. */
   readonly laneGround: Material;
-  /**
-   * Where a road is not pictured as the two part in height (`BoardHeights.parted`), the road not taken too where true:
-   * its ground's color, its outer runs' on each side of its centre, laid in its place beneath the course's road's
-   * picture, with no material (K, 2026-12-11); where false the far view shows through, beside the course's road alone
-   * (BIG RUN's until it is raised again).
-   */
-  readonly partedGround: boolean;
   /** The original's road `road`'s picture across at position `p`, its record there `record`. */
   runsOf(road: RoadNumber, record: RoadPlanRecord, p: number): readonly ColoredRun[];
   /** Its skies' knots and each one's yaw origin in a Section from `s`. */
@@ -731,15 +730,10 @@ export function layBoardCourse(stage: BoardStage) {
       road === 1 &&
       (crossingAt(p) || (streets.some((t) => t.from <= p && p <= t.to) && Math.abs(lateral1.at(p)) < 1e-9))
     );
-  // Whether road `road` is pictured at `p`: where it is drawn, but not where it lies beside the road the course takes,
-  // or is the road not taken where `partedGround`, and the original's two roads part in height there.
+  // Whether road `road` is pictured at `p`: where it is drawn, but not where it is not the road the course takes and
+  // the original's two roads part in height there.
   const pictured = (road: RoadNumber, p: number) =>
-    drawn(road, p) &&
-    !(
-      (p < leavesAt || stage.partedGround) &&
-      original(road, p) !== roads.course(p) &&
-      heights.parted.some((g) => g.from <= p && p < g.to)
-    );
+    drawn(road, p) && !(original(road, p) !== roads.course(p) && heights.parted.some((g) => g.from <= p && p < g.to));
   // The course's limit on a side, LIMIT_UNITS beyond the outermost road's centre there, along its street where two
   // cross.
   const limit = (p: number, side: -1 | 1) => {
@@ -1223,9 +1217,10 @@ export function layBoardCourse(stage: BoardStage) {
         const halves = here.filter((d) => !d.course);
         // The original's second road over its first, whichever is P.
         const [under, over] = original(2, at) === 2 ? ([1, 2] as const) : ([2, 1] as const);
-        // A road not pictured as the two part in height: its ground's color in its place, beneath all.
+        // A road not pictured as the two part in height: its ground's color, its outer runs' on each side of its
+        // centre, in its place beneath all, with no material (K, 2026-12-11).
         const grounds = ([1, 2] as const).flatMap((road) => {
-          if (!stage.partedGround || !drawn(road, at) || pictured(road, at)) return [];
+          if (!drawn(road, at) || pictured(road, at)) return [];
           const runs = runsOf(road, at);
           const [left, right] = [runs[0]!, runs.at(-1)!];
           return [
