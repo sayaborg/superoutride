@@ -26,7 +26,7 @@ const SKY_ENTRIES = { first: 0x7f0, count: 16 };
 const KERB_PENS: ReadonlySet<number> = new Set([3, 4, 6]);
 
 /** Colour code `code`'s `count` palette words at time of day `time` (M 0x4596). */
-function codeWords(main: Uint8Array, code: number, time: number, count: number): number[] {
+export function codeWords(main: Uint8Array, code: number, time: number, count: number): number[] {
   const offset = word(main, long(main, OFFSETS_AT) + 2 * (TIME_WORDS * code + time));
   const at = long(main, WORDS_AT) + offset;
   return Array.from({ length: count }, (_, k) => word(main, at + 2 * k));

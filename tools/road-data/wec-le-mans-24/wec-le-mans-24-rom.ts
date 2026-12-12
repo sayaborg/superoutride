@@ -6,6 +6,7 @@
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';
 import { gx602SpritePens } from '../konami/gx602-sprites.js';
+import { gx602TilePens } from '../konami/gx602-tiles.js';
 import { gx602RoadLines } from '../konami/gx602-road.js';
 
 /** Where WEC LE MANS 24's ROMs come from: MAME's `weclemana` ([Development](../../../docs/development.md#road-data-commands)). */
@@ -73,3 +74,14 @@ export const WEC_LE_MANS_24_ROAD_ROMS: readonly Rom[] = Object.freeze([
 /** The road picture's pens from the ROM set. */
 export const assembleWecLeMans24Road = (set: RomSet): Uint8Array =>
   gx602RoadLines(WEC_LE_MANS_24_ROAD_ROMS.map((rom) => set.data(rom)));
+
+/** The layer ROMs, a plane each, in the order the board's tiles lay them. */
+export const WEC_LE_MANS_24_LAYER_ROMS: readonly Rom[] = Object.freeze([
+  { name: '602a31.26g', size: 0x8000, crc: 0x01fa40dd },
+  { name: '602a30.24g', size: 0x8000, crc: 0xbe5c4138 },
+  { name: '602a29.23g', size: 0x8000, crc: 0xf1a8d33e },
+]);
+
+/** The tiles' pens from the ROM set. */
+export const assembleWecLeMans24Tiles = (set: RomSet): Uint8Array =>
+  gx602TilePens(WEC_LE_MANS_24_LAYER_ROMS.map((rom) => set.data(rom)));

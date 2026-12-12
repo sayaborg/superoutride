@@ -4216,7 +4216,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": 0 },
+          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": 311.870328 },
           "window": null,
           "transition": 0
         }
@@ -8668,7 +8668,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": -159.023395 },
+          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": 152.846933 },
           "window": null,
           "transition": 0
         }
@@ -10845,7 +10845,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": -327.74176 },
+          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": -15.871432 },
           "window": null,
           "transition": 0
         }
