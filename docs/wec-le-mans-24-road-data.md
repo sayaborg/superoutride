@@ -121,7 +121,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   the sky does not keep.
 - **What turns its background** is not its heading: a table of 34 road positions (the long at 0x400E0, from 0x50B4)
   and values (0x400DC, from 0x513C), 0 to 52,992, eased between by the curve at 0x4EB2 (M 0x4A12). Its clouds move a
-  64th of a change of value in pixels, its front layer a 16th.
+  64th of a change of value in pixels, its front layer a 16th. Its course, laid on its model's plane, turns its sky by its
+  road's heading as every original's does; the table is not used.
 - **Its front layer**, page 1, is a strip of the lap's scenery, 6 rows of tiles from 0x2B5C0, 12 bytes a column, laid
   from the page's row 8 (M 0x4C62), its last row the one above the horizon: each column scrolled in, either way, takes
   the strip's next, so that a lap draws 41 + 137,472 / 128 = 1,115 columns, 8,920 pixels. Not laid: it is no picture
@@ -155,7 +156,9 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 - **Its hits.** The long at 0x9AD4 names 8 bytes a type (M 0x8960): its word's bit 0 set, its next two words are its
   default hit's middle and half width; a piece may set its own. The player's car meets a piece whose type's bit 1 is
   set, where its lateral less the middle (negated where mirrored) lies within the half width of the car's (M 0x9A70).
-  Such a piece is a body across its middle, its width its hit's or, narrower, its picture's coloured columns.
+  Such a piece is a body across its middle, its width its hit's or, narrower, its picture's coloured columns on its
+  image's grid of whole texels, at most its image's width: so cut, 420 of its pieces, of 25 pictures, are narrower than
+  their columns at their pixels' scale, by at most 0.0245 m (picture 0xCB).
 - **Its scale.** Its laterals are the car's units (M 0x9AB4 compares the two), its limit over 0x180, 0.025193 m. A
   type's scale is the word at the long at 0x24004 plus twice its type (M 0x82B4), a picture's pixel that over 256 units:
   0.0252 m, 0.0346 m or 0.0504 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
@@ -180,7 +183,7 @@ are its lap, from the model's start line, the original's line there, 13,581.16 m
 ([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x5F00 positions (360.3 m of
 its original's metres) before the line with its rivals ahead, is not mapped: its grids stand from just before the
 model's line by [the grid](original-road-data.md#the-grid)'s rule, its cars' front slot 3 m before it and its
-sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen; its bikes' within 11.4 m.
+sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen cars (its original races twelve); its bikes' within 11.4 m.
 
 - **Its heights** (K, 2026-12-11): the height table's grade at factor 1, at each record's position and at 32 points
   along each arc, taken to the model by the position map, straight between them. The lap's mean grade, 0.0534, is taken
