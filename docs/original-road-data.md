@@ -683,12 +683,15 @@ computed values as every original's are ([Profile](#profile)); two lanes, a and 
 side of P, P its road's centre, or where its road's left edge moves along its lap (FINAL LAP 2's) the halves of its road
 between its edges, the bands left of P going with the left edge ([FINAL LAP 2's road
 across](final-lap-2-road-data.md#final-lap-2s-road-across)); its limits, the ground reaching them and its road across in bands as [a road
-laid out](#a-road-laid-out) has them; its start line's rows over them; where its original's picture
+laid out](#a-road-laid-out) has them, their colors and its ground's beyond its picture changing with its skies by
+stretches of the lap where its original changes them (WEC LE MANS 24's, [its colours along the
+lap](wec-le-mans-24-road-data.md#its-course)), each set's bands lying as the others'; its start line's rows over them; where its original's picture
 draws its surface along the lap (FINAL LAP 2's, and CONTINENTAL CIRCUS's banks, its ground's too), that surface's Strips
 over the bands, and beyond its picture's edges its ground's color where its original gives one (FINAL LAP 2's and
 CONTINENTAL CIRCUS's), each a time or a repeat of times
 at a lap's stations, cut at its Sections' borders ([its road surface](final-lap-2-road-data.md#its-road-surface)); its
-boards, each on the road or at its height above it; its skies, each from the station where it comes in over its transition (FINAL LAP 2's by its front's sections, the others' one sky), facing by the road's turn from the course's start; its checkpoints where its
+boards, each on the road or at its height above it; its skies, each from the station where it comes in over its transition (FINAL LAP 2's by its front's sections, WEC LE MANS 24's by its stretches, the others' one sky), facing by the road's
+turn from the course's start, each from its own yaw origin where it has one; its checkpoints where its
 original places them (CONTINENTAL CIRCUS's); its finish at its line, and its start gate in the
 Section returning to it by [the grid](#the-grid), each slot within its limits, a slot in a lane at its lane's centre;
 and a surface's Strip may reach beyond the road, its ground's second shade as far as its limits, or follow a line
@@ -1630,7 +1633,9 @@ changes them (K, 2026-10-29): from where the original begins changing its sky, r
 them all, a part it changes over time taken as the distance its top speed covers in that time (each chapter's top speed,
 tick and metres a position), a change made at once of length 0. Where a change begins before the one before it has
 ended, the two are one, from the earliest start to the latest end, mixing from the set before the first to the set
-after the last, the sets between not shown (`joinedChanges`). The environment's knot starts the stretch and its
+after the last, the sets between not shown (`joinedChanges`). WEC LE MANS 24's changes each run over the whole stretch
+from one of its lines to the next, which its original's take almost throughout (K, 2026-12-12, [its colours along the
+lap](wec-le-mans-24-road-data.md#its-course)). The environment's knot starts the stretch and its
 `transition` is its length; the sky changes by lines and the colors by color pairs over it ([Image
 assets](image-assets.md#background-transitions)). Each set of the road's and the ground's colors runs from one change of
 the sky to the next, a change's own stretch mixing from the set before it (`colorStretches`, `stretchColor`). A color

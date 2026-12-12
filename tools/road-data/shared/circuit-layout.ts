@@ -30,12 +30,14 @@ import { bandMaterial, groundAt, groundToLimits, programLimitLines, type Program
 import {
   baseColor,
   bandStrips,
+  partedStrips,
   sectionSurface,
   type Band,
   type CrossSection,
   type SurfaceStrip,
 } from './road-surface.js';
 import { straightThrough } from './piecewise-linear.js';
+import { stretchColor, type ColorStretch } from './color-stretches.js';
 
 /** A lap as laid: its plan's pieces from the line, and its length, metres. */
 export interface Lap {
@@ -58,6 +60,39 @@ function cuts(path: CoursePath, finish: number, leastLaneRadius: number, checkpo
   return parts
     .slice(0, -1)
     .flatMap((a, i) => [a, ...domainCuts(path, a, parts[i + 1]!, leastLaneRadius, gates, { finish })]);
+}
+
+/** A set of a lap's colors: its road's across, and its ground's beyond the road's picture where it has one. */
+export interface LapColors {
+  readonly crossSection: CrossSection;
+  readonly beyond?: number;
+}
+
+/**
+ * Whether a lap's colors' stretches cover it from its line, `length` metres, in order, each set's bands lying as
+ * `crossSection`'s and its ground beyond as `beyond` has one.
+ */
+function colorsFit(
+  stretches: readonly ColorStretch<LapColors>[],
+  crossSection: CrossSection,
+  beyond: number | undefined,
+  length: number,
+) {
+  const fits = (set: LapColors) =>
+    set.crossSection.edge === crossSection.edge &&
+    set.crossSection.bands.length === crossSection.bands.length &&
+    set.crossSection.bands.every((b, k) => {
+      const c = crossSection.bands[k]!;
+      return b.left === c.left && b.right === c.right && b.material === c.material;
+    }) &&
+    (set.beyond === undefined) === (beyond === undefined);
+  return (
+    stretches.length > 0 &&
+    stretches[0]!.from === 0 &&
+    stretches.at(-1)!.to === length &&
+    stretches.every((t, k) => t.to > t.from && (k === 0 || t.from === stretches[k - 1]!.to)) &&
+    stretches.every((t) => fits(t.colors) && (t.before === null || fits(t.before)))
+  );
 }
 
 /** A course's document: `name`'s lap, laps `laps`, its Sections' profile by `profile`, `id` its sections' prefix. */
@@ -84,7 +119,20 @@ export function layCourse(options: {
    * Its skies along the lap: each its station of the lap from its line, its image and the metres over which it comes in
    * by lines (0 at once), in their order, the first at the line.
    */
-  readonly skies: readonly { readonly s: number; readonly image: string; readonly transition: number }[];
+  readonly skies: readonly {
+    readonly s: number;
+    readonly image: string;
+    readonly transition: number;
+    /** Its yaw origin at the course's start, degrees, where it has its own; the course's `skyYawOrigin` else. */
+    readonly yawOrigin?: number;
+  }[];
+  /**
+   * Its road's and its ground's colors where they change with its skies ([Sky
+   * baking](../../../docs/original-road-data.md#sky-baking)): stretches of the lap from its line, each a set of colors,
+   * a change's own mixing from the set before it (`colorStretches`); `crossSection`'s and `beyond`'s over the whole lap
+   * where absent.
+   */
+  readonly colors?: readonly ColorStretch<LapColors>[];
   readonly profile?: Profile;
   /**
    * The road's heights before the vertical curves' rule ([Profile](../../../docs/original-road-data.md#profile)); level
@@ -180,6 +228,9 @@ export function layCourse(options: {
   const path = new CoursePath(lap.pieces);
   const length = path.length;
   const checkpoints = options.checkpoints ?? [];
+  const colors = options.colors;
+  if (colors && !colorsFit(colors, crossSection, options.beyond, length))
+    throw contractUnmet(`${name}'s colors do not cover its lap in order, each set's bands lying as its road's`);
   if (checkpoints.some((c, k) => !(c.s > 0 && c.s < length) || (k > 0 && !(c.s > checkpoints[k - 1]!.s))))
     throw contractUnmet(`${name}'s checkpoints do not lie in order within its lap`);
   const starts = cuts(
@@ -240,7 +291,6 @@ export function layCourse(options: {
         y: k.y,
         curveLength: k.curveLength,
       }));
-      const startAt = at(from);
       const endAt = { joint: stations.joint, offset: stations.size };
       const positionAt = (s: number) => (s === to ? endAt : at(s));
       // The edges along the Section: the left at its knots within it and its ends, the right where it stays.
@@ -285,27 +335,37 @@ export function layCourse(options: {
         strips: [
           ...(options.beyond === undefined
             ? []
-            : [-1, 1].map((side) =>
-                stripElement(
-                  startAt,
-                  endAt,
-                  side < 0 ? null : micrometre(crossSection.edge),
-                  side < 0 ? micrometre(-crossSection.edge) : null,
-                  options.beyond!,
-                  null,
-                ),
-              )),
-          ...bandParts.flatMap(({ band, left, right }, k) =>
-            bandStrips(
-              band,
-              left,
-              right,
-              from,
-              stations,
+            : (colors ?? [{ from, to, colors: { crossSection, beyond: options.beyond }, before: null }])
+                .filter((t) => Math.min(to, t.to) - Math.max(from, t.from) > 1e-6)
+                .flatMap((t) =>
+                  [-1, 1].map((side) =>
+                    stripElement(
+                      positionAt(Math.max(from, t.from)),
+                      positionAt(Math.min(to, t.to)),
+                      side < 0 ? null : micrometre(crossSection.edge),
+                      side < 0 ? micrometre(-crossSection.edge) : null,
+                      stretchColor(t, (set) => set.beyond!),
+                      null,
+                    ),
+                  ),
+                )),
+          ...bandParts.flatMap(({ band, left, right }, k) => {
+            const material = bandMaterial(band, k, bandParts.length, groundAt(options.limits, k === 0 ? -1 : 1, from));
+            if (!colors) return bandStrips(band, left, right, from, stations, options.interval, material);
+            // Its colors by stretch: the band's in each set, striped from the lap's line.
+            const index = crossSection.bands.indexOf(band);
+            return partedStrips(
+              colors,
+              (set) => set.crossSection.bands[index]!.colors,
+              null,
               options.interval,
-              bandMaterial(band, k, bandParts.length, groundAt(options.limits, k === 0 ? -1 : 1, from)),
-            ),
-          ),
+              0,
+              from,
+              to,
+              material,
+              (a, b, color, m) => stripElement(positionAt(a), positionAt(b), left, right, color, m),
+            );
+          }),
           ...groundToLimits(bandParts, options.limits, from, to, positionAt),
           ...sectionSurface(options.surface ?? [], from, to, positionAt),
           ...options.startLine
@@ -358,7 +418,7 @@ export function layCourse(options: {
             horizonY: SKY_HORIZON,
             yawOrigin: micrometre(
               sectionYawOrigin(
-                options.skyYawOrigin,
+                knot.yawOrigin ?? options.skyYawOrigin,
                 ((path.pose(from).heading - path.pose(0).heading) * 180) / Math.PI,
               ),
             ),

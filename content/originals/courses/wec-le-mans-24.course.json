@@ -1308,7 +1308,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": -6.551659,
-          "color": 458,
+          "color": { "from": 458, "to": 12608 },
           "material": null
         },
         {
@@ -1317,7 +1317,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 6.551659,
           "right": null,
-          "color": 458,
+          "color": { "from": 458, "to": 12608 },
           "material": null
         },
         {
@@ -1326,7 +1326,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -6.551659,
           "right": -5.937441,
-          "color": 28607,
+          "color": { "from": 28607, "to": 22265 },
           "material": "ASPHALT"
         },
         {
@@ -1351,7 +1351,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.937441,
           "right": -5.579147,
-          "color": 24379,
+          "color": { "from": 24379, "to": 18037 },
           "material": "ASPHALT"
         },
         {
@@ -1376,7 +1376,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.579147,
           "right": -5.4,
-          "color": 20151,
+          "color": { "from": 20151, "to": 12753 },
           "material": "ASPHALT"
         },
         {
@@ -1401,7 +1401,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.4,
           "right": -5.323223,
-          "color": 14899,
+          "color": { "from": 14899, "to": 8524 },
           "material": "ASPHALT"
         },
         {
@@ -1410,7 +1410,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.323223,
           "right": -1.791469,
-          "color": 14897,
+          "color": { "from": 14897, "to": 12686 },
           "material": "ASPHALT"
         },
         {
@@ -1424,7 +1424,7 @@
               "end": { "joint": "s0", "offset": 15.17037 },
               "left": -5.323223,
               "right": -1.791469,
-              "color": 20149,
+              "color": { "from": 20149, "to": 17971 },
               "material": null
             }
           ]
@@ -1435,7 +1435,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.791469,
           "right": -1.6891,
-          "color": 14897,
+          "color": { "from": 14897, "to": 12686 },
           "material": "ASPHALT"
         },
         {
@@ -1449,7 +1449,7 @@
               "end": { "joint": "s0", "offset": 15.17037 },
               "left": -1.791469,
               "right": -1.6891,
-              "color": 30719,
+              "color": { "from": 30719, "to": 24379 },
               "material": null
             }
           ]
@@ -1460,7 +1460,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.6891,
           "right": 1.714692,
-          "color": 14897,
+          "color": { "from": 14897, "to": 12686 },
           "material": "ASPHALT"
         },
         {
@@ -1474,7 +1474,7 @@
               "end": { "joint": "s0", "offset": 15.17037 },
               "left": -1.6891,
               "right": 1.714692,
-              "color": 20149,
+              "color": { "from": 20149, "to": 17971 },
               "material": null
             }
           ]
@@ -1485,7 +1485,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.714692,
           "right": 1.817062,
-          "color": 14897,
+          "color": { "from": 14897, "to": 12686 },
           "material": "ASPHALT"
         },
         {
@@ -1499,7 +1499,7 @@
               "end": { "joint": "s0", "offset": 15.17037 },
               "left": 1.714692,
               "right": 1.817062,
-              "color": 30719,
+              "color": { "from": 30719, "to": 24379 },
               "material": null
             }
           ]
@@ -1510,7 +1510,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.817062,
           "right": 5.323223,
-          "color": 14897,
+          "color": { "from": 14897, "to": 12686 },
           "material": "ASPHALT"
         },
         {
@@ -1524,7 +1524,7 @@
               "end": { "joint": "s0", "offset": 15.17037 },
               "left": 1.817062,
               "right": 5.323223,
-              "color": 20149,
+              "color": { "from": 20149, "to": 17971 },
               "material": null
             }
           ]
@@ -1535,7 +1535,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.323223,
           "right": 5.4,
-          "color": 14899,
+          "color": { "from": 14899, "to": 8524 },
           "material": "ASPHALT"
         },
         {
@@ -1544,7 +1544,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.4,
           "right": 5.579147,
-          "color": 20151,
+          "color": { "from": 20151, "to": 12753 },
           "material": "ASPHALT"
         },
         {
@@ -1569,7 +1569,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.579147,
           "right": 5.937441,
-          "color": 24379,
+          "color": { "from": 24379, "to": 18037 },
           "material": "ASPHALT"
         },
         {
@@ -1594,7 +1594,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.937441,
           "right": 6.551659,
-          "color": 28607,
+          "color": { "from": 28607, "to": 22265 },
           "material": "ASPHALT"
         },
         {
@@ -4216,9 +4216,9 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": 311.870328 },
+          "background": { "image": "wec-le-mans-24-sky-1", "horizonY": 320, "yawOrigin": 311.870328 },
           "window": null,
-          "transition": 0
+          "transition": 5770
         }
       ],
       "gates": [
@@ -6219,7 +6219,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": -6.551659,
-          "color": 458,
+          "color": { "from": 12608, "to": 8524 },
           "material": null
         },
         {
@@ -6228,7 +6228,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 6.551659,
           "right": null,
-          "color": 458,
+          "color": { "from": 12608, "to": 8524 },
           "material": null
         },
         {
@@ -6237,7 +6237,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -6.551659,
           "right": -5.937441,
-          "color": 28607,
+          "color": { "from": 22265, "to": 24364 },
           "material": "ASPHALT"
         },
         {
@@ -6271,7 +6271,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.937441,
           "right": -5.579147,
-          "color": 24379,
+          "color": { "from": 18037, "to": 18090 },
           "material": "ASPHALT"
         },
         {
@@ -6305,7 +6305,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.579147,
           "right": -5.4,
-          "color": 20151,
+          "color": { "from": 12753, "to": 8750 },
           "material": "ASPHALT"
         },
         {
@@ -6339,7 +6339,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.4,
           "right": -5.323223,
-          "color": 14899,
+          "color": { "from": 8524, "to": 396 },
           "material": "ASPHALT"
         },
         {
@@ -6348,7 +6348,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.323223,
           "right": -1.791469,
-          "color": 14897,
+          "color": { "from": 12686, "to": 332 },
           "material": "ASPHALT"
         },
         {
@@ -6362,7 +6362,7 @@
               "end": { "joint": "s0", "offset": 9.911111 },
               "left": -5.323223,
               "right": -1.791469,
-              "color": 20149,
+              "color": { "from": 17971, "to": 10638 },
               "material": null
             }
           ]
@@ -6373,7 +6373,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.323223,
           "right": -1.791469,
-          "color": 20149,
+          "color": { "from": 17971, "to": 10638 },
           "material": null
         },
         {
@@ -6382,7 +6382,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.791469,
           "right": -1.6891,
-          "color": 14897,
+          "color": { "from": 12686, "to": 332 },
           "material": "ASPHALT"
         },
         {
@@ -6396,7 +6396,7 @@
               "end": { "joint": "s0", "offset": 9.911111 },
               "left": -1.791469,
               "right": -1.6891,
-              "color": 30719,
+              "color": { "from": 24379, "to": 13051 },
               "material": null
             }
           ]
@@ -6407,7 +6407,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.791469,
           "right": -1.6891,
-          "color": 30719,
+          "color": { "from": 24379, "to": 13051 },
           "material": null
         },
         {
@@ -6416,7 +6416,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.6891,
           "right": 1.714692,
-          "color": 14897,
+          "color": { "from": 12686, "to": 332 },
           "material": "ASPHALT"
         },
         {
@@ -6430,7 +6430,7 @@
               "end": { "joint": "s0", "offset": 9.911111 },
               "left": -1.6891,
               "right": 1.714692,
-              "color": 20149,
+              "color": { "from": 17971, "to": 10638 },
               "material": null
             }
           ]
@@ -6441,7 +6441,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.6891,
           "right": 1.714692,
-          "color": 20149,
+          "color": { "from": 17971, "to": 10638 },
           "material": null
         },
         {
@@ -6450,7 +6450,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.714692,
           "right": 1.817062,
-          "color": 14897,
+          "color": { "from": 12686, "to": 332 },
           "material": "ASPHALT"
         },
         {
@@ -6464,7 +6464,7 @@
               "end": { "joint": "s0", "offset": 9.911111 },
               "left": 1.714692,
               "right": 1.817062,
-              "color": 30719,
+              "color": { "from": 24379, "to": 13051 },
               "material": null
             }
           ]
@@ -6475,7 +6475,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.714692,
           "right": 1.817062,
-          "color": 30719,
+          "color": { "from": 24379, "to": 13051 },
           "material": null
         },
         {
@@ -6484,7 +6484,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.817062,
           "right": 5.323223,
-          "color": 14897,
+          "color": { "from": 12686, "to": 332 },
           "material": "ASPHALT"
         },
         {
@@ -6498,7 +6498,7 @@
               "end": { "joint": "s0", "offset": 9.911111 },
               "left": 1.817062,
               "right": 5.323223,
-              "color": 20149,
+              "color": { "from": 17971, "to": 10638 },
               "material": null
             }
           ]
@@ -6509,7 +6509,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.817062,
           "right": 5.323223,
-          "color": 20149,
+          "color": { "from": 17971, "to": 10638 },
           "material": null
         },
         {
@@ -6518,7 +6518,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.323223,
           "right": 5.4,
-          "color": 14899,
+          "color": { "from": 8524, "to": 396 },
           "material": "ASPHALT"
         },
         {
@@ -6527,7 +6527,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.4,
           "right": 5.579147,
-          "color": 20151,
+          "color": { "from": 12753, "to": 8750 },
           "material": "ASPHALT"
         },
         {
@@ -6561,7 +6561,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.579147,
           "right": 5.937441,
-          "color": 24379,
+          "color": { "from": 18037, "to": 18090 },
           "material": "ASPHALT"
         },
         {
@@ -6595,7 +6595,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.937441,
           "right": 6.551659,
-          "color": 28607,
+          "color": { "from": 22265, "to": 24364 },
           "material": "ASPHALT"
         },
         {
@@ -8668,9 +8668,9 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": 152.846933 },
+          "background": { "image": "wec-le-mans-24-sky-2", "horizonY": 320, "yawOrigin": 152.846933 },
           "window": null,
-          "transition": 0
+          "transition": 5038.9
         }
       ],
       "gates": [
@@ -9026,7 +9026,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": -6.551659,
-          "color": 458,
+          "color": { "from": 8524, "to": 458 },
           "material": null
         },
         {
@@ -9035,7 +9035,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 6.551659,
           "right": null,
-          "color": 458,
+          "color": { "from": 8524, "to": 458 },
           "material": null
         },
         {
@@ -9044,7 +9044,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -6.551659,
           "right": -5.937441,
-          "color": 28607,
+          "color": { "from": 24364, "to": 28607 },
           "material": "ASPHALT"
         },
         {
@@ -9078,7 +9078,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.937441,
           "right": -5.579147,
-          "color": 24379,
+          "color": { "from": 18090, "to": 24379 },
           "material": "ASPHALT"
         },
         {
@@ -9112,7 +9112,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.579147,
           "right": -5.4,
-          "color": 20151,
+          "color": { "from": 8750, "to": 20151 },
           "material": "ASPHALT"
         },
         {
@@ -9146,7 +9146,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.4,
           "right": -5.323223,
-          "color": 14899,
+          "color": { "from": 396, "to": 14899 },
           "material": "ASPHALT"
         },
         {
@@ -9155,7 +9155,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -5.323223,
           "right": -1.791469,
-          "color": 14897,
+          "color": { "from": 332, "to": 14897 },
           "material": "ASPHALT"
         },
         {
@@ -9164,7 +9164,7 @@
           "end": { "joint": "s0", "offset": 7.574074 },
           "left": -5.323223,
           "right": -1.791469,
-          "color": 20149,
+          "color": { "from": 10638, "to": 20149 },
           "material": null
         },
         {
@@ -9178,7 +9178,7 @@
               "end": { "joint": "s0", "offset": 22.744444 },
               "left": -5.323223,
               "right": -1.791469,
-              "color": 20149,
+              "color": { "from": 10638, "to": 20149 },
               "material": null
             }
           ]
@@ -9189,7 +9189,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.791469,
           "right": -1.6891,
-          "color": 14897,
+          "color": { "from": 332, "to": 14897 },
           "material": "ASPHALT"
         },
         {
@@ -9198,7 +9198,7 @@
           "end": { "joint": "s0", "offset": 7.574074 },
           "left": -1.791469,
           "right": -1.6891,
-          "color": 30719,
+          "color": { "from": 13051, "to": 30719 },
           "material": null
         },
         {
@@ -9212,7 +9212,7 @@
               "end": { "joint": "s0", "offset": 22.744444 },
               "left": -1.791469,
               "right": -1.6891,
-              "color": 30719,
+              "color": { "from": 13051, "to": 30719 },
               "material": null
             }
           ]
@@ -9223,7 +9223,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -1.6891,
           "right": 1.714692,
-          "color": 14897,
+          "color": { "from": 332, "to": 14897 },
           "material": "ASPHALT"
         },
         {
@@ -9232,7 +9232,7 @@
           "end": { "joint": "s0", "offset": 7.574074 },
           "left": -1.6891,
           "right": 1.714692,
-          "color": 20149,
+          "color": { "from": 10638, "to": 20149 },
           "material": null
         },
         {
@@ -9246,7 +9246,7 @@
               "end": { "joint": "s0", "offset": 22.744444 },
               "left": -1.6891,
               "right": 1.714692,
-              "color": 20149,
+              "color": { "from": 10638, "to": 20149 },
               "material": null
             }
           ]
@@ -9257,7 +9257,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.714692,
           "right": 1.817062,
-          "color": 14897,
+          "color": { "from": 332, "to": 14897 },
           "material": "ASPHALT"
         },
         {
@@ -9266,7 +9266,7 @@
           "end": { "joint": "s0", "offset": 7.574074 },
           "left": 1.714692,
           "right": 1.817062,
-          "color": 30719,
+          "color": { "from": 13051, "to": 30719 },
           "material": null
         },
         {
@@ -9280,7 +9280,7 @@
               "end": { "joint": "s0", "offset": 22.744444 },
               "left": 1.714692,
               "right": 1.817062,
-              "color": 30719,
+              "color": { "from": 13051, "to": 30719 },
               "material": null
             }
           ]
@@ -9291,7 +9291,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 1.817062,
           "right": 5.323223,
-          "color": 14897,
+          "color": { "from": 332, "to": 14897 },
           "material": "ASPHALT"
         },
         {
@@ -9300,7 +9300,7 @@
           "end": { "joint": "s0", "offset": 7.574074 },
           "left": 1.817062,
           "right": 5.323223,
-          "color": 20149,
+          "color": { "from": 10638, "to": 20149 },
           "material": null
         },
         {
@@ -9314,7 +9314,7 @@
               "end": { "joint": "s0", "offset": 22.744444 },
               "left": 1.817062,
               "right": 5.323223,
-              "color": 20149,
+              "color": { "from": 10638, "to": 20149 },
               "material": null
             }
           ]
@@ -9325,7 +9325,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.323223,
           "right": 5.4,
-          "color": 14899,
+          "color": { "from": 396, "to": 14899 },
           "material": "ASPHALT"
         },
         {
@@ -9334,7 +9334,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.4,
           "right": 5.579147,
-          "color": 20151,
+          "color": { "from": 8750, "to": 20151 },
           "material": "ASPHALT"
         },
         {
@@ -9368,7 +9368,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.579147,
           "right": 5.937441,
-          "color": 24379,
+          "color": { "from": 18090, "to": 24379 },
           "material": "ASPHALT"
         },
         {
@@ -9402,7 +9402,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": 5.937441,
           "right": 6.551659,
-          "color": 28607,
+          "color": { "from": 24364, "to": 28607 },
           "material": "ASPHALT"
         },
         {
@@ -10845,9 +10845,9 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "LE MANS",
-          "background": { "image": "wec-le-mans-24-sky", "horizonY": 320, "yawOrigin": -15.871432 },
+          "background": { "image": "wec-le-mans-24-sky-0", "horizonY": 320, "yawOrigin": -15.871432 },
           "window": null,
-          "transition": 0
+          "transition": 2772.257916
         }
       ],
       "gates": [
