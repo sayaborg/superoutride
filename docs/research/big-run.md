@@ -46,10 +46,17 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   arc whose flag's top bit is set (SPECIAL STAGE 1, 26,000), the far rows' scroll falls, their road lying right of the
   screen's middle: the flag turns the road right. MAME draws BIG RUN unflipped (`ROT0`).
 - The main sets `$f047e` to 1 where the first road CPU's road is nearer the car (M 0x4B5E: each road CPU's centre at
-  the car's row less 0x180, the second road CPU's kept on a tie) and from its lists of stretches (`$f0154` sets it to
+  the car's row less 0x180, the second road CPU's kept on a tie), only where `$f0152` is set: the record of its road's
+  plan list (`$f0134` road 1's, `$f0138` road 2's, M 0xEEA, 0xEF2; 12 bytes, its start at +4) first starting 0xC5 or
+  more ahead of the car has +0xA bit 15 (M 0x37E2 to 0x3846; SPECIAL STAGE 1's records at 64,884 and 260,001, SPECIAL
+  STAGE 2's at 259,114 and 348,287, VICTORY RUN's at 183,655, each 500 positions after the one before); and from its
+  lists of stretches (`$f0154` sets it to
   1, `$f0158` to 0, M 0x4B2E to 0x4BEE): each points into the main's copy of a road's profile records (M 0xA4C, 16
   bytes a stage: `$f0154` road 1's, `$f0158` road 2's, 10 bytes a record), a record's +8 bit 1 holding the car on that
-  road from where it starts. In STARTING RUN (138,756 to 163,731 and from 189,612) and SPECIAL STAGE 1 the car is held
+  road from where it starts, read 0xC5 positions ahead of the car (M 0x3786 to 0x37DC; `$f3066`, the position
+  `$f2a26` taken a tick on by the speed, M 0x4596). At the start it is 1 where the grid slot's +2 is not 0 (M 0xF42 to
+  0xF96: the table at M 0x1186, 64 bytes a stage, 8 a slot, its slot `$f016c` in a race); SPECIAL STAGE 1's odd slots
+  lie on road 1 at −63, its even ones on road 2 at 61. In STARTING RUN (138,756 to 163,731 and from 189,612) and SPECIAL STAGE 1 the car is held
   on road 2, above road 1; in SPECIAL STAGE 2 (213,346 to 229,233) on road 1, below road 2; in VICTORY RUN from 200,867
   on road 2, which turns 90° from 186,655 while road 1 goes straight on.
 - A profile record's height rises by the sine of its grade's angle a position (SPECIAL STAGE 1's straight at −20° from

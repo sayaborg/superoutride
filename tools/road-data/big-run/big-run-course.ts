@@ -65,7 +65,7 @@ import {
 } from './big-run-rom.js';
 import {
   PLAN_LIMITS,
-  bigRunHeld,
+  bigRunCarRoads,
   bigRunProfile,
   bigRunRoadTables,
   positionMetres,
@@ -75,8 +75,9 @@ import {
   TICK_SECONDS,
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
+import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 11;
+export const BIG_RUN_CONVERSION_VERSION = 12;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -353,8 +354,9 @@ export function bigRunCourses(set: RomSet) {
     const id = idOf(name);
     const town0 = stage === 0 ? townEnd(programOf(2), 2) : 0;
     const inTown = (p: number) => p < town0;
-    // The road the original holds the car on, where it does; its heights the course's there (K, 2026-11-11).
-    const held = bigRunHeld(main, stage);
+    // The road the original puts its car on, its car at its road's centre: the course's road (K, 2026-12-12).
+    const grid = stageGrid(main, stage);
+    const held = bigRunCarRoads(main, stage, end, grid[0]!.road, roadsTogether(road1!.plan, road2!.plan, end));
     const profiles = [bigRunProfile(road1.profile, end), bigRunProfile(road2.profile, end)] as const;
     // A road's palette, its layer's (road 1 the first road CPU's), by its stage and sky's set.
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
@@ -412,7 +414,7 @@ export function bigRunCourses(set: RomSet) {
       metres,
       across: ACROSS,
       held,
-      grid: stageGrid(main, stage),
+      grid,
       lanes,
       // Its heights, f times its roads' profiles, in metres.
       heights: (on) => (
