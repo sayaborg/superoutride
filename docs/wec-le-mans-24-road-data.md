@@ -96,10 +96,44 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   0x120/256 of it (M 0x91D8); the sub program moves its rows' road by the lateral times 512/65,536 a row, adding up from
   the horizon over its 112 rows (S 0x1530), so its nearest row, line 255, by 378 pixels at the limit: 9.674 m either
   side of the road's middle (`wecLeMans24RoadPicture`).
-- **Its sky** is the road layer's rows above the road, each one of the sky's 16 colours (palette 0x7F0 on): from the
+
+## Its sky
+
+- **Its ramp** is the road layer's rows above the road, each one of the sky's 16 colours (palette 0x7F0 on): from the
   screen's top, 0x56 rows of its first colour, two rows each of the next twelve, and the 14th down to the horizon, two
-  rows on its level road (S 0x17B2, `skyRows`). Laid as a ramp alone (`skyBands`), at its pixels' aspect, 15/14 (its
-  320 × 224 pixels at 4:3, `konami/gx602-display`); its tile layers' bands are not yet laid.
+  rows on its level road (S 0x17B2, `skyRows`), at its pixels' aspect, 15/14 (its 320 × 224 pixels at 4:3,
+  `konami/gx602-display`).
+- **Its tile layers.** Its three layer ROMs of 32 KiB answer tiles of 8 × 8 pixels, each a pen of 3 bits in three
+  planes, the first ROM its bit 2; pen 0 is not drawn. A plane's byte at address a lies at the place whose bit 16 − k is
+  a's bit 16, 15, 12, 7, 14, 4, 2, 5, 6, 13, 8, 9, 11, 3, 10, 1, 0 for k = 0 to 16, its pixels its bits 7, 0, 1, …, 6
+  from the left (`konami/gx602-tiles`, MAME's description). A tile word's tile is its bits 0–11 and its colours a group
+  of 8 palette entries, its bits 12–15 plus 8 times its bits 8–11. Four pages of 64 × 32 tile words at 0x100000 make the
+  back layer (its page register at 0x108EFE) and the front layer (0x108EFC); the board scrolls each 8 rows of a layer
+  across on their own (0x108F80 on), and shows a layer's pixel its scroll plus 0xB0 at the screen's left (MAME's
+  description). Its main program colours group k by colour code k (M 0x4502), the code's words after its first (M
+  0x462A).
+- **Its clouds**, the back layer's page 2 in a race, are 10 rows of 128 tiles from 0x2ABC0, 0x100 bytes a row, laid
+  from the page's row 2 (M 0x4AD4) and drawn behind the front layer: 1024 pixels across, their last row 17 above the
+  horizon (its vertical scroll 0, M 0x4900). The race starts them scrolled 327 pixels (each row's speed, 0x7FFF, times
+  its start's turn, 0x2900, M 0x4888, over 65,536 and 16, M 0x4B36), its middle column 487 (`cloudBand`). The course
+  lays them as its sky's one band, facing it at its start: 2 copies a turn at scale 0.734
+  ([Sky baking](original-road-data.md#sky-baking)). In a race its rows scroll at speeds of their own (M 0x4AE8), which
+  the sky does not keep.
+- **What turns its background** is not its heading: a table of 34 road positions (the long at 0x400E0, from 0x50B4)
+  and values (0x400DC, from 0x513C), 0 to 52,992, eased between by the curve at 0x4EB2 (M 0x4A12). Its clouds move a
+  64th of a change of value in pixels, its front layer a 16th.
+- **Its front layer**, page 1, is a strip of the lap's scenery, 6 rows of tiles from 0x2B5C0, 12 bytes a column, laid
+  from the page's row 8 (M 0x4C62), its last row the one above the horizon: each column scrolled in, either way, takes
+  the strip's next, so that a lap draws 41 + 137,472 / 128 = 1,115 columns, 8,920 pixels. Not laid: it is no picture
+  of a turn, and laid by [Sky baking](original-road-data.md#sky-baking) its scale would be 0.169 (K decides).
+- **Its other back page**, page 3, a bank of cloud 200 tiles across from 0x28000 (M 0x4D5C), shows at the overcast time
+  alone, which the course does not lay.
+- **Its times of day.** At the line, CP1 and CP2 (M 0x27F4, M 0x2844, M 0x2876) the program steps its time over 1,024
+  ticks (M 0x443C): from the table at 0x44D4, each step a time held or changed, by turns: day (0), evening (1), night
+  (2), dawn (4), overcast (3), day; its race starts at one of four of them by its count of races ($226, M 0x43D4). Its
+  colours mix between the two times by the step's tick (M 0x1278). Its top speed is its high gear's, 0x0E74 times its
+  accelerator's most, 0xFF, over 16 and 2 (M 0x89E8, the table at 0x2AB4): its speed word 29,484, 368.6 km/h, at which
+  its 1,024 ticks cover 235,850 positions, 3,494 m of its metres.
 
 ## Its objects
 
@@ -156,4 +190,4 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen; 
   (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
   the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
   Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
-- **Not yet laid**: its skies' bands and its colours over the lap's three stretches (WE-6).
+- **Not yet laid**: its front layer and its colours over the lap's three stretches (WE-6b, K decides).

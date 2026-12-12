@@ -17,7 +17,8 @@ import { accountRow, readAccount } from '../shared/read-account.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
-import { SkyBandsReport } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
+import { cloudBand } from './wec-le-mans-24-sky.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
 import { wecLeMans24Boards, type LaidPiece } from './wec-le-mans-24-boards.js';
@@ -27,12 +28,13 @@ import {
   assembleWecLeMans24Road,
   assembleWecLeMans24Sprites,
   assembleWecLeMans24Sub,
+  assembleWecLeMans24Tiles,
 } from './wec-le-mans-24-rom.js';
 import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 4;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 5;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
@@ -190,6 +192,7 @@ function roadHeights(height: readonly RoadRecord[], map: PositionMap, length: nu
 function wecLeMans24Course(set: RomSet) {
   const [main, sub, road] = [assembleWecLeMans24Main(set), assembleWecLeMans24Sub(set), assembleWecLeMans24Road(set)];
   const clock = wecLeMans24Clock(main);
+  const tiles = assembleWecLeMans24Tiles(set);
   const curve = roadTable(sub, 'curve');
   const height = roadTable(sub, 'height');
   const model = courseModel(MODEL, `WEC LE MANS 24 ${NAME}`);
@@ -221,7 +224,9 @@ function wecLeMans24Course(set: RomSet) {
   const colour = raceColours(main, DAY);
   const skyBands = new SkyBandsReport();
   const sky = `${ID}-sky`;
-  skyBands.lay(sky, () => ({ layers: [], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
+  // Its clouds, the one band laid for now, face the sky (K, 2026-12-12: its front layer waits for K's decision).
+  const clouds = cloudBand(main, tiles, DAY);
+  skyBands.lay(sky, () => ({ layers: [clouds], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
   const period = stripePeriod(sub);
   // Its checkpoints' gates, where the map puts their positions.
   const checkpoints = checkpointPositions(main).map((p, k) => ({ id: `${ID}-CP${k + 1}`, s: round1(map(p)) }));
@@ -240,8 +245,8 @@ function wecLeMans24Course(set: RomSet) {
     road: { bends: heights.bends, kinks: heights.kinks },
     interval: period * clock.metres,
     startLine: [],
-    // Its sky has no bands yet: nothing faces it.
-    skyYawOrigin: 0,
+    // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
+    skyYawOrigin: skyYawOrigin(clouds.middle, bandTurn(clouds.width)),
     objects: objects.boards.placements,
     limits,
     lane: half,
