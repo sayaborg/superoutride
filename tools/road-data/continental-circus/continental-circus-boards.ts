@@ -24,12 +24,6 @@ import {
   type ContinentalCircusThing,
 } from './continental-circus-things.js';
 
-/**
- * The most clear rows below a picture whose sprite cells stand on the ground that are taken, so that it stands on the
- * ground (K, 2026-12-12); one with more keeps its height.
- */
-const CLEAR_ROWS = 2;
-
 /** The largest picture the course format admits (`imageMasterTexels`). */
 const MASTER_TEXELS = 1024 * 1024;
 
@@ -125,12 +119,39 @@ function drawing(sub: Uint8Array, sprites: ContinentalCircusSprites, pixel: numb
   return { things, piecesOf, laidOf, of, pointOf, bodyOf, cellLift, shiftOf };
 }
 
+/** A piece's colored pixels on its station's grid, a pixel `pixel` metres across: each `column,row`, rows up. */
+function coloredCells(piece: JoinPiece, pixel: number) {
+  const [left, top] = [Math.round(piece.left / pixel), Math.round(piece.bottom / (pixel * UP)) + piece.pixels.height];
+  const cells = new Set<string>();
+  piece.pixels.pixels.forEach((pen, at) => {
+    if (pen) cells.add(`${left + (at % piece.pixels.width)},${top - Math.floor(at / piece.pixels.width)}`);
+  });
+  return cells;
+}
+
+/**
+ * Whether two pieces' colored pixels (`coloredCells`) meet at an edge, side by side or one above the other, and lie on
+ * none of each other's: one thing its original drew in parts. Pixels meeting only at a corner do not.
+ */
+export function meetAtEdges(a: ReadonlySet<string>, b: ReadonlySet<string>) {
+  let meets = false;
+  for (const cell of a) {
+    if (b.has(cell)) return false;
+    const [x, y] = cell.split(',').map(Number) as [number, number];
+    if (b.has(`${x + 1},${y}`) || b.has(`${x - 1},${y}`) || b.has(`${x},${y + 1}`) || b.has(`${x},${y - 1}`))
+      meets = true;
+  }
+  return meets;
+}
+
 /**
  * A reader, a pixel `pixel` metres across, of what is one picture of the descriptions `addresses` one station puts out
  * (their records' order): each description that draws a piece and is no band (its type a ceiling's or a side face's) one,
  * those of them a floating one touches, through every touch, one (`touchingThings`, each description a piece laid at
  * its full size, floating where its pieces' sprite cells' bottom edge lies a pixel or more above the ground, whatever
- * rows of them are clear; K, 2026-12-12). Each its descriptions' addresses in the station's order.
+ * rows of them are clear; K, 2026-12-12), and standing ones whose colored pixels meet side by side or one above the
+ * other and lie on none of each other's, one thing its original drew in parts (`meetAtEdges`, K, 2026-12-12). Each its
+ * descriptions' addresses in the station's order.
  */
 export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites, pixel: number) {
   const d = drawing(sub, sprites, pixel);
@@ -152,17 +173,29 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
         order: drawnHere.length - 1 - k,
       };
     });
-    const joined = touchingThings(pieces).map((thing) => [...thing.pieces].sort((a, b) => a - b));
-    const alone = drawnHere.flatMap((_, k) => (joined.some((thing) => thing.includes(k)) ? [] : [[k]]));
-    return [...joined, ...alone].sort((a, b) => a[0]! - b[0]!).map((thing) => thing.map((k) => drawnHere[k]!));
+    // Each piece's thing, by its first piece: those a floating one touches, then the standing ones meeting at edges.
+    const thingOf = drawnHere.map((_, k) => k);
+    const root = (k: number): number => (thingOf[k] === k ? k : root(thingOf[k]!));
+    const join = (a: number, b: number) => {
+      const [ra, rb] = [root(a), root(b)];
+      thingOf[Math.max(ra, rb)] = Math.min(ra, rb);
+    };
+    for (const thing of touchingThings(pieces)) for (const k of thing.pieces) join(thing.pieces[0]!, k);
+    const cells = pieces.map((p) => coloredCells(p, pixel));
+    for (let a = 0; a < pieces.length; a++)
+      for (let b = a + 1; b < pieces.length; b++)
+        if (!pieces[a]!.floats && !pieces[b]!.floats && meetAtEdges(cells[a]!, cells[b]!)) join(a, b);
+    const things = new Map<number, number[]>();
+    drawnHere.forEach((_, k) => things.set(root(k), [...(things.get(root(k)) ?? []), k]));
+    return [...things.values()].map((thing) => thing.map((k) => drawnHere[k]!));
   };
 }
 
 /**
  * The things' pictures as boards, a pixel `pixel` metres across and `UP` times that down, from the main and the sub
  * programs and `sprites`: one each distinct thing of `things` (each a station's descriptions, `stationThings`),
- * standing on the ground where a piece reaches it, or where its sprite cells stand on the ground and its lowest colored
- * row lies 1 or 2 pixels above it (`CLEAR_ROWS`, its clear rows taken; K, 2026-12-12), else floating at its bottom
+ * standing on the ground where a piece reaches it, or on its lowest colored row where its sprite cells stand on the
+ * ground (its clear rows taken; K, 2026-12-12), else floating at its bottom
  * edge's height (`groundOffset`, metres); its base point a description's point, or the middle of its outer edges where several are joined, at
  * `lateral` metres from the road's centre, its first description's lateral and height as the program holds them, a
  * lateral unit `lateralMetres` and a unit up `UP` of it, the picture about them as laid at its full size. Its body
@@ -200,9 +233,8 @@ export function continentalCircusBoards(
       );
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * UP)) - 1;
-      // Its clear rows above the ground, where its cells stand on it.
-      const clear = ground - (source.height - 1);
-      const stands = ground < source.height || (!floats(d.cellLift(described), 1) && clear >= 1 && clear <= CLEAR_ROWS);
+      // On the ground where a piece reaches it, or where its cells stand on it, its clear rows taken.
+      const stands = ground < source.height || !floats(d.cellLift(described), 1);
       const grid = partsOnGrid(
         source,
         source.pixels,

@@ -1455,7 +1455,10 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
   most). Pieces standing on the ground touching one another are not joined (a crowd, a row of trees or buildings). A
   thing of two pieces or more, unless every piece stands at one station and one lateral, drawn together already.
   Whether a piece floats is its place's, as its original holds it, never its clear rows: a piece whose sprite cells
-  stand on the ground floats not, however many of its lowest rows are clear (K, 2026-12-12).
+  stand on the ground floats not, however many of its lowest rows are clear, and stands on its lowest colored row
+  (K, 2026-12-12). In CONTINENTAL CIRCUS alone, standing pieces whose colored pixels meet side by side or one above the
+  other and lie on none of each other's are one thing too, one its original drew in parts
+  ([its pictures](continental-circus-road-data.md#its-things)).
   Strips, lying pictures, movable objects and pieces shown only off a chosen Link are never joined.
   A tile layer an original lays only in a frame it draws a thing, from the thing's place and size, is one of its
   pieces, laid as the original leaves it at the thing's full size (FINAL LAP 2's underpass's bank).
