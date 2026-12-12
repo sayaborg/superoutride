@@ -122,8 +122,7 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   to 5), a priority 0x100 to 0x500, and the shadow (flags' bit 9 to 0x1000, M 0xB52A, after the priority is added: its pen 0 not drawn, else drawn
   in color 0); bit 10, read only with bit 9 (M 0xB538), orders its drawing: the sprite is listed by M 0x12CB6
   (`jsr $12cb6`, M 0xB540) instead of the program's usual listing, and one with bit 10 0x1800 positions or more ahead
-  is not drawn (M 0xAB16 to 0xAB22). Neither bit is read as a hit; the routine that decides what the car meets is not
-  found. The priority is chosen by: road 2's row
+  is not drawn (M 0xAB16 to 0xAB22). Neither bit is read as a hit ([what the car meets](#what-the-car-meets)). The priority is chosen by: road 2's row
   word at the object's row (table 0x887BE), whether it is 0 or no nearer than the object, its words +2 and +C; the
   object's road (bit 7), bit 14 and its word +16; the own car's lateral (`$f0488`, ±0xC0) and the sign of the object's;
   `$f047e` and `$f0416`; the stage (`$f012a`) and position (`$f2a26`) in windows: stage 0 below 0x186A0 (kept), 0x21A48
@@ -139,3 +138,42 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   over every road row and planes 0 and 1, under plane 2; 0x200 under road rows of priority 0; 0x300 under 1 and 0; 0x400
   under 2 to 0, over planes 0 and 1; 0x500 over road rows of priority 7 to 4 only, under planes 0 and 1. Which priority the road CPUs give their rows (R1
   0x15D6 on) is not read, and MAME marks the priority bits to be verified.
+
+## What the car meets
+
+- **Which object (M 0x4776 to 0x493C).** Each frame the program takes the ten sprites the object routine listed last
+  (`$f1350`, 16 bytes each from `$f0044`): +0 the descriptor's size word, +2 its zooms (down in the high byte, across in
+  the low), +4 its screen column (bit 12: mirrored), +6 its row, +8 its descriptor ÷ 6, +A its position, +E its
+  priority (bits 8 to 11). It skips one of priority 0x300 while the car is on road 2 (`$f047e` 0, M 0x47DE to 0x47F4),
+  the one it met last (`$f047a`, M 0x47F8 to 0x480A), and any not within 0xA0 positions ahead (M 0x4824 to 0x483A).
+- **Its box (0x10DD00 + its descriptor ÷ 6 × 4, four words, picture pixels).** Down (M 0x483E to 0x4898): the car's
+  point is its own sprite's row (`$f2a34`'s +6) plus 12; the box's top is the object's row plus word +4 times its zoom
+  down ÷ 128; the car is met down where its point lies less than 0x24 pixels above the box's top or within word +6
+  (times the zoom) below it. Across (M 0x48A6 to 0x4924): the box's left edge is the object's column plus word +0
+  times its zoom across ÷ 128, or, mirrored, plus (its tiles across × 16 − word +0 − word +2) times it; each of the
+  car's three parts (M 0x493E: column 101 reaching 14 to its left, 117 reaching 26, 141 reaching 14) is met where it
+  lies within word +2 (times the zoom) right of the edge, or less than its reach left of it, and sets its bit of
+  `$f04cc` (2, 1, 0 for 101, 117, 141). The first object met ends the search; its descriptor ÷ 6 is kept in `$f04ce`.
+- **Its states (M 0x420A to 0x42BE).** Not while `$f045e` bit 11 is set, nor outside a race (`$f0024` 4), nor while
+  `$f0428` counts down; after the other cars (M 0x4432). Descriptor 0xFA8 (0x29C) does nothing while the car is on road
+  2 (M 0x4252). Its word in the table at 0x109900 (+ its descriptor ÷ 6) is 0 for none, else an offset into 0x60000 of six
+  state words: speed (`$f3056`) 200 or more, then below (+6); within each, the car's right part alone (`$f04cc` 1, +4),
+  its left part alone (4, +0) or another (+2). A state not 0 is written to `$f0416` (M 0x42BE).
+- **Each state's routine (the table at M 0x4CAC, a long a state from 1; M 0x4CA0).** Stops, clearing the car's speed:
+  1 and 34 (M 0x4D54, `clr.l $f3056` at 0x4D78), 2, 10 and 32 (M 0x4F22, at 0x4F7A), 3 (M 0x4FFC, `clr.w` at 0x5058),
+  4 and 5 (M 0x51DA, `clr.w` at 0x5268), 29 (M 0x5968, at 0x5984), 36 (M 0x5B90, at 0x5BCC once its count ends); 11
+  (M 0x55A2) hands the car to state 3 (0x5602); 6 (M 0x538E) is the crash, entered at M 0x535A where its speed is
+  cleared, and holds it (`$f045e` 0x9FF and 0x197F: the speed routine M 0x23DC skipped by bit 1). Slows, closing the
+  throttle (`$f04d0` set: the target speed `$1a(a6)` then 0, M 0x26BC to 0x26CE, and the speed falls each frame by M
+  0x2564): 19 and 20 (M 0x51DA, 0x51F8), 9, 12 and 33 (M 0x5444, 0x548A; 9 and 33 crash, state 6, once `$f0502` is
+  not 0), 21 (M 0x57CE, 0x57EC, at speed 0x8C or more), 30 and 31 (M 0x59EA, 0x5A12). Shakes, its speed kept: 7, 8,
+  13 to 15 and 18 (M 0x5618), 16 and 17 (M 0x56E4: a bounce, `$f3048`), 22 (M 0x582A: a sway, `$f0458`), 23 (M 0x58C2),
+  28 and 35 (M 0x5ADC). 24 to 27 have no routine. The bits `$f045e` sets skip routines (bit 0 M 0x494A, 1 M 0x23DC, 2 M
+  0x2B90, 3 M 0x306A, 5 M 0x39A8, 6 M 0x4B1E, 7 M 0x3D06, 8 M 0x3E12, 9 M 0x417A, 10 M 0x121EC, 11 M 0x420A, 12 M
+  0x1681A); none of those a shake sets closes the throttle.
+- **The other cars** (M 0x4432) are not read.
+- **Counted (every kind 0 record, past the course's end too):** of 12,406, 2,044 have no state (their word 0, or 223
+  their six states 0), 3,948 only shake, 3,284 slow, 751 stop at each of their states and 2,379 stop by how and how fast
+  they are met. STARTING RUN's column 0x558 (box 3, 72, 0, 156; states 20, 20, 20, 19, 19, 19) slows the car, and
+  SPECIAL STAGE 2's rocks 0x1E3C (box 12, 96, 8, 36; the same states), across its road from 229,200 with gaps
+  narrower than the car, slow it as it drives through them.
