@@ -218,3 +218,70 @@ export function bigRunHeld(main: Uint8Array, stage: number): readonly HeldStretc
   }
   return out.sort((a, b) => a.from - b.from);
 }
+
+/** How far ahead of the car the main program reads its roads' records, positions (M 0x3792, 0x37C0, 0x37EE). */
+const READ_AHEAD = 0xc5;
+/** A record of the main program's lists of the roads' plans: 12 bytes, its start at +4 and its flags at +0xA. */
+const MAIN_PLAN_BYTES = 12;
+/** A plan record's flags: bit 15 lets the road's rule compare the two roads' centres (`$f0152`, M 0x383A to 0x3842). */
+const NEAR_FLAG = 0x8000;
+
+/**
+ * The road the main program puts its car on along stage `stage` to `end` ([BIG RUN road
+ * data](../../../docs/big-run-road-data.md#the-road-its-car-is-on)): its car at its road's centre, starting on its grid's
+ * first slot's road (`slotRoad`), the two roads at one place over `together`. `$f047e` is 1 on road 1 and 0 on road 2,
+ * set at the start from the slot's +2 (M 0xF42 to 0xF96). Each tick the main program moves its lists on to the records
+ * `READ_AHEAD` ahead of the car (M 0x3786 to 0x3846) and its road's rule (M 0x4B2E to 0x4C14) runs: a hold of road 1
+ * (`$f0154`, +8 bit 1) puts it on road 1, else one of road 2 (`$f0158`) on road 2 (`bigRunHeld`); else, where its own
+ * road's plan record next ahead lets it (`$f0152`, from road 1's list at `$f0134` or road 2's at `$f0138`, +0xA bit 15),
+ * the road whose centre at the car's row is nearer the screen's middle (`$883be`, `$8c3be`, from 0x180), road 2 where
+ * they are as near; else it keeps its road. A car at its road's centre so changes road only by a hold, or onto road 2
+ * where the two lie at one place. Each change lies where its record is read, `READ_AHEAD` before it.
+ */
+export function bigRunCarRoads(
+  main: Uint8Array,
+  stage: number,
+  end: number,
+  slotRoad: RoadNumber,
+  together: readonly { readonly from: number; readonly to: number }[],
+): readonly HeldStretch[] {
+  const lists = pcTable(main, 0xede, "the main's lists of the roads");
+  instruction(main, 0xeea, [0x23f0, 0x0000, 0x000f, 0x0134], "road 1's plan ($f0134)");
+  instruction(main, 0xef2, [0x23f0, 0x0004, 0x000f, 0x0138], "road 2's plan ($f0138)");
+  for (const at of [0x3792, 0x37c0, 0x37ee]) instruction(main, at, [0x0681, 0x0000, READ_AHEAD], 'read ahead (addi.l)');
+  instruction(main, 0x383a, [0x3028, 0x000a, 0x6a0a], 'its record lets it (move.w $a, bpl)');
+  instruction(main, 0x4b52, [0x3039, 0x000f, 0x0152, 0x6604], 'the rule compares ($f0152)');
+  instruction(main, 0x4b7e, [0xb240, 0x644e], 'road 2 as near or nearer (cmp.w, bcc)');
+  instruction(main, 0xf76, [0x3230, 0x0002, 0x671a], "its slot's road (+2)");
+  // Each road's plan records' starts and flags, to a record starting no later than the one before.
+  const plans = ([0, 4] as const).map((k) => {
+    const out: { start: number; flags: number }[] = [];
+    for (let at = long(main, lists + 16 * stage + k); out.length === 0 || long(main, at + 4) > out.at(-1)!.start;) {
+      out.push({ start: long(main, at + 4), flags: word(main, at + 10) });
+      at += MAIN_PLAN_BYTES;
+    }
+    return out;
+  });
+  const held = bigRunHeld(main, stage);
+  // What the rule reads at the car's position `p`: the records `READ_AHEAD` ahead.
+  const holds = (road: RoadNumber, p: number) =>
+    held.some((h) => h.road === road && h.from < p + READ_AHEAD && p + READ_AHEAD <= h.to);
+  const near = (road: RoadNumber, p: number) =>
+    ((plans[road - 1]!.find((r) => r.start >= p + READ_AHEAD)?.flags ?? 0) & NEAR_FLAG) !== 0;
+  const atOne = (p: number) => together.some((t) => t.from <= p && p < t.to);
+  const events = [
+    0,
+    ...held.flatMap((h) => [h.from, h.to].map((q) => q - READ_AHEAD + 1)),
+    ...plans.flat().map((r) => r.start - READ_AHEAD + 1),
+    ...together.flatMap((t) => [t.from, t.to]),
+  ];
+  const out: HeldStretch[] = [{ road: slotRoad, from: 0, to: end }];
+  for (const p of [...new Set(events)].filter((q) => q > 0 && q < end).sort((a, b) => a - b)) {
+    const road = out.at(-1)!.road;
+    const onto = holds(1, p) ? 1 : holds(2, p) ? 2 : near(road, p) && atOne(p) ? 2 : road;
+    if (onto === road) continue;
+    out[out.length - 1] = { ...out.at(-1)!, to: p };
+    out.push({ road: onto, from: p, to: end });
+  }
+  return out;
+}

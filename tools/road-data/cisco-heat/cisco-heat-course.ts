@@ -18,10 +18,10 @@ import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } f
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import {
-  FACE_STEP,
   faceHeight,
   layBoardCourse,
   LIMIT_UNITS,
+  PARTED,
   partedStretches,
   PARTED_STEP,
   type BoardCourseRoads,
@@ -85,12 +85,6 @@ const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
 export const CISCO_HEAT_CONVERSION_VERSION = 15;
-
-/**
- * How far apart in height its two roads part, metres: half `FACE_STEP`, where a picture between them rounds to more than
- * nothing (K, 2026-12-11, BIG RUN's rule; its heights are read from angles, not a table's units).
- */
-const PARTED = FACE_STEP / 2;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -366,7 +360,7 @@ function courseHeights(
     bends,
     kinks,
     apart,
-    parted: partedStretches(apart, PARTED, end),
+    parted: partedStretches(apart, end),
     rise: (road: RoadNumber, p: number) => height(road, p) - height(taken.course(p), p),
   };
 }
@@ -630,7 +624,6 @@ export function ciscoHeatCourses(set: RomSet) {
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
       laneGround: CITY,
-      partedGround: true,
       // A road's picture at `p` across: its painted runs, each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
         const palette = paletteAt(p)[road - 1]!;
