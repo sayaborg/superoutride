@@ -1456,7 +1456,7 @@ that the rule finds or nothing. In its default palette, a color's brightness `2R
 
 A mirror image is found as its picture is, mirrored. Nothing is taken where another palette its placements use shows
 the shadow's color brighter than 40, where its base point is not its bottom edge, or where no body is left. K's table
-keeps a shadow (`keepsShadow`) or takes one 8 leaves (`takesShadow`), each with its reason; it holds none yet. Each
+keeps a shadow (`keepsShadow`) or takes one 8 leaves (`takesShadow`), each with its reason; it keeps SUPER HANG-ON 062's (K, 2026-12-12). Each
 conversion's report names each picture found and what was done with it (`footShadows`).
 
 ### Things of several pieces

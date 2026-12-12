@@ -18,6 +18,10 @@
     "outrun-strip-45c8": {
       "lies": true,
       "reason": "The ROM anchors DEATH VALLEY's stones at their middle. Stones are of the ground, so they lie whole, where the ROM places them (K, 2026-12-11)."
+    },
+    "shangon-062": {
+      "keepsShadow": true,
+      "reason": "The black on both sides of the pillar is the pillar's own body, joined to the shadow in the shadow's color, so the rule takes the pillar's sides too (K, 2026-12-12)."
     }
   }
 }

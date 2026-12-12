@@ -330,8 +330,8 @@ colours along the whole stage (CHS-2).
 
 K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one
 rule over every original, leaving one rather than taking too much ([Shadows at the
-feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it holds none.
-(CHASE H.Q. conversion version 25, CONTINENTAL CIRCUS's 17, SUPER HANG-ON's 52, TURBO OUTRUN's 70, TOP SPEED's 30.)
+feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it keeps SUPER HANG-ON 062's, the black at its pillar's sides its body (Stage FS-b).
+(CHASE H.Q. conversion version 25, CONTINENTAL CIRCUS's 17, SUPER HANG-ON's 53, TURBO OUTRUN's 70, TOP SPEED's 30.)
 WEC LE MANS 24's pictures are raised again once its `weclemana` set is at hand.
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
