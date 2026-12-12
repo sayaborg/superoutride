@@ -78,38 +78,45 @@ export interface PlaneMove {
   readonly rows: number;
 }
 
+/** A plane's rise at `rate` over `past` positions of a run of a step's, to the nearest row. */
+const rise = (rate: number, past: number) => Math.sign(rate) * Math.round((Math.abs(rate) * past) / 65536);
+
 /**
  * Plane `plane`'s moves in stage `stage` to its end `end`, a list a scene, and whether each of its steps is laid
- * (`sceneSteps`). The program moves the plane by a step's rate times the position past its start over 65,536 rows, and
- * adds its rows to the plane's offset where the next step begins (M 0xA3F8, 0xA804), so a step whose rate moves the
- * plane toward its rows moves it there over its span, and one whose rate does not jumps there where the next begins:
- * each is a move to the level its rows leave, from its start (the scene's where it starts before) over its span, or at
- * the next step's start at once. A step moving no rows keeps its level, laid with it. A scene's last step that moves
- * rows its next scene's start takes over is laid with that scene; one still moving at `end` moves to the level its rate
- * reaches there, over its span to `end`; one moving away from its rows there is not laid.
+ * (`sceneSteps`). Each frame the program moves the plane by a step's rate times the low word of the position past its
+ * start over 65,536 rows (M 0xA42A, 0xA434, M 0xA836, 0xA840: `mulu.w`, `swap`; a negative rate's negated either
+ * side), so that it rises along each 65,536 positions of the step and falls back at the next; where the next step
+ * begins it adds the step's rows to the plane's offset (M 0xA40E, 0xA81A). Its moves are the original's levels: a rise
+ * over each run of 65,536 positions within the scene and the stage, a fall back or a step's rows at once. Every step
+ * read is laid.
  */
 export function planeMoves(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
   const scenes = boardScenes(main, board, plane, stage);
+  for (const at of [0xa42a, 0xa434, 0xa836, 0xa840]) instruction(main, at, [0xc0c3, 0x4840], 'a rate times a low word');
   return sceneSteps(main, board, plane, stage, end).map((steps, i) => {
     const scene = scenes[i]!;
     const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
     const moves: PlaneMove[] = [];
-    let rows = 0;
-    const laid = steps.map((step, k) => {
-      const next = steps[k + 1];
-      if (step.rows === 0) return step.rate === 0;
+    let [base, level] = [0, 0];
+    const reach = (at: number, length: number, rows: number) => {
+      if (rows === level) return;
+      moves.push({ at, length, rows });
+      level = rows;
+    };
+    for (const [k, step] of steps.entries()) {
+      const next = steps[k + 1]?.start ?? until;
       const from = Math.max(step.start, scene.start);
-      const toward = step.rate !== 0 && Math.sign(step.rate) === Math.sign(step.rows);
-      if (!next) {
-        if (until < end) return true;
-        if (!toward) return false;
-        moves.push({ at: from, length: end - from, rows: rows + Math.round((step.rate * (end - from)) / 65536) });
-        return true;
+      for (let run = step.start + Math.floor((from - step.start) / 65536) * 65536; run < next; run += 65536) {
+        const [a, b] = [Math.max(run, from), Math.min(run + 65536, next)];
+        if (b <= a) continue;
+        reach(a, 0, base + rise(step.rate, a - run));
+        reach(a, b - a, base + rise(step.rate, b - run));
       }
-      rows += step.rows;
-      moves.push(toward ? { at: from, length: next.start - from, rows } : { at: next.start, length: 0, rows });
-      return true;
-    });
-    return { moves, laid };
+      if (k + 1 < steps.length) {
+        base += step.rows;
+        reach(next, 0, base);
+      }
+    }
+    return { moves, laid: steps.map(() => true) };
   });
 }

@@ -257,17 +257,28 @@ where its pictures leave its sides clear and no road lies beneath, its far view 
 - CHF-4, done (K, 2026-12-12): a corner puts the car on road 1 where it is taken, 20,000 positions before its mark (M
   0x6268, the player's +0x14 by its address), so that the course is on road 1 before all 29 corners; there the two
   lie at one place and road 2 is drawn over road 1, so that layer 0's colour (STAGE 1's pink from 151,704) shows only
-  where road 2's pen is clear (the board's order above). Conversion version 15. Open for Stage JX-3: STAGE 5's start, on road 1 by the ROM (M 0x5BF0 to 0x5C06,
-  `$f011a` 4) until road 2's hold at 45,378, where JX-2's MAME record changes road first at 144,863.
+  where road 2's pen is clear (the board's order above). Conversion version 15. Open for Stage JX-3: STAGE 5's start,
+  on road 1 by the ROM (M 0x5BF0 to 0x5C06, `$f011a` 4) until road 2's hold at 45,378, where JX-2's MAME record
+  changes road first at 144,863.
+- CHF-5, done (K, 2026-12-12, Stage JX-3): a plane's steps move it by the rate times the low word of the position past
+  the step's start (`mulu.w`), rising through each 65,536 positions and falling back
+  ([its skies](cisco-heat-road-data.md#its-skies)): STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0 now
+  rise and fall back, and STAGE 5's plane 0 steps at 342,000 and 553,000 move as their rates do. Conversion
+  version 16. Not laid: plane 0's 1.25 times the road's rows less 22 (M 0xA848 to 0xA858), which needs each sky band its own
+  share of the horizon's move in the engine. Its ground's colour is already pen 0 of the entry its row's variant and
+  stripe pick (STAGE 5's sand where road 1's variant is 0xF and road 2's 0x1D, from 340,872); `CITY` is only a
+  material, no colour. STAGE 1's white about 35,000 is plane 0's first scene's own fog, its entry 1's pens 0 and 1.
 
 What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
 ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from 360,000
 to 505,000 (the sky open, thin pillars on both sides, the far view's orange sky); STAGE 5 from 507,728 (beneath the
 bridge, road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520 (road 2 below); STAGE 5 at 50,000 (road 1's
 signs, still before the course's road: road 1 lies there); STAGE 1 from its start to 33,988 and from 302,352 (its open
-edges); STAGE 1 from 150,000 to 167,384 (the course on road 1, road 2 drawn over it); STAGE 2's corners at 92,476, 160,213 and 263,107,
-STAGE 3's at 26,418, 50,006 and 128,364, STAGE 4's at 31,248, 52,248 and 73,248, STAGE 5's at 164,732 (the car on
-road 1 from 20,000 positions before each).
+edges); STAGE 1 from 150,000 to 167,384 (the course on road 1, road 2 drawn over it); STAGE 2's corners at 92,476,
+160,213 and 263,107, STAGE 3's at 26,418, 50,006 and 128,364, STAGE 4's at 31,248, 52,248 and 73,248, STAGE 5's at 164,732 (the car on
+road 1 from 20,000 positions before each); STAGE 5 from 20,000 to 240,000 and STAGE 3 from 440,000 to 600,000 (the
+far view rising and falling back every 65,536 positions); STAGE 5 at 338,000 and STAGE 4 from 470,000 to 490,000 (the
+ground's colour); STAGE 1 at 35,000 (the fog's white).
 
 ## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
 

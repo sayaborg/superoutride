@@ -88,8 +88,15 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   (`$f0330`: +0 its side by bit 15, +2 its radius, none on a straight; the lists at player +0x50 and +0x54, M 0x5E4C,
   0x5E60), the same records as the plan's. The front adds `$f034c` only past STAGE 1, the back always: the change of
   `$f021e` ÷ 64 (M 0xA502), the angle the objects are also turned by (M 0x63B6), not the road's heading.
-- **Their rows.** A plane's vertical scroll is its scene's +8, its steps' (M 0xA3F8 to 0xA44E) and the road CPU's word
-  at shared 0x500 (`$f0228`, M 0xA1EE: the first road CPU's, the second's in STAGE 4).
+- **Their rows.** A plane's vertical scroll (`$1a(a6)`, no less than −0x100) is its scene's +8, its steps' (M 0xA3F8
+  to 0xA44E, plane 0's M 0xA804 to 0xA85A) and the road CPU's word at shared 0x500 (`$f0228`, M 0xA1EE: the first road
+  CPU's, the second's in STAGE 4; its bits 9 and 10 cleared, set where it is negative). A step's record is 8 bytes:
+  its start (+0), its rows (+4), its rate (+6). Each frame the program takes the next step where the position reaches
+  its start, adding the step left's rows to `$26(a6)` (M 0xA40E, 0xA81A), and adds the rate times the position past the
+  step's start by `mulu.w` (M 0xA42A, 0xA434, 0xA836, 0xA840), the high word of the product: the difference's low word
+  alone, so that it falls back every 65,536 positions. Plane 1 adds `$f0228` as it is (M 0xA43C); plane 0 adds
+  `$f0228 + ($f0228 − 0x58) / 4` (M 0xA848 to 0xA858: `subi.w #$58`, `asr.w #2`, `add.w`). The word's value on a
+  level road is not read.
 - **Open.** The steps along a scene, which a sky does not lay; the speed's other tops, by the player's +2C and +C8
   (0x676DB5, 0x5BFFFF and 0x9C9249, M 0x317A to 0x321C), lower than the one taken.
 

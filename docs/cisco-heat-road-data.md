@@ -304,11 +304,17 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   the screen's 240 rows, whatever the road's rows. Along a scene the program
   moves a plane up and down by its record's table of steps (+1A, 8 bytes a step: its start, its rows and its rate, M
   0xA3F8, 0xA804): each frame it moves the plane by the step's rate times the position past its start over 65,536
-  rows, and adds its rows to the plane's offset where the next step begins. Each level a plane settles at is a sky of
-  its own (`planeMoves`): a step whose rate moves the plane toward its rows moves it there over its span, from its start
-  to the next's, the sky changing over the metres between them; one whose rate does not jumps there where the next
-  begins, the sky changing at once; a scene's last step still moving at the stage's end moves to the level its rate
-  reaches there. A scene's start changes its sky at once, and changes that overlap are joined (`joinedChanges`).
+  rows, and adds its rows to the plane's offset where the next step begins. Its product is `mulu.w` of the rate and
+  the position's difference (M 0xA42A, 0xA434; plane 0's M 0xA836, 0xA840; a negative rate negated either side): the
+  difference's low word alone, so that along a step the plane rises at its rate through each 65,536 positions and falls
+  back at the next. Each level a plane reaches is a sky of its own (`planeMoves`): a rise over each run of 65,536
+  positions within its step, its end to the nearest row, the sky changing over the metres between; its fall back, and
+  a step's rows where the next step begins, at once. The steps longer than 65,536 positions with a rate, STAGE 3's
+  plane 1 from 400,000 (6 rows a run) and STAGE 5's plane 0 from 0 (10 rows a run), rise and fall back so. Plane 1
+  adds the road CPU's word as it is (M 0xA43C); plane 0 adds it and a quarter of it less 0x58 (M 0xA848 to 0xA858:
+  `subi.w #$58`, `asr.w #2`), so that it moves 1.25 times as far as the road's rows; a sky lays both planes at the
+  road's rows alike, its band moving with the horizon as one. A scene's start changes its sky at once, and changes
+  that overlap are joined (`joinedChanges`).
 
 ## Its conversion
 
@@ -533,8 +539,7 @@ start to its end ([its conversion](#its-conversion)):
   end.
 - **Plane 0's scenes' steps** (M 0xA804) and **plane 1's** (M 0xA3F8): a scene's steps from its +1A, 8 bytes each (its
   start, rows and rate), its first and each one after starting before the next scene's start or the stage's end. Each
-  is placed in its sky: a step moving no rows keeps its level, one moving rows is its plane's move ([its
-  skies](#its-skies)); a last step still moving away from its rows at the stage's end is `unread`.
+  is placed in its sky, its rises and its rows its plane's moves ([its skies](#its-skies)).
 - **The sky's sets** (M 0xED9C, M 0xEF62): its first set and the eight its fade lays, the first and the last placed
   ([its colours](#its-colours)), those between `effect`: the fade's steps, the original moving its palette over time,
   where this game changes its sky by its change; all but the first `off-course` where the fade begins past the
