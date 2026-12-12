@@ -25,7 +25,20 @@ import {
   type BoardSkyKnot,
 } from '../jaleco/board-course.js';
 import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
-import { bigRunDescriptor, bigRunObjects, ownCarUnits, spritePalette, type BigRunObject } from './big-run-objects.js';
+import {
+  bigRunDescriptor,
+  bigRunHits,
+  bigRunObjects,
+  hitEffects,
+  NOT_MET_ON_ROAD_2,
+  NOT_MET_PRIORITY_ON_ROAD_2,
+  objectPriority,
+  ownCarPoint,
+  ownCarUnits,
+  spritePalette,
+  type BigRunObject,
+  type ObjectPriority,
+} from './big-run-objects.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import { BIG_RUN_SKIES, STAGES } from './big-run-backgrounds.js';
 import { boardScenes, boardSky, sceneWidth, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
@@ -62,7 +75,7 @@ import {
 } from './big-run-road.js';
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 8;
+export const BIG_RUN_CONVERSION_VERSION = 10;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -175,9 +188,8 @@ function spritePixelUnits(main: Uint8Array) {
   const zoom = main[high * 0x10000 + low + 2 * d + 1]!;
   return zoom / 128 / (EYE / (d + EYE));
 }
-/** An object's flags: mirrored (bit 8, M 0xB186), and a hit (bit 10, taken only with bit 9, M 0xB52A to 0xB540). */
+/** An object's flags: mirrored (bit 8, M 0xB186). */
 const MIRRORED = 0x100;
-const HIT = 0x600;
 /** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
 const SCREEN_PIXEL_HEIGHT = 6 / 7;
 /** Its eye's distance behind the plane a unit is a pixel at, positions. */
@@ -231,6 +243,10 @@ export function bigRunCourses(set: RomSet) {
   const account: AccountRow[] = [];
   const sprites = assembleBigRunSprites(set);
   const carUnits = ownCarUnits(main, (tile, x, y) => spritePen(sprites, tile, x, y));
+  const carPoint = ownCarPoint(main, (tile, x, y) => spritePen(sprites, tile, x, y));
+  const hitOf = bigRunHits(main);
+  const effectOf = hitEffects(main);
+  const priorityOf = objectPriority(main);
   const ACROSS = CAR_METRES / carUnits;
   // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
   const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
@@ -267,6 +283,45 @@ export function bigRunCourses(set: RomSet) {
       mirrored: (o.flags & MIRRORED) !== 0,
       shadows: o.shadow,
     };
+  };
+  // An object's body (K, 2026-12-12: the original's two tables): a fixed object, where one of its descriptor's states
+  // stops the car (`hitEffects`); one that only slows or shakes it, which the original's car drives through, is passable
+  // and has none (K, 2026-11-13). Its body is its box across at its picture's scale from its picture's left edge, where
+  // the car's point reaches its box down at its height and the program meets it on the road the course takes there.
+  type Unmet = 'no-states' | 'passable' | 'no-width' | 'above-car' | 'road-2';
+  const bodyOf = (
+    o: BigRunObject,
+    stage: number,
+    takes: RoadNumber,
+  ): { body: { across: number; width: number }[] | null; unmet?: Unmet } => {
+    const hit = hitOf(o.descriptor);
+    if (!hit || hit.states.every((s) => s === 0)) return { body: null, unmet: 'no-states' };
+    if (!hit.states.some((s) => s && effectOf(s) === 'stop')) return { body: null, unmet: 'passable' };
+    const [left, width] = hit.across;
+    if (width === 0) return { body: null, unmet: 'no-width' };
+    const d = bigRunDescriptor(main, o.descriptor);
+    const down = (spritePixelUnits(main) * d.yScale) / 128;
+    const [top, height] = hit.down;
+    const [boxTop, boxBottom] = [o.height - top * down, o.height - (top + height) * down];
+    // A picture between the roads is drawn down from one road's row to the other's: its box reaches the car's point.
+    if (!o.face && !(boxBottom < carPoint.point && carPoint.point < boxTop + carPoint.reach))
+      return { body: null, unmet: 'above-car' };
+    if (takes === 2) {
+      if (o.descriptor === NOT_MET_ON_ROAD_2) return { body: null, unmet: 'road-2' };
+      const leaves = (q: ObjectPriority): number[] =>
+        typeof q === 'number'
+          ? [q]
+          : q.test === 'carOnRoad1'
+            ? leaves(q.no)
+            : q.test === 'word416Is25'
+              ? leaves(q.no)
+              : [...leaves(q.yes), ...leaves(q.no)];
+      if (leaves(priorityOf(o, stage, o.position)).every((q) => q === NOT_MET_PRIORITY_ON_ROAD_2))
+        return { body: null, unmet: 'road-2' };
+    }
+    const pixel = unitMetres * (d.xScale / 128);
+    const from = (o.flags & MIRRORED) !== 0 ? d.across * SPRITE_TILE - left - width : left;
+    return { body: [{ across: (from + width / 2) * pixel, width: width * pixel }] };
   };
   const uses = boardUses();
   // Its pictures between the roads (bit 14 on road 2): each its descriptor's sprite at its own scale across, stretched
@@ -339,6 +394,8 @@ export function bigRunCourses(set: RomSet) {
     };
     // Its heights as laid, for its objects each at its own road's height.
     let own: ReturnType<typeof courseHeights> | undefined;
+    let takes: ((p: number) => RoadNumber) | undefined;
+    const unmet = new Map<string, number>();
     let atOwnHeight = 0;
     // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
     const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
@@ -358,7 +415,10 @@ export function bigRunCourses(set: RomSet) {
       grid: stageGrid(main, stage),
       lanes,
       // Its heights, f times its roads' profiles, in metres.
-      heights: (on) => (own = courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile])),
+      heights: (on) => (
+        (takes = (p) => on.course(p)),
+        (own = courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile]))
+      ),
       cuts: town0 ? [town0] : [],
       colorChanges: [],
       rightAngles: [],
@@ -448,13 +508,15 @@ export function bigRunCourses(set: RomSet) {
           const colors = spritePalette(main, stage);
           faceUses.add(sprite, stage, o.color, colors[o.color]!);
           (apart < 0 ? hanging : standing).push(height);
+          const { body, unmet: why } = bodyOf(o, stage, takes!(p));
+          if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
             s: station(p),
             image: sprite.name,
             palette: faceUses.paletteOf(sprite.name, stage, o.color),
             lateral: o.lateral * ACROSS,
             groundOffset: apart < 0 ? -height : 0,
-            body: null,
+            body,
           };
         };
         const placeOf = (o: BigRunObject) => {
@@ -473,18 +535,17 @@ export function bigRunCourses(set: RomSet) {
             return null;
           }
           const palette = uses.paletteOf(board.name, stage, o.color);
-          const hit = (o.flags & HIT) === HIT;
           const rise = own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED * f * metres) atOwnHeight++;
+          const { body, unmet: why } = bodyOf(o, stage, takes!(p));
+          if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
             s: station(p),
             image: board.name,
             palette,
             lateral: (centre + o.lateral) * ACROSS,
             groundOffset: lift + rise,
-            body: hit
-              ? [{ across: (board.colored[0] + board.colored[1]) / 2, width: board.colored[1] - board.colored[0] }]
-              : null,
+            body,
           };
         };
         return plain.flatMap((o) => {
@@ -527,7 +588,12 @@ export function bigRunCourses(set: RomSet) {
       held: held.map((h) => [h.road, h.from, h.to]),
       // Its objects: placed, their hits and those at their own road's height apart from the course's (those not placed
       // are its account's).
-      objects: { placed: placed.length, hits: placed.filter((t) => t.body).length, atOwnHeight },
+      objects: {
+        placed: placed.length,
+        hits: placed.filter((t) => t.body).length,
+        unmet: Object.fromEntries([...unmet].sort()),
+        atOwnHeight,
+      },
       // Where its roads part in height, and its road not taken's picture is not drawn beside the course's, positions.
       parted: heights.parted.map((g) => [g.from, g.to]),
       // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
