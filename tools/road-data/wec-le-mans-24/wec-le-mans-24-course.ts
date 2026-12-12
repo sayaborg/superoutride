@@ -18,7 +18,7 @@ import type { Bend, Kink } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
-import { cloudBand } from './wec-le-mans-24-sky.js';
+import { cloudBand, cloudBankBand, timesOfDay } from './wec-le-mans-24-sky.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
 import { wecLeMans24Boards, type LaidPiece } from './wec-le-mans-24-boards.js';
@@ -224,9 +224,12 @@ function wecLeMans24Course(set: RomSet) {
   const colour = raceColours(main, DAY);
   const skyBands = new SkyBandsReport();
   const sky = `${ID}-sky`;
-  // Its clouds, the one band laid for now, face the sky (K, 2026-12-12: its front layer waits for K's decision).
-  const clouds = cloudBand(main, tiles, DAY);
-  skyBands.lay(sky, () => ({ layers: [clouds], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
+  // Its back layer, its clouds or at an overcast time its bank of cloud, is its sky's one band, facing it; its front
+  // layer's scenery, a strip along the lap rather than a turn, is not laid (K, 2026-12-12).
+  const time = timesOfDay(main).find((t) => t.time === DAY);
+  if (!time) throw romDiffers("Its times of day have no day's");
+  const back = (time.overcast ? cloudBankBand : cloudBand)(main, tiles, DAY);
+  skyBands.lay(sky, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
   const period = stripePeriod(sub);
   // Its checkpoints' gates, where the map puts their positions.
   const checkpoints = checkpointPositions(main).map((p, k) => ({ id: `${ID}-CP${k + 1}`, s: round1(map(p)) }));
@@ -246,7 +249,7 @@ function wecLeMans24Course(set: RomSet) {
     interval: period * clock.metres,
     startLine: [],
     // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
-    skyYawOrigin: skyYawOrigin(clouds.middle, bandTurn(clouds.width)),
+    skyYawOrigin: skyYawOrigin(back.middle, bandTurn(back.width)),
     objects: objects.boards.placements,
     limits,
     lane: half,

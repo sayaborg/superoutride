@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage JT](#stage-jt--things-baked-together-apart) awaits K's decision on main, then Stage FS; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-6b awaits K's decision; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage JT](#stage-jt--things-baked-together-apart) awaits K's decision on main, then Stage FS; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-6c awaits K's decision; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -171,7 +171,8 @@ K's decisions (2026-12-11):
 11. [A lap on its model](original-road-data.md#a-lap-on-its-model) and the other originals do not change.
 
 Taken by default until K confirms them at the stage's end: its paving is N = 3 lanes wide; its colours are day from the
-line to CP1, evening from CP1 to CP2 and night from CP2 to the line, day again at the line. Its cars and its series are
+line to CP1, evening from CP1 to CP2 and night from CP2 to the line, day again at the line; its dawn and overcast are
+read but not used, and any of its five times may be chosen for a stretch (K, 2026-12-12). Its cars and its series are
 made once K's car model exists, not in this stage.
 
 - WE-1, done: these decisions, the model `sarthe_1986` with its notes and the position map as K's material, and the
@@ -200,10 +201,15 @@ made once K's car model exists, not in this stage.
   the sparse Hunaudières and the empty stretches after Arnage and in Ford's second half.
 - WE-6a, done: its tile layers read (`konami/gx602-tiles`) and its clouds laid as its sky's one band at the day's
   colours, facing it ([its chapter](wec-le-mans-24-road-data.md#its-sky)).
-- WE-6b, awaiting K's decision: its front layer and its colours over the three sections. Its front layer is a strip of
-  the lap's scenery (8,920 pixels), which [Sky baking](original-road-data.md#sky-baking) would lay at scale 0.169; its
-  original changes its colours over 1,024 ticks, at its top speed (368.6 km/h) 235,850 positions, about as long as
-  each stretch between its line and checkpoints, so that by the rule of a change's length the three changes join.
+- WE-6b, done: its sky by today's rule (K, 2026-12-12): its back layer turning with the road's heading, its clouds at
+  every time but the overcast and its bank of cloud then, and its five times of day read (`timesOfDay`). Its front
+  layer, a strip of the lap's scenery (8,920 pixels) rather than a picture of a turn, is not laid: Sky baking would lay
+  it at scale 0.169, its 48 rows 8 (reported, not fitted).
+- WE-6c, awaiting K's decision: its colours by each stretch's time, its road's, sky's and objects'. Its original
+  changes its colours over 1,024 ticks, at its top speed (368.6 km/h) 235,850 positions, about as long as each stretch
+  between its line and checkpoints, so that by the rule of a change's length the three changes join; and a course laid
+  on its model's plane (`circuit-layout`) has one cross-section's colours, so that colours by stretch are a shared
+  change.
 - WE-7: its chapter, research note and measured products; this section removed.
 
 ## Stage BX-4 — BIG RUN back on one road
