@@ -214,7 +214,7 @@ made once K's car model exists, not in this stage.
 
 ## Stage BX-4 — BIG RUN back on one road
 
-K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (road 2, P) and one
+K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (the one its program puts its car on) and one
 height laid; where its two roads part in height, the road not driven is not drawn and its ground's color lies in its place; road 1's
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
 to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its road's width and least radii are
@@ -235,8 +235,9 @@ decided.
   is fixed, its body its box across from its picture's edge; one that only slows or shakes it is passable, without a
   body, until objects knocked, broken or slowing are made ([BIG RUN road data](big-run-road-data.md), What the car
   meets). Conversion version 10.
-- BX-4i: the road the course takes is the one the original's program holds the car on (`$f047e`, M 0x4B2E to 0x4C14,
-  its start M 0xF42), as CHF-3 does for CISCO HEAT.
+- BX-4i, done: the road the course takes is the one the original's program puts its car on, its car at its road's
+  centre (`$f047e`, M 0x4B2E to 0x4C14, read 0xC5 ahead; its start the grid's first slot's, M 0xF42), as CHF-3 does for
+  CISCO HEAT: SPECIAL STAGE 2 on road 1 from 211,689 to its end. Conversion version 12.
 
 What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's

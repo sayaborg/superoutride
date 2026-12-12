@@ -72,6 +72,25 @@ Each stage's two roads are held by the road CPUs, road N by the Nth road CPU, wh
 place it ([research notes](research/big-run.md#its-roads)). The car is on road 2 where the main program's `$f047e` is 0,
 on road 1 where it is 1.
 
+### The road its car is on
+
+The course takes the road the main program puts its car on, its car at its road's centre (K, 2026-12-12), as CISCO
+HEAT's does (`bigRunCarRoads`):
+
+- **At the start** the car is on its grid slot's road (M 0xF42 to 0xF96: the slot's +2, 0 road 2), the course's own car
+  the grid's first slot: road 2 in every stage. In a race the main program takes the slot by `$f016c` (M 0xF6C), so a
+  car started from another slot of SPECIAL STAGE 1's grid starts on road 1.
+- **Each tick** the main program moves its lists of the roads' records on to those 0xC5 positions ahead of the car
+  (M 0x3786 to 0x3846) and its road's rule runs (M 0x4B2E to 0x4C14): a record of road 1's profile copy (`$f0154`)
+  whose +8 bit 1 is set puts it on road 1; else one of road 2's (`$f0158`) on road 2; else, where the record of its own
+  road's plan next ahead (`$f0134` road 1's, `$f0138` road 2's, 12 bytes a record) has +0xA bit 15 set (`$f0152`), the
+  road whose centre at the car's row is nearer the screen's middle (`$883be`, `$8c3be`, less 0x180), road 2 where they
+  are as near; else it keeps its road. Changing road it moves the car's lateral by the two centres' difference.
+- **So** a car at its road's centre changes road only by a hold, or onto road 2 where the two roads lie at one place
+  where a record lets it; no stage has such a place. STARTING RUN, SPECIAL STAGE 1, 3 and 4 and VICTORY RUN are on road
+  2 throughout; SPECIAL STAGE 2 on road 2 to 211,689 and on road 1 from there to its end, its hold's end leaving it
+  there. The course's report lists them (`held`).
+
 - **A plan record** (26 bytes, a table of starts beside it): its flag (+0), whose top bit turns its arc right on the
   screen; its radius (+2, 0 a straight); its position where it starts, +0xA along heading 0 and +6 a quarter turn to
   the right; its heading (+0xE, 16,384 a turn, turning right); its road's picture (+0x16, +0x18).
@@ -151,8 +170,8 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
 
 - **Its road.** From its start, laid on back for its grid and the camera, to its goal and on to the first record of
   either road past it, at most 2,000 positions: road 2's plan as P ([its plan](#its-plan)), its heights road 2's 3D
-  road times f, 0.537, and road 1's where the main program holds the car on road 1 (SPECIAL STAGE 2, 211,885 to
-  229,233; [research notes](research/big-run.md#its-roads)), no vertical curves' rule taking them on: BIG RUN takes no
+  road times f, 0.537, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
+  road its car is on](#the-road-its-car-is-on)), no vertical curves' rule taking them on: BIG RUN takes no
   least radii ([Vertical curves](original-road-data.md#vertical-curves)).
 - **Its lanes** are the town paving's ([its road across](#its-road-across)) over its two roads, each at its own centre
   ([two roads](original-road-data.md#two-roads)), road 1 at its lateral from P wherever it meets P again. Where it never
