@@ -349,7 +349,8 @@ export function bandOrder(
 /**
  * The plan of an original's things of several pieces, over every road of it ([Things of several
  * pieces](../../../docs/original-road-data.md#things-of-several-pieces), K, 2026-11-06). A thing a standing piece of
- * which the original reuses (placed in no thing, in a thing of another arrangement, or twice in this one) is not baked:
+ * which the original reuses (placed in no thing, in a thing of another arrangement, or twice in this one), or a
+ * floating piece of which it stands alone, in no thing (K, 2026-12-12), is not baked:
  * its pieces stay pieces, but its floating pieces that touch and are never placed apart (touching no other floating
  * piece) are baked as one band. Any other thing is baked whole. A piece is its `id`: a
  * mirrored one another piece.
@@ -364,7 +365,7 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
       .sort()
       .join(' ');
   };
-  // Over the original: the standing pieces placed alone, the arrangements each standing piece is in, and the floating
+  // Over the original: the standing pieces placed alone, the arrangements each standing piece is in, the floating
   // pieces placed apart.
   const alone = new Set<string>();
   const arrangements = new Map<string, Set<string>>();
@@ -406,6 +407,9 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
         ];
         return why.length ? [{ id, why }] : [];
       });
+      // Its floating pieces the original stands alone too, each a thing whole by itself.
+      for (const id of new Set(thing.pieces.filter((k) => pieces[k]!.floats).map((k) => pieces[k]!.id)))
+        if (alone.has(id)) reused.push({ id, why: ['alone'] });
       if (!reused.length) {
         plan.baked.push([...thing.pieces]);
         continue;

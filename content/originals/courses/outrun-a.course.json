@@ -140429,10 +140429,19 @@
         },
         {
           "kind": "sprite",
-          "image": "outrun-joined-052",
-          "palette": "p104+p105",
+          "image": "outrun-052",
+          "palette": "p105",
           "at": { "joint": "s5", "offset": 204.585259 },
-          "lateral": 0,
+          "lateral": -3.447887,
+          "groundOffset": 0.651911,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "outrun-052-mirrored",
+          "palette": "p104",
+          "at": { "joint": "s5", "offset": 204.78279 },
+          "lateral": 3.447887,
           "groundOffset": 0.651911,
           "body": null
         },
@@ -140456,10 +140465,19 @@
         },
         {
           "kind": "sprite",
-          "image": "outrun-joined-052",
-          "palette": "p104+p105",
+          "image": "outrun-052",
+          "palette": "p105",
           "at": { "joint": "s5", "offset": 208.535876 },
-          "lateral": 0,
+          "lateral": -3.447887,
+          "groundOffset": 1.521127,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "outrun-052-mirrored",
+          "palette": "p104",
+          "at": { "joint": "s5", "offset": 208.733407 },
+          "lateral": 3.447887,
           "groundOffset": 1.521127,
           "body": null
         },
@@ -140483,10 +140501,19 @@
         },
         {
           "kind": "sprite",
-          "image": "outrun-joined-052",
-          "palette": "p104+p105",
+          "image": "outrun-052",
+          "palette": "p105",
           "at": { "joint": "s5", "offset": 212.684024 },
-          "lateral": 0,
+          "lateral": -3.447887,
+          "groundOffset": 2.28169,
+          "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "outrun-052-mirrored",
+          "palette": "p104",
+          "at": { "joint": "s5", "offset": 212.881555 },
+          "lateral": 3.447887,
           "groundOffset": 2.28169,
           "body": null
         },

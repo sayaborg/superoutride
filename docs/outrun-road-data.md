@@ -250,7 +250,8 @@ position is the car's (0 at GO); each tick, in the order the program runs its sl
 ### Things of several pieces
 
 OUTRUN's things of several pieces ([Things of several pieces](original-road-data.md#things-of-several-pieces), K,
-2026-11-06) are baked into one picture each (`outrun-joined`) but where the original reuses a standing piece:
+2026-11-06) are baked into one picture each (`outrun-joined`) but where the original reuses a standing piece or
+stands a floating one alone:
 
 - **What it puts out at once.** The start's objects at one line (their records, 0x2B6E), and one tick's two turns of a
   scenery point (Points, above: line 0x104's and 0x100's, which stand 0.198 m apart). A goal's figures each stand alone,
@@ -261,8 +262,9 @@ OUTRUN's things of several pieces ([Things of several pieces](original-road-data
 - **Baked or kept.** A checkpoint's post 016 stands in both halves, two arrangements, and a fork's post 022 stands alone
   at three places: a checkpoint's halves (42 places each) and the forks' signs (30) keep their pieces, 010 on 016 and
   046 on 022, each drawn by its own picture where it stands, each sign one floating piece, no band. The start gate's legs 013 and 119 and
-  the SEGA board's stand 097 are used nowhere else; the arch top, the goal's banner and 052 have no standing piece: all
-  are baked, six pictures.
+  the SEGA board's stand 097 are used nowhere else, and the arch top and the goal's banner have no standing piece: they
+  are baked. The board 052 stands alone at 172 places on A, D and E and 76 on B and C (K, 2026-12-12), so the things
+  of 052 over its reflection keep their pieces, each drawn by its own picture where it stands.
 - **Its picture.** Laid at the original's own size, a pixel of 2 road units, each piece where its board's base point
   puts its edge (a piece's left edge its base point less its anchor's or its hit extents' middle's pixels, its bottom
   its height less its anchor byte's rows), to the nearest pixel, half right and up, as the original's rounding is not

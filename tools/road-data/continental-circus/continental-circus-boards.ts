@@ -24,6 +24,12 @@ import {
   type ContinentalCircusThing,
 } from './continental-circus-things.js';
 
+/**
+ * The most clear rows below a picture whose sprite cells stand on the ground that are taken, so that it stands on the
+ * ground (K, 2026-12-12); one with more keeps its height.
+ */
+const CLEAR_ROWS = 2;
+
 /** The largest picture the course format admits (`imageMasterTexels`). */
 const MASTER_TEXELS = 1024 * 1024;
 
@@ -105,20 +111,26 @@ function drawing(sub: Uint8Array, sprites: ContinentalCircusSprites, pixel: numb
     });
     return body.length ? body : null;
   };
+  /**
+   * How far the lowest of `described`'s pieces' sprite cells lies above the ground, pixels (up positive): where it
+   * stands or floats, whatever rows of its cell are clear.
+   */
+  const cellLift = (described: readonly ContinentalCircusThing[]) =>
+    -Math.max(...described.flatMap((t) => t.pieces.map((p) => p.y + BIG_SPRITE)));
   /** The point of `first` as the program holds it, from its point at its full size, metres across and up. */
   const shiftOf = (first: ContinentalCircusThing, lateralMetres: number) => ({
     lateral: first.units.lateral * lateralMetres - first.lateral * pixel,
     up: (first.height * pixel - first.units.height * lateralMetres) * UP,
   });
-  return { things, piecesOf, laidOf, of, pointOf, bodyOf, shiftOf };
+  return { things, piecesOf, laidOf, of, pointOf, bodyOf, cellLift, shiftOf };
 }
 
 /**
  * A reader, a pixel `pixel` metres across, of what is one picture of the descriptions `addresses` one station puts out
  * (their records' order): each description that draws a piece and is no band (its type a ceiling's or a side face's) one,
  * those of them a floating one touches, through every touch, one (`touchingThings`, each description a piece laid at
- * its full size, floating where its lowest colored row lies a pixel or more above the ground). Each its descriptions'
- * addresses in the station's order.
+ * its full size, floating where its pieces' sprite cells' bottom edge lies a pixel or more above the ground, whatever
+ * rows of them are clear; K, 2026-12-12). Each its descriptions' addresses in the station's order.
  */
 export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites, pixel: number) {
   const d = drawing(sub, sprites, pixel);
@@ -135,7 +147,7 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
         aspect: UP,
         left: laid.left,
         bottom,
-        floats: floats(Math.round(bottom / (pixel * UP)), 1),
+        floats: floats(d.cellLift(d.of([address])), 1),
         joins: true,
         order: drawnHere.length - 1 - k,
       };
@@ -149,8 +161,9 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
 /**
  * The things' pictures as boards, a pixel `pixel` metres across and `UP` times that down, from the main and the sub
  * programs and `sprites`: one each distinct thing of `things` (each a station's descriptions, `stationThings`),
- * standing on the ground where a piece reaches it, else floating at its bottom edge's height (`groundOffset`,
- * metres); its base point a description's point, or the middle of its outer edges where several are joined, at
+ * standing on the ground where a piece reaches it, or where its sprite cells stand on the ground and its lowest colored
+ * row lies 1 or 2 pixels above it (`CLEAR_ROWS`, its clear rows taken; K, 2026-12-12), else floating at its bottom
+ * edge's height (`groundOffset`, metres); its base point a description's point, or the middle of its outer edges where several are joined, at
  * `lateral` metres from the road's centre, its first description's lateral and height as the program holds them, a
  * lateral unit `lateralMetres` and a unit up `UP` of it, the picture about them as laid at its full size. Its body
  * (`body`, null where none): each description that hits its own car a part, the range of the car's centre it hits at
@@ -187,8 +200,16 @@ export function continentalCircusBoards(
       );
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * UP)) - 1;
-      const stands = ground < source.height;
-      const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, stands ? ground : source.height - 1);
+      // Its clear rows above the ground, where its cells stand on it.
+      const clear = ground - (source.height - 1);
+      const stands = ground < source.height || (!floats(d.cellLift(described), 1) && clear >= 1 && clear <= CLEAR_ROWS);
+      const grid = partsOnGrid(
+        source,
+        source.pixels,
+        texels.across,
+        texels.down,
+        stands ? Math.min(ground, source.height - 1) : source.height - 1,
+      );
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const lateral = d.pointOf(described, laid);
       const point = (lateral - laid.left) / pixel;
