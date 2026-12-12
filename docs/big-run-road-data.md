@@ -165,9 +165,15 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   across, its stripes and its ground, is laid beneath each stretch of its inner runs, and each other inner run over it
   only where it differs: its ground where that differs, and its stripes' parts that differ, or its own colors where those
   are no more, so that two pictures keep within the format's 64 active strips; they show as before. One road is driven
-  and one height laid (K, 2026-12-11). Where the two roads lie apart in height by more than a unit of their tables'
-  heights, sampled every 8 positions (`PARTED`, `PARTED_STEP`), the road the course does not take is not drawn: where
-  the other's side is clear, the far view shows through, its ground's material kept within the limits. Elsewhere road 1
+  and one height laid (K, 2026-12-11), by CISCO HEAT's rule and code (K, 2026-12-12). Where the two roads lie more than
+  `PARTED`, 0.25 m (half `FACE_STEP`, where a picture between them rounds to more than nothing), apart in height,
+  sampled every 8 positions (`PARTED_STEP`), the road the course does not take is not drawn: in its place its ground's
+  color, its outer runs' on each side of its centre, lies beneath the course's road's picture with no material, and
+  where its outer run is clear the far view shows. STARTING RUN parts from 139,232 to 156,264 and 190,216 to 193,512,
+  SPECIAL STAGE 1 from 158,712 to 182,656, 195,496 to 238,952 and 260,600 to 280,464, SPECIAL STAGE 2 from 213,976 to
+  228,616 and SPECIAL STAGE 4 from 341,928 to 348,440; its course's report lists each (`parted`). Where every road
+  drawn has its outer run on a side clear (VICTORY RUN from 189,331 to 215,001 on its left), nothing is laid there and
+  its far view shows below the horizon; its report lists them (`openEdges`). Elsewhere road 1
   is drawn at the course's height wherever the two share their plan (K, 2026-11-13): where road 2's side is clear, road
   1's picture shows beside it, a river's water at the road's own height. VICTORY RUN's road 1 is drawn as the road not
   taken as far as it heads within 60° of P, with no material.
@@ -187,9 +193,25 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   its sprite's color word's bit 12 (M 0xB52A): its pen 0 is then a shadow and is not drawn, else it is its palette
   entry's color 0 (black in most), as in CISCO HEAT; a picture drawn both ways is two boards, the one of color named
   `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
-  after by its kind or its priority. A hit (flags' bit 10, taken only with bit 9: the program puts it in its list of
-  things the car meets, M 0xB538 to 0xB540) has a body as wide as its picture's colored columns. Objects of the other
-  kinds, which the program moves or picks, are not placed.
+  after by its kind or its priority; neither bit 9 nor bit 10 is a hit. Objects of the other kinds, which the program
+  moves or picks, are not placed.
+- **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12; [research](research/big-run.md#what-the-car-meets)):
+  its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to 0x493C). An object is fixed, with a body, where one
+  of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,
+  29, 32, 34 and 36). One whose states only slow the car (closing its throttle: 9, 12, 19 to 21, 30, 31 and 33) or
+  shake it at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has no
+  body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0; the conversion keeps each
+  descriptor's states (`bigRunHits`, `hitEffects`) for the stage that makes objects knocked, broken or slowing (K,
+  2026-11-09). A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
+  board's, `unitMetres` times its descriptor's zoom across ÷ 128): from its picture's left edge (its right edge's,
+  mirrored) by the box's first word, its width the box's second. None has a body where its box is 0 wide, where its box
+  down does not reach the car's point (its picture's top row 12 screen pixels down, a screen pixel 2 units at the car's
+  distance; met below the box's bottom and less than 0x24 screen pixels above its top, at the object's height), or where
+  the program does not meet it on the road the course takes: with priority 0x300, or descriptor 0xFA8, while the car is
+  on road 2. Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
+  roads (below) is met as its box across says. Bodies: STARTING RUN 276, SPECIAL STAGE 1 253, SPECIAL STAGE 2 163,
+  SPECIAL STAGE 3 221, SPECIAL STAGE 4 746, VICTORY RUN 328; the conversion's report counts the others by why
+  (`objects.unmet`).
 - **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
   STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
   stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen
@@ -199,7 +221,8 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   other lies higher. Its height is rounded to `FACE_STEP`, 0.5 m, one board a descriptor, height and mirroring, named
   `bigrun-<descriptor>-face-<centimetres>cm`, and held at `FACE_MOST`, 4 times its picture's height at its own scale;
   none stands where it rounds to nothing. Its pen 0 follows its flags' bit 9 as any object's: STARTING RUN's and
-  SPECIAL STAGE 1's are drawn with their shadow, SPECIAL STAGE 2's with color 0. Its +A is not taken, and it has no body.
+  SPECIAL STAGE 1's are drawn with their shadow, SPECIAL STAGE 2's with color 0. Its +A is not taken; its body is as
+  any object's, its box down reaching the car on either road.
 - **Its scale across** is its own car's straight picture's (K, 2026-11-09), as wide as a real car of its kind in 1989,
   the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
   specifications](https://www.ultimatecarpage.com/spec/4960/Peugeot-405-T16-Grand-Raid.html), Dimensions): its frame
@@ -209,7 +232,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   not [the lanes' rule](original-road-data.md#4-length-and-time), until its road's width is decided (K, 2026-12-11).
 - **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its stage's
   sky changes, laid where a scene starts and over 1.6 s at 200 km/h where the sky changes; a sky's yaw is its back
-  plane facing its middle column where its scene loads, turning 8 pixels a degree.
+  plane facing its middle column where its scene loads, turning 8 pixels a degree. Below the horizon its planes go on
+  as their scenes lay them, each column where no band reaches its row above's color, as its road's clear pens show them
+  (K, 2026-12-11; [the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
 
 ## Its objects
 
