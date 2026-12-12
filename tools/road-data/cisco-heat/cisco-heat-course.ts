@@ -84,7 +84,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 14;
+export const CISCO_HEAT_CONVERSION_VERSION = 15;
 
 /**
  * How far apart in height its two roads part, metres: half `FACE_STEP`, where a picture between them rounds to more than

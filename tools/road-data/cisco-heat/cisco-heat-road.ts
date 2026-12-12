@@ -138,9 +138,10 @@ const CORNER_FLAG = 0x4000;
  * that record of road 2's letting it on (+0xA bit 15) put it on road 2, or road 1's nearer and the next record of road
  * 1's plan (+0x50) likewise on road 1. A car at its road's centre so leaves road 1 for road 2 only where the two lie at
  * one place, and road 2 for road 1 only by a hold or a corner. A corner (M 0x619C to 0x63B4) is taken from
- * `CORNER_AHEAD` before a record of road 1's plan marked a right angle (+0xA bit 14), the road's rule not run until its
- * turn ends on road 1 (M 0x6382), here at the corner, the rule then waiting 3 ticks. Each change lies where what makes
- * it begins, the rule's ticks positions at `speed`.
+ * `CORNER_AHEAD` before a record of road 1's plan marked a right angle (+0xA bit 14) and not yet taken (M 0x6234 to
+ * 0x6252), putting the car on road 1 there (M 0x6268: `$f3194`, the player's +0x14), the road's rule not run until its
+ * turn ends (M 0x6382), here at the corner, the rule then waiting 3 ticks; the next corner is looked for from the next
+ * tick. Each change lies where what makes it begins, the rule's ticks positions at `speed`.
  */
 export function ciscoHeatCarRoads(
   main: Uint8Array,
@@ -163,6 +164,7 @@ export function ciscoHeatCarRoads(
   instruction(main, 0x77a2, [0x206e, 0x0054, 0x4a68, 0x000a, 0x6a00], "road 2's plan lets it on (tst.w $a, bpl)");
   instruction(main, 0x61f6, [0x0680, 0x0000, CORNER_AHEAD], "a corner's look ahead (addi.l)");
   instruction(main, 0x6222, [0x3229, 0x000a, 0x0241, CORNER_FLAG], "a corner's mark (andi.w #$4000)");
+  instruction(main, 0x6260, [0x33fc, 0x0001, 0x000f, 0x025e, 0x33fc, 0x0001, 0x000f, 0x3194], 'taken on road 1');
   instruction(main, 0x6382, [0x3d7c, 0x0001, 0x0014, 0x4279, 0x000f, 0x025e], 'its turn ends on road 1');
   instruction(main, 0x6396, [0x33fc, CORNER_TICKS, 0x000f, 0x026e], "its rule's ticks after it");
   const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
@@ -204,9 +206,8 @@ export function ciscoHeatCarRoads(
     const p = at[k]!;
     if (corner !== null) {
       if (p < corner) continue;
-      put(1, corner, 'corner');
       [last, corner, waits] = [corner, null, corner + CORNER_TICKS * speed];
-      events.add(waits);
+      events.add(last + speed).add(waits);
       at = order();
       continue;
     }
@@ -216,7 +217,10 @@ export function ciscoHeatCarRoads(
       else if (road === 1 && atOne(p) && letsOnto2(p)) put(2, p, 'together');
     }
     const ahead = corners.find((c) => c - CORNER_AHEAD <= p && p <= c && c > last);
-    if (ahead !== undefined) corner = ahead;
+    if (ahead !== undefined) {
+      corner = ahead;
+      put(1, p, 'corner');
+    }
   }
   return out;
 }
