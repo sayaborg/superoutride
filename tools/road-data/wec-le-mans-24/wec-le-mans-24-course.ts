@@ -34,14 +34,12 @@ import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './we
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 6;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 7;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
 const NAME = 'LE MANS';
 const MODEL = 'sarthe_1986';
-/** The time of day its objects are coloured at for now: the day's, its main program's first (M 0x44D4). */
-const DAY = 0;
 /**
  * The times of day at its line, CP1 and CP2, of its main program's five (`timesOfDay`): day, evening and night (K's
  * default, 2026-12-12). Any of the five may stand at each.
@@ -88,8 +86,9 @@ const FIRST_LAP = 1;
 
 /**
  * Its objects on its course: the roadside list's records the program puts out, but those within a corner with no
- * counterpart, each where the position map puts it, its pieces as its type puts them out on the first lap at the day's
- * time; with the records each reason leaves out, and those whose corner turns the other way on its model.
+ * counterpart, each where the position map puts it, its pieces as its type puts them out on the first lap at the time of
+ * day `timeAt` its station; with the records each reason leaves out, and those whose corner turns the other way on its
+ * model.
  */
 function wecLeMans24Objects(
   main: Uint8Array,
@@ -98,21 +97,25 @@ function wecLeMans24Objects(
   map: PositionMap,
   path: CoursePath,
   unit: number,
+  timeAt: (s: number) => number,
 ) {
   const records = roadside(main);
   const runs = corners(curve);
   const within = (p: number, [from, to]: readonly [number, number]) =>
     to > LAP ? p >= from || p < to - LAP : p >= from && p < to;
   const kept = records.filter((r) => putOut(r) && !NO_COUNTERPART.some((n) => within(r.position, runs[n - 1]!)));
-  const laid: LaidPiece[] = kept.flatMap((r, record) =>
-    objectPieces(main, r, { lap: FIRST_LAP, time: DAY }).map((piece, order) => ({
+  const laid: LaidPiece[] = kept.flatMap((r, record) => {
+    const s = round3(map(r.position));
+    const time = timeAt(s);
+    return objectPieces(main, r, { lap: FIRST_LAP, time }).map((piece, order) => ({
       record,
-      s: round3(map(r.position)),
+      s,
       scale: typeScale(main, r.type),
       piece,
       order,
-    })),
-  );
+      time,
+    }));
+  });
   // A record within a corner of its curve table that its model turns the other way at its station.
   const turnAt = (p: number) => {
     const c = [...curve].reverse().find((r) => r.position <= p) ?? curve.at(-1)!;
@@ -129,7 +132,7 @@ function wecLeMans24Objects(
       : [];
   });
   return {
-    boards: wecLeMans24Boards(main, pens, laid, unit, DAY),
+    boards: wecLeMans24Boards(main, pens, laid, unit),
     records: records.length,
     placed: kept.length,
     offCourse: records.length - kept.length,
@@ -204,14 +207,6 @@ function wecLeMans24Course(set: RomSet) {
   const map = positionMap('wec_le_mans_24', model, { lap: LAP, corners: corners(curve) });
   const lap = { pieces: model.path.elements.map((e) => ({ length: e.length, turn: e.turn })), length: model.length };
   const picture = wecLeMans24RoadPicture(main, sub, road, LINE_TIMES[0]!);
-  const objects = wecLeMans24Objects(
-    main,
-    assembleWecLeMans24Sprites(set),
-    curve,
-    map,
-    new CoursePath(lap.pieces),
-    picture.unit,
-  );
   const heights = roadHeights(height, map, model.length);
   const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
   const ground = picture.ground[0]!;
@@ -235,6 +230,21 @@ function wecLeMans24Course(set: RomSet) {
     if (!time) throw romDiffers(`Its times of day have no time ${t}`);
     return time;
   });
+  const objects = wecLeMans24Objects(
+    main,
+    assembleWecLeMans24Sprites(set),
+    curve,
+    map,
+    new CoursePath(lap.pieces),
+    picture.unit,
+    // Its objects at the time of the line nearer them, from each stretch's middle the next's: a picture's colours are
+    // not mixed along the road (K, 2026-12-12).
+    (s) => {
+      const next = lines.findIndex((line, j) => j > 0 && s < line);
+      const k = (next < 0 ? lines.length - 1 : next) - 1;
+      return lineTimes[s < (lines[k]! + lines[k + 1]!) / 2 ? k : k + 1]!.time;
+    },
+  );
   // Each time's sky: its back layer, its clouds or at an overcast time its bank of cloud, its one band, facing it; its
   // front layer's scenery, a strip along the lap rather than a turn, is not laid (K, 2026-12-12).
   const skyBands = new SkyBandsReport();
