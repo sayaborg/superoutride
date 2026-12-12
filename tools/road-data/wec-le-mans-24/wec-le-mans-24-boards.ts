@@ -4,7 +4,7 @@
  * main program draws at full zoom, a pixel its type's scale over 256 lateral units across and the screen's aspect times
  * that up; the pieces a record puts out joined by [Things of several
  * pieces](../../../docs/original-road-data.md#things-of-several-pieces), the rest each its own picture, mirrored as its
- * piece is; each coloured by its pieces' colour codes at a time of day, pens 0 and 15 clear.
+ * piece is; each coloured by its pieces' colour codes at their times of day, pens 0 and 15 clear.
  */
 import { createHash } from 'node:crypto';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
@@ -14,7 +14,6 @@ import { contractUnmet } from '../shared/conversion-errors.js';
 import { croppedPieces, joinedColors, joinPlan, layPieces, type JoinPiece } from '../shared/joined-pictures.js';
 import {
   boardColors,
-  boardMaster,
   coloredColumns,
   namedBoardMaster,
   paletteName,
@@ -37,7 +36,18 @@ export interface LaidPiece {
   readonly scale: number;
   readonly piece: ObjectPiece;
   readonly order: number;
+  /** The time of day it is coloured at. */
+  readonly time: number;
 }
+
+/** A piece's colouring: its colour code at a time of day. */
+interface Colouring {
+  readonly code: number;
+  readonly time: number;
+}
+
+/** A colouring's palette's name: its code's (`paletteName`) and its time. */
+const colouringName = ({ code, time }: Colouring) => `${paletteName(code)}-${time}`;
 
 /** A placement for the course: its station, lateral and height, image, palette and body's parts. */
 export interface Placement {
@@ -64,18 +74,12 @@ function anchorColumn(w: number, sizeWidth: number, mirrored: boolean) {
 }
 
 /**
- * The pictures and placements of `laid`, a lateral unit `unit` metres, coloured at time of day `time`: the things the
+ * The pictures and placements of `laid`, a lateral unit `unit` metres, each piece coloured at its time of day: the things the
  * plan bakes (`joinPlan`, one road) one picture each, at their pieces' outer edges' middle, standing where a piece
  * stands, else at their lowest colored row's height; every other piece its own picture at its point. A piece the
  * player's car hits gives a part as wide as its hit's two halves, at most its colored columns, its middle the hit's.
  */
-export function wecLeMans24Boards(
-  main: Uint8Array,
-  pens: Uint8Array,
-  laid: readonly LaidPiece[],
-  unit: number,
-  time: number,
-) {
+export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: readonly LaidPiece[], unit: number) {
   const sources = laid.map(({ piece }) => {
     const { width: w, sizes } = picture(main, piece.picture);
     const size = sizes[0]!;
@@ -119,7 +123,9 @@ export function wecLeMans24Boards(
     const centre = (piece.lateral + (piece.mirrored ? -piece.hit.centre : piece.hit.centre)) * unit;
     return [{ across: centre - about, width: Math.min(2 * piece.hit.half * unit, colouredOf(k)) }];
   };
-  const coloursOf = (code: number) => boardColors([...colours(main, code, time), 0], TRANSPARENT_PENS.konami);
+  const coloursOf = ({ code, time }: Colouring) =>
+    boardColors([...colours(main, code, time), 0], TRANSPARENT_PENS.konami);
+  const colouringOf = (k: number): Colouring => ({ code: laid[k]!.piece.code, time: laid[k]!.time });
 
   const [plan] = joinPlan([
     joins.map((j, k) => ({ ...j, id: pictureName(laid[k]!.piece.picture, laid[k]!.piece.mirrored) })),
@@ -127,10 +133,10 @@ export function wecLeMans24Boards(
   const things = [...plan!.baked, ...plan!.bands];
   const joined = new Set(things.flat());
 
-  // Joined things: one picture an arrangement, a palette each combination of its pieces' codes.
+  // Joined things: one picture an arrangement, a palette each combination of its pieces' colourings.
   const arrangements = new Map<
     string,
-    { name: string; ks: readonly number[]; codes: Map<string, readonly number[]> }
+    { name: string; ks: readonly number[]; colourings: Map<string, readonly Colouring[]> }
   >();
   const named = new Set<string>();
   const placements: Placement[] = [];
@@ -153,11 +159,11 @@ export function wecLeMans24Boards(
       let name = stem;
       for (let n = 2; named.has(name); n++) name = `${stem}-${n}`;
       named.add(name);
-      arrangement = { name, ks: thing, codes: new Map() };
+      arrangement = { name, ks: thing, colourings: new Map() };
       arrangements.set(key, arrangement);
     }
-    const codes = thing.map((k) => laid[k]!.piece.code);
-    arrangement.codes.set(JSON.stringify(codes), codes);
+    const colourings = thing.map(colouringOf);
+    arrangement.colourings.set(JSON.stringify(colourings), colourings);
     const crop = croppedPieces(lay);
     const middle = crop.left + (crop.width * crop.fine) / 2;
     const stands = thing.some((k) => !joins[k]!.floats);
@@ -167,16 +173,16 @@ export function wecLeMans24Boards(
       lateral: middle,
       height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
       image: arrangement.name,
-      palette: [...new Set(codes.map(paletteName))].join('+'),
+      palette: [...new Set(colourings.map(colouringName))].join('+'),
       body: parts.length ? parts : null,
     });
   }
   const joinedImages = [...arrangements.values()].map((a) => {
     const lay = croppedPieces(layPieces(a.ks.map((k) => joins[k]!)));
-    const combinations = [...a.codes.values()];
+    const combinations = [...a.colourings.values()];
     const coloured = joinedColors(
       lay,
-      a.ks.map((_, i) => combinations.map((codes) => ({ name: paletteName(codes[i]!), colors: coloursOf(codes[i]!) }))),
+      a.ks.map((_, i) => combinations.map((c) => ({ name: colouringName(c[i]!), colors: coloursOf(c[i]!) }))),
     );
     const texels = texelsAPixel(lay.fine, PIXEL_ASPECT);
     const grid = partsOnGrid(
@@ -197,13 +203,14 @@ export function wecLeMans24Boards(
     return { name: a.name, image: courseImageFile(master), texels: grid.width * grid.height };
   });
 
-  // Pieces alone: one picture each picture and mirroring, a palette each code it is drawn in.
-  const alone = new Map<string, { k: number; codes: Set<number> }>();
+  // Pieces alone: one picture each picture and mirroring, a palette each colouring it is drawn in.
+  const alone = new Map<string, { k: number; colourings: Map<string, Colouring> }>();
   laid.forEach(({ piece, s }, k) => {
     if (joined.has(k)) return;
     const name = pictureName(piece.picture, piece.mirrored);
-    if (!alone.has(name)) alone.set(name, { k, codes: new Set() });
-    alone.get(name)!.codes.add(piece.code);
+    if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
+    const colouring = colouringOf(k);
+    alone.get(name)!.colourings.set(colouringName(colouring), colouring);
     const lateral = piece.lateral * unit;
     const parts = partOf(k, lateral);
     placements.push({
@@ -211,13 +218,13 @@ export function wecLeMans24Boards(
       lateral,
       height: piece.height * unit * PIXEL_ASPECT,
       image: name,
-      palette: paletteName(piece.code),
+      palette: colouringName(colouringOf(k)),
       body: parts.length ? parts : null,
     });
   });
   const aloneImages = [...alone]
     .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([name, { k, codes }]) => {
+    .map(([name, { k, colourings }]) => {
       const { size, pixels } = sources[k]!;
       const texels = texelsAPixel(pixelOf(k), PIXEL_ASPECT);
       // A mirrored picture is the unmirrored one's lines mirrored.
@@ -226,13 +233,14 @@ export function wecLeMans24Boards(
       if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const { mirrored } = laid[k]!.piece;
       const anchor = { x: (pointOf(k) * grid.width) / size.width - 0.5, y: grid.anchorY };
-      const master = boardMaster(
+      const master = namedBoardMaster(
         name,
         grid,
         turned(grid.indices, grid.width, mirrored),
         anchor,
-        [...codes].sort((a, b) => a - b),
-        coloursOf,
+        [...colourings.values()]
+          .sort((a, b) => a.code - b.code || a.time - b.time)
+          .map((c) => ({ name: colouringName(c), colors: coloursOf(c) })),
       );
       return { name, image: courseImageFile(master), texels: grid.width * grid.height };
     });

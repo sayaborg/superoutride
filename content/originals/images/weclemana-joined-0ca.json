@@ -5,9 +5,9 @@
   "width": 321,
   "height": 249,
   "anchorX": 160,
-  "defaultPalette": "p114",
+  "defaultPalette": "p114-0",
   "palettes": {
-    "p114": {
+    "p114-0": {
       "colors": [0, 26493, 17973, 24379, 403, 23948, 12689, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     }
   },

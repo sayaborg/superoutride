@@ -170,11 +170,13 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   0.0252 m, 0.0346 m or 0.0504 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
   picture is laid at its first size, its column floor((w + 3) / 2) at its lateral, w its width at its scale's unit
   ([Its pictures](#its-sprites)), its bottom on the ground raised by its height.
-- **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at the day's time; pens 0 and
-  15 are not drawn.
+- **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at the time of the line nearer
+  it ([its colours along the lap](#its-course)), a type that draws another picture at one time (type 8) drawing it
+  there; pens 0 and 15 are not drawn.
 - **Laid on its model.** Each record put out is laid where the position map puts its position, but those within C12 and
   C13, which have no counterpart (K, 2026-12-11): 641 of the 703, 710 pieces, 651 of them hit. Pieces that stand
-  together are joined ([Things of several pieces](original-road-data.md#things-of-several-pieces)); 51 images, 3.31 M texels. Of the 130
+  together are joined ([Things of several pieces](original-road-data.md#things-of-several-pieces)); 53 images, 3.34 M
+  texels, 79 palettes. Of the 130
   records in a turn of both, 12 stand on a turn of the model's the other way to the original's (the report's
   `opposite`).
 - **Not laid as drawn.** Types whose colours cycle (0x10, 0x1A, 0x35, 0x4C and 0x4F) and the flags (0x55 to 0x5A), which
@@ -205,5 +207,5 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen c
   line's time's to the next's, night to day over the last, through no dawn or overcast. Its original's change takes
   3,494 m of its metres at its top speed and its stretches are 3,394, 3,497 and 2,787 m, so that it changes almost
   throughout; the course keeps that, with no length of its own. Its skies are one a time, each its knot at the line
-  before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). Its objects are coloured
-  at the day's (WE-6d).
+  before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). A picture's colours are
+  not mixed along the road: its objects take the time of the line nearer them, changing at each stretch's middle.
