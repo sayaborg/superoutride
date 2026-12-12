@@ -34,14 +34,19 @@ import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './we
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 5;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 6;
 
 /** Its course's id and name, and its model (K, 2026-12-11). */
 const ID = 'wec-le-mans-24';
 const NAME = 'LE MANS';
 const MODEL = 'sarthe_1986';
-/** The time of day its road and sky are coloured at for now: the day's, its main program's first (M 0x44D4). */
+/** The time of day its objects are coloured at for now: the day's, its main program's first (M 0x44D4). */
 const DAY = 0;
+/**
+ * The times of day at its line, CP1 and CP2, of its main program's five (`timesOfDay`): day, evening and night (K's
+ * default, 2026-12-12). Any of the five may stand at each.
+ */
+const LINE_TIMES = [0, 1, 2];
 /** Its ticks a second: the frame interrupt's work every second frame of its 60 (M 0x124C, $1CA bit 7). */
 const TICKS_A_SECOND = 30;
 /** An arc of its height table laid at this many points along it, its grade straight between them. */
@@ -198,7 +203,7 @@ function wecLeMans24Course(set: RomSet) {
   const model = courseModel(MODEL, `WEC LE MANS 24 ${NAME}`);
   const map = positionMap('wec_le_mans_24', model, { lap: LAP, corners: corners(curve) });
   const lap = { pieces: model.path.elements.map((e) => ({ length: e.length, turn: e.turn })), length: model.length };
-  const picture = wecLeMans24RoadPicture(main, sub, road, DAY);
+  const picture = wecLeMans24RoadPicture(main, sub, road, LINE_TIMES[0]!);
   const objects = wecLeMans24Objects(
     main,
     assembleWecLeMans24Sprites(set),
@@ -221,18 +226,40 @@ function wecLeMans24Course(set: RomSet) {
     ] as const,
     ground: groundMaterial(ground),
   };
-  const colour = raceColours(main, DAY);
-  const skyBands = new SkyBandsReport();
-  const sky = `${ID}-sky`;
-  // Its back layer, its clouds or at an overcast time its bank of cloud, is its sky's one band, facing it; its front
-  // layer's scenery, a strip along the lap rather than a turn, is not laid (K, 2026-12-12).
-  const time = timesOfDay(main).find((t) => t.time === DAY);
-  if (!time) throw romDiffers("Its times of day have no day's");
-  const back = (time.overcast ? cloudBankBand : cloudBand)(main, tiles, DAY);
-  skyBands.lay(sky, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
-  const period = stripePeriod(sub);
   // Its checkpoints' gates, where the map puts their positions.
   const checkpoints = checkpointPositions(main).map((p, k) => ({ id: `${ID}-CP${k + 1}`, s: round1(map(p)) }));
+  // Its lines, each at its time of day: its line, its checkpoints, its line again.
+  const lines = [0, ...checkpoints.map((c) => c.s), model.length];
+  const lineTimes = [...LINE_TIMES, LINE_TIMES[0]!].map((t) => {
+    const time = timesOfDay(main).find((d) => d.time === t);
+    if (!time) throw romDiffers(`Its times of day have no time ${t}`);
+    return time;
+  });
+  // Each time's sky: its back layer, its clouds or at an overcast time its bank of cloud, its one band, facing it; its
+  // front layer's scenery, a strip along the lap rather than a turn, is not laid (K, 2026-12-12).
+  const skyBands = new SkyBandsReport();
+  const skies = new Map<number, { image: string; yawOrigin: number }>();
+  for (const { time, overcast } of lineTimes) {
+    if (skies.has(time)) continue;
+    const image = `${ID}-sky-${time}`;
+    const colour = raceColours(main, time);
+    const back = (overcast ? cloudBankBand : cloudBand)(main, tiles, time);
+    skyBands.lay(image, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
+    // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
+    skies.set(time, { image, yawOrigin: skyYawOrigin(back.middle, bandTurn(back.width)) });
+  }
+  const sets = lineTimes.map(({ time }) => {
+    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, time);
+    return { crossSection, beyond: ground[0]! };
+  });
+  // From each line to the next its colours change over the whole stretch, from its time's to the next's (K, 2026-12-12).
+  const stretches = lines.slice(0, -1).map((from, k) => ({
+    from,
+    to: lines[k + 1]!,
+    colors: sets[k + 1]!,
+    before: sets[k]!,
+  }));
+  const period = stripePeriod(sub);
   const laid = layCourse({
     radii: VERTICAL_RADII['wec-le-mans-24'],
     limit: GRADE_LIMIT,
@@ -243,13 +270,13 @@ function wecLeMans24Course(set: RomSet) {
     crossSection: picture.crossSection,
     laps: clock.laps,
     // No original places: on its model's plane its grids stand from just before the line (K, 2026-12-12).
-    skies: [{ s: 0, image: sky, transition: 0 }],
+    skies: stretches.map((t, k) => ({ s: t.from, ...skies.get(lineTimes[k + 1]!.time)!, transition: t.to - t.from })),
+    colors: stretches,
     beyond: ground,
     road: { bends: heights.bends, kinks: heights.kinks },
     interval: period * clock.metres,
     startLine: [],
-    // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
-    skyYawOrigin: skyYawOrigin(back.middle, bandTurn(back.width)),
+    skyYawOrigin: skies.get(lineTimes[0]!.time)!.yawOrigin,
     objects: objects.boards.placements,
     limits,
     lane: half,

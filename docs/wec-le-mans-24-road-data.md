@@ -83,7 +83,7 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   127th (M 0x4502, $97C, code 0x81), and the sky's without clouds (M 0x44A4, $9FE, code 0x80). A code's words at a time
   of day lie at the long at 0xD00C plus its offset, the offset the long at 0xD008's word at 16 bytes a code plus 2 a
   time (M 0x4596): the road's 15 to the palette's 0x3F0 on, the sky's 16 to 0x7F0 on (`raceColours`). The course is
-  coloured at the day's time, 0, for now.
+  coloured by the times at its lines ([its colours along the lap](#its-course)).
 - **Its road across** is its nearest line's (255), each run of one pen a band, the two sets' colours its stripe's two
   halves, runs of the same colours one band: its kerbs, pens 3, 4 and 6, black and white by turns, an edge line of pen
   5 the asphalt's grey in both, its body of pen 0, two lane lines of pen 2 white every other half, and its middle of pen
@@ -125,9 +125,10 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   road's heading as every original's does; the table is not used.
 - **Its front layer**, page 1, is a strip of the lap's scenery, 6 rows of tiles from 0x2B5C0, 12 bytes a column, laid
   from the page's row 8 (M 0x4C62), its last row the one above the horizon: each column scrolled in, either way, takes
-  the strip's next, so that a lap draws 41 + 137,472 / 128 = 1,115 columns, 8,920 pixels. Not laid: it is a strip
-  along the lap rather than a picture of a turn, which [Sky baking](original-road-data.md#sky-baking) would lay at
-  scale 0.169, its 48 rows 8.
+  the strip's next, so that a lap draws 41 + 137,472 / 128 = 1,115 columns, 8,920 pixels. Not laid, a replacement
+  that cannot be avoided (K, 2026-12-12): the band of trees flowing along the lap is not shown, for it is a strip along
+  the lap rather than a picture of a turn, and [Sky baking](original-road-data.md#sky-baking) would lay it at scale
+  0.169, its 48 rows 8.
 - **Its bank of cloud**, the back layer's page 3, shows in place of its clouds at the overcast time alone (M 0x4966): 200
   columns of 28 tiles from 0x28000, 0x38 bytes a column (M 0x4DEA, M 0x4DEE), each drawn from the page's row 27 up (M
   0x4D5C, M 0x4E62), the race starting it unscrolled (M 0x48B2): 1600 pixels across, its last row the screen's last,
@@ -198,4 +199,11 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen c
   (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
   the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
   Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
-- **Not yet laid**: its front layer and its colours over the lap's three stretches (WE-6b, K decides).
+- **Its colours along the lap** (K, 2026-12-12): at its line its day's (0), at CP1 its evening's (1), at CP2 its
+  night's (2), each of its main program's times of day (`LINE_TIMES`; any of its five may stand at each); from each line
+  to the next its road's, its ground's beyond the road's picture and its sky's change over the whole stretch, from the
+  line's time's to the next's, night to day over the last, through no dawn or overcast. Its original's change takes
+  3,494 m of its metres at its top speed and its stretches are 3,394, 3,497 and 2,787 m, so that it changes almost
+  throughout; the course keeps that, with no length of its own. Its skies are one a time, each its knot at the line
+  before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). Its objects are coloured
+  at the day's (WE-6d).

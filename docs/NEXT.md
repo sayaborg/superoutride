@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage JT](#stage-jt--things-baked-together-apart)'s JT-c awaits K's decision on main, then Stage FS; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-6c awaits K's decision; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage JT](#stage-jt--things-baked-together-apart)'s JT-c awaits K's decision on main, then Stage FS; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-6d; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -205,11 +205,11 @@ made once K's car model exists, not in this stage.
   every time but the overcast and its bank of cloud then, and its five times of day read (`timesOfDay`). Its front
   layer, a strip of the lap's scenery (8,920 pixels) rather than a picture of a turn, is not laid: Sky baking would lay
   it at scale 0.169, its 48 rows 8 (reported, not fitted).
-- WE-6c, awaiting K's decision: its colours by each stretch's time, its road's, sky's and objects'. Its original
-  changes its colours over 1,024 ticks, at its top speed (368.6 km/h) 235,850 positions, about as long as each stretch
-  between its line and checkpoints, so that by the rule of a change's length the three changes join; and a course laid
-  on its model's plane (`circuit-layout`) has one cross-section's colours, so that colours by stretch are a shared
-  change.
+- WE-6c (shared), done: a course laid on its model's plane holds its road's and ground's colours by stretch
+  (`circuit-layout`), the other originals' unchanged; its road's, ground's and sky's colours change over each whole
+  stretch from a line's time to the next's (K, 2026-12-12). Its front layer is a replacement that cannot be avoided.
+- WE-6d: its objects coloured at the time of the line nearer them, changing at each stretch's middle (K, 2026-12-12:
+  a picture's colours are not mixed along the road).
 - WE-7: its chapter, research note and measured products; this section removed.
 
 ## Stage BX-4 — BIG RUN back on one road
