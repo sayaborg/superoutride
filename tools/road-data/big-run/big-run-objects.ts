@@ -420,3 +420,140 @@ export function ownCarUnits(main: Uint8Array, pen: (tile: number, x: number, y: 
 
 /** Its eye's distance behind the plane a unit is a pixel at, positions, at which the zooms are taken. */
 const EYE = 600;
+
+/** What a state the car is put in on meeting an object does to it: stops it, slows it, or shakes it at its speed. */
+export type HitEffect = 'stop' | 'slow' | 'shake';
+
+/**
+ * What meeting an object of a descriptor does (M 0x420A to 0x42BE), and the box it is met in (M 0x4776 to 0x493C).
+ * - `states`: its six states (`$f0416`), the words at 0x60000 + its word in the table at 0x109900 (its descriptor ÷ 6,
+ *   bytes): met at speed 200 or more (`$f3056`), then below, each by the car's right part only, by another, by its left
+ *   part only; a 0 state leaves the car as it is. None where its word is 0. The descriptor 0xFA8 (0x29C) is not met while
+ *   the car is on road 2 (`$f047e` 0).
+ * - `across`: its box across, picture pixels at its own scale (each times its zoom across ÷ 128, M 0x48BA to 0x4910): its
+ *   left edge's offset from its picture's (from its right edge's, mirrored) and its width; met where a part of the car's
+ *   three (M 0x493E: screen columns 101, 117 and 141, each reaching 14, 26 and 14 to its left) lies within it.
+ * - `down`: its box down, picture pixels (times its zoom down, M 0x4852 to 0x4898): its top's offset from its picture's
+ *   and its height; met where the car's point, its picture's top row 12 screen pixels down, lies above its bottom and
+ *   less than 0x24 screen pixels above its top.
+ * Each object 0xA0 positions or fewer ahead is met (M 0x4824 to 0x483A), an object whose sprite's priority is 0x300 none
+ * while the car is on road 2 (M 0x47DE to 0x47F4), the object met last none again (M 0x47F8 to 0x480A).
+ */
+export interface BigRunHit {
+  readonly states: readonly number[];
+  readonly across: readonly [number, number];
+  readonly down: readonly [number, number];
+}
+
+/** The descriptor not met while the car is on road 2 (M 0x4252), bytes into the descriptors' table. */
+export const NOT_MET_ON_ROAD_2 = 0x29c * 6;
+/** The priority (its +E word's bits 8 to 11) of a sprite not met while the car is on road 2 (M 0x47E6). */
+export const NOT_MET_PRIORITY_ON_ROAD_2 = 0x300;
+
+/** Each descriptor's hit (`BigRunHit`), null where it has no states. */
+export function bigRunHits(main: Uint8Array): (descriptor: number) => BigRunHit | null {
+  instruction(main, 0x420a, [0x3039, 0x000f, 0x045e, 0x0800, 0x000b], 'none while $f045e bit 11 (btst #11)');
+  instruction(main, 0x4252, [0x0c40, 0x029c, 0x660e, 0x4e71, 0x4a79, 0x000f, 0x047e], '0x29C on road 2: none');
+  instruction(main, 0x4268, [0x41f9, 0x0010, 0x9900, 0x3030, 0x0000, 0x6604], "the descriptors' states (lea)");
+  instruction(main, 0x4278, [0x3239, 0x000f, 0x3056, 0x4242, 0x0c41, 0x00c8], 'fast at 200 (cmpi.w #$c8)');
+  instruction(main, 0x4288, [0x343c, 0x0006, 0x41f9, 0x0006, 0x0000], 'slow 6 bytes on, the states (lea $60000)');
+  instruction(main, 0x429e, [0x0c41, 0x0001, 0x6608, 0x4e71, 0x5840], "the car's right part only: +4");
+  instruction(main, 0x42ac, [0x0c41, 0x0004, 0x6704, 0x4e71, 0x5440], 'its left part only: +0, another +2');
+  instruction(main, 0x42be, [0x33c0, 0x000f, 0x0416], 'its state (move.w d0, $f0416)');
+  instruction(main, 0x47d6, [0x45f9, 0x0010, 0xdd00, 0x4282, 0x3428, 0x000e], "the descriptors' boxes (lea)");
+  instruction(main, 0x47e2, [0x0242, 0x0f00, 0x0c42, 0x0300], 'priority 0x300 (andi.w #$f00, cmpi.w #$300)');
+  instruction(main, 0x47ee, [0x3439, 0x000f, 0x047e, 0x6700], 'none on road 2 (beq)');
+  instruction(main, 0x4820, [0xe54a, 0xd4c2], 'a box 4 words (lsl.w #2, adda.w)');
+  instruction(main, 0x4824, [0x3239, 0x000f, 0x2a0a, 0x0641, 0x00a0], '0xA0 positions ahead');
+  instruction(main, 0x483e, [0x3629, 0x0006, 0x3828, 0x0006, 0x0243, 0x01ff, 0x0643, 0x000c], "the car's point");
+  instruction(main, 0x485a, [0x342a, 0x0004, 0xc4c7], 'its top (move.w 4(a2), mulu.w d7)');
+  instruction(main, 0x4880, [0x0c43, 0x0024], '0x24 above its top (cmpi.w #$24)');
+  instruction(main, 0x488c, [0x382a, 0x0006, 0xc8c7], 'its height (move.w 6(a2), mulu.w d7)');
+  instruction(main, 0x48ba, [0x3628, 0x0000, 0x0243, 0x000f, 0x5243, 0xe94b, 0x9652, 0x966a, 0x0002], 'mirrored');
+  instruction(main, 0x48d6, [0x3212, 0xc2c7, 0xee49], 'its left edge (move.w (a2), mulu.w d7)');
+  instruction(main, 0x4908, [0x382a, 0x0002, 0xc8c7], 'its width (move.w 2(a2), mulu.w d7)');
+  return (descriptor) => {
+    const index = descriptor / 6;
+    const at = word(main, 0x109900 + index);
+    if (at === 0) return null;
+    const box = 0x10dd00 + index * 4;
+    return {
+      states: Array.from({ length: 6 }, (_, k) => word(main, 0x60000 + at + 2 * k)),
+      across: [word(main, box), word(main, box + 2)],
+      down: [word(main, box + 4), word(main, box + 6)],
+    };
+  };
+}
+
+/**
+ * Each state's effect, by its routine (the table at M 0x4CAC, a long a state from 1): a stop where it clears the car's
+ * speed (`$f3056`), or hands it to one that does; a slow where it closes its throttle (`$f04d0` set, its target speed
+ * then 0, M 0x26BC) and leaves it slowing; a shake where it does neither. Null where it has no routine.
+ */
+export function hitEffects(main: Uint8Array): (state: number) => HitEffect | null {
+  instruction(main, 0x4ca0, [0x41fa, 0x000a, 0x4e71, 0x2070, 0x0000, 0x4ed0], "the states' routines (lea pc)");
+  instruction(main, 0x26bc, [0x3039, 0x000f, 0x04d0, 0x660a], 'its throttle closed ($f04d0)');
+  instruction(main, 0x26ce, [0x426e, 0x001a], 'no target speed (clr.w $1a(a6))');
+  const SPEED = [0x000f, 0x3056];
+  const CLEARS_L = [0x42b9, ...SPEED];
+  const CLEARS_W = [0x4279, ...SPEED];
+  const closes = (n: number) => [0x33fc, n, 0x000f, 0x04d0];
+  // Each routine's effect, by the instruction that gives it: a state's own where the routine asks it.
+  const routines = new Map<number, (state: number) => HitEffect>([
+    [0x4d54, () => (instruction(main, 0x4d78, CLEARS_L, 'speed cleared'), 'stop')],
+    [0x4f22, () => (instruction(main, 0x4f7a, CLEARS_L, 'speed cleared'), 'stop')],
+    [0x4ffc, () => (instruction(main, 0x5058, CLEARS_W, 'speed cleared'), 'stop')],
+    [
+      0x51da,
+      (state) => {
+        instruction(main, 0x51f8, closes(1), 'throttle closed');
+        instruction(main, 0x5230, [0x0c79, 0x0004, 0x000f, 0x0416], 'state 4: cleared');
+        instruction(main, 0x523c, [0x0c79, 0x0005, 0x000f, 0x0416], 'state 5: cleared');
+        instruction(main, 0x5268, CLEARS_W, 'speed cleared');
+        return state === 4 || state === 5 ? 'stop' : 'slow';
+      },
+    ],
+    // State 6, the car's crash: entered where its speed is cleared (M 0x535A to 0x5362), its speed then held.
+    [0x538e, () => (instruction(main, 0x535a, [0x33fc, 0x0006, 0x000f, 0x0416, ...CLEARS_L], 'state 6'), 'stop')],
+    [0x5444, () => (instruction(main, 0x548a, closes(2), 'throttle closed'), 'slow')],
+    [0x55a2, () => (instruction(main, 0x5602, [0x33fc, 0x0003, 0x000f, 0x0416], 'state 3'), 'stop')],
+    [0x57ce, () => (instruction(main, 0x57ec, closes(1), 'throttle closed'), 'slow')],
+    [0x5968, () => (instruction(main, 0x5984, CLEARS_L, 'speed cleared'), 'stop')],
+    [0x59ea, () => (instruction(main, 0x5a12, closes(1), 'throttle closed'), 'slow')],
+    [0x5b90, () => (instruction(main, 0x5bcc, CLEARS_W, 'speed cleared'), 'stop')],
+  ]);
+  const SHAKES = new Set([0x5618, 0x56e4, 0x582a, 0x58c2, 0x5adc]);
+  return (state) => {
+    const routine = long(main, 0x4cac + 4 * (state - 1));
+    if (routine === 0) return null;
+    const effect = routines.get(routine);
+    if (effect) return effect(state);
+    if (SHAKES.has(routine)) return 'shake';
+    throw romDiffers(`state ${state}'s routine 0x${routine.toString(16)} is not read`);
+  };
+}
+
+/**
+ * The own car's point (`BigRunHit.down`) over the road, units up, and the reach above a box's top it meets it within:
+ * its frame 0's lowest colored row less 12 screen pixels, and 0x24 screen pixels, a screen pixel at its zoom (as
+ * `ownCarUnits`).
+ */
+export function ownCarPoint(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
+  const [zh, zl] = instruction(main, 0x12200, [0x43f9, null, null], "the car's zoom (lea)");
+  const [disp] = instruction(main, 0x122c4, [0x43fa, null], "the car's frames (lea pc)");
+  const frame = long(main, 0x122c6 + ((disp << 16) >> 16));
+  const size = word(main, frame + 4);
+  const tile = word(main, frame + 6);
+  const [across, down] = [(size & 15) + 1, ((size >> 4) & 15) + 1];
+  let bottom = 0;
+  for (let ty = 0; ty < down; ty++)
+    for (let tx = 0; tx < across; tx++)
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++) {
+          const p = pen(tile + ty * across + tx, x, y);
+          if (p !== 15 && p !== 0) bottom = Math.max(bottom, ty * 16 + y + 1);
+        }
+  const zoom = main[zh * 0x10000 + zl + 2 * EYE + 1]!;
+  const unit = 1 / (EYE / (EYE + EYE));
+  return { point: ((bottom * zoom) / 128 - 12) * unit, reach: 0x24 * unit };
+}
