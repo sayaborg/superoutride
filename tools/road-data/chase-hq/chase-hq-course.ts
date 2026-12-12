@@ -91,7 +91,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 24;
+export const CHASE_HQ_CONVERSION_VERSION = 25;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);

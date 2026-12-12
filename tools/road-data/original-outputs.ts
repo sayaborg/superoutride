@@ -5,9 +5,19 @@
 import { readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { atomicWrite } from '../course/authoring-io.js';
-import type { RomSource } from './shared/rom-set.js';
+import type { RomSet, RomSource } from './shared/rom-set.js';
 import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
 import { originalFile, OriginalOutputs, type Conversion } from './shared/conversion.js';
+import { takeFootShadows } from './shared/foot-shadows.js';
+
+/**
+ * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
+ * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`).
+ */
+export function raise(conversion: Conversion, set: RomSet) {
+  const { outputs, report } = conversion(set);
+  return { outputs, report: { ...report, footShadows: takeFootShadows(outputs) } };
+}
 
 /** The outputs that differ from the committed files, and those not committed; each a path in the originals' place. */
 export interface OutputsSettled {
@@ -73,7 +83,7 @@ export const conversionCommand = (conversion: Conversion, source: RomSource): Ro
     async function* (given) {
       const check = given.has('--check');
       const { zips, set } = await readSource(source, given);
-      const { outputs, report } = conversion(set);
+      const { outputs, report } = raise(conversion, set);
       const settled = await settleOutputs(outputs, check);
       const diagnostics = check ? outputsDiagnostics(settled) : [];
       if (diagnostics.length) throw Object.assign(new Error('The conversion differs'), { diagnostics });

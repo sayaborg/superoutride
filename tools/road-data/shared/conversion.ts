@@ -52,6 +52,12 @@ export class OriginalOutputs {
     this.#files.set(place, typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes);
   }
 
+  /** A file the conversion wrote, written again where a later step changes it ([Shadows at the feet](../../../docs/original-road-data.md#shadows-at-the-feet)). */
+  revise(place: string, bytes: string) {
+    if (!this.#files.has(place)) throw new Error(`${place} is not an output`);
+    this.#files.set(place, new TextEncoder().encode(bytes));
+  }
+
   /**
    * A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it;
    * its path in the originals' place. Where no Strip of it reaches out to a side, `ground` is the color its ground

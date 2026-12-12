@@ -1390,7 +1390,8 @@ it a course image, the originals differing only by their flags and K's table. It
   transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding
   (`pictureBody`; SUPER HANG-ON's has no such flag, its pen 10 always a color and its shadow palette's uses not placed); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
   A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. The other originals' sprite
-  hardware draws no shadow and their programs draw none apart; a shadow painted into a picture is a part of it.
+  hardware draws no shadow and their programs draw none apart. A shadow painted at a standing picture's feet is taken
+  ([Shadows at the feet](#shadows-at-the-feet)).
 - **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
   (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
   bottom edge, the other originals' the row their chapters name, their ROM's bottom row where it draws a picture from
@@ -1405,7 +1406,8 @@ it a course image, the originals differing only by their flags and K's table. It
   unshaded, a frame's part; `tableKey`), each key a picture some original draws (`originals` fails naming one that is
   not), and an entry holds one or more of: `lies`, the whole picture lies on the ground about its base point;
   `standsOnBottom`, it stands on its bottom edge in place of its original's anchor, all of it standing; `noBody`, it has
-  no body where its original meets it. An entry neither lies and stands on its bottom edge nor holds no judgement. It
+  no body where its original meets it; `keepsShadow`, the shadow at its feet is kept where the rule takes it;
+  `takesShadow`, it is taken where the rule keeps it ([Shadows at the feet](#shadows-at-the-feet)). An entry neither lies and stands on its bottom edge nor holds no judgement. It
   holds OUTRUN's strips 4548 (`standsOnBottom`) and 45C8 (`lies`) and CISCO HEAT's puddles 0x55B0 and 0x55BC (`lies`,
   `noBody`).
 - **Names.** A picture's image is named `<original>-<picture>`, then what it is drawn as, in this order and each only
@@ -1426,6 +1428,36 @@ HANG-ON's](super-hang-on-road-data.md#super-hang-ons-sprites), [TURBO
 OUTRUN's](turbo-outrun-road-data.md#turbo-outruns-objects), [ENDURO
 RACER's](enduro-racer-road-data.md#enduro-racers-sprites)). The TAITO originals' sprite hardware draws no shadow and
 their programs draw none apart, so their pictures have none (K, 2026-11-10).
+
+### Shadows at the feet
+
+A shadow an original painted at a picture's feet is taken where the picture is raised (K, 2026-12-12): left, it would
+float the picture by its rows and double the shadow drawn under it. One rule finds it in every original's standing
+pictures, those a course places on the ground or sunk into it at least once and that neither lie nor extend, a joined
+picture once it is joined (`takeFootShadows`). Leaving a shadow is better than taking too much: a picture loses all
+that the rule finds or nothing. In its default palette, a color's brightness `2R + 5G + B` of its 5-bit channels:
+
+1. **Its color.** The darkest color the picture uses; none where it is brighter than 40, or another color is as dark.
+2. **Seeds.** The pixels of that color under which, down their column, lie only that color or none.
+3. **Blobs.** The seeds as they touch by their 8 neighbours.
+4. **At the feet.** A blob whose lowest row lies within 2 rows of the picture's lowest colored row; any other is not.
+5. **Its top.** A row's width its blob's pixels in it. From the widest row (the lowest of them) up, the first row
+   narrower than half of it: where none is, all of the blob; where the part from that row up has no more rows than its
+   widest row, its shadow's top, all of it; where it has more, a trunk or a pillar, its width the median of its upper
+   half's rows (the higher half, rounded down), and the blob loses the first row from its bottom up no wider than 1.5
+   of it and every row above.
+6. **Its shape.** What is left, with at least 1.3 times as many columns as the picture's body has in the 3 rows above
+   it (where it has any), at most half as many rows as columns, and at most a quarter of the picture's colored height.
+7. **Its far side.** The blobs left, with the pixels of that color touching them, from their top row down, never up.
+8. **Unsure.** Where a pixel of that color touches what 7 found, the body showing the shadow's color beside it, the
+   picture loses nothing.
+9. **Taken.** What 7 found is cleared, the rows below the body's lowest go, and its base point is that row's bottom
+   edge: the picture stands where it stood, on the ground.
+
+A mirror image is found as its picture is, mirrored. Nothing is taken where another palette its placements use shows
+the shadow's color brighter than 40, where its base point is not its bottom edge, or where no body is left. K's table
+keeps a shadow (`keepsShadow`) or takes one 8 leaves (`takesShadow`), each with its reason; it holds none yet. Each
+conversion's report names each picture found and what was done with it (`footShadows`).
 
 ### Things of several pieces
 

@@ -283,7 +283,9 @@ Each course's things stand where its main program places them (`chase-hq-objects
   pixels × 65,536; M 0x45916). At zoom 0x7F a sprite's pixel is a screen pixel: at the nearest row with that zoom, 10.737
   laterals, 3.21 cm (`chaseHqPixelLaterals`), the Z system's pixel square (its 320 × 240 at 4:3). A picture stands at
   the thing's point where a piece reaches the ground there; 44 kinds' lowest colored rows lie 1 to 32 pixels above it,
-  and those float at that height, as the original draws them. The original draws no shadow, and none is drawn.
+  and those float at that height, as the original draws them. The original draws no shadow, and none is drawn; the
+  shadows painted at 19 standing pictures' feet are taken, and 7 kept, their bodies showing that color beside them
+  ([Shadows at the feet](original-road-data.md#shadows-at-the-feet)).
 - **Bodies.** The main program tests the player's car against the things on its road (M 0x9C56 on). A thing's flags, set
   as it is placed (its slot's byte 8), say how it is hit, and the hit table at 0xB9B8 holds a long a kind from 0x300 to
   0x5FF: its low word a half width in laterals, its high word the positions it reaches toward the car (0x100, 0.77 m,

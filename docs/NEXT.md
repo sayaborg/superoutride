@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage JT](#stage-jt--things-baked-together-apart)'s JT-c awaits K's decision on main, then Stage FS; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -326,6 +326,16 @@ What remains is K's DEV check.
 For K to look at in DEV: STAGE 5 at 5.8 km and 8.2 to 8.3 km and STAGE 1 at 0.74 to 0.84 km (CHS-1); STAGE 3's road
 colours along the whole stage (CHS-2).
 
+## Stage FS — The shadows at the pictures' feet
+
+K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one
+rule over every original, leaving one rather than taking too much ([Shadows at the
+feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it holds none.
+(CHASE H.Q. conversion version 25, CONTINENTAL CIRCUS's 17, SUPER HANG-ON's 52, TURBO OUTRUN's 70, TOP SPEED's 30.)
+WEC LE MANS 24's pictures are raised again once its `weclemana` set is at hand.
+
+For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
+
 ## Stage JT — Things baked together apart
 
 K's decision of 2026-12-12: the joining rule holds, measured as the originals place their pieces ([Things of several
@@ -339,7 +349,7 @@ pieces](original-road-data.md#things-of-several-pieces)).
 
 For K to look at in DEV: CONTINENTAL CIRCUS's palms, trees, cactus, buildings and arrow board beside their boards, its
 CHECK POINT whole again, its crowds, log cabins and trees on the ground; TURBO OUTRUN's SABAILAND board over BOZU's; OUT RUN's board 052 over its reflection, now pieces, as the camera
-turns. Then Stage FS: the shadows drawn at the originals' pictures' feet taken where they are raised.
+turns.
 
 ## Stage GP — The originals' pictures as their ROMs draw them
 

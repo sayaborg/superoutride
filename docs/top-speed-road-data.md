@@ -283,7 +283,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   things' curve; 23.6 mm for the flat things'.
 - **Its picture.** Each descriptor's pieces of their own zoom, the head over its parts as the list is drawn from its
   first entry, one picture by [Things of several pieces](original-road-data.md#things-of-several-pieces), its base
-  point the thing's point on the ground (`topSpeedBoards`, `topspeed-<index>`); 92 descriptors draw one.
+  point the thing's point on the ground (`topSpeedBoards`, `topspeed-<index>`); 92 descriptors draw one. The shadows
+  painted at 20 standing pictures' feet are taken, and 1 kept ([Shadows at the feet](original-road-data.md#shadows-at-the-feet)).
 
 - **Where it stands.** As the sub program spawns a record's things five records ahead of the camera (S 0x65BA), each
   at its pattern's offsets along the record, 0x100 positions each (the table at S 0x9CB4, a row of 8 a pattern, 0xFF

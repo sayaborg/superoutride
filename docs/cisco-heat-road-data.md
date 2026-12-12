@@ -527,6 +527,8 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   edge and meet the car in the original; by K's table they lie on the ground where the original puts them, with no
   body, so that the car passes over them (K, 2026-12-11; [Pictures from the
   extract](original-road-data.md#pictures-from-the-extract)).
+- **Shadows at their feet.** The shadows painted at 2 standing pictures' feet are kept, their bodies showing that
+  color beside them ([Shadows at the feet](original-road-data.md#shadows-at-the-feet)).
 
 ## Its read account
 

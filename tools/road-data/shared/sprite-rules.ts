@@ -16,13 +16,16 @@ export interface ExtractPicture {
 
 /**
  * K's judgement of a picture where the ROM alone does not decide how it is shown, with its reason: it lies wholly on
- * the ground (`lies`), or stands on its bottom edge where its original anchors it higher (`standsOnBottom`); and the
- * car passes through it (`noBody`).
+ * the ground (`lies`), or stands on its bottom edge where its original anchors it higher (`standsOnBottom`); the
+ * car passes through it (`noBody`); and the shadow at its feet is kept where the rule takes it (`keepsShadow`) or
+ * taken where the rule keeps it (`takesShadow`).
  */
 export interface TableEntry {
   readonly lies?: true;
   readonly standsOnBottom?: true;
   readonly noBody?: true;
+  readonly keepsShadow?: true;
+  readonly takesShadow?: true;
   readonly reason: string;
 }
 
@@ -116,15 +119,16 @@ export function spriteTable(): ReadonlyMap<string, TableEntry> {
   for (const [id, entry] of Object.entries(document.pictures)) {
     const path = `${file}/pictures/${id}`;
     requireInput(isRecord(entry) && typeof entry.reason === 'string' && entry.reason !== '', path, 'A reason');
-    const flags = ['lies', 'standsOnBottom', 'noBody'];
+    const flags = ['lies', 'standsOnBottom', 'noBody', 'keepsShadow', 'takesShadow'];
     requireInput(
       Object.keys(entry).every((k) => k === 'reason' || flags.includes(k)),
       path,
-      'Judgements lies, standsOnBottom and noBody alone',
+      'Judgements lies, standsOnBottom, noBody, keepsShadow and takesShadow alone',
     );
     for (const flag of flags)
       if (flag in entry) requireInput(entry[flag] === true, `${path}/${flag}`, 'A flag is true');
     requireInput(!('lies' in entry && 'standsOnBottom' in entry), path, 'It lies or stands, not both');
+    requireInput(!('keepsShadow' in entry && 'takesShadow' in entry), path, 'Its shadow is kept or taken, not both');
     requireInput(
       flags.some((k) => k in entry),
       path,

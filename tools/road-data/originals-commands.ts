@@ -8,7 +8,7 @@ import { courseImageNames, readCourseDocument } from '../../src/course/course-do
 import { namingSources } from './shared/conversion-errors.js';
 import { conversionName, ORIGINALS } from './originals-register.js';
 import { command, readSource, type RoadDataCommands } from './road-data-commands.js';
-import { outputsDiagnostics, placedOriginals, removeOriginal, settleOutputs } from './original-outputs.js';
+import { outputsDiagnostics, placedOriginals, raise, removeOriginal, settleOutputs } from './original-outputs.js';
 import { type OriginalOutputs } from './shared/conversion.js';
 import { spriteTable, tableKey } from './shared/sprite-rules.js';
 
@@ -54,7 +54,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         name = conversionName(original);
       try {
         const { zips, set } = await readSource(source, new Map());
-        const { outputs, report } = conversion(set);
+        const { outputs, report } = raise(conversion, set);
         const settled = await settleOutputs(outputs, check);
         for (const place of outputs.paths) written.add(place);
         for (const piece of outputs.pieces) pieces.add(piece);

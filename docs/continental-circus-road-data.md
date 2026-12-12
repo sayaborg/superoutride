@@ -393,6 +393,8 @@ drew in parts (`meetAtEdges`, K, 2026-12-12): only the CHECK POINT's halves, 0x2
 pixels. So 18 things join 52 placements, 8 of four descriptions, the start gantry, each course's own banner over its
 line, and 10 of two, the CHECK POINT; its laps draw 140 pictures, 130 descriptions alone and 10 joined, of 22 colors at
 most (`joinedColors`). A description whose cells stand on the ground stands on its lowest colored row (K, 2026-12-12).
+The shadows painted at 34 standing pictures' feet are taken, and 30 kept, their bodies showing that color beside them
+([Shadows at the feet](original-road-data.md#shadows-at-the-feet)).
 
 ### Its things placed
 

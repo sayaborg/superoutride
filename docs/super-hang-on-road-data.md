@@ -281,7 +281,8 @@ its table's line (`positionDrift`) and its grades:
   aspect down, by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (its pen 10 a
   color), its base point the middle of its bottom edge, in every palette it is shown in; the goal's
   pictures are `shangon-frame-<address>`. A use in palette 0x3F, a shadow alone, is not placed (K, 2026-12-11): the
-  12 placements of sprite 059 (112 × 142 pixels) on ASIA and EUROPE, the conversion's report's `shadowOnly`. The pictures are published by the [rules of the
+  12 placements of sprite 059 (112 × 142 pixels) on ASIA and EUROPE, the conversion's report's `shadowOnly`. The
+  shadows painted at 23 standing pictures' feet are taken, and 8 kept ([Shadows at the feet](original-road-data.md#shadows-at-the-feet)). The pictures are published by the [rules of the
   originals](original-road-data.md#rules-of-the-originals).
 - **Gates.** START, all six parts, its signal's lamps off (K, 2026-12-05: a start's signal stands with its lamps off; the
   original lights them in the countdown), stands where it passes the bike, 1.70 positions past GO;

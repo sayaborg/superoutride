@@ -322,7 +322,8 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   and kinds that do not, the latter's their `-unshaded` images. In the original, a kind whose flags' bit 1 is set casts
   the shadow picture (the size list at 0x2667A) on the road, at its scale and anchor (0x1170A); these are read from its
   program decrypted locally. The shadow picture is not drawn ([the sprites'
-  rules](original-road-data.md#pictures-from-the-extract)).
+  rules](original-road-data.md#pictures-from-the-extract)). The shadow painted at one standing picture's feet is
+  taken; 0x265D0's two darkest colors are as dark, and it loses nothing ([Shadows at the feet](original-road-data.md#shadows-at-the-feet)).
 - **Boards** (`turboOutrunBoards`). `toutrun-<size list, five hex digits>`, with `-u<thousandths>` where a pixel is not
   2 road units, then `-mirrored` and `-unshaded` as shown (`pictureNames`): its largest size's pixels onto its texel grid by [chosen
   lines](original-road-data.md#chosen-lines), in every palette it is shown in (`p<palette>`, the lowest its default).
