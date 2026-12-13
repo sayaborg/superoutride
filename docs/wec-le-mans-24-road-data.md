@@ -49,7 +49,9 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 ## Its road tables
 
 - **Its lap and clock.** Its lap is 0x9F7ED road positions (M 0x8722), its line at 0x9F6ED (M 0x27AC), the player at
-  0x997ED at GO (M 0x80E2), 0x5F00 positions before the line. The race ends at the line's fourth crossing (M 0x27C6),
+  0x9D7ED at GO, 0x1F00 positions (117.6 m) before the line: the race's setting up puts it at 0x997ED (M 0x80E2) and
+  moves it on 0x4000 positions as it puts out the objects ahead, 128 ticks at 0x80 positions (M 0x80EA, M 0x80F0,
+  M 0x8716), and nothing puts it back. The race ends at the line's fourth crossing (M 0x27C6),
   the first its start's: three laps. A tick is every second frame of the video's 60 (the frame interrupt's work, M
   0x124C, while $1CA's bit 7 is set): 30 ticks a second. The speed word over 2^7 is the positions a tick (M 0x89BA);
   its km/h shown are the word over 2^3 to its first three digits (M 0x209E). A road position is so 1/67.5 m
@@ -188,7 +190,7 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 Its course LA SARTHE (K, 2026-12-13; its id `wec-le-mans-24-la-sarthe`) is laid on its model's plane, `sarthe_1986`
 ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)): the model's segments
 are its lap, from the model's start line, the original's line there, 13,581.16 m. Its road across is its original's
-([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x5F00 positions (360.3 m of
+([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x1F00 positions (117.6 m of
 its original's metres) before the line with its rivals ahead, is not mapped: its grids stand from just before the
 model's line by [the grid](original-road-data.md#the-grid)'s rule, its cars' front slot 3 m before it and its
 sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen cars (its original races twelve); its bikes' within 11.4 m.
@@ -209,3 +211,27 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen c
   throughout; the course keeps that, with no length of its own. Its skies are one a time, each its knot at the line
   before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). A picture's colours are
   not mixed along the road: its objects take the time of the line nearer them, changing at each stretch's middle.
+
+## Its race
+
+LE MANS (K, 2026-12-13; its id `wec-le-mans-24-le-mans`, listed before LA SARTHE) is its original's race as its
+program runs it, nothing changed, laid end to end and not closed, with no model and no position map
+([A road laid out](original-road-data.md#a-road-laid-out)), by `wec-le-mans-24-race`.
+
+- **Its road**: its curve table's records over its three laps, each an arc or a straight
+  ([Plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)) at its original's metres (0.0148148 m a
+  position), from 6 m behind its place at GO (0x1F00 positions before the line) to the end of the straight its finish
+  lies on, 37,500 positions past the lap's start (555.6 m past the finish); behind them a straight, level, as
+  [the road's plan](original-road-data.md#the-roads-plan) lays one. Its laps turn −290° each, so that each lies
+  rotated on the one before; its tightest arc is 53.3 m. It is 29,898.2 m long, its finish 29,152.8 m past GO.
+- **Its heights**: its height table's grade at factor 1, at each record's position and at 32 points along each arc,
+  straight between them, its mean not taken off (K, 2026-12-13), then the vertical curves' rule (600 m and 60 m, 30 %);
+  its steepest grade is 0.268 and its end lies 876.9 m above its start, each lap about 292 m above the one before.
+- **Its gates**: each crossing of its line, CP1 and CP2 over its laps, nine checkpoints, the line's first, just after
+  GO, among them: its program adds time at each (M 0x27A4, its table at M 0x2A7C indexed by the crossings so far) and
+  steps its time of day; its finish the line's fourth crossing (M 0x27C6). Its Sections begin at each, and where a
+  stretch comes near itself ([Sections' cuts](original-road-data.md#sections-cuts)): thirteen.
+- **Its grids**: [the grid](original-road-data.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
+  lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
+- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes; its colours the day's and its sky the day's
+  until its colours are laid (WE-8c), and no objects until WE-8b.

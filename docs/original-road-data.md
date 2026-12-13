@@ -136,7 +136,8 @@ holds and links the section here that states its rule; this is their one map.
   commands (`cisco-heat-commands`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
   (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
   (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
-  (`wec-le-mans-24-road-picture`), its conversion (`wec-le-mans-24-course`) and its commands
+  (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`), its conversion
+  (`wec-le-mans-24-course`) and its commands
   (`wec-le-mans-24-commands`).
 - **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
   the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the

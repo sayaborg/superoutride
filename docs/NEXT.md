@@ -213,13 +213,16 @@ made once K's car model exists, not in this stage.
   changes, no jump at a line, its objects in the night's stretch.
 - WE-8 (K, 2026-12-13): a second course, LE MANS, its original's race as it runs it, laid end to end and not closed,
   with no model and no position map: its curve table's arcs at its own metres and angles over its three laps from its
-  place at GO (0x5F00 positions before the line) to the line's fourth crossing, its heights at factor 1 with no mean
+  place at GO (0x1F00 positions before the line) to the line's fourth crossing, its heights at factor 1 with no mean
   taken off, its road across LA SARTHE's, its gates each crossing of its line, CP1 and CP2, its grids the shared rule's
   at its place at GO, its times of day in its original's order through the race by the shared rule's changes, all its
   objects lap by lap. The course on the model's plane becomes LA SARTHE, unchanged but for its name; LE MANS is listed
   first.
-  - WE-8r: LA SARTHE renamed (its id `wec-le-mans-24-la-sarthe`), nothing else changed.
-  - WE-8a: LE MANS's road, heights, checkpoints, grids and racing lines, at the day's colours with no objects.
+  - WE-8r, done: LA SARTHE renamed (its id `wec-le-mans-24-la-sarthe`), nothing else changed.
+  - WE-8a, done: LE MANS's road, heights, checkpoints, grids and racing lines, at the day's colours with no objects
+    (`wec-le-mans-24-race`, [its chapter](wec-le-mans-24-road-data.md#its-race)): 29,898.2 m, thirteen Sections,
+    nine checkpoints, its end 876.9 m above its start. DEV: the laps rising one over another and the turns at their
+    original angles.
   - WE-8b: its objects.
   - WE-8c: its colours and skies.
 - WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).

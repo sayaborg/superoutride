@@ -30,6 +30,7 @@ import {
   assembleWecLeMans24Sub,
   assembleWecLeMans24Tiles,
 } from './wec-le-mans-24-rom.js';
+import { wecLeMans24Race } from './wec-le-mans-24-race.js';
 import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
@@ -43,6 +44,9 @@ const ID = 'wec-le-mans-24-la-sarthe';
 const NAME = 'LA SARTHE';
 const MODEL = 'sarthe_1986';
 const MODEL_COURSE = 'WEC LE MANS 24 LE MANS';
+/** Its original's race, end to end: its id and name (K, 2026-12-13). */
+const RACE_ID = 'wec-le-mans-24-le-mans';
+const RACE_NAME = 'LE MANS';
 /**
  * The times of day at its line, CP1 and CP2, of its main program's five (`timesOfDay`): day, evening and night (K's
  * default, 2026-12-12). Any of the five may stand at each.
@@ -55,19 +59,13 @@ const ARC_POINTS = 32;
 
 /**
  * Its clock, each by the instruction that reads it: its lap (M 0x8722) and line (M 0x27AC) in road positions, the
- * player's place at GO (M 0x80E2), its laps (M 0x27C6: the race ends at the line's fourth crossing, the first its
+ * player's place at GO (`goPlace`), its laps (M 0x27C6: the race ends at the line's fourth crossing, the first its
  * start's), and a road position's metres: the speed word over 2^7 is the positions a tick (M 0x89BA), its shown km/h
  * the word over 2^3 to its first three digits (M 0x209E).
  */
 function wecLeMans24Clock(main: Uint8Array) {
   const [lapHigh, lapLow] = instruction(main, 0x8722, [0x263c, null, null], 'the lap (move.l #, d3)');
   const [lineHigh, lineLow] = instruction(main, 0x27ac, [0x0cae, null, null, 0x0046], 'the line (cmpi.l #, $46)');
-  const [gridHigh, gridLow] = instruction(
-    main,
-    0x80e2,
-    [0x2d7c, null, null, 0x0046],
-    'the place at GO (move.l #, $46)',
-  );
   const [crossings] = instruction(main, 0x27c6, [0x0c6e, null, 0x0408], "the line's crossings to the goal (cmpi.w)");
   if (lapHigh * 0x10000 + lapLow !== LAP || lineHigh * 0x10000 + lineLow !== LINE)
     throw new Error("WEC LE MANS 24's lap and line are not its road tables'");
@@ -76,10 +74,24 @@ function wecLeMans24Clock(main: Uint8Array) {
   const positionsAWord = 1 / 2 ** shiftCount(advance, 0xe048, 'positions a tick');
   const kmhAWord = 1 / 2 ** shiftCount(shown, 0xe048, 'km/h shown') / 10;
   return {
-    grid: gridHigh * 0x10000 + gridLow,
+    grid: goPlace(main),
     laps: crossings - 1,
     metres: kmhAWord / 3.6 / TICKS_A_SECOND / positionsAWord,
   };
+}
+
+/**
+ * The player's place at GO: the place its race's setting up puts it at (M 0x80E2), moved on as it puts out the objects
+ * ahead (M 0x80EA: a count of ticks, each at a speed, M 0x80F0, its position moved on by that speed, M 0x8716), where
+ * nothing puts it back.
+ */
+function goPlace(main: Uint8Array): number {
+  const [high, low] = instruction(main, 0x80e2, [0x2d7c, null, null, 0x0046], 'the place set up (move.l #, $46)');
+  const [ticks] = instruction(main, 0x80ea, [0x3e3c, null, 0x3f07], "the setting up's ticks (move.w #, d7)");
+  const [speed] = instruction(main, 0x80f0, [0x3d7c, null, 0x0028], "the setting up's speed (move.w #, $28)");
+  instruction(main, 0x8716, [0x342e, 0x0028, 0x202e, 0x0046, 0x2200, 0xd282], 'the position moved on by the speed');
+  instruction(main, 0x8106, [0x51cf], 'the ticks counted (dbra d7)');
+  return high * 0x10000 + low + (ticks + 1) * speed;
 }
 
 /** Its corners with no counterpart on its model, whose objects are not placed (K, 2026-12-11, decision 5). */
@@ -295,7 +307,28 @@ function wecLeMans24Course(set: RomSet) {
     lane: half,
     leastLaneRadius: leastLaneRadius(half),
   });
+  // Its original's race, at the day's colours with no objects (WE-8a).
+  const race = wecLeMans24Race({
+    id: RACE_ID,
+    name: RACE_NAME,
+    curve,
+    height,
+    metres: clock.metres,
+    go: clock.grid,
+    laps: clock.laps,
+    checkpoints: checkpointPositions(main),
+    colors: (_, length) => [{ from: 0, to: length, colors: sets[0]!, before: null }],
+    limit: picture.limit,
+    ground: limits.ground,
+    period,
+    lane: half,
+    leastLaneRadius: leastLaneRadius(half),
+    radii: VERTICAL_RADII['wec-le-mans-24'],
+    gradeLimit: GRADE_LIMIT,
+    sky: skies.get(lineTimes[0]!.time)!,
+  });
   const outputs = new OriginalOutputs();
+  outputs.course(RACE_ID, race.document, ground);
   outputs.course(ID, laid.document, ground);
   skyBands.write(outputs);
   for (const { image } of objects.boards.images) outputs.file(image.path, image.bytes);
@@ -324,10 +357,35 @@ function wecLeMans24Course(set: RomSet) {
       notPlaced: { 'off-course': objects.offCourse },
     }),
   ]);
+  const raceProfile = laidProfile(race.heights);
+  const raceStations = Array.from({ length: Math.floor(race.path.length) + 1 }, (_, s) => s);
+  const raceHeights = raceStations.map(raceProfile.height);
+  const raceGrades = raceStations.slice(1).map((s) => raceHeights[s]! - raceHeights[s - 1]!);
+  const raceTightest = Math.min(
+    ...race.path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)),
+  );
   return {
     outputs,
     report: {
       account,
+      // Its original's race: its length, Sections, gates, its place at GO, finish and end, metres along it; its
+      // tightest radius; its heights' range, steepest grade a metre and its end's height over its start's.
+      leMans: {
+        course: `courses/${RACE_ID}.course.json`,
+        length: round3(race.path.length),
+        sections: race.spans.length,
+        gates: race.gates,
+        go: round3(race.go),
+        finish: round3(race.finish),
+        end: round3(race.end),
+        tightestRadius: round1(raceTightest),
+        heights: {
+          range: [round1(Math.min(...raceHeights)), round1(Math.max(...raceHeights))],
+          steepest: round3(Math.max(...raceGrades.map(Math.abs))),
+          rise: round1(raceHeights.at(-1)! - raceHeights[0]!),
+          ...curveReport(race.heights),
+        },
+      },
       course: `courses/${ID}.course.json`,
       model: MODEL,
       length: round3(model.length),
