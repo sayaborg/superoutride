@@ -223,7 +223,9 @@ made once K's car model exists, not in this stage.
     (`wec-le-mans-24-race`, [its chapter](wec-le-mans-24-road-data.md#its-race)): 29,898.2 m, thirteen Sections,
     nine checkpoints, its end 876.9 m above its start. DEV: the laps rising one over another and the turns at their
     original angles.
-  - WE-8b: its objects.
+  - WE-8b, done: its objects, every record put out lap by lap at the lap word it is put out at (2,160 records, 2,389
+    pieces), its pictures one set with LA SARTHE's (59 images). DEV: the objects at the start, at the finish and in C12
+    and C13.
   - WE-8c: its colours and skies.
 - WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).
 

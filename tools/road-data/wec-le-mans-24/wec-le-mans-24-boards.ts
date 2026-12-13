@@ -30,6 +30,8 @@ const MASTER_TEXELS = 1024 * 1024;
 
 /** A piece as laid: its record's index (what put it out at once), its station, its type's scale and its drawing order. */
 export interface LaidPiece {
+  /** The course it stands on, and its record among all the courses' (its pieces a thing joined only with each other). */
+  readonly course: string;
   readonly record: number;
   readonly s: number;
   /** Its type's scale (M 0x82C6: the word at the long at 0x24004 plus twice its type), 256 a lateral unit a pixel. */
@@ -51,6 +53,7 @@ const colouringName = ({ code, time }: Colouring) => `${paletteName(code)}-${tim
 
 /** A placement for the course: its station, lateral and height, image, palette and body's parts. */
 export interface Placement {
+  readonly course: string;
   readonly s: number;
   readonly lateral: number;
   readonly height: number;
@@ -169,6 +172,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     const stands = thing.some((k) => !joins[k]!.floats);
     const parts = thing.flatMap((k) => partOf(k, middle));
     placements.push({
+      course: laid[thing[0]!]!.course,
       s: laid[thing[0]!]!.s,
       lateral: middle,
       height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
@@ -205,7 +209,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
 
   // Pieces alone: one picture each picture and mirroring, a palette each colouring it is drawn in.
   const alone = new Map<string, { k: number; colourings: Map<string, Colouring> }>();
-  laid.forEach(({ piece, s }, k) => {
+  laid.forEach(({ course, piece, s }, k) => {
     if (joined.has(k)) return;
     const name = pictureName(piece.picture, piece.mirrored);
     if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
@@ -214,6 +218,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     const lateral = piece.lateral * unit;
     const parts = partOf(k, lateral);
     placements.push({
+      course,
       s,
       lateral,
       height: piece.height * unit * PIXEL_ASPECT,

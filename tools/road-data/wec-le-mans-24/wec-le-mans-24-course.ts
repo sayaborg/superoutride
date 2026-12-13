@@ -30,7 +30,7 @@ import {
   assembleWecLeMans24Sub,
   assembleWecLeMans24Tiles,
 } from './wec-le-mans-24-rom.js';
-import { wecLeMans24Race } from './wec-le-mans-24-race.js';
+import { raceEnds, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
 import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
@@ -107,11 +107,9 @@ const FIRST_LAP = 1;
  */
 function wecLeMans24Objects(
   main: Uint8Array,
-  pens: Uint8Array,
   curve: readonly RoadRecord[],
   map: PositionMap,
   path: CoursePath,
-  unit: number,
   timeAt: (s: number) => number,
 ) {
   const records = roadside(main);
@@ -123,6 +121,7 @@ function wecLeMans24Objects(
     const s = round3(map(r.position));
     const time = timeAt(s);
     return objectPieces(main, r, { lap: FIRST_LAP, time }).map((piece, order) => ({
+      course: ID,
       record,
       s,
       scale: typeScale(main, r.type),
@@ -147,7 +146,7 @@ function wecLeMans24Objects(
       : [];
   });
   return {
-    boards: wecLeMans24Boards(main, pens, laid, unit),
+    laid,
     records: records.length,
     placed: kept.length,
     offCourse: records.length - kept.length,
@@ -155,6 +154,55 @@ function wecLeMans24Objects(
     pieces: laid.length,
     opposite,
   };
+}
+
+/**
+ * Its objects on its race: every record its program puts out, lap by lap, from its place at GO to its road's end `end`
+ * (road positions), each at its station by `station`; the program puts a record out as the position `ahead` of the
+ * player passes it (M 0x8754), at the lap word then, its line's crossings so far (M 0x27C2), those ahead of GO as its
+ * race is set up (`goPlace`) at 0 (M 0x191C), its pieces drawn as its type draws them at that lap word and at the time
+ * of day `timeAt` its station; each record numbered on from `first`.
+ */
+function wecLeMans24RaceObjects(
+  main: Uint8Array,
+  go: number,
+  end: number,
+  station: (p: number) => number,
+  first: number,
+  timeAt: (s: number) => number,
+) {
+  const [high, low] = instruction(
+    main,
+    0x8754,
+    [0xd0bc, null, null],
+    'the place ahead objects are put out at (add.l #)',
+  );
+  const ahead = high * 0x10000 + low;
+  const kept = roadside(main).filter(putOut);
+  const placed: { position: number; lap: number; record: (typeof kept)[number] }[] = [];
+  for (let lap = 0; lap * LAP < end; lap++)
+    for (const record of kept) {
+      const position = lap * LAP + record.position;
+      if (position <= go || position > end) continue;
+      const crossings = Math.max(0, Math.floor((position - ahead - LINE) / LAP) + 1);
+      placed.push({ position, lap: crossings, record });
+    }
+  const laid: LaidPiece[] = placed.flatMap(({ position, lap, record: r }, k) => {
+    const s = round3(station(position));
+    const time = timeAt(s);
+    return objectPieces(main, r, { lap, time }).map((piece, order) => ({
+      course: RACE_ID,
+      record: first + k,
+      s,
+      scale: typeScale(main, r.type),
+      piece,
+      order,
+      time,
+    }));
+  });
+  const byLapWord: Record<number, number> = {};
+  for (const { lap } of placed) byLapWord[lap] = (byLapWord[lap] ?? 0) + 1;
+  return { laid, records: placed.length, byLapWord };
 }
 
 /**
@@ -247,11 +295,9 @@ function wecLeMans24Course(set: RomSet) {
   });
   const objects = wecLeMans24Objects(
     main,
-    assembleWecLeMans24Sprites(set),
     curve,
     map,
     new CoursePath(lap.pieces),
-    picture.unit,
     // Its objects at the time of the line nearer them, from each stretch's middle the next's: a picture's colours are
     // not mixed along the road (K, 2026-12-12).
     (s) => {
@@ -285,6 +331,23 @@ function wecLeMans24Course(set: RomSet) {
     before: sets[k]!,
   }));
   const period = stripePeriod(sub);
+  // Its race's objects, at the day's colours until its colours are laid (WE-8c); the two courses' pictures one set.
+  const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };
+  const raceObjects = wecLeMans24RaceObjects(
+    main,
+    clock.grid,
+    raceEnds(curve, clock.laps).end,
+    raceStations(raceInputs).station,
+    objects.laid.length,
+    () => LINE_TIMES[0]!,
+  );
+  const boards = wecLeMans24Boards(
+    main,
+    assembleWecLeMans24Sprites(set),
+    [...objects.laid, ...raceObjects.laid],
+    picture.unit,
+  );
+  const placed = (course: string) => boards.placements.filter((p) => p.course === course);
   const laid = layCourse({
     radii: VERTICAL_RADII['wec-le-mans-24'],
     limit: GRADE_LIMIT,
@@ -302,37 +365,35 @@ function wecLeMans24Course(set: RomSet) {
     interval: period * clock.metres,
     startLine: [],
     skyYawOrigin: skies.get(lineTimes[0]!.time)!.yawOrigin,
-    objects: objects.boards.placements,
+    objects: placed(ID),
     limits,
     lane: half,
     leastLaneRadius: leastLaneRadius(half),
   });
-  // Its original's race, at the day's colours with no objects (WE-8a).
+  // Its original's race, at the day's colours (WE-8c lays its colours).
   const race = wecLeMans24Race({
+    ...raceInputs,
     id: RACE_ID,
     name: RACE_NAME,
     curve,
     height,
-    metres: clock.metres,
-    go: clock.grid,
     laps: clock.laps,
     checkpoints: checkpointPositions(main),
     colors: (_, length) => [{ from: 0, to: length, colors: sets[0]!, before: null }],
-    limit: picture.limit,
     ground: limits.ground,
     period,
-    lane: half,
     leastLaneRadius: leastLaneRadius(half),
     radii: VERTICAL_RADII['wec-le-mans-24'],
     gradeLimit: GRADE_LIMIT,
     sky: skies.get(lineTimes[0]!.time)!,
+    objects: placed(RACE_ID),
   });
   const outputs = new OriginalOutputs();
   outputs.course(RACE_ID, race.document, ground);
   outputs.course(ID, laid.document, ground);
   skyBands.write(outputs);
-  for (const { image } of objects.boards.images) outputs.file(image.path, image.bytes);
-  for (const piece of objects.boards.pieces) outputs.piece(piece);
+  for (const { image } of boards.images) outputs.file(image.path, image.bytes);
+  for (const piece of boards.pieces) outputs.piece(piece);
   const path = new CoursePath(lap.pieces);
   const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
   const profile = laidProfile(laid.heights);
@@ -358,9 +419,9 @@ function wecLeMans24Course(set: RomSet) {
     }),
   ]);
   const raceProfile = laidProfile(race.heights);
-  const raceStations = Array.from({ length: Math.floor(race.path.length) + 1 }, (_, s) => s);
-  const raceHeights = raceStations.map(raceProfile.height);
-  const raceGrades = raceStations.slice(1).map((s) => raceHeights[s]! - raceHeights[s - 1]!);
+  const raceAlong = Array.from({ length: Math.floor(race.path.length) + 1 }, (_, s) => s);
+  const raceHeights = raceAlong.map(raceProfile.height);
+  const raceGrades = raceAlong.slice(1).map((s) => raceHeights[s]! - raceHeights[s - 1]!);
   const raceTightest = Math.min(
     ...race.path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)),
   );
@@ -379,6 +440,12 @@ function wecLeMans24Course(set: RomSet) {
         finish: round3(race.finish),
         end: round3(race.end),
         tightestRadius: round1(raceTightest),
+        // Its objects: records put out, by the lap word they are put out at, and pieces.
+        objects: {
+          records: raceObjects.records,
+          pieces: raceObjects.laid.length,
+          byLapWord: raceObjects.byLapWord,
+        },
         heights: {
           range: [round1(Math.min(...raceHeights)), round1(Math.max(...raceHeights))],
           steepest: round3(Math.max(...raceGrades.map(Math.abs))),
@@ -410,9 +477,9 @@ function wecLeMans24Course(set: RomSet) {
         beyondLap: objects.beyondLap,
         noCounterpart: objects.offCourse - objects.beyondLap,
         pieces: objects.pieces,
-        images: objects.boards.images.length,
-        texels: objects.boards.images.reduce((sum, i) => sum + i.texels, 0),
-        kept: objects.boards.kept,
+        images: boards.images.length,
+        texels: boards.images.reduce((sum, i) => sum + i.texels, 0),
+        kept: boards.kept,
         opposite: objects.opposite,
       },
       pixelMetres: Number(picture.pixel.toPrecision(5)),

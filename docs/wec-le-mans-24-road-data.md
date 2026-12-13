@@ -234,4 +234,12 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
 - **Its grids**: [the grid](original-road-data.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
   lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
 - **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes; its colours the day's and its sky the day's
-  until its colours are laid (WE-8c), and no objects until WE-8b.
+  until its colours are laid (WE-8c).
+- **Its objects**: every record its program puts out ([Its objects](#its-objects)), lap by lap from its place at GO to
+  its road's end, those within C12 and C13 among them: 2,160 records, 703 at each of the lap words 1 to 3, 24 put out
+  before the line's first crossing and 27 after its last, 2,389 pieces. The program puts a record out as the position 0x4000 ahead of the player passes it
+  (M 0x8754), its type drawn at the lap word then, the line's crossings so far (M 0x27C2): the records ahead of GO as
+  the race is set up at 0 (M 0x191C), those past the finish at 4, so that a flag mirrored on odd laps is laid each lap
+  as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
+  pictures and LA SARTHE's are one set (`wecLeMans24Boards`), 59 images. Types whose colours cycle and the flags stand
+  at their first frame, as on LA SARTHE.

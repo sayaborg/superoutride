@@ -11,11 +11,12 @@ import { arcPlan, type ArcRecord } from '../shared/arc-plan.js';
 import { stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { CoursePath } from '../shared/course-path.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
+import type { Placement } from './wec-le-mans-24-boards.js';
 import { bandMaterial, groundAt, type ProgramLimits } from '../shared/program-limits.js';
 import { layRoad } from '../shared/road-layout.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import { partedStrips, type CrossSection } from '../shared/road-surface.js';
-import { micrometre, stripElement } from '../shared/section-writing.js';
+import { micrometre, spriteElement, stripElement } from '../shared/section-writing.js';
 import { SKY_HORIZON, sectionYawOrigin } from '../shared/sky-baking.js';
 import type { VerticalRadii } from '../shared/vertical-curves.js';
 import { gradeAngle, LAP, LINE, recordLengths, type RoadRecord } from './wec-le-mans-24-road.js';
@@ -54,6 +55,28 @@ export interface RaceInputs {
   readonly gradeLimit: number;
   /** Its sky: its image, and its yaw origin at its original's heading 0, its line's. */
   readonly sky: { readonly image: string; readonly yawOrigin: number };
+  /** Its objects' placements, at its stations (`raceStations`). */
+  readonly objects: readonly Placement[];
+}
+
+/**
+ * Its grids, and its stations: its road positions from the camera's distance behind its place at GO (`first`), a
+ * station from the course's entry, its grids' reach and the camera's behind GO.
+ */
+export function raceStations(inputs: Pick<RaceInputs, 'go' | 'metres' | 'limit' | 'lane'>) {
+  const { go, metres, limit, lane } = inputs;
+  // Its own car stands on P at GO (M 0x1B70: its lateral 0); its rivals start ahead of it as traffic, not on its grid.
+  const stand = (s: number): StartGrids => ({
+    origin: { s, lateral: micrometre(0) },
+    originals: { car: { places: [{ ahead: 0, right: 0 }] } },
+    limits: [limit, limit],
+    lanes: ['a', 'b'],
+    meet: 0,
+    laneWidth: lane,
+  });
+  const first = go - cameraDistance(CAMERA_DEFINITION) / metres;
+  const back = Math.ceil(gridReach(stand(0)));
+  return { stand, first, back, station: (p: number) => back + (p - first) * metres };
 }
 
 /** Its records in order over the race from road position `from`, each at its position from lap 0's start. */
@@ -69,6 +92,21 @@ function* raceRecords<T extends { readonly position: number }>(records: readonly
 }
 
 /**
+ * Its finish, the line's crossing after its laps, and its end, the end of the straight its finish lies on (its records
+ * straight on from the finish's), road positions.
+ */
+export function raceEnds(curve: readonly RoadRecord[], laps: number) {
+  const finish = LINE + laps * LAP;
+  const lengths = recordLengths(curve);
+  let end = finish;
+  for (const { record, k, start } of raceRecords(curve, finish)) {
+    if (record.radius !== 0) break;
+    end = start + lengths[k]!;
+  }
+  return { finish, end };
+}
+
+/**
  * Its race laid end to end ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the curve table's
  * records from 6 m behind its place at GO over its laps, each an arc or a straight by [Plan from a table's
  * arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs) at its own metres a position, to the end of the
@@ -80,35 +118,12 @@ function* raceRecords<T extends { readonly position: number }>(records: readonly
  */
 export function wecLeMans24Race(inputs: RaceInputs) {
   const { id, name, curve, height, metres, go, laps } = inputs;
-  const camera = cameraDistance(CAMERA_DEFINITION);
   const half = inputs.lane;
-  // Its own car stands on P at GO (M 0x1B70: its lateral 0); its rivals start ahead of it as traffic, not on its grid.
-  const stand = (s: number): StartGrids => ({
-    origin: { s, lateral: micrometre(0) },
-    originals: { car: { places: [{ ahead: 0, right: 0 }] } },
-    limits: [inputs.limit, inputs.limit],
-    lanes: ['a', 'b'],
-    meet: 0,
-    laneWidth: half,
-  });
-  // Its road positions from the camera's distance behind GO; a station from the course's entry, its grids' reach and
-  // the camera's behind GO.
-  const first = go - camera / metres;
-  const back = Math.ceil(gridReach(stand(0)));
-  const station = (p: number) => back + (p - first) * metres;
-  const crossings = Array.from({ length: laps + 1 }, (_, k) => LINE + k * LAP);
-  const finish = crossings.at(-1)!;
-  const gates = crossings
-    .slice(0, -1)
+  const { stand, first, back, station } = raceStations(inputs);
+  const { finish, end } = raceEnds(curve, laps);
+  const gates = Array.from({ length: laps }, (_, k) => LINE + k * LAP)
     .flatMap((line, k) => [line, ...inputs.checkpoints.map((c) => c + (k + 1) * LAP)])
     .map((p, k) => ({ id: `${id}-CP${k + 1}`, p }));
-  // Its end: the end of the straight its finish lies on, its records straight on from the finish's.
-  const lengths = recordLengths(curve);
-  let end = finish;
-  for (const { record, k, start } of raceRecords(curve, finish)) {
-    if (record.radius !== 0) break;
-    end = start + lengths[k]!;
-  }
   const records: ArcRecord[] = [];
   for (const { record, start } of raceRecords(curve, first)) {
     if (start >= end) break;
@@ -228,6 +243,18 @@ export function wecLeMans24Race(inputs: RaceInputs) {
         outermost: [bandParts[0]!, bandParts.at(-1)!],
         limits,
         environments: [environment],
+        sprites: inputs.objects
+          .filter((o) => o.s >= from && (o.s < to || (to === path.length && o.s <= to)))
+          .map((o) =>
+            spriteElement({
+              image: o.image,
+              palette: o.palette,
+              at: positionAt(o.s),
+              lateral: o.lateral,
+              groundOffset: o.height,
+              body: o.body,
+            }),
+          ),
       };
     },
   });
