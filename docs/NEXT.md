@@ -229,6 +229,11 @@ made once K's car model exists, not in this stage.
   - WE-8c, done: its colours and skies by the shared rule: changes to evening and to night, 3,489.2 m each, and its
     changes to dawn, overcast and day joined into one, night to day over 9,670.8 m, so that dawn and overcast are not
     shown; its objects at their place's nearer time. DEV: the three changes, the night, and the long return to day.
+- WE-8d (K, 2026-12-14): LE MANS's times of day change from gate to gate, as LA SARTHE's do, one rule for both
+  courses; its paving 3.5 lanes wide on both.
+  - WE-8d1, done: from gate to gate, a changing step over the whole stretch and a holding one keeping its time
+    (`gateStretches`); all five times show on LE MANS, its bank of cloud at the overcast. DEV: dawn and overcast.
+  - WE-8d2: `TRACK_LANES` 3.5.
 - WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).
 
 ## Stage BX-4 — BIG RUN back on one road

@@ -4,7 +4,7 @@
  * ([A course laid on its model's plane](../../../docs/original-road-data.md#a-course-laid-on-its-models-plane)) by the
  * shared `circuit-layout`, its heights and its road across its original's.
  */
-import { instruction, long, shiftCount, word } from '../cpu/program-words.js';
+import { instruction, long, shiftCount } from '../cpu/program-words.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
@@ -14,7 +14,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { positionMap, type PositionMap } from '../shared/position-map.js';
 import { accountRow, readAccount } from '../shared/read-account.js';
-import { colorStretches, joinedChanges, type ColorChange } from '../shared/color-stretches.js';
+import type { ColorStretch } from '../shared/color-stretches.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
@@ -112,17 +112,26 @@ function changeTicks(main: Uint8Array): number {
 }
 
 /**
- * Its positions a tick at its top speed: its high gear's word (the table at M 0x89F4) times its accelerator's most,
- * 0xFF, over 16 (M 0x8A06) is the speed it rises to, its speed word twice that at most (M 0x8A14); the word over 2^7 the
- * positions a tick (M 0x89BA).
+ * Its colours from gate to gate, its course's line, CP1 and CP2 as its program steps its times of day at each (K,
+ * 2026-12-12, 2026-12-14): before its first gate its first set; from each gate to the next, its last to `end`, the set its
+ * step there steps to, a step that changes the time mixing from the set before over the whole stretch, one that holds
+ * it the same set throughout.
  */
-function topAdvance(main: Uint8Array): number {
-  const [d] = instruction(main, 0x89f4, [0x41fa, null], "the gears' table (lea)");
-  instruction(main, 0x8a06, [0xc4c0, 0xe88a], 'the speed risen to (mulu, lsr.l #4)');
-  instruction(main, 0x8a14, [0xd643, 0xb443], 'the speed word twice against it (add.w, cmp.w)');
-  const [advance] = instruction(main, 0x89ba, [null], "the speed word's positions a tick (lsr.w)");
-  const high = word(main, 0x89f6 + d! + 2);
-  return Math.floor(Math.floor((high * 0xff) / 16) / 2) >> shiftCount(advance!, 0xe048, 'positions a tick');
+function gateStretches<T extends { readonly time: TimeOfDay }>(
+  gates: readonly number[],
+  end: number,
+  sets: readonly T[],
+): ColorStretch<T>[] {
+  const same = (a: TimeOfDay, b: TimeOfDay) => a.time === b.time && a.overcast === b.overcast;
+  return [
+    ...(gates[0]! > 0 ? [{ from: 0, to: gates[0]!, colors: sets[0]!, before: null }] : []),
+    ...gates.map((from, k) => ({
+      from,
+      to: gates[k + 1] ?? end,
+      colors: sets[k + 1]!,
+      before: same(sets[k]!.time, sets[k + 1]!.time) ? null : sets[k]!,
+    })),
+  ];
 }
 
 /** Its corners with no counterpart on its model, whose objects are not placed (K, 2026-12-11, decision 5). */
@@ -352,47 +361,30 @@ function wecLeMans24Course(set: RomSet) {
     return skies.get(time)!;
   };
   for (const time of lineTimes) skyOf(time);
-  const sets = lineTimes.map(({ time }) => {
-    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, time);
-    return { crossSection, beyond: ground[0]! };
-  });
-  // From each line to the next its colours change over the whole stretch, from its time's to the next's (K, 2026-12-12).
-  const stretches = lines.slice(0, -1).map((from, k) => ({
-    from,
-    to: lines[k + 1]!,
-    colors: sets[k + 1]!,
-    before: sets[k]!,
-  }));
+  // Its road's and ground's colours at a time of day.
+  const colourSet = (time: TimeOfDay) => {
+    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, time.time);
+    return { time, crossSection, beyond: ground[0]! };
+  };
+  // From each line to the next its colours change over the whole stretch, from its time's to the next's.
+  const stretches = gateStretches(lines.slice(0, -1), model.length, lineTimes.map(colourSet));
   const period = stripePeriod(sub);
   // Its race's objects, at the day's colours until its colours are laid (WE-8c); the two courses' pictures one set.
   const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };
   const raceStation = raceStations(raceInputs).station;
   const raceEnd = raceStation(raceEnds(curve, clock.laps).end);
-  // Its race's times of day (K, 2026-12-13): from its start's step, each crossing of a gate steps from one entry of its
-  // table to the next, a change where the two differ, from the crossing over the ticks of a step at its top speed; the
-  // changes that begin before the one before has ended joined (`joinedChanges`).
-  const ticks = changeTicks(main);
-  const first = startStep(main, ticks);
+  // Its race's times of day (K, 2026-12-13, 2026-12-14): from its start's step, each crossing of a gate steps from one
+  // entry of its table to the next, from gate to gate as on LA SARTHE.
+  const first = startStep(main, changeTicks(main));
   const crossings = raceCrossings(checkpointPositions(main), clock.laps).map(raceStation);
-  const steps = timeSteps(main, first + crossings.length + 1);
-  const changeLength = ticks * topAdvance(main) * clock.metres;
-  const stepTimes: TimeOfDay[] = [steps[first]!];
-  const stepChanges: ColorChange[] = [];
-  crossings.forEach((at, k) => {
-    const [from, to] = [steps[first + k]!, steps[first + k + 1]!];
-    if (from.time === to.time && from.overcast === to.overcast) return;
-    stepTimes.push(to);
-    stepChanges.push({ at, length: changeLength });
-  });
-  const joined = joinedChanges(stepTimes, stepChanges);
-  const raceSet = (t: TimeOfDay) => {
-    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, t.time);
-    return { time: t, crossSection, beyond: ground[0]! };
-  };
-  const raceColors = colorStretches(joined.colors.map(raceSet), joined.changes, 0, raceEnd);
+  const steps = timeSteps(main, first + crossings.length + 1).slice(first);
+  const raceColors = gateStretches(crossings, raceEnd, steps.map(colourSet));
+  // Its skies: its first time's, then the next time's at each change, over its stretch.
   const raceSkies = [
-    { s: 0, ...skyOf(joined.colors[0]!), transition: 0 },
-    ...joined.changes.map((c, k) => ({ s: c.at, ...skyOf(joined.colors[k + 1]!), transition: c.length })),
+    { s: 0, ...skyOf(steps[0]!), transition: 0 },
+    ...raceColors
+      .filter((t) => t.before !== null)
+      .map((t) => ({ s: t.from, ...skyOf(t.colors.time), transition: t.to - t.from })),
   ];
   const raceObjects = wecLeMans24RaceObjects(
     main,
@@ -505,20 +497,14 @@ function wecLeMans24Course(set: RomSet) {
         finish: round3(race.finish),
         end: round3(race.end),
         tightestRadius: round1(raceTightest),
-        // Its times of day: each gate's step, its changes and the changes laid, joined, metres along it.
+        // Its times of day: each stretch from gate to gate, metres along it, and its times at its ends.
         times: {
-          start: steps[first],
-          steps: crossings.map((s, k) => ({
-            s: round1(s),
-            from: steps[first + k],
-            to: steps[first + k + 1],
-          })),
-          changeLength: round1(changeLength),
-          changes: stepChanges.map((c) => round1(c.at)),
-          laid: joined.changes.map((c, k) => ({
-            from: round1(c.at),
-            to: round1(c.at + c.length),
-            times: [joined.colors[k]!.time, joined.colors[k + 1]!.time],
+          stretches: raceColors.map((t) => ({
+            from: round1(t.from),
+            to: round1(t.to),
+            length: round1(t.to - t.from),
+            times: [(t.before ?? t.colors).time.time, t.colors.time.time],
+            overcast: t.colors.time.overcast,
           })),
         },
         // Its objects: records put out, by the lap word they are put out at, and pieces.

@@ -203,14 +203,10 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen c
   (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
   the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
   Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
-- **Its colours along the lap** (K, 2026-12-12): at its line its day's (0), at CP1 its evening's (1), at CP2 its
-  night's (2), each of its main program's times of day (`LINE_TIMES`; any of its five may stand at each); from each line
-  to the next its road's, its ground's beyond the road's picture and its sky's change over the whole stretch, from the
-  line's time's to the next's, night to day over the last, through no dawn or overcast. Its original's change takes
-  3,489 m of its metres at its top speed and its stretches are 3,394, 3,497 and 2,787 m, so that it changes almost
-  throughout; the course keeps that, with no length of its own. Its skies are one a time, each its knot at the line
-  before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). A picture's colours are
-  not mixed along the road: its objects take the time of the line nearer them, changing at each stretch's middle.
+- **Its colours along the lap** by [its times of day on its courses](#its-times-of-day-on-its-courses): at its line its
+  day's (0), at CP1 its evening's (1), at CP2 its night's (2) (K, 2026-12-12: `LINE_TIMES`, any of its five may stand at
+  each), each a change, night to day over the last stretch; its objects take the time of the line nearer them, changing
+  at each stretch's middle.
 
 ## Its race
 
@@ -235,17 +231,13 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
 - **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes.
 - **Its times of day** in its original's order through the race (K, 2026-12-13), by
-  [Sky baking](original-road-data.md#sky-baking)'s rule, not LA SARTHE's whole stretches. Its race starts at the step
-  its count of races' first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once
-  from one entry of the table at 0x44D4 to the next (`timeSteps`): line 1 holds day, CP1 changes it to evening, CP2
-  holds, line 2 changes to night, CP1 holds, CP2 changes to dawn, line 3 to overcast, CP1 to day, CP2 and the finish
-  hold. A change runs from its crossing over a step's 1,024 ticks (M 0x445E) at its top speed, 230 positions a tick
-  (its speed word's most, 29,484, over 2^7: M 0x89F4, M 0x8A06, M 0x8A14, M 0x89BA), 3,489.2 m. Its changes to evening
-  (3,697.9 m) and to night (9,982.0 m) stand apart; its change to dawn (16,873.1 m) has not ended when the change to
-  overcast begins at line 3 (19,660.4 m), nor that when the change to day begins at CP1 (23,054.8 m), so that the three
-  are one change (`joinedChanges`), night to day from 16,873.1 m to 26,544.0 m (9,670.8 m), its dawn and its overcast
-  not shown and so its bank of cloud not laid. Its road's, its ground's and its sky's colours change over each laid
-  change, its skies LA SARTHE's day, evening and night.
+  [its times of day on its courses](#its-times-of-day-on-its-courses). Its race starts at the step its count of races'
+  first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once from one entry of the
+  table at 0x44D4 to the next (`timeSteps`): line 1 holds day, CP1 changes it to evening, CP2 holds, line 2 changes to
+  night, CP1 holds, CP2 changes to dawn, line 3 to overcast, CP1 to day, CP2 and the finish hold. All five times show:
+  day to 3,697.9 m, evening by 7,194.7 m, night by 13,376.4 m, dawn at 19,660.4 m, overcast, its bank of cloud its sky,
+  at 23,054.8 m, day again at 26,551.5 m. Its skies are LA SARTHE's day, evening and night and its dawn's and
+  overcast's.
 - **Its objects' colours**: each object coloured at one time, the time of its place's mix nearer it, the set before a
   change's middle and the set after from it (K, 2026-12-13); type 8 draws that time's picture.
 - **Its objects**: every record its program puts out ([Its objects](#its-objects)), lap by lap from its place at GO to
@@ -256,3 +248,16 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
   pictures and LA SARTHE's are one set (`wecLeMans24Boards`), 59 images. Types whose colours cycle and the flags stand
   at their first frame, as on LA SARTHE.
+
+## Its times of day on its courses
+
+Both its courses lay its times of day by one rule (K, 2026-12-12 for LA SARTHE, 2026-12-14 for LE MANS): its program
+steps its time once at each gate it crosses, its line, CP1 and CP2 (M 0x27F4, M 0x2844, M 0x2876), each step the same
+1,024 ticks (M 0x445E), so that on the course a step runs from one gate to the next. A step that changes the time
+changes the road's colours, the ground's beyond the road's picture and the sky from the gate's time to the next over the
+whole stretch to the next gate; a step that holds it keeps that time over the whole stretch. Its original's step covers
+3,489 m at its top speed and its stretches are 2,787 to 3,497 m, so that it changes almost throughout; laid over the
+distance its top speed covers, its changes would overlap and be joined, the times between not shown. Its changes lie
+side by side, with no length of their own (`gateStretches`). Its skies are one a time, each its knot at the gate a
+change begins at and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). A picture's colours
+are not mixed along the road: each object takes one time.
