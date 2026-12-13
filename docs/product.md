@@ -193,7 +193,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
 | ARCADE TRIBUTE - BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
-| ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
+| ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LA SARTHE                                                      |
 
 WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11).
 CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its four roads, TOP SPEED A to D, each

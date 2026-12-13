@@ -185,7 +185,7 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 
 ## Its course
 
-Its one course, LE MANS, is laid on its model's plane, `sarthe_1986`
+Its course LA SARTHE (K, 2026-12-13; its id `wec-le-mans-24-la-sarthe`) is laid on its model's plane, `sarthe_1986`
 ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)): the model's segments
 are its lap, from the model's start line, the original's line there, 13,581.16 m. Its road across is its original's
 ([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x5F00 positions (360.3 m of

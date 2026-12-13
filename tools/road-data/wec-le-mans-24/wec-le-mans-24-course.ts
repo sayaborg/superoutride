@@ -1,6 +1,6 @@
 /**
  * WEC LE MANS 24's course from its ROMs ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-course)):
- * its conversion, its one course laid on its model's plane
+ * its conversion, its course LA SARTHE laid on its model's plane
  * ([A course laid on its model's plane](../../../docs/original-road-data.md#a-course-laid-on-its-models-plane)) by the
  * shared `circuit-layout`, its heights and its road across its original's.
  */
@@ -34,12 +34,15 @@ import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './we
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 7;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 8;
 
-/** Its course's id and name, and its model (K, 2026-12-11). */
-const ID = 'wec-le-mans-24';
-const NAME = 'LE MANS';
+/** Its original's id, which its skies are named by. */
+const ORIGINAL = 'wec-le-mans-24';
+/** Its course on its model's plane: its id and name (K, 2026-12-13), and its model and the model's course (K, 2026-12-11). */
+const ID = 'wec-le-mans-24-la-sarthe';
+const NAME = 'LA SARTHE';
 const MODEL = 'sarthe_1986';
+const MODEL_COURSE = 'WEC LE MANS 24 LE MANS';
 /**
  * The times of day at its line, CP1 and CP2, of its main program's five (`timesOfDay`): day, evening and night (K's
  * default, 2026-12-12). Any of the five may stand at each.
@@ -203,7 +206,7 @@ function wecLeMans24Course(set: RomSet) {
   const tiles = assembleWecLeMans24Tiles(set);
   const curve = roadTable(sub, 'curve');
   const height = roadTable(sub, 'height');
-  const model = courseModel(MODEL, `WEC LE MANS 24 ${NAME}`);
+  const model = courseModel(MODEL, MODEL_COURSE);
   const map = positionMap('wec_le_mans_24', model, { lap: LAP, corners: corners(curve) });
   const lap = { pieces: model.path.elements.map((e) => ({ length: e.length, turn: e.turn })), length: model.length };
   const picture = wecLeMans24RoadPicture(main, sub, road, LINE_TIMES[0]!);
@@ -251,7 +254,7 @@ function wecLeMans24Course(set: RomSet) {
   const skies = new Map<number, { image: string; yawOrigin: number }>();
   for (const { time, overcast } of lineTimes) {
     if (skies.has(time)) continue;
-    const image = `${ID}-sky-${time}`;
+    const image = `${ORIGINAL}-sky-${time}`;
     const colour = raceColours(main, time);
     const back = (overcast ? cloudBankBand : cloudBand)(main, tiles, time);
     skyBands.lay(image, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);

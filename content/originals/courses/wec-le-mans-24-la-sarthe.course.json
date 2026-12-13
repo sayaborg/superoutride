@@ -1,13 +1,13 @@
 {
   "format": "superoutride.course",
   "version": 63,
-  "name": "LE MANS",
-  "entry": "wec-le-mans-24-1",
+  "name": "LA SARTHE",
+  "entry": "wec-le-mans-24-la-sarthe-1",
   "maxLaps": 3,
   "bearing": 0,
   "sections": [
     {
-      "id": "wec-le-mans-24-1",
+      "id": "wec-le-mans-24-la-sarthe-1",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 560.583821325092 },
         { "kind": "arc", "id": "c1", "length": 150.35936868586407, "radius": 260.822316268285, "turn": "right" },
@@ -4215,7 +4215,7 @@
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
-          "name": "LE MANS",
+          "name": "LA SARTHE",
           "background": { "image": "wec-le-mans-24-sky-1", "horizonY": 320, "yawOrigin": 311.870328 },
           "window": null,
           "transition": 5770
@@ -4224,13 +4224,13 @@
       "gates": [
         {
           "kind": "checkpoint",
-          "id": "wec-le-mans-24-CP1",
+          "id": "wec-le-mans-24-la-sarthe-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
       ]
     },
     {
-      "id": "wec-le-mans-24-2",
+      "id": "wec-le-mans-24-la-sarthe-2",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 546.4431622325592 },
         { "kind": "arc", "id": "c1", "length": 212.2239298793229, "radius": 849.9906779063512, "turn": "right" },
@@ -8667,7 +8667,7 @@
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
-          "name": "LE MANS",
+          "name": "LA SARTHE",
           "background": { "image": "wec-le-mans-24-sky-2", "horizonY": 320, "yawOrigin": 152.846933 },
           "window": null,
           "transition": 5038.9
@@ -8676,13 +8676,13 @@
       "gates": [
         {
           "kind": "checkpoint",
-          "id": "wec-le-mans-24-CP2",
+          "id": "wec-le-mans-24-la-sarthe-CP2",
           "at": { "joint": "end", "offset": 0 }
         }
       ]
     },
     {
-      "id": "wec-le-mans-24-3",
+      "id": "wec-le-mans-24-la-sarthe-3",
       "plan": [
         { "kind": "straight", "id": "s0", "length": 566.7764309623599 },
         { "kind": "arc", "id": "c1", "length": 114.7277563857042, "radius": 176.30394174469896, "turn": "right" },
@@ -10844,7 +10844,7 @@
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
-          "name": "LE MANS",
+          "name": "LA SARTHE",
           "background": { "image": "wec-le-mans-24-sky-0", "horizonY": 320, "yawOrigin": -15.871432 },
           "window": null,
           "transition": 2772.257916
@@ -10853,7 +10853,7 @@
       "gates": [
         {
           "kind": "finish",
-          "id": "wec-le-mans-24-GOAL",
+          "id": "wec-le-mans-24-la-sarthe-GOAL",
           "at": { "joint": "end", "offset": 0 }
         },
         {
@@ -10996,19 +10996,19 @@
   ],
   "links": [
     {
-      "id": "wec-le-mans-24-1-wec-le-mans-24-2",
-      "from": { "section": "wec-le-mans-24-1", "lane": "a" },
-      "to": "wec-le-mans-24-2"
+      "id": "wec-le-mans-24-la-sarthe-1-wec-le-mans-24-la-sarthe-2",
+      "from": { "section": "wec-le-mans-24-la-sarthe-1", "lane": "a" },
+      "to": "wec-le-mans-24-la-sarthe-2"
     },
     {
-      "id": "wec-le-mans-24-2-wec-le-mans-24-3",
-      "from": { "section": "wec-le-mans-24-2", "lane": "a" },
-      "to": "wec-le-mans-24-3"
+      "id": "wec-le-mans-24-la-sarthe-2-wec-le-mans-24-la-sarthe-3",
+      "from": { "section": "wec-le-mans-24-la-sarthe-2", "lane": "a" },
+      "to": "wec-le-mans-24-la-sarthe-3"
     },
     {
-      "id": "wec-le-mans-24-3-wec-le-mans-24-1",
-      "from": { "section": "wec-le-mans-24-3", "lane": "a" },
-      "to": "wec-le-mans-24-1"
+      "id": "wec-le-mans-24-la-sarthe-3-wec-le-mans-24-la-sarthe-1",
+      "from": { "section": "wec-le-mans-24-la-sarthe-3", "lane": "a" },
+      "to": "wec-le-mans-24-la-sarthe-1"
     }
   ]
 }

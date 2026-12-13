@@ -627,7 +627,7 @@ files hold them whole.
 
 ### A course laid on its model's plane
 
-WEC LE MANS 24's LE MANS is laid on its model's plane, not as [a lap on its model](#a-lap-on-its-model) (K,
+WEC LE MANS 24's LA SARTHE is laid on its model's plane, not as [a lap on its model](#a-lap-on-its-model) (K,
 2026-12-11). Its plane is its model `sarthe_1986`, the Circuit de la Sarthe of 1986, its lines and arcs as they are
 (13,581.16 m); neither its curve table nor `solveLap` makes it. Its curve table is stylized in steps of 60° and turns
 −290° net, so a lap closed on its model shrinks its corners to 43 % of their angles, and a lap closed without one
