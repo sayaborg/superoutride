@@ -53,8 +53,16 @@ export interface RaceInputs {
   readonly leastLaneRadius: number;
   readonly radii: VerticalRadii;
   readonly gradeLimit: number;
-  /** Its sky: its image, and its yaw origin at its original's heading 0, its line's. */
-  readonly sky: { readonly image: string; readonly yawOrigin: number };
+  /**
+   * Its skies, each from its station `s` (the first at 0) over its transition, metres: its image and its yaw origin at
+   * its original's heading 0, its line's.
+   */
+  readonly skies: readonly {
+    readonly s: number;
+    readonly image: string;
+    readonly yawOrigin: number;
+    readonly transition: number;
+  }[];
   /** Its objects' placements, at its stations (`raceStations`). */
   readonly objects: readonly Placement[];
 }
@@ -91,6 +99,12 @@ function* raceRecords<T extends { readonly position: number }>(records: readonly
   }
 }
 
+/** Its gates' road positions in order: each crossing of its line and of each checkpoint, its finish's last. */
+export const raceCrossings = (checkpoints: readonly number[], laps: number) => [
+  ...Array.from({ length: laps }, (_, k) => [LINE + k * LAP, ...checkpoints.map((c) => c + (k + 1) * LAP)]).flat(),
+  LINE + laps * LAP,
+];
+
 /**
  * Its finish, the line's crossing after its laps, and its end, the end of the straight its finish lies on (its records
  * straight on from the finish's), road positions.
@@ -121,8 +135,8 @@ export function wecLeMans24Race(inputs: RaceInputs) {
   const half = inputs.lane;
   const { stand, first, back, station } = raceStations(inputs);
   const { finish, end } = raceEnds(curve, laps);
-  const gates = Array.from({ length: laps }, (_, k) => LINE + k * LAP)
-    .flatMap((line, k) => [line, ...inputs.checkpoints.map((c) => c + (k + 1) * LAP)])
+  const gates = raceCrossings(inputs.checkpoints, laps)
+    .slice(0, -1)
     .map((p, k) => ({ id: `${id}-CP${k + 1}`, p }));
   const records: ArcRecord[] = [];
   for (const { record, start } of raceRecords(curve, first)) {
@@ -194,19 +208,23 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     finish: { id: `${id}-GOAL`, s: station(finish) },
     section: ({ from, to }, positionAt) => {
       const within = colors.filter((t) => Math.min(to, t.to) - Math.max(from, t.from) > 1e-6);
-      const environment: EnvironmentDocument = {
-        at: positionAt(from),
+      // Its sky at its start, then each that comes in within it.
+      const environments = [
+        { knot: [...inputs.skies].reverse().find((k) => k.s <= from)!, s: from },
+        ...inputs.skies.filter((k) => k.s > from && k.s < to).map((knot) => ({ knot, s: knot.s })),
+      ].map(({ knot, s }): EnvironmentDocument => ({
+        at: positionAt(s),
         name,
         background: {
-          image: inputs.sky.image,
+          image: knot.image,
           horizonY: SKY_HORIZON,
           yawOrigin: micrometre(
-            sectionYawOrigin(inputs.sky.yawOrigin, ((path.pose(from).heading - lineHeading) * 180) / Math.PI),
+            sectionYawOrigin(knot.yawOrigin, ((path.pose(from).heading - lineHeading) * 180) / Math.PI),
           ),
         },
         window: null,
-        transition: 0,
-      };
+        transition: s === knot.s ? micrometre(knot.transition) : 0,
+      }));
       return {
         lanes: ['a', 'b'].map((lane) => ({ kind: 'lane' as const, id: lane, width: micrometre(half) })),
         centerLane: 'a',
@@ -242,7 +260,7 @@ export function wecLeMans24Race(inputs: RaceInputs) {
         ],
         outermost: [bandParts[0]!, bandParts.at(-1)!],
         limits,
-        environments: [environment],
+        environments,
         sprites: inputs.objects
           .filter((o) => o.s >= from && (o.s < to || (to === path.length && o.s <= to)))
           .map((o) =>

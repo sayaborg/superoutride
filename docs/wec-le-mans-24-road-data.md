@@ -141,7 +141,7 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   (2), dawn (4), overcast (3), day, the step's bit 7 its overcast (M 0x4484, `timesOfDay`); its race starts at one of
   four of them by its count of races ($226, M 0x43D4). Its colours mix between the two times by the step's tick (M
   0x1278). Its top speed is its high gear's, 0x0E74 times its accelerator's most, 0xFF, over 16 and 2 (M 0x89E8, the
-  table at 0x2AB4): its speed word 29,484, 368.6 km/h, at which its 1,024 ticks cover 235,850 positions, 3,494 m of its
+  table at 0x2AB4): its speed word 29,484, 368.6 km/h, its positions a tick that word over 2^7, 230, so that its 1,024 ticks cover 235,520 positions, 3,489.2 m of its
   metres.
 
 ## Its objects
@@ -207,7 +207,7 @@ sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen c
   night's (2), each of its main program's times of day (`LINE_TIMES`; any of its five may stand at each); from each line
   to the next its road's, its ground's beyond the road's picture and its sky's change over the whole stretch, from the
   line's time's to the next's, night to day over the last, through no dawn or overcast. Its original's change takes
-  3,494 m of its metres at its top speed and its stretches are 3,394, 3,497 and 2,787 m, so that it changes almost
+  3,489 m of its metres at its top speed and its stretches are 3,394, 3,497 and 2,787 m, so that it changes almost
   throughout; the course keeps that, with no length of its own. Its skies are one a time, each its knot at the line
   before it and its transition the stretch ([Sky baking](original-road-data.md#sky-baking)). A picture's colours are
   not mixed along the road: its objects take the time of the line nearer them, changing at each stretch's middle.
@@ -233,8 +233,21 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   stretch comes near itself ([Sections' cuts](original-road-data.md#sections-cuts)): thirteen.
 - **Its grids**: [the grid](original-road-data.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
   lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
-- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes; its colours the day's and its sky the day's
-  until its colours are laid (WE-8c).
+- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes.
+- **Its times of day** in its original's order through the race (K, 2026-12-13), by
+  [Sky baking](original-road-data.md#sky-baking)'s rule, not LA SARTHE's whole stretches. Its race starts at the step
+  its count of races' first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once
+  from one entry of the table at 0x44D4 to the next (`timeSteps`): line 1 holds day, CP1 changes it to evening, CP2
+  holds, line 2 changes to night, CP1 holds, CP2 changes to dawn, line 3 to overcast, CP1 to day, CP2 and the finish
+  hold. A change runs from its crossing over a step's 1,024 ticks (M 0x445E) at its top speed, 230 positions a tick
+  (its speed word's most, 29,484, over 2^7: M 0x89F4, M 0x8A06, M 0x8A14, M 0x89BA), 3,489.2 m. Its changes to evening
+  (3,697.9 m) and to night (9,982.0 m) stand apart; its change to dawn (16,873.1 m) has not ended when the change to
+  overcast begins at line 3 (19,660.4 m), nor that when the change to day begins at CP1 (23,054.8 m), so that the three
+  are one change (`joinedChanges`), night to day from 16,873.1 m to 26,544.0 m (9,670.8 m), its dawn and its overcast
+  not shown and so its bank of cloud not laid. Its road's, its ground's and its sky's colours change over each laid
+  change, its skies LA SARTHE's day, evening and night.
+- **Its objects' colours**: each object coloured at one time, the time of its place's mix nearer it, the set before a
+  change's middle and the set after from it (K, 2026-12-13); type 8 draws that time's picture.
 - **Its objects**: every record its program puts out ([Its objects](#its-objects)), lap by lap from its place at GO to
   its road's end, those within C12 and C13 among them: 2,160 records, 703 at each of the lap words 1 to 3, 24 put out
   before the line's first crossing and 27 after its last, 2,389 pieces. The program puts a record out as the position 0x4000 ahead of the player passes it

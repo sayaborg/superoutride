@@ -46,6 +46,20 @@ export function timesOfDay(main: Uint8Array): TimeOfDay[] {
   }
 }
 
+/**
+ * The program's steps of its times of day from its race's start (M 0x443C): its first `count` entries of the table it
+ * loads (`timesOfDay`), each a time and its bank of cloud; step k runs from entry k to entry k + 1.
+ */
+export function timeSteps(main: Uint8Array, count: number): TimeOfDay[] {
+  const [d] = instruction(main, 0x4454, [0x41fa, null], "the times' steps (lea)");
+  const table = 0x4456 + d!;
+  return Array.from({ length: count }, (_, k) => {
+    const step = main[table + k]!;
+    if ((step & 0x0f) % 2) throw romDiffers("A time's word offset is odd");
+    return { time: (step & 0x0f) / 2, overcast: (step & 0x80) !== 0 };
+  });
+}
+
 /** A layer's place on its page: the long the program loads (`lea`) less the pages' base, its column and row. */
 function pagePlace(main: Uint8Array, at: number, what: string) {
   const [high, low] = instruction(main, at, [0x4bf9, null, null], what);

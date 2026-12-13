@@ -226,7 +226,9 @@ made once K's car model exists, not in this stage.
   - WE-8b, done: its objects, every record put out lap by lap at the lap word it is put out at (2,160 records, 2,389
     pieces), its pictures one set with LA SARTHE's (59 images). DEV: the objects at the start, at the finish and in C12
     and C13.
-  - WE-8c: its colours and skies.
+  - WE-8c, done: its colours and skies by the shared rule: changes to evening and to night, 3,489.2 m each, and its
+    changes to dawn, overcast and day joined into one, night to day over 9,670.8 m, so that dawn and overcast are not
+    shown; its objects at their place's nearer time. DEV: the three changes, the night, and the long return to day.
 - WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).
 
 ## Stage BX-4 — BIG RUN back on one road

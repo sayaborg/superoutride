@@ -4,7 +4,7 @@
  * ([A course laid on its model's plane](../../../docs/original-road-data.md#a-course-laid-on-its-models-plane)) by the
  * shared `circuit-layout`, its heights and its road across its original's.
  */
-import { instruction, shiftCount } from '../cpu/program-words.js';
+import { instruction, long, shiftCount, word } from '../cpu/program-words.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
@@ -14,11 +14,12 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { positionMap, type PositionMap } from '../shared/position-map.js';
 import { accountRow, readAccount } from '../shared/read-account.js';
+import { colorStretches, joinedChanges, type ColorChange } from '../shared/color-stretches.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
-import { cloudBand, cloudBankBand, timesOfDay } from './wec-le-mans-24-sky.js';
+import { cloudBand, cloudBankBand, timeSteps, timesOfDay, type TimeOfDay } from './wec-le-mans-24-sky.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
 import { wecLeMans24Boards, type LaidPiece } from './wec-le-mans-24-boards.js';
@@ -30,7 +31,7 @@ import {
   assembleWecLeMans24Sub,
   assembleWecLeMans24Tiles,
 } from './wec-le-mans-24-rom.js';
-import { raceEnds, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
+import { raceCrossings, raceEnds, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
 import { corners, gradeAngle, LAP, LINE, roadTable, type RoadRecord } from './wec-le-mans-24-road.js';
 import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
@@ -92,6 +93,36 @@ function goPlace(main: Uint8Array): number {
   instruction(main, 0x8716, [0x342e, 0x0028, 0x202e, 0x0046, 0x2200, 0xd282], 'the position moved on by the speed');
   instruction(main, 0x8106, [0x51cf], 'the ticks counted (dbra d7)');
   return high * 0x10000 + low + (ticks + 1) * speed;
+}
+
+/**
+ * Its race's step of its times of day at its start: its count of races' first, 0 ($226, M 0x43D4), its counter's long
+ * from the table there, a step each 1,024 of it (`changeTicks`).
+ */
+function startStep(main: Uint8Array, ticks: number): number {
+  instruction(main, 0x43da, [0x302e, 0x0226, 0xc07c, 0x0003, 0xe748], "the races' count (move.w $226)");
+  const [d] = instruction(main, 0x43e4, [0x41fb, null, 0x2d58, 0x0872], "its counter's table (lea, move.l)");
+  return Math.floor(long(main, 0x43e6 + (d! & 0xff)) / ticks);
+}
+
+/** The ticks a step of its times of day takes: a step ends where its counter's low bits come to 0 (M 0x445E). */
+function changeTicks(main: Uint8Array): number {
+  const [mask] = instruction(main, 0x445e, [0xc07c, null, 0x6606], "a step's ticks (and.w #)");
+  return mask! + 1;
+}
+
+/**
+ * Its positions a tick at its top speed: its high gear's word (the table at M 0x89F4) times its accelerator's most,
+ * 0xFF, over 16 (M 0x8A06) is the speed it rises to, its speed word twice that at most (M 0x8A14); the word over 2^7 the
+ * positions a tick (M 0x89BA).
+ */
+function topAdvance(main: Uint8Array): number {
+  const [d] = instruction(main, 0x89f4, [0x41fa, null], "the gears' table (lea)");
+  instruction(main, 0x8a06, [0xc4c0, 0xe88a], 'the speed risen to (mulu, lsr.l #4)');
+  instruction(main, 0x8a14, [0xd643, 0xb443], 'the speed word twice against it (add.w, cmp.w)');
+  const [advance] = instruction(main, 0x89ba, [null], "the speed word's positions a tick (lsr.w)");
+  const high = word(main, 0x89f6 + d! + 2);
+  return Math.floor(Math.floor((high * 0xff) / 16) / 2) >> shiftCount(advance!, 0xe048, 'positions a tick');
 }
 
 /** Its corners with no counterpart on its model, whose objects are not placed (K, 2026-12-11, decision 5). */
@@ -310,15 +341,17 @@ function wecLeMans24Course(set: RomSet) {
   // front layer's scenery, a strip along the lap rather than a turn, is not laid (K, 2026-12-12).
   const skyBands = new SkyBandsReport();
   const skies = new Map<number, { image: string; yawOrigin: number }>();
-  for (const { time, overcast } of lineTimes) {
-    if (skies.has(time)) continue;
+  const skyOf = ({ time, overcast }: TimeOfDay) => {
+    if (skies.has(time)) return skies.get(time)!;
     const image = `${ORIGINAL}-sky-${time}`;
     const colour = raceColours(main, time);
     const back = (overcast ? cloudBankBand : cloudBand)(main, tiles, time);
     skyBands.lay(image, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
     // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
     skies.set(time, { image, yawOrigin: skyYawOrigin(back.middle, bandTurn(back.width)) });
-  }
+    return skies.get(time)!;
+  };
+  for (const time of lineTimes) skyOf(time);
   const sets = lineTimes.map(({ time }) => {
     const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, time);
     return { crossSection, beyond: ground[0]! };
@@ -333,13 +366,45 @@ function wecLeMans24Course(set: RomSet) {
   const period = stripePeriod(sub);
   // Its race's objects, at the day's colours until its colours are laid (WE-8c); the two courses' pictures one set.
   const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };
+  const raceStation = raceStations(raceInputs).station;
+  const raceEnd = raceStation(raceEnds(curve, clock.laps).end);
+  // Its race's times of day (K, 2026-12-13): from its start's step, each crossing of a gate steps from one entry of its
+  // table to the next, a change where the two differ, from the crossing over the ticks of a step at its top speed; the
+  // changes that begin before the one before has ended joined (`joinedChanges`).
+  const ticks = changeTicks(main);
+  const first = startStep(main, ticks);
+  const crossings = raceCrossings(checkpointPositions(main), clock.laps).map(raceStation);
+  const steps = timeSteps(main, first + crossings.length + 1);
+  const changeLength = ticks * topAdvance(main) * clock.metres;
+  const stepTimes: TimeOfDay[] = [steps[first]!];
+  const stepChanges: ColorChange[] = [];
+  crossings.forEach((at, k) => {
+    const [from, to] = [steps[first + k]!, steps[first + k + 1]!];
+    if (from.time === to.time && from.overcast === to.overcast) return;
+    stepTimes.push(to);
+    stepChanges.push({ at, length: changeLength });
+  });
+  const joined = joinedChanges(stepTimes, stepChanges);
+  const raceSet = (t: TimeOfDay) => {
+    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, t.time);
+    return { time: t, crossSection, beyond: ground[0]! };
+  };
+  const raceColors = colorStretches(joined.colors.map(raceSet), joined.changes, 0, raceEnd);
+  const raceSkies = [
+    { s: 0, ...skyOf(joined.colors[0]!), transition: 0 },
+    ...joined.changes.map((c, k) => ({ s: c.at, ...skyOf(joined.colors[k + 1]!), transition: c.length })),
+  ];
   const raceObjects = wecLeMans24RaceObjects(
     main,
     clock.grid,
     raceEnds(curve, clock.laps).end,
-    raceStations(raceInputs).station,
+    raceStation,
     objects.laid.length,
-    () => LINE_TIMES[0]!,
+    // Each object at the time of its place's mix nearer it (K, 2026-12-13).
+    (s) => {
+      const t = raceColors.find((c) => s < c.to) ?? raceColors.at(-1)!;
+      return (t.before && s < (t.from + t.to) / 2 ? t.before : t.colors).time.time;
+    },
   );
   const boards = wecLeMans24Boards(
     main,
@@ -379,13 +444,13 @@ function wecLeMans24Course(set: RomSet) {
     height,
     laps: clock.laps,
     checkpoints: checkpointPositions(main),
-    colors: (_, length) => [{ from: 0, to: length, colors: sets[0]!, before: null }],
+    colors: () => raceColors,
     ground: limits.ground,
     period,
     leastLaneRadius: leastLaneRadius(half),
     radii: VERTICAL_RADII['wec-le-mans-24'],
     gradeLimit: GRADE_LIMIT,
-    sky: skies.get(lineTimes[0]!.time)!,
+    skies: raceSkies,
     objects: placed(RACE_ID),
   });
   const outputs = new OriginalOutputs();
@@ -440,6 +505,22 @@ function wecLeMans24Course(set: RomSet) {
         finish: round3(race.finish),
         end: round3(race.end),
         tightestRadius: round1(raceTightest),
+        // Its times of day: each gate's step, its changes and the changes laid, joined, metres along it.
+        times: {
+          start: steps[first],
+          steps: crossings.map((s, k) => ({
+            s: round1(s),
+            from: steps[first + k],
+            to: steps[first + k + 1],
+          })),
+          changeLength: round1(changeLength),
+          changes: stepChanges.map((c) => round1(c.at)),
+          laid: joined.changes.map((c, k) => ({
+            from: round1(c.at),
+            to: round1(c.at + c.length),
+            times: [joined.colors[k]!.time, joined.colors[k + 1]!.time],
+          })),
+        },
         // Its objects: records put out, by the lap word they are put out at, and pieces.
         objects: {
           records: raceObjects.records,
