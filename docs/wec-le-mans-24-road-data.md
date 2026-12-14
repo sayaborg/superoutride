@@ -89,14 +89,15 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 - **Its road across** is its nearest line's (255), each run of one pen a band, the two sets' colours its stripe's two
   halves, runs of the same colours one band: its kerbs, pens 3, 4 and 6, black and white by turns, an edge line of pen
   5 the asphalt's grey in both, its body of pen 0, two lane lines of pen 2 white every other half, and its middle of pen
-  1 in the body's colours. Its track, from its kerbs' inner edges, 422 pixels, is three lanes (`TRACK_LANES`), so a
-  pixel is 0.025592 m, the road's middle at the line's. Kerbs and track are asphalt; the ground beyond its edges is pen
-  7's colour, and `GRASS` by its colour (`groundMaterial`) until K decides its material.
+  1 in the body's colours. Its track, from its kerbs' inner edges, 422 pixels, is three and a half lanes
+  (`TRACK_LANES`; K, 2026-12-14), so a pixel is 0.029858 m, the road's middle at the line's. Kerbs and track are
+  asphalt; the ground beyond its edges is pen 7's colour, and `GRASS` by its colour (`groundMaterial`) until K
+  decides its material.
 - **Its stripes.** A row's colours are the second set where its road position's bit 9 is set (S 0x50F0): its stripes'
   period is 1,024 positions, 15.17 m, counted from the course's line.
 - **Its car's limit.** The main program holds the player's lateral within ±0x180 (M 0x91A2) and gives the sub program
   0x120/256 of it (M 0x91D8); the sub program moves its rows' road by the lateral times 512/65,536 a row, adding up from
-  the horizon over its 112 rows (S 0x1530), so its nearest row, line 255, by 378 pixels at the limit: 9.674 m either
+  the horizon over its 112 rows (S 0x1530), so its nearest row, line 255, by 378 pixels at the limit: 11.286 m either
   side of the road's middle (`wecLeMans24RoadPicture`).
 
 ## Its sky
@@ -165,11 +166,11 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   default hit's middle and half width; a piece may set its own. The player's car meets a piece whose type's bit 1 is
   set, where its lateral less the middle (negated where mirrored) lies within the half width of the car's (M 0x9A70).
   Such a piece is a body across its middle, its width its hit's or, narrower, its picture's coloured columns on its
-  image's grid of whole texels, at most its image's width: so cut, 420 of its pieces, of 25 pictures, are narrower than
-  their columns at their pixels' scale, by at most 0.0245 m (picture 0xCB).
-- **Its scale.** Its laterals are the car's units (M 0x9AB4 compares the two), its limit over 0x180, 0.025193 m. A
+  image's grid of whole texels, at most its image's width: so cut, 420 of LA SARTHE's pieces and 1,454 of LE MANS's, of 28
+  images, are narrower than their columns at their pixels' scale, by at most 0.0229 m (picture 0xB1).
+- **Its scale.** Its laterals are the car's units (M 0x9AB4 compares the two), its limit over 0x180, 0.029391 m. A
   type's scale is the word at the long at 0x24004 plus twice its type (M 0x82B4), a picture's pixel that over 256 units:
-  0.0252 m, 0.0346 m or 0.0504 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
+  0.0294 m, 0.0404 m or 0.0588 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
   picture is laid at its first size, its column floor((w + 3) / 2) at its lateral, w its width at its scale's unit
   ([Its pictures](#its-sprites)), its bottom on the ground raised by its height.
 - **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at the time of the line nearer
@@ -229,7 +230,7 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   stretch comes near itself ([Sections' cuts](original-road-data.md#sections-cuts)): thirteen.
 - **Its grids**: [the grid](original-road-data.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
   lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
-- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3 lanes.
+- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3.5 lanes.
 - **Its times of day** in its original's order through the race (K, 2026-12-13), by
   [its times of day on its courses](#its-times-of-day-on-its-courses). Its race starts at the step its count of races'
   first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once from one entry of the

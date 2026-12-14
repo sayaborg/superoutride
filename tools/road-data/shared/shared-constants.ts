@@ -18,7 +18,7 @@ export const TRACK_LANES = Object.freeze({
   'final-lap-2': 4.5,
   'super-hang-on': 3,
   'enduro-racer': 2.5,
-  'wec-le-mans-24': 3,
+  'wec-le-mans-24': 3.5,
 });
 /**
  * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's

@@ -233,7 +233,8 @@ made once K's car model exists, not in this stage.
   courses; its paving 3.5 lanes wide on both.
   - WE-8d1, done: from gate to gate, a changing step over the whole stretch and a holding one keeping its time
     (`gateStretches`); all five times show on LE MANS, its bank of cloud at the overcast. DEV: dawn and overcast.
-  - WE-8d2: `TRACK_LANES` 3.5.
+  - WE-8d2, done: `imageMasterTexels` raised to the largest original picture (WE-8d2a); `TRACK_LANES` 3.5 (WE-8d2b).
+    DEV: the road's width on both courses.
 - WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).
 
 ## Stage BX-4 — BIG RUN back on one road
