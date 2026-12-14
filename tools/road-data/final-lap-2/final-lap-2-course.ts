@@ -3,7 +3,7 @@
  * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
-import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
+import { curvePlan, onceRound, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -51,7 +51,7 @@ import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { COURSE_IDS, MODELS, USA } from './final-lap-2-constants.js';
+import { COURSE_IDS, MODELS, OPEN_COURSES, USA } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
 import { frontWords, sectionFronts } from './final-lap-2-front-sections.js';
 import { joinedChanges } from '../shared/color-stretches.js';
@@ -60,7 +60,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 25;
+export const FINAL_LAP_2_CONVERSION_VERSION = 26;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -108,11 +108,19 @@ export function finalLap2ModelLaps(set: RomSet): { course: string; inputs: LapIn
 }
 
 /**
- * Course `c`'s lap, its intervals in its table's order: USA's its own table's, its intervals the clock's, turned once
- * round; a course with a model, its lap on its model as solved (`model-laps.json`), which must meet the rule. With its
- * report's figures.
+ * Course `c`'s lap, its intervals in its table's order: an open course's (`open`) and USA's, its own table's, its
+ * intervals the clock's, turned once round; a course with a model, its lap on its model as solved (`model-laps.json`),
+ * which must meet the rule. With its report's figures.
  */
-function courseLap(tables: readonly (readonly number[])[], c: number, interval: number, width: number, name: string) {
+function courseLap(
+  tables: readonly (readonly number[])[],
+  c: number,
+  interval: number,
+  width: number,
+  name: string,
+  open: boolean,
+) {
+  if (open) return onceRound(tables[c]!.map((value) => ({ value, length: interval })));
   if (c === USA) {
     const values = tables[c]!;
     const turning = values.reduce((sum, v) => sum + v, 0) * interval;
@@ -160,14 +168,24 @@ function lapStations(intervals: readonly CurveInterval[], line: number) {
  * piece's grades at their curve table positions on the lap as laid, a unit's grade the piece's as far into its lap,
  * laid at that unit's station, times one factor a lap, its length by the clock over its length as laid (K, 2026-11-06),
  * so that the grade does not step where intervals laid at different lengths meet; less its mean over its lap, so that
- * the lap closes in height. `metres` a unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's;
- * from the line, `line` units into its table, round the lap. With the factor.
+ * the lap closes in height, unless the lap is `open` (Stage OL, K, 2026-12-14), its grades then the table's. `metres` a
+ * unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's; from the line, `line` units into its
+ * table, round the lap. With the factor.
  */
-export function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
+export function lapHeights(
+  piece: Piece,
+  metres: number,
+  station: (u: number) => number,
+  length: number,
+  line: number,
+  open = false,
+) {
   const stretch = LAP_UNITS * metres;
   const factor = stretch / length;
-  // The piece's height at its lap's end, its grade's mean over its lap times the lap.
-  const rise = piece.changes.reduce((h, c) => h + c.change * (stretch - (c.from + c.to) / 2), piece.grade * stretch);
+  // The piece's height at its lap's end, its grade's mean over its lap times the lap; an open lap's kept.
+  const rise = open
+    ? 0
+    : piece.changes.reduce((h, c) => h + c.change * (stretch - (c.from + c.to) / 2), piece.grade * stretch);
   const grade = (u: number) => {
     const x = (u % LAP_UNITS) * metres;
     return (
@@ -191,7 +209,7 @@ export function lapHeights(piece: Piece, metres: number, station: (u: number) =>
     .filter((p) => p.g1 !== p.g0)
     .map((p) => ({ from: p.s0, to: p.s1, curvature: (p.g1 - p.g0) / (p.s1 - p.s0) }));
   // The lap closed in height to the last digit: what the sums leave taken from its grade over its whole length.
-  const left = profileOf(bends, [], [{ at: 0, change: parts[0]!.g0 }]).height(length);
+  const left = open ? 0 : profileOf(bends, [], [{ at: 0, change: parts[0]!.g0 }]).height(length);
   const first = parts[0]!.g0 - left / length;
   return { bends, kinks: first === 0 ? [] : [{ at: 0, change: first }], factor };
 }
@@ -391,14 +409,22 @@ export function finalLap2Courses(set: RomSet) {
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
   const fronts: AccountCourses['fronts'][number][] = [];
-  const courses = COURSE_IDS.map((id, c) => {
+  // Each course's sky pictures by what they show, shared with its open course.
+  const imagesOf = COURSE_IDS.map(() => new Map<string, string>());
+  // The courses, and after them each open one, a course's own table raised with no model.
+  const raised = [
+    ...COURSE_IDS.map((id, c) => ({ id, c, open: false })),
+    ...[...OPEN_COURSES].map(([c, id]) => ({ id, c, open: true })),
+  ];
+  const courses = raised.map(({ id, c, open }) => {
+    const name = open ? `${names[c]!} OPEN` : names[c]!;
     const across = courseAcross(p, c, tiles, palette, metres);
-    const lap = courseLap(tables, c, interval, across.width, names[c]!);
+    const lap = courseLap(tables, c, interval, across.width, names[c]!, open);
     const { scale, length, report } = lap;
     const intervals = fromLine(lap.intervals, line);
     const pieces = curvePlan(intervals, scale);
     const station = lapStations(lap.intervals, line);
-    const laidHeights = lapHeights(lapPiece(c), unit, station, length, line);
+    const laidHeights = lapHeights(lapPiece(c), unit, station, length, line, open);
     const road = laidHeights;
     const columns = leftEdges(p, c, tiles, palette, across);
     const left = columns.map((column) => (column - across.centre) * metres);
@@ -471,7 +497,7 @@ export function finalLap2Courses(set: RomSet) {
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
     const front = finalLap2Front(p, c);
     const planned = sectionFronts(front, motion, lap.intervals, scale);
-    const images = new Map<string, string>();
+    const images = imagesOf[c]!;
     const imageFor = (f: (typeof planned.fronts)[number], name: string) => {
       const key = `${f.middle}:${f.columns.join()}`;
       if (!images.has(key)) {
@@ -480,9 +506,9 @@ export function finalLap2Courses(set: RomSet) {
       }
       return images.get(key)!;
     };
-    const imageOf = planned.fronts.map((f) => imageFor(f, `${id}-sky-${f.section}`));
+    const imageOf = planned.fronts.map((f) => imageFor(f, `${COURSE_IDS[c]!}-sky-${f.section}`));
     // A section's second sky, at once where it comes in ([its skies](../../../docs/final-lap-2-road-data.md#its-skies)).
-    const secondOf = planned.seconds.map((s) => imageFor(s.front, `${id}-sky-${s.front.section}-end`));
+    const secondOf = planned.seconds.map((s) => imageFor(s.front, `${COURSE_IDS[c]!}-sky-${s.front.section}-end`));
     const at = (u: number) => station(u % LAP_UNITS);
     const lineSection = front.starts.filter((u) => u <= line).length - 1;
     const changes = planned.changes
@@ -502,12 +528,12 @@ export function finalLap2Courses(set: RomSet) {
       { s: 0, image: joined.colors[0]!, transition: 0 },
       ...joined.changes.map((change, k) => ({ s: change.at, image: joined.colors[k + 1]!, transition: change.length })),
     ].filter((knot, k, all) => k === 0 || knot.image !== all[k - 1]!.image);
-    fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
+    if (!open) fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
     const laid = layCourse({
       radii: VERTICAL_RADII['final-lap-2'],
       limit: GRADE_LIMIT,
-      id: names[c]!.toLowerCase(),
-      name: names[c]!,
+      id: `${names[c]!.toLowerCase()}${open ? '-open' : ''}`,
+      name,
       lap: { pieces, length },
       crossSection: { ...across, bands: byMaterial(across.bands) },
       surface: finalLap2Surface({
@@ -542,7 +568,7 @@ export function finalLap2Courses(set: RomSet) {
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     return {
       course: `courses/${id}.course.json`,
-      name: names[c],
+      name,
       intervals: tables[c]!.length,
       pieces: path.elements.length,
       length: round3(path.length),

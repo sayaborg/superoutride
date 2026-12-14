@@ -14,6 +14,12 @@ export const MODELS: ReadonlyMap<number, string> = new Map([
   [1, 'monaco_1986_1996'],
   [2, 'monza_1976_1993'],
 ]);
+/**
+ * The courses raised again with no model as rings that need not close (Stage OL, K, 2026-12-14), a trial: each its
+ * course number and its id. Its table at the clock's intervals, turned once round a lap, its place and heights not
+ * closed.
+ */
+export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([[2, 'final-lap-2-italy-open']]);
 /** USA's course number: an oval raised from its own table (K, 2026-11-04). */
 export const USA = 3;
 /**

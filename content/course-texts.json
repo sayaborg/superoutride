@@ -243,6 +243,11 @@
       "description": "Monza's 1976 to 1993 layout, minus the Rettifilo and Roggia chicanes: flat out from the line through the Curva Grande to the Lesmos. Only the Ascari breaks the run to the Parabolica."
     },
     {
+      "id": "final-lap-2-italy-open",
+      "name": "FINAL LAP 2 ITALY OPEN",
+      "description": "A trial: ITALY's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
+    },
+    {
       "id": "final-lap-2-usa",
       "name": "FINAL LAP 2 USA",
       "description": "An American speed bowl under a desert sunset: two long straights and two great sweeping right-handers. Built for pure speed, so hold it flat and hang on!"

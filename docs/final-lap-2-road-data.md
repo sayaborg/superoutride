@@ -185,6 +185,12 @@ USA's plan is its curve table's by the [plan from a curve table](original-road-d
 oval of two right corners, which closes as it is (K, 2026-11-04); its turn scale closes it in one round. It is 2,927.2 m
 round, of 21 pieces, its tightest arc 129.7 m, in 2 Sections.
 
+ITALY OPEN (`final-lap-2-italy-open`), a trial of Stage OL (K, 2026-12-14), is ITALY's table by the rule of no model,
+as USA's: each interval the clock's, its turn scale once round in a lap, so its heading closes and its place does not,
+its lap ending 415.7 m from its line; its heights its piece's at factor 1, no mean taken off, so that each lap rises
+2.80 m. It is 2,927.2 m round (ITALY's 0.508), of 67 pieces, its tightest arc 45.5 m, its steepest grade 9.2 %, in 2
+Sections; its places are its table's, its skies' pictures, boards and colors ITALY's.
+
 JAPAN, MONACO and ITALY are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width its
 road's between its edge lines at its line (15.39 m) and its lanes' least radius by its lane there. FINAL LAP 2's JAPAN
 may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-11-04). The laps as solved
@@ -515,6 +521,7 @@ FINAL LAP 2 has no passages but its underpass.
 | -------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `COURSE_IDS`   | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
 | `USA`          | 3                                                 | USA, an oval raised from its own table (K, 2026-11-04)                                                                                                           |
+| `OPEN_COURSES` | 2, `final-lap-2-italy-open`                       | ITALY raised again with no model, a ring that need not close: Stage OL's trial (K, 2026-12-14)                                                                   |
 | `MODELS`       | 0, 1, 2                                           | JAPAN's, MONACO's and ITALY's models (K, 2026-11-04)                                                                                                             |
 | `BACK_ROWS`    | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
 | `BACK_REPEATS` | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
