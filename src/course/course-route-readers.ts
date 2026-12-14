@@ -51,7 +51,9 @@ export function createCourseRouteReaders(route: RouteWindow) {
         })),
     );
     const profileKnots = indexed.flatMap((occurrence) =>
-      occurrence.section.height.knots.map((knot) => Object.freeze({ ...knot, s: routeS(occurrence, knot.s) })),
+      occurrence.section.height.knots.map((knot) =>
+        Object.freeze({ ...knot, s: routeS(occurrence, knot.s), y: knot.y + occurrence.heightOrigin }),
+      ),
     );
     heightKnots = profileKnots.filter((knot, i) => i + 1 === profileKnots.length || knot.s !== profileKnots[i + 1]!.s);
     const displayVertices = indexed.flatMap((occurrence) => {
@@ -60,7 +62,12 @@ export function createCourseRouteReaders(route: RouteWindow) {
         0,
         ...occurrence.section.renderHeight.vertices.map((vertex) => vertex.s).filter((s) => s > 0 && s < end),
         end,
-      ].map((s) => Object.freeze({ s: routeS(occurrence, s), y: occurrence.section.renderHeight.sample(s).y }));
+      ].map((s) =>
+        Object.freeze({
+          s: routeS(occurrence, s),
+          y: occurrence.section.renderHeight.sample(s).y + occurrence.heightOrigin,
+        }),
+      );
     });
     renderVertices = displayVertices.filter(
       (vertex, i) => i + 1 === displayVertices.length || vertex.s !== displayVertices[i + 1]!.s,
@@ -223,7 +230,10 @@ export function createCourseRouteReaders(route: RouteWindow) {
   }
   const endpointHeight = (s: number) => {
     const occurrence = s < route.start ? route.occurrences[0]! : route.occurrences.at(-1)!;
-    return occurrence.section.height.sample(routeSectionS(occurrence, s < route.start ? route.start : route.end));
+    return (
+      occurrence.section.height.sample(routeSectionS(occurrence, s < route.start ? route.start : route.end)) +
+      occurrence.heightOrigin
+    );
   };
   const height = Object.freeze({
     get knots() {
@@ -232,11 +242,17 @@ export function createCourseRouteReaders(route: RouteWindow) {
     },
     sample(s: number) {
       const occurrence = lookup(s);
-      return occurrence ? occurrence.section.height.sample(routeSectionS(occurrence, s)) : endpointHeight(s);
+      return occurrence
+        ? occurrence.section.height.sample(routeSectionS(occurrence, s)) + occurrence.heightOrigin
+        : endpointHeight(s);
     },
     sampleDifferential(s: number, out = { y: 0, dYdS: 0 }) {
       const occurrence = lookup(s);
-      if (occurrence) return occurrence.section.height.sampleDifferential(routeSectionS(occurrence, s), out);
+      if (occurrence) {
+        occurrence.section.height.sampleDifferential(routeSectionS(occurrence, s), out);
+        out.y += occurrence.heightOrigin;
+        return out;
+      }
       out.y = endpointHeight(s);
       out.dYdS = 0;
       return out;
@@ -254,7 +270,9 @@ export function createCourseRouteReaders(route: RouteWindow) {
         out.grade = 0;
         return out;
       }
-      return occurrence.section.renderHeight.sample(routeSectionS(occurrence, s), out);
+      occurrence.section.renderHeight.sample(routeSectionS(occurrence, s), out);
+      out.y += occurrence.heightOrigin;
+      return out;
     },
   });
   // The route has no material outside its coordinate domain.

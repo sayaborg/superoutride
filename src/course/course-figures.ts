@@ -55,20 +55,22 @@ export interface CourseFigures {
 export function createCourseFigures(course: CompiledCourse): CourseFigures {
   const occurrences = courseMapRoute(course);
   const length = occurrences.reduce((sum, o) => sum + o.section.coordinates.domain.end, 0);
-  // The Section and its station at a station of the route; the height there, and the grade.
+  // The occurrence and its Section's station at a station of the route; the route's height there, and the grade.
   const locate = (station: number) => {
     let s = Math.min(length, Math.max(0, station));
     for (const occurrence of occurrences) {
       const end = occurrence.section.coordinates.domain.end;
-      if (s <= end || occurrence === occurrences.at(-1)) return { section: occurrence.section, s };
+      if (s <= end || occurrence === occurrences.at(-1)) return { occurrence, section: occurrence.section, s };
       s -= end;
     }
     throw new Error('A route has an occurrence');
   };
   const sample = { y: 0, dYdS: 0 };
   const at = (station: number) => {
-    const { section, s } = locate(station);
-    return section.height.sampleDifferential(s, sample);
+    const { occurrence, s } = locate(station);
+    occurrence.section.height.sampleDifferential(s, sample);
+    sample.y += occurrence.heightOrigin;
+    return sample;
   };
   const base = at(0).y;
   const profile = Array.from(
@@ -83,8 +85,9 @@ export function createCourseFigures(course: CompiledCourse): CourseFigures {
     before = base;
   const count = Math.max(1, Math.ceil(length / COURSE_FIGURES.sampleMeters));
   for (let k = 0; k <= count; k++) {
-    const { section, s } = locate((length * k) / count);
-    const { y, dYdS } = section.height.sampleDifferential(s, sample);
+    const station = (length * k) / count;
+    const { section, s } = locate(station);
+    const { y, dYdS } = at(station);
     [lowest, highest] = [Math.min(lowest, y - base), Math.max(highest, y - base)];
     steepest = Math.max(steepest, Math.abs(dYdS));
     [ascent, descent] = [ascent + Math.max(0, y - before), descent + Math.max(0, before - y)];

@@ -4,6 +4,7 @@ import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { createCourseRoute, gridRouteS } from '../../src/course/course-route.js';
+import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
@@ -35,9 +36,9 @@ const LANE = 5;
 /**
  * A synthetic circuit: three Sections, each a 200 m straight and a 120° right arc of 80 m radius, two lanes; a
  * checkpoint ending the first two, the finish the third; the start gate in Section `start`, its 16 slots 6 m apart
- * from 150 m into it.
+ * from 150 m into it. The third Section climbs `climb` metres on its straight, and its Link to the entry carries it.
  */
-function circuit(start) {
+function circuit(start, climb = 0) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
@@ -52,10 +53,18 @@ function circuit(start) {
         { kind: 'straight', id: `s${k}`, length: 200 },
         { kind: 'arc', id: `c${k}`, length: (80 * 2 * Math.PI) / 3, radius: 80, turn: 'right' },
       ],
-      profile: [
-        { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
-        { at: { joint: 'end', offset: 0 }, y: 0, curveLength: 0 },
-      ],
+      profile:
+        k === 2 && climb !== 0
+          ? [
+              { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
+              { at: { joint: `s${k}`, offset: 60 }, y: 0, curveLength: 40 },
+              { at: { joint: `s${k}`, offset: 140 }, y: climb, curveLength: 40 },
+              { at: { joint: 'end', offset: 0 }, y: climb, curveLength: 0 },
+            ]
+          : [
+              { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
+              { at: { joint: 'end', offset: 0 }, y: 0, curveLength: 0 },
+            ],
       lanes: [
         { kind: 'lane', id: 'a', width: LANE },
         { kind: 'lane', id: 'b', width: LANE },
@@ -113,14 +122,14 @@ function circuit(start) {
 }
 
 /** The synthetic circuit compiled as delivered content, its start gate in Section `start`. */
-async function startIn(start) {
+async function startIn(start, climb = 0) {
   const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
   const delivered = {
     ...content,
     manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
     bytes: async (kind, id) =>
       kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(circuit(start)))
+        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb)))
         : content.bytes(kind, id),
   };
   return loadDeliveredCourse(delivered, 'ring', materials);
@@ -152,6 +161,29 @@ test("a circuit's Route begins before its line, in the Section returning to its 
   const there = pose(last, 0, again.worldFromSection),
     first = pose(last, 0, before.worldFromSection);
   assert.ok(Math.hypot(there.x - first.x, there.z - first.z) < 1e-6);
+});
+
+test('a Link carries the height its Sections differ by at the seam, and each lap rises by it', async () => {
+  const course = await startIn('sector-1', 4);
+  const last = course.sections.find((s) => s.id === 'sector-3');
+  assert.deepEqual(
+    course.sections.map((s) => s.outgoing[0].rise),
+    [0, 0, 4],
+  );
+  const builder = createCourseRoute(course.entry);
+  const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
+  builder.extendThrough(2 * length + 1);
+  const readers = createCourseRouteReaders(builder.route);
+  // The road continues across each lap's line: lap 2 begins where lap 1 ends, 4 m up, and lap 3 8 m.
+  for (const lap of [1, 2]) {
+    const line = lap * length;
+    assert.ok(Math.abs(readers.height.sample(line - 1e-6) - 4 * lap) < 1e-6);
+    assert.ok(Math.abs(readers.height.sample(line) - 4 * lap) < 1e-12);
+  }
+  assert.deepEqual(
+    builder.route.occurrences.filter((o) => o.section === last).map((o) => o.heightOrigin),
+    [0, 4],
+  );
 });
 
 test('a start in any other Section than the entry or the one returning to it is refused', async () => {

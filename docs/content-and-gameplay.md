@@ -558,7 +558,9 @@ destination Section. The named lane continues as the destination's centre lane, 
 order, as the lanes either side of that: the two roads have as many lanes, the named lane in the same place, and each
 pair's widths agree within 1e-7 m (`seam_edge_mismatch`). So lanes are added or ended only inside a Section, where a
 width reaches zero. The rigid yaw/translation maps the named lane's centre and heading at `L` to the destination's
-centreline and heading at zero. Heights agree within 1e-8 m and profile grades within 1e-10.
+centreline and heading at zero. The Link carries heights as it carries the plan: its rise is the `from` Section's
+height at `L` less the destination's at zero, a difference within 1e-8 m being roundoff that carries none; the
+destination's heights plus the rises crossed continue the road's. Profile grades agree within 1e-10.
 These bounds cover double-precision evaluation of boundaries, plan coordinates and rigid rotation over the checked
 domains: a Section's native coordinates within its ruler (`lengthMeters`) and a lateral (`lateralMeters`) of its
 origin, 43,000 m, heights within `heightMeters`, and composed translations over `sections` such Sections; they are not

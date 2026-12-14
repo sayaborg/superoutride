@@ -39,7 +39,7 @@ export function stationFrame(layout: CourseLayout, placed: PlacedSection, s: num
   const heading = native.heading + placed.rotation;
   out.nx = Math.cos(heading);
   out.nz = -Math.sin(heading);
-  out.y = placed.section.height.sample(s);
+  out.y = placed.section.height.sample(s) + placed.occurrence.heightOrigin;
   return out;
 }
 

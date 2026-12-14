@@ -758,13 +758,15 @@ inverse rotation = transpose(R)
 inverse translation = -transpose(R)*t
 ```
 
-The transform preserves world up, gravity and metric length. The `from` and `to` heights agree
-at the cut line, as do their longitudinal grades. `CourseRoute` composes the inverse Link transform
-into each successor's fixed world transform. Vehicle state remains in the entry-rooted route world
+The transform preserves world up, gravity and metric length. The Link carries the height step at the cut line as
+its `rise` ([Cut lines, Links and topology](content-and-gameplay.md#cut-lines-links-and-topology)); the longitudinal
+grades agree. `CourseRoute` composes the inverse Link transform into each successor's fixed world transform and adds
+the rise to its height origin. Vehicle state remains in the entry-rooted route world
 space across the cut. `RouteOccurrence` carries its own Section identity, route
-start, lateral origin and transform, including each repeated circuit lap. The route readers convert
+start, lateral origin, height origin and transform, including each repeated circuit lap. The route readers convert
 route s to Section s by subtracting the occurrence start, add the lateral origin for the Section query, then transform returned X/Z,
-heading and lateral positions into route coordinates. The successor owns the exact seam station.
+heading and lateral positions into route coordinates and add the height origin to heights: the road's, its pictures'
+and its objects' bodies'. The successor owns the exact seam station.
 `createCourseRouteReaders` owns authoritative coordinate and height queries; `createCourseRouteVisualReaders` owns
 Strip, sprite, visual and background queries. Every actor uses the same physical readers and route.
 

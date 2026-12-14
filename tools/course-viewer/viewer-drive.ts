@@ -128,7 +128,7 @@ export function createDrive(course: CompiledCourse) {
         l,
         x: world.x,
         z: world.z,
-        y: section.height.sample(at),
+        y: section.height.sample(at) + occurrence.heightOrigin,
         heading: native + occurrence.rotation + Math.atan(drift),
         grade: section.height.sampleDifferential(at).dYdS,
       };

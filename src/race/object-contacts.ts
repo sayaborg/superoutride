@@ -85,8 +85,8 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
   party.l = party.previousL = object.l - occurrence.lateralOrigin;
   party.length = objectDepth(object);
   party.width = object.width;
-  party.bottom = object.bottom;
-  party.top = object.top;
+  party.bottom = object.bottom + occurrence.heightOrigin;
+  party.top = object.top + occurrence.heightOrigin;
   party.mass = object.movable?.mass ?? Infinity;
   party.velocityX = party.velocityZ = 0;
   return party;
@@ -169,7 +169,7 @@ export function createRoadsideObjects(options: {
       occurrence,
       s: object.s,
       l: object.l,
-      y: source.bottom,
+      y: source.bottom + occurrence.heightOrigin,
       speedS: ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / mass,
       speedL: ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass,
       speedY: (push * Math.tan(launchRadians) * step) / mass,

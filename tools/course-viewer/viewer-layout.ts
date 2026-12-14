@@ -91,7 +91,7 @@ export function sectionPoint(
 ): void {
   const world = transformPlanarPoint(placed.worldFromSection, placed.section.coordinates.toWorld(s, l, pointSample));
   out[at] = world.x - layout.origin.x;
-  out[at + 1] = placed.section.height.sample(s) + up;
+  out[at + 1] = placed.section.height.sample(s) + placed.occurrence.heightOrigin + up;
   out[at + 2] = world.z - layout.origin.z;
 }
 const pointSample = createPlanCoordinateSample();

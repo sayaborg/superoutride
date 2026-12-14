@@ -79,6 +79,12 @@ export interface CompiledLink {
   readonly to: CompiledCut;
   /** Maps the `from` Section's frame to the `to` Section's frame, like `worldFromSection`. */
   readonly toFromFrom: PlanarTransform;
+  /**
+   * The height the Link carries, as `toFromFrom` carries the plan: the `from` Section's height at its end less the `to`
+   * Section's at its start, so the `to` Section's heights plus it continue the `from` Section's. A difference within
+   * the seam's height tolerance is roundoff and carries none.
+   */
+  readonly rise: number;
   /** The steps of the course limits at the seam, none where both sides' limits meet. */
   readonly limitSteps: readonly CompiledLimitStep[];
 }

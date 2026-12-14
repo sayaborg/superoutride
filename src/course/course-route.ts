@@ -16,6 +16,8 @@ export interface RouteOccurrence {
   readonly start: number;
   readonly end: number;
   readonly lateralOrigin: number;
+  /** Added to the Section's heights to give the Route's: the rises of the Links the Route has crossed to it. */
+  readonly heightOrigin: number;
   readonly rotation: number;
   /** The road's heading at the occurrence's start, continued along the Route from its entry (radians, not wrapped). */
   readonly heading: number;
@@ -99,6 +101,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
     start: 0,
     end: entry.coordinates.domain.end,
     lateralOrigin: 0,
+    heightOrigin: 0,
     rotation: 0,
     heading: entry.segments[0]!.start.heading,
     repeatTurn: 0,
@@ -118,6 +121,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
         start: -length,
         end: 0,
         lateralOrigin: link.from.lateralOrigin - link.to.lateralOrigin,
+        heightOrigin: -link.rise,
         rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
         heading: origin.heading - sectionTurn(start, length),
         repeatTurn: 0,
@@ -145,6 +149,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
         start,
         end,
         lateralOrigin: previous.lateralOrigin + link.to.lateralOrigin - link.from.lateralOrigin,
+        heightOrigin: previous.heightOrigin + link.rise,
         rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
         heading,
         repeatTurn: first ? heading - first.heading : 0,

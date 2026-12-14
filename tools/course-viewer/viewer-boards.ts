@@ -255,7 +255,7 @@ export function buildBoards(
         asset: image,
       });
       const world = transformPlanarPoint(placed.worldFromSection, native);
-      const base = [world.x - layout.origin.x, native.y, world.z - layout.origin.z];
+      const base = [world.x - layout.origin.x, native.y + placed.occurrence.heightOrigin, world.z - layout.origin.z];
       const table = placeFrame(frame);
       const palette = paletteOf(image, sprite.instance.palette);
       const fold = frame.anchorY + 0.5;
@@ -277,7 +277,7 @@ export function buildBoards(
         return p;
       };
       // Standing rows stand on the road at the anchor's station; lying rows lie on the ground they draw on.
-      const road = section.height.sample(s);
+      const road = section.height.sample(s) + placed.occurrence.heightOrigin;
       const quad = (target: BoardBuilder, corners: number[][], texels: number[], lying: boolean) => {
         for (const i of [0, 1, 2, 2, 1, 3])
           target.vertex(

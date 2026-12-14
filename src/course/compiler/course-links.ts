@@ -63,8 +63,8 @@ export function entryCut(section: CompiledSection, destination: boolean, path: s
 /**
  * The Link from `from` to `to`. The named lane continues as the next Section's centre lane, and the lanes either side
  * of it, in order, as the lanes either side of that: the two roads have as many lanes, of the same widths. The
- * transform lays the named lane's centre on the next Section's centre lane's centre; height and grade agree at the
- * seam.
+ * transform lays the named lane's centre on the next Section's centre lane's centre; the Link carries the height step
+ * (`rise`) and the grades agree at the seam.
  */
 export function compileCourseLink(id: string, from: CompiledCut, to: CompiledCut, path: string): CompiledLink {
   requireCourse(from.section !== to.section, path, `Link ${id} cannot return to its own Section`, 'invalid_topology');
@@ -86,19 +86,16 @@ export function compileCourseLink(id: string, from: CompiledCut, to: CompiledCut
   );
   const aHeight = from.section.height.sampleDifferential(end);
   const bHeight = to.section.height.sampleDifferential(0);
-  requireCourse(
-    Math.abs(aHeight.y - bHeight.y) <= COURSE_LINK_RECIPE.heightToleranceMeters,
-    path,
-    `Height disagrees at Link ${id}`,
-    'seam_height_mismatch',
-  );
+  // The Link carries the height step as it carries the plan's; within the tolerance it is the seam's roundoff.
+  const step = aHeight.y - bHeight.y;
+  const rise = Math.abs(step) <= COURSE_LINK_RECIPE.heightToleranceMeters ? 0 : step;
   requireCourse(
     Math.abs(aHeight.dYdS - bHeight.dYdS) <= COURSE_LINK_RECIPE.gradeTolerance,
     path,
     `Grade disagrees at Link ${id}`,
     'seam_grade_mismatch',
   );
-  return Object.freeze({ id, from, to, toFromFrom, limitSteps: limitSteps(from, to) });
+  return Object.freeze({ id, from, to, toFromFrom, rise, limitSteps: limitSteps(from, to) });
 }
 
 /**
