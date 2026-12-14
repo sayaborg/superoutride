@@ -174,7 +174,7 @@ shape closes; so does this game, as a trial.
 - OL-2b, done: `cycle_not_closed` removed; the course viewer draws the occurrences around its car.
 - OL-3a, done: FUJI OPEN.
 - OL-3b, done: ITALY OPEN.
-- OL-3: BRAZIL OPEN; then K's DEV check. WE-7 waits for this trial. The
+- OL-3c, done: BRAZIL OPEN. Then K's DEV check. WE-7 waits for this trial. The
   figure-eight courses (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN, CONTINENTAL CIRCUS's JAPAN) are reported, not
   raised: a lap that turns none cannot be turned once round.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.

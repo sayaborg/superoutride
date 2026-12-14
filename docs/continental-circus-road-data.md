@@ -65,6 +65,14 @@ starts' sums, in order of their departures: BRAZIL 0.943, 0.943, 0.943; AMERICA 
 meeting the rule, 0.156; MEXICO 1.192, 5.038, 7.510; JAPAN 0.646, 14.589 not meeting the rule, 14.112; each solved in
 52 s (AMERICA) to 189 s (JAPAN).
 
+BRAZIL OPEN (`continental-circus-brazil-open`), a trial of Stage OL (K, 2026-12-14), is BRAZIL's table by the rule of
+no model: each record its own length at the clock's position (`POSITION_METRES`), its values negated as above, its turn
+scale once round in a lap, so its heading closes and its place does not, its lap ending 1,703.2 m from its line; its
+heights at factor 1, no mean taken off, so that each lap falls 0.012 m, times its lens ratio at that position (0.802).
+It is 8,651.3 m round (BRAZIL's 1.784), of 28 pieces, its tightest arc 37.0 m, its steepest grade 18.3 %, in 3 Sections;
+it crosses itself three times, its passages 1.2 m, 3.3 m and 40.9 m apart in height. Its places are its table's,
+its sky, things, bands and colors BRAZIL's.
+
 ### Its heights
 
 Its heights are the main program's 3D road (`continental-circus-heights`), whole hills along a lap: a hill record's shape,

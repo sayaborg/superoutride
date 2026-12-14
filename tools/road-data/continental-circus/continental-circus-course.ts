@@ -11,7 +11,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { crossings } from '../shared/overpasses.js';
 import { GRADE_LIMIT, PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
-import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
+import { curvePlan, onceRound, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
@@ -34,7 +34,14 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './continental-circus-backgrounds.js';
-import { beforeItsLine, COMMAND, continentalCircusLap, curveTable, type LapRecord } from './continental-circus-road.js';
+import {
+  beforeItsLine,
+  COMMAND,
+  continentalCircusLap,
+  curveTable,
+  POSITION_METRES,
+  type LapRecord,
+} from './continental-circus-road.js';
 import {
   continentalCircusBands,
   continentalCircusBoards,
@@ -71,10 +78,17 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 17;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 18;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
+
+/**
+ * The courses raised again with no model as rings that need not close (Stage OL, K, 2026-12-14), a trial: each its
+ * course number and its id. Its curve table at the clock's positions, turned once round a lap, its place and heights
+ * not closed.
+ */
+const OPEN_COURSES: ReadonlyMap<number, string> = new Map([[0, 'continental-circus-brazil-open']]);
 
 /**
  * Each course's model, K's course sources' layout of the circuit the original drew (K, 2026-11-06), by the program's
@@ -218,7 +232,8 @@ function lapStations(table: readonly CurveInterval[], laid: readonly CurveInterv
  * positions), so that its grades are the clock's times one factor a lap ([Places and
  * patterns](../../../docs/original-road-data.md#places-and-patterns)), its runs fitted to its own numbers, its rises in
  * units over a sample, and level again at its end, as the road is between queues; less its mean over its lap, so that
- * the lap closes in height. With its runs and the most its grade and its height depart from the tables'.
+ * the lap closes in height, unless the lap is `open` (Stage OL, K, 2026-12-14). With its runs and the most its grade
+ * and its height depart from the tables'.
  */
 function lapProfile(
   queues: readonly Rises[],
@@ -226,6 +241,7 @@ function lapProfile(
   length: number,
   unit: number,
   mean: number,
+  open = false,
 ) {
   // A table's own numbers, its rises in units over a sample (`SAMPLE_POSITIONS`), a unit's grade so.
   const gradeUnit = unit / (SAMPLE_POSITIONS * mean);
@@ -242,7 +258,7 @@ function lapProfile(
     if (left !== 0) kinks.push({ at: end, change: -left });
     return { grades, at, runs: rise.runs, departure: rise.departure };
   });
-  const closes = profileOf(bends, [], kinks).height(length);
+  const closes = open ? 0 : profileOf(bends, [], kinks).height(length);
   if (closes !== 0) kinks.unshift({ at: 0, change: -closes / length });
   const profile = profileOf(bends, [], kinks);
   // Each table's heights, its grades joined straight between its stations, from the profile's at its start, against
@@ -379,15 +395,30 @@ export function continentalCircusCourses(set: RomSet) {
   const described = continentalCircusThings(sub);
   const joined = stationThings(sub, sprites, pixelMetres);
   const zoneFace = zoneSideFace(sub);
-  // Each course's lap on its model, its stations, and its heights at factor 1.
-  const laps = COURSE_IDS.map((id, c) => {
+  // Each course's lap on its model, its stations, and its heights at factor 1; after them each open course's, its
+  // course's own table raised with no model.
+  const raised = [
+    ...COURSE_IDS.map((id, c) => ({ id, c, open: false })),
+    ...[...OPEN_COURSES].map(([c, id]) => ({ id, c, open: true })),
+  ];
+  const laps = raised.map(({ id, c, open }) => {
     const lap = continentalCircusLap(sub, c);
-    const name = CONTINENTAL_CIRCUS_COURSES[c]!;
+    const name = `${CONTINENTAL_CIRCUS_COURSES[c]!}${open ? ' OPEN' : ''}`;
     const inputs = lapInputs(sub, halfMetres, c);
-    const laid = courseOnModel(id, `CONTINENTAL CIRCUS ${name}`, inputs);
     const table = curveTable(sub, lap);
+    // An open course's lap, its table's values as its model's (negated), each record at the clock's positions.
+    const laid = open
+      ? onceRound(table.map((t) => ({ value: -t.value, length: t.length * POSITION_METRES })))
+      : courseOnModel(id, `CONTINENTAL CIRCUS ${name}`, inputs);
     const station = lapStations(table, laid.intervals);
-    const heights = lapProfile(lapRises(lapHills(main, lap)), station, laid.length, unit, laid.length / lap.length);
+    const heights = lapProfile(
+      lapRises(lapHills(main, lap)),
+      station,
+      laid.length,
+      unit,
+      laid.length / lap.length,
+      open,
+    );
     const lapZoneList = lapZones(sub, lap);
     const zones = lapZoneList.map((z) => ({ kind: z.kind, from: station(z.from), to: station(z.to) }));
     // Its pit lanes, road A's words in them open road's: no zone lies in one.
@@ -488,6 +519,7 @@ export function continentalCircusCourses(set: RomSet) {
     return {
       id,
       c,
+      open,
       name,
       lap,
       laid,
@@ -529,7 +561,7 @@ export function continentalCircusCourses(set: RomSet) {
   const levels = pitLaneLevels(main, attributes.openWords);
   const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
   const accountCourses: AccountCourse[] = [];
-  const courses = laps.map(({ id, c, name, lap, laid, station, heights, zones, pits, things, screenBands }) => {
+  const courses = laps.map(({ id, c, open, name, lap, laid, station, heights, zones, pits, things, screenBands }) => {
     const { length, scale, report } = laid;
     const mean = length / lap.length;
     const pieces = curvePlan(laid.intervals, scale);
@@ -639,7 +671,8 @@ export function continentalCircusCourses(set: RomSet) {
       ...zoneStrips,
       ...pitStrips,
     ];
-    const sky = `${id}-sky`;
+    // An open course shows its course's sky.
+    const sky = `${COURSE_IDS[c]!}-sky`;
     const skyLayers = continentalCircusSky(main, tiles, c);
     skyBands.lay(sky, () => skyLayers, UP);
     const limits = {
@@ -717,22 +750,24 @@ export function continentalCircusCourses(set: RomSet) {
     // A zone's side pieces other than the side face (S 0x2FA6 to 0x3076: a block across the screen from the row of its
     // start to that of its end) draw the road overhead where the lap crosses itself, which the course lays as its own.
     const crossed = crossings(pieces, length, PASSAGE_STEP).flat();
-    accountCourses.push({
-      ...laps[c]!.account,
-      zones: laps[c]!.account.zones.map(({ zone, side }) => ({
-        zone,
-        side:
-          side ||
-          (zone.kind !== zoneFace.kind && crossed.some((s) => s >= station(zone.from) && s <= station(zone.to))),
-      })),
-      skyLayers: skyLayers.layers.length,
-      groups: new Set([
-        ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
-        ...(pits.length ? roadBGroups : []),
-        fill.group,
-      ]),
-      groupsRead,
-    });
+    // An open course's records are its course's, read once.
+    if (!open)
+      accountCourses.push({
+        ...laps[c]!.account,
+        zones: laps[c]!.account.zones.map(({ zone, side }) => ({
+          zone,
+          side:
+            side ||
+            (zone.kind !== zoneFace.kind && crossed.some((s) => s >= station(zone.from) && s <= station(zone.to))),
+        })),
+        skyLayers: skyLayers.layers.length,
+        groups: new Set([
+          ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
+          ...(pits.length ? roadBGroups : []),
+          fill.group,
+        ]),
+        groupsRead,
+      });
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     const asLaid = laidProfile(course.heights);
