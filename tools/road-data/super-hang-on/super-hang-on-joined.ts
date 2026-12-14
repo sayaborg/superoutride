@@ -34,9 +34,7 @@ import {
   type GateBringOut,
   type GatePart,
 } from './super-hang-on-sprites.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** A gate's part as it comes out: its template, its object's number (27 on), its palette and its lift (road units). */
 export interface ShownPart {
@@ -211,7 +209,8 @@ export function superHangOnJoining(
         texels.down,
         colors.picture.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes);
       return {

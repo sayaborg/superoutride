@@ -35,9 +35,9 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   heightMeters: 10000,
   objectMassKilograms: 10000,
   bodyParts: 16,
-  imageEncodedBytes: 8 * 1024 * 1024,
+  imageEncodedBytes: 16 * 1024 * 1024,
   imageTotalEncodedBytes: 128 * 1024 * 1024,
-  imageMasterTexels: 1024 * 1024,
+  imageMasterTexels: 2 * 1024 * 1024,
   imageTotalTexels: 32 * 1024 * 1024,
 });
 

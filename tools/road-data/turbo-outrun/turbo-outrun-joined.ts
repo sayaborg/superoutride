@@ -33,9 +33,7 @@ import { pictureName, type PictureUse } from './turbo-outrun-boards.js';
 import type { PlacedObject } from './turbo-outrun-objects.js';
 import { readSizeList, readSpritePalette } from './turbo-outrun-sprites.js';
 import { UNIT_METRES } from './turbo-outrun-cross-section.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** A placement as a piece: the piece, its placement, its original's id, and its body (metres) or none. */
 interface Placed {
@@ -279,7 +277,8 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
         texels.down,
         colors.picture.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       return { grid, point, colors, laid };
     };

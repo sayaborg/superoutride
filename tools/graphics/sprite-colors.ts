@@ -1,3 +1,4 @@
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import {
   IMAGE_OPAQUE_COVERAGE,
   integrateImageBox,
@@ -57,7 +58,7 @@ export function sampleSpriteSource(
     !Number.isInteger(height) ||
     width < 1 ||
     height < 1 ||
-    width * height > 1048576
+    width * height > COURSE_DOCUMENT_LIMITS.imageMasterTexels
   )
     throw new RangeError('Invalid source transform or master extent');
   const samples: LinearSample[] = [];

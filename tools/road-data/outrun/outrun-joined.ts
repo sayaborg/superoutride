@@ -38,9 +38,7 @@ import {
   spritePalette,
 } from './outrun-sprites.js';
 import { UNIT_METRES } from './outrun-cross-section.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** A placement as a piece: the piece, its original's id, and its base point's lateral and body (metres). */
 interface Placed {
@@ -282,7 +280,8 @@ export function outrunJoining(
         texels.down,
         colors.picture.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       return { grid, point, colors, laid };
     };

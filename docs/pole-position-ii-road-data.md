@@ -290,7 +290,7 @@ Before the race the airship or the plane flies its banner over the road (`readCr
   pen 0; the three over the band of 0x65 cover 224 of its pixels). The 8 sprites are one picture ([Things of several
   pieces](original-road-data.md#things-of-several-pieces)), each in its own color, one palette of the three, its
   colored columns and rows, with no body: `polepos2-16fc-60` (the airship, `p049+p037+p045`, 8 colors, 2,756 × 269
-  texels) and `polepos2-16fc-61` (the plane, 9 colors, 2,730 × 190), within `imageMasterTexels` (1,048,576).
+  texels) and `polepos2-16fc-61` (the plane, 9 colors, 2,730 × 190), within `imageMasterTexels`.
 - **The original's camera.** Its 0x0A86 puts what lies `d` of the high word's units ahead on road line 0x6F − 0x74 d /
   (d + 0x93): its camera is 0x93 (147) units behind the car's place, 6.74 m by the clock's interval, and its eye 13.26
   road steps above the road, 3.54 m (`ROAD_STEP_PIXELS` and `PIXEL_ASPECT`, [its research

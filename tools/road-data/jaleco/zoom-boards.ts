@@ -12,9 +12,8 @@ import { contractUnmet } from '../shared/conversion-errors.js';
 import { namedBoardMaster, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_CLEAR, SPRITE_SHADOW, SPRITE_TILE, spritePen } from './zoom-sprites.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
 /** The index pen 0 takes where it is a color: pen 15's, free as pen 15 lies at the transparent index 0. */
 const COLORED_SHADOW = 15;
 
@@ -97,7 +96,8 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
     const texels = texelsAPixel(pixel, (aspect * use.yScale) / use.xScale);
     const source = { width, height, pixels };
     const grid = partsOnGrid(source, pixels, texels.across, texels.down, height - 1);
-    if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+    if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+      throw contractUnmet(`${name} is larger than imageMasterTexels`);
     const master = namedBoardMaster(
       name,
       grid,

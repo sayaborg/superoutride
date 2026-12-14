@@ -30,9 +30,7 @@ import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { pictureName } from './enduro-racer-boards.js';
 import { readSpritePalette, sizeSetPixels } from './enduro-racer-sprites.js';
 import type { ObjectPiece, ObjectSpot } from './enduro-racer-scenery.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /**
  * One arrangement of pieces, named: its pieces (drawing order), each's place, and the palette combinations it is drawn
@@ -180,7 +178,8 @@ export function enduroRacerJoining(
         texels.down,
         colors.picture.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       const master = namedBoardMaster(a.name, grid, grid.indices, point, colors.palettes);
       return {

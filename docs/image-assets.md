@@ -318,7 +318,7 @@ common binary coverage threshold. The supplied palette has 16 slots, including u
 image's full size.
 
 Wrong/missing fields, invalid palettes, crops, anchors or metric values fail before output.
-Source limits are 16777216 decoded pixels and 1048576 master texels. PNG input is at most 32 MiB
+Source limits are 16777216 decoded pixels and `imageMasterTexels` master texels ([Numeric and resource domains](content-and-gameplay.md#numeric-and-resource-domains)). PNG input is at most 32 MiB
 with 8-bit channels. The shared PNG adapter checks signature, dimensions, chunk bounds and CRC and
 rejects animation. The input color space is sRGB; embedded metadata does not request color conversion.
 

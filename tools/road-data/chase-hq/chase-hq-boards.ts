@@ -21,9 +21,8 @@ import { BIG_SPRITE, zBigSprite } from '../taito/z-sprites.js';
 import { PIXEL_ASPECT } from '../taito/z-system-display.js';
 import { CHASE_HQ_CHUNK_ROWS } from './chase-hq-rom.js';
 import { chaseHqThings, type ChaseHqPiece } from './chase-hq-things.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
 /** A palette line's pens. */
 const PENS = 16;
 
@@ -140,7 +139,8 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
         d.texels.down,
         stands ? ground : source.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
       const band = pieces.some((p) => p.fixedAcross) && !pieces.some((p) => p.fixedDown);

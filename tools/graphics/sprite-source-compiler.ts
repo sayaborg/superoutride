@@ -1,3 +1,4 @@
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import { readDocument, readNumber, readRecord, readString, requireAdmission } from '../../src/core/admission.js';
 import { readIndexedPalette } from '../../src/image/indexed-image.js';
 import { integrateImageBox } from '../../src/image/image-filter.js';
@@ -163,12 +164,14 @@ export function withMasterAnchor<Recipe extends MasterPlacing>(recipe: Recipe, x
 export function sampleSpriteCrop(image: SourceImage, crop: SpriteCrop, widthMeters: number) {
   const width = spriteMasterWidth(widthMeters);
   const height = spriteMasterHeight(crop, width);
-  // Authoring admission limit, independent of the runtime interchange and device budget.
   requireAdmission(
-    Number.isSafeInteger(width) && width >= 1 && Number.isSafeInteger(height) && width * height <= 1024 * 1024,
+    Number.isSafeInteger(width) &&
+      width >= 1 &&
+      Number.isSafeInteger(height) &&
+      width * height <= COURSE_DOCUMENT_LIMITS.imageMasterTexels,
     'resource_limit',
     '/widthMeters',
-    'Normalized master must contain 1 to 1048576 texels',
+    `Normalized master must contain 1 to ${COURSE_DOCUMENT_LIMITS.imageMasterTexels} texels`,
   );
   return sampleCropAt(image, crop, width);
 }

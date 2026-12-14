@@ -1,3 +1,4 @@
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import type { CourseImageDocument, SpriteShadowDocument } from '../../src/image/sprite.js';
 
 /** The one game-wide light of board shadows. Editing it rebuilds shadows without regenerating art. */
@@ -55,7 +56,8 @@ export function boardShadow(
     }
   const width = Math.max(1, right - left),
     height = Math.max(1, bottom - top);
-  if (width * height > 1048576) throw new RangeError('A board shadow exceeds the master pixel limit');
+  if (width * height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+    throw new RangeError('A board shadow exceeds the master pixel limit');
   const indices = Array<number>(width * height).fill(0);
   for (const polygon of polygons) {
     const y0 = Math.max(top, Math.floor(Math.min(...polygon.map((p) => p[1]))));

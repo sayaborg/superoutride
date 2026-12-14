@@ -23,9 +23,7 @@ import {
   type ContinentalCircusPiece,
   type ContinentalCircusThing,
 } from './continental-circus-things.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 const hex5 = (address: number) => address.toString(16).padStart(5, '0');
 
@@ -242,7 +240,8 @@ export function continentalCircusBoards(
         texels.down,
         stands ? Math.min(ground, source.height - 1) : source.height - 1,
       );
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const lateral = d.pointOf(described, laid);
       const point = (lateral - laid.left) / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
@@ -337,7 +336,7 @@ export function continentalCircusBands(
         joined.palettes,
         sides,
       );
-      if (picture.width * picture.height > MASTER_TEXELS)
+      if (picture.width * picture.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
         throw contractUnmet(`${name} is larger than imageMasterTexels`);
       // Its bottom row, and the ground's row, rows from the laid grid's top.
       const bottom = h - 1;

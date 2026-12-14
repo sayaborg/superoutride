@@ -461,7 +461,7 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | `lateralMeters` / `heightMeters`                                    |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
 | Movable object `objectMassKilograms`                                |           10000 kg | A 5 t concrete barrier × 2                                                                                             |
 | Sprite body `bodyParts`                                             |                 16 | The most solid parts one original's object has (two), with room to spare                                               |
-| `imageEncodedBytes` / `imageMasterTexels` per image                 |    8 MiB / 1048576 | Retained 1024² master allowance; up to 8 encoded bytes/master texel                                                    |
+| `imageEncodedBytes` / `imageMasterTexels` per image                 |   16 MiB / 2097152 | The largest picture, WEC LE MANS 24's `weclemana-joined-01a`, rounded up to a power of two; 8 encoded bytes/texel      |
 | Unique course images `imageTotalEncodedBytes` / `imageTotalTexels`  | 128 MiB / 33554432 | The most a course holds, CISCO HEAT STAGE 2's 19.7 M texels, rounded up to a power of two; allow 4 encoded bytes/texel |
 
 `COURSE_TEXT_LIMITS` in the same file holds the [course texts'](#course-texts) ceilings:

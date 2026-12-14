@@ -16,9 +16,8 @@ import { partsOnGrid } from '../shared/sprite-rules.js';
 import { mouthWindow } from '../shared/tunnel-window.js';
 import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMap } from './top-speed-sprites.js';
 import { SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
 /** Its screen's pixels are square (320 × 240 on a 4:3 screen), and a sprite's zoom one on both axes. */
 const PIXEL_ASPECT = 1;
 
@@ -78,7 +77,8 @@ export function topSpeedBoards(
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
       const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, ground);
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
       const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes);

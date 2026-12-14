@@ -24,9 +24,7 @@ import {
 import { floats, partsOnGrid } from '../shared/sprite-rules.js';
 import type { ObjectPiece } from './wec-le-mans-24-objects.js';
 import { colours, picture, sizePens } from './wec-le-mans-24-sprites.js';
-
-/** The largest picture the course format admits (`imageMasterTexels`). */
-const MASTER_TEXELS = 1024 * 1024;
+import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** A piece as laid: its record's index (what put it out at once), its station, its type's scale and its drawing order. */
 export interface LaidPiece {
@@ -196,7 +194,8 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       texels.down,
       coloured.picture.height - 1,
     );
-    if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
+    if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+      throw contractUnmet(`${a.name} is larger than imageMasterTexels`);
     const master = namedBoardMaster(
       a.name,
       grid,
@@ -235,7 +234,8 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       // A mirrored picture is the unmirrored one's lines mirrored.
       const source = { width: size.width, height: size.height, pixels };
       const grid = partsOnGrid(source, pixels, texels.across, texels.down, size.height - 1);
-      if (grid.width * grid.height > MASTER_TEXELS) throw contractUnmet(`${name} is larger than imageMasterTexels`);
+      if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+        throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const { mirrored } = laid[k]!.piece;
       const anchor = { x: (pointOf(k) * grid.width) / size.width - 0.5, y: grid.anchorY };
       const master = namedBoardMaster(
