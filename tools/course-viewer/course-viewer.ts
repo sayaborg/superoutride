@@ -767,8 +767,9 @@ async function openCourse(id: string) {
     status.textContent = `Laying out ${id}…`;
     await new Promise((resolve) => setTimeout(resolve));
     if (loaded) release(loaded);
+    const layout = layOutCourse(course);
     loaded = {
-      layout: layOutCourse(course),
+      layout,
       document: read?.ok ? read.value : null,
       ground: null,
       materialGround: null,
@@ -784,7 +785,7 @@ async function openCourse(id: string) {
       invisibleWalls: null,
       sky: [null, null],
       terrain: null,
-      drive: createDrive(course),
+      drive: createDrive(course, layout.route),
     };
     info.hidden = true;
     rebuildGround();
@@ -1064,10 +1065,10 @@ function driveFrame(time: number) {
   driving.time = time;
   const speed = driveSettings.speed / 3.6;
   const going = loaded.drive.advance(driving.car, speed * seconds, speed);
-  ride(loaded.drive.pose(driving.car), driving.rig);
-  // A circuit's laps all show on the one lap the map lays out.
-  const lap = routeLength(loaded.layout.route);
-  const s = loaded.layout.course.type === 'CIRCUIT' ? driving.car.s % lap : Math.min(driving.car.s, lap);
+  // The car's occurrence drawn where the layout lays its Section, on any lap.
+  const pose = loaded.drive.pose(driving.car);
+  ride(pose, driving.rig);
+  const s = Math.min(pose.routeS, routeLength(loaded.layout.route));
   slider.value = String(s);
   focusAt(s);
   if (!going) setDriving(false);

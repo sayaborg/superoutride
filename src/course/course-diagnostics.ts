@@ -18,7 +18,6 @@ type CourseDiagnosticCode =
   | 'seam_edge_mismatch'
   | 'seam_grade_mismatch'
   | 'invalid_topology'
-  | 'cycle_not_closed'
   | 'invalid_image_role'
   | 'invalid_strip'
   | 'invalid_appearance'

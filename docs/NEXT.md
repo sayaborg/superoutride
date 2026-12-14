@@ -97,7 +97,7 @@ Each line is one area as it stands, with the document that owns it.
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
-  and images named by file; circuits are closed cycles of two or more Sections
+  and images named by file; circuits are cycles of two or more Sections, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial))
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
 - **Drawing.** Strips author surface color and material; every pixel of the ground, walls and pictures shows the
   point its centre meets ([Strip rendering](architecture.md#strip-rendering),
@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-8a to WE-8c, then K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial)'s OL-2b and OL-3, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-8a to WE-8c, then K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -144,6 +144,39 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage OL — A circuit as a ring that need not close (trial)
+
+K's decisions (2026-12-14): the originals read their road tables to the end and start again, never asking whether the
+shape closes; so does this game, as a trial.
+
+1. A circuit is a ring of Sections; its Links carry a car to the next Section as now. A lap need not return to its
+   start's place, heading or height. A closed circuit is a ring whose lap carries it nowhere: the engine does not branch
+   on closed or open.
+2. A lap is one round of the ring; laps stay free (`maxLaps`, FREE PLAY).
+3. Trial courses beside the present ones, named with " OPEN": POLE POSITION II's FUJI, FINAL LAP 2's ITALY and
+   CONTINENTAL CIRCUS's BRAZIL, raised by [a curve table's plan](original-road-data.md#plan-from-a-curve-table) for a
+   course with no model: their intervals at the clock's lengths, no stretch, their turn scale the one that turns a lap
+   once round, so that a lap closes in heading and not in place or height (K, 2026-12-14: the sky's turn is a rule
+   for roads with no lap); their heights at factor 1 with no mean taken off; the rest as today's courses. No model, no
+   `model-laps.json`.
+4. If K approves in DEV, every original's circuit takes this form and [A lap on its
+   model](original-road-data.md#a-lap-on-its-model), `solveLap`, `model-laps.json` and the mean height's removal go; until
+   then none is removed. WEC LE MANS 24's LE MANS in this frame is a later instruction.
+5. A Link carries heights as it carries the plan (`rise`, an occurrence's `heightOrigin`); grades still agree. The
+   sky's rule (`repeatTurn`) stays. Knocked objects stay gone on later laps. Route coordinates have no bound.
+6. The course viewer draws the occurrences around its car, closed or not.
+7. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
+   drawing do, not that difference modulo the lap.
+
+- OL-1, done: what relies on a closed ring, reported.
+- OL-2a, done: Links carry heights as they carry the plan.
+- OL-2b: `cycle_not_closed` removed; the sky's rule unchanged (K, 2026-12-14); the course viewer draws the occurrences
+  around its car, closed or not.
+- OL-3: FUJI OPEN, ITALY OPEN and BRAZIL OPEN, one PR each; then K's DEV check. WE-7 waits for this trial. The
+  figure-eight courses (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN, CONTINENTAL CIRCUS's JAPAN) are reported, not
+  raised: a lap that turns none cannot be turned once round.
+- OL-L: the drivers' lane choice by route station alone, its changed driving reported.
 
 ## Stage WE — WEC LE MANS 24
 

@@ -199,29 +199,17 @@ Station-sequence endpoints normalize within their admission budget; plan samplin
 At a segment boundary, the successor owns the interior station; the terminal endpoint uses
 the final segment.
 
-## Cycle closure
+## Cycle topology
 
 Topology admission first forbids self Links and checks reachability; DFS detects cycles, and a Section has one
 outgoing Link at most (courses do not branch). The derived kind admits only an acyclic
 LINEAR chain or one CIRCUIT cycle of at least two Sections. In the latter case,
 one incoming and one outgoing Link per Section plus reachability proves there is exactly one cycle.
-The compiler follows that cycle from entry once and composes `toFromFrom` transforms in
-traversal order.
+With V Sections and E Links, it uses O(V+E) time and O(V) visited/active storage.
 
-For an accumulated transform `(R,t)` followed by a Link, the positional error budget increases by
-`edgeToleranceMeters + 2*sin(headingToleranceRadians/2)*|t|`; the chord term accounts for rotating
-the accumulated translation with the next Link's angular uncertainty. The angular budget increases
-by `headingToleranceRadians` per Link. These constants belong to `COURSE_LINK_RECIPE`: 1e-7 m
-translation and 1e-10 rad heading per Link. The latter is a wrapped-heading/composition roundoff
-allowance (below 0.6 mm at the longest composed lever arm, 128 Sections of 43,000 m native extent), not a driving
-allowance.
-The final translation norm and absolute wrapped angle `atan2(sine,cosine)` must be within those
-accumulated budgets. No correction is applied to authored geometry or Link transforms.
-
-With V Sections and E Links, topology admission uses O(V+E) time and O(V) visited/active storage;
-the closure pass uses O(V) time and O(1) additional storage. It does not enumerate cycle combinations.
-This bound holds at the admitted 128 Sections / 384 Links. Graphs with branching cycles are rejected
-by topology admission; broadening that admitted topology requires revisiting the closure proof.
+A cycle's composed Link transforms and rises are not compared with identity: the Route composes them lap after lap
+([Course frames](#course-frames)), so a circuit whose lap does not close continues from where each lap ends, and one
+that closes repeats its place within the Links' roundoff. `COURSE_LINK_RECIPE`'s tolerances bound each seam alone.
 
 ## Route cross sections
 

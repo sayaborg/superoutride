@@ -36,9 +36,10 @@ const LANE = 5;
 /**
  * A synthetic circuit: three Sections, each a 200 m straight and a 120° right arc of 80 m radius, two lanes; a
  * checkpoint ending the first two, the finish the third; the start gate in Section `start`, its 16 slots 6 m apart
- * from 150 m into it. The third Section climbs `climb` metres on its straight, and its Link to the entry carries it.
+ * from 150 m into it. The third Section climbs `climb` metres on its straight, and its Link to the entry carries it;
+ * its arc turns `lastTurn` degrees, a lap not closing unless 120.
  */
-function circuit(start, climb = 0) {
+function circuit(start, climb = 0, lastTurn = 120) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
@@ -51,7 +52,13 @@ function circuit(start, climb = 0) {
       id: id(k),
       plan: [
         { kind: 'straight', id: `s${k}`, length: 200 },
-        { kind: 'arc', id: `c${k}`, length: (80 * 2 * Math.PI) / 3, radius: 80, turn: 'right' },
+        {
+          kind: 'arc',
+          id: `c${k}`,
+          length: (80 * Math.PI * (k === 2 ? lastTurn : 120)) / 180,
+          radius: 80,
+          turn: 'right',
+        },
       ],
       profile:
         k === 2 && climb !== 0
@@ -122,14 +129,14 @@ function circuit(start, climb = 0) {
 }
 
 /** The synthetic circuit compiled as delivered content, its start gate in Section `start`. */
-async function startIn(start, climb = 0) {
+async function startIn(start, climb = 0, lastTurn = 120) {
   const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
   const delivered = {
     ...content,
     manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
     bytes: async (kind, id) =>
       kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb)))
+        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb, lastTurn)))
         : content.bytes(kind, id),
   };
   return loadDeliveredCourse(delivered, 'ring', materials);
@@ -184,6 +191,23 @@ test('a Link carries the height its Sections differ by at the seam, and each lap
     builder.route.occurrences.filter((o) => o.section === last).map((o) => o.heightOrigin),
     [0, 4],
   );
+});
+
+test('a ring that does not close is a circuit: each lap goes on from where the one before ends', async () => {
+  const course = await startIn('sector-1', 4, 100);
+  assert.equal(course.type, 'CIRCUIT');
+  const builder = createCourseRoute(course.entry);
+  const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
+  builder.extendThrough(length + 1);
+  const last = builder.route.occurrences.find((o) => o.section.id === 'sector-3');
+  const again = builder.route.occurrences.find((o) => o.ordinal > 0 && o.section === course.entry);
+  // The second lap's entry lies where the first lap's last Section ends, 20° short of a turn, 4 m up.
+  const end = pose(last.section, last.section.coordinates.domain.end, last.worldFromSection),
+    start = pose(course.entry, 0, again.worldFromSection);
+  assert.ok(Math.hypot(end.x - start.x, end.z - start.z) < 1e-9);
+  assert.ok(Math.hypot(start.x, start.z) > 10);
+  assert.ok(Math.abs(again.heading - course.entry.segments[0].start.heading - (340 * Math.PI) / 180) < 1e-9);
+  assert.equal(again.heightOrigin, 4);
 });
 
 test('a start in any other Section than the entry or the one returning to it is refused', async () => {

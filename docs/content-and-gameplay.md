@@ -575,11 +575,9 @@ has no incoming Link. Links from a Section to itself are forbidden for every typ
 CIRCUIT is one directed cycle containing the entry and at least two Sections. Each Section has exactly
 one outgoing Link; all Sections must be reachable from entry, and each has one incoming Link.
 
-Compilation requires the composition of Link transforms around the cycle to return to identity in both
-position and heading, within the accumulated `COURSE_LINK_RECIPE` translation and angular tolerances.
-Nonclosing cycles report `cycle_not_closed`, naming a Section on the cycle and both residuals and limits.
-[Architecture](architecture.md#cycle-closure)
-owns the bounded algorithm and tolerance accumulation.
+A circuit need not close (K, 2026-12-14): its Links carry each lap on from where the last one ends, in place, heading
+and height, and a closed circuit is the one whose lap carries it nowhere. A lap is one round of the cycle, whatever its
+Links' composition; nothing compares a lap's end with its start.
 
 ## Course authoring operations
 

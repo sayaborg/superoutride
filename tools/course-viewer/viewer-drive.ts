@@ -28,9 +28,14 @@ export interface Car {
   blend: { readonly from: number; readonly to: number; readonly at: number; readonly length: number } | null;
 }
 
-/** Where a car stands: its occurrence, its native station and lateral, its world point, heading and grade. */
+/**
+ * Where a car stands, in the occurrences the viewer draws: the drawn occurrence of its Section, its native station and
+ * lateral, its world point, heading and grade, and its station on the drawn Route.
+ */
 export interface CarPose {
   readonly occurrence: RouteOccurrence;
+  /** Its station on the drawn Route: its route station less the start of its occurrence plus its drawn one's. */
+  readonly routeS: number;
   readonly s: number;
   readonly l: number;
   /** World x and z (not relative to the layout's origin) and the road's height there. */
@@ -47,7 +52,12 @@ export interface CarPose {
 const lanesOf = (section: CompiledSection): CompiledLane[] =>
   section.lanes.elements.flatMap((element) => (element.kind === 'lane' ? [element.lane] : []));
 
-export function createDrive(course: CompiledCourse) {
+/**
+ * The drive over `course`, its car drawn in `drawn`, the occurrences the viewer lays out: the car's occurrence is drawn
+ * where the drawn occurrence of its Section lies, so the drawing is the occurrence the car is in, whatever lap it is on
+ * and whether or not a lap closes.
+ */
+export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurrence[]) {
   // The Route, extended as the car goes (lap after lap on a circuit).
   const builder = createCourseRoute(course.entry);
   const { route } = builder;
@@ -115,15 +125,17 @@ export function createDrive(course: CompiledCourse) {
     },
     /** Where the car stands now. */
     pose(car: Car): CarPose {
-      const { occurrence, at } = place(car.s);
-      const section = occurrence.section;
-      const l = lateral(car, car.s) + occurrence.lateralOrigin;
+      const { occurrence: driven, at } = place(car.s);
+      const section = driven.section;
+      const occurrence = drawn.find((o) => o.section === section) ?? driven;
+      const l = lateral(car, car.s) + driven.lateralOrigin;
       const world = transformPlanarPoint(occurrence.worldFromSection, section.coordinates.toWorld(at, l, sample));
       const native = section.coordinates.toWorld(at, 0, sample).heading;
       // Its heading turns from the road's by the slope of its lateral along it.
       const drift = (lateral(car, car.s + HEADING_STEP) - lateral(car, car.s)) / HEADING_STEP;
       return {
         occurrence,
+        routeS: car.s - driven.start + occurrence.start,
         s: at,
         l,
         x: world.x,

@@ -1,5 +1,5 @@
 import { createPlanCoordinateSample } from '../geometry/plan-coordinate.js';
-import { compilePlanarTransform, composePlanarTransforms } from '../../core/planar-transform.js';
+import { compilePlanarTransform } from '../../core/planar-transform.js';
 import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadOf, courseRoadsAt, type CompiledLane } from '../course-lanes.js';
 import { requireCourse } from '../course-diagnostics.js';
@@ -184,34 +184,5 @@ export function compileCourseTopology(entry: CompiledSection, sections: readonly
       'invalid_topology',
     );
   }
-  if (type === 'CIRCUIT') validateCourseCycle(entry);
   return type;
-}
-
-/** Topology admission proves this is the only directed cycle; acyclic merges never enter here. */
-function validateCourseCycle(entry: CompiledSection): void {
-  let transform = compilePlanarTransform({ x: 0, z: 0, heading: 0 }, { x: 0, z: 0, heading: 0 });
-  let section = entry,
-    positionTolerance = 0,
-    headingTolerance = 0;
-  do {
-    const link = section.outgoing[0]!;
-    // Rotating the accumulated translation by one uncertain Link heading adds this chord bound.
-    positionTolerance +=
-      COURSE_LINK_RECIPE.edgeToleranceMeters +
-      2 *
-        Math.sin(COURSE_LINK_RECIPE.headingToleranceRadians / 2) *
-        Math.hypot(transform.translation.x, transform.translation.z);
-    headingTolerance += COURSE_LINK_RECIPE.headingToleranceRadians;
-    transform = composePlanarTransforms(link.toFromFrom, transform);
-    section = link.to.section;
-  } while (section !== entry);
-  const positionError = Math.hypot(transform.translation.x, transform.translation.z);
-  const headingError = Math.abs(Math.atan2(transform.sine, transform.cosine));
-  requireCourse(
-    positionError <= positionTolerance && headingError <= headingTolerance,
-    '/links',
-    `Cycle through Section ${entry.id} does not close: position ${positionError} m (limit ${positionTolerance}), heading ${headingError} rad (limit ${headingTolerance})`,
-    'cycle_not_closed',
-  );
 }
