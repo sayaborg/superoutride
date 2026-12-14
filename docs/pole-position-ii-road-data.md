@@ -129,6 +129,11 @@ round. It is 3,003.7 m round, of 73 pieces, its tightest arc 104.6 m, in 2 Secti
 lap as laid where its interval lies there: the table's intervals 79 to 202 four intervals on (the straight from 79
 gaining four at its beginning), and those its straight from 203 lost (203 to 206) at that straight's start as laid.
 
+FUJI OPEN (`pole-position-ii-fuji-open`), a trial of Stage OL (K, 2026-12-14), is FUJI's table by the rule of no
+model, as TEST's but no interval moved: each interval the clock's, its turn scale once round in a lap, so its heading
+closes and its place does not, its lap ending 992.6 m from its line. It is 3,003.7 m round (FUJI's 0.706), of 93
+pieces, its tightest arc 42.0 m, in 3 Sections; its places are its table's intervals, its sky and boards FUJI's.
+
 FUJI, SUZUKA and SEASIDE are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width two
 lanes, 12.8 m, and its lanes' least radius 10.41 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
 differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn
@@ -395,23 +400,24 @@ changes, its background one panorama a course, and no passages.
 
 `pole-position-ii-constants` holds:
 
-| Constant                | Value          | Why                                                                                                                                  |
-| ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `TRACK_STEPS`           | 5, 58          | the road ROM's steps of its track, from its kerbs' inner edges: its 54 steps are `TRACK_LANES` lanes, 14.4 m (K, 2026-12-08)         |
-| `STEP_METRES`           | 14.4 / 54 m    | the road's lateral step, its track over its steps                                                                                    |
-| `LANE`                  | 6.4 m          | a lane's steps, `LANE_STEPS`, of `STEP_METRES`: half the road between its edge lines                                                 |
-| `LANE_STEPS`            | 24             | the road ROM's lateral steps a lane between the edge lines                                                                           |
-| `CENTRE_STEP`           | 32             | the road's centre, between steps 31 and 32                                                                                           |
-| `SPEED_ENTRY`           | 0              | the factory settings' shown speed (Average, km/h), 0x1F38's first factor                                                             |
-| `LAPS`                  | 4              | the factory settings' Goal (MAME's default): a race of four laps                                                                     |
-| `TEST`, `TEST_STRAIGHT` | 1, 66          | TEST's two long straights made 66 intervals each so that it closes (K, 2026-11-04)                                                   |
-| `MODELS`                | 0, 2, 3        | FUJI's, SUZUKA's and SEASIDE's models (K, 2026-11-04)                                                                                |
-| `ROAD_WIDTH`            | 12.8 m         | the road width a lap on its model keeps off itself by: its two lanes                                                                 |
-| `ROAD_STEP_PIXELS`      | 332 / 107 / 48 | the road ROM's steps 8 to 55 span 74 pixels at road line 20 and 406 at 127: a step's pixels a line                                   |
-| `BACKGROUND_BOTTOM`     | 3              | the background's last row, the screen's 127, three rows below the first below the horizon (the road vanishing at row 124.15)         |
-| `CRAFT_HEIGHT`          | 30 m           | the airship's and plane's lowest pixel's height at their 1:1 distance (K, 2026-11-05, provisional; K decides it in DEV)              |
-| `CRAFT_SCALE`           | 1/3            | the share of their size, distance and height above the original's eye they keep about its camera (K, 2026-11-05)                     |
-| `CAR_X_END`             | 32,767         | the player's x's word's end, where it stops either side of P: no instruction holds it ([its limits](#pole-position-iis-road-across)) |
+| Constant                | Value                           | Why                                                                                                                                  |
+| ----------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `TRACK_STEPS`           | 5, 58                           | the road ROM's steps of its track, from its kerbs' inner edges: its 54 steps are `TRACK_LANES` lanes, 14.4 m (K, 2026-12-08)         |
+| `STEP_METRES`           | 14.4 / 54 m                     | the road's lateral step, its track over its steps                                                                                    |
+| `LANE`                  | 6.4 m                           | a lane's steps, `LANE_STEPS`, of `STEP_METRES`: half the road between its edge lines                                                 |
+| `LANE_STEPS`            | 24                              | the road ROM's lateral steps a lane between the edge lines                                                                           |
+| `CENTRE_STEP`           | 32                              | the road's centre, between steps 31 and 32                                                                                           |
+| `SPEED_ENTRY`           | 0                               | the factory settings' shown speed (Average, km/h), 0x1F38's first factor                                                             |
+| `LAPS`                  | 4                               | the factory settings' Goal (MAME's default): a race of four laps                                                                     |
+| `TEST`, `TEST_STRAIGHT` | 1, 66                           | TEST's two long straights made 66 intervals each so that it closes (K, 2026-11-04)                                                   |
+| `OPEN_COURSES`          | 0, `pole-position-ii-fuji-open` | FUJI raised again with no model, a ring that need not close: Stage OL's trial (K, 2026-12-14)                                        |
+| `MODELS`                | 0, 2, 3                         | FUJI's, SUZUKA's and SEASIDE's models (K, 2026-11-04)                                                                                |
+| `ROAD_WIDTH`            | 12.8 m                          | the road width a lap on its model keeps off itself by: its two lanes                                                                 |
+| `ROAD_STEP_PIXELS`      | 332 / 107 / 48                  | the road ROM's steps 8 to 55 span 74 pixels at road line 20 and 406 at 127: a step's pixels a line                                   |
+| `BACKGROUND_BOTTOM`     | 3                               | the background's last row, the screen's 127, three rows below the first below the horizon (the road vanishing at row 124.15)         |
+| `CRAFT_HEIGHT`          | 30 m                            | the airship's and plane's lowest pixel's height at their 1:1 distance (K, 2026-11-05, provisional; K decides it in DEV)              |
+| `CRAFT_SCALE`           | 1/3                             | the share of their size, distance and height above the original's eye they keep about its camera (K, 2026-11-05)                     |
+| `CAR_X_END`             | 32,767                          | the player's x's word's end, where it stops either side of P: no instruction holds it ([its limits](#pole-position-iis-road-across)) |
 
 How wide its own car is at this scale is in its [research notes](research/pole-position-ii.md#scale-across).
 

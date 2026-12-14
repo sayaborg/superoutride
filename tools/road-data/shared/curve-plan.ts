@@ -29,6 +29,18 @@ export function curvePlan(intervals: readonly CurveInterval[], scale: number): P
 }
 
 /**
+ * A lap with no model from its curve table ([Plan from a curve
+ * table](../../../docs/original-road-data.md#plan-from-a-curve-table)): its intervals as they are, each its clock's
+ * length, and the turn scale that turns them once round, 2π over their values' sum times their lengths; with its
+ * length.
+ */
+export function onceRound(intervals: readonly CurveInterval[]) {
+  const turning = intervals.reduce((sum, { value, length }) => sum + value * length, 0);
+  const scale = (2 * Math.PI * Math.sign(turning)) / turning;
+  return { intervals, scale, length: intervals.reduce((sum, { length }) => sum + length, 0), report: {} };
+}
+
+/**
  * The plan of a road that closes no lap from its curve table: each value the pixels its original's farthest sky layer
  * turns over an interval of `length` metres, of `turn` pixels a turn, so that the road turns as the sky does; `sign` 1
  * where its original turns a positive value left, −1 where right. The table is not read round: its start and its end

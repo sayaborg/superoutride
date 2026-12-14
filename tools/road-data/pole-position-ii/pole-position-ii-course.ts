@@ -5,7 +5,7 @@
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { instruction } from '../cpu/program-words.js';
 import { limitBodies } from '../shared/limit-bodies.js';
-import { curvePlan, curveRuns } from '../shared/curve-plan.js';
+import { curvePlan, curveRuns, onceRound } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -36,6 +36,7 @@ import {
   LANE,
   LAPS,
   MODELS,
+  OPEN_COURSES,
   ROAD_STEP_PIXELS,
   ROAD_WIDTH,
   SPEED_ENTRY,
@@ -86,7 +87,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 21;
+export const POLE_POSITION_II_CONVERSION_VERSION = 22;
 
 /**
  * TEST's lap with its two long straights made `TEST_STRAIGHT` intervals each (K, 2026-11-04), the intervals added or
@@ -187,19 +188,21 @@ export function polePositionIIModelLaps(set: RomSet): { course: string; inputs: 
 }
 
 /**
- * Course `c`'s lap: TEST's from its own table, its intervals the clock's, turned once round; a course with a model, its
- * lap on its model as solved (`model-laps.json`), which must meet the rule. With its report's figures, and where each of
- * its table's intervals lies on it (`place`, TEST's `testLap`'s).
+ * Course `c`'s lap: TEST's from its own table, and an open course's (`open`) from its table as it is, each with no
+ * model; a course with a model, its lap on its model as solved (`model-laps.json`), which must meet the rule. With its
+ * report's figures, and where each of its table's intervals lies on it (`place`, TEST's `testLap`'s).
  */
-function courseLap(tables: readonly (readonly number[])[], c: number, metres: number, name: string) {
+function courseLap(tables: readonly (readonly number[])[], c: number, metres: number, name: string, open: boolean) {
   if (c === TEST) {
     const { values, place } = testLap(tables[c]!);
     if (values.length !== INTERVALS) throw new Error("TEST's lap lost intervals");
-    const turning = values.reduce((sum, v) => sum + v, 0) * metres;
-    const scale = (2 * Math.PI * Math.sign(turning)) / turning;
-    const intervals = values.map((value) => ({ value, length: metres }));
-    return { intervals, scale, length: INTERVALS * metres, report: {}, place };
+    return { ...onceRound(values.map((value) => ({ value, length: metres }))), place };
   }
+  if (open)
+    return {
+      ...onceRound(tables[c]!.map((value) => ({ value, length: metres }))),
+      place: (j: number) => ({ interval: j, kept: true }),
+    };
   return {
     ...courseOnModel(COURSE_IDS[c]!, name, lapInputs(tables, c, name)),
     place: (j: number) => ({ interval: j, kept: true }),
@@ -346,7 +349,10 @@ function craftReport(
   const behind = CAMERA_DEFINITION.focalLength / 40;
   const camera = path.aside((slot.s - behind + path.length) % path.length, slot.lateral);
   const craft = path.aside(at, 0);
-  const [dx, dy] = [craft.x - camera.x, craft.y - camera.y];
+  // A camera on the lap before the line's sees the craft from as far behind the line as the lap's end lies from it,
+  // the lap not closing in place on an open course.
+  const [end, line] = [path.aside(path.length, 0), path.aside(0, 0)];
+  const [dx, dy] = [craft.x - camera.x + (end.x - line.x), craft.y - camera.y + (end.y - line.y)];
   return {
     station: round3(at),
     distance: round1(Math.hypot(dx, dy)),
@@ -402,8 +408,14 @@ export function polePositionIICourses(set: RomSet) {
   const explosion = polePositionIIExplosion(p, pixelMetres, readObjectScales(p).get(PUDDLE)!, metres);
   for (const { image } of [...explosion.pictures, ...explosion.debrisPictures]) outputs.file(image.path, image.bytes);
   outputs.file(EXPLOSION_SCRIPT, explosion.script);
-  const courses = COURSE_IDS.map((id, c) => {
-    const { intervals, scale, length, report, place } = courseLap(tables, c, metres, names[c]!);
+  // The courses, and after them each open one, a course's own table raised with no model.
+  const raised = [
+    ...COURSE_IDS.map((id, c) => ({ id, c, open: false })),
+    ...[...OPEN_COURSES].map(([c, id]) => ({ id, c, open: true })),
+  ];
+  const courses = raised.map(({ id, c, open }) => {
+    const name = open ? `${names[c]!} OPEN` : names[c]!;
+    const { intervals, scale, length, report, place } = courseLap(tables, c, metres, names[c]!, open);
     const pieces = curvePlan(intervals, scale);
     // A road position's high word at its curve table position on the lap as laid: its interval's start and its share
     // of it, an interval TEST's lap took at its straight's start as laid.
@@ -479,7 +491,8 @@ export function polePositionIICourses(set: RomSet) {
       const turn = Math.floor(at / startLine.row) % two.length;
       return { from: station(at), to: station(at + startLine.row), bands: crossSection([palette(two[turn]!)]).bands };
     });
-    const sky = `${id}-sky`;
+    // An open course shows its course's sky.
+    const sky = `${COURSE_IDS[c]!}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     const limits = {
       left: [
@@ -495,8 +508,8 @@ export function polePositionIICourses(set: RomSet) {
     const laid = layCourse({
       radii: VERTICAL_RADII['pole-position-ii'],
       limit: GRADE_LIMIT,
-      id: names[c]!.toLowerCase(),
-      name: names[c]!,
+      id: name.toLowerCase().replace(' ', '-'),
+      name,
       lap,
       crossSection: across,
       limits,
@@ -520,10 +533,10 @@ export function polePositionIICourses(set: RomSet) {
     outputs.course(id, laid.document, palette(palettes[c]![0]!)[0]!);
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
-    if (tightest < leastLaneRadius) throw contractUnmet(`${names[c]}'s tightest arc is tighter than its lanes keep`);
+    if (tightest < leastLaneRadius) throw contractUnmet(`${name}'s tightest arc is tighter than its lanes keep`);
     return {
       course: `courses/${id}.course.json`,
-      name: names[c],
+      name,
       intervals: intervals.length,
       pieces: path.elements.length,
       length: round3(path.length),

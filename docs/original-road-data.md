@@ -489,7 +489,9 @@ read round as a loop (`curveRuns`): a run is the most intervals in turn of one s
 and a straight one of zeros, and the table's start parts no run. A course with no model takes its intervals' lengths
 from its clock (`metresAPosition`) and the turn scale that turns it once in its lap, 2π over its values' sum times its
 interval; a course with a model takes its runs' lengths and its turn scale from its model ([A lap on its
-model](#a-lap-on-its-model)). A road that closes no lap is not read round, its table's start and end parting it, and its
+model](#a-lap-on-its-model)). A trial OPEN course (Stage OL, K, 2026-12-14) is raised beside its course by the rule of no model,
+its heading closing in one round and its place and heights, as its table's, not ([a circuit need not
+close](content-and-gameplay.md#cut-lines-links-and-topology)). A road that closes no lap is not read round, its table's start and end parting it, and its
 turn scale is its original's farthest sky layer's (K, 2026-11-06): each value the pixels that layer turns over an
 interval, the scale 2π over a turn's pixels times the interval's length (`skyTurnPlan`), a turn the width over which
 that layer's picture goes round once, not its tile layer's, so that the road turns as the sky does, its sign, which way
