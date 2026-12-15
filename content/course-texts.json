@@ -248,6 +248,11 @@
       "description": "Monte Carlo's 1986 to 1996 layout, minus the new harbor chicane: Sainte Devote, Casino Square, the Loews hairpin, the tunnel, then flat out to Tabac, the pool and Rascasse."
     },
     {
+      "id": "final-lap-2-monaco-open",
+      "name": "FINAL LAP 2 MONACO OPEN",
+      "description": "A trial: MONACO's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
+    },
+    {
       "id": "final-lap-2-italy",
       "name": "FINAL LAP 2 ITALY",
       "description": "Monza's 1976 to 1993 layout, minus the Rettifilo and Roggia chicanes: flat out from the line through the Curva Grande to the Lesmos. Only the Ascari breaks the run to the Parabolica."

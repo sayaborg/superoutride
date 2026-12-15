@@ -19,7 +19,10 @@ export const MODELS: ReadonlyMap<number, string> = new Map([
  * course number and its id. Its table at the clock's intervals, turned once round a lap, its place and heights not
  * closed.
  */
-export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([[2, 'final-lap-2-italy-open']]);
+export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
+  [1, 'final-lap-2-monaco-open'],
+  [2, 'final-lap-2-italy-open'],
+]);
 /** USA's course number: an oval raised from its own table (K, 2026-11-04). */
 export const USA = 3;
 /**

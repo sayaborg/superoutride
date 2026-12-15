@@ -60,7 +60,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 26;
+export const FINAL_LAP_2_CONVERSION_VERSION = 27;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and

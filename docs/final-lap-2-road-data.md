@@ -191,6 +191,11 @@ its lap ending 415.7 m from its line; its heights its piece's at factor 1, no me
 2.80 m. It is 2,927.2 m round (ITALY's 0.508), of 67 pieces, its tightest arc 45.5 m, its steepest grade 9.2 %, in 2
 Sections; its places are its table's, its skies' pictures, boards and colors ITALY's.
 
+MONACO OPEN (`final-lap-2-monaco-open`), a second trial of Stage OL (K, 2026-12-15), is MONACO's table by the same rule,
+its lap ending 1,007.9 m from its line and 3.75 m above it. It is 2,927.2 m round (MONACO's 0.874), of 100 pieces, its
+tightest arc 19.9 m, its steepest grade 10.5 %, in 2 Sections; it does not cross itself within a lap. Its places are its
+table's, its skies' pictures, boards and colors MONACO's.
+
 JAPAN, MONACO and ITALY are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width its
 road's between its edge lines at its line (15.39 m) and its lanes' least radius by its lane there. FINAL LAP 2's JAPAN
 may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-11-04). The laps as solved
