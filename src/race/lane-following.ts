@@ -339,26 +339,19 @@ export function createLaneFollowing(
     readonly edges: (s: number) => { readonly left: number; readonly right: number };
     readonly ground: (s: number) => { readonly left: number; readonly right: number };
     readonly offset: PathOffset;
-    readonly lapLength: number | null;
     readonly speedBehind: (end: PlanEnd | null) => number;
   };
   /*
    * A side is taken while a vehicle alongside, or closing from behind, lies across the driver's way to lateral `to`: on
    * that side of the driver, no farther out than half the two widths beyond it.
    */
-  const taken = (
-    self: VehicleSighting,
-    sightings: readonly VehicleSighting[],
-    lapLength: number | null,
-    to: number,
-  ) => {
+  const taken = (self: VehicleSighting, sightings: readonly VehicleSighting[], to: number) => {
     const from = self.l,
       toward = Math.sign(to - from);
     if (toward === 0) return false;
     for (const other of sightings) {
       if (other === self || other.standing) continue;
-      let ds = other.s - self.s;
-      if (lapLength !== null) ds -= Math.round(ds / lapLength) * lapLength;
+      const ds = other.s - self.s;
       const halfLengths = (self.length + other.length) / 2;
       if (ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
       const halfWidths = (self.width + other.width) / 2;
@@ -396,15 +389,15 @@ export function createLaneFollowing(
     return { value, ground, object, speed, blocker: speed < free ? aheadSighting : null };
   };
   /*
-   * The offset from the racing line the driver `self`, which drives the line, heads for (`target`). Yielding and giving
-   * room (`priorTarget`) come first and give the original path; without them it is the line. The avoiding rule then
+   * The offset from the racing line the driver `self`, which drives the line, heads for (`target`). Giving room
+   * (`priorTarget`) comes first and gives the original path; without them it is the line. The avoiding rule then
    * keeps the original path while nothing on it holds the plan below its speed without a vehicle ahead. Else it weighs
-   * the original path, the current one (the target it heads for, unless yielding or giving room holds it) and each side
+   * the original path, the current one (the target it heads for, unless giving room holds it) and each side
    * of whatever blocks a path it weighs, the sides of what blocks those in turn, each object's once: beside it by half
    * the two widths plus `clearance`, outside both its lateral and the lateral it heads for, at the resolution outward.
    * A side is open within the road's edge margin beside a vehicle, within the ground inside the course limits beside a
    * fixed object, while no vehicle alongside or closing from behind takes it. A driver that does not pass (traffic of
-   * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows. A
+   * the racing line), or that gives room, weighs only fixed objects' sides: behind a vehicle it follows. A
    * side that a standing object blocks is no choice, since there the driver would only stop, though that object's sides
    * are weighed in turn; the original and the current path always are choices. Among the choices within `passingMargin`
    * of the fastest it keeps the one nearest its target, the left on a tie. While it moves to a target other than the
@@ -412,8 +405,7 @@ export function createLaneFollowing(
    * over. Beside a standing object it reaches the side half the two lengths before it; beside a vehicle it moves over
    * its usual blend length. `line` is the racing line's lateral and `path` the driver's path now, `edges` the road's
    * edges and `ground` the ground inside the course limits, `offset` the driver's path offset, whose memory of vehicles
-   * alongside this updates, `lapLength` is a circuit's lap (null elsewhere), and `speedBehind` gives the driver's plan
-   * behind a vehicle ahead.
+   * alongside this updates, and `speedBehind` gives the driver's plan behind a vehicle ahead.
    */
   const offsetTarget = (
     intent: LaneIntent,
@@ -421,7 +413,7 @@ export function createLaneFollowing(
     sightings: readonly VehicleSighting[],
     options: Options,
   ): Readonly<typeof target> => {
-    const { line, edges, ground, offset, lapLength, speedBehind } = options;
+    const { line, edges, ground, offset, speedBehind } = options;
     const { resolution, passingMargin, edgeClearance } = CONDUCT;
     const prior = priorTarget(intent, self, sightings, options);
     const free = speedBehind(null);
@@ -458,7 +450,7 @@ export function createLaneFollowing(
         if (has(value, blocker.standing)) continue;
         const to = line(blocker.s) + value;
         const { left, right } = (blocker.standing ? ground : edges)(blocker.s);
-        if (to < left + margin || to > right - margin || taken(self, sightings, lapLength, to)) continue;
+        if (to < left + margin || to > right - margin || taken(self, sightings, to)) continue;
         weighed.push(weigh(self, sightings, options, free, value, blocker.standing, blocker));
       }
     }
@@ -483,8 +475,8 @@ export function createLaneFollowing(
     return target;
   };
   /*
-   * The offset yielding or giving room gives the driver `self`, within the road's edge margin, the first that applies;
-   * null when neither does. Sets `candidate` to read the line and the road's edges.
+   * The offset giving room gives the driver `self`, within the road's edge margin; null when it does not apply. Sets
+   * `candidate` to read the line and the road's edges.
    */
   const priorTarget = (
     intent: LaneIntent,
@@ -492,7 +484,7 @@ export function createLaneFollowing(
     sightings: readonly VehicleSighting[],
     options: Options,
   ): number | null => {
-    const { line, path, edges, offset, lapLength } = options;
+    const { line, path, edges, offset } = options;
     const { alongside } = offset;
     const { edgeClearance } = CONDUCT;
     const clearance = (other: VehicleSighting) => clearanceOf(self, other);
@@ -502,37 +494,16 @@ export function createLaneFollowing(
       const margin = self.width / 2 + edgeClearance;
       return Math.min(right - margin, Math.max(left + margin, l));
     };
-    // Another vehicle's station from the driver's, and how many laps it leads by on a circuit.
-    const relative = (other: VehicleSighting) => {
-      const difference = other.s - self.s;
-      if (lapLength === null) return { ds: difference, laps: 0 };
-      const laps = Math.round(difference / lapLength);
-      return { ds: difference - laps * lapLength, laps };
-    };
     const here = line(self.s);
     candidate.at = intent.at;
     candidate.line = line;
     candidate.edges = edges;
     candidate.margin = self.width / 2 + edgeClearance;
-    // 1. Yielding: a competitor leading by a lap or more, closing from behind: aside, away from its path, until it has
-    // passed.
-    for (const other of sightings) {
-      if (other === self || other.standing) continue;
-      const { ds, laps } = relative(other);
-      const halfLengths = (self.length + other.length) / 2;
-      if (laps < 1 || ds >= halfLengths || ds <= -(halfLengths + other.speed * followSeconds)) continue;
-      if (ds < -halfLengths && other.speed <= self.speed) continue;
-      const away =
-        other.target >= here
-          ? Math.min(here, other.target - clearance(other))
-          : Math.max(here, other.target + clearance(other));
-      return within(self.s, away) - here;
-    }
-    // 2. Giving room: away from each vehicle alongside that came alongside first, never toward it.
+    // Giving room: away from each vehicle alongside that came alongside first, never toward it.
     let room: number | null = null;
     for (const other of sightings) {
       if (other === self || other.standing) continue;
-      const { ds } = relative(other);
+      const ds = other.s - self.s;
       if (Math.abs(ds) >= (self.length + other.length) / 2) {
         alongside.delete(other);
         continue;

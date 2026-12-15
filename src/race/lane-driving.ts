@@ -41,14 +41,12 @@ export function createLaneDriving(options: {
   readonly laneField: ReturnType<typeof createCourseLaneField>;
   readonly roadsideObjects: ReturnType<typeof createRoadsideObjects>;
   readonly bodies: readonly PresentVehicle[];
-  /** A circuit's lap length, by which drivers tell a competitor's lead in laps; null on other courses. */
-  readonly lapLength: number | null;
   /** Takes the racing line at station s from lateral l into `offset`, as a driver on the grid does. */
   readonly takeLine: (intent: LaneIntent, s: number, l: number, offset: PathOffset) => PathOffset;
   /** Metres: how far beyond the foremost present vehicle drivers see standing objects, the farthest any driver plans. */
   readonly sightAhead: number;
 }) {
-  const { road, window, laneField, roadsideObjects, bodies, lapLength, takeLine, sightAhead } = options;
+  const { road, window, laneField, roadsideObjects, bodies, takeLine, sightAhead } = options;
   // Drivers follow and change lanes over the race's sightings of the present vehicles.
   const following = createLaneFollowing(laneField, window);
   const sightings: VehicleSighting[] = [];
@@ -148,7 +146,7 @@ export function createLaneDriving(options: {
   const line = (s: number) => laneField.targetL(s, lineIntent);
   /*
    * A racing line driver's input: its plan along its path, which the vehicle ahead on it constrains, and the offset it
-   * heads for by yielding, giving room and the avoiding rule. A new offset, at the offset resolution, or a change
+   * heads for by giving room and the avoiding rule. A new offset, at the offset resolution, or a change
    * between the road's edge margin and the ground inside the course limits that holds it, blends from the path's offset
    * here over the blend length, or the length to the station the rule asks it to be reached by; the driver's path is
    * then a new function, since the driver caches by path, and its sighting heads for the new path at once.
@@ -174,7 +172,6 @@ export function createLaneDriving(options: {
       edges: (station) => laneField.roadEdges(station),
       ground: (station) => laneField.groundEdges(station),
       offset,
-      lapLength,
       speedBehind: (end) => speedBefore(driven, plan.free, end),
     });
     const next = Math.round(target.value / resolution) * resolution;

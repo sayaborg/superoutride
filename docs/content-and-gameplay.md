@@ -1642,7 +1642,7 @@ station as its terminal.
 
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
 itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and the
-rules among vehicles, how it drives with the others (the gap to the vehicle ahead, avoiding by path offsets, yielding,
+rules among vehicles, how it drives with the others (the gap to the vehicle ahead, avoiding by path offsets,
 giving room, merging; their values `CONDUCT`). The rules among vehicles read a driver only through its terms
 (`DriverTerms`): how far ahead it plans (`lookahead`), the speed its plan allows now before an end (`endSpeedSquared`,
 the constraint below), and the steering path it takes toward another lateral and how far that reaches
@@ -1719,25 +1719,23 @@ without a vehicle ahead and meets no other vehicle.
 
 #### Path offsets
 
-A driver of the racing line, except a reference run, sets the offset of its path from the line at each plan. Yielding
-and giving room come first: the first that applies gives the original path; without them the original path is the line.
-The avoiding rule then decides the target (K, 2026-12-02). On a circuit, stations and laps compare over the lap length.
+A driver of the racing line, except a reference run, sets the offset of its path from the line at each plan. Giving
+room comes first: where it applies it gives the original path; without it the original path is the line. The avoiding
+rule then decides the target (K, 2026-12-02). Drivers compare stations along the route, as contact and drawing do
+(K, 2026-12-14): a competitor a lap ahead is a lap away.
 
-1. Yielding: a competitor closing from behind (within its speed times `followSeconds` behind, faster than the driver)
-   or alongside that leads the driver by a lap or more: the driver moves to the side of the line away from the lateral
-   that competitor is heading for, at least half the two widths plus `clearance` (0.5 m) from it, until it has passed.
-2. Giving room: a vehicle alongside, its footprint overlapping the driver's lengthwise, that came alongside before the
-   driver did (it was ahead when they came alongside, so the one that came alongside first keeps its line): the
-   driver's path keeps at least half the two widths plus `clearance` from that vehicle's lateral, moving away from it
-   and never toward it.
+Giving room: a vehicle alongside, its footprint overlapping the driver's lengthwise, that came alongside before the
+driver did (it was ahead when they came alongside, so the one that came alongside first keeps its line): the driver's
+path keeps at least half the two widths plus `clearance` (0.5 m) from that vehicle's lateral, moving away from it and
+never toward it.
 
 Avoiding. A path's speed is the speed the driver's plan allows behind the vehicle ahead on that path (the nearest
 vehicle or standing object ahead that occupies it or that the driver's steering path into it meets, as the vehicle ahead
 is judged; the current curve speeds serve); what blocks a path is that vehicle ahead, when it holds the path's speed
 below the plan without a vehicle ahead. While nothing blocks the original path, the driver takes it once its move to its
 target is over, or when its target is the original path; until then, and whenever the original path is blocked, it
-weighs paths at constant offsets: the original path, the current one (the target it heads for, unless yielding or giving
-room applies, whose offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what
+weighs paths at constant offsets: the original path, the current one (the target it heads for, unless giving room
+applies, whose offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what
 blocks those in turn, each blocker's sides once. A side lies beside its blocker at the blocker's station by half the two
 widths plus `clearance`, outside both the lateral a vehicle is at and the lateral it is heading for, as an offset from
 the line at the resolution rounded outward; paths of the same offset are weighed once. A side is open while it lies
@@ -1745,7 +1743,7 @@ within its range there, beside a vehicle the road's edge margin and beside a sta
 course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
 wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
 side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A driver that does
-not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
+not pass (traffic of the racing line), and one that gives room, weighs only standing objects' sides: behind a
 vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short
 of that object, whose own sides are weighed in turn; the original and the current path always are choices. Of the
 choices within `passingMargin` (0.15 m/s) of the fastest, the driver takes the one nearest its target, the left on a

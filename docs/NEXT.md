@@ -177,7 +177,9 @@ shape closes; so does this game, as a trial.
 - OL-3c, done: BRAZIL OPEN. Then K's DEV check. WE-7 waits for this trial. The
   figure-eight courses (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN, CONTINENTAL CIRCUS's JAPAN) are reported, not
   raised: a lap that turns none cannot be turned once round.
-- OL-L: the drivers' lane choice by route station alone, its changed driving reported.
+- OL-L, a draft PR awaiting K's word: the drivers' lane choice by route station alone. Of every course's field run (11
+  rivals, 300 s), only CONTINENTAL CIRCUS SPAIN's changes: its player's run driver sticks at 1,957 m in both, and the
+  old lap-modulo sighting of rivals a lap ahead freed it at 156 s.
 
 ## Stage WE — WEC LE MANS 24
 
