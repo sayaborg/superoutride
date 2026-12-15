@@ -134,6 +134,11 @@ model, as TEST's but no interval moved: each interval the clock's, its turn scal
 closes and its place does not, its lap ending 992.6 m from its line. It is 3,003.7 m round (FUJI's 0.706), of 93
 pieces, its tightest arc 42.0 m, in 3 Sections; its places are its table's intervals, its sky and boards FUJI's.
 
+SEASIDE OPEN (`pole-position-ii-seaside-open`), a second trial of Stage OL (K, 2026-12-15), is SEASIDE's table by the
+same rule, its lap ending 530.9 m from its line. It is 3,003.7 m round (SEASIDE's 0.865), of 154 pieces, its tightest
+arc 16.8 m, in 3 Sections; it crosses itself twice within a lap, at one height, its passages 1,140 m and 172 m apart on
+its route. Its places are its table's intervals, its sky and boards SEASIDE's.
+
 FUJI, SUZUKA and SEASIDE are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width two
 lanes, 12.8 m, and its lanes' least radius 10.41 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
 differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn

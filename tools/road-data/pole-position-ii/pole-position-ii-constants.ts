@@ -61,7 +61,10 @@ export const ROAD_WIDTH = 2 * LANE;
  * The courses raised again with no model as rings that need not close (Stage OL, K, 2026-12-14), a trial: each its
  * course number and its id. Its table at the clock's intervals, turned once round a lap, its place not closed.
  */
-export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([[0, 'pole-position-ii-fuji-open']]);
+export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
+  [0, 'pole-position-ii-fuji-open'],
+  [3, 'pole-position-ii-seaside-open'],
+]);
 /** TEST's course number, and its two long straights made 66 intervals each (K, 2026-11-04). */
 export const TEST = 1;
 export const TEST_STRAIGHT = 66;
