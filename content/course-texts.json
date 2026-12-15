@@ -13,6 +13,11 @@
       "description": "A trial: FUJI's table as the game reads it, at the clock's lengths and turning once a lap, its lap not closing in place."
     },
     {
+      "id": "pole-position-ii-fuji-sky",
+      "name": "POLE POSITION II FUJI SKY",
+      "description": "A trial: FUJI's table as the game reads it, at the clock's lengths and turning as its sky turns, its lap closing neither in place nor in heading."
+    },
+    {
       "id": "pole-position-ii-test",
       "name": "POLE POSITION II TEST",
       "description": "The TEST track: an Indy-style oval with four left turns and two long straights. Race under the arch while a biplane tows its banner overhead. Watch for the puddles!"

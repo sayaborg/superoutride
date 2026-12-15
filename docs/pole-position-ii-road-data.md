@@ -139,6 +139,13 @@ same rule, its lap ending 530.9 m from its line. It is 3,003.7 m round (SEASIDE'
 arc 16.8 m, in 3 Sections; it crosses itself twice within a lap, at one height, its passages 1,140 m and 172 m apart on
 its route. Its places are its table's intervals, its sky and boards SEASIDE's.
 
+FUJI SKY (`pole-position-ii-fuji-sky`), a trial of Stage OL (K, 2026-12-15), is FUJI OPEN turned as its background
+turns (`skyTurned`): its background's scroll, the high word of $8180, gains each frame the curve, negated, times the
+speed's high word, at most 255, shifted left 6 (the first program's 0x1D16 to 0x1D3A), while the road position gains the
+speed's long over 8, so that an interval turns it 2 pixels a value (`skyPixelsAValue`), its panorama's 2,048 a turn.
+Its lap turns 632.1°, so that it ends 525.7 m from its line and 87.9° from its heading there. It is 3,003.7 m round,
+its tightest arc 23.9 m, in 5 Sections; it crosses itself seven times within a lap, at one height.
+
 FUJI, SUZUKA and SEASIDE are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width two
 lanes, 12.8 m, and its lanes' least radius 10.41 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
 differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn

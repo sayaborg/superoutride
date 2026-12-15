@@ -176,7 +176,10 @@ shape closes; so does this game, as a trial.
 - OL-3b, done: ITALY OPEN.
 - OL-3c, done: BRAZIL OPEN.
 - OL-4 (K, 2026-12-15), courses to compare: CONTINENTAL CIRCUS MONACO OPEN (done), FINAL LAP 2 MONACO OPEN (done), POLE
-  POSITION II SEASIDE OPEN (done), by OL-3's rule. Then K's DEV check. WE-7 waits for this trial. The
+  POSITION II SEASIDE OPEN (done), by OL-3's rule.
+- OL-5 (K, 2026-12-15), the same courses turned as their skies turn: POLE POSITION II FUJI SKY. FINAL LAP 2 MONACO
+  SKY is not raised: its arcs at the table's 2,252.6 to 2,549.9 m are tighter than its lanes keep (10.35 m against
+  11.71 m), and no cut parts its passages. Then K's DEV check. WE-7 waits for this trial. The
   figure-eight courses (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN, CONTINENTAL CIRCUS's JAPAN) are reported, not
   raised: a lap that turns none cannot be turned once round.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.

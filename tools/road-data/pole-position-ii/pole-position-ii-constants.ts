@@ -65,6 +65,11 @@ export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
   [0, 'pole-position-ii-fuji-open'],
   [3, 'pole-position-ii-seaside-open'],
 ]);
+/**
+ * The courses raised as their open courses are but turned as their original's sky turns (Stage OL, K, 2026-12-15), a
+ * trial: each its course number and its id. Its heading, too, not closed.
+ */
+export const SKY_COURSES: ReadonlyMap<number, string> = new Map([[0, 'pole-position-ii-fuji-sky']]);
 /** TEST's course number, and its two long straights made 66 intervals each (K, 2026-11-04). */
 export const TEST = 1;
 export const TEST_STRAIGHT = 66;

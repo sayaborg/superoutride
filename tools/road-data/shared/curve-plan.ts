@@ -41,6 +41,16 @@ export function onceRound(intervals: readonly CurveInterval[]) {
 }
 
 /**
+ * A lap turned as its original's farthest sky layer turns (Stage OL, K, 2026-12-15), a trial: its table's `values` as
+ * they are, each an interval of `length` metres, its clock's, a value turning that layer `pixels` over an interval, of
+ * `turn` pixels a turn, so that the lap turns as the sky does, its heading not closing; with its length.
+ */
+export function skyTurned(values: readonly number[], length: number, pixels: number, turn: number) {
+  const intervals = values.map((value) => ({ value, length }));
+  return { intervals, scale: (pixels * 2 * Math.PI) / (turn * length), length: values.length * length, report: {} };
+}
+
+/**
  * The plan of a road that closes no lap from its curve table: each value the pixels its original's farthest sky layer
  * turns over an interval of `length` metres, of `turn` pixels a turn, so that the road turns as the sky does; `sign` 1
  * where its original turns a positive value left, −1 where right. The table is not read round: its start and its end
