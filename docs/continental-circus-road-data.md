@@ -73,6 +73,12 @@ It is 8,651.3 m round (BRAZIL's 1.784), of 28 pieces, its tightest arc 37.0 m, i
 it crosses itself three times, its passages 1.2 m, 3.3 m and 40.9 m apart in height. Its places are its table's,
 its sky, things, bands and colors BRAZIL's.
 
+MONACO OPEN (`continental-circus-monaco-open`), a second trial of Stage OL (K, 2026-12-15), is MONACO's table by the same
+rule, its lap ending 976.8 m from its line and 0.0001 m below it, times its lens ratio at that position (0.802). It is
+6,558.1 m round (MONACO's 1.968), of 39 pieces, its tightest arc 25.6 m, its steepest grade 10.0 %, in 2 Sections; it
+crosses itself once, its passages 10.2 m apart in height. Its places are its table's, its tunnel's zone and mouths
+among them, its sky, things, bands and colors MONACO's.
+
 ### Its heights
 
 Its heights are the main program's 3D road (`continental-circus-heights`), whole hills along a lap: a hill record's shape,

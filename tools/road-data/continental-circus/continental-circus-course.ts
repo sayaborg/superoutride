@@ -78,7 +78,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 18;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 19;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -88,7 +88,10 @@ export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-
  * course number and its id. Its curve table at the clock's positions, turned once round a lap, its place and heights
  * not closed.
  */
-const OPEN_COURSES: ReadonlyMap<number, string> = new Map([[0, 'continental-circus-brazil-open']]);
+const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
+  [0, 'continental-circus-brazil-open'],
+  [3, 'continental-circus-monaco-open'],
+]);
 
 /**
  * Each course's model, K's course sources' layout of the circuit the original drew (K, 2026-11-06), by the program's
