@@ -23,6 +23,7 @@ import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
+import { isKerb } from '../shared/ground-material.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
@@ -495,11 +496,30 @@ export function chaseHqCourses(set: RomSet) {
     }
     const path = new CoursePath(pieces);
     const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
-    // A color of the road's in a set (a change's road palette entry).
-    const color = (c: RoadColor, set: SkyChange) => {
+    // Its edges' material by record: a kerb's where its edge's colors over the lit banks are a kerb's against its body's
+    // (`isKerb`), in its road palette entry, the same in a tunnel; the dirt road's its own.
+    const kerbs = new Map<number, boolean>();
+    const kerbIn = (palette: number) => {
+      if (!kerbs.has(palette)) {
+        const of = (pick: (b: (typeof picture.banks)[number]) => RoadColor) =>
+          picture.banks.map((b) => color(pick(b), palette));
+        kerbs.set(
+          palette,
+          isKerb(
+            of((b) => b.edge[0]!),
+            of((b) => b.body),
+          ),
+        );
+      }
+      return kerbs.get(palette)!;
+    };
+    const edgeMaterial = (r: ChaseHqRecord): Material =>
+      dirtRecord(r) ? roadMaterial(r) : kerbIn(r.palette) ? 'KERB' : roadMaterial(r);
+    // A color of the road's in a road palette entry (a change's).
+    const color = (c: RoadColor, palette: number) => {
       if ('stage' in c) return picture.stageColors(stage)[c.stage]!;
       if ('fixed' in c) return c.fixed;
-      const p = readRoadPalette(main, set.palette);
+      const p = readRoadPalette(main, palette);
       return [...p.body, ...p.ground][c.road]!;
     };
     // A Section's centre lane, which the Link before it continues: the first of c, d, b, e, a and f wide all the way
@@ -589,11 +609,11 @@ export function chaseHqCourses(set: RomSet) {
       (part: Part, place: Place) =>
       (set: SkyChange): readonly number[] =>
         place === 'dirt'
-          ? picture.banks.map(() => color(picture.dirt, set))
+          ? picture.banks.map(() => color(picture.dirt, set.palette))
           : (place === 'dark' ? picture.dark : picture.banks).map((b) =>
               color(
                 part === 'edge' ? b.edge[0]! : part === 'body' ? b.body : part === 'ground' ? b.ground : b.pens[part]!,
-                set,
+                set.palette,
               ),
             );
     // A band's part's Strips over stations `[a, b]` of a Section on road `road`, cut where its places change, each in
@@ -936,6 +956,8 @@ export function chaseHqCourses(set: RomSet) {
           [present[0]!, present.at(-1)!],
           across,
           drawn ? { from: at(twoRoads[0]), to: at(twoRoads[1]) } : undefined,
+          [],
+          edgeMaterial,
         );
         // Its road's bands, striped, an edge the picture of two roads colors its material alone.
         const bandStrips = bands.pieces.flatMap((q) => {

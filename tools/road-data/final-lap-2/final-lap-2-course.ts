@@ -53,6 +53,7 @@ import { paletteName } from '../shared/pixel-grid.js';
 import { COURSE_IDS, RINGS } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
 import { frontWords, sectionFronts } from './final-lap-2-front-sections.js';
+import { stageGround } from '../shared/ground-material.js';
 import { joinedChanges } from '../shared/color-stretches.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
@@ -75,19 +76,29 @@ function fromLine<T extends CurveInterval>(intervals: readonly T[], line: number
   ];
 }
 
-/** The road across of course `c`: its picture's first row. */
-function courseAcross(p: FinalLap2, c: number, tiles: Uint8Array, palette: readonly number[], metres: number) {
-  return crossSection(p, readRoadStep(p, c, 0)[0]!, tiles, palette, metres);
+/** The road across of course `c`, named `name`: its picture's first row, its ground's material by its color. */
+function courseAcross(
+  p: FinalLap2,
+  c: number,
+  name: string,
+  tiles: Uint8Array,
+  palette: readonly number[],
+  metres: number,
+) {
+  return crossSection(p, readRoadStep(p, c, 0)[0]!, tiles, palette, metres, (color) =>
+    stageGround('final-lap-2', name, 'left', color),
+  );
 }
 
 /**
- * The road across under its surface: its bands of one material joined, each in its widest band's colors.
+ * The road across under its surface: its bands of one material joined, each in its widest band's colors; the
+ * picture's ground, its first band, joined with none (its material may be the road's, as MONACO's is).
  */
 function byMaterial(bands: readonly Band[]): Band[] {
   const out: { band: Band; widest: Band }[] = [];
   for (const band of bands) {
     const last = out.at(-1);
-    if (last && last.band.material === band.material) {
+    if (last && out.length > 1 && last.band.material === band.material) {
       last.band = { ...last.band, right: band.right };
       if (band.right - band.left > last.widest.right - last.widest.left) last.widest = band;
     } else out.push({ band, widest: band });
@@ -346,7 +357,7 @@ export function finalLap2Courses(set: RomSet) {
   const fronts: AccountCourses['fronts'][number][] = [];
   const courses = COURSE_IDS.map((id, c) => {
     const name = names[c]!;
-    const across = courseAcross(p, c, tiles, palette, metres);
+    const across = courseAcross(p, c, name, tiles, palette, metres);
     // Its lap from its table, each interval the clock's, each ring turned once round.
     const lap = lapRings(
       tables[c]!.map((value) => ({ value, length: interval })),
@@ -398,7 +409,7 @@ export function finalLap2Courses(set: RomSet) {
     const limits = {
       left: lapLine(movedOver(stepLimits.map((l) => l.left * lateral)), station, length),
       right: lapLine(movedOver(stepLimits.map((l) => l.right * lateral)), station, length),
-      ground: 'SAND' as const,
+      ground: across.bands[0]!.material,
     };
     const objects = [
       ...scenery[c]!.map((o) => {

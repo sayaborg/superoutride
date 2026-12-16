@@ -139,8 +139,9 @@ export function spanLimits(
   };
 }
 
-/** A record's road material: its dirt road's `DIRT`, else `ASPHALT`. */
-export const roadMaterial = (record: ChaseHqRecord): Material => (record.kind === DIRT_ROAD ? 'DIRT' : 'ASPHALT');
+/** A record's road material: its dirt road's `PACKED_DIRT`, else `ASPHALT`. */
+export const roadMaterial = (record: ChaseHqRecord): Material =>
+  record.kind === DIRT_ROAD ? 'PACKED_DIRT' : 'ASPHALT';
 
 /** Whether a record is a tunnel's (its event 3), dark, or the dirt road's (its kind 6). */
 export const darkRecord = (record: ChaseHqRecord) => record.event === TUNNEL;
@@ -148,8 +149,9 @@ export const dirtRecord = (record: ChaseHqRecord) => record.kind === DIRT_ROAD;
 
 /**
  * The ground's material along the course, the same each side as the program draws it: each record's road palette
- * entry's ground colors (`groundColors`) by the shared rule, where it changes, from its record's start; a stretch
- * whose two colors differ in material, or of `WATER` (no water lies beside CHASE H.Q.'s roads), stops the conversion.
+ * entry's two ground colors (`groundColors`) by the shared rule (`groundMaterial`), where it changes, from its record's
+ * start; a tunnel's the same, its palette's lit colors; one of `WATER` (no water lies beside CHASE H.Q.'s roads) stops
+ * the conversion.
  */
 export function groundAlong(
   records: readonly ChaseHqRecord[],
@@ -157,11 +159,9 @@ export function groundAlong(
 ): GroundAlong {
   const runs: [number, Material][] = [];
   records.forEach((r, i) => {
-    const [a, b] = groundColors(r.palette).map(groundMaterial);
-    if (a !== b)
-      throw romDiffers(`The road palette entry 0x${r.palette.toString(16)}'s ground colors differ in material`);
+    const a = groundMaterial(groundColors(r.palette));
     if (a === 'WATER') throw romDiffers(`The road palette entry 0x${r.palette.toString(16)}'s ground reads as water`);
-    if (runs.at(-1)?.[1] !== a) runs.push([i * RECORD_METRES, a!]);
+    if (runs.at(-1)?.[1] !== a) runs.push([i * RECORD_METRES, a]);
   });
   return { left: runs, right: runs };
 }
@@ -187,7 +187,7 @@ export interface BandPiece {
 /**
  * A Section's road bands, left to right: its left edge, its body over its lanes and its right edge, `edge` metres
  * beyond them (the lanes `first` and `last` its outermost the Section writes, or the sides `across`), each its records'
- * road material (a station before the first record the first's): its pieces cut where the material changes and at
+ * road material, the edges' `edgeMaterial` (a kerb's, `KERB`; a station before the first record the first's): its pieces cut where the material changes and at
  * `cuts`, and the edges where `twoRoads` begins and ends, over which the picture of two roads colors them; the edges its
  * outermost bands, which the ground reaches out from.
  */
@@ -201,6 +201,7 @@ export function spanBands(
   across?: readonly [number, number],
   twoRoads?: Span,
   cuts: readonly number[] = [],
+  edgeMaterial: (record: ChaseHqRecord) => Material = roadMaterial,
 ) {
   // The body's sides: its outermost lanes' edges, or `across`, metres right of P, where the picture is not the lanes'.
   const [left, right]: readonly [Lateral, Lateral] = across ?? [
@@ -216,7 +217,11 @@ export function spanBands(
   const within = (s: number) => s > span.from + 1e-9 && s < span.to - 1e-9;
   const materialCuts: number[] = [];
   for (let i = Math.max(0, Math.floor(span.from / RECORD_METRES + 1e-9)) + 1; i * RECORD_METRES < span.to - 1e-9; i++)
-    if (roadMaterial(records[i]!) !== roadMaterial(records[i - 1]!)) materialCuts.push(i * RECORD_METRES);
+    if (
+      roadMaterial(records[i]!) !== roadMaterial(records[i - 1]!) ||
+      edgeMaterial(records[i]!) !== edgeMaterial(records[i - 1]!)
+    )
+      materialCuts.push(i * RECORD_METRES);
   const bounds = (k: number) =>
     [
       ...new Set([
@@ -236,7 +241,7 @@ export function spanBands(
       to: at[j + 1]!,
       left: laterals[band]![0],
       right: laterals[band]![1],
-      material: roadMaterial(record(from)),
+      material: band === 1 ? roadMaterial(record(from)) : edgeMaterial(record(from)),
       pictured: band !== 1 && pictured(from, at[j + 1]!),
     }));
   });
@@ -244,7 +249,7 @@ export function spanBands(
   const r = record(span.from);
   const set = BITS.map((bit, k) => ((drawnMask(sub, r) >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
   const [l, rr] = [(set[0]! - CENTRE) * scale.lane, (set.at(-1)! - CENTRE + 1) * scale.lane];
-  const band = (from: number, to: number): Band => ({ left: from, right: to, colors: [], material: roadMaterial(r) });
+  const band = (from: number, to: number): Band => ({ left: from, right: to, colors: [], material: edgeMaterial(r) });
   return {
     pieces,
     outermost: [

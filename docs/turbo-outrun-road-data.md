@@ -210,13 +210,15 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   colors](outrun-road-data.md#course-documents)) from each course's GO along P, where the phase word is 0 again: the
   sub program reads OUTRUN's stripe table from S 0x1A08. The next stage's colors come in over its change (Skies, [Sky
   baking](original-road-data.md#sky-baking)), the leg's first stage's at the course's.
-- **Materials.** ASPHALT under both roads (each centre ± 250 units, its edge bands, its kerbs, among it; K, 2026-12-09),
-  and between them where the ground there is narrow ([Two roads](original-road-data.md#two-roads)); SAND beyond the
+- **Materials.** ASPHALT under both roads (each centre ± 250 units, its edge bands among it),
+  and between them where the ground there is narrow ([Two roads](original-road-data.md#two-roads)); the ground's material, each stage's by its ground's colors ([The ground beside the road](original-road-data.md#the-ground-beside-the-road);
+  ATLANTA `SAND`, NEW YORK, CHICAGO and LOS ANGELES `ASPHALT` by K's table), beyond the
   outermost lanes to the car's [lateral limit](original-road-data.md#the-ground-beside-the-road), 500 units from its
   road's centre, 286 units (7.101 m) beyond the outermost lanes. The limit is OUTRUN's rule: 0x16266, called each tick
   from 0x157A4, holds the car's x (0x260050) within the word it adds at 0x16274, 0x1DDF6 (500), of its road's centre,
   with no narrower limit while the roads part. The instruction is encrypted, so the tool writes its address
-  (`LATERAL_LIMIT`) and reads the word, a plain table entry, from the ROMs. Both are K's decision (2026-10-25).
+  (`LATERAL_LIMIT`) and reads the word, a plain table entry, from the ROMs. The limit is K's decision (2026-10-25). An edge band
+  beyond the lanes is `KERB` on the stages whose edge stripes are two colors, neither the surface's ([Kerbs](original-road-data.md#kerbs)).
 - **Sections.** One a stage, joined by lane b, each from where the stage before it ends. Each is cut again where its
   road comes near itself ([the Sections' cuts](original-road-data.md#sections-cuts)); the cut ones are `<stage>-2` on. 5, 6, 6 and 7 Sections.
 - **Gates.** The grids by [the grid's rule](original-road-data.md#the-grid), on lanes a and b: the car grid's first
@@ -285,7 +287,7 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   edge (K, 2026-10-26), whatever its collision class: its shape is decided by the drawing routine, its hit by the ROM
   class (K, 2026-12-11). The puddles (0x274DA, 892), the patches (0x27872, 1,133), the pebbles (0x27840, 474) and the
   grass and stones (0x27570, 377) lie ([Lying boards](original-road-data.md#lying-boards)): under them is the road's
-  `ASPHALT` (K, 2026-10-25).
+  `ASPHALT` or the ground's material.
 - **Body.** What the original's car hits with a push (classes 0 and 1) has a body, standing or lying; what only makes
   an effect or a skid has none (K, 2026-10-26; K, 2026-12-11). A kind's collision class, its record's word at offset 10 (read from the ROMs), chooses its handler in
   the table at 0x728C for the player's car and at 0x7842 for the others' (in the decrypted program alone, read
@@ -408,8 +410,8 @@ the edge of what lies beyond falls) rather than pixel by pixel. 9,952 strip piec
 Each strip's board is made by [Strips](original-road-data.md#strips): the fog and the flower beds loop (K, 2026-10-24)
 and the others do not; the scenery's reach is 48.31 m (974 pixels of 2 road units; GRAND CANYON's 0x26A30 reaches farthest). Each stands on its routine's anchor: the grass bank and the far strip on their bottom edge; the flower beds, the dunes
 (1,924 pieces) and the waves (735) on their middle, their rows below it lying on the nearer ground ([Lying
-boards](original-road-data.md#lying-boards)). Under what lies is the ground's `SAND` (K, 2026-10-25; the dunes on
-PITTSBURGH and DENVER snow-colored).
+boards](original-road-data.md#lying-boards)). Under what lies is the ground's material (the dunes on PITTSBURGH and
+DENVER on `SNOW`).
 
 TURBO OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 
@@ -498,4 +500,4 @@ data](original-road-data.md#shared-constants)'s.
 | `SOLID`, `THROWN`                                                            | classes 0 and 1; 3 and 11–17         | the collision classes whose objects on the ground have a body, and those thrown or broken, without one until K decides (handlers at 0x728C, 0x7348)                                                        |
 | `START_MOTION`                                                               | each leg's                           | what the countdown's motion (the routine at 0x5446) makes of the start figures' records by its last tick, mirroring and pixels (rounded as the run gave them), encrypted: the run's values (K, 2026-11-01) |
 | `PALETTE_PATCHES`                                                            | each stage's                         | the palette patches the encrypted code applies as a stage's background is loaded, encrypted: the run's values (K, 2026-11-01)                                                                              |
-| `ROAD_MATERIAL`, `GROUND_MATERIAL`                                           | `ASPHALT`; `SAND`                    | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                                                                                                         |
+| `ROAD_MATERIAL`                                                              | `ASPHALT`                            | the road's: the ROMs hold no material, so K's (2026-10-25); the ground's is read from its colors ([shared rule](original-road-data.md#the-ground-beside-the-road))                                         |

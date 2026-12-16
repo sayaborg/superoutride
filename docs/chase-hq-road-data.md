@@ -118,18 +118,18 @@ beyond the lanes, is no boundary of materials. The tunnels' mouths are laid, the
 objects](#chase-hqs-objects)); a car entering a tunnel from beyond them is outside its new limits and pushed back onto
 the road: K sees it in DEV.
 
-Its road is `ASPHALT`, its dirt road (a record's kind 6) `DIRT`, each its surface and its edges. Its ground is one
-material each side by its road palette's ground colors (`groundMaterial`; K, 2026-11-05): `GRASS` where green is the
-strongest channel, `SAND` elsewhere, no ground reading as `WATER`; the grey green (12, 14, 12) is `GRASS` by the rule (K
-sees it in DEV). Metres from each course's start, its road laid on back 186 m before the stage's:
+Its road is `ASPHALT`, its dirt road (a record's kind 6) `PACKED_DIRT`, each its surface and its edges; an asphalt road's
+edge bands are `KERB` where its palette's edge stripes are two colors, neither the surface's ([Kerbs](original-road-data.md#kerbs)). Its ground is one
+material each side by its road palette's two ground colors read as one, by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), no ground
+reading as `WATER`. Metres from each course's start, its road laid on back 186 m before the stage's:
 
-| Course  | Ground                                                                              |
-| ------- | ----------------------------------------------------------------------------------- |
-| STAGE 1 | GRASS, SAND from 1,537 m, GRASS from 3,184 m, SAND from 8,835 m, GRASS from 9,621 m |
-| STAGE 2 | SAND, GRASS from 2,127 m, SAND from 4,117 m                                         |
-| STAGE 3 | SAND, GRASS from 2,790 m                                                            |
-| STAGE 4 | SAND, GRASS from 1,759 m, SAND from 2,668 m                                         |
-| STAGE 5 | SAND, GRASS from 2,373 m, SAND from 2,766 m                                         |
+| Course  | Ground                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| STAGE 1 | GRASS, ASPHALT from 1,537 m, SAND from 1,980 m, ASPHALT from 3,110 m, GRASS from 3,183 m, DIRT from 8,835 m, GRASS from 9,621 m |
+| STAGE 2 | DIRT, SAND from 1,758 m, GRASS from 2,127 m, DIRT from 4,117 m                                                                  |
+| STAGE 3 | ASPHALT, SAND from 1,955 m, ASPHALT from 2,692 m, GRASS from 2,790 m                                                            |
+| STAGE 4 | ASPHALT, GRASS from 1,758 m, SAND from 2,668 m                                                                                  |
+| STAGE 5 | ASPHALT, GRASS from 2,373 m, DIRT from 2,766 m                                                                                  |
 
 Its road not taken is the fork's other branch as the sub program draws it (`roadNotTaken`, S 0x4DBA to 0x4E02): from the
 start of the record after the one that begins the fork, its own lanes by its own records' masks about its own P, which

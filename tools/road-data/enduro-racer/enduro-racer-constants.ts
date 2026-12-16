@@ -7,10 +7,10 @@ import { halveRgb555 } from '../../../src/image/rgb555.js';
 import type { Mound } from '../shared/jump-mound.js';
 
 /**
- * The road's material, its surface and edge bands on every stage: `DIRT`, for the original's road is dirt (K,
- * 2026-11-01); `WATER` over the fords.
+ * The road's material, its surface and edge bands on every stage: `PACKED_DIRT`, for the original's road is a dirt
+ * road (K, 2026-11-01, 2026-12-16); `WATER` over the fords.
  */
-export const ROAD_MATERIAL = 'DIRT';
+export const ROAD_MATERIAL = 'PACKED_DIRT';
 export const FORD_MATERIAL = 'WATER';
 /**
  * The course's and its stages' names, K's: the main program holds no text ENDURO RACER (its attract text names ENDURO

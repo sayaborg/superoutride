@@ -132,10 +132,9 @@ things stand there ([Its things placed](#its-things-placed)).
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
   each 6.3 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band
-  of `ASPHALT` (K, 2026-11-09); beyond its edges' bands, 7.226 m from P, its ground, the color its edges' pixel 0 gives,
-  as far as the course reaches, its material `groundMaterial`'s of that color to its limits: `GRASS` in BRAZIL, GERMANY
-  and JAPAN, `SAND` in AMERICA, FRANCE, SPAIN and MEXICO, and in MONACO, whose bluish grey the rule makes `WATER`,
-  `SAND`, no water lying beside its roads. Its edges take group 0's colors,
+  of `ASPHALT` but its edges' kerb bands, `KERB` ([Kerbs](original-road-data.md#kerbs)); beyond its edges' bands, 7.226 m from P, its ground, the color its edges' pixel 0 gives,
+  as far as the course reaches, its material by its colors ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)) to its limits: `GRASS` in BRAZIL, GERMANY
+  and JAPAN, `DIRT` in AMERICA, FRANCE, SPAIN and MEXICO, and `ASPHALT` in MONACO by K's table. Its edges take group 0's colors,
   its body and lines group 1's.
 - **Its stripes.** Each band and the ground take their bank's color by their place ([Its road's
   colors](#its-roads-colors)): the color most of the banks' period, 2048 positions, takes is the band's, the rest the
@@ -550,8 +549,7 @@ starts and ends) and its zones' side pieces. It has no sky changes: each course'
 `content/originals/images/`, with its things' pictures (`contcirc-<address>`, `contcirc-joined-<address>`) and its
 bands' (`-band`, `-band-mirrored`, `contcirc-zone-8003`) (its conversion's version 8).
 
-What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): MONACO's
-ground, which the rule makes `WATER`, `SAND`, and its stripes' phase the race's first lap's ([Its courses
+What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its stripes' phase the race's first lap's ([Its courses
 laid](#its-courses-laid)); the rain's and the lightning's colors not drawn, on its road ([Its road's
 colors](#its-roads-colors)) and in its skies, whose pictures' copy at column 32 is not drawn either ([Its
 skies](#its-skies)); its pit lanes from their records' places less 0x2FD and their centres through every fourth sample

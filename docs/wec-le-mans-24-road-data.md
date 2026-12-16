@@ -88,9 +88,9 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   halves, runs of the same colours one band: its kerbs, pens 3, 4 and 6, black and white by turns, an edge line of pen
   5 the asphalt's grey in both, its body of pen 0, two lane lines of pen 2 white every other half, and its middle of pen
   1 in the body's colours. Its track, from its kerbs' inner edges, 422 pixels, is three and a half lanes
-  (`TRACK_LANES`; K, 2026-12-14), so a pixel is 0.029858 m, the road's middle at the line's. Kerbs and track are
-  asphalt; the ground beyond its edges is pen 7's colour, and `GRASS` by its colour (`groundMaterial`) until K
-  decides its material.
+  (`TRACK_LANES`; K, 2026-12-14), so a pixel is 0.029858 m, the road's middle at the line's. Its kerbs are `KERB`, two
+  colours neither the body's ([Kerbs](original-road-data.md#kerbs)), and its track `ASPHALT`; the ground beyond its edges is pen 7's colour, its
+  material by its day colour ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)).
 - **Its stripes.** A row's colours are the second set where its road position's bit 9 is set (S 0x50F0): its stripes'
   period is 1,024 positions, 15.17 m, counted from the course's line.
 - **Its car's limit.** The main program holds the player's lateral within ±0x180 (M 0x91A2) and gives the sub program

@@ -186,7 +186,7 @@
           "left": { "lane": "a", "side": "left", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0 },
           "color": null,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -247,7 +247,7 @@
           "left": -6.411429,
           "right": 6.411429,
           "color": 25232,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -490,7 +490,7 @@
           "left": -6.411429,
           "right": 6.411429,
           "color": 25232,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -726,7 +726,7 @@
           "left": -6.411429,
           "right": 6.411429,
           "color": 25232,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -1014,7 +1014,7 @@
           "left": -6.411429,
           "right": 6.411429,
           "color": 25232,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",

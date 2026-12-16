@@ -8,6 +8,7 @@ import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 import type { Band, CrossSection } from '../shared/road-surface.js';
+import { isKerb } from '../shared/ground-material.js';
 import { rgb555Of } from '../konami/gx602-palette.js';
 import { LINE_PIXELS, lineRuns, ROAD_LINES, ROAD_PEN_ENTRIES } from '../konami/gx602-road.js';
 
@@ -24,6 +25,10 @@ const SKY_ENTRIES = { first: 0x7f0, count: 16 };
  * them. The track lies between the kerbs' inner edges.
  */
 const KERB_PENS: ReadonlySet<number> = new Set([3, 4, 6]);
+/** The track's surface's pen, the widest across its nearest line. */
+const SURFACE_PEN = 0;
+/** The time of day its kerbs are read at, of its main program's five: day, as its course reads its ground. */
+export const DAY = 0;
 
 /** Colour code `code`'s `count` palette words at time of day `time` (M 0x4596). */
 export function codeWords(main: Uint8Array, code: number, time: number, count: number): number[] {
@@ -111,15 +116,18 @@ export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: 
   if (!left || !right) throw romDiffers('The road has no kerb either side at its nearest line');
   const pixel = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / (right.from - left.to - 1);
   const middle = LINE_PIXELS / 2;
-  // Each run its pen's colours in the two sets, a run of the same colours as the last one band with it.
+  // Each run its pen's colours in the two sets, a run of the same colours as the last one band with it; a kerb's pen
+  // `KERB` where its day's two colours are a kerb's (`isKerb`), whatever the time, so that its material holds.
+  const day = (pen: number) => ROAD_PEN_ENTRIES[pen]!.map(raceColours(main, DAY)) as [number, number];
   const bands: Band[] = [];
   for (const run of runs) {
     const colors = ROAD_PEN_ENTRIES[run.pen]!.map(colour);
+    const material = KERB_PENS.has(run.pen) && isKerb(day(run.pen), day(SURFACE_PEN)) ? 'KERB' : 'ASPHALT';
     const last = bands.at(-1);
     const at = (x: number) => (x - middle) * pixel;
-    if (last && last.colors.every((c, k) => c === colors[k]))
+    if (last && last.material === material && last.colors.every((c, k) => c === colors[k]))
       bands[bands.length - 1] = { ...last, right: at(run.to + 1) };
-    else bands.push({ left: at(run.from), right: at(run.to + 1), colors, material: 'ASPHALT' });
+    else bands.push({ left: at(run.from), right: at(run.to + 1), colors, material });
   }
   const crossSection: CrossSection = { bands, edge: middle * pixel };
   const held = lateralLimit(main, sub);

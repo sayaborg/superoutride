@@ -226,8 +226,8 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
 
 - **Scale.** A position is 1.185185 m. Its road is a racing road whose track, its surface from edge band to edge band,
   is two and a half lanes, 9.0 m (`TRACK_LANES`; K, 2026-12-08; [Length and
-  time](original-road-data.md#4-length-and-time)), and a lane half of it, 4.5 m; its edge bands, its kerbs, are its
-  track's `DIRT`. Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
+  time](original-road-data.md#4-length-and-time)), and a lane half of it, 4.5 m; its edge bands are its
+  track's `PACKED_DIRT`, not kerbs (a dirt road's edges are not). Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
   eyes.
 - **Cross-section.** The road ROM's line L is the road's left half, its right end the road's centre: 0 the surface, 1, 2
   and 1 the edge bands outward, 3 the ground; lines 0 and past 128 draw no road. The sub CPU draws depth number d on
@@ -282,11 +282,11 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   0.0741 m; the pattern's 32 steps fill a band, `readStripeBands`), just before each border of the bands, the ground's
   color after it (K, 2026-12-05): the original's line is a row thick at every distance, this course's a band that
   thins away with distance until it is not seen.
-- **Materials.** The surface and edge bands are `DIRT` on every stage, for the original's road is dirt (K,
-  2026-11-01); over the fords `WATER` but where a ramp stands (Ramps, below). The
+- **Materials.** The surface and edge bands are `PACKED_DIRT` on every stage, for the original's road is a
+  packed dirt track (K, 2026-11-01, 2026-12-16); over the fords `WATER` but where a ramp stands (Ramps, below). The
   ground reaches the bike's [lateral limit](original-road-data.md#the-ground-beside-the-road), 512 units from P (0x65FE), its
-  material read from its color in the ROM, left and right of P (`groundMaterial`, K, 2026-11-01): `GRASS` where green is
-  its strongest channel, `WATER` where blue is, `SAND` otherwise. So stage 1 is `GRASS`, stage 3 (its water) and left of
+  material read from its color in the ROM, left and right of P, by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)),
+  stage 5's white side `SAND` by K's table. So stage 1 is `GRASS`, stage 3 (its water) and left of
   P on stage 5 and the goal (the sea) `WATER`, stages 2 and 4 and right of P on stage 5 (its white sand) `SAND`; the
   water's material lies only within the course limit.
 - **Sections.** One a stage, `stage-1` to `stage-5`, from the stage's position 0 (the first from the course's start),
@@ -477,12 +477,12 @@ ENDURO RACER's own constants and fixed rules, which its ROMs do not hold, are th
 [Rules](original-road-data.md#rules-of-the-originals)); the constants the originals share are [Original road
 data](original-road-data.md#shared-constants)'s.
 
-| Constant                         | Value                      | Why                                                                                                                                                                                                                         |
-| -------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ROAD_MATERIAL`, `FORD_MATERIAL` | `DIRT`, `WATER`            | the road's on every stage, for the original's road is dirt, and over the fords (K, 2026-11-01); the ground's is read from its color by a [shared rule](original-road-data.md#the-ground-beside-the-road) (`groundMaterial`) |
-| `CHECK_TYPE`, `GOAL_TYPE`        | 0x48, 0x50                 | the CHECK banner's and GOAL board's scenery types                                                                                                                                                                           |
-| `LAYER_MIDDLE`                   | 1893.5                     | the hardware's display offset, which no program holds: the road vanishing at the back layer's 1281.5, a value the repository holds from its first ENDURO RACER commit (638afcc8, 2026-10-28), who read it not recorded      |
-| `JUMP`                           | a 9 m face, level to 1/3   | K's ramp (2026-10-27)                                                                                                                                                                                                       |
-| `RAMP_BANDS`, `rampLight`        | 9; a quarter to white      | K's ramp's bands and light band (2026-10-27)                                                                                                                                                                                |
-| `ZOOM_UNIT`                      | (zoom − 2) / 128 pixels    | the sprite hardware's scale, which no program holds; at the program's cap 0x7F a pixel spans 128/125 units                                                                                                                  |
-| `COURSE_NAME`, `stageName`       | ENDURO RACER; STAGE 1 to 5 | K's: the main program's text names ENDURO alone, and STAGE apart from its numbers                                                                                                                                           |
+| Constant                         | Value                      | Why                                                                                                                                                                                                                                |
+| -------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ROAD_MATERIAL`, `FORD_MATERIAL` | `PACKED_DIRT`, `WATER`     | the road's on every stage, for the original's road is packed dirt, and over the fords (K, 2026-11-01); the ground's is read from its color by a [shared rule](original-road-data.md#the-ground-beside-the-road) (`groundMaterial`) |
+| `CHECK_TYPE`, `GOAL_TYPE`        | 0x48, 0x50                 | the CHECK banner's and GOAL board's scenery types                                                                                                                                                                                  |
+| `LAYER_MIDDLE`                   | 1893.5                     | the hardware's display offset, which no program holds: the road vanishing at the back layer's 1281.5, a value the repository holds from its first ENDURO RACER commit (638afcc8, 2026-10-28), who read it not recorded             |
+| `JUMP`                           | a 9 m face, level to 1/3   | K's ramp (2026-10-27)                                                                                                                                                                                                              |
+| `RAMP_BANDS`, `rampLight`        | 9; a quarter to white      | K's ramp's bands and light band (2026-10-27)                                                                                                                                                                                       |
+| `ZOOM_UNIT`                      | (zoom − 2) / 128 pixels    | the sprite hardware's scale, which no program holds; at the program's cap 0x7F a pixel spans 128/125 units                                                                                                                         |
+| `COURSE_NAME`, `stageName`       | ENDURO RACER; STAGE 1 to 5 | K's: the main program's text names ENDURO alone, and STAGE apart from its numbers                                                                                                                                                  |

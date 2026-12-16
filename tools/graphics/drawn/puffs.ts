@@ -6,7 +6,7 @@ import { TEXELS_PER_METRE } from './kit.js';
  * The tire puffs' pictures: clouds of overlapping lumps, outlined and lit from the upper left in three tones, as the
  * drawn kit draws, each standing on the middle of its bottom row and as wide and as tall as the diameter
  * it shows. Every picture has four used slots: 1 the outline, 2 the shade, 3 the middle tone and 4 the light. The
- * clouds are colored by name: `smoke`, `dirt`, `sand`, `verge` and `grass`; spray's mist and drops by `spray`.
+ * clouds are colored by name: `smoke`, `dirt`, `sand` and `grass`; spray's mist and drops by `spray`.
  */
 
 /** A palette's four used colors, outline to light, as `0xRRGGBB`. */
@@ -16,7 +16,6 @@ const CLOUD_TONES: Readonly<Record<string, Tones>> = {
   smoke: [0x707880, 0xa8b0b8, 0xd0d4d8, 0xf4f4f4],
   dirt: [0x4a3020, 0x7a5434, 0x9c7048, 0xc09468],
   sand: [0x7a6440, 0xc0a070, 0xdcc08c, 0xf0dcb0],
-  verge: [0x5a4c3a, 0x8c7c64, 0xa89880, 0xc8bca4],
   grass: [0x3a4a24, 0x5a7a34, 0x9a7a4c, 0xb8ac78],
 };
 const SPRAY_TONES: Readonly<Record<string, Tones>> = { spray: [0x6c88a8, 0xa8c0d8, 0xd0e0ec, 0xf8fcff] };

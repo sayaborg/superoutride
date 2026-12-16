@@ -413,8 +413,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   from 0 to 33,988 on both sides, 209,982 to 210,606 and 302,352 to its end on its left), nothing is laid there and
   its far view shows below the horizon, its sky's planes going on below it ([its skies](#its-skies)); its report
   lists them (`openEdges`).
-- **Its materials.** Its road `ASPHALT`, its kerbs and verges, its edges' runs, among it, as a kerb is its road's
-  material (K, 2026-12-09); a one-line picture's and the ground beside the road by their colors (`groundMaterial`);
+- **Its materials.** Its road `ASPHALT`, its edges' runs among it but the thin steps of two colors
+  neither the surface's, `KERB` ([Kerbs](original-road-data.md#kerbs)), read in the stage's first palette; a one-line picture's and the ground beside the road by their colors ([The ground beside the road](original-road-data.md#the-ground-beside-the-road));
   under a clear run, between its roads and beyond its limits the city's `ASPHALT`, which draws no color.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
 - **Its grid** is its own car alone at its start on the road it is on there (road 1 in STAGE 5, road 2 in the others),

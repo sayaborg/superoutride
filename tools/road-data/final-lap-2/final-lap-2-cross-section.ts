@@ -5,7 +5,7 @@
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import type { Band, CrossSection } from '../shared/road-surface.js';
+import type { Band, CrossSection, Material } from '../shared/road-surface.js';
 import { ROAD_TILE, roadTile, roadTilePixels } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { LAP_UNITS, readRoadStep, ROW_UNITS } from './final-lap-2-road.js';
@@ -55,7 +55,7 @@ function rowColors(p: FinalLap2, words: readonly number[], y: number, tiles: Uin
 }
 
 /** A row's runs of one color, left to right. */
-function runsOf(colors: readonly number[]) {
+export function runsOf(colors: readonly number[]) {
   const runs: { from: number; to: number; color: number }[] = [];
   colors.forEach((color, x) => {
     const last = runs.at(-1);
@@ -68,7 +68,7 @@ function runsOf(colors: readonly number[]) {
 /**
  * A row's edge lines' runs' indices: the first two runs of its lightest color.
  */
-function edgeLineRuns(runs: readonly { color: number }[]) {
+export function edgeLineRuns(runs: readonly { color: number }[]) {
   const lightness = (c: number) => ((c >> 10) & 31) + ((c >> 5) & 31) + (c & 31);
   const lightest = Math.max(...runs.map((r) => lightness(r.color)));
   const lines = runs.flatMap((r, k) => (lightness(r.color) === lightest ? [k] : [])).slice(0, 2);
@@ -107,7 +107,8 @@ interface EdgeLine {
 /**
  * The road across from its picture's row (64 tile words) in the road's palette (`palette`) through its color PROM:
  * a band each run of one color over the columns the chip draws, P midway between its edge lines, the first two runs of
- * its lightest color; the picture's ground, its first column's color, `SAND`, the rest `ASPHALT`; its edges the drawn
+ * its lightest color; the picture's ground, its first column's color, its ground's material (`groundIs`), the rest
+ * `ASPHALT`; its edges the drawn
  * columns' edges, the nearer either side; its road's width, between its edge lines' middles; and its edge lines as it
  * draws them, each its lightest run and the two runs either side.
  */
@@ -117,6 +118,7 @@ export function crossSection(
   tiles: Uint8Array,
   palette: readonly number[],
   metres: number,
+  groundIs: (color: number) => Material,
 ): CrossSection & { readonly width: number; readonly centre: number; readonly edges: readonly [EdgeLine, EdgeLine] } {
   const colors = rowColors(p, words, 0, tiles, palette);
   const runs = runsOf(colors);
@@ -130,7 +132,7 @@ export function crossSection(
     left: (r.from - centre) * metres,
     right: (r.to - centre) * metres,
     colors: [r.color],
-    material: r.color === ground ? 'SAND' : 'ASPHALT',
+    material: r.color === ground ? groundIs(ground) : 'ASPHALT',
   }));
   const edge = (line: (typeof runs)[number]): EdgeLine => {
     const k = runs.indexOf(line);

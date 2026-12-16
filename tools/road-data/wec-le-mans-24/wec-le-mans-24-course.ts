@@ -27,7 +27,7 @@ import {
 } from './wec-le-mans-24-rom.js';
 import { raceCrossings, raceEnds, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
 import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
-import { raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
+import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
 export const WEC_LE_MANS_24_CONVERSION_VERSION = 11;
@@ -37,8 +37,6 @@ const ORIGINAL = 'wec-le-mans-24';
 /** Its original's race, end to end: its id and name (K, 2026-12-13). */
 const RACE_ID = 'wec-le-mans-24-le-mans';
 const RACE_NAME = 'LE MANS';
-/** The time of day its road picture's limit and ground are read at, of its main program's five: day. */
-const DAY = 0;
 /** Its ticks a second: the frame interrupt's work every second frame of its 60 (M 0x124C, $1CA bit 7). */
 const TICKS_A_SECOND = 30;
 
@@ -198,6 +196,8 @@ function wecLeMans24Course(set: RomSet) {
   const picture = wecLeMans24RoadPicture(main, sub, road, DAY);
   const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
   const ground = picture.ground[0]!;
+  // Its ground's material by its day's two colours (`groundMaterial`), whatever the time.
+  const groundIs = groundMaterial(picture.ground);
   // Each time's sky: its back layer, its clouds or at an overcast time its bank of cloud, its one band, facing it; its
   // front layer's scenery, a strip along the road rather than a turn, is not laid (K, 2026-12-12).
   const skyBands = new SkyBandsReport();
@@ -255,7 +255,7 @@ function wecLeMans24Course(set: RomSet) {
     laps: clock.laps,
     checkpoints: checkpointPositions(main),
     colors: () => raceColors,
-    ground: groundMaterial(ground),
+    ground: groundIs,
     period,
     leastLaneRadius: leastLaneRadius(half),
     radii: VERTICAL_RULES['wec-le-mans-24'].radii,
@@ -344,7 +344,7 @@ function wecLeMans24Course(set: RomSet) {
         right: round3(b.right),
         colors: b.colors,
       })),
-      ground: { color: ground, material: groundMaterial(ground) },
+      ground: { color: ground, material: groundIs },
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
     },

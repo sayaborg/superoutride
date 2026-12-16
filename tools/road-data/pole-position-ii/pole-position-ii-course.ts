@@ -25,7 +25,8 @@ import {
   readRoadPalettes,
   readStartLine,
 } from './pole-position-ii-road.js';
-import { crossSection, leastLaneRadius } from './pole-position-ii-cross-section.js';
+import { crossSection, kerbsAreKerbs, leastLaneRadius } from './pole-position-ii-cross-section.js';
+import { stageGround } from '../shared/ground-material.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import { joinedColors } from '../shared/joined-pictures.js';
@@ -397,19 +398,26 @@ export function polePositionIICourses(set: RomSet) {
     const palette = (k: number) => roadPalette(p.road, p.colors, k);
     if (palettes[c]!.length * BAND_UNITS !== HIGH_UNITS)
       throw romDiffers("A course's palettes do not fill an interval");
-    const across = crossSection(palettes[c]!.map(palette));
+    const kerbs = kerbsAreKerbs(palettes[c]!.map(palette));
+    const across = crossSection(palettes[c]!.map(palette), kerbs);
     const interval = length / INTERVALS;
     // The start line's rows at their curve table positions.
     const rows = Array.from({ length: startLine.width / startLine.row }, (_, r) => {
       const at = startLine.from + r * startLine.row;
       const two = startLine.palettes[c]!;
       const turn = Math.floor(at / startLine.row) % two.length;
-      return { from: station(at), to: station(at + startLine.row), bands: crossSection([palette(two[turn]!)]).bands };
+      return {
+        from: station(at),
+        to: station(at + startLine.row),
+        bands: crossSection([palette(two[turn]!)], kerbs).bands,
+      };
     });
     // The ground beyond the road's Strips is its picture's edge, step 0, in the course's first palette.
     const ground = palette(palettes[c]![0]!)[0]!;
     const sky = `${id}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
+    // The ground beyond the road's Strips: its picture's edge, step 0, in the course's first palette.
+    const ground = palette(palettes[c]![0]!)[0]!;
     const limits = {
       left: [
         [0, -carLimit],
@@ -419,7 +427,8 @@ export function polePositionIICourses(set: RomSet) {
         [0, carLimit],
         [length, carLimit],
       ] as const,
-      ground: 'GRASS' as const,
+      // Its ground's material by its color (`stageGround`).
+      ground: stageGround('pole-position-ii', name, 'left', ground),
     };
     const laid = layCourse({
       ...VERTICAL_RULES['pole-position-ii'],

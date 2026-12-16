@@ -40,11 +40,11 @@ test("a Section's road bands are cut where the road's material changes, its edge
     pieces.map((q) => [q.band, q.from, q.to, q.material]),
     [
       [0, 0, RECORD_METRES, 'ASPHALT'],
-      [0, RECORD_METRES, 2 * RECORD_METRES, 'DIRT'],
+      [0, RECORD_METRES, 2 * RECORD_METRES, 'PACKED_DIRT'],
       [1, 0, RECORD_METRES, 'ASPHALT'],
-      [1, RECORD_METRES, 2 * RECORD_METRES, 'DIRT'],
+      [1, RECORD_METRES, 2 * RECORD_METRES, 'PACKED_DIRT'],
       [2, 0, RECORD_METRES, 'ASPHALT'],
-      [2, RECORD_METRES, 2 * RECORD_METRES, 'DIRT'],
+      [2, RECORD_METRES, 2 * RECORD_METRES, 'PACKED_DIRT'],
     ],
   );
   assert.deepEqual(

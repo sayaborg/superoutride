@@ -1071,7 +1071,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1105,7 +1105,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1150,7 +1150,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1195,7 +1195,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1238,7 +1238,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1283,7 +1283,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1328,7 +1328,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -1362,7 +1362,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1407,7 +1407,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -1452,7 +1452,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -4202,7 +4202,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4236,7 +4236,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4281,7 +4281,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4326,7 +4326,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4369,7 +4369,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4414,7 +4414,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -4459,7 +4459,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -6085,7 +6085,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -7162,7 +7162,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -7187,7 +7187,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7232,7 +7232,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7277,7 +7277,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7320,7 +7320,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7365,7 +7365,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7410,7 +7410,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -7435,7 +7435,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7480,7 +7480,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7525,7 +7525,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7559,7 +7559,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7604,7 +7604,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7649,7 +7649,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7692,7 +7692,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7737,7 +7737,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -7782,7 +7782,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -9794,7 +9794,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -9819,7 +9819,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -9864,7 +9864,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -9909,7 +9909,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -9943,7 +9943,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -9988,7 +9988,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10033,7 +10033,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10067,7 +10067,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10112,7 +10112,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10157,7 +10157,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10191,7 +10191,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10236,7 +10236,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10281,7 +10281,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10324,7 +10324,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10369,7 +10369,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10414,7 +10414,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -10448,7 +10448,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10493,7 +10493,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10538,7 +10538,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -10563,7 +10563,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10608,7 +10608,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10653,7 +10653,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10687,7 +10687,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 23087,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10732,7 +10732,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 11527,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -10777,7 +10777,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 26291,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -12425,7 +12425,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -12839,7 +12839,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -12864,7 +12864,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -12909,7 +12909,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -12954,7 +12954,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -12997,7 +12997,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13042,7 +13042,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13087,7 +13087,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -13112,7 +13112,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13157,7 +13157,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13202,7 +13202,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13236,7 +13236,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13281,7 +13281,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13326,7 +13326,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13360,7 +13360,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13405,7 +13405,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13450,7 +13450,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13484,7 +13484,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13529,7 +13529,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -13574,7 +13574,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14649,7 +14649,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14683,7 +14683,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14728,7 +14728,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14773,7 +14773,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14816,7 +14816,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14861,7 +14861,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14906,7 +14906,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -14931,7 +14931,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -14976,7 +14976,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15021,7 +15021,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15055,7 +15055,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15100,7 +15100,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15154,7 +15154,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -15179,7 +15179,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15224,7 +15224,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15278,7 +15278,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15323,7 +15323,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15377,7 +15377,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -15402,7 +15402,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15447,7 +15447,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15492,7 +15492,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15526,7 +15526,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15571,7 +15571,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15625,7 +15625,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15670,7 +15670,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15724,7 +15724,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -15749,7 +15749,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15794,7 +15794,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15839,7 +15839,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15882,7 +15882,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15927,7 +15927,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -15972,7 +15972,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 25269,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -17250,7 +17250,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -17275,7 +17275,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18402,7 +18402,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18447,7 +18447,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18492,7 +18492,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18535,7 +18535,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18580,7 +18580,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18625,7 +18625,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -18659,7 +18659,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18704,7 +18704,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18749,7 +18749,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -18783,7 +18783,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18828,7 +18828,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18873,7 +18873,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -18898,7 +18898,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18943,7 +18943,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -18988,7 +18988,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -19031,7 +19031,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -19076,7 +19076,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -19121,7 +19121,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -20730,7 +20730,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -20755,7 +20755,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -20800,7 +20800,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -20845,7 +20845,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -20888,7 +20888,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -20933,7 +20933,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -20978,7 +20978,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -21003,7 +21003,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -21048,7 +21048,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -21093,7 +21093,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22458,7 +22458,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -22492,7 +22492,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22537,7 +22537,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22582,7 +22582,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -22607,7 +22607,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22652,7 +22652,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22697,7 +22697,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22731,7 +22731,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22776,7 +22776,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22821,7 +22821,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22864,7 +22864,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22909,7 +22909,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -22954,7 +22954,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -22979,7 +22979,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -23024,7 +23024,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -23069,7 +23069,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -24230,7 +24230,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -24255,7 +24255,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27242,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -24300,7 +24300,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13605,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -24345,7 +24345,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 30517,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -25133,7 +25133,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -25158,7 +25158,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -25203,7 +25203,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -25248,7 +25248,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26345,7 +26345,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -26370,7 +26370,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26415,7 +26415,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26460,7 +26460,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26503,7 +26503,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26548,7 +26548,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26593,7 +26593,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -26618,7 +26618,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26663,7 +26663,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26708,7 +26708,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26742,7 +26742,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26787,7 +26787,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26832,7 +26832,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26875,7 +26875,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26920,7 +26920,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -26965,7 +26965,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -26999,7 +26999,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27044,7 +27044,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27089,7 +27089,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -27123,7 +27123,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27168,7 +27168,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27213,7 +27213,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -27247,7 +27247,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27292,7 +27292,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -27337,7 +27337,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29204,7 +29204,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -29229,7 +29229,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29274,7 +29274,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29319,7 +29319,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29362,7 +29362,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29407,7 +29407,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29452,7 +29452,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -29477,7 +29477,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29522,7 +29522,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29567,7 +29567,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29601,7 +29601,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29646,7 +29646,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29691,7 +29691,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29734,7 +29734,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29779,7 +29779,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29824,7 +29824,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -29849,7 +29849,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29894,7 +29894,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29939,7 +29939,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -29973,7 +29973,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30018,7 +30018,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30063,7 +30063,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30097,7 +30097,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30142,7 +30142,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30187,7 +30187,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30230,7 +30230,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30275,7 +30275,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30320,7 +30320,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",
@@ -30345,7 +30345,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 27480,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30390,7 +30390,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 13740,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -30435,7 +30435,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "strip",
@@ -31811,7 +31811,7 @@
           "left": -5.553154,
           "right": 5.553154,
           "color": 31708,
-          "material": "DIRT"
+          "material": "PACKED_DIRT"
         },
         {
           "kind": "repeat",

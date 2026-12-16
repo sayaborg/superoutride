@@ -315,7 +315,7 @@ A strip or patch is brought out, approaches and stands as an object does (`roadO
   ([Strips](original-road-data.md#strips)).
 - **Patches.** Drawing 13 draws its entry's sprite on the road, its middle at x, a pixel 1 road unit: DESERT's and
   DESOLATION HILL's drifts of sand, 248 by 31 px. Each lies on the road ([Lying
-  boards](original-road-data.md#lying-boards)), with no material (K, 2026-10-25).
+  boards](original-road-data.md#lying-boards)), with no material of its own.
 - **Effect.** Drawings 1, 3 and 13 set the road's surface effect (the words at 0x60C20 and 0x60C22) where the car is
   on them, near the camera: for 12 frames a spray from the table at 0xAD06 is drawn at the car, by the effect's kind
   (sea 0, grass 4 or 8, sand 12). Nothing else reads it: they change no driving. Drawings 10 and 11 set nothing. The
@@ -339,7 +339,7 @@ OUTRUN's strips (K, 2026-10-24), each board in texels (and metres):
 On OUTRUN's roads the rows below their middle of the sea and lakes (drawing 3, `outrun-strip-4608`, on COCONUT BEACH,
 ALPS, SEASIDE TOWN and LAKESIDE) and of the sand strips (drawings 10 and 14, `outrun-strip-4588`), DEATH VALLEY's stones (drawing 11,
 `outrun-strip-45c8`) and the patches of sand (drawing 13, `outrun-001`, a lying
-image) lie ([Lying boards](original-road-data.md#lying-boards)): under them is the road's `ASPHALT` or the ground's `SAND` (K, 2026-10-25). ALPS's grass strip at the original's lowest
+image) lie ([Lying boards](original-road-data.md#lying-boards)): under them is the road's `ASPHALT` or the ground's material. ALPS's grass strip at the original's lowest
 height (−32768, 894 m below the road) lies wholly below the ground
 ([Rules](original-road-data.md#rules-of-the-originals)).
 
@@ -603,10 +603,11 @@ Two roads drawn together ([Two roads](original-road-data.md#two-roads)) show bet
 at w = 0 three lanes, at 72 four (the middle line 6 wide, the next 7), at 162 five (an edge band 1 wide of road 0 at
 87), at 212 six, each road's 141, 142 and 141 units (the outer lines one line 12 wide), between 228 and 250 an edge band
 2(w − 228) wide, beyond 250 the ground 2(w − 250) wide. A road's centre lies 212 units inside its outer lane's outer
-edge, or its inner lane's inner edge. ASPHALT lies under each road from its centre ∓ 250, its edge bands, its kerbs,
-among it (K, 2026-12-09), within the ground, and between the roads where the ground there is narrow ([Two
-roads](original-road-data.md#two-roads)), SAND beneath all to the [ground's
-width](original-road-data.md#the-ground-beside-the-road).
+edge, or its inner lane's inner edge. ASPHALT lies under each road from its centre ∓ 250, its edge bands among it, within the ground, and between the roads where the ground there is narrow ([Two
+roads](original-road-data.md#two-roads)), the ground's material beneath all to the [ground's
+width](original-road-data.md#the-ground-beside-the-road): each stretch's by its ground's colors, COCONUT BEACH,
+LAKESIDE and DESOLATION HILL `SAND` by K's table. An edge band beyond the lanes is `KERB` on the stages whose edge
+stripes are two colors, neither the surface's ([Kerbs](original-road-data.md#kerbs)): DEVIL'S CANYON and AUTOBAHN.
 
 The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](original-road-data.md#two-roads)) from
 this road's picture: its lane lines' middle 71, its outer lanes' outer edge the outer lines' middle at 212 and its half
@@ -752,8 +753,8 @@ SAND reaches the car's [lateral
 limit](original-road-data.md#the-ground-beside-the-road), 500 units from its road's centre (the word at 0xE2F4, which
 0xC2B0 adds), 288 beyond the road's three lanes. While its roads part (0x260310 = 4, from where the width passes 255 to
 where it passes 768), the program holds the car within 320 of its road's centre; the ground keeps 500 there too, and
-320 is not used (K, 2026-10-25). The road is `ASPHALT` and
-the ground `SAND`, K's decision (2026-10-25). In each goal stretch the GOAL gate (type 210: pillars of sprite 25, the
+320 is not used (K, 2026-10-25). The road is `ASPHALT`, the ground its
+colors' material ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)). In each goal stretch the GOAL gate (type 210: pillars of sprite 25, the
 banner 134 and 135) stands before where the original's car stops (401) and drives under it; the stands (types 209, 208
 and 204) and DESOLATION HILL's ending crowd (type 206) stand about it, and the second gate (types 208, 206 and 204)
 beyond 401. The roads' lengths, Sections, objects and heights are the conversion's report's.
@@ -862,10 +863,10 @@ the ROMs hold is read with its instructions checked, and the constants the origi
 data's ([Shared constants](original-road-data.md#shared-constants), [The hardware's
 constants](original-road-data.md#the-hardwares-constants)).
 
-| Constant                           | Value                               | Why                                                                                                                                         |
-| ---------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OUTRUN_NAMES`                     | the 15 stages'                      | the original's map's, a picture: no program holds a stage's name as text ([OUTRUN's stages](#outruns-stages))                               |
-| `OUTRUN_ROUTES`                    | six, C's LLRR and RRLL              | K's (2026-12-02, [OUTRUN's roads](#outruns-roads))                                                                                          |
-| `LAST_ROW`                         | 4                                   | the original's map's last row, the fifth: a road's forks are as many, checked against the stage table and each road                         |
-| `OUTRUN_ROAD`, `CENTRE_LINE`       | its lines and edges across; 4 units | the road ROM's nearest line (`opr-10185`, row 255), checked against it (`checkRoadRom`); its centre line, in the surface's color, not drawn |
-| `ROAD_MATERIAL`, `GROUND_MATERIAL` | `ASPHALT`; `SAND`                   | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                                          |
+| Constant                     | Value                               | Why                                                                                                                                                                |
+| ---------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `OUTRUN_NAMES`               | the 15 stages'                      | the original's map's, a picture: no program holds a stage's name as text ([OUTRUN's stages](#outruns-stages))                                                      |
+| `OUTRUN_ROUTES`              | six, C's LLRR and RRLL              | K's (2026-12-02, [OUTRUN's roads](#outruns-roads))                                                                                                                 |
+| `LAST_ROW`                   | 4                                   | the original's map's last row, the fifth: a road's forks are as many, checked against the stage table and each road                                                |
+| `OUTRUN_ROAD`, `CENTRE_LINE` | its lines and edges across; 4 units | the road ROM's nearest line (`opr-10185`, row 255), checked against it (`checkRoadRom`); its centre line, in the surface's color, not drawn                        |
+| `ROAD_MATERIAL`              | `ASPHALT`                           | the road's: the ROMs hold no material, so K's (2026-10-25); the ground's is read from its colors ([shared rule](original-road-data.md#the-ground-beside-the-road)) |

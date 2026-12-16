@@ -6,7 +6,7 @@
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { groundMaterial } from '../shared/ground-material.js';
+import { groundMaterial, isKerb } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -637,20 +637,39 @@ export function ciscoHeatCourses(set: RomSet) {
         const palette = paletteAt(p)[road - 1]!;
         const runs = ciscoHeatPaints(rom, nearestLine(programOf(road), r.kind));
         const one = runs.filter((x) => x.pen !== null).length === 1;
-        const colored = runs.map((run) => {
-          const colors = Array.from({ length: STRIPE_PERIOD }, (_, phase) => {
+        const colorsOf = (run: (typeof runs)[number], colours = palette) =>
+          Array.from({ length: STRIPE_PERIOD }, (_, phase) => {
             if (run.pen === null) return null;
-            const color = palette[drawnEntry(programOf(road), road, r, phase)]![run.pen];
+            const color = colours[drawnEntry(programOf(road), road, r, phase)]![run.pen];
             if (color === undefined)
               throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks at ${p}`);
             return color;
           });
+        const distinct = (colors: readonly (number | null)[]) => [
+          ...new Set(colors.filter((c): c is number => c !== null)),
+        ];
+        // Its materials by its stage's first colors, whatever its colour changes make of them: its ground's by its
+        // colors (`groundMaterial`), its edge bands outside its lanes kerbs against its surface (`isKerb`).
+        const first = palettes[0][road - 1]!;
+        const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x, first)));
+        const colored = runs.map((run) => {
+          const colors = colorsOf(run);
+          const kerb =
+            run.paint === 'edge' &&
+            isKerb(distinct(colorsOf(run, first)), surface, run.from < lanes.inside && run.to > -lanes.inside);
           const material: Material | null =
-            run.pen === null ? null : one || run.paint === 'outside' ? groundMaterial(colors[0]!) : 'ASPHALT';
+            run.pen === null
+              ? null
+              : one || run.paint === 'outside'
+                ? groundMaterial(distinct(colorsOf(run, first)))
+                : kerb
+                  ? 'KERB'
+                  : 'ASPHALT';
           return { run, colors, material };
         });
-        // Neighbouring runs of one paint and one color along the stripe, and one material, are one: its picture's runs
-        // laid as they are, its thin rails among them.
+        // Neighbouring runs of one paint and one color along the stripe are one, of its widest run's material (where
+        // a later palette paints a kerb's step as its neighbour, the kerb goes with the wider run, the steps no more
+        // strips than their colors): its picture's runs laid as they are, its thin rails among them.
         const merged: { run: (typeof colored)[number]['run']; widest: (typeof colored)[number] }[] = [];
         for (const c of colored) {
           const last = merged.at(-1);
@@ -658,7 +677,6 @@ export function ciscoHeatCourses(set: RomSet) {
             last &&
             last.run.paint === c.run.paint &&
             (last.run.pen === null) === (c.run.pen === null) &&
-            last.widest.material === c.material &&
             last.widest.colors.every((color, k) => color === c.colors[k])
           ) {
             const wider = c.run.to - c.run.from > last.widest.run.to - last.widest.run.from;

@@ -198,8 +198,7 @@ to 0x5934), so that a tunnel runs from the middle of its first record to the mid
 Its ground is one material each side by its ground color and the color's alternate shade, each component 3 more
 (M 0x470C), by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)): the
 color the table at M 0xBA6C0's, 8 bytes a color set from set 1 and a word by the record's field's low two bits
-(M 0x47D6 to 0x47F2), `GRASS` where green is the strongest channel and `SAND` elsewhere (`groundAlong`), no ground
-reading as `WATER`. The color set is the sky's (`colorSet`, [Its skies](#its-skies)).
+(M 0x47D6 to 0x47F2), its two shades read as one (`groundAlong`), no ground reading as `WATER`. The color set is the sky's (`colorSet`, [Its skies](#its-skies)).
 
 ## Its road picture
 
@@ -210,8 +209,8 @@ lanes, a lane there 0x128 of the edge offsets' units times the line's number ove
 pixels, P where its lane lines lie a lane and two from it (`topSpeedRoadPicture`). Its lines (pen 1) are 0.146 m wide
 about each lane's side within the lanes, the line at P its right half; its edge is its inner band (pen 2) from 0.073 m
 within the lanes to 0.219 m beyond and its outer band (pen 3) on to 0.535 m beyond them, where the ground (pen 5)
-begins; its surface is pen 4. Its two bands are its kerbs, of its road's material, `ASPHALT`, the ground's material
-beginning beyond them (K, 2026-12-09). The conversion stops where the picture's lines are not a lane apart.
+begins; its surface is pen 4. Its two bands are its road's material, `ASPHALT`, not kerbs: each band holds a surface's
+color ([Kerbs](original-road-data.md#kerbs)), the ground's material beginning beyond them. The conversion stops where the picture's lines are not a lane apart.
 
 ## Its heights
 
@@ -314,7 +313,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     are two pieces each, the shore the nearer to the road. Near, the shore and its water are as wide as the original's;
     far, the water reaches on outward where the original's picture, of a fixed width on the screen, ends: a replacement
     that cannot be avoided. The shore is drawn once and its water alone repeats. Beneath them the ground's Strips keep
-    its colors and its material `WATER` from that point outward over its records, its shore a piece wide at the flat
+    its colors, with no material of their own (the ground's beneath), from that point outward over its records, its shore a piece wide at the flat
     things' full size (3.0 m) and its water beyond, each its piece's most frequent color, so that the ground showing
     between its pictures and nearest reads as water. A roadside byte of type 0x1F places water's descriptor too, where its record's event is a
     gantry's within a stretch of water (four records each, twice in A and once in B), 0xDC0 beyond the
@@ -329,10 +328,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     and repeating outward as a board extending sideways (`extend`: right of P right, left of P left), placed where its
     record puts it out. Near, it is as wide as the original's; far, it reaches on outward where the original's
     picture ends at its 128 pixels: a replacement that cannot be avoided, as a picture of this game narrows with its
-    distance. The ground beneath it keeps its color, and has a material over each record that places it, by its
-    piece's most frequent color (its picture's colored pixels 17 to 33 % of a piece, in its lower rows) as the
-    ground's ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), the grass `GRASS` and
-    the sand and the dunes `SAND`, from its point outward a piece wide (3.0 m, the dunes 6.0 m) within the limits.
+    distance. The ground beneath it keeps its color and the ground's material: a picture lays none of its own
+    ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)).
     The sub program treats a car over one as over water: within its box it sets the car's flag a tunnel's wall sets
     and no more (S 0x7772 to 0x7790, 0x7AEE), with no crash and no change of speed; the flag is read where the words
     of the board's outputs are made (S 0x146AC), what they drive not confirmed. That each record's patches are one
