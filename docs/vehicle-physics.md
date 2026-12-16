@@ -155,7 +155,11 @@ axle also arrests the body's rotation about the other. The stop has no restituti
 kinetic energy: with the response matrix `K`, impulses `lambda >= 0` and final compression rates
 `c'`, the change is `-sum(lambda*c')-lambda*K*lambda/2 <= 0`, because every active row ends at
 `c' = max(0,...) >= 0` and `K` is positive semidefinite. The contact's tire load for that substep
-remains the suspension force. The stop is deterministic and allocates nothing.
+remains the suspension force. The stop is deterministic and allocates nothing. It returns, as an observation, the
+kinetic energy it took, `sum(lambda*c) - lambda*K*lambda/2` with the rates `c` before it; vehicle state's
+`bumpStopWork` sums it over the update's substeps and both axles (0 for a held or placed vehicle and after a recovery),
+and the race copies it into the competitor observation's `rubs.bottom` ([Puffs](tire-puffs.md#throwing)). Nothing in
+the physics reads it.
 
 Contact mechanics never distinguishes stations by identity. Each contact's wheel direction is the body
 forward rotated about body up by the steering angle it receives, the front rack angle or zero for the rear,

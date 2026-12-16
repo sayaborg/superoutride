@@ -1,194 +1,123 @@
 {
   "format": "superoutride.puffs",
-  "version": 1,
+  "version": 2,
   "kinds": {
     "smoke": {
       "pictures": [
-        [
-          "puff-cloud-0-a",
-          "puff-cloud-0-b"
-        ],
-        [
-          "puff-cloud-1-a",
-          "puff-cloud-1-b"
-        ],
-        [
-          "puff-cloud-2-a",
-          "puff-cloud-2-b"
-        ],
-        [
-          "puff-cloud-3-a",
-          "puff-cloud-3-b"
-        ],
-        [
-          "puff-cloud-4-a",
-          "puff-cloud-4-b"
-        ],
-        [
-          "puff-cloud-5-a",
-          "puff-cloud-5-b"
-        ],
-        [
-          "puff-cloud-6-a",
-          "puff-cloud-6-b"
-        ],
-        [
-          "puff-cloud-7-a",
-          "puff-cloud-7-b"
-        ],
-        [
-          "puff-cloud-8-a",
-          "puff-cloud-8-b"
-        ]
+        ["puff-smoke-4-a", "puff-smoke-4-b"],
+        ["puff-smoke-5-a", "puff-smoke-5-b"],
+        ["puff-smoke-6-a", "puff-smoke-6-b"],
+        ["puff-smoke-7-a", "puff-smoke-7-b"],
+        ["puff-smoke-8-a", "puff-smoke-8-b"],
+        ["puff-smoke-9-a", "puff-smoke-9-b"],
+        ["puff-smoke-10-a", "puff-smoke-10-b"],
+        ["puff-smoke-11-a", "puff-smoke-11-b"],
+        ["puff-smoke-12-a", "puff-smoke-12-b"],
+        ["puff-smoke-13-a", "puff-smoke-13-b"],
+        ["puff-smoke-14-a", "puff-smoke-14-b"]
       ],
       "releaseDegrees": 0,
       "responseSeconds": 0.05,
       "riseMps": 0.5,
       "startDiameterMeters": 0.5,
       "growthMps": 1.5,
-      "lifeSeconds": 1.5
+      "lifeSeconds": 1.5,
+      "particles": 60,
+      "dotTexels": 2,
+      "color": 27515
     },
     "spray": {
       "pictures": [
-        [
-          "puff-mist-0",
-          "puff-drops-0"
-        ],
-        [
-          "puff-mist-1",
-          "puff-drops-1"
-        ],
-        [
-          "puff-mist-2",
-          "puff-drops-2"
-        ],
-        [
-          "puff-mist-3",
-          "puff-drops-3"
-        ],
-        [
-          "puff-mist-4",
-          "puff-drops-4"
-        ],
-        [
-          "puff-mist-5",
-          "puff-drops-5"
-        ],
-        [
-          "puff-mist-6",
-          "puff-drops-6"
-        ],
-        [
-          "puff-mist-7",
-          "puff-drops-7"
-        ],
-        [
-          "puff-mist-8",
-          "puff-drops-8"
-        ]
+        ["puff-spray-4-a", "puff-spray-4-b"],
+        ["puff-spray-5-a", "puff-spray-5-b"],
+        ["puff-spray-6-a", "puff-spray-6-b"],
+        ["puff-spray-7-a", "puff-spray-7-b"],
+        ["puff-spray-8-a", "puff-spray-8-b"],
+        ["puff-spray-9-a", "puff-spray-9-b"],
+        ["puff-spray-10-a", "puff-spray-10-b"]
       ],
       "releaseDegrees": 20,
       "responseSeconds": 0.1,
       "riseMps": -1,
       "startDiameterMeters": 0.5,
       "growthMps": 1,
-      "lifeSeconds": 1
+      "lifeSeconds": 1,
+      "particles": 40,
+      "dotTexels": 2
     },
     "dust": {
       "pictures": [
-        [
-          "puff-cloud-0-a",
-          "puff-cloud-0-b"
-        ],
-        [
-          "puff-cloud-1-a",
-          "puff-cloud-1-b"
-        ],
-        [
-          "puff-cloud-2-a",
-          "puff-cloud-2-b"
-        ],
-        [
-          "puff-cloud-3-a",
-          "puff-cloud-3-b"
-        ],
-        [
-          "puff-cloud-4-a",
-          "puff-cloud-4-b"
-        ],
-        [
-          "puff-cloud-5-a",
-          "puff-cloud-5-b"
-        ],
-        [
-          "puff-cloud-6-a",
-          "puff-cloud-6-b"
-        ],
-        [
-          "puff-cloud-7-a",
-          "puff-cloud-7-b"
-        ],
-        [
-          "puff-cloud-8-a",
-          "puff-cloud-8-b"
-        ]
+        ["puff-dust-5-a", "puff-dust-5-b"],
+        ["puff-dust-6-a", "puff-dust-6-b"],
+        ["puff-dust-7-a", "puff-dust-7-b"],
+        ["puff-dust-8-a", "puff-dust-8-b"],
+        ["puff-dust-9-a", "puff-dust-9-b"],
+        ["puff-dust-10-a", "puff-dust-10-b"],
+        ["puff-dust-11-a", "puff-dust-11-b"],
+        ["puff-dust-12-a", "puff-dust-12-b"],
+        ["puff-dust-13-a", "puff-dust-13-b"],
+        ["puff-dust-14-a", "puff-dust-14-b"]
       ],
       "releaseDegrees": 30,
       "responseSeconds": 0.15,
       "riseMps": -0.3,
       "startDiameterMeters": 0.6,
       "growthMps": 1.2,
-      "lifeSeconds": 2
+      "lifeSeconds": 2,
+      "particles": 60,
+      "dotTexels": 2
+    },
+    "flame": {
+      "pictures": [["puff-flame-3-a", "puff-flame-3-b"]],
+      "releaseDegrees": 0,
+      "responseSeconds": 0.05,
+      "riseMps": 0.5,
+      "startDiameterMeters": 0.4,
+      "growthMps": 0,
+      "lifeSeconds": 0.1,
+      "particles": 40,
+      "dotTexels": 2,
+      "color": 32260
+    },
+    "spark": {
+      "pictures": [
+        ["puff-spark-0-a", "puff-spark-0-b"],
+        ["puff-spark-1-a", "puff-spark-1-b"],
+        ["puff-spark-2-a", "puff-spark-2-b"],
+        ["puff-spark-3-a", "puff-spark-3-b"],
+        ["puff-spark-4-a", "puff-spark-4-b"],
+        ["puff-spark-5-a", "puff-spark-5-b"],
+        ["puff-spark-6-a", "puff-spark-6-b"],
+        ["puff-spark-7-a", "puff-spark-7-b"],
+        ["puff-spark-8-a", "puff-spark-8-b"],
+        ["puff-spark-9-a", "puff-spark-9-b"]
+      ],
+      "releaseDegrees": 0,
+      "responseSeconds": 1,
+      "riseMps": -9.8,
+      "startDiameterMeters": 0.25,
+      "growthMps": 4,
+      "lifeSeconds": 0.25,
+      "particles": 12,
+      "dotTexels": 2,
+      "color": 32488
     }
   },
   "surfaces": {
-    "ASPHALT": {
-      "kind": "smoke",
-      "palette": "smoke",
-      "metersPerPuff": null,
-      "joulesPerPuff": 10000
-    },
-    "PACKED_DIRT": {
-      "kind": "dust",
-      "palette": "dirt",
-      "metersPerPuff": 2,
-      "joulesPerPuff": 10000
-    },
-    "KERB": {
-      "kind": "smoke",
-      "palette": "smoke",
-      "metersPerPuff": null,
-      "joulesPerPuff": 10000
-    },
-    "GRASS": {
-      "kind": "dust",
-      "palette": "grass",
-      "metersPerPuff": null,
-      "joulesPerPuff": 10000
-    },
-    "DIRT": {
-      "kind": "dust",
-      "palette": "dirt",
-      "metersPerPuff": 2,
-      "joulesPerPuff": 10000
-    },
-    "SAND": {
-      "kind": "dust",
-      "palette": "sand",
-      "metersPerPuff": 2,
-      "joulesPerPuff": 10000
-    },
-    "WATER": {
-      "kind": "spray",
-      "palette": "spray",
-      "metersPerPuff": 1,
-      "joulesPerPuff": 10000
-    },
-    "SNOW": {
-      "kind": "dust",
-      "palette": "smoke",
-      "metersPerPuff": 2,
-      "joulesPerPuff": 10000
-    }
+    "ASPHALT": null,
+    "PACKED_DIRT": { "kind": "dust", "joulesPerPuff": 1300 },
+    "KERB": null,
+    "GRASS": { "kind": "dust", "joulesPerPuff": 1900 },
+    "DIRT": { "kind": "dust", "joulesPerPuff": 2300 },
+    "SAND": { "kind": "dust", "joulesPerPuff": 3200 },
+    "WATER": { "kind": "spray", "joulesPerPuff": 1700 },
+    "SNOW": { "kind": "dust", "joulesPerPuff": 700 }
+  },
+  "sides": {
+    "tire": { "kind": "smoke", "joulesPerPuff": 10000 },
+    "body": { "kind": "spark", "joulesPerPuff": 2000 }
+  },
+  "events": {
+    "exhaust": { "kind": "flame" }
   }
 }

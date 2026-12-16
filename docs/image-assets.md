@@ -131,16 +131,14 @@ their bottom edge (the default anchor). Each picture is written as a source with
 `content/sprite-sources/<name>.png` and `.json`, and imported as a course image; replacing a source with another image
 of the same name and size and running its command replaces the picture without touching a course.
 
-The [tire puffs](tire-puffs.md)' pictures are drawn by the same program, `npm run puff-pictures`
-([Development](development.md#puff-pictures-command)), in the same look: clouds of overlapping lumps, each lump lit as a
-sphere from the upper left in three tones over a darker outline, opaque, standing on the middle of their bottom edge
-and casting no shadow. A picture is as wide and as tall as the diameter it shows, at 40 texels per metre, for nine sizes
-from 0.25 m to 4 m in steps of √2 (`k` 0 to 8, widths rounded to whole texels). Each size has two cloud shapes,
-`puff-cloud-<k>-a` and `-b`, with the named palettes `smoke` (white to grey, the default), `dirt`, `sand`, `verge` and
-`grass` (grass and earth), and spray's two shapes, the mist `puff-mist-<k>` and the drops `puff-drops-<k>`, with the
-palette `spray`. Every palette uses slots 1 (outline), 2 (shade), 3 (middle) and 4 (light). Each is saved as a sprite
-source with its recipe naming its palettes and imported as a course image; replacing a source with another of the same
-name and size and importing it with the sprite command replaces the picture.
+The [puffs](tire-puffs.md#pictures)' pictures are drawn by the same program, `npm run puff-pictures`
+([Development](development.md#puff-pictures-command)), in a look of their own: clusters of square dots of one color, with
+no outline, shading or shadow, opaque, standing on the middle of their bottom edge. Each kind's particles are the same
+seeded points of a normal distribution at every size, spread `σ = d/4` for a picture of diameter `d`, as wide and as tall
+as `d` at 40 texels per metre (widths rounded to whole texels); the sizes are steps of the fourth root of 2 from 0.25 m,
+those the kind's life passes through, with two shapes each, `puff-<kind>-<step>-a` and `-b`. Every picture's one
+palette, `dot`, has slot 1 alone, which the game replaces with the puff's color. Each is saved as a sprite source with
+its recipe and imported as a course image.
 
 ## Background transitions
 

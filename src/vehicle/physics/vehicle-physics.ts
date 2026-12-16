@@ -62,6 +62,11 @@ export interface VehicleState extends VehicleDynamicsState {
   readonly actuator: DrivingActuatorState;
   /** Tire observations of the last substep of every update; recovery reinitializes them. */
   readonly tires: VehicleTireObservation;
+  /**
+   * Observation: the kinetic energy the suspension bump stops took over the last update, both axles and every substep,
+   * J; 0 for a held or placed vehicle and after a recovery.
+   */
+  bumpStopWork: number;
 
   readonly speed: number;
   readonly longitudinalSpeed: number;
@@ -143,6 +148,7 @@ export function createVehicle(
       seed,
     ),
     tires: createVehicleTireObservation(),
+    bumpStopWork: 0,
   } as VehicleState;
   installVehicleDerivedAccessors(state);
   publishVehicleRenderY(state, model);
@@ -187,6 +193,7 @@ export function placeVehicle(
     rearWheelOmega: speed / compiledVehicle.rearStation.rollingRadius,
     longitudinalAcceleration: 0,
     lateralAcceleration: 0,
+    bumpStopWork: 0,
   });
   Object.assign(vehicle.course, { s, l, inDomain: true });
   publishVehicleRenderY(vehicle, model);
@@ -266,6 +273,7 @@ export function updateVehicle(
 ): void {
   assertExclusivePedalInput(input);
   const { compiledVehicle, substep } = model;
+  vehicle.bumpStopWork = 0;
   if (held) {
     updateHeldVehicle(vehicle, model, input);
     return;
@@ -432,7 +440,15 @@ export function updateVehicle(
     vehicle.velocityZ += ((totalForce.z + externalForce.z) / compiledVehicle.mass) * substep;
     vehicle.yawRate += (totalMoment.y / compiledVehicle.yawInertia) * substep;
     vehicle.pitchRate -= (dot3(totalMoment, body.right) / compiledVehicle.pitchInertia) * substep;
-    applySuspensionBumpStops(vehicle, compiledVehicle, body, front, rear, substep, workspace.bumpStop);
+    vehicle.bumpStopWork += applySuspensionBumpStops(
+      vehicle,
+      compiledVehicle,
+      body,
+      front,
+      rear,
+      substep,
+      workspace.bumpStop,
+    );
     vehicle.x += vehicle.velocityX * substep;
     vehicle.y += vehicle.velocityY * substep;
     vehicle.z += vehicle.velocityZ * substep;

@@ -127,7 +127,8 @@ Each line is one area as it stands, with the document that owns it.
   silencers in eight so far, [Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)), tire audio (UNIFIED),
   recordings and music, effects and contact sound; the recordings are placeholders until K's files replace them
   ([Audio](audio.md), [Tire audio](tire-audio.md), [placeholder recordings](#placeholder-recordings)).
-- **Tire puffs.** Smoke, spray and dust by the surface under each tire ([Tire puffs](tire-puffs.md)).
+- **Puffs.** From the rear alone: tire smoke, spray and dust, sparks and the exhaust's flame, by the work a contact loses
+  or one per event, of dots in the color of what wore ([Puffs](tire-puffs.md)).
 - **Weather.** A state of a stretch of a Section, what falls and the wind; its particles drawn about the camera
   ([Weather](content-and-gameplay.md#weather)). TURBO OUTRUN's rain, snow, blizzard and sand are its stretches.
 - **Front end and HUD.** TITLE to RESULT inside the frame, the selection's rows of cards ([Card UI](#card-ui)), the
@@ -138,7 +139,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -362,6 +363,24 @@ feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or tak
 WEC LE MANS 24's pictures, raised from its `weclemana` set, pass the same rule (it takes weclemana-146's).
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
+
+## Stage FX — What flies from a vehicle's rear
+
+K's decisions (2026-12-16): what flies from a vehicle is one flight, two ways to throw and dots ([Puffs](tire-puffs.md)).
+Every flying point, a puff and a knocked object, takes one flight under gravity and still air; a puff is thrown from
+the work a contact loses (the rear tire on the ground, the body bottoming, the body on a wall) or one per event (the
+exhaust's afterfire and fuel cut); on hard ground the touching side wears (smoke, sparks), on soft ground the ground
+flies in its own color; all from the vehicle's rear; the pictures are clusters of dots, one set for every course. The
+exhaust has no position of its own per vehicle (K to consider later). Stepped-on pictures' and wet stretches' puffs come
+later, through the same event entry and color.
+
+- FX-1, done: the one flight (`fly`), the throwing, the version 2 puff document and its dot pictures, the bump stops'
+  energy and the walls' friction work as observations, DEV's PUFFS group. Every value is provisional
+  ([Calibration](calibration.md#puffs)).
+
+For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
+color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
+COCONUT BEACH's end; wall scrapes; the flames at the rev limit and throttle off; flames and sparks on night stages.
 
 ## Stage TW — Tunnels through windows
 
@@ -2702,11 +2721,10 @@ and switching is a cut.
 | Vehicle art      | Whether mirroring halves the direction pictures a set stores                                                                                                                                                                                                                                                                                                                             |
 | Vehicle art      | VFR750R's four colors on real devices: the real tricolour and three provisional fictional schemes                                                                                                                                                                                                                                                                                        |
 | Weather          | Whether a wet road (`isWet`, a stretch of rain) changes the grip, the tire sound and the puffs: the surface materials' review ([Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course))                                                                                                                                                                                        |
-| Tire puffs       | Whether a sliding tire throws its puffs by the friction work beyond the tire law's peak (the tire observation's `slidingPower`), K's reading of "work on the plateau" to confirm ([Tire puffs](tire-puffs.md))                                                                                                                                                                           |
 | Audio            | Whether a decoded track (about 63 MB for three minutes of stereo at 44.1 kHz) fits the devices' memory budget                                                                                                                                                                                                                                                                            |
 | Audio            | Whether the music, passing the master compressor with the engines, pumps with them (real devices)                                                                                                                                                                                                                                                                                        |
 | Audio            | The mix after the engines' chain (effects, music, the final bound): an engine's sound now reaches 2 (K decides separately, 2026-11-21)                                                                                                                                                                                                                                                   |
-| Audio            | The afterfire's exhaust flame, from the powertrain's afterfire count; and the afterfire's provisional condition and rate (K, 2026-11-21)                                                                                                                                                                                                                                                 |
+| Audio            | The afterfire's provisional condition and rate (K, 2026-11-21)                                                                                                                                                                                                                                                                                                                           |
 | Audio            | The engine kernel's cost on devices: MID is about three times main's before Stage ES (K's estimate); no WASM or other optimisation yet                                                                                                                                                                                                                                                   |
 | Audio            | Whether impacts need finer recordings than one per counterpart (by kind of wall, by object or by strength)                                                                                                                                                                                                                                                                               |
 | Audio            | Whether other vehicles' contacts sound, and how many other vehicles have voices (after measuring the 32-vehicle scene on devices)                                                                                                                                                                                                                                                        |

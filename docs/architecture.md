@@ -680,7 +680,7 @@ the camera clips as any other. Solid or not makes no difference to drawing, and 
 measured render counts the painted wall pixels.
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
-[tire puffs](tire-puffs.md#drawing)' pictures, which are boards that cast no shadow; the other vehicles' pictures enter
+[puffs](tire-puffs.md#drawing)' pictures, which are boards that cast no shadow; the other vehicles' pictures enter
 as another (`RenderScene.vehicleSprites`), things with depth along the road. Each frame the renderer
 keeps those whose pseudo depth lies in the visible depth interval, projects each through the frame's camera and draws
 them far to near.

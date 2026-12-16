@@ -39,6 +39,11 @@ export interface ContactBody {
   /** Whether the previous step recovered it: recovery placed it where it is, so it swept nothing to get there. */
   readonly recovered: boolean;
   readonly contactForce: Writable<Vec3>;
+  /**
+   * Its rubbing on walls and course limits this step: the work their friction takes (J) and the side of the vehicle the
+   * last one rubs, 1 its right and -1 its left (0 with none), written by the barrier contacts.
+   */
+  readonly wallRub: { work: number; side: number };
 }
 
 /**

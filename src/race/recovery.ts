@@ -212,6 +212,7 @@ export function recoverVehicleToPlanCoordinate(
   // Every recovery is one, whatever its reason: at rest (K, 2026-11-12).
   vehicle.longitudinalAcceleration = 0;
   vehicle.lateralAcceleration = 0;
+  vehicle.bumpStopWork = 0;
   resetVehicleControlObservation(vehicle);
 
   const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z);

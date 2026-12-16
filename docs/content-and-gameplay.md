@@ -365,10 +365,10 @@ movable objects by that identity; a standing object has no state. One search fin
 of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings, placement
 and contacts all use it. In the step a vehicle pushes a movable object it is knocked: it takes the
 opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
-`tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Flying, it is a point under gravity
-alone (`VEHICLE_GRAVITY`) on its route position and height, at constant horizontal speed, stepped with the fixed step;
-walls, limits and other objects do not act on it. In the step its height reaches the road height at its station it
-lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
+`tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Flying, it is a point the air never
+catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
+one flight every flying point takes ([Flight](tire-puffs.md#flight)); walls, limits and other objects do not act on it.
+In the step its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
 race publishes each knocked object's Section, placement index, state (flying or landed) and place: its route position
 and height while flying, and once landed the Section and Section coordinates it lies at.
 

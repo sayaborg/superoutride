@@ -22,7 +22,8 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * `barrierFriction` times the push, never enough to reverse that speed within the step. Height is not compared. Each
  * body a line pushes is passed to `pushed`. Every line touch is recorded in the contact faces, so a line's contact begins
  * as a pair's does; `log` receives each begun contact (a `wall`, course limits included, with its damper term's work
- * over the step) and each push with its friction's power.
+ * over the step). Each push adds its friction's work over the step, the friction times the speed it opposes, to the
+ * body's `wallRub` with the vehicle's side toward the line, which every call first clears.
  *
  * The Route's ends are course limits across the road (K, 2026-11-12): its start (`ends.start`) keeps vehicles after it
  * and its terminal (`ends.terminal`, the end of a Section no Link leaves; none on a circuit) before it. Each acts as a
@@ -46,6 +47,13 @@ export function createBarrierContacts(
   log: ContactLog,
 ) {
   const sample = createPlanCoordinateSample();
+  // A push's rubbing: its friction's work over the step, and the vehicle's side toward the wall, against the axis `n`
+  // away from it, read on the vehicle's right (cos yaw, -sin yaw).
+  const rub = (body: ContactBody, work: number, nx: number, nz: number) => {
+    const { yaw } = body.vehicle;
+    body.wallRub.work += work;
+    body.wallRub.side = Math.sign(nz * Math.sin(yaw) - nx * Math.cos(yaw));
+  };
   // The Route end at `station` keeping `body` on its `keep` side (1: after it, -1: before it), as the limit `key`.
   const end = (body: ContactBody, station: number, keep: 1 | -1, key: string, pushed: (body: ContactBody) => void) => {
     const { vehicle } = body;
@@ -67,6 +75,7 @@ export function createBarrierContacts(
     const friction = Math.sign(across) * Math.min(contact.barrierFriction * push, (mass * Math.abs(across)) / step);
     body.contactForce.x += push * nx - friction * rx;
     body.contactForce.z += push * nz - friction * rz;
+    rub(body, friction * across * step, nx, nz);
     pushed(body);
   };
   // The limit steps of `link`, the seam at route station `station` whose `to` Section's laterals lie `origin` from the
@@ -89,6 +98,8 @@ export function createBarrierContacts(
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
+      body.wallRub.work = 0;
+      body.wallRub.side = 0;
       end(body, ends.start, 1, 'route start', pushed);
       if (ends.terminal !== null) end(body, ends.terminal, -1, 'route terminal', pushed);
       const vehicle = body.vehicle;
@@ -130,6 +141,7 @@ export function createBarrierContacts(
         const friction = Math.sign(along) * Math.min(contact.barrierFriction * push, (mass * Math.abs(along)) / step);
         body.contactForce.x += push * nx - friction * tx;
         body.contactForce.z += push * nz - friction * tz;
+        rub(body, friction * along * step, nx, nz);
         pushed(body);
       });
     }

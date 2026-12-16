@@ -18,7 +18,10 @@ import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.j
 import { basePoint, type BaseBody, type BasePoint } from './base-point.js';
 import type { CourseWindow } from './background-transition.js';
 import { reverseCourseView, type CourseView } from './reversed-view.js';
+import { createStripRenderMetrics } from './strip-ground-sampler.js';
 
+/** No ground color: a value above RGB555's 15 bits. */
+const NO_GROUND = 0xffff;
 /**
  * The scene's loading window: the product camera stands `cameraDistance` behind the player's route position; an
  * onlooker that also looks back sees the drawing depth behind it.
@@ -104,6 +107,10 @@ export function createCourseScene(
     }
     return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view), true)) : forward;
   };
+  // One ground point's read: its pixel (an RGB555 color cannot be NO_GROUND), its lateral and its measurements.
+  const groundPixel = new Uint16Array(1),
+    groundLateral = new Float64Array(1),
+    groundMetrics = createStripRenderMetrics();
   // The pictures as the frame's camera reads them, and the windows ahead of the point it follows.
   const seen: CourseSprite[] = [];
   const ahead: CourseWindow[] = [];
@@ -115,6 +122,16 @@ export function createCourseScene(
     /** A route station's depth from `camera`, on the ruler it reads the course by. */
     depth(camera: CameraState, s: number) {
       return viewFor(camera).view.station(s) - camera.s;
+    },
+    /**
+     * The ground's color at route station `s` and lateral `l` (RGB555), read as the ground is drawn at the camera's
+     * own depth, so a ground darkening far away gives its near color; -1 where the ground is transparent.
+     */
+    groundColor(s: number, l: number): number {
+      groundPixel[0] = NO_GROUND;
+      groundLateral[0] = l;
+      rendering.read().ground.sampleSpan(groundPixel, 0, 1, s, groundLateral, 0, groundMetrics);
+      return groundPixel[0] === NO_GROUND ? -1 : groundPixel[0]!;
     },
     render(
       target: Parameters<typeof renderDriving>[0],
