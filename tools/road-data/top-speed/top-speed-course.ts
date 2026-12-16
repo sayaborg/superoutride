@@ -23,7 +23,14 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
-import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
+import {
+  bandTurn,
+  SkyBandsReport,
+  pictureShown,
+  sectionYawOrigin,
+  SKY_HORIZON,
+  skyYawOrigin,
+} from '../shared/sky-baking.js';
 import { RECORD_UNITS, stepHeight } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import {
@@ -97,7 +104,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 30;
+export const TOP_SPEED_CONVERSION_VERSION = 31;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -789,13 +796,15 @@ export function topSpeedCourses(set: RomSet) {
     // Its tunnels' and its overpasses' dark road are a place's colors, at once at their ends; so is a hill's (`hills`).
     const darkAt = (s: number) => inTunnel(s) || under.some((u) => s >= u.from - 1e-9 && s < u.to - 1e-9);
     const skyImage = (c: State) => skyName(c.a, c.b, c.sky);
-    const skyKnots = [
-      ...changeRuns
+    // Its sky's knots, each its picture (its two bands') facing where the original loads it (`SKY_MIDDLE`).
+    const skyKnots = pictureShown(
+      changeRuns
         .filter((t, i) => i === 0 || t.before !== null || changeRuns[i - 1]!.colors !== t.colors)
-        .map((t, i) => ({ s: t.from, state: t.colors, transition: i === 0 || t.before === null ? 0 : t.to - t.from })),
-    ]
-      .map((k) => ({ ...k, image: skyImage(k.state) }))
-      .filter((k, i, all) => i === 0 || k.transition > 0 || k.image !== all[i - 1]!.image);
+        .map((t, i) => ({ s: t.from, state: t.colors, transition: i === 0 || t.before === null ? 0 : t.to - t.from }))
+        .map((k) => ({ ...k, image: skyImage(k.state) }))
+        .filter((k, i, all) => i === 0 || k.transition > 0 || k.image !== all[i - 1]!.image),
+      (k) => `${k.state.a} ${k.state.b}`,
+    );
     for (const k of skyKnots) {
       skies.add(k.image);
       const sky = k.state;
@@ -1088,13 +1097,18 @@ export function topSpeedCourses(set: RomSet) {
         });
         const set = LANES.map((_, k) => k).filter((k) => widthOf(k, span.from) > 0);
         const [l, r] = [(set[0]! - 3) * LANE_METRES, (set.at(-1)! - 3 + 1) * LANE_METRES];
-        const turned = ((path.pose(span.from).heading - path.pose(back).heading) * 180) / Math.PI;
-        const yaw = micrometre(sectionYawOrigin(yawOrigin, turned));
         // Its environments: the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near
         // mouth's the inside's color and the far mouth's the sky in force there, each with its mouth's window.
         const skyAt = (s: number) => [...skyKnots].reverse().find((k) => k.s <= s + 1e-6)!;
         const within = (s: number) => tunnelled.find((t) => s > t.entry.s + 1e-6 && s < t.exit.s - 1e-6);
-        const sky = (k: (typeof skyKnots)[number]) => ({ image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw });
+        // A knot's sky: its picture facing as where the original shows it, turned as the road turns from there.
+        const sky = (k: (typeof skyKnots)[number]) => ({
+          image: k.image,
+          horizonY: SKY_HORIZON,
+          yawOrigin: micrometre(
+            sectionYawOrigin(yawOrigin, ((path.pose(span.from).heading - path.pose(k.shown).heading) * 180) / Math.PI),
+          ),
+        });
         const windowOf = (mouth: (typeof mouths)[number]) => ({
           image: mouth.window.name,
           lateral: (mouth.lateral - P) * metresAcross,

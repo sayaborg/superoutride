@@ -234,8 +234,8 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
 - **One hardware.** The originals are ported to one hardware of their time that never was (K, 2026-10-28): it has
   one specification, what differs between originals is taken up by the conversion, by rules alike for every original,
   and no original gets hardware of its own. The design's beauty, concision and freedom from exceptions come first, even
-  where play loses a little by them. The far scenery is true to physics, one picture turning by the camera's angle
-  alone, and colors that change over time are not ported ([Sky baking](#sky-baking)).
+  where play loses a little by them. The far scenery follows one rule, every original's, and colors that change over
+  time are not ported ([Sky baking](#sky-baking)).
 - **Experience before fidelity.** A course's design comes first: beautiful and simple (K, 2026-11-03). A rule
   follows the ROMs only as far as the player's experience needs, what is seen and felt while driving.
 - **A road's shape.** A road's turning is decided in one order (K, 2026-12-16): where its ROMs hold its shape
@@ -1446,6 +1446,20 @@ it is the material around it, the road's Strips alone deciding it (K, 2026-10-25
 
 ### Sky baking
 
+The far view follows one rule in every original (K, 2026-12-04, 2026-12-16):
+
+1. **One picture at infinity.** A sky is one picture infinitely far: it moves only as the camera turns, across by its
+   heading and down by its horizon, never as the camera goes forward, aside or up (no parallax).
+2. **Its size.** Each band is laid at the whole number of its pictures a turn nearest its own size, alike across and
+   down. How fast the original scrolls a band sets neither its size nor how it turns.
+3. **Where it changes.** A picture changes only where its original changes it.
+4. **How it faces.** Where its original shows a picture, the column the original shows at the screen's middle there
+   faces the road's heading there; from there it turns by rule 1. Where the same picture goes on (its colors alone
+   change, a Section's border), it is not faced again: the sky never jumps.
+5. **The road's turn is another number.** An original whose ROMs hold no road shape (TOP SPEED, CHASE H.Q.) turns its
+   road by the pixels its farthest band scrolls, one picture a turn (`skyTurnPlan`): the road's sharpness (K,
+   2026-12-16), not the sky's size of rule 2.
+
 Each original's background becomes one published sky the same way (`bakeSky`): one picture 1504 pixels wide that turns
 with the car's heading, a turn of it 359.04° at this game's 240 pixels a radian (so it drifts about 4 pixels a turn),
 its horizon between rows 319 and 320. The original's own module gives, from its ROMs:
@@ -1527,10 +1541,14 @@ written (`SkyBandsReport`, `skyGrounds`, `skyBelow`), giving no color of its own
 Each conversion's report gives what it found (`skyBelow`): the first showings whose sides differ (course, Section and
 station), those with no ground either side, and the pictures shown again over another ground.
 
-The skies face as the original's backgrounds by the facing band: the sky's yaw origin shows its middle, of its pixels a
-turn, at this game's camera's centre (`skyYawOrigin`). A Section's is the course's plus the road's turn from the
-course's start to its start, continued from Section to Section so that the sky never jumps at a border, and taken by
-the sky's period, 1504 / 240 rad, only where it would leave the format's ±360° (`sectionYawOrigin`, every original's).
+The skies face by the facing band (rule 4): the sky's yaw origin shows its middle, of its pixels a turn, at this
+game's camera's centre at the road's heading where its original shows the picture (`skyYawOrigin`). An original whose
+background scrolls on with its heading from its start shows every picture so from the course's start. One that lays a
+picture at its middle as it loads it shows it so where the picture changes, the change's start, its colors' changes
+aside (`pictureShown`; TOP SPEED's and CHASE H.Q.'s chapters); a picture that changes within a tunnel, where its
+record lies. A Section's is that place's plus the road's turn from there to its start, continued from Section to
+Section, and taken by the sky's period, 1504 / 240 rad, only where it would leave the format's ±360°
+(`sectionYawOrigin`, every original's).
 
 The Out Run hardware shows a tile layer's pixel `LAYER_MIDDLE` − its scroll at the screen's middle column, a larger
 scroll moving the picture right: the hardware's display offset, which no program holds (the hardware's, K's reading
