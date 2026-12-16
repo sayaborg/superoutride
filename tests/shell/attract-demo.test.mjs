@@ -4,8 +4,15 @@ import { ATTRACT_SECONDS, createAttractDemo } from '../../src/shell/attract-demo
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 const TURN = Math.round(ATTRACT_SECONDS / SIM_DT);
-const series = { id: 'series', title: 'SERIES', description: 'THE SERIES' };
-const classes = ['a', 'b', 'c'].map((id) => ({ series, id, title: id.toUpperCase(), course: id, vehicles: ['V'] }));
+const classOf = (id) => ({
+  series: { id: `series-${id}`, title: 'SERIES', description: 'THE SERIES' },
+  id,
+  title: id.toUpperCase(),
+  course: id,
+  vehicles: ['V'],
+});
+// Three series of one class each.
+const threeSeries = ['a', 'b', 'c'].map((id) => [classOf(id)]);
 const courses = ['a', 'b', 'c'].map((id) => ({ id, name: `COURSE ${id.toUpperCase()}`, description: 'A COURSE' }));
 const vehicles = [
   {
@@ -25,43 +32,37 @@ const vehicles = [
   },
 ];
 
-// A demo whose random source always draws 0: the classes alternate a, b, a, b as one drawn other than the one before.
+// A demo whose random source always draws 0: the series alternate a, b, a, b as one drawn other than the one before.
 // Its reels count their race's fixed steps; `endAfter` steps of a class end its run. Each reel's course film
 // lasts `intro` steps.
-function demoOf(endAfter = Infinity, intro = 0) {
+function demoOf(endAfter = Infinity, intro = 0, series = threeSeries, random = () => 0) {
   const runs = [];
-  const demo = createAttractDemo(
-    classes,
-    vehicles,
-    courses,
-    () => 0,
-    async (request, subjects) => {
-      const run = { classId: request.classId, steps: 0, disposed: false };
-      let introduced = 0;
-      runs.push(run);
-      return {
-        films: [
-          {
-            subjects: [subjects.course],
-            get ended() {
-              return introduced >= intro;
-            },
-            step: () => (introduced++, false),
-            draw() {},
+  const demo = createAttractDemo(series, vehicles, courses, random, async (request, subjects) => {
+    const run = { classId: request.classId, steps: 0, disposed: false };
+    let introduced = 0;
+    runs.push(run);
+    return {
+      films: [
+        {
+          subjects: [subjects.course],
+          get ended() {
+            return introduced >= intro;
           },
-          {
-            subjects: [subjects.series, subjects.machine],
-            get ended() {
-              return run.steps >= endAfter;
-            },
-            step: () => (run.steps++, false),
-            draw() {},
+          step: () => (introduced++, false),
+          draw() {},
+        },
+        {
+          subjects: [subjects.series, subjects.machine],
+          get ended() {
+            return run.steps >= endAfter;
           },
-        ],
-        dispose: () => (run.disposed = true),
-      };
-    },
-  );
+          step: () => (run.steps++, false),
+          draw() {},
+        },
+      ],
+      dispose: () => (run.disposed = true),
+    };
+  });
   return { demo, runs };
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -72,11 +73,11 @@ const steps = (demo, count) => {
 // The runs the demo holds: loaded and not released.
 const held = (runs) => runs.filter((s) => !s.disposed).map((s) => s.classId);
 
-test("the demo holds the shown and the next class's runs, and a class shown again starts a new one", async () => {
+test("the demo holds the shown and the next series' runs, and a series shown again starts a new one", async () => {
   const { demo, runs } = demoOf();
   demo.enter();
   await settle();
-  // The first class is shown from its start; the next is loaded meanwhile, not stepped.
+  // The first series is shown from its start; the next is loaded meanwhile, not stepped.
   assert.deepEqual(
     runs.map((s) => [s.classId, s.steps]),
     [
@@ -86,7 +87,7 @@ test("the demo holds the shown and the next class's runs, and a class shown agai
   );
   steps(demo, TURN);
   await settle();
-  // The first turn's run is released; the second class is shown and one other than it loaded.
+  // The first turn's run is released; the second series is shown and one other than it loaded.
   assert.deepEqual(held(runs), ['b', 'a']);
   steps(demo, 2 * TURN);
   await settle();
@@ -100,11 +101,11 @@ test("the demo holds the shown and the next class's runs, and a class shown agai
       ['a', 0],
     ],
   );
-  // The fourth turn shows the second class again from a new run.
+  // The fourth turn shows the second series again from a new run.
   steps(demo, 10);
   assert.equal(runs[3].steps, 10);
   assert.deepEqual(held(runs), ['b', 'a']);
-  // Leaving ends the shown turn; returning resumes with the next class, whose run stood loaded.
+  // Leaving ends the shown turn; returning resumes with the next series, whose run stood loaded.
   demo.leave();
   steps(demo, 50);
   assert.deepEqual(held(runs), ['a']);
@@ -119,7 +120,7 @@ test('a run that ends ends its turn early and is released', async () => {
   const { demo, runs } = demoOf(100);
   demo.enter();
   await settle();
-  // The ended run's turn ends there; the next class follows.
+  // The ended run's turn ends there; the next series follows.
   steps(demo, 100);
   await settle();
   assert.equal(runs[0].steps, 100);
@@ -154,4 +155,12 @@ test('a turn thins in over the turn before, and the ticker runs the course, then
   written.length = 0;
   demo.draw(frame, text);
   assert.deepEqual(tickerOf(), [[39, 27, 'M']]);
+});
+
+test("a turn draws its series other than the one before, and the series' class plainly", async () => {
+  // Drawing 0.99: the first series of two, its second class; then the series other than it.
+  const { demo, runs } = demoOf(Infinity, 0, [[classOf('a'), classOf('b')], [classOf('c')]], () => 0.99);
+  demo.enter();
+  await settle();
+  assert.deepEqual(held(runs), ['b', 'c']);
 });
