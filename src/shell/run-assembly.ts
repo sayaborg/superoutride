@@ -38,7 +38,7 @@ import { compileRunConfiguration, type RunConfiguration } from '../race/run-conf
 import { aloneClass } from '../race/run-setup.js';
 import type { createRaceSprites } from '../view/race-sprites.js';
 import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
-import { createTirePuffs } from '../view/tire-puffs.js';
+import { createPuffs } from '../view/puffs.js';
 import { createWeather } from '../view/weather.js';
 import type { CourseSprite } from '../view/course-sprite.js';
 import type { PlayerRecord } from './player-record.js';
@@ -94,7 +94,7 @@ export interface RunPage {
   readonly vehicles: Awaited<ReturnType<typeof loadVehicleDefinitions>>['vehicles'];
   readonly driving: Awaited<ReturnType<typeof loadVehicleDefinitions>>['driving'];
   readonly raceSprites: ReturnType<typeof createRaceSprites>;
-  /** The tire puffs' document and pictures, loaded once. */
+  /** The puffs' document and pictures, loaded once. */
   readonly puffs: CompiledPuffs;
   /** The contact explosion's script and pictures, loaded once. */
   readonly explosion: ContactExplosion;
@@ -300,8 +300,8 @@ async function assembleCourseRun(
     // The run's records; a DEV-tuned run compares with and records nothing.
     const records = selection && !tuned ? createRunRecords(page.player, selection) : null;
     const messages = createRunMessages(setup.entries);
-    // The observer's tire puffs on this run's Route.
-    const puffs = createTirePuffs(page.puffs, vehicles, page.puffRecords);
+    // The observer's puffs on this run's Route.
+    const puffs = createPuffs(page.puffs, vehicles, page.puffRecords);
     // The weather's particles on this run's Route.
     const weather = createWeather();
     return { setup, scene, race, records, messages, puffs, weather };

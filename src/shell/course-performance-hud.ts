@@ -34,7 +34,7 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
     },
     /**
      * `render` is the scene render's CPU milliseconds, timed by the caller around the renderer; `walls` the pixels the
-     * frame's walls painted; `puffs` the tire puffs alive.
+     * frame's walls painted; `puffs` the puffs alive.
      */
     frame(started: number, observation: StripObservation | null = null, render = 0, walls = 0, puffs = 0) {
       strip = observation;

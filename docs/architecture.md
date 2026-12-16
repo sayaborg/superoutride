@@ -547,7 +547,7 @@ existing image unchanged. No pixel loops over authored Strips.
 Every picture is drawn at its base point, its anchor, at the projected scale `f/d` px/m there
 ([picture contract](image-assets.md#picture-contract)). Course anchors use known chainage and render height; vehicles
 and movable objects stand at their base points, from their observed chainage and lateral. Every picture (a vehicle's, a
-course image, a tire puff) folds at its anchor's screen row (`floor` of its projected y), and no document carries a
+course image, a puff) folds at its anchor's screen row (`floor` of its projected y), and no document carries a
 mark for it:
 
 - **Standing rows.** The screen rows whose centres lie on or above the anchor's screen row stand at the anchor's depth:
@@ -584,7 +584,7 @@ looking back reads θ on its reversed road ([A camera looking back](#a-camera-lo
 once, when the picture is placed. A picture's parts differ only down: its standing and lying rows, its repetitions when
 it extends sideways and its shadow share its width. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn:
 its section has turned from the camera as the road does where it is no longer seen. A picture without a road heading
-keeps its width: a vehicle's and its shadow, a tire puff's, an explosion's and its pieces', and a knocked object's once
+keeps its width: a vehicle's and its shadow, a puff's, an explosion's and its pieces', and a knocked object's once
 it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
 full width instead; a run and the attract demo read it when they are assembled.
 
@@ -680,7 +680,7 @@ the camera clips as any other. Solid or not makes no difference to drawing, and 
 measured render counts the painted wall pixels.
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
-[puffs](tire-puffs.md#drawing)' pictures, which are boards that cast no shadow; the other vehicles' pictures enter
+[puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow; the other vehicles' pictures enter
 as another (`RenderScene.vehicleSprites`), things with depth along the road. Each frame the renderer
 keeps those whose pseudo depth lies in the visible depth interval, projects each through the frame's camera and draws
 them far to near.

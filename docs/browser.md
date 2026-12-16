@@ -917,7 +917,7 @@ The first frame reports immediately, then approximately every half second.
 
 The ground detail shows the reporting window's maximum visible active Strip count,
 the compiled course maximum and active limit, the latest frame's scene-render CPU milliseconds,
-and the maximum over the most recent 120 rendered frames (`max120`), then the pixels the latest frame's walls painted and the [tire puffs](tire-puffs.md) alive (`puffs`). The renderer reads no clock: its
+and the maximum over the most recent 120 rendered frames (`max120`), then the pixels the latest frame's walls painted and the [puffs](puffs.md) alive (`puffs`). The renderer reads no clock: its
 caller times the scene render. The active count includes
 hidden declarations in each contributing source slab; it is a maximum, not a sum over pixels or
 Sections. These observations are measurements, not device-capacity verdicts.
@@ -1039,12 +1039,12 @@ its `audio/default.json` button (titled Export sound settings) saves the DEV sou
 [audio document](audio.md#audio-document) (`default.json`), its `surface-sounds/default.json` button the SURFACES
 panel's records as that document, and its
 `engine-sounds/…json` button the ENGINE SOUNDS panel's chosen sound as its document (`<sound id>.json`, its `metadata`
-as written), and its `puffs/default.json` button the PUFFS group's records as the [puff document](tire-puffs.md#puff-document), in the saved layout;
+as written), and its `puffs/default.json` button the PUFFS group's records as the [puff document](puffs.md#puff-document), in the saved layout;
 [Calibration](calibration.md#vehicle-settings) describes adopting them as content. There is one camera; what its yaw
 follows is the player's setting, not a DEV selection.
 [Calibration](calibration.md#vehicle-settings) lists values, units and ranges.
 
-DEV's PUFFS group (`puff-settings`) changes the [puffs](tire-puffs.md)' records for the page's lifetime: a chosen
+DEV's PUFFS group (`puff-settings`) changes the [puffs](puffs.md)' records for the page's lifetime: a chosen
 kind's six motion values, its particles and dot size and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
 ground throws (a kind without a color of its own), and its work per puff; a chosen touching side's (tire or body) kind
 (one with a color of its own) and work per puff; and the exhaust's kind. A changed kind's pictures are baked anew from it. Each value is the

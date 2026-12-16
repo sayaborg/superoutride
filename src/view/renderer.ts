@@ -94,7 +94,7 @@ interface RenderScene {
    */
   readonly player: RenderPlayer | null;
   readonly terrainParameters: TerrainRenderParameters;
-  /** The pictures but the player's: course images, tire puffs and the other vehicles' pictures. */
+  /** The pictures but the player's: course images, puffs and the other vehicles' pictures. */
   readonly worldSprites: readonly CourseSprite[];
   /** The visible walls on the resident Route. */
   readonly walls: readonly RouteWall[];

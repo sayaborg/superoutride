@@ -22,7 +22,7 @@ export interface FlightAir {
 }
 
 /**
- * The one flight ([Flight](../../docs/tire-puffs.md#flight)): `point` moved `seconds` through `air`, solved exactly, so it
+ * The one flight ([Flight](../../docs/puffs.md#flight)): `point` moved `seconds` through `air`, solved exactly, so it
  * is stable however short the hold. With `x = seconds/τ` the air keeps `e^(-x)` of the speed, the speed at the start
  * carries for `τ(1 - e^(-x))` seconds and the pull for `τ(seconds - that)` seconds squared; a point the air never
  * catches (`x = 0`) takes their limits, `seconds` and `seconds²/2`, its parabola under the pull alone. The point lands

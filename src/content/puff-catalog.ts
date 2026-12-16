@@ -25,7 +25,7 @@ export const PUFFS_ID = 'default';
 export const PUFFS_FORMAT = 'superoutride.puffs';
 export const PUFFS_VERSION = 3;
 
-/** How every puff of a kind moves, grows and ends ([Tire puffs](../../docs/tire-puffs.md#flight)). */
+/** How every puff of a kind moves, grows and ends ([Puffs](../../docs/puffs.md#flight)). */
 export interface PuffMotion {
   /** The angle the tread turns past the contact patch before a puff leaves it, in degrees: [0, 90). */
   readonly releaseDegrees: number;

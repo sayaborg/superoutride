@@ -381,7 +381,7 @@ synthesis's sample rates (`SYNTHESIS_RATE_DOMAIN`, 44100 to 192000 Hz, author va
 
 ## Puffs
 
-The [puff document](../content/puffs/default.json) holds the [puffs](tire-puffs.md)' values. None has a measured
+The [puff document](../content/puffs/default.json) holds the [puffs](puffs.md)' values. None has a measured
 basis: they are the implementer's provisional values, for K to set with DEV's PUFFS group and adopt by its export
 (仮の値、K が DEV の PUFFS で決める). Per kind (a color as `0xRRGGBB` before its RGB555 rounding):
 

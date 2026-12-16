@@ -128,7 +128,7 @@ Each line is one area as it stands, with the document that owns it.
   recordings and music, effects and contact sound; the recordings are placeholders until K's files replace them
   ([Audio](audio.md), [Tire audio](tire-audio.md), [placeholder recordings](#placeholder-recordings)).
 - **Puffs.** From the rear alone: tire smoke, spray and dust, sparks and the exhaust's flame, by the work a contact loses
-  or one per event, of dots in the color of what wore ([Puffs](tire-puffs.md)).
+  or one per event, of dots in the color of what wore ([Puffs](puffs.md)).
 - **Weather.** A state of a stretch of a Section, what falls and the wind; its particles drawn about the camera
   ([Weather](content-and-gameplay.md#weather)). TURBO OUTRUN's rain, snow, blizzard and sand are its stretches.
 - **Front end and HUD.** TITLE to RESULT inside the frame, the selection's rows of cards ([Card UI](#card-ui)), the
@@ -370,7 +370,7 @@ For K to look at in DEV: the pictures it takes standing on the ground, with no d
 
 ## Stage FX — What flies from a vehicle's rear
 
-K's decisions (2026-12-16): what flies from a vehicle is one flight, two ways to throw and dots ([Puffs](tire-puffs.md)).
+K's decisions (2026-12-16): what flies from a vehicle is one flight, two ways to throw and dots ([Puffs](puffs.md)).
 Every flying point, a puff and a knocked object, takes one flight under gravity and still air; a puff is thrown from
 the work a contact loses (the rear tire on the ground, the body bottoming, the body on a wall) or one per event (the
 exhaust's afterfire and fuel cut); on hard ground the touching side wears (smoke, sparks), on soft ground the ground
@@ -383,7 +383,7 @@ later, through the same event entry and color.
   ([Calibration](calibration.md#puffs)).
 - FX-2a, done: the dot pictures baked when the game loads from the version 3 puff document (no picture files), and
   DEV's PUFFS changing a kind's particles and dot size.
-- FX-2b: `tire-puffs` renamed `puffs`, names only, after FX-2a.
+- FX-2b, done: the puffs' module and document named `puffs`, names only.
 
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
