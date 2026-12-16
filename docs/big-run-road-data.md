@@ -53,16 +53,19 @@ BIG RUN's programs hold them (`big-run-backgrounds`).
 - **Their pictures.** Plane 0's pictures are 64 columns (1,024 pixels), plane 1's 96 (1,536). The program writes a scene's
   first 18 columns as it loads it and the column moving in each time its plane turns 16 pixels (M 0x8F62, 0x917E,
   0x91DE), so a picture is its columns in turn, round.
-- **Their turns.** Each plane turns by the arcs of the road the car is on (M 0x7358, a record a road's arc: its +6 the
-  front's pixels and its +8 the back's), 12 pixels a degree for the front and 8 for the back (K, 2026-11-09): a turn is
-  4,320 and 2,880 pixels, 2.8125 pictures each, so each plane is laid round from its seam
-  ([Sky baking](original-road-data.md#sky-baking)). Plane 0 faces the sky. Each plane is loaded with its scroll 8 (M
-  0x8EDE, 0x930C), its pixel 136 at the screen's middle column (`SKY_MIDDLE`), and the front's overlap is the one at which
-  both face it; the seam lies half a turn of the back from it (`skySeam`).
+- **Their turns.** The program scrolls each plane by the arcs of the road the car is on (M 0x7358, a record a road's
+  arc: its +6 the front's pixels and its +8 the back's), 12 pixels a degree for the front and 8 for the back: the
+  original's own rates, which a sky does not take. As every original's, each sky turns with the car's heading, each band
+  a whole number of its pictures a turn ([Sky baking](original-road-data.md#sky-baking)): plane 0's 1,024 pixels twice
+  (`bandTurn` 2,048, scale 0.734), plane 1's 1,536 once (1,536, 0.979). Plane 0 faces the sky where it shows a picture,
+  else plane 1. Each plane is loaded with its scroll 8 (M 0x8EDE, 0x930C), its pixel 136 at the screen's middle column
+  (`SKY_MIDDLE`), each band's middle, facing the heading where the back's scene loads (until BX-4l).
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (`$f6022`, M 0x8E88), so that a picture's bottom row lies its scene's offset below the horizon less the screen's
   240 rows, whatever the road's rows: 32 to 138 rows below it. Along a scene the program moves a plane up and down by its
-  record's table of steps (+1A); a sky lays its scene's own offset.
+  record's table of steps (+1A; loaded at M 0x9318 and 0x8EEA, taken at 0x94F8 and 0x90AC). The board's rule lays a sky
+  for each level a plane rests at ([CISCO HEAT's](cisco-heat-road-data.md#its-skies), K, 2026-12-16, `planeRests`);
+  BIG RUN's skies do not take it yet, each scene at its own offset (nine of its 27 scenes rest elsewhere).
 
 ## Its course tables
 
