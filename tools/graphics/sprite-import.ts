@@ -17,7 +17,6 @@ import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
 import { readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
-import { boardShadow } from './board-shadow.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
 import { mirrorSprite } from './sprite-mirror.js';
 import {
@@ -99,9 +98,7 @@ export interface SpriteRecipe {
   readonly palettes: Readonly<Record<string, readonly number[]>> | null;
   /** Absent, `none`. */
   readonly dither?: SpriteDither;
-  /** `board`: the picture casts the board shadow; absent, it casts none. */
-  readonly shadow?: 'board';
-  /** Import also writes `<name>-mirrored`, the picture and its shadow reflected together. */
+  /** Import also writes `<name>-mirrored`, the picture reflected. */
   readonly mirror?: true;
   /** The pieces a product picture is based on: one for a picture made from one original, several when baked. */
   readonly basedOn?: readonly SpriteRecipePiece[];
@@ -118,7 +115,7 @@ export function recipeOriginal(recipe: SpriteRecipe): SpriteRecipePiece | null {
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'shadow', 'mirror', 'basedOn', 'bakedSha256'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'basedOn', 'bakedSha256'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -169,8 +166,6 @@ export function readSpriteRecipe(value: unknown): SpriteRecipe {
   );
   if (document.mirror !== undefined)
     requireAdmission(document.mirror === true, 'invalid_value', '/mirror', 'mirror must be true when present');
-  if (document.shadow !== undefined)
-    requireAdmission(document.shadow === 'board', 'invalid_value', '/shadow', 'shadow must be "board" when present');
   const basedOn =
     document.basedOn === undefined ? null : readArray(document.basedOn, '/basedOn', readRecipePiece, { min: 1 });
   const baked = (basedOn?.length ?? 0) > 1;
@@ -192,7 +187,6 @@ export function readSpriteRecipe(value: unknown): SpriteRecipe {
     mask,
     palettes,
     ...(document.dither === undefined ? {} : { dither: readEnum(document.dither, SPRITE_DITHERS, '/dither') }),
-    ...(document.shadow === undefined ? {} : { shadow: 'board' as const }),
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
     ...(basedOn ? { basedOn } : {}),
     ...(baked ? { bakedSha256: readString(document.bakedSha256, '/bakedSha256', SHA256_TEXT) } : {}),
@@ -254,8 +248,8 @@ function palettesOf(recipe: SpriteRecipe, sample: () => ReturnType<typeof sample
 
 /**
  * Import one master named `name`: the masked source normalized by the current normalization with the recipe's first
- * palette, its default, its colors chosen by the recipe's dither, carrying every named palette and, with
- * `shadow: "board"`, the board shadow of the part above its ground row. The crop is sampled once for the color rule,
+ * palette, its default, its colors chosen by the recipe's dither, carrying every named palette; the game casts its
+ * shadow. The crop is sampled once for the color rule,
  * the normalization and the dither. `basedOn` changes nothing.
  */
 export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
@@ -278,18 +272,17 @@ export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: str
   const dither = recipe.dither ?? 'none';
   const indices =
     dither === 'none' ? master.indices : quantizeSpriteSamples(sampled.samples, master.width, palettes[0]![1], dither);
-  const picture: CourseImageDocument = {
+  return {
     ...master,
     indices,
     defaultPalette: palettes[0]![0],
     palettes: Object.fromEntries(palettes.map(([palette, colors]) => [palette, { colors }])),
   };
-  return recipe.shadow ? { ...picture, shadow: boardShadow(picture) } : picture;
 }
 
 /**
  * The course image files an import of `recipe` writes: its master's and, with `mirror`, that of its reflection,
- * `<name>-mirrored` (`mirrorSprite`: the picture and its shadow reflected together).
+ * `<name>-mirrored` (`mirrorSprite`: the picture reflected).
  */
 export function importedImageFiles(recipe: SpriteRecipe, master: CourseImageDocument) {
   return [courseImageFile(master), ...(recipe.mirror ? [courseImageFile(mirrorSprite(master))] : [])];

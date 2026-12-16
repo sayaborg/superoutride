@@ -400,7 +400,7 @@ K makes product pictures and mends product courses in the editing pages. Each ti
 
 1. Opens the game with `dev=1` and SPRITE EDITOR from the DEV panel. Above the lists, K chooses the product course (none
    is in the repository now: K, 2026-11-06).
-2. Chooses a picture and sets its scale, base point, collision width, shadow and dither. An original picture becomes a
+2. Chooses a picture and sets its scale, base point, collision width and dither. An original picture becomes a
    product picture at its first change, and the course's placements are renamed to it.
 3. For a thing the original places as pieces (a gate's banner), chooses its entry in **Baking**, presses **Align
    pieces** (a piece no seam matches, such as a pole under a banner, stays where it is), moves any piece on with the
@@ -408,7 +408,7 @@ K makes product pictures and mends product courses in the editing pages. Each ti
 4. In **Generation input**, adds a note and presses **Export picture** (or **Export all**).
 5. Gives K's own generative AI `<name>-input.png` and `<name>-prompt.txt` to redraw it.
 6. Drops the PNG it makes on the page or on the picture in the list; registration and the colors are automatic.
-   K looks at how the outlines meet, and as needed uses **Register again**, the base point, width, shadow and dither,
+   K looks at how the outlines meet, and as needed uses **Register again**, the base point, width and dither,
    and **Make alternate palettes**.
 7. Checks the picture on the road at four scales and the palettes and dithers side by side.
 8. Mends the course itself in the course editor and tries it with its Run.
@@ -499,7 +499,7 @@ An original or product picture also shows its pictures at one scale, master texe
    original's chosen lines give it. A baked picture's composes its pieces' extracts, each over its original's grid in
    the same way, through their transforms (`piecePosition`), each in the palette it was baked in.
 2. The original course image, its whole master over its shadow frame, as the game draws them.
-3. The original body placed by the open recipe (`placedOriginalBody`), over the board shadow the recipe casts.
+3. The original body placed by the open recipe (`placedOriginalBody`).
 4. The saved PNG's crop, mask applied.
 5. The product master as the open source imports it, over its shadow.
 
@@ -519,7 +519,7 @@ Beside them, an original or product picture has its controls:
 - **Height above the ground** (m, with texels). It scales the recipe's `widthMeters`.
 - **The base point across and its ground row**, in master texels. They are set by number, by a click on a picture's
   pane (the texel clicked) or by the arrow keys outside a field (one texel).
-- **Shadow** (`shadow: "board"`) and **dither**.
+- **Dither**.
 - **Collision width** (m) of the chosen course's placements of the picture that have a body (`setCoursePictureWidths`;
   a placement without one gets none). It is set by number, by dragging either collision line on a pane (both move
   about the base point), by the arrow keys when they are set to move the lines (each line a texel out or in), or by
@@ -603,7 +603,6 @@ and writes in one edit, saying "Baked" once it is written:
 - its recipe:
   - its width and base point;
   - palettes chosen once and made for every site's combination (`alternatePiecePalettes`);
-  - `shadow: "board"` when a kept piece standing on the ground has a shadow;
   - `basedOn` each kept piece with its original, that original's body digest, the transform from the PNG to that body,
     and its placement before baking;
 - its images;
@@ -619,8 +618,7 @@ marks:
 - `STALE`: any piece's original has changed.
 - `LOW-RES` and `OUTLINE`: as any product's, against its pieces' bodies placed by its recipe (`placedOriginalPieces`).
 
-Its pictures 2 and 3 are its pieces' originals composed through their transforms, each in the palette it was baked in;
-3 casts the recipe's board shadow. Its generation input is named by its own name less `product-`
+Its pictures 2 and 3 are its pieces' originals composed through their transforms, each in the palette it was baked in. Its generation input is named by its own name less `product-`
 (`enduror-110a4-baked-input.png` for one made when ENDURO RACER's banner was pieces, before NM-15b), and a PNG so
 named goes to it. An imported PNG registers every piece's transform
 anew, and its palettes are made again for the combinations it has (`alternatePiecePalettes`). Revert picture returns its
@@ -678,7 +676,7 @@ zip (`generationZip`), so the page only writes or saves what they give. The impo
 the pixels the mask hides dimmed one by one. A second worker of the look script makes the
 comparison's pictures 2, 3 and 5 (`comparisonPictures`: the originals read from their files' bytes, a few kept by
 revision; the open source's product master, sent as its bytes once and after that named by its import's key
-while the worker holds it, the last eight; the placed body, the board shadow, each picture painted once with no object
+while the worker holds it, the last eight; the placed body, each picture painted once with no object
 made per texel); the page draws
 picture 1 from the ROM extract and picture 4 from the open source's crop, each by whole rows.
 
