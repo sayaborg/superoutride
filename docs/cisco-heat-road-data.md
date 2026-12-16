@@ -153,8 +153,8 @@ Its heights are read from its tables, each stage's two roads alike, by one rule 
   2 sin(angle − median), its bends within it as they are. The conversion stops where a piece's median is not one
   angle. Road 2 has 5, 16, 12, 0 and 1 pieces in STAGES 1 to 5; road 1 the same, and in STAGE 2 two more and in STAGE
   5 one more, each levelled by 0°.
-- **Its limit and radii.** Its grade limit is 60 % (`CISCO_HEAT_GRADE_LIMIT`, K, 2026-12-06), and its vertical radii
-  a steep road's, a crest's 100 m and a dip's 10 m (`VERTICAL_RADII`, K, 2026-12-07). Each stage's course takes the
+- **Its limit and radii.** Its grade limit and its vertical radii are a steep or off-road course's, 60 %, a crest's
+  100 m and a dip's 20 m (`VERTICAL_RULES`, K, 2026-12-16). Each stage's course takes the
   [vertical curves' rule](original-road-data.md#vertical-curves) whole before it is cut into Sections: it holds the
   course at the limit and rounds its kinks.
 - **Its start.** Each stage's road is at height 0 at position 0. The course laid back before it for its grid and

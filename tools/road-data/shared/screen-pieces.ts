@@ -2,7 +2,7 @@
  * The grades' rule ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)): a 3D
  * road's factor, and the pieces of a screen read back, read once from `screen-pieces.json`, which K's researcher
  * solved: each piece its grades on its cells' borders over its stretch, the grade 0 at both ends (a lap's its own at its
- * start, and the same at its end) and within `GRADE_LIMIT` with the climbs it lies on, read as the changes of grade over
+ * start, and the same at its end) and within its original's grade limit (`VERTICAL_RULES`) with the climbs it lies on, read as the changes of grade over
  * its cells.
  */
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { inputError, requireInput } from '../../authoring/authoring-error.js';
 import { contractUnmet } from './conversion-errors.js';
-import { GRADE_LIMIT } from './shared-constants.js';
+import { VERTICAL_RULES } from './shared-constants.js';
 import { round } from './screen-solve.js';
 import type { Change, Profile } from './road-profile.js';
 
@@ -68,7 +68,7 @@ const isNumber = (value: unknown): value is number => typeof value === 'number' 
 /**
  * A piece's grades on its cells' borders at `path`, admitted: `cell` metres apart over its `stretch`; with each climb
  * `beneath` it (none: level) within
- * `GRADE_LIMIT`; 0 at its start and, within `SAME_IN_FILE`, at its end, but on a lap (`closed`), whose start's is free
+ * `limit`; 0 at its start and, within `SAME_IN_FILE`, at its end, but on a lap (`closed`), whose start's is free
  * and its end's its start's. Its changes: each run of cells whose grade changes alike (within `SAME_IN_FILE`), linear
  * along it, its stations as the file writes them.
  */
@@ -78,6 +78,7 @@ function admitPiece(
   stretch: number,
   cell: number,
   closed: boolean,
+  limit: number,
   beneath: readonly (readonly number[])[] = [[]],
 ): Change[] {
   requireInput(Array.isArray(value) && value.every(isNumber), path, "A piece's grades are numbers");
@@ -90,9 +91,9 @@ function admitPiece(
   grades.forEach((g, i) =>
     beneath.forEach((climb) =>
       requireInput(
-        Math.abs(g + (climb[i] ?? 0)) <= GRADE_LIMIT + SAME_IN_FILE,
+        Math.abs(g + (climb[i] ?? 0)) <= limit + SAME_IN_FILE,
         `${path}/${i}`,
-        `A piece's grade with the climb beneath it passes ±${GRADE_LIMIT}`,
+        `A piece's grade with the climb beneath it passes ±${limit}`,
       ),
     ),
   );
@@ -177,6 +178,8 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
     const at = `${file}/originals/${k}`;
     requireInput(isRecord(o) && typeof o.original === 'string' && Array.isArray(o.pieces), at, 'Its shape');
     requireInput(!originals.has(o.original), `${at}/original`, 'One entry an original');
+    requireInput(Object.hasOwn(VERTICAL_RULES, o.original), `${at}/original`, 'An original with a vertical rule');
+    const { limit } = VERTICAL_RULES[o.original as keyof typeof VERTICAL_RULES];
     requireInput(isNumber(o.positionMetres) && o.positionMetres > 0, `${at}/positionMetres`, 'Metres a position');
     requireInput(
       Number.isInteger(o.cellPositions) && (o.cellPositions as number) > 0,
@@ -199,7 +202,7 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
       const stretch = p.stretch === null ? 0 : admitStretch(p.stretch, `${path}/stretch`);
       requireInput(p.closed === undefined || p.closed === true, `${path}/closed`, 'A lap is marked true');
       const beneath = admitBeneath(p.beneath, `${path}/beneath`, Array.isArray(p.grades) ? p.grades.length : 0);
-      const changes = admitPiece(p.grades, `${path}/grades`, stretch, cell, p.closed === true, beneath);
+      const changes = admitPiece(p.grades, `${path}/grades`, stretch, cell, p.closed === true, limit, beneath);
       const grade = p.closed ? (p.grades as number[])[0]! : 0;
       named.set(
         p.piece,

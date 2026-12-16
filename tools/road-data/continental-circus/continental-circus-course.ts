@@ -8,7 +8,7 @@
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { crossings } from '../shared/overpasses.js';
-import { GRADE_LIMIT, PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import { curvePlan, lapRings, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
@@ -654,8 +654,7 @@ export function continentalCircusCourses(set: RomSet) {
       .filter((t) => t.addresses.some((a) => described(a).type === THING_TYPE.checkpoint))
       .map((t, k) => ({ id: `${id}-CP${k + 1}`, s: station(t.at) }));
     const course = layCourse({
-      radii: VERTICAL_RADII['continental-circus'],
-      limit: GRADE_LIMIT,
+      ...VERTICAL_RULES['continental-circus'],
       id,
       name,
       lap: { pieces, length },

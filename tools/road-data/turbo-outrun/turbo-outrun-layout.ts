@@ -21,7 +21,7 @@ import { centreLaneAt, drivenLanes, LANE_RULE_WIDTHS, UNIT_METRES } from './turb
 import { PATH_POSITIONS, type TurboOutrunStage } from './turbo-outrun-road.js';
 import { roadWidths, takenAt, type HeightTable, type WidthHeightPoint } from '../out-run-hardware/road-tables.js';
 import type { StageRun } from './turbo-outrun-scenery.js';
-import { GRADE_LIMIT, VECTOR_RESOLUTION, VECTOR_UNIT, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT } from '../shared/shared-constants.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 
 /** A stage on the course: where its position 0 lies on the course's positions, and the positions of its own it spans. */
@@ -219,8 +219,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     cuts: cuts.map(station),
     length: end,
     lap: false,
-    radii: VERTICAL_RADII['turbo-outrun'],
-    limit: GRADE_LIMIT,
+    ...VERTICAL_RULES['turbo-outrun'],
   };
   const profile = laidProfile(heights);
 

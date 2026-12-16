@@ -130,8 +130,9 @@ height's rise a position, the sine of its grade's angle, as the table's heights 
 evenly to the next record's, a straight's at once where it ends. Laid on from the first record, it departs from the
 table's heights by up to 25.8 positions where a record starts. Its steepest grade among the records starting before a
 goal is the tangent of 25° (STARTING RUN's and SPECIAL STAGE 2's), so its factor f, the least of its lens ratio (2.7 to
-3.1) and 0.25 ÷ its steepest grade, is 0.25 ÷ 0.466, 0.537, as K decided (2026-11-09), kept until its road's width and
-least radii are decided (K, 2026-12-11).
+3.1) and 0.25 ÷ its steepest grade, is 0.25 ÷ 0.466, 0.537, as K decided (2026-11-09); whether its lens ratio takes its place
+is K's to decide. Its road then takes the [vertical curves' rule](original-road-data.md#vertical-curves) of a steep or
+off-road course (K, 2026-12-16).
 
 ## Its road across
 
@@ -174,8 +175,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
 - **Its road.** From its start, laid on back for its grid and the camera, to its goal and on to the first record of
   either road past it, at most 2,000 positions: road 2's plan as P ([its plan](#its-plan)), its heights road 2's 3D
   road times f, 0.537, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
-  road its car is on](#the-road-its-car-is-on)), no vertical curves' rule taking them on: BIG RUN takes no
-  least radii ([Vertical curves](original-road-data.md#vertical-curves)).
+  road its car is on](#the-road-its-car-is-on)), within a steep or off-road course's least radii and grade limit
+  ([Vertical curves](original-road-data.md#vertical-curves)), the rule taking the course whole before it is cut into
+  Sections.
 - **Its lanes** are the town paving's ([its road across](#its-road-across)) over its two roads, each at its own centre
   ([two roads](original-road-data.md#two-roads)), road 1 at its lateral from P wherever it meets P again. Where it never
   does (VICTORY RUN's from 162,831), the course's lanes are road 2's alone.

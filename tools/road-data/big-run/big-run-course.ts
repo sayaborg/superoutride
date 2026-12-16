@@ -14,7 +14,7 @@ import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { shadingNames } from '../shared/sprite-rules.js';
 import { micrometre } from '../shared/section-writing.js';
-import { GRADE_LIMIT } from '../shared/shared-constants.js';
+import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import {
@@ -431,8 +431,7 @@ export function bigRunCourses(set: RomSet) {
       id,
       name,
       planLimits: PLAN_LIMITS,
-      radii: null,
-      limit: GRADE_LIMIT,
+      ...VERTICAL_RULES['big-run'],
       roads: [road1, road2],
       goal,
       end,

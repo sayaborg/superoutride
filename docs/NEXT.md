@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-c, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-c, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -148,6 +148,20 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage VR — Vertical radii and grade limits in three groups
+
+K's decisions (2026-12-16): every original's least vertical radii and grade limit are its group's, three rows in one
+table ([Vertical curves](original-road-data.md#vertical-curves)): a public road's 500 m and 100 m, 30 %; a circuit's
+700 m and 140 m, 30 %; a steep or off-road course's 100 m and 20 m, 60 %, BIG RUN's among them. A dip's radius is a
+fifth of a crest's. No downforce is added; a car may bottom out and may jump.
+
+- VR-1, done: the table (`VERTICAL_RULES`), the screen's solve and the pieces' admission within each original's own limit,
+  CISCO HEAT's own limit and BIG RUN's road without the rule gone.
+- VR-2: the screen's pieces solved again (`screen-pieces --starts`).
+- VR-3: every original raised again and its racing lines and reference times measured again. DEV: CONTINENTAL CIRCUS
+  GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN
+  SPECIAL STAGE 4's crest that was 74 m.
 
 ## Stage WX — Weather, a state of a stretch of the course
 
@@ -2136,7 +2150,7 @@ screen](original-road-data.md#profile-from-the-originals-screen)).
   (5.825 rows from every start, its cost's best road 5.800); B solved every piece, but whether it reaches the least
   from that road is not checked.
 - **Tests outside the type check** (not now): the `.mjs` tests are not type checked, so a changed export's shape is
-  found only when they run (SR-1's `VERTICAL_RADII` table).
+  found only when they run (SR-1's `VERTICAL_RULES` table).
 
 Not decided (K, 2026-12-04), OUTRUN's:
 
@@ -2501,7 +2515,7 @@ Left by the stages that raised them, beside what follows:
   bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
   lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
   grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m
-  (Stage RW; K, 2026-12-08). K adjusts its grade limit (`GRADE_LIMIT`, its heights' factors 0.371 to 0.989) by
+  (Stage RW; K, 2026-12-08). K adjusts its grade limit (`VERTICAL_RULES`, its heights' factors 0.371 to 0.989) by
   driving in DEV, its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 - BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. One
   road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's picture is not

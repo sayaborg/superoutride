@@ -3,7 +3,6 @@
  * courses, each its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`),
  * its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
  */
-import { CISCO_HEAT_GRADE_LIMIT } from '../shared/shared-constants.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -16,7 +15,7 @@ import { cellPositionsOf } from '../shared/screen-frames.js';
 import { micrometre } from '../shared/section-writing.js';
 import { pictureShown, SkyBandsReport, sectionYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
-import { VERTICAL_RADII } from '../shared/shared-constants.js';
+import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import {
   faceHeight,
   layBoardCourse,
@@ -615,8 +614,7 @@ export function ciscoHeatCourses(set: RomSet) {
       id,
       name,
       planLimits: PLAN_LIMITS,
-      radii: VERTICAL_RADII['cisco-heat'],
-      limit: CISCO_HEAT_GRADE_LIMIT,
+      ...VERTICAL_RULES['cisco-heat'],
       rightAngles: corners,
       acrossKinds: ACROSS_KINDS,
       roads,

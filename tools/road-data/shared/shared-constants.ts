@@ -21,38 +21,39 @@ export const TRACK_LANES = Object.freeze({
   'wec-le-mans-24': 3.5,
 });
 /**
- * K's grade limit (K, 2026-12-02): no road of an original is steeper, a jump's ramp and a dip aside; the real world's
- * steepest streets' grade. Every original's but CISCO HEAT's, the vertical curves' rule's held grade (K, 2026-12-06).
+ * The vertical rules' groups (K, 2026-12-16): each its least crest radius, metres, and its grade limit, no road of its
+ * originals steeper, a jump's ramp and a dip aside. A crest's radius is the one on which a car at the speed its kind of
+ * road is driven at is just weightless, v² = g·r: a public road's 500 m (252 km/h), a circuit's 700 m (298 km/h), a
+ * steep or off-road course's 100 m (113 km/h). The public road's and the circuit's limit is the real world's steepest
+ * streets' grade (K, 2026-12-02), the steep course's twice it (K, 2026-12-06).
  */
-export const GRADE_LIMIT = 0.3;
-/** CISCO HEAT's grade limit (K, 2026-12-06): its tables' steep streets' in its place, `GRADE_LIMIT` twice. */
-export const CISCO_HEAT_GRADE_LIMIT = 0.6;
+const GROUPS = Object.freeze({
+  road: { crest: 500, limit: 0.3 },
+  circuit: { crest: 700, limit: 0.3 },
+  steep: { crest: 100, limit: 0.6 },
+});
+/** A dip's least radius is a crest's over this (K, 2026-12-16). */
+const DIP_SHARE = 5;
+/** A group's vertical rule: its least radii, a crest's and a dip's (a crest's over `DIP_SHARE`), and its grade limit. */
+const groupRule = ({ crest, limit }: { readonly crest: number; readonly limit: number }) =>
+  Object.freeze({ radii: Object.freeze({ crest, dip: crest / DIP_SHARE }), limit });
 /**
- * The least radius a road bends over a crest at, metres, a group of originals' (K, 2026-12-07): the radius r on which a
- * car at speed v is just weightless, v² = g·r, at the speed its kind of road is driven at: a circuit's 600 m (276 km/h),
- * a public road's 500 m (252 km/h), a steep or off-road course's 100 m (113 km/h).
+ * Each original's vertical rule, its group's (`GROUPS`): its least vertical radii and its grade limit, both the screen's
+ * solve's bounds and the vertical curves' rule's.
  */
-const CREST_RADII = Object.freeze({ circuit: 600, road: 500, steep: 100 });
-/** A dip's least radius is a crest's over this (K, 2026-12-07). */
-const DIP_SHARE = 10;
-/** The least radii a road bends up and down at, metres: a crest's and a dip's, a crest's over `DIP_SHARE`. */
-const radiiOf = (crest: number) => Object.freeze({ crest, dip: crest / DIP_SHARE });
-/**
- * Each original's least vertical radii, metres, both the screen's solve's bounds and the vertical curves' rule's: its
- * group's (`CREST_RADII`), CISCO HEAT's a steep course's (K, 2026-12-07).
- */
-export const VERTICAL_RADII = Object.freeze({
-  outrun: radiiOf(CREST_RADII.road),
-  'turbo-outrun': radiiOf(CREST_RADII.road),
-  'super-hang-on': radiiOf(CREST_RADII.road),
-  'top-speed': radiiOf(CREST_RADII.road),
-  'chase-hq': radiiOf(CREST_RADII.road),
-  'continental-circus': radiiOf(CREST_RADII.circuit),
-  'pole-position-ii': radiiOf(CREST_RADII.circuit),
-  'final-lap-2': radiiOf(CREST_RADII.circuit),
-  'wec-le-mans-24': radiiOf(CREST_RADII.circuit),
-  'enduro-racer': radiiOf(CREST_RADII.steep),
-  'cisco-heat': radiiOf(CREST_RADII.steep),
+export const VERTICAL_RULES = Object.freeze({
+  outrun: groupRule(GROUPS.road),
+  'turbo-outrun': groupRule(GROUPS.road),
+  'super-hang-on': groupRule(GROUPS.road),
+  'top-speed': groupRule(GROUPS.road),
+  'chase-hq': groupRule(GROUPS.road),
+  'continental-circus': groupRule(GROUPS.circuit),
+  'pole-position-ii': groupRule(GROUPS.circuit),
+  'final-lap-2': groupRule(GROUPS.circuit),
+  'wec-le-mans-24': groupRule(GROUPS.circuit),
+  'enduro-racer': groupRule(GROUPS.steep),
+  'cisco-heat': groupRule(GROUPS.steep),
+  'big-run': groupRule(GROUPS.steep),
 });
 /**
  * Where a plan crosses itself is looked for (`crossings`), its line's cells at least this far apart along it are other

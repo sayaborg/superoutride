@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verticalCurves, verticalCurvesLap } from '../../tools/road-data/shared/vertical-curves.ts';
 import { profileOf } from '../../tools/road-data/shared/road-profile.ts';
-import { GRADE_LIMIT, VERTICAL_RADII } from '../../tools/road-data/shared/shared-constants.ts';
+import { VERTICAL_RULES } from '../../tools/road-data/shared/shared-constants.ts';
 
-const radii = VERTICAL_RADII.outrun;
+const { radii, limit } = VERTICAL_RULES.outrun;
 const [fall, rise] = [1 / radii.crest, 1 / radii.dip];
 /** A road of grade changes `[from, to, change]`, kinks `[at, change]`. */
 const road = (bends, kinks = []) =>
@@ -30,7 +30,7 @@ test('a road within the radii is kept as it is', () => {
     [100, 200, 0.1],
     [300, 400, -0.1],
   ]);
-  assert.equal(verticalCurves(p, 1000, radii, GRADE_LIMIT), p);
+  assert.equal(verticalCurves(p, 1000, radii, limit), p);
 });
 
 test('a sharp crest and a sharp dip become one curve of their radius each, touching the road at both ends', () => {
@@ -41,7 +41,7 @@ test('a sharp crest and a sharp dip become one curve of their radius each, touch
     ],
     [[100, 0.1]],
   );
-  const q = verticalCurves(p, 1000, radii, GRADE_LIMIT);
+  const q = verticalCurves(p, 1000, radii, limit);
   const laid = curves(q);
   // The kink up at 100 m, the crest about 500 m (20 % at 1/500, 100 m) and the dip about 700 m (10 % at 1/50, 5 m).
   assert.deepEqual(
@@ -69,7 +69,7 @@ test('the nearest road: along a crest it lies below the road, along a dip above 
       [374, 0.18],
     ],
   );
-  const q = verticalCurves(p, 600, radii, GRADE_LIMIT);
+  const q = verticalCurves(p, 600, radii, limit);
   for (const [a, b, kind] of curves(q))
     for (let s = a; s <= b; s += 0.05) {
       const above = q.height(s) - p.height(s);
@@ -84,16 +84,13 @@ test('the answer does not depend on the step that finds the curves', () => {
   const bends = Array.from({ length: 200 }, (_, k) => [10 * k, 10 * k + 10, (random() - 0.5) * 0.04]);
   const kinks = Array.from({ length: 20 }, (_, k) => [37 + 97 * k, (random() - 0.5) * 0.06]);
   const p = road(bends, kinks);
-  const [coarse, fine] = [
-    verticalCurves(p, 2000, radii, GRADE_LIMIT, 0.5),
-    verticalCurves(p, 2000, radii, GRADE_LIMIT, 0.25),
-  ];
+  const [coarse, fine] = [verticalCurves(p, 2000, radii, limit, 0.5), verticalCurves(p, 2000, radii, limit, 0.25)];
   assert.ok(most(coarse, fine, 2000) < 1e-6);
 });
 
 test('a stretch at the start chooses the grade there; the end keeps its height', () => {
   const p = road([[0, 5, -0.15]]);
-  const q = verticalCurves(p, 1000, radii, GRADE_LIMIT);
+  const q = verticalCurves(p, 1000, radii, limit);
   assert.equal(q.height(0), 0);
   assert.ok(Math.abs(q.height(1000) - p.height(1000)) < 1e-9);
   assert.ok(q.kinks.some((k) => k.at === 0));
@@ -109,7 +106,7 @@ test('a lap closes in height and grade', () => {
     [1995, 2000, -0.05],
   ]);
   assert.ok(Math.abs(p.height(lap)) < 1e-9 && Math.abs(p.grade(lap) - p.grade(0)) < 1e-12);
-  const q = verticalCurvesLap(p, lap, radii, GRADE_LIMIT);
+  const q = verticalCurvesLap(p, lap, radii, limit);
   assert.notEqual(q, p);
   assert.ok(Math.abs(q.height(lap)) < 1e-9);
   assert.ok(Math.abs(q.grade(lap - 1e-9) - q.grade(0)) < 1e-9);
@@ -121,9 +118,9 @@ test('a road steeper than the limit is held at it there, and kept as it is elsew
     [100, 300, 0.4],
     [500, 700, -0.4],
   ]);
-  const q = verticalCurves(p, 1000, radii, GRADE_LIMIT);
+  const q = verticalCurves(p, 1000, radii, limit);
   for (let s = 0; s <= 1000; s += 0.5)
-    assert.ok(Math.abs(q.grade(s) - Math.min(GRADE_LIMIT, p.grade(s))) < 1e-12, `grade at ${s} m`);
+    assert.ok(Math.abs(q.grade(s) - Math.min(limit, p.grade(s))) < 1e-12, `grade at ${s} m`);
   // The height past it is lower by what the limit held back; heights are not asked.
   assert.ok(q.height(1000) < p.height(1000));
 });
@@ -136,19 +133,19 @@ test('the nearest road within the limit and the radii: a crest from 40 % to −4
       [1000, -0.8],
     ],
   );
-  const q = verticalCurves(p, 2000, radii, GRADE_LIMIT);
+  const q = verticalCurves(p, 2000, radii, limit);
   const laid = curves(q);
   assert.equal(laid.length, 1);
   const [[a, b, kind]] = laid;
   // From 30 % to −30 % at 1/500: 300 m, its middle on the kink by symmetry.
   assert.equal(kind, 'crest');
-  assert.ok(Math.abs(b - a - 2 * GRADE_LIMIT * radii.crest) < 1e-6 && Math.abs((a + b) / 2 - 1000) < 1e-6);
-  for (let s = 0; s <= 2000; s += 0.5) assert.ok(Math.abs(q.grade(s)) <= GRADE_LIMIT + 1e-12);
+  assert.ok(Math.abs(b - a - 2 * limit * radii.crest) < 1e-6 && Math.abs((a + b) / 2 - 1000) < 1e-6);
+  for (let s = 0; s <= 2000; s += 0.5) assert.ok(Math.abs(q.grade(s)) <= limit + 1e-12);
   // Moved either way along the road, the curve lies farther from the road's grades.
   const cost = (shift) => {
     let sum = 0;
     for (let s = 0; s <= 2000; s += 0.05) {
-      const g = Math.max(-GRADE_LIMIT, Math.min(GRADE_LIMIT, GRADE_LIMIT - (s - a - shift) / radii.crest));
+      const g = Math.max(-limit, Math.min(limit, limit - (s - a - shift) / radii.crest));
       sum += (g - p.grade(s)) ** 2;
     }
     return sum;
@@ -168,7 +165,7 @@ test('a lap the limit holds so that it no longer closes in height stops the conv
     ],
   );
   assert.ok(Math.abs(p.height(lap)) < 1e-9);
-  assert.throws(() => verticalCurvesLap(p, lap, radii, GRADE_LIMIT), /no longer closes/);
+  assert.throws(() => verticalCurvesLap(p, lap, radii, limit), /no longer closes/);
 });
 
 /**
@@ -218,8 +215,8 @@ test('a grade wave whose curves need stretches shorter than the stations is solv
   }
   const p = profileOf(bends, [], []);
   const wide = { crest: 600, dip: 60 };
-  const q = verticalCurves(p, 400, wide, GRADE_LIMIT);
-  const laid = keepsTheRule(p, q, 400, wide, GRADE_LIMIT);
+  const q = verticalCurves(p, 400, wide, limit);
+  const laid = keepsTheRule(p, q, 400, wide, limit);
   assert.ok(laid.some((c) => c.to - c.from < 0.5));
 });
 
