@@ -32,14 +32,14 @@
     "compressionRatio": 8.4,
     "idleRpm": 650,
     "redlineRpm": 4200,
-    "finalDriveRatio": 2.26,
+    "finalDriveRatio": 2.73,
     "gearRatios": [2.46, 1.46, 1],
     "torqueCurve": [
       { "rpm": 650, "torqueNewtonMeters": 175.36 },
       { "rpm": 1625, "torqueNewtonMeters": 257 },
       { "rpm": 2600, "torqueNewtonMeters": 302.347402 },
-      { "rpm": 3600, "torqueNewtonMeters": 255.165914 },
-      { "rpm": 4200, "torqueNewtonMeters": 209.236049 }
+      { "rpm": 3600, "torqueNewtonMeters": 267.034097 },
+      { "rpm": 4200, "torqueNewtonMeters": 218.967959 }
     ]
   }
 }

@@ -942,9 +942,12 @@ solids](image-assets.md#model-solids)).
   measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on PASTEL CHAMOIS, the default, as 1/2, the key's, first. The selection order is 60, after the
   Wrangler of 1987's 59.
-- Not decided: the final (2.26, an owner's memory; 3.08, 2.90, 2.47 and 2.73 are also found, no primary source read),
-  the stage auditor's choice; the traffic it joins and its weight. On 2.26, the flat run holds second near the redline
-  (159.5 km/h at 4,097 rpm after 240 s) and never takes third under the existing automatic-shift rule.
+- SQ-3: the final 2.73 and the power 135 hp, both from the EPA's 1979 Test Car List, its one row of the 302 wagon
+  (K, 2026-12-16; the curve's fourth and fifth points raised with the power); the engine loudness measured again, only
+  the wagon's entry changed (its `vehicleSha256`; its loudness unchanged). On the flat it takes third, second running
+  to its redline at 136 km/h 27.2 s after the start, and holds 162.8 km/h at 3,461 rpm after 240 s; no measured product
+  changes.
+- Not decided: the traffic it joins and its weight.
 - To look at in DEV: revving and driving's sound; the two colors; the woodgrain, one brown without grain, of two steps;
   the light trim round the wood and the tailgate's handle, body colour; the window rings (side: silver to 17 mm from the
   glass, matte black to 34 mm, silver to 52 mm; rear: the outer silver the 16 mm before the body colour, its upper edge
@@ -1048,9 +1051,8 @@ solids](image-assets.md#model-solids)).
   The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
 - SELECT VEHICLE opens on BORDEAUX RED, the default, as 1/8, the keys', first; the police car on RED & WHITE as 1/4. The
   selection orders are 62 and 63, after the Supra Turbo's 61.
-- On the flat, unlike the LTD Country Squire on its 2.26, the car takes third under the existing automatic-shift rule
-  on its 2.28: second runs it to 172.9 km/h, its redline, 73 s after the start, and third holds 168.4 km/h at 2,910 rpm
-  after 240 s.
+- On the flat the car takes third under the existing automatic-shift rule on its 2.28: second runs it to 172.9 km/h,
+  its redline, 73 s after the start, and third holds 168.4 km/h at 2,910 rpm after 240 s.
 - Adding the two cars, 5.614 m long, changed no check; how a car longer than 5 m stands on the grid and shows as the
   player's was not looked at in DEV.
 - To look at in DEV: revving and driving's sound; the eight colors of body and roof; the body, 1.932 m across as measured
