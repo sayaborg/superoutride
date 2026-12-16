@@ -2160,8 +2160,7 @@ provisionally, and its jumps are mounds across its road.
 POLE POSITION II's courses (`pole-position-ii-fuji` FUJI, `pole-position-ii-test` TEST, `pole-position-ii-suzuka`
 SUZUKA, `pole-position-ii-seaside` SEASIDE) are CIRCUITs of four laps written by the road data tool from the original's
 ROMs ([POLE POSITION II road data](pole-position-ii-road-data.md#pole-position-iis-courses)), which owns their plan,
-lanes, strips, profile, gates and skies: TEST an oval of its own, the others each its curve table's lap turning each of
-its rings once round ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)). Each finish is at its start line; their boards show the original's sprites, provisionally.
+lanes, strips, profile, gates and skies: each its curve table's lap turning each of its rings once round ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)). Each finish is at its start line; their boards show the original's sprites, provisionally.
 
 FINAL LAP 2's courses (`final-lap-2-japan` JAPAN, `final-lap-2-monaco` MONACO, `final-lap-2-italy` ITALY,
 `final-lap-2-usa` USA) are CIRCUITs of four laps written by the road data tool from the original's ROMs ([FINAL LAP 2
