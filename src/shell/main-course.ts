@@ -27,7 +27,7 @@ import {
 } from '../content/screen-picture-catalog.js';
 import { createScreenHost, TRANSITION_STEPS } from './screen-host.js';
 import { createMenuMusic } from './menu-music.js';
-import { attractClasses, createAttractDemo, createDemoRandom } from './attract-demo.js';
+import { attractSeries, createAttractDemo, createDemoRandom } from './attract-demo.js';
 import { createPreRaceScreen, preRaceCardOf } from './prerace-screen.js';
 import { createRunVehicle, runVehicleSha256 } from '../content/run-vehicle.js';
 import { SIM_DT } from '../race/fixed-step.js';
@@ -347,12 +347,12 @@ async function startPage(): Promise<void> {
         true,
       );
     }
-    // The attract demo behind TITLE: at most the shown and the next class's watched runs, each holding its course's
+    // The attract demo behind TITLE: at most the shown and the next series' watched runs, each holding its course's
     // compilation, which the classes of one course share; released with the page.
     const watchedCourses = createWatchedCourses();
     // The demo's one random source is seeded by the start time (K, 2026-11-14).
     const attractDemo = createAttractDemo(
-      attractClasses(series.series),
+      attractSeries(series.series),
       vehicles,
       courseIndex,
       createDemoRandom(Date.now()),

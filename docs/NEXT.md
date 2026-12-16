@@ -139,7 +139,7 @@ Each line is one area as it stands, with the document that owns it.
 Next PR: [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
-[Stage AT](#stage-at--the-attract-demo-remade)'s turns by series; [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
+[Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
 [Stage 16](#stage-16--produce-product-courses).
 
@@ -1583,15 +1583,6 @@ What stays open, for K:
 - The engine's load on real devices.
 - The exhaust kernel has two listened values, `LISTENED` (a charge's variation and an afterfire's time); no other, and no
   vehicle's exception, is to be added to it. Its friction factor, 0.02, is an assumption and is not tuned.
-
-## Stage AT — The attract demo remade
-
-K's requirements of 2026-11-14 are in place (AT-0 to AT-4): the demo is a reel of films with the run only watched;
-cameras look back through one reversed reader; every shot is a row of one table; chance and TITLE's four directions
-make the same two choices, the next shot and the next class; its one line of text is a ticker of subjects
-([Browser](browser.md#card-rows)). K has confirmed on a device the shot table's values, `cut`, the ticker's speed and
-row and the shots looking back, and a machine's words built from its listing's facts (`machineWords`) (2026-12-16).
-What remains: the demo's turns change series, not class (K, 2026-12-16).
 
 ## Stage PS — Product pictures and courses (ENDURO RACER first)
 
