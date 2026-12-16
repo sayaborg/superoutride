@@ -1,8 +1,8 @@
 # WEC LE MANS 24 road data
 
 How WEC LE MANS 24's ROMs are read (its ROM set, hardware, tables and conversion). The rules every original is raised by
-and the parts the originals share are [Original road data](original-road-data.md)'s; its course lies on its model's
-plane ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)).
+and the parts the originals share are [Original road data](original-road-data.md)'s; its course is its original's race
+laid end to end ([A road laid out](original-road-data.md#a-road-laid-out)).
 
 WEC LE MANS 24's course is raised from MAME's `weclemana` (KONAMI, 1986), its version 2.00, a clone of `wecleman`
 ([Stage WE](NEXT.md#stage-we--wec-le-mans-24)). Its hardware was read from MAME's driver `src/mame/konami/wecleman.cpp`
@@ -62,10 +62,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   grade falls), its second its radius in positions (0 straight), its third its angle in 16,384ths of a turn, and its
   word at 14 its heading there. A table ends at a word 0xFFFF or a position past the lap.
 - **Its curve table** has 242 records and 19 corners, each a run of records turning one way
-  ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)), numbered from the line C1 to C19
-  (`corners`): 950° to the right and 660° to the left, −290° net. It is stylized in steps of 60°, so the course is not
-  made from it ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)); its
-  corners are the position map's anchors. Its corners C12 and C13 have no counterpart on the model.
+  ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)), numbered from the line C1 to C19:
+  950° to the right and 660° to the left, −290° net, stylized in steps of 60°.
 - **Its height table** has 47 records. Its grade's angle at a position is its record's heading turned along its arc,
   the radius in positions, up or down by its side (`gradeAngle`).
 
@@ -84,8 +82,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 - **Its race's colours.** The main program sets a colour code a palette's stretch at a race's start, the road's the
   127th (M 0x4502, $97C, code 0x81), and the sky's without clouds (M 0x44A4, $9FE, code 0x80). A code's words at a time
   of day lie at the long at 0xD00C plus its offset, the offset the long at 0xD008's word at 16 bytes a code plus 2 a
-  time (M 0x4596): the road's 15 to the palette's 0x3F0 on, the sky's 16 to 0x7F0 on (`raceColours`). The course is
-  coloured by the times at its lines ([its colours along the lap](#its-course)).
+  time (M 0x4596): the road's 15 to the palette's 0x3F0 on, the sky's 16 to 0x7F0 on (`raceColours`). Its race is
+  coloured by its times of day ([Its times of day on its race](#its-times-of-day-on-its-race)).
 - **Its road across** is its nearest line's (255), each run of one pen a band, the two sets' colours its stripe's two
   halves, runs of the same colours one band: its kerbs, pens 3, 4 and 6, black and white by turns, an edge line of pen
   5 the asphalt's grey in both, its body of pen 0, two lane lines of pen 2 white every other half, and its middle of pen
@@ -124,8 +122,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   the sky does not keep.
 - **What turns its background** is not its heading: a table of 34 road positions (the long at 0x400E0, from 0x50B4)
   and values (0x400DC, from 0x513C), 0 to 52,992, eased between by the curve at 0x4EB2 (M 0x4A12). Its clouds move a
-  64th of a change of value in pixels, its front layer a 16th. Its course, laid on its model's plane, turns its sky by its
-  road's heading as every original's does; the table is not used.
+  64th of a change of value in pixels, its front layer a 16th. Its race turns its sky by its road's heading as every
+  original's does; the table is not used.
 - **Its front layer**, page 1, is a strip of the lap's scenery, 6 rows of tiles from 0x2B5C0, 12 bytes a column, laid
   from the page's row 8 (M 0x4C62), its last row the one above the horizon: each column scrolled in, either way, takes
   the strip's next, so that a lap draws 41 + 137,472 / 128 = 1,115 columns, 8,920 pixels. Not laid, a replacement
@@ -139,7 +137,7 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   at scale 0.94.
 - **Its times of day.** At the line, CP1 and CP2 (M 0x27F4, M 0x2844, M 0x2876) the program steps its time over 1,024
   ticks (M 0x443C): from the table at 0x44D4, each step a time held or changed, by turns: day (0), evening (1), night
-  (2), dawn (4), overcast (3), day, the step's bit 7 its overcast (M 0x4484, `timesOfDay`); its race starts at one of
+  (2), dawn (4), overcast (3), day, the step's bit 7 its overcast (M 0x4484, `timeSteps`); its race starts at one of
   four of them by its count of races ($226, M 0x43D4). Its colours mix between the two times by the step's tick (M
   0x1278). Its top speed is its high gear's, 0x0E74 times its accelerator's most, 0xFF, over 16 and 2 (M 0x89E8, the
   table at 0x2AB4): its speed word 29,484, 368.6 km/h, its positions a tick that word over 2^7, 230, so that its 1,024 ticks cover 235,520 positions, 3,489.2 m of its
@@ -166,54 +164,25 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   default hit's middle and half width; a piece may set its own. The player's car meets a piece whose type's bit 1 is
   set, where its lateral less the middle (negated where mirrored) lies within the half width of the car's (M 0x9A70).
   Such a piece is a body across its middle, its width its hit's or, narrower, its picture's coloured columns on its
-  image's grid of whole texels, at most its image's width: so cut, 420 of LA SARTHE's pieces and 1,454 of LE MANS's, of 28
+  image's grid of whole texels, at most its image's width: so cut, 1,454 of its race's pieces, of 28
   images, are narrower than their columns at their pixels' scale, by at most 0.0229 m (picture 0xB1).
 - **Its scale.** Its laterals are the car's units (M 0x9AB4 compares the two), its limit over 0x180, 0.029391 m. A
   type's scale is the word at the long at 0x24004 plus twice its type (M 0x82B4), a picture's pixel that over 256 units:
   0.0294 m, 0.0404 m or 0.0588 m at its scales 0x100, 0x160 and 0x200, its height the pixels' aspect, 15/14, of that. A
   picture is laid at its first size, its column floor((w + 3) / 2) at its lateral, w its width at its scale's unit
   ([Its pictures](#its-sprites)), its bottom on the ground raised by its height.
-- **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at the time of the line nearer
-  it ([its colours along the lap](#its-course)), a type that draws another picture at one time (type 8) drawing it
+- **Its colours.** A piece takes its colour code's palette ([Its colours](#its-colours)) at its time of day ([its
+  race](#its-race)), a type that draws another picture at one time (type 8) drawing it
   there; pens 0 and 15 are not drawn.
-- **Laid on its model.** Each record put out is laid where the position map puts its position, but those within C12 and
-  C13, which have no counterpart (K, 2026-12-11): 641 of the 703, 710 pieces, 651 of them hit. Pieces that stand
-  together are joined ([Things of several pieces](original-road-data.md#things-of-several-pieces)); 53 images, 3.34 M
-  texels, 79 palettes. Of the 130
-  records in a turn of both, 12 stand on a turn of the model's the other way to the original's (the report's
-  `opposite`).
 - **Not laid as drawn.** Types whose colours cycle (0x10, 0x1A, 0x35, 0x4C and 0x4F) and the flags (0x55 to 0x5A), which
-  wave, stand at their first frame; the flags, mirrored on odd laps, are laid as on the first. Type 8's picture of
-  another time and the pieces' colours over the lap's three stretches wait for WE-6.
-
-## Its course
-
-Its course LA SARTHE (K, 2026-12-13; its id `wec-le-mans-24-la-sarthe`) is laid on its model's plane, `sarthe_1986`
-([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)): the model's segments
-are its lap, from the model's start line, the original's line there, 13,581.16 m. Its road across is its original's
-([Its road](#its-road)); its laps are its original's three. Its original's place at GO, 0x1F00 positions (117.6 m of
-its original's metres) before the line with its rivals ahead, is not mapped: its grids stand from just before the
-model's line by [the grid](original-road-data.md#the-grid)'s rule, its cars' front slot 3 m before it and its
-sixteenth 183 m, past the model's last straight (178.1 m), which holds fifteen cars (its original races twelve); its bikes' within 11.4 m.
-
-- **Its heights** (K, 2026-12-11): the height table's grade at factor 1, at each record's position and at 32 points
-  along each arc, taken to the model by the position map, straight between them. The lap's mean grade, 0.0534, is taken
-  off so that the lap closes in height; then the vertical curves' rule (600 m and 60 m, 30 %). Its heights span about
-  384 m, which K decides in DEV.
-- **Its checkpoints**: two, at positions 0x37E00 and 0x71800, each where the main program finds the player crossing it
-  (its position before a tick short of it and after the tick at it or past: M 0x2850 and M 0x2816), their gates where
-  the position map puts them, 5,770.0 m and 10,808.9 m from the line; with the line's they cut the lap into three
-  Sections ([Sections' cuts](original-road-data.md#sections-cuts)).
-- **Its colours along the lap** by [its times of day on its courses](#its-times-of-day-on-its-courses): at its line its
-  day's (0), at CP1 its evening's (1), at CP2 its night's (2) (K, 2026-12-12: `LINE_TIMES`, any of its five may stand at
-  each), each a change, night to day over the last stretch; its objects take the time of the line nearer them, changing
-  at each stretch's middle.
+  wave, stand at their first frame.
 
 ## Its race
 
-LE MANS (K, 2026-12-13; its id `wec-le-mans-24-le-mans`, listed before LA SARTHE) is its original's race as its
-program runs it, nothing changed, laid end to end and not closed, with no model and no position map
-([A road laid out](original-road-data.md#a-road-laid-out)), by `wec-le-mans-24-race`.
+LE MANS (K, 2026-12-13; its id `wec-le-mans-24-le-mans`) is its original's race as its program runs it, nothing
+changed, laid end to end and not closed ([A road laid out](original-road-data.md#a-road-laid-out)), by
+`wec-le-mans-24-race`: its one course (K, 2026-12-16: a course laid closed on a model of the Circuit de la Sarthe is not
+kept).
 
 - **Its road**: its curve table's records over its three laps, each an arc or a straight
   ([Plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)) at its original's metres (0.0148148 m a
@@ -230,15 +199,14 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   stretch comes near itself ([Sections' cuts](original-road-data.md#sections-cuts)): thirteen.
 - **Its grids**: [the grid](original-road-data.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
   lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
-- **Its road across** is LA SARTHE's ([Its road](#its-road)), N = 3.5 lanes.
+- **Its road across** is its road picture's ([Its road](#its-road)), N = 3.5 lanes, its limit and ground read at day.
 - **Its times of day** in its original's order through the race (K, 2026-12-13), by
-  [its times of day on its courses](#its-times-of-day-on-its-courses). Its race starts at the step its count of races'
+  [its times of day on its race](#its-times-of-day-on-its-race). Its race starts at the step its count of races'
   first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once from one entry of the
   table at 0x44D4 to the next (`timeSteps`): line 1 holds day, CP1 changes it to evening, CP2 holds, line 2 changes to
   night, CP1 holds, CP2 changes to dawn, line 3 to overcast, CP1 to day, CP2 and the finish hold. All five times show:
   day to 3,697.9 m, evening by 7,194.7 m, night by 13,376.4 m, dawn at 19,660.4 m, overcast, its bank of cloud its sky,
-  at 23,054.8 m, day again at 26,551.5 m. Its skies are LA SARTHE's day, evening and night and its dawn's and
-  overcast's.
+  at 23,054.8 m, day again at 26,551.5 m. Its skies are one a time of day, all five.
 - **Its objects' colours**: each object coloured at one time, the time of its place's mix nearer it, the set before a
   change's middle and the set after from it (K, 2026-12-13); type 8 draws that time's picture.
 - **Its objects**: every record its program puts out ([Its objects](#its-objects)), lap by lap from its place at GO to
@@ -247,12 +215,12 @@ program runs it, nothing changed, laid end to end and not closed, with no model 
   (M 0x8754), its type drawn at the lap word then, the line's crossings so far (M 0x27C2): the records ahead of GO as
   the race is set up at 0 (M 0x191C), those past the finish at 4, so that a flag mirrored on odd laps is laid each lap
   as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
-  pictures and LA SARTHE's are one set (`wecLeMans24Boards`), 59 images. Types whose colours cycle and the flags stand
-  at their first frame, as on LA SARTHE.
+  pictures are one set (`wecLeMans24Boards`), 59 images. Types whose colours cycle and the flags stand at their first
+  frame.
 
-## Its times of day on its courses
+## Its times of day on its race
 
-Both its courses lay its times of day by one rule (K, 2026-12-12 for LA SARTHE, 2026-12-14 for LE MANS): its program
+Its race lays its times of day by one rule (K, 2026-12-12, 2026-12-14): its program
 steps its time once at each gate it crosses, its line, CP1 and CP2 (M 0x27F4, M 0x2844, M 0x2876), each step the same
 1,024 ticks (M 0x445E), so that on the course a step runs from one gate to the next. A step that changes the time
 changes the road's colours, the ground's beyond the road's picture and the sky from the gate's time to the next over the

@@ -20,10 +20,8 @@ holds and links the section here that states its rule; this is their one map.
   - _reading_: zips and ROM sets (`zip`, `rom-set`), how a conversion fails (`conversion-errors`), and a road position's
     length (`road-position`);
   - _the plan_: a heading table's plan (`heading-plan`: its runs and the turns between them), a curve table's
-    (`curve-plan`: its arcs and its runs), a table of arcs' (`arc-plan`: its records, the turns of its jumps and a
-    second road beside it), the plan laid in the world (`course-path`: `CoursePath`), and [a lap on its
-    model](#a-lap-on-its-model): K's models (`course-models`, the folder `course-sources/`), the lap laid, measured and
-    solved (`model-lap`, by `least-squares`) and the answers kept (the file `model-laps.json`);
+    (`curve-plan`: its arcs, its runs and a circuit's rings), a table of arcs' (`arc-plan`: its records, the turns of
+    its jumps and a second road beside it), and the plan laid in the world (`course-path`: `CoursePath`);
   - _the profile_: the profile and a Section's profile knots (`road-profile`), a rise table's profile (`rise-profile`), a jump's or a dip's mound and its slopes' colors (`jump-mound`), where a road passes
     over itself (`overpasses`: its cells and where a plan crosses itself), and the
     [grades' rule](#profile-from-the-originals-screen): a piece's frames
@@ -124,7 +122,7 @@ holds and links the section here that states its rule; this is their one map.
   scale across and its car's limits (`continental-circus-road-picture`), its road's colors
   (`continental-circus-road-colors`), its heights (`continental-circus-heights`), its sprites' ROMs and colors
   (`continental-circus-sprites`), its things' descriptions and hits (`continental-circus-things`) and pictures
-  (`continental-circus-boards`), its laps' inputs on their models and its conversion (`continental-circus-course`) and
+  (`continental-circus-boards`), its conversion (`continental-circus-course`) and
   its commands (`continental-circus-commands`). BIG RUN's (`big-run/`) are its programs' and tile, road and sprite ROMs
   (`big-run-rom`), its course tables, tick, road position, goals, checkpoints, grids and held stretches
   (`big-run-road`), its skies (`big-run-backgrounds`), its road's picture (`big-run-road-picture`), its objects
@@ -143,8 +141,7 @@ holds and links the section here that states its rule; this is their one map.
   the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the
   order they are raised; the one list of them, which the entry and `originals` read), what the commands share
   (`road-data-commands`), a conversion's outputs (`original-outputs`), every original raised at
-  once (`originals-commands`), the grades' pieces solved (`screen-pieces-commands`), the laps on their models solved
-  (`model-laps-commands`), the checks against the
+  once (`originals-commands`), the grades' pieces solved (`screen-pieces-commands`), the checks against the
   originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`), and the research commands,
   which read a ROM set's bytes for a description (`research-commands`).
 
@@ -241,16 +238,14 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   alone, and colors that change over time are not ported ([Sky baking](#sky-baking)).
 - **Experience before fidelity.** A course's design comes first: beautiful and simple (K, 2026-11-03). A rule
   follows the ROMs only as far as the player's experience needs, what is seen and felt while driving.
-- **A course's model.** A course with a model keeps its ROMs as far as a closed lap like its circuit allows (K,
-  2026-11-04): its curve table's corners at their sharpness and in their order, and its straights, only their lengths
-  moved so that its lap closes nearest its model, the circuit the original drew, in the shape its lengths and corners
-  show, at real size in straights and arcs; its lap's length is its model's in place of the clock's. What its ROMs
-  place keeps its curve table position on the lap as moved; what repeats keeps its length. Where it has heights, they
-  are its original's, its circuit's elevation no bound on them: the game's look comes first (K, 2026-12-08; it was
-  2026-11-06).
+- **A road's shape.** A road's turning is decided in one order (K, 2026-12-16): where its ROMs hold its shape
+  (headings, arcs), as they hold it; where they do not, as its original's farthest sky layer turns; but a circuit's
+  lap turns each of its rings once round, its place and height not closed ([Plan from a curve
+  table](#plan-from-a-curve-table)). No course is closed on a model of its real circuit: a lap forced closed is not
+  kept. Where it has heights, they are its original's, its circuit's elevation no bound on them: the game's look comes
+  first (K, 2026-12-08; it was 2026-11-06).
 - **Canon and constants.** What a course's ROMs determine, by constants and rules, is its canon, not adjusted
-  afterwards (K, 2026-10-23). A course follows from its parent set and its constants, and a course with a model from
-  its model too ([A lap on its model](#a-lap-on-its-model)): a value the ROMs hold is read
+  afterwards (K, 2026-10-23). A course follows from its parent set and its constants: a value the ROMs hold is read
   from them unless only encrypted code holds it, and each arbitrary constant and fixed rule is named once with its
   reason, the shared ones in [Shared constants](#shared-constants) and one module, each original's in its chapter and
   one module of its own; the fewer they are, the better. A rule covers every case of its kind: none is made for a
@@ -259,21 +254,15 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   keeps a difference the ROM holds as that original's value, and asks K where it cannot tell which. The grade limit
   (`GRADE_LIMIT`) and each original's scale across are K's to adjust until the end, every course they reach (K,
   2026-11-06): a PR changing one raises the version of each conversion it moves.
-- **The canon's inputs.** Beyond the ROMs and the constants, a canon depends on three of this game's definitions and,
-  for a course with a model, on its model and its lap's answer, each read where the conversion runs, so that changing
-  one changes what `--check` compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
+- **The canon's inputs.** Beyond the ROMs and the constants, a canon depends on three of this game's definitions, each
+  read where the conversion runs, so that changing one changes what `--check` compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
   horizon row and height, through the [grades' pieces](#profile-from-the-originals-screen), its distance behind the
   player, through a course's entry, and its centre column, through the skies' facing); each form's grid body
   (`GRID_BODIES`, through [the grid](#the-grid)); and the least radius a lane keeps
   (`leastLaneRadius`, through the plans). The grades' pieces, solved once, record the camera they were solved for and
-  what each was solved from, so a conversion stops where either differs rather than reading stale pieces. The models are
-  K's course sources ([A lap on its model](#a-lap-on-its-model)); the laps' answers, solved once, record the SHA-256 of
-  what each was solved from (its curve table, its model's geometry, its road width, its lanes' least radius and the
-  procedure's numbers), so a conversion stops where it differs, and `originals --check` finds a stale answer without
-  solving.
+  what each was solved from, so a conversion stops where either differs rather than reading stale pieces.
 - **Ownership.** The conversion owns every file of an original, whole; no person edits one (K, 2026-10-30). A
-  course is its canon and its extract. The canon is what the ROMs determine by constants and rules, and for a course
-  with a model its model with them: the course's
+  course is its canon and its extract. The canon is what the ROMs determine by constants and rules: the course's
   `name`, `entry`, `maxLaps`, `bearing` and `links`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
   `centerLateral`, `boundaries`, `strips`, `walls` and `gates`. The extract is its pictures and their
   placements: each Section's `sprites` and `environments`. Raising a course again writes it from the ROMs alone, and
@@ -284,7 +273,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   (K, 2026-10-24).
 - **What is made.** Physics stays as it is: lengths along the road come from the original's displayed speed and its
   clock, a road position being v × t / (3.6 × g) m where a speed shown as v km/h gains the road g positions a tick of t
-  seconds (`metresAPosition`); a modelled course's lap is its model's length (A course's model, above). Everything
+  seconds (`metresAPosition`). Everything
   that moves is placed standing still. Pictures are resampled by [chosen lines](#chosen-lines), no colors mixed,
   backgrounds too, laid into skies by [Sky baking](#sky-baking); the sprites' and backgrounds' pictures converted from
   the ROMs are committed and shown on Pages provisionally, drawn again for the product. The vehicles are this game's,
@@ -486,12 +475,16 @@ A curve table, a value at each interval of the road (as POLE POSITION II's), bec
 radians, left positive, a straight where v is 0, and neighbouring intervals of one value are one piece. A record of its
 own length is one interval of that length (CONTINENTAL CIRCUS's); a table's intervals are otherwise alike. The table is
 read round as a loop (`curveRuns`): a run is the most intervals in turn of one sign, a corner one of values of one sign
-and a straight one of zeros, and the table's start parts no run. A course with no model takes its intervals' lengths
-from its clock (`metresAPosition`) and the turn scale that turns it once in its lap, 2π over its values' sum times its
-interval; a course with a model takes its runs' lengths and its turn scale from its model ([A lap on its
-model](#a-lap-on-its-model)). A trial OPEN course (Stage OL, K, 2026-12-14) is raised beside its course by the rule of no model,
-its heading closing in one round and its place and heights, as its table's, not ([a circuit need not
-close](content-and-gameplay.md#cut-lines-links-and-topology)). A trial SKY course (K, 2026-12-15) is its OPEN course turned as its original's farthest sky layer turns, its turn scale that layer's pixels a value an interval over its pixels a turn (`skyTurned`), its heading not closing either. A road that closes no lap is not read round, its table's start and end parting it, and its
+and a straight one of zeros, and the table's start parts no run.
+
+A circuit's lap (`lapRings`, K, 2026-12-16) takes its intervals' lengths from its clock (`metresAPosition`), none
+stretched, and turns each of its rings once round: a ring's turn scale is 2π over the magnitude of its values' sum
+times their lengths, so that its heading closes and its place and height, as its table's, need not ([a circuit need not
+close](content-and-gameplay.md#cut-lines-links-and-topology)). A lap of one ring is its whole table, turning once round
+its way. A figure eight is two rings, a left one and a right one, each once round its way, so that its lap turns +1 and
+−1 times and its heading closes: its left ring is the run of intervals, read round, whose values times lengths sum the
+most (left positive), the shortest of equal sums, and its right ring the rest. A table cannot tell a figure eight, so
+each original's constants give each course's rings, one or two. A road that closes no lap is not read round, its table's start and end parting it, and its
 turn scale is its original's farthest sky layer's (K, 2026-11-06): each value the pixels that layer turns over an
 interval, the scale 2π over a turn's pixels times the interval's length (`skyTurnPlan`), a turn the width over which
 that layer's picture goes round once, not its tile layer's, so that the road turns as the sky does, its sign, which way
@@ -544,118 +537,6 @@ its records draw (`arcPlan`, `arc-plan`) (K, 2026-11-09):
   turns overlap, a turn reaches the table's start or end, or an arc turns tighter than its lanes' least radius, as a
   curve table's does.
 
-### A lap on its model
-
-A course with a model ([A course's model](#rules-of-the-originals); POLE POSITION II's FUJI, SUZUKA and SEASIDE, FINAL
-LAP 2's JAPAN, MONACO and ITALY and CONTINENTAL CIRCUS's eight) is laid as the lap on its model (`model-lap`), by K's
-rule (2026-11-04, changed 2026-12-04):
-
-- **Runs.** Its curve table is read round as a loop, its runs as [Plan from a curve table](#plan-from-a-curve-table)'s.
-  An interval's curvature is the course's turn scale times its value over the lap's mean interval (its model's length
-  over its table's intervals, a record of its own length counting its length in its original's units, `lengths`); the
-  turn scale is not the scale across. Its corners keep each value's curvature and their order, its straights stay
-  straight, and only each run's length moves, all its intervals by one factor: a corner made longer turns the more, and
-  what lies within a run, the start line too, keeps its share of it.
-- **Closed.** Its heading and place close exactly at its model's length, and it turns as many times as its model (once;
-  a figure of eight none).
-- **Itself.** The lap's road lies on itself only where it runs on and where it crosses: of the pairs of its points
-  nearer than its original's road width, each is reached, through pairs as near, from a point and itself or from a
-  crossing. It crosses itself as many times as its model (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN and
-  CONTINENTAL CIRCUS's JAPAN once, the others none). Its model's points do not enter it: where an original leaves out a
-  corner of its model (FINAL LAP 2's MONACO has no Loews hairpin), its lap may run where its model does not.
-- **Nearest.** Of such laps it is the one whose two terms' sum is least: the mean along the lap of its points' squared
-  distances from its model's points as far along from its start, in units of 60 m, the lap laid where that mean is
-  least (turned and moved, not mirrored); and the sum of its runs' squared factors in doublings: one run doubled or
-  halved weighs as the whole lap 60 m off its model (K, 2026-12-04). Its turn scale, and where its start lies on its
-  model (metres from the model's start line), are solved with its factors; no turn scale makes its tightest arc tighter
-  than its lanes' least radius (`leastLaneRadius`).
-- **Plan.** Its plan is the curve table's plan at its runs' lengths and its turn scale ([Plan from a curve
-  table](#plan-from-a-curve-table)); intervals of one run and one value are one arc, so the lap stays closed.
-
-Why so (K, 2026-12-04): what matters is the drive, the original's corners as its player meets them, more than the plan
-seen from above matching the model's. A place is the road's turning summed twice along it, so a place held hard to its
-model bends the corners far; in units of a road width the sum was mostly the distances' (POLE POSITION II's FUJI's 20.5
-of 22.3). The road width is left to the road on itself alone: a width changed for driving changes no course whose road
-keeps off itself.
-
-The procedure solves it (`solveLap`), deterministic, its sums in one order and its rounds and stops fixed. A lap has
-more than one valley, so it is solved from fixed starts, and its answer is the least of the valleys they reach that
-meets the rule. At each of 12 places alike round its model, the lap's start is put there and its headings fitted to its
-model's as far along, their departures' mean taken out (`starts`): the mean along the lap of their squared departures
-least, its runs' factors within a half and a double, its turn scale from the one at which its table turns as its model
-does (1 where its model turns none), its start within an eighth of its model's length of its place, its turning and
-length closed, its place not. Of those, the three of least departure that differ (some run by more than 0.02 doublings,
-or their starts more than 20 m apart) are each solved to the least sum (`solveFrom`): its distances measured at the
-middles of its intervals' pieces, as few alike as are no longer than 10 m at its table's length, each weighted by its
-length, its turn and shift solved with it; in rounds, its end's miss of its start closed a round by 15 m or a sixteenth
-of the miss, the more, and by half as much in turn, at most six times, where the lap would no longer keep off itself so
-closed; the rounds ending where its miss is closed and the sum moves by less than 10⁻⁸ of itself three rounds in a row,
-or where a round moves nothing, by a round whose own steps end before their 100. A start whose rounds run out their 200,
-or whose heading fit runs out its 500 steps, is not solved and gives no answer: a value its limit leaves is never taken
-(K, 2026-12-04); `model-laps` prints each start's rounds and steps and whether it is solved. While solved it is seen
-along chords of at most 2 m: each island of its pairs of chords within two road widths that no pair as near reaches from
-where it runs on or crosses is kept by its nearest pair a 500th beyond its road width, and where it crosses itself more
-often than its model, each two crossings of two stretches within 100 chords of each other bound a lens whose deepest
-point is held beyond its road width outside it; once its road keeps off itself, a step is taken only where it still
-does. Each round is Levenberg's and Marquardt's damped least squares, at most 100 steps, on the residuals' analytic
-derivatives (`least-squares`), each step meeting the closure's linearization and the kept pairs' and lenses' (an active
-set) and brought back onto the closure by Newton's steps; a turn scale below 0.1 or beyond the greatest the lanes' least
-radius allows, or a factor or start beyond its fit's bounds, is held at the bound and the round solved again; the runs'
-factors are moved least, at last, so that the lap closes exactly. The rule is checked along chords of at most 2 m at the
-road width itself. Each chapter gives each course's starts' sums.
-
-**The answers kept.** Solving takes one to 13 minutes a course, so the conversion does not solve: the answers are the
-repository's (`tools/road-data/shared/model-laps.json`), each course's turn scale, start and runs' factors with the
-SHA-256 of what it was solved from: its curve table's bytes, its model's geometry, its road width, its lanes' least
-radius and the procedure's numbers, the distance's unit among them (`lapDigest`), so that an answer solved by another
-rule or procedure is stale. A conversion takes a course's answer only where its own inputs and the procedure give that
-digest, and otherwise stops, naming the command that solves it again (`model-laps`,
-[Development](development.md#road-data-commands)); it checks each time that the answer closes, keeps off itself and
-crosses as the rule says, which is quick. So `originals --check` finds a stale answer without solving; `model-laps
---check` solves every lap again and compares the answers byte for byte, on Node 24, by which they are solved: another
-Node's mathematics may reach the same lap some centimetres apart where a pair of its passages is held at its road width.
-Where K changes an original's road width, its courses with a model are solved again and their answers replaced.
-
-**The models.** The models are K's course sources (2026-11-08, `tools/road-data/shared/course-sources/`, read by
-`course-models`), saved as K gave them: their notes (`COURSES.md`) and a layout a file (`tracks/<id>.json`, schema 3.0),
-fifteen layouts, fourteen laps' models and WEC LE MANS 24's plane ([A course laid on its model's
-plane](#a-course-laid-on-its-models-plane)), with that course's position map (`maps/<original>.json`). Each layout is a circuit's centreline over the years its original took it as lines and arcs
-at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's estimate,
-its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with its
-circuit's elevation, its highest point less its lowest (`elevation_m`), K's, which no conversion reads (K, 2026-12-08).
-Its reader admits each segment's geometry against itself and its stations, its joins in place and heading, and its
-first segment leaving its start pose; a model's course is its file's original and course, which its conversion
-checks. Each original's chapter names its models' sources; the
-files hold them whole.
-
-### A course laid on its model's plane
-
-WEC LE MANS 24's LA SARTHE is laid on its model's plane, not as [a lap on its model](#a-lap-on-its-model) (K,
-2026-12-11). Its plane is its model `sarthe_1986`, the Circuit de la Sarthe of 1986, its lines and arcs as they are
-(13,581.16 m); neither its curve table nor `solveLap` makes it. Its curve table is stylized in steps of 60° and turns
-−290° net, so a lap closed on its model shrinks its corners to 43 % of their angles, and a lap closed without one
-takes another shape by no one rule (Stage WE's study).
-
-- **The position map.** One map takes an original position to a station on the model (K's, approved 2026-12-11,
-  `tools/road-data/shared/course-sources/maps/wec_le_mans_24.json`). Its anchors are the original's line and its
-  corners, each corner a run of its curve table ([Plan from a curve table](#plan-from-a-curve-table)) numbered in its
-  order from the line, C1 to C19, against a range of the model's segments, inclusive; an anchor is the run's middle
-  against the middle of its segments' stations, the line against the model's start line. Between anchors the map is
-  linear, in order round the lap, and from the last anchor on to the line again at the model's length. The map is
-  admitted once, against its model and its original's corners (`position-map`): its model named, its segments as many
-  as the model's (a model with other segments stops its conversion, and a revised model's map is approved again by K),
-  its line within the original's lap, each anchor's segment range within the model's, every corner of the original
-  anchored or named as having no counterpart once, and its anchors in order, their positions and stations running on
-  round the lap. One function takes a position to its station (`positionMap`).
-- **What it maps.** The original's objects, its heights, its checkpoints and its colour changes go through the map.
-  Its start grid does not: the grid lies before the model's start line by [the grid](#the-grid). Its rivals are not
-  mapped either: the series' rules place them.
-- **Corners without a counterpart.** Its corners C12 and C13 have none on the model; the objects within their runs are
-  not placed. The objects on the straights between and beside them (S9, S10, S11) are placed.
-- **Heights.** Its grade, at factor 1, is laid at the mapped stations; then [Vertical curves](#vertical-curves)' rule
-  applies as to every original: its lap's mean grade taken off, grades held within 30 %, vertical radii of 600 m over
-  crests and 60 m through dips.
-
 ### A road laid out
 
 What every original's road takes, whether it closes a lap or not: its road across in bands, each its base color with its
@@ -688,7 +569,7 @@ between its edges, the bands left of P going with the left edge ([FINAL LAP 2's 
 across](final-lap-2-road-data.md#final-lap-2s-road-across)); its limits, the ground reaching them and its road across in bands as [a road
 laid out](#a-road-laid-out) has them, their colors and its ground's beyond its picture changing with its skies by
 stretches of the lap where its original changes them (WEC LE MANS 24's, [its colours along the
-lap](wec-le-mans-24-road-data.md#its-course)), each set's bands lying as the others'; its start line's rows over them; where its original's picture
+lap](wec-le-mans-24-road-data.md#its-times-of-day-on-its-race)), each set's bands lying as the others'; its start line's rows over them; where its original's picture
 draws its surface along the lap (FINAL LAP 2's, and CONTINENTAL CIRCUS's banks, its ground's too), that surface's Strips
 over the bands, and beyond its picture's edges its ground's color where its original gives one (FINAL LAP 2's and
 CONTINENTAL CIRCUS's), each a time or a repeat of times
@@ -707,10 +588,8 @@ follow such a line within one Section (FINAL LAP 2's underpass's), its ends free
 What a course's ROMs place along its road (its objects, puddles, start line, grid's marks, where its kerbs and colours
 begin and end, its grades) lies at its curve table position, its interval and how far into it, on the lap as laid: an
 interval's place on the plan is where its interval begins there, and a share of the interval the same share of its
-length there, so that it keeps its place among the corners when a run's length moves. Bodies and pictures keep their
-size. A grade it gives an interval is laid times one factor a lap, its length by the clock over its length as laid, so
-that the grade does not step where runs laid at different lengths meet, and the lap's mean grade is taken off so that it
-closes in height (K, 2026-11-06). What repeats along the road (stripes, kerbs' blocks) keeps its length: an interval of
+length there. Bodies and pictures keep their size. A grade it gives an interval is laid as its table gives it, its lap
+not closed in height (K, 2026-12-16). What repeats along the road (stripes, kerbs' blocks) keeps its length: an interval of
 it is the lap's mean interval, the lap's length over its table's intervals, laid from the course's start line, so that a
 lap holds its intervals exactly.
 
@@ -1668,9 +1547,9 @@ changes them (K, 2026-10-29): from where the original begins changing its sky, r
 them all, a part it changes over time taken as the distance its top speed covers in that time (each chapter's top speed,
 tick and metres a position), a change made at once of length 0. Where a change begins before the one before it has
 ended, the two are one, from the earliest start to the latest end, mixing from the set before the first to the set
-after the last, the sets between not shown (`joinedChanges`). WEC LE MANS 24's changes, on both its courses, each run over the whole stretch
+after the last, the sets between not shown (`joinedChanges`). WEC LE MANS 24's changes each run over the whole stretch
 from the gate its program steps its time at to the next, which its original's take almost throughout (K, 2026-12-12,
-2026-12-14, [its times of day on its courses](wec-le-mans-24-road-data.md#its-times-of-day-on-its-courses)). The environment's knot starts the stretch and its
+2026-12-14, [its times of day on its race](wec-le-mans-24-road-data.md#its-times-of-day-on-its-race)). The environment's knot starts the stretch and its
 `transition` is its length; the sky changes by lines and the colors by color pairs over it ([Image
 assets](image-assets.md#background-transitions)). Each set of the road's and the ground's colors runs from one change of
 the sky to the next, a change's own stretch mixing from the set before it (`colorStretches`, `stretchColor`). A color
@@ -1706,10 +1585,7 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
 
 1. **The start line.** On a circuit, its line: a grid's front slot stands where its original's front place does, but
    never nearer the line than half its kind's grid body, so that no body crosses the line at GO; an original's grid
-   nearer moves back so far, whole, and the general form's front slot stands so far before the line. On a course laid
-   on its model's plane ([A course laid on its model's plane](#a-course-laid-on-its-models-plane)) its original's
-   places are not mapped: each grid is the general form alone, its front slot half its kind's grid body before the line
-   (K, 2026-12-12). On a course that is not a circuit, the front of the places its
+   nearer moves back so far, whole, and the general form's front slot stands so far before the line. On a course that is not a circuit, the front of the places its
    original stands vehicles in at GO, of either kind, where a grid's front slot stands.
 2. **The original's grid**, where the original stands vehicles of the grid's kind at GO: their places front to back,
    its own vehicle's among them. Where its program lays them by a rule (POLE POSITION II's rows of two, FINAL LAP 2's
@@ -1948,8 +1824,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - The plan becomes straights and arcs by the [plan from a heading table](#plan-from-a-heading-table), by the [plan from
   a curve table](#plan-from-a-curve-table), or by the [plan from a table's arcs](#plan-from-a-tables-arcs) where it
-  holds them; each original's document records how far its plan lies off its path, or, for a course with a model, laid
-  as [a lap on its model](#a-lap-on-its-model), how near its model it lies.
+  holds them; each original's document records how far its plan lies off its path.
 - Lanes lie on the material and keep their number across a Section's Links; SUPER HANG-ON, ENDURO RACER and POLE POSITION II lay two lanes, a and b, either side of the original's centre line, and an original's painted lanes are
   Strips over them.
 - Heights by the [grades' rule](#profile-from-the-originals-screen): a 3D road in the ROMs times its factor, or its

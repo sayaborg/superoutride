@@ -28,27 +28,9 @@ export interface TimeOfDay {
 }
 
 /**
- * Its times of day in the order its program steps through them (M 0x443C): the table it loads (`lea`), a byte a step,
- * its low four bits its time's word offset (twice its time), its bit 7 its bank of cloud (M 0x4484, M 0x448C); each
- * time once, from the first, until the table comes back to its first step.
- */
-export function timesOfDay(main: Uint8Array): TimeOfDay[] {
-  const [d] = instruction(main, 0x4454, [0x41fa, null], "the times' steps (lea)");
-  instruction(main, 0x4484, [0x1210, 0xc27c, 0x0080], "a step's bank of cloud, its bit 7 (and.w)");
-  const table = 0x4456 + d!;
-  const times: TimeOfDay[] = [];
-  for (let k = 0; ; k++) {
-    const step = main[table + k]!;
-    if ((step & 0x0f) % 2) throw romDiffers("A time's word offset is odd");
-    if (k > 0 && step === main[table]! && main[table + k - 1] !== step) return times;
-    const time = { time: (step & 0x0f) / 2, overcast: (step & 0x80) !== 0 };
-    if (!times.some((t) => t.time === time.time)) times.push(time);
-  }
-}
-
-/**
  * The program's steps of its times of day from its race's start (M 0x443C): its first `count` entries of the table it
- * loads (`timesOfDay`), each a time and its bank of cloud; step k runs from entry k to entry k + 1.
+ * loads, a byte a step, its low four bits its time's word offset (twice its time), its bit 7 its bank of cloud
+ * (M 0x4484, M 0x448C); step k runs from entry k to entry k + 1.
  */
 export function timeSteps(main: Uint8Array, count: number): TimeOfDay[] {
   const [d] = instruction(main, 0x4454, [0x41fa, null], "the times' steps (lea)");

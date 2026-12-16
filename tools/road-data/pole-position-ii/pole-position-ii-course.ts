@@ -5,9 +5,9 @@
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { instruction } from '../cpu/program-words.js';
 import { limitBodies } from '../shared/limit-bodies.js';
-import { curvePlan, curveRuns, onceRound, skyTurned } from '../shared/curve-plan.js';
+import { curvePlan, curveRuns, lapRings } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { roadPalette } from '../pole-position-hardware/colors.js';
 import { PIXEL_ASPECT, SCREEN_COLUMNS } from '../pole-position-hardware/display.js';
@@ -24,7 +24,6 @@ import {
   readNames,
   readRoadPalettes,
   readStartLine,
-  skyPixelsAValue,
 } from './pole-position-ii-road.js';
 import { crossSection, leastLaneRadius } from './pole-position-ii-cross-section.js';
 import { layCourse } from '../shared/circuit-layout.js';
@@ -36,11 +35,8 @@ import {
   CRAFT_SCALE,
   LANE,
   LAPS,
-  MODELS,
-  OPEN_COURSES,
   ROAD_STEP_PIXELS,
-  ROAD_WIDTH,
-  SKY_COURSES,
+  RINGS,
   SPEED_ENTRY,
   STEP_METRES,
   TEST,
@@ -82,14 +78,12 @@ import {
   type ObjectPart,
 } from './pole-position-ii-boards.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { courseModel } from '../shared/course-models.js';
 import { EXPLOSION_SCRIPT, polePositionIIExplosion } from './pole-position-ii-explosion.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
-import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 24;
+export const POLE_POSITION_II_CONVERSION_VERSION = 25;
 
 /**
  * TEST's lap with its two long straights made `TEST_STRAIGHT` intervals each (K, 2026-11-04), the intervals added or
@@ -174,50 +168,20 @@ function readGrid(p: PolePositionII) {
 }
 
 /**
- * What course `c`, named `name`, has its lap on its model solved from: its curve table, its model (POLE POSITION II's
- * `name`'s), its road's width and least radius.
+ * Course `c`'s lap ([Plan from a curve table](../../../docs/original-road-data.md#plan-from-a-curve-table)): its table,
+ * TEST's `testLap`'s, each interval the clock's, `metres`, each of its rings turned once round. With where each of its
+ * table's intervals lies on it (`place`).
  */
-function lapInputs(tables: readonly (readonly number[])[], c: number, name: string): LapInputs {
-  const model = courseModel(MODELS.get(c)!, `POLE POSITION II ${name}`);
-  return { values: tables[c]!, model, roadWidth: ROAD_WIDTH, leastLaneRadius };
-}
-
-/** The courses with a model, each its id and what its lap on its model is solved from, for the solving command. */
-export function polePositionIIModelLaps(set: RomSet): { course: string; inputs: LapInputs }[] {
-  const p = assemblePolePositionII(set);
-  const [tables, names] = [readCurveTables(p), readNames(p)];
-  return [...MODELS.keys()].map((c) => ({ course: COURSE_IDS[c]!, inputs: lapInputs(tables, c, names[c]!) }));
-}
-
-/**
- * Course `c`'s lap: TEST's from its own table, and an open course's (`open`) from its table as it is, each with no
- * model, turned once round, or a sky course's (`sky`) `sky` radians a value a metre; a course with a model, its lap on
- * its model as solved (`model-laps.json`), which must meet the rule. With its report's figures, and where each of its
- * table's intervals lies on it (`place`, TEST's `testLap`'s).
- */
-function courseLap(
-  tables: readonly (readonly number[])[],
-  c: number,
-  metres: number,
-  name: string,
-  open: boolean,
-  sky: number | null,
-) {
-  if (c === TEST) {
-    const { values, place } = testLap(tables[c]!);
-    if (values.length !== INTERVALS) throw new Error("TEST's lap lost intervals");
-    return { ...onceRound(values.map((value) => ({ value, length: metres }))), place };
-  }
-  if (open)
-    return {
-      ...(sky === null
-        ? onceRound(tables[c]!.map((value) => ({ value, length: metres })))
-        : skyTurned(tables[c]!, metres, sky, PANORAMA_COLUMNS * 8)),
-      place: (j: number) => ({ interval: j, kept: true }),
-    };
+function courseLap(tables: readonly (readonly number[])[], c: number, metres: number) {
+  const { values, place } =
+    c === TEST ? testLap(tables[c]!) : { values: tables[c]!, place: (j: number) => ({ interval: j, kept: true }) };
+  if (values.length !== INTERVALS) throw new Error(`Course ${c}'s lap lost intervals`);
   return {
-    ...courseOnModel(COURSE_IDS[c]!, name, lapInputs(tables, c, name)),
-    place: (j: number) => ({ interval: j, kept: true }),
+    ...lapRings(
+      values.map((value) => ({ value, length: metres })),
+      RINGS[c]!,
+    ),
+    place,
   };
 }
 
@@ -359,19 +323,12 @@ function craftReport(
   lowest: number,
 ) {
   const behind = CAMERA_DEFINITION.focalLength / 40;
-  const before = path.aside((slot.s - behind + path.length) % path.length, slot.lateral);
+  const camera = path.aside((slot.s - behind + path.length) % path.length, slot.lateral);
   const craft = path.aside(at, 0);
-  // A camera on the lap before the line's, carried as the lap's end is to its line: the lap not closing in place on an
-  // open course, nor in heading on a sky course.
+  // A camera on the lap before the line's sees the craft from as far behind the line as the lap's end lies from it,
+  // the lap not closing in place.
   const [end, line] = [path.aside(path.length, 0), path.aside(0, 0)];
-  const turn = line.heading - end.heading;
-  const [ex, ey] = [before.x - end.x, before.y - end.y];
-  const camera = {
-    x: line.x + ex * Math.cos(turn) - ey * Math.sin(turn),
-    y: line.y + ex * Math.sin(turn) + ey * Math.cos(turn),
-    heading: before.heading + turn,
-  };
-  const [dx, dy] = [craft.x - camera.x, craft.y - camera.y];
+  const [dx, dy] = [craft.x - camera.x + (end.x - line.x), craft.y - camera.y + (end.y - line.y)];
   return {
     station: round3(at),
     distance: round1(Math.hypot(dx, dy)),
@@ -427,18 +384,10 @@ export function polePositionIICourses(set: RomSet) {
   const explosion = polePositionIIExplosion(p, pixelMetres, readObjectScales(p).get(PUDDLE)!, metres);
   for (const { image } of [...explosion.pictures, ...explosion.debrisPictures]) outputs.file(image.path, image.bytes);
   outputs.file(EXPLOSION_SCRIPT, explosion.script);
-  // The courses, and after them each open one, a course's own table raised with no model, and each sky one, an open
-  // one turned as its background turns.
-  const pixels = skyPixelsAValue(p);
-  const raised = [
-    ...COURSE_IDS.map((id, c) => ({ id, c, open: false, skyPixels: null })),
-    ...[...OPEN_COURSES].map(([c, id]) => ({ id, c, open: true, skyPixels: null })),
-    ...[...SKY_COURSES].map(([c, id]) => ({ id, c, open: true, skyPixels: pixels })),
-  ];
-  const courses = raised.map(({ id, c, open, skyPixels }) => {
-    const name = open ? `${names[c]!} ${skyPixels === null ? 'OPEN' : 'SKY'}` : names[c]!;
-    const { intervals, scale, length, report, place } = courseLap(tables, c, metres, names[c]!, open, skyPixels);
-    const pieces = curvePlan(intervals, scale);
+  const courses = COURSE_IDS.map((id, c) => {
+    const name = names[c]!;
+    const { intervals, rings, length, place } = courseLap(tables, c, metres);
+    const pieces = curvePlan(intervals);
     // A road position's high word at its curve table position on the lap as laid: its interval's start and its share
     // of it, an interval TEST's lap took at its straight's start as laid.
     const starts = [0];
@@ -513,8 +462,7 @@ export function polePositionIICourses(set: RomSet) {
       const turn = Math.floor(at / startLine.row) % two.length;
       return { from: station(at), to: station(at + startLine.row), bands: crossSection([palette(two[turn]!)]).bands };
     });
-    // An open course shows its course's sky.
-    const sky = `${COURSE_IDS[c]!}-sky`;
+    const sky = `${id}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     const limits = {
       left: [
@@ -530,7 +478,7 @@ export function polePositionIICourses(set: RomSet) {
     const laid = layCourse({
       radii: VERTICAL_RADII['pole-position-ii'],
       limit: GRADE_LIMIT,
-      id: name.toLowerCase().replace(' ', '-'),
+      id: name.toLowerCase(),
       name,
       lap,
       crossSection: across,
@@ -563,7 +511,7 @@ export function polePositionIICourses(set: RomSet) {
       pieces: path.elements.length,
       length: round3(path.length),
       sections: laid.sections,
-      valueCurvature: Number(scale.toPrecision(4)),
+      rings: ringsReport(rings),
       tightestRadius: round1(tightest),
       objects: objects.length,
       nearestObjects: round1(nearest(objects.map((o) => path.aside(o.s, o.lateral)))),
@@ -583,7 +531,6 @@ export function polePositionIICourses(set: RomSet) {
       },
       gantryFromLine: round3(placed.find((o) => o.kind === GANTRY)!.s - rows[0]!.from),
       ...curveReport(laid.heights),
-      ...report,
     };
   });
   // The read account: the special objects are the race's objects besides the gantry and the flagman.

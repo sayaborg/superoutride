@@ -97,7 +97,7 @@ Each line is one area as it stands, with the document that owns it.
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
-  and images named by file; circuits are cycles of two or more Sections, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial))
+  and images named by file; circuits are cycles of two or more Sections, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close))
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
 - **Drawing.** Strips author surface color and material; every pixel of the ground, walls and pictures shows the
   point its centre meets ([Strip rendering](architecture.md#strip-rendering),
@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial)'s OL-3, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-8a to WE-8c, then K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24) awaits K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -145,136 +145,65 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
-## Stage OL — A circuit as a ring that need not close (trial)
+## Stage OL — A circuit as a ring that need not close
 
-K's decisions (2026-12-14): the originals read their road tables to the end and start again, never asking whether the
-shape closes; so does this game, as a trial.
+K's decisions (2026-12-14, 2026-12-16): the originals read their road tables to the end and start again, never asking
+whether the shape closes; so does this game.
 
 1. A circuit is a ring of Sections; its Links carry a car to the next Section as now. A lap need not return to its
    start's place, heading or height. A closed circuit is a ring whose lap carries it nowhere: the engine does not branch
    on closed or open.
 2. A lap is one round of the ring; laps stay free (`maxLaps`, FREE PLAY).
-3. Trial courses beside the present ones, named with " OPEN": POLE POSITION II's FUJI, FINAL LAP 2's ITALY and
-   CONTINENTAL CIRCUS's BRAZIL, raised by [a curve table's plan](original-road-data.md#plan-from-a-curve-table) for a
-   course with no model: their intervals at the clock's lengths, no stretch, their turn scale the one that turns a lap
-   once round, so that a lap closes in heading and not in place or height (K, 2026-12-14: the sky's turn is a rule
-   for roads with no lap); their heights at factor 1 with no mean taken off; the rest as today's courses. No model, no
-   `model-laps.json`.
-4. If K approves in DEV, every original's circuit takes this form and [A lap on its
-   model](original-road-data.md#a-lap-on-its-model), `solveLap`, `model-laps.json` and the mean height's removal go; until
-   then none is removed. WEC LE MANS 24's LE MANS in this frame is a later instruction.
-5. A Link carries heights as it carries the plan (`rise`, an occurrence's `heightOrigin`); grades still agree. The
+3. A road's shape: a ROM's own road shape first; else its sky's turn; but a circuit closes in heading, each of its
+   rings turned once round, a figure eight's two rings each once ([Plan from a curve
+   table](original-road-data.md#plan-from-a-curve-table)). Its place and height need not close. A circuit closed by
+   force is discarded (K, 2026-12-16: WEC LE MANS 24's LA SARTHE).
+4. A Link carries heights as it carries the plan (`rise`, an occurrence's `heightOrigin`); grades still agree. The
    sky's rule (`repeatTurn`) stays. Knocked objects stay gone on later laps. Route coordinates have no bound.
-6. The course viewer draws the occurrences around its car, closed or not.
-7. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
+5. The course viewer draws the occurrences around its car, closed or not.
+6. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
    drawing do, not that difference modulo the lap.
 
-- OL-1, done: what relies on a closed ring, reported.
-- OL-2a, done: Links carry heights as they carry the plan.
-- OL-2b, done: `cycle_not_closed` removed; the course viewer draws the occurrences around its car.
-- OL-3a, done: FUJI OPEN.
-- OL-3b, done: ITALY OPEN.
-- OL-3c, done: BRAZIL OPEN.
-- OL-4 (K, 2026-12-15), courses to compare: CONTINENTAL CIRCUS MONACO OPEN (done), FINAL LAP 2 MONACO OPEN (done), POLE
-  POSITION II SEASIDE OPEN (done), by OL-3's rule.
-- OL-5 (K, 2026-12-15), the same courses turned as their skies turn: POLE POSITION II FUJI SKY. FINAL LAP 2 MONACO
-  SKY is not raised: its arcs at the table's 2,252.6 to 2,549.9 m are tighter than its lanes keep (10.35 m against
-  11.71 m), and no cut parts its passages. Then K's DEV check. WE-7 waits for this trial. The
-  figure-eight courses (POLE POSITION II's SUZUKA, FINAL LAP 2's JAPAN, CONTINENTAL CIRCUS's JAPAN) are reported, not
-  raised: a lap that turns none cannot be turned once round.
+- OL-1 to OL-5, done: what relied on a closed ring reported; Links carry heights; `cycle_not_closed` removed; the trial
+  courses named " OPEN" and FUJI SKY compared in DEV.
+- OL-6, done: POLE POSITION II's, FINAL LAP 2's and CONTINENTAL CIRCUS's courses each turn each of their rings once
+  round under their own names; the trial courses, the models (`model-laps.json`, `solveLap`, the course sources and
+  the position map) and LA SARTHE removed. FINAL LAP 2's JAPAN is held back: its first Section's strips pass the
+  format's 2,048 entries. DEV: the courses' new shapes and the FINAL LAP 2 underpass at its table's place.
+- OL-6t: POLE POSITION II's TEST from its table as it is, its straights no longer evened (revising K's 2026-11-04), a
+  separate PR for K.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.
 
 ## Stage WE — WEC LE MANS 24
 
-K's decisions (2026-12-11):
+K's decisions (2026-12-11 to 2026-12-16):
 
 1. WEC LE MANS 24 returns to ARCADE TRIBUTE, revising its leaving out of 2026-11-08
    ([Reference games](product.md#arcade-tribute)).
 2. Its set is `weclemana`, version 2.00. Its graphics ROMs' swapped address lines and data bits are keyless wiring,
    read as the ROMs' arrangement, not as encryption ([Rules of the originals](original-road-data.md#rules-of-the-originals)).
-3. Its course is one closed lap on the plane of K's model `sarthe_1986`, its lines and arcs as they are (13,581.16 m),
-   not made from its curve table and not solved by `solveLap`: the table is stylized in 60° steps and turns −290° net;
-   closed on its model its corners shrink to 43 % of their angles, closed without one it takes another shape by no one
-   rule ([A course laid on its model's plane](original-road-data.md#a-course-laid-on-its-models-plane)).
-4. Its objects, heights, checkpoints and colour changes go through one position map, K's, approved 2026-12-11
-   (`tools/road-data/shared/course-sources/maps/wec_le_mans_24.json`); a revised model's map is approved again.
-5. The objects within its corners C12 and C13, which have no counterpart, are not placed; those on the straights S9, S10
-   and S11 are.
-6. Its grade, at factor 1, is laid at the mapped stations, then the vertical-curve rule applies (the lap's mean taken
-   off, 30 %, 600 m and 60 m). K decides its large height range in DEV.
-7. Its start grid is not mapped; [the grid](original-road-data.md#the-grid)'s rule places it before the model's line.
-8. Its rivals are not mapped to the course; the series' rule places them. The original's condition at position 0x70000
+3. Its course is LE MANS, its original's race as it runs it, laid end to end and not closed: its curve table's arcs at
+   its own metres and angles over its three laps from its place at GO (0x1F00 positions before the line) to the line's
+   fourth crossing, its heights at factor 1 with no mean taken off. The course closed on K's model `sarthe_1986`
+   (LA SARTHE) is discarded (K, 2026-12-16): a circuit closed by force is not kept.
+4. Its rivals are not mapped to the course; the series' rule places them. The original's condition at position 0x70000
    is written in its chapter as a fact alone.
-9. Its time-of-day colours lie within one lap, changing only at the line, CP1 and CP2; nothing changes them by lap.
-10. Its standing kerbs become flat Strips: kerbs are paving.
-11. [A lap on its model](original-road-data.md#a-lap-on-its-model) and the other originals do not change.
+5. Its kerbs are flat Strips: kerbs are paving. Its paving is 3.5 lanes wide (K, 2026-12-16).
+6. Its times of day change from gate to gate (K, 2026-12-14; kept 2026-12-16): a changing step over the whole stretch
+   and a holding one keeping its time; all five times show.
+7. Its grade, rising lap by lap, is a separate matter (K, 2026-12-16).
 
-Taken by default until K confirms them at the stage's end: its paving is N = 3 lanes wide; its colours are day from the
-line to CP1, evening from CP1 to CP2 and night from CP2 to the line, day again at the line; its dawn and overcast are
-read but not used, and any of its five times may be chosen for a stretch (K, 2026-12-12). Its cars and its series are
-made once K's car model exists, not in this stage.
+Its cars and its series are made once K's car model exists, not in this stage.
 
-- WE-1, done: these decisions, the model `sarthe_1986` with its notes and the position map as K's material, and the
-  documents that enumerate the originals.
-- WE-2, done: its pictures read as its main program draws them (M 0x819C: a picture's sizes, a size's bank and address
-  over the sprite space) and coloured as it colours them (M 0x46CA: a colour code's pens at a time of day), on the
-  KONAMI board's layer (`konami/`): the ROM set, the sprite ROMs' address-line and bit order, the palette words
-  ([its chapter](wec-le-mans-24-road-data.md)). Its tiles and road ROM are read by the PRs that lay them (WE-6 and
-  WE-4).
-- WE-3 (shared), done: the position map admitted (anchors in order, within the model's length, its segment indices the
-  model's) and one function mapping a position (`position-map`), which objects, checkpoints, colours and heights all
-  use from WE-4 on.
-- WE-4, done: its road on its model's plane: the model's segments as its lap, its road across from the road ROMs'
-  nearest line (N = 3 lanes, flat kerbs, stripes of 1,024 positions), its car's limit, heights by decision 6, its sky's
-  ramp at the day's colours, its register entry (its commands moving from the tool's entry into it) and its racing
-  lines ([its chapter](wec-le-mans-24-road-data.md#its-road)). DEV: the long straight's climb, the descent on level
-  ground, Mulsanne's and Arnage's tight arcs.
-- WE-5a, done: its checkpoints' gates where the position map puts them, the lap in three Sections
-  ([its chapter](wec-le-mans-24-road-data.md#its-course)).
-- WE-G, done: its grids by decision 7 from just before the model's line (K, 2026-12-12), the shared rule's case for a
-  course on its model's plane; its cars' sixteenth slot stands 183 m back, past the 178.1 m straight before the line,
-  which holds fifteen (reported, not fitted).
-- WE-5b, done: its objects, 641 of the 705 records (two past the lap never put out, 62 within C12 and C13), 710
-  pieces in 51 images, their laterals and pictures by today's rules, their colours the day's; the 12 records on a turn
-  of the model's the other way are listed in the report ([its chapter](wec-le-mans-24-road-data.md#its-objects)). DEV:
-  the sparse Hunaudières and the empty stretches after Arnage and in Ford's second half.
-- WE-6a, done: its tile layers read (`konami/gx602-tiles`) and its clouds laid as its sky's one band at the day's
-  colours, facing it ([its chapter](wec-le-mans-24-road-data.md#its-sky)).
-- WE-6b, done: its sky by today's rule (K, 2026-12-12): its back layer turning with the road's heading, its clouds at
-  every time but the overcast and its bank of cloud then, and its five times of day read (`timesOfDay`). Its front
-  layer, a strip of the lap's scenery (8,920 pixels) rather than a picture of a turn, is not laid: Sky baking would lay
-  it at scale 0.169, its 48 rows 8 (reported, not fitted).
-- WE-6c (shared), done: a course laid on its model's plane holds its road's and ground's colours by stretch
-  (`circuit-layout`), the other originals' unchanged; its road's, ground's and sky's colours change over each whole
-  stretch from a line's time to the next's (K, 2026-12-12). Its front layer is a replacement that cannot be avoided.
-- WE-6d, done: its objects coloured at the time of the line nearer them, changing at each stretch's middle
-  (K, 2026-12-12: a picture's colours are not mixed along the road); 53 images, 79 palettes. DEV: the three stretches'
-  changes, no jump at a line, its objects in the night's stretch.
-- WE-8 (K, 2026-12-13): a second course, LE MANS, its original's race as it runs it, laid end to end and not closed,
-  with no model and no position map: its curve table's arcs at its own metres and angles over its three laps from its
-  place at GO (0x1F00 positions before the line) to the line's fourth crossing, its heights at factor 1 with no mean
-  taken off, its road across LA SARTHE's, its gates each crossing of its line, CP1 and CP2, its grids the shared rule's
-  at its place at GO, its times of day in its original's order through the race by the shared rule's changes, all its
-  objects lap by lap. The course on the model's plane becomes LA SARTHE, unchanged but for its name; LE MANS is listed
-  first.
-  - WE-8r, done: LA SARTHE renamed (its id `wec-le-mans-24-la-sarthe`), nothing else changed.
-  - WE-8a, done: LE MANS's road, heights, checkpoints, grids and racing lines, at the day's colours with no objects
-    (`wec-le-mans-24-race`, [its chapter](wec-le-mans-24-road-data.md#its-race)): 29,898.2 m, thirteen Sections,
-    nine checkpoints, its end 876.9 m above its start. DEV: the laps rising one over another and the turns at their
-    original angles.
-  - WE-8b, done: its objects, every record put out lap by lap at the lap word it is put out at (2,160 records, 2,389
-    pieces), its pictures one set with LA SARTHE's (59 images). DEV: the objects at the start, at the finish and in C12
-    and C13.
-  - WE-8c, done: its colours and skies by the shared rule: changes to evening and to night, 3,489.2 m each, and its
-    changes to dawn, overcast and day joined into one, night to day over 9,670.8 m, so that dawn and overcast are not
-    shown; its objects at their place's nearer time. DEV: the three changes, the night, and the long return to day.
-- WE-8d (K, 2026-12-14): LE MANS's times of day change from gate to gate, as LA SARTHE's do, one rule for both
-  courses; its paving 3.5 lanes wide on both.
-  - WE-8d1, done: from gate to gate, a changing step over the whole stretch and a holding one keeping its time
-    (`gateStretches`); all five times show on LE MANS, its bank of cloud at the overcast. DEV: dawn and overcast.
-  - WE-8d2, done: `imageMasterTexels` raised to the largest original picture (WE-8d2a); `TRACK_LANES` 3.5 (WE-8d2b).
-    DEV: the road's width on both courses.
-- WE-7: its chapter, research note and measured products; this section removed (after WE-8, by K's word).
+- WE-1 to WE-6, done: its pictures read and coloured as its main program does, on the KONAMI board's layer
+  (`konami/`); its tile layers and sky by today's rule ([its chapter](wec-le-mans-24-road-data.md)).
+- WE-8, done: LE MANS's road, heights, checkpoints, grids and racing lines (`wec-le-mans-24-race`, [its
+  chapter](wec-le-mans-24-road-data.md#its-race)): 29,898.2 m, thirteen Sections, nine checkpoints, its end 876.9 m
+  above its start; every object record put out lap by lap; its colours, skies and objects by the shared rule's changes
+  from gate to gate. DEV: the laps rising one over another, the turns at their original angles, the objects at the
+  start, at the finish and in C12 and C13, the five times of day, the road's width.
+- WE-9, done in OL-6: LA SARTHE, its model, its position map and the pictures and palettes it alone used removed.
+- WE-7: its chapter, research note and measured products; this section removed (by K's word).
 
 ## Stage BX-4 — BIG RUN back on one road
 

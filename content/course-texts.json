@@ -8,16 +8,6 @@
       "description": "Fuji, 1975 to 1983: the banking is gone, the chicanes yet to come. One of racing's longest straights, then the First Corner, 100R, the hairpin and the fast 300R."
     },
     {
-      "id": "pole-position-ii-fuji-open",
-      "name": "POLE POSITION II FUJI OPEN",
-      "description": "A trial: FUJI's table as the game reads it, at the clock's lengths and turning once a lap, its lap not closing in place."
-    },
-    {
-      "id": "pole-position-ii-fuji-sky",
-      "name": "POLE POSITION II FUJI SKY",
-      "description": "A trial: FUJI's table as the game reads it, at the clock's lengths and turning as its sky turns, its lap closing neither in place nor in heading."
-    },
-    {
       "id": "pole-position-ii-test",
       "name": "POLE POSITION II TEST",
       "description": "The TEST track: an Indy-style oval with four left turns and two long straights. Race under the arch while a biplane tows its banner overhead. Watch for the puddles!"
@@ -31,11 +21,6 @@
       "id": "pole-position-ii-seaside",
       "name": "POLE POSITION II SEASIDE",
       "description": "Long Beach as raced in 1982, its only year in this shape: Queen's Hairpin gone for square corners, a new loop out to Seaside Way, and a chicane on Shoreline Drive."
-    },
-    {
-      "id": "pole-position-ii-seaside-open",
-      "name": "POLE POSITION II SEASIDE OPEN",
-      "description": "A trial: SEASIDE's table as the game reads it, at the clock's lengths and turning once a lap, its lap not closing in place."
     },
     {
       "id": "enduro-racer",
@@ -76,11 +61,6 @@
       "id": "wec-le-mans-24-le-mans",
       "name": "WEC LE MANS 24 LE MANS",
       "description": "The 1986 race as the arcade ran it: three laps of its own Sarthe from the grid to the flag, never closing, climbing lap on lap. Day, dusk, night, dawn and cloud roll by!"
-    },
-    {
-      "id": "wec-le-mans-24-la-sarthe",
-      "name": "WEC LE MANS 24 LA SARTHE",
-      "description": "La Sarthe as raced in 1986: a fast, open Dunlop, the Hunaudieres flat out with no chicanes, the new Mulsanne corner, then Arnage, the Porsche curves and Ford. Day into night!"
     },
     {
       "id": "super-hang-on-africa",
@@ -128,11 +108,6 @@
       "description": "Rio's Jacarepagua, 1978 to 1995, before the oval came: flat and counterclockwise, with a long pit straight and an even longer back straight lined with grandstands."
     },
     {
-      "id": "continental-circus-brazil-open",
-      "name": "CONTINENTAL CIRCUS BRAZIL OPEN",
-      "description": "A trial: BRAZIL's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
-    },
-    {
       "id": "continental-circus-america",
       "name": "CONTINENTAL CIRCUS AMERICA",
       "description": "Watkins Glen, 1975 to 1985: the long course with the Boot, added in 1971, and the chicane that slowed the Esses from 1975. The 90, the Esses, the back straight, then round the Boot."
@@ -146,11 +121,6 @@
       "id": "continental-circus-monaco",
       "name": "CONTINENTAL CIRCUS MONACO",
       "description": "Monte Carlo, 1976 to 1985: Sainte Devote and Antony Noghes tightened in '76, the fast old harbor chicane until '86. Casino Square, the Loews hairpin, the tunnel, Tabac."
-    },
-    {
-      "id": "continental-circus-monaco-open",
-      "name": "CONTINENTAL CIRCUS MONACO OPEN",
-      "description": "A trial: MONACO's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
     },
     {
       "id": "continental-circus-germany",
@@ -248,29 +218,14 @@
       "description": "The Victory Run! From Saint-Louis down the Atlantic coast to Dakar and the finish line of the 11th Rally."
     },
     {
-      "id": "final-lap-2-japan",
-      "name": "FINAL LAP 2 JAPAN",
-      "description": "Suzuka, 1985 to 1987: the first two corners rebuilt in '85 with a straight between them, the Spoon tightened in '84, one long Degner until its '87 split, and the chicane."
-    },
-    {
       "id": "final-lap-2-monaco",
       "name": "FINAL LAP 2 MONACO",
       "description": "Monte Carlo's 1986 to 1996 layout, minus the new harbor chicane: Sainte Devote, Casino Square, the Loews hairpin, the tunnel, then flat out to Tabac, the pool and Rascasse."
     },
     {
-      "id": "final-lap-2-monaco-open",
-      "name": "FINAL LAP 2 MONACO OPEN",
-      "description": "A trial: MONACO's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
-    },
-    {
       "id": "final-lap-2-italy",
       "name": "FINAL LAP 2 ITALY",
       "description": "Monza's 1976 to 1993 layout, minus the Rettifilo and Roggia chicanes: flat out from the line through the Curva Grande to the Lesmos. Only the Ascari breaks the run to the Parabolica."
-    },
-    {
-      "id": "final-lap-2-italy-open",
-      "name": "FINAL LAP 2 ITALY OPEN",
-      "description": "A trial: ITALY's table as the game reads it, at the clock's lengths and turning once a lap, its lap closing neither in place nor in height."
     },
     {
       "id": "final-lap-2-usa",

@@ -46,30 +46,10 @@ export const COURSE_IDS = [
   'pole-position-ii-seaside',
 ];
 /**
- * The courses with a model and their models (K, 2026-11-08): FUJI on Fuji Speedway from 1975 to 1983, SUZUKA on Suzuka
- * from 1983 to 1984 and SEASIDE on the 1982 United States Grand Prix West at Long Beach, by the programs' course
- * numbers.
+ * Each course's rings, by the programs' course numbers: a lap of each turns once round each ring, SUZUKA's two, a
+ * figure eight's, the rest's one (K, 2026-12-16). Its table cannot tell a figure eight.
  */
-export const MODELS: ReadonlyMap<number, string> = new Map([
-  [0, 'fuji_1975_1983'],
-  [2, 'suzuka_1983_1984'],
-  [3, 'long_beach_1982'],
-]);
-/** The road's width a lap on its model keeps off itself by: its two lanes. */
-export const ROAD_WIDTH = 2 * LANE;
-/**
- * The courses raised again with no model as rings that need not close (Stage OL, K, 2026-12-14), a trial: each its
- * course number and its id. Its table at the clock's intervals, turned once round a lap, its place not closed.
- */
-export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
-  [0, 'pole-position-ii-fuji-open'],
-  [3, 'pole-position-ii-seaside-open'],
-]);
-/**
- * The courses raised as their open courses are but turned as their original's sky turns (Stage OL, K, 2026-12-15), a
- * trial: each its course number and its id. Its heading, too, not closed.
- */
-export const SKY_COURSES: ReadonlyMap<number, string> = new Map([[0, 'pole-position-ii-fuji-sky']]);
+export const RINGS: readonly (1 | 2)[] = [1, 1, 2, 1];
 /** TEST's course number, and its two long straights made 66 intervals each (K, 2026-11-04). */
 export const TEST = 1;
 export const TEST_STRAIGHT = 66;

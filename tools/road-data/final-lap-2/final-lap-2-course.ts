@@ -3,9 +3,9 @@
  * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
-import { curvePlan, onceRound, type CurveInterval } from '../shared/curve-plan.js';
+import { curvePlan, lapRings, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { GRADE_LIMIT, PASSAGE_STEP, VERTICAL_RADII } from '../shared/shared-constants.js';
@@ -19,7 +19,6 @@ import { finalLap2Inputs, readProjection } from './final-lap-2-screen-frames.js'
 import { assembleFinalLap2, type FinalLap2 } from './final-lap-2-rom.js';
 import {
   INTERVAL_UNITS,
-  INTERVALS,
   ROW_UNITS,
   STEP_UNITS,
   LAP_UNITS,
@@ -51,84 +50,34 @@ import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { COURSE_IDS, MODELS, OPEN_COURSES, USA } from './final-lap-2-constants.js';
+import { COURSE_IDS, HELD_BACK, RINGS } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
 import { frontWords, sectionFronts } from './final-lap-2-front-sections.js';
 import { joinedChanges } from '../shared/color-stretches.js';
-import { courseModel } from '../shared/course-models.js';
-import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 27;
+export const FINAL_LAP_2_CONVERSION_VERSION = 28;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
  * patterns](../../../docs/original-road-data.md#places-and-patterns)): the line's interval from the line on, the rest in
  * turn, then the line's interval up to the line.
  */
-function fromLine(intervals: readonly CurveInterval[], line: number): CurveInterval[] {
+function fromLine<T extends CurveInterval>(intervals: readonly T[], line: number): T[] {
   const [i, share] = [Math.floor(line / INTERVAL_UNITS), (line % INTERVAL_UNITS) / INTERVAL_UNITS];
   const n = intervals.length;
   const at = intervals[i]!;
   return [
-    { value: at.value, length: at.length * (1 - share) },
+    { ...at, length: at.length * (1 - share) },
     ...Array.from({ length: n - 1 }, (_, k) => intervals[(i + 1 + k) % n]!),
-    ...(share > 0 ? [{ value: at.value, length: at.length * share }] : []),
+    ...(share > 0 ? [{ ...at, length: at.length * share }] : []),
   ];
-}
-
-/**
- * What course `c`, named `name`, has its lap on its model solved from: its curve table, its model (FINAL LAP 2's
- * `name`'s), its road's width and least radius.
- */
-function lapInputs(tables: readonly (readonly number[])[], c: number, width: number, name: string): LapInputs {
-  return {
-    values: tables[c]!,
-    model: courseModel(MODELS.get(c)!, `FINAL LAP 2 ${name}`),
-    roadWidth: width,
-    leastLaneRadius: laneRadius(width / 2),
-  };
 }
 
 /** The road across of course `c`: its picture's first row. */
 function courseAcross(p: FinalLap2, c: number, tiles: Uint8Array, palette: readonly number[], metres: number) {
   return crossSection(p, readRoadStep(p, c, 0)[0]!, tiles, palette, metres);
-}
-
-/** The courses with a model, each its id and what its lap on its model is solved from, for the solving command. */
-export function finalLap2ModelLaps(set: RomSet): { course: string; inputs: LapInputs }[] {
-  const p = assembleFinalLap2(set);
-  const [tables, tiles, palette, names] = [readCurveTables(p), readRoadTiles(p), readRoadPalette(p), readNames(p)];
-  const metres = scaleAcross(p, tiles, palette).road;
-  return [...MODELS.keys()].map((c) => ({
-    course: COURSE_IDS[c]!,
-    inputs: lapInputs(tables, c, courseAcross(p, c, tiles, palette, metres).width, names[c]!),
-  }));
-}
-
-/**
- * Course `c`'s lap, its intervals in its table's order: an open course's (`open`) and USA's, its own table's, its
- * intervals the clock's, turned once round; a course with a model, its lap on its model as solved (`model-laps.json`),
- * which must meet the rule. With its report's figures.
- */
-function courseLap(
-  tables: readonly (readonly number[])[],
-  c: number,
-  interval: number,
-  width: number,
-  name: string,
-  open: boolean,
-) {
-  if (open) return onceRound(tables[c]!.map((value) => ({ value, length: interval })));
-  if (c === USA) {
-    const values = tables[c]!;
-    const turning = values.reduce((sum, v) => sum + v, 0) * interval;
-    const scale = (2 * Math.PI * Math.sign(turning)) / turning;
-    const intervals = values.map((value) => ({ value, length: interval }));
-    return { intervals, scale, length: INTERVALS * interval, report: {} };
-  }
-  return courseOnModel(COURSE_IDS[c]!, name, lapInputs(tables, c, width, name));
 }
 
 /**
@@ -167,32 +116,20 @@ function lapStations(intervals: readonly CurveInterval[], line: number) {
  * A course's road heights from its lap's piece ([Its heights](../../../docs/final-lap-2-road-data.md#its-heights)): the
  * piece's grades at their curve table positions on the lap as laid, a unit's grade the piece's as far into its lap,
  * laid at that unit's station, times one factor a lap, its length by the clock over its length as laid (K, 2026-11-06),
- * so that the grade does not step where intervals laid at different lengths meet; less its mean over its lap, so that
- * the lap closes in height, unless the lap is `open` (Stage OL, K, 2026-12-14), its grades then the table's. `metres` a
- * unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's; from the line, `line` units into its
- * table, round the lap. With the factor.
+ * so that the grade does not step where intervals laid at different lengths meet; its lap need not close in height
+ * ([A circuit's lap](../../../docs/original-road-data.md#plan-from-a-curve-table)). `metres` a unit's by the clock,
+ * `station` a unit's on the lap as laid, `length` the lap's; from the line, `line` units into its table, round the lap.
+ * With the factor.
  */
-export function lapHeights(
-  piece: Piece,
-  metres: number,
-  station: (u: number) => number,
-  length: number,
-  line: number,
-  open = false,
-) {
-  const stretch = LAP_UNITS * metres;
-  const factor = stretch / length;
-  // The piece's height at its lap's end, its grade's mean over its lap times the lap; an open lap's kept.
-  const rise = open
-    ? 0
-    : piece.changes.reduce((h, c) => h + c.change * (stretch - (c.from + c.to) / 2), piece.grade * stretch);
+export function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
+  const factor = (LAP_UNITS * metres) / length;
   const grade = (u: number) => {
     const x = (u % LAP_UNITS) * metres;
     return (
       factor *
       piece.changes.reduce(
         (g, c) => g + c.change * Math.min(1, Math.max(0, (x - c.from) / (c.to - c.from))),
-        piece.grade - rise / stretch,
+        piece.grade,
       )
     );
   };
@@ -208,9 +145,7 @@ export function lapHeights(
   const bends: Bend[] = parts
     .filter((p) => p.g1 !== p.g0)
     .map((p) => ({ from: p.s0, to: p.s1, curvature: (p.g1 - p.g0) / (p.s1 - p.s0) }));
-  // The lap closed in height to the last digit: what the sums leave taken from its grade over its whole length.
-  const left = open ? 0 : profileOf(bends, [], [{ at: 0, change: parts[0]!.g0 }]).height(length);
-  const first = parts[0]!.g0 - left / length;
+  const first = parts[0]!.g0;
   return { bends, kinks: first === 0 ? [] : [{ at: 0, change: first }], factor };
 }
 
@@ -409,22 +344,20 @@ export function finalLap2Courses(set: RomSet) {
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
   const fronts: AccountCourses['fronts'][number][] = [];
-  // Each course's sky pictures by what they show, shared with its open course.
-  const imagesOf = COURSE_IDS.map(() => new Map<string, string>());
-  // The courses, and after them each open one, a course's own table raised with no model.
-  const raised = [
-    ...COURSE_IDS.map((id, c) => ({ id, c, open: false })),
-    ...[...OPEN_COURSES].map(([c, id]) => ({ id, c, open: true })),
-  ];
-  const courses = raised.map(({ id, c, open }) => {
-    const name = open ? `${names[c]!} OPEN` : names[c]!;
+  const raised = COURSE_IDS.flatMap((id, c) => (HELD_BACK.has(c) ? [] : [{ id, c }]));
+  const courses = raised.map(({ id, c }) => {
+    const name = names[c]!;
     const across = courseAcross(p, c, tiles, palette, metres);
-    const lap = courseLap(tables, c, interval, across.width, names[c]!, open);
-    const { scale, length, report } = lap;
+    // Its lap from its table, each interval the clock's, each ring turned once round.
+    const lap = lapRings(
+      tables[c]!.map((value) => ({ value, length: interval })),
+      RINGS[c]!,
+    );
+    const { length } = lap;
     const intervals = fromLine(lap.intervals, line);
-    const pieces = curvePlan(intervals, scale);
+    const pieces = curvePlan(intervals);
     const station = lapStations(lap.intervals, line);
-    const laidHeights = lapHeights(lapPiece(c), unit, station, length, line, open);
+    const laidHeights = lapHeights(lapPiece(c), unit, station, length, line);
     const road = laidHeights;
     const columns = leftEdges(p, c, tiles, palette, across);
     const left = columns.map((column) => (column - across.centre) * metres);
@@ -433,19 +366,15 @@ export function finalLap2Courses(set: RomSet) {
     // The narrowest road and where it lies, and where its middle lies farthest from P.
     const narrowest = left.reduce((k, x, j) => (x > left[k]! ? j : k), 0);
     const lane = across.width / 2;
-    // Each underpass: its picture and its bands once, where the lap as laid passes under itself (K, 2026-12-04), the
-    // lower of its crossing's two passages; and the stretch the master hits its walls over, moved with it, each wall a
-    // line along its part's inner face (K, 2026-12-05), led in from the part's outer edge over its width before and
-    // after the stretch, its ends there free and as thick as the part.
+    // Each underpass: its picture and its bands once, at its table's place, as everything its ROMs place; and the
+    // stretch the master hits its walls over, each wall a line along its part's inner face (K, 2026-12-05), led in from
+    // the part's outer edge over its width before and after the stretch, its ends there free and as thick as the part.
     const crossed = crossings(pieces, length, PASSAGE_STEP);
     const heightAt = profileOf(road.bends, [], road.kinks).height;
     const placed = underpasses[c]!.map((o) => {
-      if (crossed.length !== 1)
-        throw contractUnmet(`FINAL LAP 2's ${names[c]} has an underpass but crosses itself ${crossed.length} times`);
-      const s = crossed[0]!.reduce((x, y) => (heightAt(y) < heightAt(x) ? y : x));
-      const table = station(o.step * STEP_UNITS);
-      const [from, to] = [-1, 1].map((side) => s + station(o.step * STEP_UNITS + side * reachUnits.walls) - table);
-      return { o, s, table, from: from!, to: to! };
+      const s = station(o.step * STEP_UNITS);
+      const [from, to] = [-1, 1].map((side) => station(o.step * STEP_UNITS + side * reachUnits.walls));
+      return { o, s, from: from!, to: to! };
     });
     const wallLines = placed.flatMap(({ o, from, to }, k) =>
       walls.map((part, j) => ({
@@ -496,8 +425,8 @@ export function finalLap2Courses(set: RomSet) {
     ];
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
     const front = finalLap2Front(p, c);
-    const planned = sectionFronts(front, motion, lap.intervals, scale);
-    const images = imagesOf[c]!;
+    const planned = sectionFronts(front, motion, lap.intervals);
+    const images = new Map<string, string>();
     const imageFor = (f: (typeof planned.fronts)[number], name: string) => {
       const key = `${f.middle}:${f.columns.join()}`;
       if (!images.has(key)) {
@@ -506,9 +435,9 @@ export function finalLap2Courses(set: RomSet) {
       }
       return images.get(key)!;
     };
-    const imageOf = planned.fronts.map((f) => imageFor(f, `${COURSE_IDS[c]!}-sky-${f.section}`));
+    const imageOf = planned.fronts.map((f) => imageFor(f, `${id}-sky-${f.section}`));
     // A section's second sky, at once where it comes in ([its skies](../../../docs/final-lap-2-road-data.md#its-skies)).
-    const secondOf = planned.seconds.map((s) => imageFor(s.front, `${COURSE_IDS[c]!}-sky-${s.front.section}-end`));
+    const secondOf = planned.seconds.map((s) => imageFor(s.front, `${id}-sky-${s.front.section}-end`));
     const at = (u: number) => station(u % LAP_UNITS);
     const lineSection = front.starts.filter((u) => u <= line).length - 1;
     const changes = planned.changes
@@ -528,11 +457,11 @@ export function finalLap2Courses(set: RomSet) {
       { s: 0, image: joined.colors[0]!, transition: 0 },
       ...joined.changes.map((change, k) => ({ s: change.at, image: joined.colors[k + 1]!, transition: change.length })),
     ].filter((knot, k, all) => k === 0 || knot.image !== all[k - 1]!.image);
-    if (!open) fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
+    fronts.push({ words: frontWords(front, motion, planned), changes: front.starts.length - 1 });
     const laid = layCourse({
       radii: VERTICAL_RADII['final-lap-2'],
       limit: GRADE_LIMIT,
-      id: `${names[c]!.toLowerCase()}${open ? '-open' : ''}`,
+      id: names[c]!.toLowerCase(),
       name,
       lap: { pieces, length },
       crossSection: { ...across, bands: byMaterial(across.bands) },
@@ -573,7 +502,7 @@ export function finalLap2Courses(set: RomSet) {
       pieces: path.elements.length,
       length: round3(path.length),
       sections: laid.sections,
-      valueCurvature: Number(scale.toPrecision(4)),
+      rings: ringsReport(lap.rings),
       tightestRadius: round1(tightest),
       lane: round3(lane),
       roadWidth: round3(across.width),
@@ -582,15 +511,12 @@ export function finalLap2Courses(set: RomSet) {
       objects: scenery[c]!.length,
       // Where it crosses itself, its two passages' stations and heights before the vertical curves, metres.
       passagesCrossing: crossed.map((x) => ({ at: x.map(round1), heights: x.map((s) => round3(heightAt(s))) })),
-      underpasses: placed.map(({ o, s, table, from, to }) => ({
+      underpasses: placed.map(({ o, s, from, to }) => ({
         at: round3(s),
-        // Its table's station, and how far it moved from it.
-        table: round3(table),
-        moved: round3(s - table),
         lateral: round3(o.x * lateral),
         // Where its walls hit, and its sound, metres.
         walls: [round3(from), round3(to)],
-        sound: [-1, 1].map((side) => round3(s + station(o.step * STEP_UNITS + side * reachUnits.sound) - table)),
+        sound: [-1, 1].map((side) => round3(station(o.step * STEP_UNITS + side * reachUnits.sound))),
       })),
       gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       heights: {
@@ -630,7 +556,6 @@ export function finalLap2Courses(set: RomSet) {
         })),
         skies: skies.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
       },
-      ...report,
     };
   });
   // The read account: a class 3 object is placed where its kind's picture shows.
