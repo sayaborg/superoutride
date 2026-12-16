@@ -2172,8 +2172,7 @@ Defaults for K to confirm before the stage closes, each its PR's:
   its picture's bottom edge over its road, as its sprites are drawn up from their y; its scale its flags' bits 12 to 14;
   those of its flags' bits 11 (between the two roads) and 15 (moved by the program) read as the others; a hit where its
   program meets the car with it, between its descriptor's columns +0 and +2 within its picture's, the program's own
-  meeting not read; descriptor 0x0FF0's hits and STAGE 4's barrier of 0x5484 and 0x5490, which would close
-  the road, not laid.
+  meeting not read; none of the road not taken where it lies apart in height (CHF-8).
 - **Its objects** (CS-4). A board a descriptor, scale and mirroring, in its stage's sprites'
   palette; at the course's height as their road is drawn, none past the road not taken; those of other kinds, which
   the program moves or picks, not placed ([its conversion](cisco-heat-road-data.md#its-conversion)).

@@ -457,12 +457,12 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   STAGE 5's 22 more than `PARTED` from the course's, outside where its heights wait); past the road not taken's end
   none does. Its course's report counts those on the road the course does not take (`otherRoad`) and lists those
   standing within the course's road's limits where their road lies apart from it, across or in height (`onCourse`:
-  STAGE 1's 32, 2's 8, 4's 51 and 5's 245, 207 of them where its heights wait). A hit has a
+  STAGE 1's 32, 2's 8, 4's 39 and 5's 158). A hit has a
   body between the columns its program meets the car between ([its objects](#its-objects), Their hits), within its
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
-  the part within it. Descriptor 0x0FF0's hits, 9.1 m wide, most across its road's middle (30 over the five stages),
-  and STAGE 4's barrier of 0x5484 and 0x5490 across its road at 3,015 m, are not laid: they would leave the car no way
-  past, which the course format refuses. A standing object of any kind stands so at its first frame, its record's
+  the part within it. As the original meets the car with an object where it draws it, of either road, each has its
+  body where it stands, but one of the road the course does not take where that road lies more than `PARTED` apart from
+  the course's in height, which the original meets only on the car's road (STAGE 5's 421,908 to 492,700). A standing object of any kind stands so at its first frame, its record's
   descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
 - **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
   from 513,816 to 559,816; STAGE 5's 12 of 0x441C from 422,000 to 479,000) stand where their records put them
@@ -522,9 +522,10 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   picture in place) or not at all picks frames alone: its objects stand, each placed at its first frame. One that
   writes them otherwise (from the car's place, a growing count, or its own sequence) moves its objects. An object
   whose bit 15 is clear runs none and stands.
-- **Their hits.** The program meets the car with an object at height 0 on the car's road between its descriptor's
-  columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its +0 is its +2
-  (M 0xE8AE to 0xE964): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
+- **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
+  descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
+  +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
+  0xE83C: [research](research/cisco-heat.md#its-objects)): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
 - **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom
   edge and meet the car in the original; by K's table they lie on the ground where the original puts them, with no
   body, so that the car passes over them (K, 2026-12-11; [Pictures from the

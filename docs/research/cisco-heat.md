@@ -59,8 +59,11 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   the rows' difference, M 0xE6FC); bit 15 moves it by M 0x28A84 (`$f060c`, `$f060e`); kind 0x6D is special (M 0xE2EE).
 - **The bottom edge.** CISCO HEAT's sprite chip takes a sprite's y as its bottom edge and draws its scaled rows up from
   it (MAME's description). Its records' heights agree: 83 to 96 % of each stage's kind 0 lie at 0.
-- **Their hits.** M 0xE8AE on, for an object nearer than the car's position (`$f0612`) on the car's road (`$f3194`, M
-  0xE83C to 0xE87E: road 1 where set): its descriptor's +8 (`$a4(a6)`) not 0, its sprite's y between 0x50 and 0x100,
+- **Their hits.** M 0xE8AE on, for an object nearer than the car's position (`$f0612`), of either road: M 0xE7EE
+  takes every object on to M 0xE824 (its layer by its flags' bits 10 and 11 alone, `d7` left 0) but on STAGE 5
+  (`$f011a` 4) from 421,908 to 492,700 (`$f0410` 0x67014 to 0x7849C), where its two roads lie apart in height; there
+  M 0xE83C to 0xE87E meets only the car's road's (`$f3194` 0: road 2's, those without bits 7 and 11; set: road 1's,
+  bit 7, and those of bits 10 or 11), the others `d7` 1. Its descriptor's +8 (`$a4(a6)`) not 0, its sprite's y between 0x50 and 0x100,
   its +0 and +2 apart and its record's height 0 (M 0xE900); its columns +0 and +2 times its zoom (`$2(a5)`, bit 12
   mirroring them) from its x. Flags' bit 9 sets its sprite's bit 12 (M 0xE882), its pen 0 a shadow.
 - **Their colors.** The sprites' palette is 0xBD000 to 0xBDFFF, 128 entries. M 0xEBB0 loads the fixed entries below 48
@@ -72,7 +75,13 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   tables (M 0xCE6C to 0xD3B8). Its zoom is the objects' table's word w as (w / 2 & 127) + (w / 8 & 31) (M 0xCDB4 to
   0xCDD8, to `$f0508`), so a car's pixel at its own size spans 1.23 units near the camera, its rear frame 97.0 to 97.5
   units within 1,000 positions.
-- **Open.** How the program meets the car with an object (from M 0xE964); what bits 11 and 15 do for the hits.
+- **Road 1 across where the roads part.** Measured in MAME (2026-12-16), STAGE 4, the car at road 2's centre: road 1's
+  centre at the car's row (`$983ae`) less road 2's (`$903ae`), about 1.25 of it a unit there (the car's `$f0208` moved
+  31 units moves `$903ae` 38 to 43): 608 (486 units) from 105,000 to 125,000, 760 at 128,148, 1,677 at 130,725 and
+  3,421 to 5,165 from 135,000 to 141,000, where the conversion's road 1 lies 391 to 3,325 units off, 25 to 35 % nearer;
+  470 (376 units) from 250,567 to 283,987 and 1,452 at 289,087, where it lies 391 and about 1,197 off.
+- **Open.** How the program meets the car with an object (from M 0xE964); what bits 11 and 15 do for the hits; where the
+  road CPUs take road 1's place across from where the two roads part.
 
 ## Its skies
 
