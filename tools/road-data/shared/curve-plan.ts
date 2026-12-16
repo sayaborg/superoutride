@@ -99,30 +99,3 @@ export function skyTurnPlan(values: readonly number[], length: number, turn: num
   const scale = (2 * Math.PI) / (turn * length);
   return curvePlan(values.map((value) => ({ value: sign * value, length, scale })));
 }
-
-/** A run of a curve table read round as a loop: its first interval, its count and its sign (0 a straight). */
-export interface CurveRun {
-  readonly from: number;
-  readonly count: number;
-  readonly sign: number;
-}
-
-/**
- * A curve table's runs read round as a loop: each the most intervals in turn of one sign, values of one sign a corner
- * and zeros a straight; the table's start parts no run, so a run across it is one, starting before it.
- */
-export function curveRuns(values: readonly number[]): CurveRun[] {
-  const n = values.length;
-  const sign = (i: number) => Math.sign(values[((i % n) + n) % n]!);
-  if (values.every((_, i) => sign(i) === sign(0))) return [{ from: 0, count: n, sign: sign(0) }];
-  let first = 0;
-  while (sign(first - 1) === sign(first)) first--;
-  const runs: CurveRun[] = [];
-  for (let i = first; i < first + n;) {
-    let count = 1;
-    while (i + count < first + n && sign(i + count) === sign(i)) count++;
-    runs.push({ from: ((i % n) + n) % n, count, sign: sign(i) });
-    i += count;
-  }
-  return runs;
-}

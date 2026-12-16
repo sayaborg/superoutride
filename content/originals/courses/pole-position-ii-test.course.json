@@ -45,7 +45,7 @@
         { "kind": "arc", "id": "c33", "length": 11.733333333333348, "radius": 313.7262238227441, "turn": "left" },
         { "kind": "arc", "id": "c34", "length": 11.733333333333348, "radius": 470.58933573411605, "turn": "left" },
         { "kind": "arc", "id": "c35", "length": 11.733333333333348, "radius": 941.1786714682321, "turn": "left" },
-        { "kind": "straight", "id": "s36", "length": 387.20000000000016 }
+        { "kind": "straight", "id": "s36", "length": 363.73333333333346 }
       ],
       "profile": [
         {
@@ -106,7 +106,7 @@
         {
           "kind": "repeat",
           "every": 2.933333,
-          "count": 448,
+          "count": 440,
           "elements": [
             {
               "kind": "strip",
@@ -131,7 +131,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 224,
+          "count": 220,
           "elements": [
             {
               "kind": "strip",
@@ -147,7 +147,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 223,
+          "count": 219,
           "elements": [
             {
               "kind": "strip",
@@ -162,7 +162,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466666333 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": -6.666667,
@@ -190,7 +190,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 224,
+          "count": 220,
           "elements": [
             {
               "kind": "strip",
@@ -206,7 +206,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 223,
+          "count": 219,
           "elements": [
             {
               "kind": "strip",
@@ -221,7 +221,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466666333 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": -6.4,
           "right": 0,
@@ -240,7 +240,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 224,
+          "count": 220,
           "elements": [
             {
               "kind": "strip",
@@ -256,7 +256,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 223,
+          "count": 219,
           "elements": [
             {
               "kind": "strip",
@@ -271,7 +271,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466666333 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 0,
           "right": 0.266667,
@@ -290,7 +290,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 224,
+          "count": 220,
           "elements": [
             {
               "kind": "strip",
@@ -306,7 +306,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 223,
+          "count": 219,
           "elements": [
             {
               "kind": "strip",
@@ -321,7 +321,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466666333 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 0.266667,
           "right": 6.4,
@@ -349,7 +349,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 224,
+          "count": 220,
           "elements": [
             {
               "kind": "strip",
@@ -365,7 +365,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 223,
+          "count": 219,
           "elements": [
             {
               "kind": "strip",
@@ -380,7 +380,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466666333 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 6.666667,
           "right": 7.2,
@@ -399,7 +399,7 @@
         {
           "kind": "repeat",
           "every": 2.933333,
-          "count": 448,
+          "count": 440,
           "elements": [
             {
               "kind": "strip",
@@ -1601,7 +1601,7 @@
           "kind": "sprite",
           "image": "polepos2-40",
           "palette": "p028",
-          "at": { "joint": "s36", "offset": 93.958333667 },
+          "at": { "joint": "s36", "offset": 47.024999667 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -1610,7 +1610,7 @@
           "kind": "sprite",
           "image": "polepos2-34",
           "palette": "p024",
-          "at": { "joint": "s36", "offset": 188.099999667 },
+          "at": { "joint": "s36", "offset": 141.166666667 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -1619,7 +1619,7 @@
           "kind": "sprite",
           "image": "polepos2-150a",
           "palette": "p039",
-          "at": { "joint": "end", "offset": -145.383333333 },
+          "at": { "joint": "end", "offset": -168.849999667 },
           "lateral": -3.222892,
           "groundOffset": 0,
           "body": null
@@ -1628,7 +1628,7 @@
           "kind": "sprite",
           "image": "polepos2-3a",
           "palette": "p026",
-          "at": { "joint": "end", "offset": -105.600000333 },
+          "at": { "joint": "end", "offset": -129.066666667 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -1637,7 +1637,7 @@
           "kind": "sprite",
           "image": "polepos2-34",
           "palette": "p025",
-          "at": { "joint": "end", "offset": -11.320833333 },
+          "at": { "joint": "end", "offset": -34.787499667 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -1657,7 +1657,7 @@
     {
       "id": "test-2",
       "plan": [
-        { "kind": "straight", "id": "s0", "length": 387.2000000000003 },
+        { "kind": "straight", "id": "s0", "length": 363.7333333333336 },
         { "kind": "arc", "id": "c1", "length": 11.733333333333348, "radius": 941.1786714682321, "turn": "left" },
         { "kind": "arc", "id": "c2", "length": 11.733333333333348, "radius": 470.58933573411605, "turn": "left" },
         { "kind": "arc", "id": "c3", "length": 11.733333333333348, "radius": 313.7262238227441, "turn": "left" },
@@ -1693,7 +1693,7 @@
         { "kind": "arc", "id": "c33", "length": 11.733333333333121, "radius": 313.72622382274403, "turn": "left" },
         { "kind": "arc", "id": "c34", "length": 11.733333333333121, "radius": 470.58933573411605, "turn": "left" },
         { "kind": "arc", "id": "c35", "length": 11.733333333333121, "radius": 941.1786714682321, "turn": "left" },
-        { "kind": "straight", "id": "s36", "length": 574.9333333333334 }
+        { "kind": "straight", "id": "s36", "length": 621.8666666666668 }
       ],
       "profile": [
         {
@@ -1754,7 +1754,7 @@
         {
           "kind": "repeat",
           "every": 2.933333,
-          "count": 576,
+          "count": 584,
           "elements": [
             {
               "kind": "strip",
@@ -1779,7 +1779,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 288,
+          "count": 292,
           "elements": [
             {
               "kind": "strip",
@@ -1795,7 +1795,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 287,
+          "count": 291,
           "elements": [
             {
               "kind": "strip",
@@ -1810,7 +1810,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466667 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": -6.666667,
@@ -1838,7 +1838,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 288,
+          "count": 292,
           "elements": [
             {
               "kind": "strip",
@@ -1854,7 +1854,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 287,
+          "count": 291,
           "elements": [
             {
               "kind": "strip",
@@ -1869,7 +1869,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466667 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": -6.4,
           "right": 0,
@@ -1888,7 +1888,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 288,
+          "count": 292,
           "elements": [
             {
               "kind": "strip",
@@ -1904,7 +1904,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 287,
+          "count": 291,
           "elements": [
             {
               "kind": "strip",
@@ -1919,7 +1919,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466667 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 0,
           "right": 0.266667,
@@ -1938,7 +1938,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 288,
+          "count": 292,
           "elements": [
             {
               "kind": "strip",
@@ -1954,7 +1954,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 287,
+          "count": 291,
           "elements": [
             {
               "kind": "strip",
@@ -1969,7 +1969,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466667 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 0.266667,
           "right": 6.4,
@@ -1997,7 +1997,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 288,
+          "count": 292,
           "elements": [
             {
               "kind": "strip",
@@ -2013,7 +2013,7 @@
         {
           "kind": "repeat",
           "every": 5.866667,
-          "count": 287,
+          "count": 291,
           "elements": [
             {
               "kind": "strip",
@@ -2028,7 +2028,7 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "end", "offset": -1.466667 },
+          "start": { "joint": "end", "offset": -1.466666667 },
           "end": { "joint": "end", "offset": 0 },
           "left": 6.666667,
           "right": 7.2,
@@ -2047,7 +2047,7 @@
         {
           "kind": "repeat",
           "every": 2.933333,
-          "count": 576,
+          "count": 584,
           "elements": [
             {
               "kind": "strip",
@@ -2085,7 +2085,7 @@
           "kind": "sprite",
           "image": "polepos2-1a9e",
           "palette": "p042",
-          "at": { "joint": "s0", "offset": 140.8 },
+          "at": { "joint": "s0", "offset": 117.333333 },
           "lateral": 0,
           "groundOffset": 0,
           "body": [
@@ -2097,7 +2097,7 @@
           "kind": "sprite",
           "image": "polepos2-40",
           "palette": "p029",
-          "at": { "joint": "c1", "offset": -117.195833 },
+          "at": { "joint": "c1", "offset": -117.195833333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2106,7 +2106,7 @@
           "kind": "sprite",
           "image": "polepos2-3a",
           "palette": "p027",
-          "at": { "joint": "c1", "offset": -46.8875 },
+          "at": { "joint": "c1", "offset": -46.887500333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2115,7 +2115,7 @@
           "kind": "sprite",
           "image": "polepos2-46",
           "palette": "p030",
-          "at": { "joint": "c3", "offset": 0.458333333 },
+          "at": { "joint": "c3", "offset": 0.458333 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2124,7 +2124,7 @@
           "kind": "sprite",
           "image": "polepos2-40",
           "palette": "p028",
-          "at": { "joint": "c9", "offset": 23.558333333 },
+          "at": { "joint": "c9", "offset": 23.558333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2133,7 +2133,7 @@
           "kind": "sprite",
           "image": "polepos2-78",
           "palette": "p034",
-          "at": { "joint": "c12", "offset": 0.183333667 },
+          "at": { "joint": "c12", "offset": 0.183333333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2142,7 +2142,7 @@
           "kind": "sprite",
           "image": "polepos2-4c",
           "palette": "p032",
-          "at": { "joint": "s18", "offset": 0.549999667 },
+          "at": { "joint": "s18", "offset": 0.550000333 },
           "lateral": -12.375904,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 7.251506, "movable": null }]
@@ -2151,7 +2151,7 @@
           "kind": "sprite",
           "image": "polepos2-46",
           "palette": "p030",
-          "at": { "joint": "c19", "offset": -11.275000333 },
+          "at": { "joint": "c19", "offset": -11.274999667 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2160,7 +2160,7 @@
           "kind": "sprite",
           "image": "polepos2-40",
           "palette": "p029",
-          "at": { "joint": "c27", "offset": 23.604167 },
+          "at": { "joint": "c27", "offset": 23.604166667 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2169,7 +2169,7 @@
           "kind": "sprite",
           "image": "polepos2-34",
           "palette": "p025",
-          "at": { "joint": "c31", "offset": 0.4125 },
+          "at": { "joint": "c31", "offset": 0.412499667 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2178,7 +2178,7 @@
           "kind": "sprite",
           "image": "polepos2-3a",
           "palette": "p026",
-          "at": { "joint": "s36", "offset": 3.33e-7 },
+          "at": { "joint": "s36", "offset": 23.466667 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2187,7 +2187,7 @@
           "kind": "sprite",
           "image": "polepos2-4c",
           "palette": "p032",
-          "at": { "joint": "s36", "offset": 47.483333333 },
+          "at": { "joint": "s36", "offset": 94.416667 },
           "lateral": -12.375904,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 7.251506, "movable": null }]
@@ -2196,7 +2196,7 @@
           "kind": "sprite",
           "image": "polepos2-40",
           "palette": "p028",
-          "at": { "joint": "s36", "offset": 152.625000333 },
+          "at": { "joint": "s36", "offset": 199.558333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2205,7 +2205,7 @@
           "kind": "sprite",
           "image": "polepos2-150a",
           "palette": "p039",
-          "at": { "joint": "s36", "offset": 194.883333333 },
+          "at": { "joint": "s36", "offset": 241.816667 },
           "lateral": 0,
           "groundOffset": 0,
           "body": null
@@ -2214,7 +2214,7 @@
           "kind": "sprite",
           "image": "polepos2-34",
           "palette": "p024",
-          "at": { "joint": "s36", "offset": 235.033333333 },
+          "at": { "joint": "s36", "offset": 281.966667 },
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2223,7 +2223,7 @@
           "kind": "sprite",
           "image": "polepos2-3a",
           "palette": "p027",
-          "at": { "joint": "end", "offset": -234.620833 },
+          "at": { "joint": "end", "offset": -234.620833667 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
@@ -2248,133 +2248,133 @@
           "kind": "start",
           "grid": [
             {
-              "at": { "joint": "end", "offset": -3 },
+              "at": { "joint": "end", "offset": -2.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -3 },
+              "at": { "joint": "end", "offset": -2.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -9 },
+              "at": { "joint": "end", "offset": -8.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -9 },
+              "at": { "joint": "end", "offset": -8.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -15 },
+              "at": { "joint": "end", "offset": -14.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -15 },
+              "at": { "joint": "end", "offset": -14.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -21 },
+              "at": { "joint": "end", "offset": -20.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -21 },
+              "at": { "joint": "end", "offset": -20.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -27 },
+              "at": { "joint": "end", "offset": -26.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -27 },
+              "at": { "joint": "end", "offset": -26.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -33 },
+              "at": { "joint": "end", "offset": -32.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -33 },
+              "at": { "joint": "end", "offset": -32.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -39 },
+              "at": { "joint": "end", "offset": -38.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -39 },
+              "at": { "joint": "end", "offset": -38.999999667 },
               "lateral": -2.320482
             },
             {
-              "at": { "joint": "end", "offset": -45 },
+              "at": { "joint": "end", "offset": -44.999999667 },
               "lateral": 3.093976
             },
             {
-              "at": { "joint": "end", "offset": -45 },
+              "at": { "joint": "end", "offset": -44.999999667 },
               "lateral": -2.320482
             }
           ],
           "bikeGrid": [
             {
-              "at": { "joint": "end", "offset": -1.2 },
+              "at": { "joint": "end", "offset": -1.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -1.2 },
+              "at": { "joint": "end", "offset": -1.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -1.2 },
+              "at": { "joint": "end", "offset": -1.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -1.2 },
+              "at": { "joint": "end", "offset": -1.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -4.2 },
+              "at": { "joint": "end", "offset": -4.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -4.2 },
+              "at": { "joint": "end", "offset": -4.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -4.2 },
+              "at": { "joint": "end", "offset": -4.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -4.2 },
+              "at": { "joint": "end", "offset": -4.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -7.2 },
+              "at": { "joint": "end", "offset": -7.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -7.2 },
+              "at": { "joint": "end", "offset": -7.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -7.2 },
+              "at": { "joint": "end", "offset": -7.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -7.2 },
+              "at": { "joint": "end", "offset": -7.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -10.2 },
+              "at": { "joint": "end", "offset": -10.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -10.2 },
+              "at": { "joint": "end", "offset": -10.199999667 },
               "lateral": { "lane": "a", "side": "center", "offset": 1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -10.2 },
+              "at": { "joint": "end", "offset": -10.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": -1.6 }
             },
             {
-              "at": { "joint": "end", "offset": -10.2 },
+              "at": { "joint": "end", "offset": -10.199999667 },
               "lateral": { "lane": "b", "side": "center", "offset": 1.6 }
             }
           ]

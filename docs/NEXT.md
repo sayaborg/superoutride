@@ -170,8 +170,8 @@ whether the shape closes; so does this game.
   round under their own names; the trial courses, the models (`model-laps.json`, `solveLap`, the course sources and
   the position map) and LA SARTHE removed. FINAL LAP 2's JAPAN is held back: its first Section's strips pass the
   format's 2,048 entries. DEV: the courses' new shapes and the FINAL LAP 2 underpass at its table's place.
-- OL-6t: POLE POSITION II's TEST from its table as it is, its straights no longer evened (revising K's 2026-11-04), a
-  separate PR for K.
+- OL-6t, done: POLE POSITION II's TEST from its table as it is, its straights no longer evened (revising K's
+  2026-11-04); its lap ends 93.9 m from its line. DEV: TEST's straights and its lap's end.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.
 
 ## Stage WE — WEC LE MANS 24

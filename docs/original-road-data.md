@@ -473,9 +473,7 @@ position, and each widened turn's most; the road data commands report them.
 A curve table, a value at each interval of the road (as POLE POSITION II's), becomes straights and arcs (`curvePlan`,
 `curve-plan`) by one number, the course's turn scale s: an interval of value v and length l is an arc turning v × s × l
 radians, left positive, a straight where v is 0, and neighbouring intervals of one value are one piece. A record of its
-own length is one interval of that length (CONTINENTAL CIRCUS's); a table's intervals are otherwise alike. The table is
-read round as a loop (`curveRuns`): a run is the most intervals in turn of one sign, a corner one of values of one sign
-and a straight one of zeros, and the table's start parts no run.
+own length is one interval of that length (CONTINENTAL CIRCUS's); a table's intervals are otherwise alike.
 
 A circuit's lap (`lapRings`, K, 2026-12-16) takes its intervals' lengths from its clock (`metresAPosition`), none
 stretched, and turns each of its rings once round: a ring's turn scale is 2π over the magnitude of its values' sum

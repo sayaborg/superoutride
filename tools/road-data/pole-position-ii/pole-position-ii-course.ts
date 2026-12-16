@@ -5,7 +5,7 @@
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { instruction } from '../cpu/program-words.js';
 import { limitBodies } from '../shared/limit-bodies.js';
-import { curvePlan, curveRuns, lapRings } from '../shared/curve-plan.js';
+import { curvePlan, lapRings } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -39,8 +39,6 @@ import {
   RINGS,
   SPEED_ENTRY,
   STEP_METRES,
-  TEST,
-  TEST_STRAIGHT,
 } from './pole-position-ii-constants.js';
 import {
   ARCH,
@@ -83,47 +81,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 25;
-
-/**
- * TEST's lap with its two long straights made `TEST_STRAIGHT` intervals each (K, 2026-11-04), the intervals added or
- * taken at their beginnings, so that the table's start keeps its place before T1: its values in the table's order from
- * its start, and where each of the table's intervals lies on it (`place`): its interval as laid, or for an interval
- * taken, the start of its straight as laid.
- */
-function testLap(values: readonly number[]) {
-  const n = values.length;
-  const runs = curveRuns(values);
-  const longest = runs
-    .map((run, i) => ({ count: run.count, straight: run.sign === 0, i }))
-    .filter((r) => r.straight)
-    .sort((x, y) => y.count - x.count || x.i - y.i)
-    .slice(0, 2)
-    .map((r) => r.i);
-  if (longest.length !== 2) throw romDiffers("TEST's table has no two straights");
-  const out: number[] = [];
-  const laid = new Array<number>(n);
-  const kept = new Array<boolean>(n);
-  let start = -1;
-  runs.forEach((run, i) => {
-    const made = longest.includes(i) ? TEST_STRAIGHT : run.count;
-    // Intervals taken from, or added at, the run's beginning: the rest keep their places from its end.
-    const shift = made - run.count;
-    const first = out.length;
-    for (let k = 0; k < made; k++) out.push(values[(run.from + Math.max(0, k - shift)) % n]!);
-    for (let j = 0; j < run.count; j++) {
-      laid[(run.from + j) % n] = first + Math.max(0, j + shift);
-      kept[(run.from + j) % n] = j + shift >= 0;
-    }
-    const zero = (n - run.from) % n;
-    if (zero < run.count && zero + shift >= 0) start = first + zero + shift;
-  });
-  if (start < 0) throw romDiffers("TEST's table start lies in no straight kept");
-  return {
-    values: [...out.slice(start), ...out.slice(0, start)],
-    place: (j: number) => ({ interval: (laid[j]! - start + out.length) % out.length, kept: kept[j]! }),
-  };
-}
+export const POLE_POSITION_II_CONVERSION_VERSION = 26;
 
 /**
  * Where the sky faces: the background's column at the screen's middle at GO, its scroll 0 there (the second program's
@@ -169,21 +127,13 @@ function readGrid(p: PolePositionII) {
 
 /**
  * Course `c`'s lap ([Plan from a curve table](../../../docs/original-road-data.md#plan-from-a-curve-table)): its table,
- * TEST's `testLap`'s, each interval the clock's, `metres`, each of its rings turned once round. With where each of its
- * table's intervals lies on it (`place`).
+ * each interval the clock's, `metres`, each of its rings turned once round.
  */
-function courseLap(tables: readonly (readonly number[])[], c: number, metres: number) {
-  const { values, place } =
-    c === TEST ? testLap(tables[c]!) : { values: tables[c]!, place: (j: number) => ({ interval: j, kept: true }) };
-  if (values.length !== INTERVALS) throw new Error(`Course ${c}'s lap lost intervals`);
-  return {
-    ...lapRings(
-      values.map((value) => ({ value, length: metres })),
-      RINGS[c]!,
-    ),
-    place,
-  };
-}
+const courseLap = (tables: readonly (readonly number[])[], c: number, metres: number) =>
+  lapRings(
+    tables[c]!.map((value) => ({ value, length: metres })),
+    RINGS[c]!,
+  );
 
 /** The least distance between two of `points`, metres. */
 const nearest = (points: readonly { x: number; y: number }[]) =>
@@ -386,16 +336,10 @@ export function polePositionIICourses(set: RomSet) {
   outputs.file(EXPLOSION_SCRIPT, explosion.script);
   const courses = COURSE_IDS.map((id, c) => {
     const name = names[c]!;
-    const { intervals, rings, length, place } = courseLap(tables, c, metres);
+    const { intervals, rings, length } = courseLap(tables, c, metres);
     const pieces = curvePlan(intervals);
-    // A road position's high word at its curve table position on the lap as laid: its interval's start and its share
-    // of it, an interval TEST's lap took at its straight's start as laid.
-    const starts = [0];
-    for (const { length: l } of intervals) starts.push(starts.at(-1)! + l);
-    const station = (position: number) => {
-      const { interval: i, kept } = place(position >> 8);
-      return starts[i]! + (kept ? ((position & 255) / HIGH_UNITS) * intervals[i]!.length : 0);
-    };
+    // A road position's high word at its curve table position on the lap: its interval's start and its share of it.
+    const station = (position: number) => (position / HIGH_UNITS) * metres;
     const objects = scenery[c]!.map((place) => {
       const picture = pictures[place.kind]!;
       const board = boardOf.get(boardName(picture))!;
