@@ -76,7 +76,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 21;
+export const CISCO_HEAT_CONVERSION_VERSION = 22;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -86,6 +86,11 @@ const PLAN_LIMITS = Object.freeze({ heading: (0.03 * Math.PI) / 180, position: 1
 
 /** The angle its right angles' two streets cross at, degrees (K, 2026-11-27). */
 const CORNER_DEGREES = 45;
+
+/** A picture at least this wide, metres, is a building, which stands on a crossing's blocks (CHF-10). */
+const BUILDING_METRES = 4;
+/** How far a building is moved along its street at a step until it stands clear of a crossing street, positions. */
+const BLOCK_STEP = 8;
 
 /** The kinds of its pictures its tables draw at a right angle: a street across (22) and a patterned surface (14). */
 const ACROSS_KINDS: ReadonlySet<number> = new Set([14, 22]);
@@ -719,6 +724,50 @@ export function ciscoHeatCourses(set: RomSet) {
           }
           across.push({ at: c.at, boards: stood, row: [placed, row.length - placed] });
         });
+        // Around each crossing its buildings stand on the four blocks (CHF-10): each on its own street, the one it
+        // comes on before the corner and the one it takes after, at its own place, but no nearer the crossing than the
+        // other street's carriageway (its lanes' outer edges) and than the building before it on its side, and the
+        // nearest the crossing on each side at that edge, its block's corner.
+        const block = new Map<CiscoHeatObject, number>();
+        corners.forEach((c) => {
+          for (const [half, sign] of [
+            ['back', -1],
+            ['ahead', 1],
+          ] as const) {
+            const other = streets.find((t) => t.corner.at === c.at && t.side === half);
+            if (!other) continue;
+            const footprint = (o: CiscoHeatObject, p: number) => {
+              const centre = on.original(2, p) === o.road ? 0 : shown1.at(p);
+              return [bend(p, centre + o.lateral), bend(p, centre + o.lateral + widthOf(o))] as const;
+            };
+            const clearOf = (o: CiscoHeatObject, p: number) => {
+              const [a, b] = footprint(o, p);
+              const [x, y] = [other.lateral(p, -lanes.inside), other.lateral(p, lanes.inside)];
+              return Math.max(a, b) <= Math.min(x, y) || Math.min(a, b) >= Math.max(x, y);
+            };
+            const near = objects[stage]!.plain.filter(
+              (o) =>
+                !o.face &&
+                !moved.has(o) &&
+                widthOf(o) * acrossOf(o) >= BUILDING_METRES &&
+                sign * (o.position - c.at) > 0 &&
+                o.position >= other.from &&
+                o.position <= other.to,
+            ).sort((x, y) => sign * (x.position - y.position));
+            for (const left of [true, false]) {
+              let before = c.at;
+              near
+                .filter((o) => o.lateral + widthOf(o) / 2 < 0 === left)
+                .forEach((o, k) => {
+                  let p = k === 0 ? c.at : sign > 0 ? Math.max(o.position, before) : Math.min(o.position, before);
+                  while (!clearOf(o, p) && p >= other.from && p <= other.to) p += sign * BLOCK_STEP;
+                  if (p < other.from || p > other.to) p = o.position;
+                  block.set(o, p);
+                  before = p;
+                });
+            }
+          }
+        });
         // A picture between the roads at its road's centre and its lateral, from the course's height to the other
         // road's, their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height:
         // hanging from the course's road where the other lies lower, standing on it where higher; at its own size, as
@@ -754,7 +803,7 @@ export function ciscoHeatCourses(set: RomSet) {
             unplaced.set(o, 'off-course');
             return [];
           }
-          const p = to?.p ?? o.position;
+          const p = to?.p ?? block.get(o) ?? o.position;
           const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
           // Past the road not taken's end.
           if (!to && road === 1 && p >= leavesAt && p >= notTakenEnd) {
