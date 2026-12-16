@@ -426,6 +426,7 @@ export function layCourse(options: {
           window: null,
           transition: s === knot.s ? micrometre(knot.transition) : 0,
         })),
+        weather: [],
         gates: [
           ...sectionGates(stations, from, checkpoints, { id: `${id}-GOAL`, s: length }),
           ...(last ? [startGate(at, grids)] : []),

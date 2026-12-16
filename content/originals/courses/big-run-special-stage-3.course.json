@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "SPECIAL STAGE 3",
   "entry": "big-run-special-stage-3-1",
   "maxLaps": 1,
@@ -22084,6 +22084,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",

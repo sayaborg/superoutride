@@ -39,6 +39,7 @@ import { aloneClass } from '../race/run-setup.js';
 import type { createRaceSprites } from '../view/race-sprites.js';
 import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
 import { createTirePuffs } from '../view/tire-puffs.js';
+import { createWeather } from '../view/weather.js';
 import type { CourseSprite } from '../view/course-sprite.js';
 import type { PlayerRecord } from './player-record.js';
 import { createRunRecords, type RecordSelection } from './run-records.js';
@@ -301,7 +302,9 @@ async function assembleCourseRun(
     const messages = createRunMessages(setup.entries);
     // The observer's tire puffs on this run's Route.
     const puffs = createTirePuffs(page.puffs, vehicles, page.puffRecords);
-    return { setup, scene, race, records, messages, puffs };
+    // The weather's particles on this run's Route.
+    const weather = createWeather();
+    return { setup, scene, race, records, messages, puffs, weather };
   };
   let active = build(null);
   report?.progress(LOADING_SHARES.prepared);
@@ -411,6 +414,7 @@ async function assembleCourseRun(
         retainedFrom: active.scene.runtime.window.occurrences[0]!.start,
       }) ?? null;
     active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
+    active.weather.advance();
     // A lap that set a record sounds NEW RECORD as it completes.
     if (active.records?.step(race.events, race.player.id, routeGoal)) effects.newRecord();
     active.messages.step(race.presenceEvents);
@@ -455,11 +459,11 @@ async function assembleCourseRun(
   // vehicle, the player included, casts its picture's shadow by one rule.
   const otherVehicles: CompetitorObservation[] = [];
   const explosionSprites = createContactExplosionSprites(page.explosion);
-  // The other vehicles' pictures and the puffs', reused frame to frame.
+  // The other vehicles' pictures and the puffs' and the weather's, reused frame to frame.
   const others: CourseSprite[] = [],
     puffSprites: CourseSprite[] = [];
   const draw = () => {
-    const { scene, race, puffs } = active;
+    const { scene, race, puffs, weather } = active;
     const started = performanceHud ? performance.now() : 0,
       observations = race.observe();
     // An onlooker's own camera draws the player as any other vehicle, from where it stands.
@@ -473,6 +477,7 @@ async function assembleCourseRun(
     );
     puffSprites.length = 0;
     puffSprites.push(...puffs.sprites(scene.world.coordinates));
+    puffSprites.push(...weather.sprites(camera, scene));
     puffSprites.push(...explosionSprites([observations.player, ...otherVehicles], scene.world.coordinates));
     // The renderer reads no clock; with DEV its caller times the scene render for the performance HUD.
     const renderStarted = performanceHud ? performance.now() : 0;

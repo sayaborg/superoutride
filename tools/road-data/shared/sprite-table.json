@@ -1,5 +1,5 @@
 {
-  "about": "K's table: K's judgement of a picture where the ROM alone does not decide how it is shown, keyed by the picture's id, its judgements with their reason; its contract is Original road data's (Pictures from the extract, K's table).",
+  "about": "K's table: K's judgement of a picture where the ROM alone does not decide how it is shown, keyed by the picture's id, its judgements with their reason; and of a kind where the ROM alone does not decide what falls, keyed by the original and the kind; its contract is Original road data's (Pictures from the extract, K's table).",
   "pictures": {
     "ciscoheat-55b0-8": {
       "lies": true,
@@ -22,6 +22,16 @@
     "shangon-062": {
       "keepsShadow": true,
       "reason": "The black on both sides of the pillar is the pillar's own body, joined to the shadow in the shadow's color, so the rule takes the pillar's sides too (K, 2026-12-12)."
+    }
+  },
+  "kinds": {
+    "toutrun-277": {
+      "falling": "sand",
+      "reason": "ATLANTA's wind-driven particles (routine 0x5C) are in palette 239, the colours of sand, not snow's 349 (the audit's reading of its palette, 2026-12-16; K to confirm in DEV)."
+    },
+    "toutrun-278": {
+      "falling": "snow",
+      "reason": "PITTSBURGH's wind-driven particles (routine 0x5C) are in palette 349, the colours of its snow (routine 0x58): a blizzard (the audit's reading of its palette, 2026-12-16; K to confirm in DEV)."
     }
   }
 }

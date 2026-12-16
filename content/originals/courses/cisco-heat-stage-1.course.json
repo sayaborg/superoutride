@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "STAGE 1",
   "entry": "cisco-heat-stage-1-1",
   "maxLaps": 1,
@@ -6510,6 +6510,7 @@
           "transition": 24.305556
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -12470,6 +12471,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -19812,6 +19814,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -25555,6 +25558,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -32181,6 +32185,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -38545,6 +38550,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -44328,6 +44334,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -48748,6 +48755,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -53231,6 +53239,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -61556,6 +61565,7 @@
           "transition": 62.708333
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -65071,6 +65081,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -67246,6 +67257,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -69337,6 +69349,7 @@
           "transition": 177.777778
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

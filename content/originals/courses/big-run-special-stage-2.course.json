@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "SPECIAL STAGE 2",
   "entry": "big-run-special-stage-2-1",
   "maxLaps": 1,
@@ -3363,6 +3363,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -6383,6 +6384,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -6972,6 +6974,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -8470,6 +8473,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -15281,6 +15285,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -16275,6 +16280,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -18915,6 +18921,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -24072,6 +24079,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -25984,6 +25992,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -30757,6 +30766,7 @@
           "transition": 88.888889
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

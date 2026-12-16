@@ -3,6 +3,7 @@ import type { TilePicture } from '../image/tile-picture.js';
 import type { CourseImage } from '../image/sprite.js';
 import type { CompiledBoundary } from './course-boundaries.js';
 import type { StripGround } from './strip-ground.js';
+import type { CourseWeather } from './course-weather.js';
 
 /** Decoded image facet; a compiler's canonical asset record structurally supplies it. */
 interface DecodedImage<Image> {
@@ -69,4 +70,12 @@ export interface CourseAppearance {
   }[];
   /** The visible walls, in authored order; invisible walls draw nothing. */
   readonly walls: readonly CourseWallAppearance[];
+  /**
+   * Each weather stretch's particle ([Weather](../../docs/content-and-gameplay.md#weather)): its pictures in its palette,
+   * the first as it falls and any after it in turn as it lands.
+   */
+  readonly weather: readonly {
+    readonly stretch: CourseWeather;
+    readonly pictures: readonly CourseSpriteResource[];
+  }[];
 }

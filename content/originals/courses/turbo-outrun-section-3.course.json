@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "TURBO OUTRUN SEC.3",
   "entry": "miami",
   "maxLaps": 1,
@@ -10560,6 +10560,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -31646,6 +31647,7 @@
           "transition": 288
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -60443,6 +60445,7 @@
           "transition": 288
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -99742,6 +99745,7 @@
           "transition": 288
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -120332,6 +120336,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -127065,6 +127070,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

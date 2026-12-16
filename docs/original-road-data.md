@@ -1294,7 +1294,9 @@ it a course image, the originals differing only by their flags and K's table. It
   no body where its original meets it; `keepsShadow`, the shadow at its feet is kept where the rule takes it;
   `takesShadow`, it is taken where the rule keeps it ([Shadows at the feet](#shadows-at-the-feet)). An entry neither lies and stands on its bottom edge nor holds no judgement. It
   holds OUTRUN's strips 4548 (`standsOnBottom`) and 45C8 (`lies`) and CISCO HEAT's puddles 0x55B0 and 0x55BC (`lies`,
-  `noBody`).
+  `noBody`). Its `kinds` hold K's judgement of a kind where the ROM alone does not decide what falls
+  ([Weather](#weather)), keyed `<original>-<kind>`, each `falling` (`snow` or `sand`) with its reason (`kindTable`):
+  TURBO OUTRUN's 277 (sand) and 278 (snow), the audit's reading of their palettes for K to confirm in DEV.
 - **Names.** A picture's image is named `<original>-<picture>`, then what it is drawn as, in this order and each only
   where it holds: `-mirrored`, `-flipped`, `-unshaded`. The original is its short name
   (`outrun`, `shangon`, `toutrun`, `enduror`); the picture its original's own id: OUTRUN's sprite (three
@@ -1443,6 +1445,20 @@ is a lying image (`lies`), all of it on the ground about its anchor; any other f
 lying on the nearer ground as every picture's do ([Sprites and Painter](architecture.md#sprites-and-painter)). It has
 no material: what lies under
 it is the material around it, the road's Strips alone deciding it (K, 2026-10-25).
+
+### Weather
+
+Weather is a state of a stretch of the course, what falls and the wind ([Weather](content-and-gameplay.md#weather);
+K, 2026-12-16). An original gives where it falls, what falls and its particle's pictures and colors; how the particles
+move (their fall, their drift, how many) is the weather's own, by physics, not the original's, as the far view's
+turning is. Of the originals, only TURBO OUTRUN and CONTINENTAL CIRCUS have anything fall (the ROMs read, 2026-12-16):
+
+- **TURBO OUTRUN**: by place, its items of what falls made into stretches ([TURBO OUTRUN's
+  weather](turbo-outrun-road-data.md#weather)). It changes neither the driving nor the sky's and the ground's colors,
+  which are each stage's.
+- **CONTINENTAL CIRCUS**: its rain comes by time and chance, not by place, so it is not carried over (K, 2026-12-16):
+  its courses stay clear.
+- The others have nothing fall: puddles are objects, and WEC LE MANS 24's overcast is a sky's picture.
 
 ### Sky baking
 

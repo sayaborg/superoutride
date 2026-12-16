@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "EUROPE",
   "entry": "europe-1",
   "maxLaps": 1,
@@ -4870,6 +4870,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -10128,6 +10129,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -14856,6 +14858,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -17325,6 +17328,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -20059,6 +20063,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -24805,6 +24810,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -28654,6 +28660,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -32775,6 +32782,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -35994,6 +36002,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -37456,6 +37465,7 @@
           "transition": 84.30816
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -41412,6 +41422,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -41762,6 +41773,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

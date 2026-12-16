@@ -2,14 +2,15 @@ import { Profile, ProfilePolyline } from '../geometry/profile.js';
 import type { SectionDocument, CoursePosition } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { requireCourse } from '../course-diagnostics.js';
+import { compileCourseWeather } from '../course-weather.js';
 
 export const COURSE_PHYSICAL_RECIPE = Object.freeze({
   id: 'superoutride.course-physical',
-  // Version 9: the ground continues behind a closed course limit.
-  version: 9,
+  // Version 10: a Section's weather stretches.
+  version: 10,
 });
 
-/** Static compilation resolves authored physics once; no default height or implicit height. */
+/** Static compilation resolves authored physics once, the heights and the weather; no default height or implicit height. */
 export function compileCoursePhysicalContent(
   source: SectionDocument,
   length: number,
@@ -57,5 +58,6 @@ export function compileCoursePhysicalContent(
   }
   const height = Object.freeze(new Profile(length, nodes));
   const renderHeight = Object.freeze(new ProfilePolyline(height));
-  return Object.freeze({ height, renderHeight });
+  const weather = compileCourseWeather(source, length, resolve, path);
+  return Object.freeze({ height, renderHeight, weather });
 }

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "JAPAN",
   "entry": "japan-1",
   "maxLaps": 4,
@@ -28123,6 +28123,7 @@
           "transition": 114.16595
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -33777,6 +33778,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -44294,6 +44296,7 @@
           "transition": 350.359042
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

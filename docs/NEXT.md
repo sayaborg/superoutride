@@ -128,6 +128,8 @@ Each line is one area as it stands, with the document that owns it.
   recordings and music, effects and contact sound; the recordings are placeholders until K's files replace them
   ([Audio](audio.md), [Tire audio](tire-audio.md), [placeholder recordings](#placeholder-recordings)).
 - **Tire puffs.** Smoke, spray and dust by the surface under each tire ([Tire puffs](tire-puffs.md)).
+- **Weather.** A state of a stretch of a Section, what falls and the wind; its particles drawn about the camera
+  ([Weather](content-and-gameplay.md#weather)). TURBO OUTRUN's rain, snow, blizzard and sand are its stretches.
 - **Front end and HUD.** TITLE to RESULT inside the frame, the selection's rows of cards ([Card UI](#card-ui)), the
   HUD's fonts, the player record and `dev=1` ([Browser](browser.md),
   [HUD design sources](image-assets.md#hud-design-sources)).
@@ -136,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -146,6 +148,20 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+
+## Stage WX — Weather, a state of a stretch of the course
+
+K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
+(none, across); an original gives where and what falls and its particle's pictures and colors, and the particles move
+by physics, not by the original ([Weather](content-and-gameplay.md#weather)). A stretch of rain is wet (`isWet`); the
+grip, sound and puffs of a wet road, and taking `WET_ASPHALT` out of the materials, are the surface materials' review.
+CONTINENTAL CIRCUS's rain, by time and chance, is not carried over. (TURBO OUTRUN conversion version 71; the course
+format's version 64.)
+
+For K to look at in DEV: WASHINGTON D.C.'s rain, PITTSBURGH's snow and blizzard, ATLANTA's sand and DENVER's snow
+([TURBO OUTRUN's weather](turbo-outrun-road-data.md#weather)); how many particles and how fast, all provisional
+([Calibration](calibration.md#weather)); how a stretch looks as the car comes into it and leaves it; whether ATLANTA's particles are sand and PITTSBURGH's
+wind-driven ones snow (the audit's reading of their palettes, in K's table).
 
 ## Stage OL — A circuit as a ring that need not close
 
@@ -2613,7 +2629,7 @@ and switching is a cut.
 | Vehicle art      | Pictures of a stopped vehicle's wheels (generated pictures always show them turning)                                                                                                                                                                                                                                                                                                     |
 | Vehicle art      | Whether mirroring halves the direction pictures a set stores                                                                                                                                                                                                                                                                                                                             |
 | Vehicle art      | VFR750R's four colors on real devices: the real tricolour and three provisional fictional schemes                                                                                                                                                                                                                                                                                        |
-| Weather          | Falling rain over wet sections, once a course has one (no course uses `WET_ASPHALT` today)                                                                                                                                                                                                                                                                                               |
+| Weather          | Whether a wet road (`isWet`, a stretch of rain) changes the grip, the tire sound and the puffs: the surface materials' review ([Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course))                                                                                                                                                                                        |
 | Tire puffs       | Whether a sliding tire throws its puffs by the friction work beyond the tire law's peak (the tire observation's `slidingPower`), K's reading of "work on the plateau" to confirm ([Tire puffs](tire-puffs.md))                                                                                                                                                                           |
 | Audio            | Whether a decoded track (about 63 MB for three minutes of stereo at 44.1 kHz) fits the devices' memory budget                                                                                                                                                                                                                                                                            |
 | Audio            | Whether the music, passing the master compressor with the engines, pumps with them (real devices)                                                                                                                                                                                                                                                                                        |

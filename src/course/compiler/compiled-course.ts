@@ -75,7 +75,7 @@ export interface CompiledCourse {
 
 const COURSE_COMPILER = Object.freeze({
   id: 'superoutride.course-compiler',
-  version: 53,
+  version: 54,
   links: COURSE_LINK_RECIPE,
   physical: COURSE_PHYSICAL_RECIPE,
   images: COURSE_IMAGE_SOURCE_RECIPE,
@@ -204,6 +204,7 @@ async function compileSection(
       placements,
       pairs,
       lines,
+      physical.weather,
     );
     result.appearance = appearance;
   };

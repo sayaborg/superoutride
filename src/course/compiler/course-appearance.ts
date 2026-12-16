@@ -16,11 +16,12 @@ import type { CourseSpritePlacement } from './course-objects.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
+import type { CourseWeather } from '../course-weather.js';
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
 
-export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 16 });
+export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 17 });
 
 /** A visible wall's picture: its color ground and the height range its opaque Strips span. */
 function compileWallAppearance(wall: CompiledWall & { readonly color: StripGround }): CourseWallAppearance {
@@ -68,6 +69,7 @@ export function compileCourseAppearance(
   placements: readonly CourseSpritePlacement[],
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
+  weather: readonly CourseWeather[],
 ): CourseAppearance {
   const source = section.environments;
   const visible = walls.filter((wall): wall is CompiledWall & { readonly color: StripGround } => wall.color !== null);
@@ -229,9 +231,32 @@ export function compileCourseAppearance(
       knocked,
     });
   });
+  // A weather stretch's particle stands in the air, wherever it is: its pictures neither extend sideways nor lie, and
+  // stand on their bottom edge.
+  const particles = section.weather.map((source, i) =>
+    Object.freeze({
+      stretch: weather[i]!,
+      pictures: Object.freeze(
+        source.images.map((name, j) => {
+          const at = `${path}/weather/${i}/images/${j}`;
+          const picture = image(name, at);
+          requireCourse(
+            picture.image.extend === undefined &&
+              !picture.image.lies &&
+              picture.image.anchorY === picture.image.height - 0.5,
+            at,
+            "A weather particle's picture stands on its bottom edge, neither extending sideways nor lying",
+            'invalid_weather',
+          );
+          return resource(picture, source.palette, `${path}/weather/${i}/palette`);
+        }),
+      ),
+    }),
+  );
   return Object.freeze({
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
     walls: Object.freeze(visible.map(compileWallAppearance)),
+    weather: Object.freeze(particles),
   });
 }
