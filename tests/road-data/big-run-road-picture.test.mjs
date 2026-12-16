@@ -81,8 +81,8 @@ test("a stage's palettes are the road layers', with STARTING RUN's town, its sta
   put(0xb8de, [0x41fa, 0xba08 - 0xb8e0]);
   put(0xb97e, [0x41fa, 0xba20 - 0xb980]);
   put(0x118880 + 32 * 40 + 2 * 8, [0x1230]);
-  put(0x73000 + 24 * 2, [0x4440]); // layer 0's entry 3, pen 0
-  put(0x74440 + 24 * 2, [0x5550]); // layer 1's
+  put(0x74440 + 24 * 2, [0x4440]); // layer 0's entry 3, pen 0 (M 0xB924, to 0x9E020)
+  put(0x73000 + 24 * 2, [0x5550]); // layer 1's (M 0xB8FA, to 0x9D820)
   put(0x75880, [0x6660]);
   long(0xba08 + 4, 0x30000);
   long(0x30000 + 6, 0x31000);

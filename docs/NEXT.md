@@ -281,8 +281,11 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
   kind's routine picks by the clock (as their first) or that break where the car meets them (as they stand), +6 0x78 or
   more and the records without bit 11; the pictures seen far in place of the pieces near (`effect`) and the kinds the
   program moves (`moving`) are not. About 1,840 more objects. Conversion version 17; racing lines solved again.
+- BX-5, done: each road layer takes its own palette: road 1's (the first road CPU's) from M 0xB924 and road 2's from
+  M 0xB8FA, as the main program loads them, which the conversion had the other way round; STARTING RUN's ground
+  beyond road 1 is its sand, not black, and its kerbs lie on the sides the original draws them. Conversion version 18.
 
-What remains is K's DEV check: STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
+What remains is K's DEV check: STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
 of 0x990 from 291,400; the people at STARTING RUN's start and goal, VICTORY RUN's 0x174C and SPECIAL STAGE 3's
 0x17F4 standing on the road at half their former size; the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's

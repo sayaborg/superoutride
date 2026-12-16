@@ -106,16 +106,17 @@ function leaAt(main: Uint8Array, at: number, what: string) {
 }
 
 /**
- * The road layers' palettes in stage `stage`, layer 0 the first road CPU's (road 1) and layer 1 the second's (road 2),
- * as the main program loads them: each the road layers' palette (M 0x176A), its entries 1 to 24 STARTING RUN's, which
- * it loads for its layer and no later stage replaces (M 0xB8FA, 0xB91C: 12 pens each), entry 31 the stage's (M 0xB93E,
+ * The road layers' palettes in stage `stage`, layer 0 the first road CPU's (road 1, its colors from 0x9E000) and layer
+ * 1 the second's (road 2, from 0x9D800), as the main program loads them: each the road layers' palette (M 0x176A, to
+ * both), its entries 1 to 24 STARTING RUN's, which no later stage replaces, the first layer's its table at M 0xB924
+ * (to 0x9E020) and the second's its table at M 0xB8FA (to 0x9D820), 12 pens each; entry 31 the stage's (M 0xB93E,
  * 0xB8DE), and the sky's entries 25 to 30 its stage's first set of them (M 0xB97E), or its last, `skySet` 15, as its
  * change ends (M 0xBC66 to 0xBCD6).
  */
 export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): readonly [LayerPalette, LayerPalette] {
   if (!(skySet >= 0 && skySet < SKY_SETS)) throw new RangeError(`BIG RUN's sky has no set ${skySet}`);
   const base = leaAt(main, 0x176a, "the road layers' palette");
-  const town = [leaAt(main, 0xb8fa, "STARTING RUN's first layer"), leaAt(main, 0xb924, "STARTING RUN's second layer")];
+  const town = [leaAt(main, 0xb924, "STARTING RUN's first layer"), leaAt(main, 0xb8fa, "STARTING RUN's second layer")];
   const entry31 =
     stage === 0
       ? leaAt(main, 0xb93e, "STARTING RUN's entry 31")
