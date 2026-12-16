@@ -175,7 +175,8 @@ traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
 - LW-2, done (K, 2026-12-16: keep the look of before): each class's traffic group's density is the traffic it
   showed within 200 m ahead of the player before the live window over 0.2 km (the run driver, 120 s, seeds 1 to 3),
   as a flow shows density × 0.2 km there, to one decimal place, at most 40. At 40: GHOST RIDERS' sections 2 to 4
-  (their former look asks 43 to 54). Left for K: whether the ceiling rises.
+  (their former look asks 43 to 54); the ceiling stays, for the step's weight (GHOST RIDERS' 16.2 ms an update on
+  average against 16.7 ms a frame).
 
 ## Stage WX — Weather, a state of a stretch of the course
 
