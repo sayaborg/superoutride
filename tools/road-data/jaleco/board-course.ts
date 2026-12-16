@@ -253,9 +253,8 @@ export interface BoardStage {
   readonly goal: number;
   readonly end: number;
   readonly checkpoint: number | null;
-  /** Its original's least vertical radii (`VERTICAL_RADII`), or none. */
-  readonly radii: VerticalRadii | null;
-  /** Its original's grade limit (`GRADE_LIMIT`). */
+  /** Its original's least vertical radii and grade limit (`VERTICAL_RULES`). */
+  readonly radii: VerticalRadii;
   readonly limit: number;
   /** A road position and a unit across, metres. */
   readonly metres: number;

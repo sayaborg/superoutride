@@ -5,13 +5,7 @@
  * figures.
  */
 import type { PictureUse } from './super-hang-on-boards.js';
-import {
-  GRADE_LIMIT,
-  VECTOR_RESOLUTION,
-  VECTOR_UNIT,
-  VERTICAL_RADII,
-  WRITTEN_SLACK,
-} from '../shared/shared-constants.js';
+import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import {
@@ -325,8 +319,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     cuts: origins.slice(1, -1),
     length: end,
     lap: false,
-    radii: VERTICAL_RADII['super-hang-on'],
-    limit: GRADE_LIMIT,
+    ...VERTICAL_RULES['super-hang-on'],
   };
   const canon = laidProfile(heights);
 

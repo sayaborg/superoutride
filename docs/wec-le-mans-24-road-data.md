@@ -191,7 +191,7 @@ kept).
   [the road's plan](original-road-data.md#the-roads-plan) lays one. Its laps turn −290° each, so that each lies
   rotated on the one before; its tightest arc is 53.3 m. It is 29,898.2 m long, its finish 29,152.8 m past GO.
 - **Its heights**: its height table's grade at factor 1, at each record's position and at 32 points along each arc,
-  straight between them, its mean not taken off (K, 2026-12-13), then the vertical curves' rule (600 m and 60 m, 30 %);
+  straight between them, its mean not taken off (K, 2026-12-13), then the vertical curves' rule (a circuit's, 700 m and 140 m, 30 %);
   its steepest grade is 0.268 and its end lies 876.9 m above its start, each lap about 292 m above the one before.
 - **Its gates**: each crossing of its line, CP1 and CP2 over its laps, nine checkpoints, the line's first, just after
   GO, among them: its program adds time at each (M 0x27A4, its table at M 0x2A7C indexed by the crossings so far) and

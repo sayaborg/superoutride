@@ -27,7 +27,7 @@ import {
 } from './pole-position-ii-road.js';
 import { crossSection, leastLaneRadius } from './pole-position-ii-cross-section.js';
 import { layCourse } from '../shared/circuit-layout.js';
-import { GRADE_LIMIT, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import { joinedColors } from '../shared/joined-pictures.js';
 import {
   COURSE_IDS,
@@ -422,8 +422,7 @@ export function polePositionIICourses(set: RomSet) {
       ground: 'GRASS' as const,
     };
     const laid = layCourse({
-      radii: VERTICAL_RADII['pole-position-ii'],
-      limit: GRADE_LIMIT,
+      ...VERTICAL_RULES['pole-position-ii'],
       id: name.toLowerCase(),
       name,
       lap,

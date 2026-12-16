@@ -139,9 +139,8 @@ export function layCourse(options: {
    * absent.
    */
   readonly road?: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
-  /** Its original's least vertical radii (`VERTICAL_RADII`). */
+  /** Its original's least vertical radii and grade limit (`VERTICAL_RULES`), the vertical curves' rule's. */
   readonly radii: VerticalRadii;
-  /** Its original's grade limit (`GRADE_LIMIT`), the vertical curves' rule's. */
   readonly limit: number;
   /** The lap's mean interval, metres: its stripes' unit. */
   readonly interval: number;

@@ -3,7 +3,7 @@
  * Rule): a piece is the flattest road this game allows within its width of the best look (L*), L* and the road each
  * solved by rounds of an augmented Lagrangian over the box minimiser (`minimiseInBox`). */
 import { minimiseInBox, type BoxOptions, type CostWithGradient } from './box-minimiser.js';
-import { GRADE_LIMIT, LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
+import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
 import { heightsOf, type Measure } from './screen-measure.js';
 
 /** `x` rounded to `places` decimals, half to even on the exact value. */
@@ -172,7 +172,7 @@ export interface PieceShape {
   readonly closed?: boolean;
   /**
    * The long climbs the piece lies on, one at each place it runs, each its grade at each of the piece's own borders
-   * (`a` to `b`): the piece's grade and each climb's together within `GRADE_LIMIT`. None where it lies on none.
+   * (`a` to `b`): the piece's grade and each climb's together within its limit. None where it lies on none.
    */
   readonly beneath?: readonly (readonly number[])[];
 }
@@ -184,14 +184,23 @@ export interface GradeRates {
 }
 
 /**
- * A piece's unknowns: its grades on its stretch's borders that are free, each within `GRADE_LIMIT` with the climb
+ * The roads a piece may take: its grade within ±`limit` with the climbs beneath it and, `rates` given, bending no faster
+ * than them.
+ */
+export interface AllowedRoads {
+  readonly limit: number;
+  readonly rates?: GradeRates;
+}
+
+/**
+ * A piece's unknowns: its grades on its stretch's borders that are free, each within `limit` with the climb
  * beneath it (`lower`, `upper`). Its own borders are
  * the measure's or, `repeats` given, its stretch's, laid that many times along the measure's, the road level past them.
  * Its grade is 0 at its ends and outside them; a lap's (`closed`) is free at its start and its end's the same. `toG` gives the measure's borders' grades,
  * `toX` a gradient by them as the unknowns', `fromG` the unknowns from the measure's grades, and `own` the piece's
  * stretch's grades.
  */
-function unknowns(shape: PieceShape, edges: number) {
+function unknowns(shape: PieceShape, edges: number, limit: number) {
   const { a, b, repeats, closed = false, beneath } = shape;
   const borders = repeats ? b : edges;
   // The piece's own border of each unknown, and the own borders holding it.
@@ -199,8 +208,8 @@ function unknowns(shape: PieceShape, edges: number) {
   const n = b - first;
   const climbs = beneath ?? [[]];
   const under = (i: number) => climbs.map((c) => c[first + i - a] ?? 0);
-  const lower = Float64Array.from({ length: n }, (_, i) => Math.max(...under(i).map((c) => -GRADE_LIMIT - c)));
-  const upper = Float64Array.from({ length: n }, (_, i) => Math.min(...under(i).map((c) => GRADE_LIMIT - c)));
+  const lower = Float64Array.from({ length: n }, (_, i) => Math.max(...under(i).map((c) => -limit - c)));
+  const upper = Float64Array.from({ length: n }, (_, i) => Math.min(...under(i).map((c) => limit - c)));
   const ownOf = (g: Float64Array) => {
     const o = new Float64Array(borders + 1);
     for (let i = 0; i < n; i++) o[first + i] = g[i]!;
@@ -298,17 +307,18 @@ function bendBounds(rates: GradeRates, cells: number, cell: number, scale: numbe
 }
 
 /**
- * The best look within the allowed roads from `start` (level where none): the measure's whole cost least within the
- * box, the piece's ends and, `rates` given, the bends' bounds; its grades and its look.
+ * The best look within the allowed roads (`allowed`) from `start` (level where none): the measure's whole cost least
+ * within the box, the piece's ends and, its rates given, the bends' bounds; its grades and its look.
  */
 export function bestLook(
   measure: Measure,
   shape: PieceShape,
-  rates?: GradeRates,
+  allowed: AllowedRoads,
   start?: Float64Array,
   trace?: StageTrace,
 ) {
-  const u = unknowns(shape, measure.edges);
+  const { rates } = allowed;
+  const u = unknowns(shape, measure.edges, allowed.limit);
   const { a, b } = shape;
   const cell = measure.cell;
   const bends = rates
@@ -389,7 +399,8 @@ function addOwn(
 
 /**
  * The flattest road within `width` rows of the best look (the solve's second stage): ∫ g² along the stretch least with
- * the look within `best` + `width`, within the box, the piece's ends and, `rates` given, the bends' bounds, from
+ * the look within `best` + `width`, within the allowed roads (`allowed`): the box, the piece's ends and, its rates
+ * given, the bends' bounds, from
  * `start` (the measure's borders' grades). The look's bound is held by an augmented Lagrangian on how far the look's
  * squares pass the bound's, row by row (`lookAbove`), in the start's squares at the bound; each round solves the
  * unknowns in the box, then moves the multipliers.
@@ -400,10 +411,11 @@ export function flattestWithin(
   best: number,
   width: number,
   start: Float64Array,
-  rates?: GradeRates,
+  allowed: AllowedRoads,
   trace?: StageTrace,
 ): Float64Array {
-  const u = unknowns(shape, measure.edges);
+  const { rates } = allowed;
+  const u = unknowns(shape, measure.edges, allowed.limit);
   const { a, b } = shape;
   const cell = measure.cell;
   const target = best + width;
@@ -488,7 +500,7 @@ export function flattestRoad(
   measure: Measure,
   shape: PieceShape,
   width: number,
-  rates?: GradeRates,
+  allowed: AllowedRoads,
   trace?: (stage: string) => StageTrace,
 ): {
   readonly best: number;
@@ -506,15 +518,15 @@ export function flattestRoad(
   };
   const level = new Float64Array(measure.edges + 1);
   const looks: Record<string, number> = {};
-  let chosen = named('the best look from level', () => bestLook(measure, shape, rates, level, trace?.('best')));
+  let chosen = named('the best look from level', () => bestLook(measure, shape, allowed, level, trace?.('best')));
   looks['level'] = chosen.look;
-  if (rates) {
+  if (allowed.rates) {
     const free = named('the best look without vertical radii', () =>
-      bestLook(measure, shape, undefined, level, trace?.('best without radii')),
+      bestLook(measure, shape, { limit: allowed.limit }, level, trace?.('best without radii')),
     );
     looks['without vertical radii (unbounded)'] = free.look;
     const fromFree = named('the best look from the road without vertical radii', () =>
-      bestLook(measure, shape, rates, free.grades, trace?.('best from without radii')),
+      bestLook(measure, shape, allowed, free.grades, trace?.('best from without radii')),
     );
     looks['road without vertical radii'] = fromFree.look;
     if (fromFree.look < chosen.look) chosen = fromFree;
@@ -522,10 +534,10 @@ export function flattestRoad(
   let best = round(chosen.look, LOOK_PLACES);
   for (let k = 1; ; k++) {
     const grades = named(`the flattest road from level within L* ${best}`, () =>
-      flattestWithin(measure, shape, best, width, level, rates, trace?.(`level within ${best}`)),
+      flattestWithin(measure, shape, best, width, level, allowed, trace?.(`level within ${best}`)),
     );
     const again = named(`the best look from the flattest road within L* ${best}`, () =>
-      bestLook(measure, shape, rates, grades, trace?.(`best from the flattest within ${best}`)),
+      bestLook(measure, shape, allowed, grades, trace?.(`best from the flattest within ${best}`)),
     );
     looks[`flattest road ${k}`] = again.look;
     if (round(again.look, LOOK_PLACES) >= best) return { best, road: chosen.grades, grades, looks };

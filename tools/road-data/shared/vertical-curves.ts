@@ -784,8 +784,8 @@ function certify(
 /**
  * A road's heights before the vertical curves' rule ([Original road data](../../../docs/original-road-data.md#profile)):
  * the original road's grades (`road`, its bends and kinks, a change running past either end left out), the mounds added
- * after the rule, its Sections' cuts, its length, whether it closes on itself (a lap), and its least radii, or none
- * where its original's road takes no rule, and its grade limit.
+ * after the rule, its Sections' cuts, its length, whether it closes on itself (a lap), and its least radii and its
+ * grade limit.
  */
 export interface RoadHeights {
   readonly road: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
@@ -793,13 +793,12 @@ export interface RoadHeights {
   readonly cuts: readonly number[];
   readonly length: number;
   readonly lap: boolean;
-  readonly radii: VerticalRadii | null;
+  readonly radii: VerticalRadii;
   readonly limit: number;
 }
 
-/** `road`, the original road's profile, within `heights`' radii and limit (itself where it has none or keeps them). */
+/** `road`, the original road's profile, within `heights`' radii and limit (itself where it keeps them). */
 export function curved(road: Profile, heights: RoadHeights): Profile {
-  if (!heights.radii) return road;
   return heights.lap
     ? verticalCurvesLap(road, heights.length, heights.radii, heights.limit)
     : verticalCurves(road, heights.length, heights.radii, heights.limit);

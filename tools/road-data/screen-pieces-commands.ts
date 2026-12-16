@@ -51,7 +51,7 @@ import {
   flattestWithin,
   round,
   UnsettledSolve,
-  type GradeRates,
+  type AllowedRoads,
   type RoundState,
   type StageTrace,
 } from './shared/screen-solve.js';
@@ -67,7 +67,7 @@ import {
   TURBO_OUTRUN_HEIGHT_TABLES,
   turboOutrunCourseTables,
 } from './turbo-outrun/turbo-outrun-road.js';
-import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT, VERTICAL_RADII } from './shared/shared-constants.js';
+import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT, VERTICAL_RULES } from './shared/shared-constants.js';
 import { assembleFinalLap2, FINAL_LAP_2_ROMS } from './final-lap-2/final-lap-2-rom.js';
 import { intervalMetres, LAP_UNITS, readNames, readSlopeTables } from './final-lap-2/final-lap-2-road.js';
 import {
@@ -107,24 +107,24 @@ export interface WrittenPiece {
 }
 
 /**
- * How a piece is solved: the rows its look is held within of L* (`width`), its bends' rates (none for ENDURO RACER), and
+ * How a piece is solved: the rows its look is held within of L* (`width`), the roads it may take (`allowed`), and
  * whether from two starts.
  */
 export interface SolveRule {
   readonly width: number;
-  readonly rates?: GradeRates;
+  readonly allowed: AllowedRoads;
   readonly twoStarts: boolean;
 }
 
 /**
  * An original's rule: its look held within `width` rows of L*, its original's row step (OUTRUN's and TURBO OUTRUN's
- * `rowWords`, ENDURO RACER's and FINAL LAP 2's `ROW_PARTS`); its least vertical radii's grade rates
- * (`VERTICAL_RADII`), over a crest falling and through a dip rising, none where it has none; from two starts where
+ * `rowWords`, ENDURO RACER's and FINAL LAP 2's `ROW_PARTS`); its vertical rule (`VERTICAL_RULES`): its grade limit
+ * and its least vertical radii's grade rates, over a crest falling and through a dip rising; from two starts where
  * `twoStarts`.
  */
-export function ruleOf(original: keyof typeof VERTICAL_RADII, width: number, twoStarts: boolean): SolveRule {
-  const radii = VERTICAL_RADII[original];
-  return radii ? { width, rates: { fall: 1 / radii.crest, rise: 1 / radii.dip }, twoStarts } : { width, twoStarts };
+export function ruleOf(original: keyof typeof VERTICAL_RULES, width: number, twoStarts: boolean): SolveRule {
+  const { radii, limit } = VERTICAL_RULES[original];
+  return { width, allowed: { limit, rates: { fall: 1 / radii.crest, rise: 1 / radii.dip } }, twoStarts };
 }
 
 /**
@@ -157,14 +157,14 @@ export function solveWritten(
       throw error;
     }
   };
-  const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.rates, trace));
+  const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.allowed, trace));
   const { best, road, grades: g, looks } = solved;
   const { a, b, cell } = frames;
   const stretch = g.slice(a, b + 1);
   let starts: { grade: number; height: number } | undefined;
   if (rule.twoStarts) {
     const other = settling('flattest road from its best look', () =>
-      flattestWithin(measure, frames, best, rule.width, road, rule.rates, trace?.('first')),
+      flattestWithin(measure, frames, best, rule.width, road, rule.allowed, trace?.('first')),
     ).slice(a, b + 1);
     const { grade, height } = apart(stretch, other, cell);
     if (grade > SAME_GRADE || height > SAME_HEIGHT)

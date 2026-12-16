@@ -11,7 +11,7 @@ import { groundMaterial } from '../shared/ground-material.js';
 import { accountRow, readAccount } from '../shared/read-account.js';
 import type { ColorStretch } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
-import { GRADE_LIMIT, LANE_METRES, TRACK_LANES, VERTICAL_RADII } from '../shared/shared-constants.js';
+import { VERTICAL_RULES, LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { cloudBand, cloudBankBand, timeSteps, type TimeOfDay } from './wec-le-mans-24-sky.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -258,8 +258,8 @@ function wecLeMans24Course(set: RomSet) {
     ground: groundMaterial(ground),
     period,
     leastLaneRadius: leastLaneRadius(half),
-    radii: VERTICAL_RADII['wec-le-mans-24'],
-    gradeLimit: GRADE_LIMIT,
+    radii: VERTICAL_RULES['wec-le-mans-24'].radii,
+    gradeLimit: VERTICAL_RULES['wec-le-mans-24'].limit,
     skies: raceSkies,
     objects: boards.placements,
   });

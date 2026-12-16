@@ -78,10 +78,10 @@ export interface RoadLayout {
   readonly cuts: readonly number[];
   /** How near itself its road may come on a side, metres: one for all of it, or at station `u` on `side`. */
   readonly reach: number | ((u: number, side: 'left' | 'right') => number);
-  /** Its heights' changes of grade, and the least radii its road bends at, or none where it takes no such rule. */
+  /** Its heights' changes of grade, and the least radii its road bends at. */
   readonly road: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
-  readonly radii: VerticalRadii | null;
-  /** Its original's grade limit (`GRADE_LIMIT`), the vertical curves' rule's. */
+  readonly radii: VerticalRadii;
+  /** Its original's grade limit (`VERTICAL_RULES`), the vertical curves' rule's. */
   readonly limit: number;
   /** Its start's grids, which lie in its first Section, and its gates. */
   readonly grids: StartGrids;

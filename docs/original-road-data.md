@@ -251,8 +251,8 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   one module of its own; the fewer they are, the better. A rule covers every case of its kind: none is made for a
   stage, a course, an overpass or a picture, and one found so is made general or removed by the PR that touches it.
   Where making a part shared changes a course (`--check` differs), the PR mends a copy that had drifted from the ROM,
-  keeps a difference the ROM holds as that original's value, and asks K where it cannot tell which. The grade limit
-  (`GRADE_LIMIT`) and each original's scale across are K's to adjust until the end, every course they reach (K,
+  keeps a difference the ROM holds as that original's value, and asks K where it cannot tell which. The vertical rules
+  (`VERTICAL_RULES`: the least radii and the grade limit) and each original's scale across are K's to adjust until the end, every course they reach (K,
   2026-11-06): a PR changing one raises the version of each conversion it moves.
 - **The canon's inputs.** Beyond the ROMs and the constants, a canon depends on three of this game's definitions, each
   read where the conversion runs, so that changing one changes what `--check` compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
@@ -307,9 +307,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([4. Length and time](#4-length-and-time))                                                                                                                                           |
 | `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5, WEC LE MANS 24 3.5                                                                                                                               |
-| `GRADE_LIMIT`                 | ±0.30                                  | K's grade limit (2026-12-02), the real world's steepest streets': no original's road but CISCO HEAT's is steeper, a jump's ramp and a dip aside ([grades' rule](#profile-from-the-originals-screen), [the factor](#profile-from-the-originals-screen))                                              |
-| `CISCO_HEAT_GRADE_LIMIT`      | ±0.60                                  | K's grade limit for CISCO HEAT's steep streets (2026-12-06) ([its heights](cisco-heat-road-data.md#its-heights))                                                                                                                                                                                    |
-| `VERTICAL_RADII`              | each original's                        | K's least vertical radii, its group's (2026-12-07) ([Vertical curves](#vertical-curves))                                                                                                                                                                                                            |
+| `VERTICAL_RULES`              | each original's                        | K's least vertical radii and grade limit, its group's (2026-12-16) ([Vertical curves](#vertical-curves))                                                                                                                                                                                            |
 | `PASSAGES_APART`              | 200 m                                  | where a plan crosses itself is looked for (`crossings`), its line's cells this far apart along it are other passages                                                                                                                                                                                |
 | `GATE_ROOM`                   | 2 m                                    | a [Section's cut](#sections-cuts) keeps this far from a gate                                                                                                                                                                                                                                        |
 | `PASSAGE_STEP`                | 1 m                                    | where a road [comes near itself](#sections-cuts) is sampled this often, well within a lane's least radius                                                                                                                                                                                           |
@@ -599,9 +597,9 @@ vertical curves within their least radii; then its mounds; then cut into Section
 ### Profile from the original's screen
 
 An original's grades are the road its screen shows, read back through the camera that drew it at this game's focal
-length, within ±30 % (K's limit, 2026-12-02, the real world's steepest streets'; it was 25 %): one rule for every
-original (K, 2026-10-26), ENDURO RACER's too. CISCO HEAT's is read from its tables alone, within ±60 % (K,
-2026-12-06; [its heights](cisco-heat-road-data.md#its-heights)). A jump's ramp and a dip ([Profile](#profile)) are no
+length, within its group's grade limit ([Vertical curves](#vertical-curves): 30 % a public road's and a circuit's, 60 %
+a steep or off-road course's, ENDURO RACER's among them): one rule for every original (K, 2026-10-26). CISCO HEAT's is
+read from its tables alone ([its heights](cisco-heat-road-data.md#its-heights)). A jump's ramp and a dip ([Profile](#profile)) are no
 grade of the road and lie outside it.
 
 - **A 3D road in the ROMs** (SUPER HANG-ON's vertical vectors, CONTINENTAL CIRCUS's hills, TOP SPEED's and CHASE
@@ -660,7 +658,7 @@ and where words are negative the road is drawn above row 64 (to row 18, on hill 
 places it, stretched between its farthest and nearest lines' level rows, the pieces look farther from it (hill 4: 19.4
 to 33.7 rows) and, seen by this game's camera, worse in all 8; the reading stays as it is (K, 2026-12-04).
 
-The rule's constants are [Shared constants](#shared-constants)' (`GRADE_LIMIT`, `HILL_ROWS`,
+The rule's constants are [Shared constants](#shared-constants)' (`VERTICAL_RULES`, `HILL_ROWS`,
 `CELL_METRES`, `DISTANCE_STEP_ROWS`, `ROW_STEPS`, `LOOK_PLACES`). It reads through this game's camera, 6 m behind and 2 m
 above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the distance it draws the road, 200 m
 (`RENDER_FAR_DEPTH_METERS`): the product's, not the rule's.
@@ -672,7 +670,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   speed.
   - _Cells_ of 5 positions from the piece's start.
   - _Stretch:_ from the camera's place when the table starts to the first cell border at or past the camera's place when
-    it ends. The grades at the cell borders within are free within ±0.30, 0 at its ends; outside it the road is level.
+    it ends. The grades at the cell borders within are free within the grade limit, 0 at its ends; outside it the road is level.
     Past the table's end the original's screen is level, so no grade lies beyond the camera's place then; what the
     original shows ahead before the table ends is not read.
   - _Frames:_ from the fewest cells that reach 200 m (20 cells, 200.3 m) before the stretch to its end: before them no
@@ -684,7 +682,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     choice of
     the rule: the original's rows' differences from the level road's do not depend on the base line by line, but which
     lines count (each row's first, the cut at 224) do, so a piece solved at another base would differ a little.
-  - _On a climb:_ a piece that runs on kind 4's climb ([Hills](#hills)) is held within `GRADE_LIMIT` with the climb's
+  - _On a climb:_ a piece that runs on kind 4's climb ([Hills](#hills)) is held within the grade limit with the climb's
     grade beneath each of its borders, at every place it runs (the file's `beneath`, one a place); its look is measured
     as every other piece's, the climb not shown. OUTRUN's tables 131 (its rise), 156, 9 at 293 km/h, 164 and 187 run on
     GATEWAY's; a piece solved on another climb than the one beneath it, or on none, stops the conversion.
@@ -741,7 +739,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   - _Look:_ the root mean square of both ways' differences over the hill frames, divided by the original's rows counted
     and the w summed: rows of the original's 224.
 - **Solve.** The grades lie on the cell borders, linear within a cell (the heights quadratic). The minimiser
-  (`minimiseInBox`, the tool's own, written from the method's papers) holds every grade within ±0.30 by the two-metric
+  (`minimiseInBox`, the tool's own, written from the method's papers) holds every grade within the grade limit by the two-metric
   projection method (Bertsekas 1982): a variable at a bound the gradient pushes outward is held, the others step by the
   limited-memory quasi-Newton direction of the corrections remembered, and the step is halved along the projection arc
   until the cost falls by Armijo's rule: from the unit step where remembered corrections scale the direction, and where
@@ -753,10 +751,10 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   smooth where they are hidden).
 - **Rule** (K, 2026-12-03 and 2026-12-04). A piece is, of the roads this game allows, the flattest within its width of
   the road that looks nearest the original:
-  - _The roads allowed:_ its grades within `GRADE_LIMIT`, 0 at the stretch's ends (a lap's free at its start and its
-    end's the same), and along each cell falling by at most 1/crest
-    and rising by at most 1/dip a metre, its original's least vertical radii's rates ([Vertical
-    curves](#vertical-curves), `VERTICAL_RADII`).
+  - _The roads allowed:_ its grades within its original's grade limit, 0 at the stretch's ends (a lap's free at its
+    start and its end's the same), and along each cell falling by at most 1/crest
+    and rising by at most 1/dip a metre, its original's least vertical radii's rates, both its vertical rule's
+    ([Vertical curves](#vertical-curves), `VERTICAL_RULES`).
   - _Within its width:_ its look at most L* + its width, L* the best look of the roads allowed. Its width is the
     original's row step, the part of a row its program holds a line's row in (K, 2026-12-04 and 2026-12-05).
     OUTRUN's and TURBO OUTRUN's is 1/16 row: a line's row is its window word in sixteenths, the horizon's row 0xE0 less
@@ -769,7 +767,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     flattest road, 69 m apart in height; on every other original's piece the level start's is the least, within 0.0005
     row), so
     L* is the least of the best looks from three starts (K, 2026-12-04): level, the best look's road without the
-    vertical radii (where its original has them) and the flattest road; where the flattest road's best look rounds below
+    vertical radii and the flattest road; where the flattest road's best look rounds below
     L*, it is L*, and the flattest road is solved again within its width of it, until its best look does not
     (`flattestRoad`). Each start's best look is printed with the piece.
   - _The flattest:_ of those, the one whose ∫ g² along its stretch is least.
@@ -837,7 +835,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   metres a position (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its
   metres a unit (`finalLap2Inputs`). `screenPieces` (`screen-pieces`) admits them once, an original's
   pieces by its name: their shape, the camera as this game's, one entry an original and one piece a name, each piece's
-  grades within `GRADE_LIMIT`, 0 at its start and end (a lap's ending as it starts); its stretch its cells' (each
+  grades within its original's grade limit, 0 at its start and end (a lap's ending as it starts); its stretch its cells' (each
   original's whole positions a cell, `cellPositions`); a piece's changes are each run of cells whose grade changes
   alike, linear along it, at the stations the file writes (to the micrometre). A conversion takes a piece only where its
   own ROMs give the same digest (`tableGrades`, ENDURO RACER's course), so `originals --check` finds stale pieces
@@ -967,23 +965,23 @@ does not promise the height: the minimax lines' departures leave it to drift by 
 
 ### Vertical curves
 
-An original's road bends up and down no tighter than its least radii, its own in one table (`VERTICAL_RADII`), both
-the bounds of [its screen's solve](#profile-from-the-originals-screen) and this rule's, and its grade lies within its
-limit, every original's `GRADE_LIMIT` but CISCO HEAT's, `CISCO_HEAT_GRADE_LIMIT` (K, 2026-12-06):
+An original's road bends up and down no tighter than its least radii and its grade lies within its limit, both its
+group's, in one table (`VERTICAL_RULES`), both the bounds of [its screen's solve](#profile-from-the-originals-screen)
+and this rule's (K, 2026-12-16):
 
-| Group             | Originals                                                         | Crest | Dip  |
-| ----------------- | ----------------------------------------------------------------- | ----- | ---- |
-| Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II, WEC LE MANS 24 | 600 m | 60 m |
-| Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q.        | 500 m | 50 m |
-| Steep or off-road | ENDURO RACER, CISCO HEAT                                          | 100 m | 10 m |
-
-BIG RUN takes no least radii yet (K, 2026-12-11).
+| Group             | Originals                                                         | Crest | Dip   | Grade limit |
+| ----------------- | ----------------------------------------------------------------- | ----- | ----- | ----------- |
+| Public road       | OUTRUN, TURBO OUTRUN, SUPER HANG-ON, TOP SPEED, CHASE H.Q.        | 500 m | 100 m | 30 %        |
+| Circuit           | CONTINENTAL CIRCUS, FINAL LAP 2, POLE POSITION II, WEC LE MANS 24 | 700 m | 140 m | 30 %        |
+| Steep or off-road | ENDURO RACER, CISCO HEAT, BIG RUN                                 | 100 m | 20 m  | 60 %        |
 
 A group's crest is the radius on which a car at the speed its kind of road is driven at is just weightless, v² = g·r:
-a circuit's 276 km/h, a public road's 252 km/h, a steep or off-road course's 113 km/h; its dip a tenth of its crest
-(K, 2026-12-07, `CREST_RADII`, `DIP_SHARE`).
+a public road's 252 km/h, a circuit's 298 km/h, a steep or off-road course's 113 km/h; its dip a fifth of its crest
+(`DIP_SHARE`). A public road's and a circuit's limit is the real world's steepest streets' grade (K, 2026-12-02), a
+steep course's twice it (K, 2026-12-06). The table holds a group's crest and limit and the one share, nothing an
+original's or a place's (`GROUPS`).
 
-A car may still leave the road past a dip. Each original's road with radii takes the rule whole, before its mounds are
+A car may still leave the road past a dip. Each original's road takes the rule whole, before its mounds are
 added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's
 stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/road-data/shared/vertical-curves`):
 
