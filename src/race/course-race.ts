@@ -85,7 +85,7 @@ export type PresenceEvent =
   | { readonly competitorId: string; readonly kind: 'fork'; readonly ahead: boolean };
 
 /**
- * How much faster than the player an entry appearing on the road appears (m/s, K, 2026-12-07, provisional): the same
+ * How much faster than the player an entry appearing on the road appears (m/s, K, 2026-12-07 and 2026-12-16): the same
  * for every appearance.
  */
 export const APPEARANCE_CLOSING = 8;
