@@ -160,7 +160,7 @@ fifth of a crest's. No downforce is added; a car may bottom out and may jump.
   CISCO HEAT's own limit and BIG RUN's road without the rule gone; BIG RUN's heights' factor its lens ratio, 2.676, as
   every 3D road's (K, 2026-12-16; its BX-2 factor, 0.537, gone).
 - VR-2, done: the screen's pieces solved again (`screen-pieces --starts`).
-- VR-3: every original raised again and its racing lines and reference times measured again. DEV: CONTINENTAL CIRCUS
+- VR-3, done: every original raised again and its racing lines and reference times measured again. DEV: CONTINENTAL CIRCUS
   GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN
   SPECIAL STAGE 4's crest that was 74 m.
 

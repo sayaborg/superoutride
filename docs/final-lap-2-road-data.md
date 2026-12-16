@@ -232,7 +232,7 @@ curves the piece's; the solve's time on one thread) and the laps as laid (height
 
 | Course | Look (level road's) | Vertical curves | Solved in | Steepest | Highest; lowest | Its lap's end |
 | ------ | ------------------- | --------------- | --------- | -------- | --------------- | ------------- |
-| JAPAN  | 2.246 (7.314)       | 14              | 886 s     | 8.3 %    | +13.4; −6.2 m   | +1.57 m       |
+| JAPAN  | 2.246 (7.314)       | 14              | 131 s     | 8.0 %    | +13.1; −6.0 m   | +1.63 m       |
 | MONACO | 1.039 (11.339)      | 3               | 1,031 s   | 10.5 %   | +56.6; −18.6 m  | +3.75 m       |
 | ITALY  | 1.189 (10.125)      | 3               | 783 s     | 9.2 %    | +4.5; −53.9 m   | +2.80 m       |
 | USA    | 1.306 (15.139)      | 2               | 804 s     | 10.0 %   | +59.1; −56.3 m  | +6.26 m       |

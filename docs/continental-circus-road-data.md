@@ -122,12 +122,12 @@ things stand there ([Its things placed](#its-things-placed)).
 | Course  | Runs | Steepest | Highest; lowest |
 | ------- | ---- | -------- | --------------- |
 | BRAZIL  | 671  | 18.3 %   | +40.9; 0 m      |
-| AMERICA | 390  | 17.9 %   | +17.7; 0 m      |
-| FRANCE  | 345  | 17.9 %   | +20.8; 0 m      |
-| MONACO  | 142  | 10.1 %   | +30.7; 0 m      |
+| AMERICA | 390  | 16.2 %   | +16.2; 0 m      |
+| FRANCE  | 345  | 16.1 %   | +20.8; 0 m      |
+| MONACO  | 142  | 9.2 %    | +30.7; 0 m      |
 | GERMANY | 178  | 18.2 %   | +20.4; 0 m      |
 | SPAIN   | 356  | 18.3 %   | +49.1; −0.8 m   |
-| MEXICO  | 415  | 18.3 %   | +34.7; 0 m      |
+| MEXICO  | 415  | 18.3 %   | +33.0; 0 m      |
 | JAPAN   | 168  | 9.2 %    | +40.9; 0 m      |
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
