@@ -83,7 +83,7 @@ to 55 the road, its centre between steps 31 and 32, and step 32 the centre line 
 14.4 / 54 m: its road is a racing road whose track, from its kerbs' inner edges, steps 5 to 58, is four lanes, 14.4 m
 (`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)). The road between its edge
 lines is 12.8 m, 13.33 m with them, its picture's edges 8.27 m either side of its centre, where its colors end. Every
-step is `ASPHALT`, its kerbs their track's material (K, 2026-12-09), though the first program slows the car from the
+step is `ASPHALT` but its kerbs', `KERB` ([Kerbs](original-road-data.md#kerbs)), though the first program slows the car from the
 kerbs' inner edges (0x22EE, [its research notes](research/pole-position-ii.md#road-and-position)); the conversion stops
 where its palettes do not draw the kerbs, red and white by turns, at steps 1 to 4 and 59 to 62. Two lanes, a and b, lie
 either side of the centre, 6.4 m each.
@@ -93,14 +93,7 @@ Its limits are its program's (`readCarLimit`): the player's x ($8188, from P, po
 stored where the sum overflows and never otherwise held, so it stays within ±32,767, its word's ends (`CAR_X_END`); the
 second's 0x1DCC makes it the objects' lateral as its 5/64 (its two shifts right, by 4 and by 2, added), so a unit of it
 is 0.31 mm and the limits lie 10.31 m either side of P, 2.04 m beyond the picture's edges; no arc's inside is so tight
-that the format clips them at the plan's clearance. The ground (`GRASS`) reaches them: the kerbs, the outermost bands,
-keep their colors to the picture's edges, and `GRASS` lies from there, the kerbs' outer sides, 8.27 m from P, to the
-limits, material alone. The ground beyond the picture is drawn in the picture's edge's color, step 0's in the course's
-first palette, out from its edges as far as the course reaches, color alone (`beyond`, as FINAL LAP 2's), so the
-objects beyond the limits stand on drawn ground and their shadows fall on it (K, 2026-12-16); the course gives its skies
-the same color as its ground's ([the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)),
-so it looks as before. The first program slows the car from the kerbs' inner edges; here the grass's material does, from
-the kerbs' outer edges.
+that the format clips them at the plan's clearance. The ground, by its color ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), reaches them: the kerbs, the outermost bands, keep their colors to the picture's edges, and the ground's material lies from there, the kerbs' outer sides, 8.27 m from P, to the limits, material alone. The ground beyond the picture is drawn in the picture's edge's color, step 0's in the course's first palette, out from its edges as far as the course reaches, color alone (`beyond`, as FINAL LAP 2's), so the objects beyond the limits stand on drawn ground and their shadows fall on it (K, 2026-12-16); the course gives its skies the same color as its ground's ([the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)), so it looks as before. The first program slows the car from the kerbs' inner edges; here the ground's material does, from the kerbs' outer edges.
 
 A band is the steps in turn of one material and the same colors in each of the course's eight palettes. By [Places and
 patterns](original-road-data.md#places-and-patterns), an interval of its stripes is the lap's mean interval, laid from

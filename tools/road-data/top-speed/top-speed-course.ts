@@ -18,7 +18,6 @@ import { laneWidths, withLanePoints } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
-import { groundMaterial } from '../shared/ground-material.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -286,12 +285,6 @@ export function topSpeedCourses(set: RomSet) {
       return [i, waterColors(main, sub, sprites, i)] as const;
     }),
   );
-  // A patch's material by its color (`groundMaterial`), no patch reading as water.
-  const patchMaterial = (color: number): Material => {
-    const material = groundMaterial(color);
-    if (material === 'WATER') throw contractUnmet(`TOP SPEED's ground patch's color ${color} reads as water`);
-    return material;
-  };
   // A flat thing as it is laid: its side of the road, its pieces' colors outward from its inner edge, and whether
   // its last piece's reaches on outward (water's) or the ground lies beyond it (a patch's).
   const flatOf = (p: ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>) =>
@@ -527,9 +520,9 @@ export function topSpeedCourses(set: RomSet) {
     // Laid on back for its grids and the camera behind their rearmost slot, as CHASE H.Q.'s are.
     const back = Math.ceil(gridReach(stand(go)) + cameraDistance(CAMERA_DEFINITION));
     // Its things at their stations, in station order.
-    // Its water and its ground patches' ground, flat on the ground from their inner edges outward (water's strips of a
-    // fixed width on the screen, a replacement; a patch's its material): each piece a piece wide, water's last reaching
-    // on outward; each record's, joined where the next goes on alike.
+    // Its water and its ground patches, flat on the ground from their inner edges outward (water's strips of color, a
+    // fixed width on the screen, a replacement; a patch's none, the ground's material its own by its color): each piece
+    // a piece wide, water's last reaching on outward; each record's, joined where the next goes on alike.
     const flatRuns: FlatRun[] = [];
     for (const p of spawned[course]!.map(picturedOf)) {
       const flat = flatOf(p);
@@ -1168,20 +1161,6 @@ export function topSpeedCourses(set: RomSet) {
               t.sprites.map((sprite) => spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral })),
             ),
           boundaries: notTakenParts.flatMap((n) => n.boundaries),
-          // Its ground patches' materials, each piece's by its color, over the ground's and within the limits.
-          over: flatRuns.flatMap((w) => {
-            const [a, b] = [Math.max(span.from, w.from), Math.min(span.to, w.to)];
-            if (w.open || !(b - a > 1e-6)) return [];
-            const limits = limitsAt(span.from);
-            return w.colors.flatMap((color, k) => {
-              const [inner, outer] = pieceEdges(w, k);
-              const [l, r] =
-                w.side > 0 ? [inner, Math.min(outer, limits.right)] : [Math.max(outer, limits.left), inner];
-              return r - l > 1e-6
-                ? [stripElement(positionAt(a), positionAt(b), micrometre(l), micrometre(r), null, patchMaterial(color))]
-                : [];
-            });
-          }),
           outermost: [
             {
               band: outerBand(l - edge, l - innerOut),

@@ -15,6 +15,7 @@ import {
   compositeOf,
   drawnIntervals,
   narrowGround,
+  reachesLanes,
   THERE,
   THIN,
   type FeatureEdge,
@@ -34,7 +35,8 @@ import {
   sliceSpan,
   withEntry,
 } from './outrun-pieces.js';
-import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL, GROUND_MATERIAL } from './outrun-constants.js';
+import { LAST_ROW, OUTRUN_ROAD, type OutrunRoute, ROAD_MATERIAL } from './outrun-constants.js';
+import { isKerb, stageGround } from '../shared/ground-material.js';
 import { bendOf, profileOf, sectionProfile, type Profile } from '../shared/road-profile.js';
 import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { climbsAlong, tableRuns } from '../out-run-hardware/hills.js';
@@ -918,7 +920,7 @@ const surfaced = (
 
 /**
  * A Section's ground: each stretch's stripes across it, both halves in the far ground's colors beyond their distances,
- * and SAND between its verges.
+ * and its stage's ground's material between its verges.
  */
 function groundStrips(frame: SectionFrame, { stretches, painters }: StripPaint) {
   const { from, to, options } = frame.section;
@@ -948,7 +950,17 @@ function groundStrips(frame: SectionFrame, { stretches, painters }: StripPaint) 
         stretchDepthColors(t, (stage) => stage.groundStripes[0], far),
       ),
     ]),
-    strip(0, frame.size, frame.verge('left'), frame.verge('right'), null, GROUND_MATERIAL),
+    // Its material, each stretch's stage's by its two colors (`stageGround`).
+    ...stretches.map((t) =>
+      strip(
+        edge(t.from),
+        edge(t.to),
+        frame.verge('left'),
+        frame.verge('right'),
+        null,
+        stageGround('outrun', options.stageName(t.colors).toUpperCase(), 'left', t.colors.groundStripes),
+      ),
+    ),
   ];
 }
 
@@ -1098,6 +1110,7 @@ function lineStrips(frame: SectionFrame, { stretches, painters }: StripPaint, wi
   const across = (interval: { left: FeatureEdge; right: FeatureEdge }) => (p: number) =>
     (edgeAt(interval.right, p) - edgeAt(interval.left, p)) * UNIT_METRES;
   const strips: StripElementDocument[] = [];
+  const kerbs: { key: string; from: number; to: number; left: Lateral; right: Lateral }[] = [];
   for (const { interval, from: a, to: b } of drawnIntervals(regimes(l, from, to, written, knots), across))
     for (const t of stretches) {
       const [e, f] = [Math.max(a, t.from), Math.min(b, t.to)];
@@ -1113,9 +1126,28 @@ function lineStrips(frame: SectionFrame, { stretches, painters }: StripPaint, wi
           (stage) => stage.colors.surface.rgb555,
         ),
       );
+      // An edge band of the roads drawn, outside their lanes, a kerb's where its stage's are (`stageKerbs`): its
+      // material.
+      const outside = [e, (e + f) / 2, f].every(
+        (p) => !reachesLanes(written(p), edgeAt(interval.left, p), edgeAt(interval.right, p)),
+      );
+      const taken = interval.left.road < span.roads.length && interval.right.road < span.roads.length;
+      if (interval.paint === 'edge' && taken && outside && stageKerbs(t.colors)) {
+        const [left, right] = [edgeRef(interval.left), edgeRef(interval.right)];
+        const key = JSON.stringify([left, right]);
+        const last = [...kerbs].reverse().find((k) => k.key === key);
+        if (last && Math.abs(last.to - e) < 1e-6) last.to = f;
+        else kerbs.push({ key, from: e, to: f, left, right });
+      }
     }
+  // Its kerbs' material, once over each band's stretch of neighbouring intervals.
+  for (const k of kerbs) strips.push(painters.strip(stations(k.from), stations(k.to), k.left, k.right, null, 'KERB'));
   return strips;
 }
+
+/** Whether a stage's edge bands are kerbs: their two colors against its surface's (`isKerb`). */
+const stageKerbs = (stage: Stage) =>
+  isKerb(stage.colors.edges.rgb555.slice(0, 2), stage.colors.surface.rgb555.slice(0, 2));
 
 /**
  * A road's grids ([the grid](../../../docs/original-road-data.md#the-grid)) from its first span `span`: the original's

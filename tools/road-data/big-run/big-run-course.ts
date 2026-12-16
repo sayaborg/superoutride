@@ -6,7 +6,7 @@
 import { instruction } from '../cpu/program-words.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { groundMaterial } from '../shared/ground-material.js';
+import { groundMaterial, isKerb } from '../shared/ground-material.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import type { Profile } from '../shared/road-profile.js';
 import type { Material } from '../shared/road-surface.js';
@@ -442,7 +442,7 @@ export function bigRunCourses(set: RomSet) {
       acrossKinds: new Set(),
       stripePeriod: STRIPE_PERIOD,
       clearGround: CLEAR_GROUND,
-      laneGround: 'DIRT',
+      laneGround: 'PACKED_DIRT',
       // A road's picture at `p` across: its painted runs and each run's colors over a stripe's period, its material.
       runsOf: (road, r, p) => {
         const t = inTown(p);
@@ -450,22 +450,35 @@ export function bigRunCourses(set: RomSet) {
         const palette: LayerPalette = palettes[0][road - 1]!;
         const runs = paintedRuns(lineRuns(rom, line));
         const one = runs.filter((x) => x.pen !== null).length === 1;
-        return runs.map((run) => {
-          const colors = stripeOf[road - 1]!.map((stripe) => {
+        const colorsOf = (run: (typeof runs)[number]) =>
+          stripeOf[road - 1]!.map((stripe) => {
             if (run.pen === null) return null;
             const color = palette[rowEntry(r.kind, r.variant, t, stripe)]![run.pen];
             if (color === undefined) throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks`);
             return color;
           });
+        const distinct = (colors: readonly (number | null)[]) => [
+          ...new Set(colors.filter((c): c is number => c !== null)),
+        ];
+        // Its surface's colors, which its town's edge bands are kerbs against (`isKerb`), outside its lanes.
+        const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x)));
+        return runs.map((run) => {
+          const colors = colorsOf(run);
           const river = r.kind === 2;
+          const kerb =
+            t &&
+            run.paint === 'edge' &&
+            isKerb(distinct(colors), surface, run.from < lanes.inside && run.to > -lanes.inside);
           const material: Material | null =
             run.pen === null
               ? null
               : river || one || run.paint === 'outside'
-                ? groundMaterial(colors[0]!)
-                : t
-                  ? 'ASPHALT'
-                  : 'DIRT';
+                ? groundMaterial(distinct(colors))
+                : kerb
+                  ? 'KERB'
+                  : t
+                    ? 'ASPHALT'
+                    : 'PACKED_DIRT';
           if (material === 'WATER' && !(river && r.variant === 0))
             throw contractUnmet(`${name}'s ground at ${p} reads as water where no river is`);
           return { run, colors, material };

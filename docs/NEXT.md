@@ -91,7 +91,7 @@ Each line is one area as it stands, with the document that owns it.
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
   walls are looks alone), a grid longer than 16 slots (`startGridSlots` 32), movable objects (and
-  their knocked pictures), and the `WET_ASPHALT`, `SHOULDER` and `SNOW` materials (`SNOW` for RALLY STAGE's WINTER) stay
+  their knocked pictures) stay
   in the engine ([Content and gameplay](content-and-gameplay.md), [Stage RM](#stage-rm--branch-tsukuba-and-the-walls)).
   So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
@@ -169,7 +169,7 @@ fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
 (none, across); an original gives where and what falls and its particle's pictures and colors, and the particles move
 by physics, not by the original ([Weather](content-and-gameplay.md#weather)). A stretch of rain is wet (`isWet`); the
-grip, sound and puffs of a wet road, and taking `WET_ASPHALT` out of the materials, are the surface materials' review.
+grip, sound and puffs of a wet road are the surface materials' review (`WET_ASPHALT` left the materials in Stage MT-2).
 CONTINENTAL CIRCUS's rain, by time and chance, is not carried over. (TURBO OUTRUN conversion version 71; the course
 format's version 64.)
 
@@ -2591,7 +2591,7 @@ TIME ATTACK have no time limit. Reference driving stays outside builds. Review t
 scene (sixteen competitors and sixteen traffic vehicles) with graphics and audio on named devices. Establish device capacity/performance budgets from the whole
 application, including loading the longest Section (TURBO OUTRUN's DENVER, 687 plan elements).
 
-Add surface materials to the one game-wide material catalog as product courses need them (courses reference material IDs; there are no per-course material documents), with physical and sound values tuned on those courses: kerbs (circuits), gravel traps, gravel roads (the mixed-surface real courses), concrete (streets, run-offs, pits), packed snow and mud (off-road), and cobblestones; shallow water is `WATER` (Stage PG's PG-4) and snow lying thin on the road `SNOW` (PG-4b, RALLY STAGE's WINTER "snow"; packed snow stays a later material), their values to tune on those courses. Kerbs and cobblestones rely on sound for their vibration unless a material roughness is added later.
+Add surface materials to the one game-wide material catalog as product courses need them (courses reference material IDs; there are no per-course material documents), with physical and sound values tuned on those courses: gravel traps, gravel roads (the mixed-surface real courses), concrete (streets, run-offs, pits), packed snow and mud (off-road), and cobblestones; shallow water is `WATER` (Stage PG's PG-4) and snow lying thin on the road `SNOW` (PG-4b, RALLY STAGE's WINTER "snow"; packed snow stays a later material), their values to tune on those courses. Kerbs (`KERB`, the originals' since K's 2026-12-16 decision) and cobblestones rely on sound for their vibration unless a material roughness is added later.
 
 Engine sound lagged and stayed late on some devices; on the owner's device it no longer does (2026-10-14), its cause
 not identified. Review it on the named devices with `dev=1`'s audio timing line, which measures the AudioContext's
@@ -2615,8 +2615,14 @@ and switching is a cut.
 - Choices made in Stage OT and kept after OUTRUN TEST went (each recorded in its PR):
   - Tests (OT-1, OT-2): the TSUKUBA scenarios' player is 911 TURBO 3.3 against GOLF GTI 16V rivals at pace 1; the
     scenarios are split in two files, neither over about 30 s.
-  - `WET_ASPHALT` (OT-4): grip 0.7 and rolling resistance as ASPHALT. Its sound has a +6 dB high band and
-    susceptibility 0.7, to tune on real devices.
+  - The wet state (K, 2026-12-16: wetness is a state of a stretch, not a material; Stage WX answers whether a place is
+    wet; `isWet`). Not yet implemented: what it changes to grip, sound and puffs. The earlier `WET_ASPHALT` (OT-4) is its
+    starting point: grip × 0.7, the wet-road friction ratio from the typical peak adhesion of asphalt dry (0.8–0.9) and
+    wet (0.5–0.7) (J. Y. Wong, _Theory of Ground Vehicles_, 4th ed., 2008, Table 1.1), the ratio of the ranges'
+    midpoints (0.6 / 0.85 ≈ 0.71) rounded, rolling resistance unchanged; its sound the high band doubled (a water film
+    adds spray and drainage noise above about 1 kHz, Sandberg and Ejsmont, _Tyre/Road Noise Reference Book_, 2002, taken
+    as 6 dB) and the friction susceptibility × 0.7, the texture unchanged; its puffs spray every 3 m rolling. Until then
+    a wet stretch drives as a dry one.
 
 - The McLaren M23 PP SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
   ([Stage TR](#stage-tr--the-brush-tire)); it is every car of ARCADE TRIBUTE - POLE POSITION II (K, 2026-11-16);

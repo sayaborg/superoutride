@@ -13,8 +13,8 @@ import { curvePlan, lapRings, type CurveInterval } from '../shared/curve-plan.js
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
-import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import { groundMaterial } from '../shared/ground-material.js';
+import { contractUnmet } from '../shared/conversion-errors.js';
+import { isKerb, stageGround } from '../shared/ground-material.js';
 import { SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
 import { bendOf, profileOf, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
@@ -518,11 +518,10 @@ export function continentalCircusCourses(set: RomSet) {
     const zero = -(lap.place % BANK_PERIOD) * mean;
     const runsOf = (group: number, pen: number) => periodRuns(bank, (b) => colors(b, group, pen));
     const ground = runsOf(GROUP.edge, 0);
-    const materials = [...new Set(ground.map((r) => groundMaterial(r.color)))];
-    if (materials.length !== 1) throw romDiffers(`${name}'s ground's shades differ in material`);
-    // No water lies beside its roads: a ground the rule makes WATER (MONACO's bluish grey, a town's) is SAND (K,
-    // 2026-11-10).
-    const groundIs: Material = materials[0] === 'WATER' ? 'SAND' : materials[0]!;
+    // Its ground's material by its open road's two shades (`stageGround`), its zones' grounds the same.
+    const groundIs: Material = stageGround('continental-circus', name, 'left', [
+      ...new Set(ground.map((r) => r.color)),
+    ]);
     const edge = picture.right.at(-1)!.to;
     const pieceOf = (from: number, to: number, part: LinePart, pen: number) => {
       const runs = runsOf(attributes.open[part].group, pen);
@@ -530,7 +529,17 @@ export function continentalCircusCourses(set: RomSet) {
     };
     const roadAPieces = piecesAcross(picture);
     const across = roadAPieces.map((p) => pieceOf(p.from, p.to, p.part, p.pen));
-    const bands: Band[] = across.map((p) => ({ left: p.from, right: p.to, colors: [p.base], material: ROAD }));
+    // Its edges' bands, outside its lanes, kerbs where their stripes are (`isKerb`), against its surface's colors.
+    const body = across.find((p) => p.part === 'body' && p.pen === picture.bodyPen)!.runs.map((r) => r.color);
+    const materialOf = (p: (typeof across)[number]): Material =>
+      p.part !== 'body' &&
+      isKerb(
+        p.runs.map((r) => r.color),
+        body,
+      )
+        ? 'KERB'
+        : ROAD;
+    const bands: Band[] = across.map((p) => ({ left: p.from, right: p.to, colors: [p.base], material: materialOf(p) }));
     const groundBase = mostColor(ground);
     const parts: SurfacePart[] = [
       ...across.flatMap((p) =>

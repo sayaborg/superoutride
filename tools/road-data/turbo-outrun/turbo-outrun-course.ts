@@ -29,7 +29,16 @@ import { paletteName } from '../shared/pixel-grid.js';
 import { word } from '../cpu/program-words.js';
 import { gridReach, startGate, type GridStand } from '../shared/grid-rule.js';
 import { readHeightTable } from '../out-run-hardware/road-tables.js';
-import { arrangements, composite, drawnIntervals, THERE, type FeatureEdge, narrowGround } from '../shared/two-roads.js';
+import {
+  arrangements,
+  composite,
+  drawnIntervals,
+  THERE,
+  type FeatureEdge,
+  narrowGround,
+  reachesLanes,
+} from '../shared/two-roads.js';
+import { isKerb, stageGround } from '../shared/ground-material.js';
 import {
   CENTRE_INSIDE,
   checkTurboOutrunRoadRom,
@@ -64,7 +73,6 @@ import {
   RIVAL_X,
   LATERAL_LIMIT,
   ROAD_MATERIAL,
-  GROUND_MATERIAL,
 } from './turbo-outrun-constants.js';
 import { isDip, turboOutrunPlacements, type PlacedObject } from './turbo-outrun-objects.js';
 import { weatherStretches, type WeatherStretch } from './turbo-outrun-weather.js';
@@ -89,6 +97,7 @@ import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import {
+  type Lateral,
   type StripElementDocument,
   type CourseGateDocument,
   type LaneDocument,
@@ -500,8 +509,8 @@ function sectionLanes(context: SectionContext, frame: SectionFrame) {
 
 /**
  * A Section's ground: each color stretch's ground in its stage's two colors by halves of the stripes' period, both in
- * the far ground's colors beyond their distances, then the sand to its width beyond each outer lane, written as those
- * lanes' lines.
+ * the far ground's colors beyond their distances, then its stage's ground's material to its width beyond each outer
+ * lane, written as those lanes' lines.
  */
 function groundStrips(context: SectionContext, frame: SectionFrame): StripElementDocument[] {
   const { strip, halves } = frame.painters;
@@ -527,7 +536,18 @@ function groundStrips(context: SectionContext, frame: SectionFrame): StripElemen
         stretchDepthColors(t, (stage) => stage.ground.words.rgb555[14]!, context.far),
       ),
     );
-  strips.push(strip(0, frame.stations.size, verges[0], verges[1], null, GROUND_MATERIAL));
+  // Its material, each stretch's stage's by its two colors (`stageGround`).
+  for (const t of frame.owned)
+    strips.push(
+      strip(
+        t.from,
+        t.to,
+        verges[0],
+        verges[1],
+        null,
+        stageGround('turbo-outrun', t.colors.name, 'left', t.colors.ground.words.rgb555.slice(14, 16)),
+      ),
+    );
   return strips;
 }
 
@@ -616,6 +636,7 @@ function markingStrips(context: SectionContext, frame: SectionFrame): StripEleme
     return (lines.get(rr.lane)![rr.side] + rr.units - lines.get(lr.lane)![lr.side] - lr.units) * UNIT_METRES;
   };
   const strips: StripElementDocument[] = [];
+  const kerbs: { key: string; from: number; to: number; left: Lateral; right: Lateral }[] = [];
   for (const { interval, from: a, to: b } of drawnIntervals(regimes(width, from, to, stationOf), across))
     for (const t of frame.owned) {
       const [sa, sb] = [Math.max(stationOf(a), t.from), Math.min(stationOf(b), t.to)];
@@ -634,7 +655,25 @@ function markingStrips(context: SectionContext, frame: SectionFrame): StripEleme
             (stage) => toned(stage.colors.surface.rgb555, facing),
           ),
         );
+      // An edge band outside the lanes, a kerb's where its stage's are (`isKerb`): its material.
+      const unitsAt = (edge: FeatureEdge, g: number) => {
+        const r = sideRef(edge);
+        return written(g).get(r.lane)![r.side] + r.units;
+      };
+      const outside = [a, (a + b) / 2, b].every(
+        (g) => !reachesLanes(written(g), unitsAt(interval.left, g), unitsAt(interval.right, g)),
+      );
+      const kerb = isKerb(t.colors.colors.edges.rgb555.slice(0, 2), t.colors.colors.surface.rgb555.slice(0, 2));
+      if (interval.paint === 'edge' && outside && kerb) {
+        const [left, right] = [refLateral(sideRef(interval.left)), refLateral(sideRef(interval.right))];
+        const key = JSON.stringify([left, right]);
+        const last = [...kerbs].reverse().find((k) => k.key === key);
+        if (last && Math.abs(last.to - sa) < 1e-6) last.to = sb;
+        else kerbs.push({ key, from: sa, to: sb, left, right });
+      }
     }
+  // Its kerbs' material, once over each band's stretch of neighbouring intervals.
+  for (const k of kerbs) strips.push(frame.painters.strip(k.from, k.to, k.left, k.right, null, 'KERB'));
   return strips;
 }
 

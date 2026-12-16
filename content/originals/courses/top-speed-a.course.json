@@ -2663,18 +2663,18 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -4580,18 +4580,18 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "a", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -11574,9 +11574,9 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "c7", "offset": -147.424838 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "a", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -11591,10 +11591,10 @@
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "c7", "offset": -147.424838 },
-          "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "f", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20755,6 +20755,15 @@
         {
           "kind": "strip",
           "start": { "joint": "s2", "offset": 171.995646 },
+          "end": { "joint": "s2", "offset": 196.566452 },
+          "left": { "boundary": "outer-left", "offset": 0 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
+          "color": null,
+          "material": "ASPHALT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "s2", "offset": 196.566452 },
           "end": { "joint": "s2", "offset": 221.137259 },
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
@@ -20775,9 +20784,9 @@
           "start": { "joint": "end", "offset": -147.424839 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20791,6 +20800,15 @@
         {
           "kind": "strip",
           "start": { "joint": "s2", "offset": 171.995646 },
+          "end": { "joint": "s2", "offset": 196.566452 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
+          "right": { "boundary": "outer-right", "offset": 0 },
+          "color": null,
+          "material": "ASPHALT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "s2", "offset": 196.566452 },
           "end": { "joint": "s2", "offset": 221.137259 },
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
@@ -20810,10 +20828,10 @@
           "kind": "strip",
           "start": { "joint": "end", "offset": -147.424839 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -22414,18 +22432,18 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -23813,18 +23831,18 @@
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "f", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -25366,18 +25384,18 @@
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "a", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "f", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -28263,7 +28281,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -29469,7 +29487,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -29478,7 +29496,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -30189,7 +30207,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -30198,7 +30216,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -31049,7 +31067,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -31058,7 +31076,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -32641,7 +32659,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -32650,7 +32668,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -34853,7 +34871,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -34862,7 +34880,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -36929,7 +36947,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -36938,7 +36956,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -41029,9 +41047,9 @@
           "start": { "joint": "s3", "offset": 73.712419 },
           "end": { "joint": "s3", "offset": 98.283226 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -41049,7 +41067,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -41064,10 +41082,10 @@
           "kind": "strip",
           "start": { "joint": "s3", "offset": 73.712419 },
           "end": { "joint": "s3", "offset": 98.283226 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -41085,7 +41103,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -43085,7 +43103,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -43094,7 +43112,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -43997,7 +44015,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -44015,7 +44033,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -44025,15 +44043,6 @@
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
           "material": "GRASS"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 73.712419 },
-          "end": { "joint": "s1", "offset": 0 },
-          "left": -19.122582,
-          "right": -16.102703,
-          "color": null,
-          "material": "SAND"
         }
       ],
       "walls": [],
@@ -45747,7 +45756,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -45756,7 +45765,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -47369,7 +47378,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -47378,7 +47387,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -48245,7 +48254,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -48254,7 +48263,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -49272,7 +49281,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -49281,7 +49290,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -51102,24 +51111,6 @@
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
           "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "s0", "offset": 49.141613 },
-          "left": 12.502703,
-          "right": 15.522582,
-          "color": null,
-          "material": "GRASS"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "s0", "offset": 73.712419 },
-          "left": -19.8,
-          "right": -19.122582,
-          "color": null,
-          "material": "GRASS"
         }
       ],
       "walls": [],
@@ -58817,7 +58808,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -58826,7 +58817,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -61044,7 +61035,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -61053,7 +61044,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -62447,7 +62438,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -62456,7 +62447,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -63917,7 +63908,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -63926,7 +63917,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -66246,7 +66237,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -66975,7 +66966,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -66984,7 +66975,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -69350,7 +69341,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -69359,7 +69350,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -71509,7 +71500,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -71518,7 +71509,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -72428,7 +72419,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -72437,7 +72428,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -73710,7 +73701,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -73719,7 +73710,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -75316,7 +75307,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -75325,7 +75316,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -77863,7 +77854,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -77872,34 +77863,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 24.570806 },
-          "end": { "joint": "s1", "offset": -24.570807 },
-          "left": -19.8,
-          "right": -19.122582,
-          "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s1", "offset": -49.141613 },
-          "end": { "joint": "s1", "offset": 0 },
-          "left": 5.302703,
-          "right": 8.322582,
-          "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s1", "offset": -49.141613 },
-          "end": { "joint": "s1", "offset": 0 },
-          "left": 8.322582,
-          "right": 9,
-          "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -79639,7 +79603,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -79648,16 +79612,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 24.570806 },
-          "end": { "joint": "c0", "offset": 49.141613 },
-          "left": -19.8,
-          "right": -19.122582,
-          "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -82961,38 +82916,74 @@
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c6", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c6", "offset": 0 },
+          "end": { "joint": "c10", "offset": 0 },
+          "left": { "boundary": "outer-left", "offset": 0 },
+          "right": { "lane": "a", "side": "left", "offset": -0.21891891891891824 },
+          "color": null,
+          "material": "ASPHALT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c10", "offset": 0 },
+          "end": { "joint": "end", "offset": -14.346582 },
+          "left": { "boundary": "outer-left", "offset": 0 },
+          "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
+          "color": null,
+          "material": "DIRT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "end", "offset": -14.346582 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "boundary": "outer-left", "offset": 0 },
+          "right": { "lane": "a", "side": "left", "offset": -0.21891891891891824 },
+          "color": null,
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c6", "offset": 0 },
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
-          "start": { "joint": "c2", "offset": -24.570806 },
-          "end": { "joint": "c3", "offset": 0 },
-          "left": 8.902703,
-          "right": 11.922582,
+          "start": { "joint": "c6", "offset": 0 },
+          "end": { "joint": "c10", "offset": 0 },
+          "left": { "lane": "d", "side": "right", "offset": 0.21891891891891824 },
+          "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
-          "start": { "joint": "c2", "offset": -24.570806 },
-          "end": { "joint": "c3", "offset": 0 },
-          "left": 11.922582,
-          "right": 12.6,
+          "start": { "joint": "c10", "offset": 0 },
+          "end": { "joint": "end", "offset": -14.346582 },
+          "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
+          "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "end", "offset": -14.346582 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "d", "side": "right", "offset": 0.21891891891891824 },
+          "right": { "boundary": "outer-right", "offset": 0 },
+          "color": null,
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -84784,18 +84775,18 @@
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "d", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -85778,7 +85769,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -85787,7 +85778,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -86965,7 +86956,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -86974,7 +86965,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -88216,7 +88207,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -88225,7 +88216,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -89945,7 +89936,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -89954,16 +89945,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c1", "offset": 0 },
-          "left": -19.8,
-          "right": -19.122582,
-          "color": null,
-          "material": "GRASS"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -94190,15 +94172,6 @@
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
           "material": "GRASS"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c3", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": 8.902703,
-          "right": 11.922582,
-          "color": null,
-          "material": "GRASS"
         }
       ],
       "walls": [],
@@ -95019,24 +94992,6 @@
           "end": { "joint": "end", "offset": 0 },
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
-          "color": null,
-          "material": "GRASS"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c1", "offset": 0 },
-          "left": 12.502703,
-          "right": 15.522582,
-          "color": null,
-          "material": "GRASS"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c1", "offset": 24.570806 },
-          "left": -19.8,
-          "right": -19.122582,
           "color": null,
           "material": "GRASS"
         }
@@ -98346,7 +98301,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -98364,7 +98319,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -102635,16 +102590,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s2", "offset": 0 },
-          "end": { "joint": "c3", "offset": 0 },
-          "left": -15.522582,
-          "right": -12.502703,
-          "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -104564,47 +104510,38 @@
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c6", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c6", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "boundary": "outer-left", "offset": 0 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
+          "color": null,
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c6", "offset": 0 },
           "left": { "lane": "d", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
-          "start": { "joint": "s0", "offset": 73.712419 },
-          "end": { "joint": "c1", "offset": -49.141613 },
-          "left": -15.522582,
-          "right": -12.502703,
+          "start": { "joint": "c6", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "d", "side": "right", "offset": 0.21891891891891824 },
+          "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c2", "offset": 24.570807 },
-          "end": { "joint": "c3", "offset": -24.570807 },
-          "left": -15.522582,
-          "right": -12.502703,
-          "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c8", "offset": 98.283226 },
-          "end": { "joint": "s9", "offset": 49.141613 },
-          "left": -15.522582,
-          "right": -12.502703,
-          "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -106161,27 +106098,18 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 24.570806 },
-          "end": { "joint": "end", "offset": -36.85621 },
-          "left": -15.522582,
-          "right": -12.502703,
-          "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -107181,18 +107109,18 @@
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "boundary": "outer-left", "offset": 0 },
-          "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
+          "right": { "lane": "b", "side": "left", "offset": -0.21891891891891824 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
+          "left": { "lane": "e", "side": "right", "offset": 0.21891891891891824 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "ASPHALT"
         }
       ],
       "walls": [],
@@ -109464,7 +109392,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -109482,7 +109410,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -109491,7 +109419,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -109509,7 +109437,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -110737,7 +110665,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -110746,7 +110674,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],
@@ -111580,7 +111508,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5351351351351354 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         },
         {
           "kind": "strip",
@@ -111589,7 +111517,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5351351351351354 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "SAND"
+          "material": "DIRT"
         }
       ],
       "walls": [],

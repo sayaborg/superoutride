@@ -251,7 +251,8 @@ its table's line (`positionDrift`) and its grades:
   a lane left of P (`centerLateral` −2.48). Its road is a racing road whose track, from its edge bands' inner edges, is
   three lanes, 10.8 m (`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)), the
   one measure of SUPER HANG-ON's sizes across and up; its lines and its centre line lie on its track and set no scale.
-  Its edge bands, its kerbs, are its track's `ASPHALT`. The camera stays the same for every vehicle (changing it per
+  Its edge bands are `KERB` on the sections whose edge stripes are two colors,
+  neither the surface's ([Kerbs](original-road-data.md#kerbs)), and its track's `ASPHALT` elsewhere. The camera stays the same for every vehicle (changing it per
   series would mean baking the vehicles' pictures again); the original's camera, higher and nearer, still shows the road
   and objects at the bike 1/0.847 times as large as this game does.
 - **Cross-section.** The road ROM draws one road at a size proportional to its line, a feature's edge u units from the
@@ -261,9 +262,11 @@ its table's line (`positionDrift`) and its grades:
   units, the lines 238.13 to 249.79, the shoulder the surface's, the edge bands 259.20 to 293.80. Its track, between the
   edge bands' inner edges, 518.40 units, is 10.8 m, so a unit is 0.0208330 m, and a lane, the road's half to its lines'
   inner edges, 238.13 units, 4.96 m: the road, objects' x, pictures, bodies, gates, the crowd and the figures, and the
-  grids' spacing across are all in it. SAND reaches the bike's [lateral
+  grids' spacing across are all in it. The ground reaches the bike's [lateral
   limit](original-road-data.md#the-ground-beside-the-road), 500 units (10.416 m) from P (the word at 0x8850, which
-  0x812C reads), 5.455 m beyond the lanes. The road is `ASPHALT` and the ground `SAND`, K's decision (2026-10-25).
+  0x812C reads), 5.455 m beyond the lanes. The road is `ASPHALT`; each section's ground its colors' material
+  ([The ground beside the road](original-road-data.md#the-ground-beside-the-road); AMERICA's fifth `SAND`, EUROPE's sixth `GRASS` and seventh
+  `ASPHALT` by K's table).
 - **Colors and stripes.** Over each section's stretch its ground, then its surface over the asphalt (to the edge bands'
   outer edges), then its lines, edge bands and centre line over that, each pair's halves as the bike's line shows them
   over the phases (`stripeRates`): half 0 over the first half of each period and half 1 over the second, 32 × 34 × 0x97
@@ -380,7 +383,7 @@ SUPER HANG-ON's own constants and fixed rules, which its ROMs do not hold, are t
 [Rules](original-road-data.md#rules-of-the-originals)); the constants the originals share are [Original road
 data](original-road-data.md#shared-constants)'s.
 
-| Constant                           | Value                                                       | Why                                                                                                                          |
-| ---------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `ENDING`                           | the ending's figures by course: frames, palettes, x, height | K's reading of the original's last frame of its ending (K, 2026-11-01): the program holds it as running objects, not a table |
-| `ROAD_MATERIAL`, `GROUND_MATERIAL` | `ASPHALT`; `SAND`                                           | the road's and the ground's beyond: the ROMs hold no material, so K's (2026-10-25)                                           |
+| Constant        | Value                                                       | Why                                                                                                                                                                |
+| --------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ENDING`        | the ending's figures by course: frames, palettes, x, height | K's reading of the original's last frame of its ending (K, 2026-11-01): the program holds it as running objects, not a table                                       |
+| `ROAD_MATERIAL` | `ASPHALT`                                                   | the road's: the ROMs hold no material, so K's (2026-10-25); the ground's is read from its colors ([shared rule](original-road-data.md#the-ground-beside-the-road)) |

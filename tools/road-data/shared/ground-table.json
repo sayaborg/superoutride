@@ -1,0 +1,39 @@
+{
+  "originals": {
+    "outrun": {
+      "COCONUT BEACH": [{ "material": "SAND", "reason": "A white beach: sand, not snow (K, 2026-12-16)" }],
+      "LAKESIDE": [{ "material": "SAND", "reason": "Pale sand, not snow (K, 2026-12-16)" }],
+      "DESOLATION HILL": [{ "material": "SAND", "reason": "Pale sand, not snow (K, 2026-12-16)" }]
+    },
+    "turbo-outrun": {
+      "ATLANTA": [
+        {
+          "material": "SAND",
+          "reason": "Pale sand, its stage of sand drifts and blowing sand, not snow (K, 2026-12-16)"
+        }
+      ],
+      "NEW YORK": [{ "material": "ASPHALT", "reason": "A town's light grey, not snow (K, 2026-12-16)" }],
+      "CHICAGO": [{ "material": "ASPHALT", "reason": "A town at night, not water (K, 2026-12-16)" }],
+      "LOS ANGELES": [{ "material": "ASPHALT", "reason": "A town at dusk, not water (K, 2026-12-16)" }]
+    },
+    "super-hang-on": {
+      "AMERICA section 5": [{ "material": "SAND", "reason": "Pale sand, not snow (K, 2026-12-16)" }],
+      "EUROPE section 6": [
+        {
+          "material": "GRASS",
+          "reason": "Grass at night, not water: the auditor's choice, K to see it in DEV (2026-12-16)"
+        }
+      ],
+      "EUROPE section 7": [{ "material": "ASPHALT", "reason": "Grey-blue pavement, not water (K, 2026-12-16)" }]
+    },
+    "enduro-racer": {
+      "STAGE 5": [{ "material": "SAND", "side": "right", "reason": "White sand, not snow (K, 2026-12-16)" }]
+    },
+    "continental-circus": {
+      "MONACO": [{ "material": "ASPHALT", "reason": "A town, not water (K, 2026-12-16)" }]
+    },
+    "final-lap-2": {
+      "MONACO": [{ "material": "ASPHALT", "reason": "A town, not water (K, 2026-12-16)" }]
+    }
+  }
+}

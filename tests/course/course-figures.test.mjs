@@ -48,5 +48,5 @@ test('every delivered course has figures: a level road has no climb, and a road 
   // OUTRUN's roads part on the way to their goals, and ENDURO RACER's runs mostly on dirt.
   const of = (id) => courses.find((course) => course.id === id).figures;
   assert.ok(of('outrun-a').partings > 0);
-  assert.equal(of('enduro-racer').road.surfaces[0].material, 'DIRT');
+  assert.equal(of('enduro-racer').road.surfaces[0].material, 'PACKED_DIRT');
 });

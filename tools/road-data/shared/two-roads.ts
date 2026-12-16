@@ -456,3 +456,13 @@ export function arrangements<T>(
   }
   return out.map(({ from: a, to: b, intervals }) => ({ from: a, to: b, intervals }));
 }
+
+/**
+ * Whether an interval across from `from` to `to` reaches into a lane of `lines` (each lane's sides, in the same unit;
+ * a median, its name `m…`, not one).
+ */
+export const reachesLanes = (
+  lines: ReadonlyMap<string, { readonly left: number; readonly right: number }>,
+  from: number,
+  to: number,
+) => [...lines].some(([lane, l]) => !lane.startsWith('m') && from < l.right - THIN && to > l.left + THIN);

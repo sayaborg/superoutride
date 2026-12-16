@@ -3,36 +3,100 @@
   "version": 1,
   "surfaces": {
     "ASPHALT": {
-      "rolling": { "low": 0.9, "high": 0.18, "textureLengthMeters": 0.3, "textureDepth": 0.12 },
-      "friction": { "roughness": 0.5, "susceptibility": 1 }
+      "rolling": {
+        "low": 0.9,
+        "high": 0.18,
+        "textureLengthMeters": 0.3,
+        "textureDepth": 0.12
+      },
+      "friction": {
+        "roughness": 0.5,
+        "susceptibility": 1
+      }
     },
-    "WET_ASPHALT": {
-      "rolling": { "low": 0.9, "high": 0.36, "textureLengthMeters": 0.3, "textureDepth": 0.12 },
-      "friction": { "roughness": 0.5, "susceptibility": 0.7 }
+    "PACKED_DIRT": {
+      "rolling": {
+        "low": 1,
+        "high": 0.55,
+        "textureLengthMeters": 0.8,
+        "textureDepth": 0.8
+      },
+      "friction": {
+        "roughness": 0.75,
+        "susceptibility": 0.12
+      }
     },
-    "SHOULDER": {
-      "rolling": { "low": 0.85, "high": 0.7, "textureLengthMeters": 0.6, "textureDepth": 0.4 },
-      "friction": { "roughness": 0.65, "susceptibility": 0.4 }
+    "KERB": {
+      "rolling": {
+        "low": 0.85,
+        "high": 0.7,
+        "textureLengthMeters": 0.6,
+        "textureDepth": 0.4
+      },
+      "friction": {
+        "roughness": 0.65,
+        "susceptibility": 0.4
+      }
     },
     "GRASS": {
-      "rolling": { "low": 0.85, "high": 0.12, "textureLengthMeters": 1.4, "textureDepth": 0.45 },
-      "friction": { "roughness": 0.375, "susceptibility": 0.04 }
+      "rolling": {
+        "low": 0.85,
+        "high": 0.12,
+        "textureLengthMeters": 1.4,
+        "textureDepth": 0.45
+      },
+      "friction": {
+        "roughness": 0.375,
+        "susceptibility": 0.04
+      }
     },
     "DIRT": {
-      "rolling": { "low": 1, "high": 0.55, "textureLengthMeters": 0.8, "textureDepth": 0.8 },
-      "friction": { "roughness": 0.75, "susceptibility": 0.12 }
+      "rolling": {
+        "low": 1,
+        "high": 0.55,
+        "textureLengthMeters": 0.8,
+        "textureDepth": 0.8
+      },
+      "friction": {
+        "roughness": 0.75,
+        "susceptibility": 0.12
+      }
     },
     "SAND": {
-      "rolling": { "low": 0.3, "high": 0.8, "textureLengthMeters": 0.12, "textureDepth": 0.2 },
-      "friction": { "roughness": 0.55, "susceptibility": 0.02 }
+      "rolling": {
+        "low": 0.3,
+        "high": 0.8,
+        "textureLengthMeters": 0.12,
+        "textureDepth": 0.2
+      },
+      "friction": {
+        "roughness": 0.55,
+        "susceptibility": 0.02
+      }
     },
     "WATER": {
-      "rolling": { "low": 0.9, "high": 0.72, "textureLengthMeters": 0.3, "textureDepth": 0.12 },
-      "friction": { "roughness": 0.5, "susceptibility": 0.6 }
+      "rolling": {
+        "low": 0.9,
+        "high": 0.72,
+        "textureLengthMeters": 0.3,
+        "textureDepth": 0.12
+      },
+      "friction": {
+        "roughness": 0.5,
+        "susceptibility": 0.6
+      }
     },
     "SNOW": {
-      "rolling": { "low": 0.9, "high": 0.09, "textureLengthMeters": 0.3, "textureDepth": 0.12 },
-      "friction": { "roughness": 0.5, "susceptibility": 0.25 }
+      "rolling": {
+        "low": 0.9,
+        "high": 0.09,
+        "textureLengthMeters": 0.3,
+        "textureDepth": 0.12
+      },
+      "friction": {
+        "roughness": 0.5,
+        "susceptibility": 0.25
+      }
     }
   }
 }

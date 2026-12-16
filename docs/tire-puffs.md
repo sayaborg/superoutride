@@ -115,7 +115,7 @@ Every puff picture is an opaque course image of at most 16 colors with two-level
 
 The pictures are drawn by `npm run puff-pictures` ([Image assets](image-assets.md#drawn-pictures)): nine sizes from
 0.25 m to 4 m, `k` 0 to 8, with two shapes each. Smoke and dust share the cloud shapes `puff-cloud-<k>-a` and `-b`,
-colored by the named palettes `smoke`, `dirt`, `sand`, `verge` and `grass`; spray has the mist `puff-mist-<k>` and the
+colored by the named palettes `smoke`, `dirt`, `sand` and `grass`; spray has the mist `puff-mist-<k>` and the
 drops `puff-drops-<k>`, colored by `spray`.
 
 Opaque pictures follow the original hardware. In MAME's Out Run driver the sprite shadow pen (0xA with the shadow

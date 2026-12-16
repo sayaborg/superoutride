@@ -82,7 +82,8 @@ Each table is found by the instructions that read it, checked word by word (`fin
 
 The road across is its picture's first row in its colors, a band each run of one color over the 704 columns the chip
 draws (`final-lap-2-cross-section`); P lies midway between its edge lines, the row's first two runs of its lightest
-color; the picture's ground, its first column's color, is `SAND`, the rest `ASPHALT`; its edges are the drawn columns',
+color; the picture's ground, its first column's color, is its color's material
+([The ground beside the road](original-road-data.md#the-ground-beside-the-road); MONACO's `ASPHALT` by K's table), the rest `ASPHALT`; its edges are the drawn columns',
 the nearer either side of P (9.15 m), where its colors end. Its two lanes, a and b, are half the road between its edge
 lines' middles.
 
@@ -120,7 +121,7 @@ draws the line as the first row does (its lightest run and the two runs either s
 (0x40 units), its first row's point, the knots that lie straight between others within a micrometre dropped. Under
 its surface its bands, one a material
 (its widest band's colors), left of P go with the left edge line, the outermost's outer side staying at the picture's
-edge, the others stay; the ground (`SAND`) reaches the limits: the outermost band left of P, the ground, keeps its
+edge, the others stay; the ground reaches the limits: the outermost band left of P, the ground, keeps its
 colors to the picture's edge and its material ends at the left limit, inside the picture or beyond it, and right of P,
 where the picture is `ASPHALT` to its edge, the ground lies from the picture's edge to the right limit, material alone.
 The narrowest roads, 8.74 m (lanes of 4.37 m, the road's middle 3.33 m right of P): JAPAN's from 574 m to 942 m and from
@@ -138,8 +139,8 @@ Its scale across is a racing road's ([Length and time](original-road-data.md#4-l
 track where its road is widest, USA's on its picture's first row, is 4.5 lanes, 16.2 m (`TRACK_LANES`, `scaleAcross`).
 That track is 623 road pixels, from its left shoulder's outer edge, where the ground ends (column 32), to its right edge
 line's outer edge (column 655): the right edge line has no shoulder, a pixel of a lighter asphalt and a dark band (to
-column 704) lying beyond it. Its kerbs, red bands on part of a lap either side, are its track's material, `ASPHALT`, as
-its surface is.
+column 704) lying beyond it. Its kerbs, red bands on part of a lap either side, are `KERB` ([Kerbs](original-road-data.md#kerbs)): runs beyond the edge lines, of no
+surface color, that change color along the road.
 The slave makes a road line's zoom its depth over 16 (its 0x1666 and 0x1672), the line 0x87C2C0 over the depth less
 0x15A, and scales an object by 0x1AF26 over the line + 0x15A (its 0x303E and 0x305E), a car's 32-pixel tiles a quarter
 of that apart (its 0x3078 and 0x2C90): a car's pixel is 1.591 road pixels at every depth, and its own car's 57 colored

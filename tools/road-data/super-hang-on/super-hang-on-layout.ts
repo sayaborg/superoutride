@@ -32,7 +32,8 @@ import { riseProfile } from '../shared/rise-profile.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import type { ColorPair, SceneryItem, Section, StripeRate, stripeRates } from './super-hang-on-road.js';
 import type { ScenerySpot } from './super-hang-on-scenery.js';
-import { type EndingFigure, ROAD_MATERIAL, GROUND_MATERIAL } from './super-hang-on-constants.js';
+import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
+import { isKerb, stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
@@ -138,6 +139,8 @@ export interface SuperHangOnCourseInputs {
 
 /** A stretch's colors: its ground's pair and its road's. */
 interface StretchColors {
+  /** Its section's name, `<course> section <n>`, as K's ground table names it. */
+  readonly section: string;
   readonly ground: readonly [number, number];
   readonly road: Section['colors'];
 }
@@ -228,7 +231,11 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   // The colors along the road: each section's from where its sky comes in, mixed from the section before over the change.
   const skyChanges = sections.slice(0, -1).map((_, k) => stationOf(length * k + inputs.transition));
   const stretches = colorStretches(
-    sections.map((section) => ({ ground: section.colors.ground.rgb555, road: section.colors })),
+    sections.map((section, k) => ({
+      section: `${inputs.name} section ${k + 1}`,
+      ground: section.colors.ground.rgb555,
+      road: section.colors,
+    })),
     skyChanges.map((at) => ({ at, length: inputs.change })),
     0,
     end,
@@ -421,7 +428,7 @@ function sectionDocument(
   const xs = inputs.cross;
   const asphalt = xs.edgesOut * unit;
 
-  // The strips: the ground, the sand to the ground's width beyond the lanes, the road's surface, lines, edge bands and
+  // The strips: the ground, its material to the ground's width beyond the lanes, the road's surface, lines, edge bands and
   // centre line, each in its two colors by halves of its period counted from GO, at phase 0 (the original's phase at GO
   // is whatever its runs since power-on left: the conversion's choice).
   const period = inputs.stripe * inputs.metres;
@@ -450,7 +457,7 @@ function sectionDocument(
     under: (c: StretchColors) => readonly [number, number],
     h: 0 | 1,
   ) => shown(t).some((c) => pick(c)[h] !== under(c)[h]);
-  // The ground everywhere, then the sand's material between the boundaries.
+  // The ground everywhere, then its material between the boundaries.
   const ground = (c: StretchColors) => two(c.ground);
   const whole = (pick: (c: StretchColors) => readonly [number, number]) => (c: StretchColors) =>
     [pick(c)[1], pick(c)[1]] as const;
@@ -478,8 +485,20 @@ function sectionDocument(
         ),
       );
   }
-  strips.push(strip(origin, origin + size, boundary('outer-left'), boundary('outer-right'), null, GROUND_MATERIAL));
+  // Its material, each stretch's section's by its two colors (`stageGround`).
+  for (const t of own)
+    strips.push(
+      strip(
+        t.from,
+        t.to,
+        boundary('outer-left'),
+        boundary('outer-right'),
+        null,
+        stageGround('super-hang-on', t.colors.section, 'left', ground(t.colors)),
+      ),
+    );
   // The road: its surface to the edge bands' outer edges, then lines, edge bands and centre line over it.
+  const edgeColors = (c: StretchColors) => two(c.road.edges);
   const features: {
     left: number;
     right: number;
@@ -495,7 +514,7 @@ function sectionDocument(
     ...[-1, 1].map((side) => ({
       left: lateral(side < 0 ? -asphalt : xs.edgesIn * unit),
       right: lateral(side < 0 ? -xs.edgesIn * unit : asphalt),
-      colors: (c: StretchColors) => two(c.road.edges),
+      colors: edgeColors,
       stripe: inputs.stripes.edges,
     })),
     {
@@ -531,6 +550,11 @@ function sectionDocument(
         ),
       );
   }
+  // Its edge bands, outside its lanes, kerbs where their two colors are (`isKerb`): their material.
+  for (const t of own)
+    if (isKerb(two(t.colors.road.edges), surface(t.colors)))
+      for (const f of features.filter((f) => f.colors === edgeColors))
+        strips.push(strip(t.from, t.to, f.left, f.right, null, 'KERB'));
   for (const f of features)
     for (const t of own)
       for (const h of [0, 1] as const)

@@ -5,7 +5,7 @@
  * lanes, strips, objects, gates and sky.
  */
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
-import { groundMaterial } from '../shared/ground-material.js';
+import { stageGround } from '../shared/ground-material.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import { halveRgb555 } from '../../../src/image/rgb555.js';
@@ -606,7 +606,11 @@ function groundStrips(
       strips.push(strip(t.from, t.to, null, lateral(0), ground.left, null));
       strips.push(...changes(t.from, t.to, null, lateral(0), ground.change.left));
     }
-    const material = { left: groundMaterial(ground.left), right: groundMaterial(ground.right) };
+    const stage = stageName(t.colors.stage);
+    const material = {
+      left: stageGround('enduro-racer', stage, 'left', ground.left),
+      right: stageGround('enduro-racer', stage, 'right', ground.right),
+    };
     strips.push(strip(t.from, t.to, boundary('outer-left'), boundary('outer-right'), null, material.right));
     if (material.left !== material.right)
       strips.push(strip(t.from, t.to, boundary('outer-left'), lateral(0), null, material.left));

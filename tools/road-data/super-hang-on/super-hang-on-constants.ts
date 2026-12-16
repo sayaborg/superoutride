@@ -39,5 +39,3 @@ export const SHADOW_PALETTE = 0x3f;
 
 /** The road's material: the ROMs hold none, so K's (2026-10-25). */
 export const ROAD_MATERIAL = 'ASPHALT';
-/** The ground's material beyond the road: the ROMs hold none, so K's (2026-10-25). */
-export const GROUND_MATERIAL = 'SAND';

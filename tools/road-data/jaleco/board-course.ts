@@ -1081,17 +1081,36 @@ export function layBoardCourse(stage: BoardStage) {
                     positionAt,
                   );
               const [left, right] = [fromCentre(road, run.from), fromCentre(road, run.to)];
+              // Whether a run lays its own whole band over the one beneath: its parts that differ are as many as its own.
+              const ownBand = (j: number) => {
+                const differing = stripeParts(all[j]!.colors, base[0]);
+                return differing.length > 0 && 1 + ownParts(all[j]!.colors) <= differing.length;
+              };
+              // Its material where it is not the one beneath: on its own band where it lays one, else laid alone, once
+              // over each run of neighbours of that material that lay none.
+              const bare = (j: number) =>
+                beneath(j) && !ownBand(j) && groundOf(all[j]!.material) === ground && ground !== base[1];
+              let end = k;
+              while (bare(k) && bare(end + 1)) end++;
               const grounding =
-                ground === base[1]
+                !bare(k) || bare(k - 1)
                   ? []
-                  : [stripElement(positionAt(a), positionAt(b), left, right, null, ground) as StripDocument];
+                  : [
+                      stripElement(
+                        positionAt(a),
+                        positionAt(b),
+                        left,
+                        fromCentre(road, all[end]!.run.to),
+                        null,
+                        ground,
+                      ) as StripDocument,
+                    ];
               const differing = stripeParts(colors, base[0]);
-              // Its own strips where they are as few as the parts it differs by.
               const over =
                 differing.length === 0
                   ? []
-                  : 1 + ownParts(colors) <= differing.length
-                    ? bandStrips(colors, null, left, right, a, b, positionAt)
+                  : ownBand(k)
+                    ? bandStrips(colors, ground === base[1] ? null : ground, left, right, a, b, positionAt)
                     : partStrips(differing, left, right, a, b, positionAt);
               return [...under, ...grounding, ...over];
             }
@@ -1281,12 +1300,13 @@ export function layBoardCourse(stage: BoardStage) {
         const [from, to] = side < 0 ? [edge - LIMIT_UNITS, run.to] : [run.from, LIMIT_UNITS - edge];
         const place = (x: number) => (along ? along.place(x) : roadLateral(road, x));
         const color = colors[0];
+        const shown = [...new Set(colors.filter((c): c is number => c !== null))];
         return {
           band: {
             left: bend(mid, centre + from) * ACROSS,
             right: bend(mid, centre + to) * ACROSS,
             colors: [color ?? 0],
-            material: color === null || color === undefined ? stage.clearGround : groundMaterial(color),
+            material: shown.length === 0 ? stage.clearGround : groundMaterial(shown),
           },
           left: place(from),
           right: place(to),
