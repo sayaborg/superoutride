@@ -187,7 +187,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   Sections.
 - **Its lanes** are the town paving's ([its road across](#its-road-across)) over its two roads, each at its own centre
   ([two roads](original-road-data.md#two-roads)), road 1 at its lateral from P wherever it meets P again. Where it never
-  does (VICTORY RUN's from 162,831), the course's lanes are road 2's alone.
+  does (VICTORY RUN's from 162,831), the course's lanes are road 2's alone. Each Section's Link leaves by the course's
+  road's lane, b on the left road and e on the right where the roads part, as CISCO HEAT's
+  ([its lanes](cisco-heat-road-data.md#its-conversion), CHF-9).
 - **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, cut where either road's
   picture changes: road 2's clear runs first, road 1's picture over them, then road 2's own, as MAME draws the second
   road layer over the first at one priority. Each run's colors are its stripes' over 510 positions, the most common laid

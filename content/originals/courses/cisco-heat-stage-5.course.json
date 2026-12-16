@@ -8074,8 +8074,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -50599,8 +50599,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -67873,8 +67873,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -74701,8 +74701,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -76413,7 +76413,7 @@
   "links": [
     {
       "id": "cisco-heat-stage-5-1-cisco-heat-stage-5-2",
-      "from": { "section": "cisco-heat-stage-5-1", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-5-1", "lane": "e" },
       "to": "cisco-heat-stage-5-2"
     },
     {
@@ -76463,7 +76463,7 @@
     },
     {
       "id": "cisco-heat-stage-5-11-cisco-heat-stage-5-12",
-      "from": { "section": "cisco-heat-stage-5-11", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-5-11", "lane": "e" },
       "to": "cisco-heat-stage-5-12"
     },
     {
@@ -76473,12 +76473,12 @@
     },
     {
       "id": "cisco-heat-stage-5-13-cisco-heat-stage-5-14",
-      "from": { "section": "cisco-heat-stage-5-13", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-5-13", "lane": "e" },
       "to": "cisco-heat-stage-5-14"
     },
     {
       "id": "cisco-heat-stage-5-14-cisco-heat-stage-5-15",
-      "from": { "section": "cisco-heat-stage-5-14", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-5-14", "lane": "e" },
       "to": "cisco-heat-stage-5-15"
     }
   ]

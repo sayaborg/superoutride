@@ -13961,8 +13961,8 @@
         { "kind": "lane", "id": "e", "width": 1.8 },
         { "kind": "lane", "id": "f", "width": 3.651429 }
       ],
-      "centerLane": "b",
-      "centerLateral": -0.9,
+      "centerLane": "e",
+      "centerLateral": 0.9,
       "boundaries": [
         {
           "id": "outer-left",
@@ -22564,7 +22564,7 @@
   "links": [
     {
       "id": "big-run-starting-run-1-big-run-starting-run-2",
-      "from": { "section": "big-run-starting-run-1", "lane": "b" },
+      "from": { "section": "big-run-starting-run-1", "lane": "e" },
       "to": "big-run-starting-run-2"
     },
     {

@@ -3448,8 +3448,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -7067,8 +7067,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -175818,7 +175818,7 @@
   "links": [
     {
       "id": "cisco-heat-stage-2-1-cisco-heat-stage-2-2",
-      "from": { "section": "cisco-heat-stage-2-1", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-2-1", "lane": "e" },
       "to": "cisco-heat-stage-2-2"
     },
     {
@@ -175828,7 +175828,7 @@
     },
     {
       "id": "cisco-heat-stage-2-3-cisco-heat-stage-2-4",
-      "from": { "section": "cisco-heat-stage-2-3", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-2-3", "lane": "e" },
       "to": "cisco-heat-stage-2-4"
     },
     {

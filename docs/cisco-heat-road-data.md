@@ -386,7 +386,11 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   them, are laid as its tables give them. All 29 are laid: STAGE 1's 3, STAGE 2's 8, STAGE 3's 12, STAGE 4's 4 and
   STAGE 5's 2.
 - **Its lanes** are its most common picture's ([its road across](#its-road-across)) over its two roads, each at its
-  own centre ([two roads](original-road-data.md#two-roads)).
+  own centre ([two roads](original-road-data.md#two-roads)), the ground between them where they lie apart a lane,
+  as its program lets the car drive it (M 0x6818 to 0x6A62, [its research](research/cisco-heat.md#its-objects)). Each
+  Section's Link leaves by the course's road's lane (CHF-9, BIG RUN's alike): b on the left road, e on the right,
+  where the roads part (`courseLane`, road 1's side there the side it lies farthest from P); each Section's centre
+  lane is the lane the Link before it leaves by.
 - **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, road 2's over road 1's,
   as MAME draws the second road layer over the first at one priority, its pen 15 clear: road 1's runs are left out
   only where road 2's picture paints them at every station of a stretch of strips, each road's centre taken at the
