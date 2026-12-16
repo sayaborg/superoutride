@@ -225,7 +225,7 @@ of grade. Its heights are a 3D road's ([Profile from the original's
 screen](original-road-data.md#profile-from-the-originals-screen)): times one factor, f = its lens ratio 266 ÷ 240 =
 1.108 (K, 2026-12-06; it was 0.998, the limit over 10 units' 30.05 %). The [vertical
 curves](original-road-data.md#vertical-curves) then bend its records' ends; courses C's and D's 33.3 % (10 units) at
-16,894 m, 74 m long, comes out of them at 28.3 %, so the limit moves none of its heights. Where a course
+16,894 m, 74 m long, comes out of them at 27.2 %, so the limit moves none of its heights. Where a course
 crosses itself (`crossings`) its report gives each crossing's passages' heights apart before the curves, the
 original's (the program's sum of a grade a step) times f, and how far the curves move each passage.
 
