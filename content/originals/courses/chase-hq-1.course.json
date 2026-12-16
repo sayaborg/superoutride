@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "STAGE 1",
   "entry": "chase-hq-1-1",
   "maxLaps": 1,
@@ -1371,6 +1371,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -7008,6 +7009,7 @@
           "transition": 59.264718
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -7799,6 +7801,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -14243,6 +14246,7 @@
           "transition": 29.632359
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -19079,6 +19083,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -20189,6 +20194,7 @@
           "transition": 82.970605
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -21095,6 +21101,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -24623,6 +24630,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -25248,6 +25256,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -26467,6 +26476,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -26999,6 +27009,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -28180,6 +28191,7 @@
           "transition": 121.120767
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -29176,6 +29188,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -31205,6 +31218,7 @@
           "transition": 29.632359
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -32987,6 +33001,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -34869,6 +34884,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -43448,6 +43464,7 @@
           "transition": 29.632359
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -44503,6 +44520,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -45736,6 +45754,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -46598,6 +46617,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -47625,6 +47645,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -48609,6 +48630,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -50218,6 +50240,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -51692,6 +51715,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -54056,6 +54080,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -55396,6 +55421,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -61588,6 +61614,7 @@
           "transition": 23.705887
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -63240,6 +63267,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -64504,6 +64532,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -65142,6 +65171,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "TURBO OUTRUN SEC.4",
   "entry": "oklahoma-city",
   "maxLaps": 1,
@@ -18242,6 +18242,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -19749,6 +19750,7 @@
           "transition": 288
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -37086,30 +37088,12 @@
         },
         {
           "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c116", "offset": -0.954895 },
-          "lateral": 6.783068,
-          "groundOffset": 0.26601,
-          "body": null
-        },
-        {
-          "kind": "sprite",
           "image": "toutrun-26d50-mirrored",
           "palette": "p176",
           "at": { "joint": "c116", "offset": -0.954895 },
           "lateral": 17.111343,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 3.922759, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c116", "offset": 1.020413 },
-          "lateral": 10.064447,
-          "groundOffset": 0.26601,
-          "body": null
         },
         {
           "kind": "sprite",
@@ -37131,279 +37115,12 @@
         },
         {
           "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c116", "offset": 2.995722 },
-          "lateral": -10.167895,
-          "groundOffset": 0.26601,
-          "body": null
-        },
-        {
-          "kind": "repeat",
-          "every": 28.049382,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 4.971031 },
-              "lateral": -14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 7.901234,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 43.094488 },
-              "lateral": -14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -41.067351 },
-              "lateral": -14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
           "image": "toutrun-277dc-mirrored",
           "palette": "p176",
           "at": { "joint": "c116", "offset": 4.971031 },
           "lateral": 16.535172,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 4.766897, "movable": null }]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098766,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 6.946339 },
-              "lateral": 17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 24.921648 },
-              "lateral": 17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 43.094488 },
-              "lateral": 17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -39.092042 },
-              "lateral": 17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074075,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -21.116734 },
-              "lateral": 17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 28.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 6.946339 },
-              "lateral": -17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 45.069796 },
-              "lateral": -17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -39.092042 },
-              "lateral": -17.329655,
-              "groundOffset": 7.980296,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c117", "offset": -19.141425 },
-          "lateral": -17.329655,
-          "groundOffset": 7.980296,
-          "body": null
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 8.921648 },
-              "lateral": 7.001379,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 26.896957 },
-              "lateral": 7.001379,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 45.069796 },
-              "lateral": 7.001379,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074075,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -37.116734 },
-              "lateral": 7.001379,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c117", "offset": -9.067351 },
-          "lateral": 7.001379,
-          "groundOffset": 0.26601,
-          "body": null
         },
         {
           "kind": "sprite",
@@ -37415,79 +37132,6 @@
           "body": [{ "across": 0, "width": 3.922759, "movable": null }]
         },
         {
-          "kind": "repeat",
-          "every": 18.172839,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 10.896957 },
-              "lateral": 10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098766,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 38.946339 },
-              "lateral": 10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -45.017968 },
-              "lateral": 10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -25.067351 },
-              "lateral": 10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c117", "offset": -7.092042 },
-          "lateral": 10.17931,
-          "groundOffset": 0.26601,
-          "body": null
-        },
-        {
           "kind": "sprite",
           "image": "toutrun-277dc-mirrored",
           "palette": "p176",
@@ -37495,143 +37139,6 @@
           "lateral": -18.124138,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 4.766897, "movable": null }]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 12.872265 },
-              "lateral": -10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 31.045105 },
-              "lateral": -10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098766,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 50.995722 },
-              "lateral": -10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -33.166116 },
-              "lateral": -10.17931,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee",
-          "palette": "p349",
-          "at": { "joint": "c117", "offset": -5.116734 },
-          "lateral": -10.17931,
-          "groundOffset": 0.26601,
-          "body": null
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 12.872265 },
-              "lateral": 14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 31.045105 },
-              "lateral": 14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 50.995722 },
-              "lateral": 14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -23.092042 },
-              "lateral": 14.946207,
-              "groundOffset": 0.26601,
-              "body": null
-            }
-          ]
         },
         {
           "kind": "sprite",
@@ -37659,79 +37166,6 @@
           "lateral": 17.329655,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 3.922759, "movable": null }]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 18.995722 },
-              "lateral": -6.206897,
-              "groundOffset": 4.522167,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098766,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c116", "offset": 38.946339 },
-              "lateral": -6.206897,
-              "groundOffset": 4.522167,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -45.017968 },
-              "lateral": -6.206897,
-              "groundOffset": 4.522167,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-260ee-mirrored",
-              "palette": "p349",
-              "at": { "joint": "c117", "offset": -27.042659 },
-              "lateral": -6.206897,
-              "groundOffset": 4.522167,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "toutrun-260ee-mirrored",
-          "palette": "p349",
-          "at": { "joint": "c117", "offset": -7.092042 },
-          "lateral": -6.206897,
-          "groundOffset": 4.522167,
-          "body": null
         },
         {
           "kind": "sprite",
@@ -50799,6 +50233,16 @@
           "transition": 288
         }
       ],
+      "weather": [
+        {
+          "start": { "joint": "c116", "offset": -0.954895 },
+          "end": { "joint": "c117", "offset": -5.116734 },
+          "falling": "snow",
+          "wind": "none",
+          "images": ["toutrun-260ee"],
+          "palette": "p349"
+        }
+      ],
       "gates": [
         {
           "kind": "checkpoint",
@@ -57088,6 +56532,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -70614,6 +70059,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -81240,6 +80686,7 @@
           "transition": 288
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -119597,6 +119044,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

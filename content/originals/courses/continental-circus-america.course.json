@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "AMERICA",
   "entry": "continental-circus-america-1",
   "maxLaps": 1,
@@ -2304,6 +2304,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -11243,6 +11244,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -20248,6 +20250,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

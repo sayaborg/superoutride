@@ -162,6 +162,7 @@ export function layRoad(options: RoadLayout): {
         walls: [],
         sprites: repeated(parts.sprites ?? []),
         environments: parts.environments,
+        weather: [],
         gates: [
           ...(first ? [startGate(positionAt, options.grids)] : []),
           ...sectionGates(stations, from, options.checkpoints, finish),

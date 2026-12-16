@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "VICTORY RUN",
   "entry": "big-run-victory-run-1",
   "maxLaps": 1,
@@ -7678,6 +7678,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -9706,6 +9707,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -10823,6 +10825,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

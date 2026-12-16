@@ -10,6 +10,7 @@ import type { StripMaterial } from '../strip-material.js';
 import type { CourseBarrierLine } from '../course-barriers.js';
 import type { CourseGround } from '../course-ground.js';
 import type { CourseObject } from '../course-objects.js';
+import type { CourseWeather } from '../course-weather.js';
 
 /** A ground's colors from `beyond` metres ahead of the camera, as `CompiledSection`'s own. */
 export interface StripDepthGround {
@@ -37,6 +38,8 @@ export interface CompiledSection {
   readonly lanes: CompiledLanes;
   readonly height: ProfileReader;
   readonly renderHeight: ProfilePolylineReader;
+  /** The weather stretches, in order and apart; clear between them. */
+  readonly weather: readonly CourseWeather[];
   readonly material: StripMaterial;
   /** The lines vehicles cannot cross: solid walls and the course limits. */
   readonly barriers: readonly CourseBarrierLine[];

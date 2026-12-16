@@ -624,6 +624,7 @@ function sectionDocument(
         ),
     ),
     environments,
+    weather: [],
     gates,
   };
 }

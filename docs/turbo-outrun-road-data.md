@@ -270,8 +270,8 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   where x ≥ 0, but from road 0's where the original's road width (straight between its points) was wider than 280
   (the word at 0x1DE04) as it came out.
 - **Height.** Its y road units, half of them for a half-scale kind (its flags' bit 0), 15/14 of them up.
-- **Picture.** Its kind's size list, but the walkers' (routines 0x34, 0x38) and routine 0x60's the first of their frame
-  lists (0x8A0E, 0x92E4); a pixel of its largest size 2 road units, a half-scale kind's 1; mirrored by its flags' bit 0;
+- **Picture.** Its kind's size list, but the walkers' (routines 0x34, 0x38) the first of their frame list (0x8A0E); a
+  pixel of its largest size 2 road units, a half-scale kind's 1; mirrored by its flags' bit 0;
   in its kind's palette, a blinking kind's (0x2C, 0x30, 0x40, 0x44) as its record has it. A board stands on its
   routine's anchor by [the sprites' rules](original-road-data.md#pictures-from-the-extract), its pen 10 transparent
   where its kind shades and a color else, and across at the middle of its kind's hit extents.
@@ -328,6 +328,31 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   2 road units, then `-mirrored` and `-unshaded` as shown (`pictureNames`): its largest size's pixels onto its texel grid by [chosen
   lines](original-road-data.md#chosen-lines), in every palette it is shown in (`p<palette>`, the lowest its default).
   Published with the strips' boards by the [rules of the originals](original-road-data.md#rules-of-the-originals).
+
+### Weather
+
+What falls is no object (K, 2026-12-16): the items of routines 0x58 (snow), 0x5C (what the wind drives across the road)
+and 0x60 (rain) make stretches of [weather](content-and-gameplay.md#weather) (`turboOutrunPlacements`,
+`turbo-outrun-weather`), placed in the [read account](#turbo-outruns-read-account) as stretches. Each kind's items,
+where they come to the car as any object's do, make one stretch from the first to the last, two where they lie more
+than 100 m apart (`WEATHER_GAP`); where two overlap, the shorter holds its positions and the longer is cut about it; where two lie
+less than 100 m apart, the longer reaches to the shorter, so that no clear sky lies between; and a stretch is cut at
+its Sections' ends. 0x58 is snow and 0x60 rain without wind; 0x5C's wind is across the road, and
+whether it drives snow or sand is K's table's, the audit's reading of the palettes for K to confirm in DEV (kind 278,
+palette 349: snow; kind 277, palette 239: sand). A particle
+shows its kind's picture, the size list 0x260EE, in its kind's palette, standing on its bottom edge; rain, as a drop
+lands, the four frames of its splash at 0x92E4 (a long each, a size: 0x25194, 0x2518A, 0x25180, 0x25176), which the
+original shows within 0x20 of the ground. Where and what falls is the original's; how the particles move is the
+weather's own ([Weather](content-and-gameplay.md#weather)).
+
+| Stage                      | Stretch (m into the stage) | Falls | Wind   | Kind | Items |
+| -------------------------- | -------------------------- | ----- | ------ | ---- | ----- |
+| WASHINGTON D.C. (course 1) | 241.3–517.7                | rain  | none   | 279  | 105   |
+| PITTSBURGH (course 1)      | 199.3–539.6                | snow  | none   | 276  | 233   |
+| PITTSBURGH (course 1)      | 539.6–737.9                | snow  | across | 278  | 162   |
+| PITTSBURGH (course 1)      | 737.9–1,058.3              | snow  | none   | 276  | 243   |
+| ATLANTA (course 2)         | 1,701.3–2,079.8            | sand  | across | 277  | 262   |
+| DENVER (course 4)          | 599.9–697.8                | snow  | none   | 276  | 72    |
 
 ### Things of several pieces
 
@@ -467,7 +492,8 @@ data](original-road-data.md#shared-constants)'s.
 | `STRIP_A`, `STRIP_B`, `FAR`                                                  | 0x0C–0x14, 9 sizes; 0x18–0x20, 16; 9 | the strips' routines' size families, OUTRUN's ([Strips](#turbo-outruns-strips))                                                                                                                            |
 | `STRIP_ANCHORS`                                                              | by routine                           | each strip routine's anchor as it sets it, encrypted (0x6716, 0x6840, 0x685C, 0x6D82)                                                                                                                      |
 | `ON_ROAD`, `ON_ROAD_ROUTINES`, `ON_ROAD_ANCHOR`, `STANDING_ANCHOR`           | 0x08, 0x4C, 0x50; 4; 8               | the routines drawing on the road and their top edge's anchor, encrypted (0x6572, 0x62A4, 0x63A8; K, 2026-10-25), what stands on its bottom edge (K, 2026-10-26)                                            |
-| `FRAME_LISTS`                                                                | 0x34, 0x38: 0x8A0E; 0x60: 0x92E4     | the routines whose picture is a frame list's first                                                                                                                                                         |
+| `FRAME_LISTS`                                                                | 0x34, 0x38: 0x8A0E                   | the routines whose picture is a frame list's first                                                                                                                                                         |
+| `WEATHER_ROUTINES`, `RAIN`, `RAIN_FRAMES`, `RAIN_FRAME_COUNT`, `WEATHER_GAP` | 0x58, 0x5C, 0x60; 0x92E4, 4; 100 m   | what falls ([Weather](#weather)): snow, what the wind drives, rain, encrypted (M 0x6C12, 0x6AAA, 0x6968); rain's splash; the gap that parts two stretches, K's (2026-12-16)                                |
 | `GIRL`, `SIGN`, `GIRL_FRAMES`, `GIRL_FRAME_COUNT`, `ONE_TO_ONE`              | 0x64; 0x68; 0x8FCE, 16; line 254     | STAGE UP!'s and GOAL!'s girl and sign, drawn 1:1 from line 254                                                                                                                                             |
 | `SOLID`, `THROWN`                                                            | classes 0 and 1; 3 and 11–17         | the collision classes whose objects on the ground have a body, and those thrown or broken, without one until K decides (handlers at 0x728C, 0x7348)                                                        |
 | `START_MOTION`                                                               | each leg's                           | what the countdown's motion (the routine at 0x5446) makes of the start figures' records by its last tick, mirroring and pixels (rounded as the run gave them), encrypted: the run's values (K, 2026-11-01) |

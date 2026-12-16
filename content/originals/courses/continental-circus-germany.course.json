@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "GERMANY",
   "entry": "continental-circus-germany-1",
   "maxLaps": 1,
@@ -8450,6 +8450,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -17250,6 +17251,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

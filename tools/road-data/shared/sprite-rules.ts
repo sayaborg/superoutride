@@ -102,6 +102,13 @@ export function partsOnGrid(picture: ExtractPicture, body: Uint8Array, across: n
 export const liesBelowGround = (foot: number, height: number) => foot < 0 && foot + height <= 0;
 
 let table: ReadonlyMap<string, TableEntry> | undefined;
+let kinds: ReadonlyMap<string, KindEntry> | undefined;
+
+/** K's judgement of a kind where the ROM alone does not decide what falls (`falling`), with its reason. */
+export interface KindEntry {
+  readonly falling: 'snow' | 'sand';
+  readonly reason: string;
+}
 
 /**
  * A picture's key in K's table: its board's or image's name less what it is drawn as (mirrored, flipped, unshaded),
@@ -112,12 +119,10 @@ export const tableKey = (name: string) => name.replace(/(-(mirrored|flipped|unsh
 /** K's table (`sprite-table.json`), admitted once: an entry an extract picture's id, its judgements and its reason. */
 export function spriteTable(): ReadonlyMap<string, TableEntry> {
   if (table) return table;
-  const file = '/tools/road-data/shared/sprite-table.json';
-  const document: unknown = JSON.parse(readFileSync(new URL('./sprite-table.json', import.meta.url), 'utf8'));
-  requireInput(isRecord(document) && isRecord(document.pictures), file, 'Its shape');
+  const document = tableDocument();
   const entries = new Map<string, TableEntry>();
   for (const [id, entry] of Object.entries(document.pictures)) {
-    const path = `${file}/pictures/${id}`;
+    const path = `${TABLE_FILE}/pictures/${id}`;
     requireInput(isRecord(entry) && typeof entry.reason === 'string' && entry.reason !== '', path, 'A reason');
     const flags = ['lies', 'standsOnBottom', 'noBody', 'keepsShadow', 'takesShadow'];
     requireInput(
@@ -137,6 +142,41 @@ export function spriteTable(): ReadonlyMap<string, TableEntry> {
     entries.set(id, Object.freeze(entry as unknown as TableEntry));
   }
   return (table = entries);
+}
+
+/** K's table's kinds, admitted once: an entry `<original's picture prefix>-<kind>`, what falls and its reason. */
+export function kindTable(): ReadonlyMap<string, KindEntry> {
+  if (kinds) return kinds;
+  const entries = new Map<string, KindEntry>();
+  for (const [id, entry] of Object.entries(tableDocument().kinds)) {
+    const path = `${TABLE_FILE}/kinds/${id}`;
+    requireInput(
+      isRecord(entry) &&
+        Object.keys(entry).sort().join() === 'falling,reason' &&
+        (entry.falling === 'snow' || entry.falling === 'sand') &&
+        typeof entry.reason === 'string' &&
+        entry.reason !== '',
+      path,
+      'What falls, snow or sand, and a reason',
+    );
+    entries.set(id, Object.freeze(entry as unknown as KindEntry));
+  }
+  return (kinds = entries);
+}
+
+const TABLE_FILE = '/tools/road-data/shared/sprite-table.json';
+/** K's table's document, its pictures and its kinds. */
+function tableDocument(): { readonly pictures: Record<string, unknown>; readonly kinds: Record<string, unknown> } {
+  const document: unknown = JSON.parse(readFileSync(new URL('./sprite-table.json', import.meta.url), 'utf8'));
+  requireInput(
+    isRecord(document) &&
+      Object.keys(document).sort().join() === 'about,kinds,pictures' &&
+      isRecord(document.pictures) &&
+      isRecord(document.kinds),
+    TABLE_FILE,
+    'Its shape',
+  );
+  return document as { pictures: Record<string, unknown>; kinds: Record<string, unknown> };
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

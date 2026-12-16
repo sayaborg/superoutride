@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "LE MANS",
   "entry": "wec-le-mans-24-le-mans-1",
   "maxLaps": 1,
@@ -672,6 +672,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -4041,6 +4042,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -5196,6 +5198,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -9250,6 +9253,7 @@
           "transition": 3496.77037
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -11706,6 +11710,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -14940,6 +14945,7 @@
           "transition": 3394.37037
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -16095,6 +16101,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -20248,6 +20255,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -22803,6 +22811,7 @@
           "transition": 2787.274074
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -26037,6 +26046,7 @@
           "transition": 3394.37037
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -27192,6 +27202,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -31345,6 +31356,7 @@
           "transition": 3496.77037
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -34898,6 +34910,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

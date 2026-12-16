@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "ITALY",
   "entry": "italy-1",
   "maxLaps": 4,
@@ -6158,6 +6158,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -20941,6 +20942,7 @@
           "transition": 628.359383
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

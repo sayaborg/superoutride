@@ -97,12 +97,30 @@ export const ON_ROAD = 0x08;
 export const ON_ROAD_ROUTINES: readonly number[] = [ON_ROAD, 0x4c, 0x50];
 export const ON_ROAD_ANCHOR = 4;
 export const STANDING_ANCHOR = 8;
-/** Routines whose picture is the first of a frame list, not their kind's: the walkers' (0x34, 0x38) and 0x60's. */
+/** Routines whose picture is the first of a frame list, not their kind's: the walkers' (0x34, 0x38). */
 export const FRAME_LISTS: ReadonlyMap<number, number> = new Map([
   [0x34, 0x8a0e],
   [0x38, 0x8a0e],
-  [0x60, 0x92e4],
 ]);
+/**
+ * The routines of what falls ([Weather](../../../docs/turbo-outrun-road-data.md#weather)), each a stage's stretch of
+ * weather where its items come to the car, not an object: 0x58 snow, 0x5C what the wind drives across the road (snow or
+ * sand by its kind, K's table), 0x60 rain. What falls shows its kind's picture (the size list 0x260EE); rain, within
+ * 0x20 of the ground, the four frames of its splash in turn, the list at 0x92E4 (a long each, a size).
+ */
+export const WEATHER_ROUTINES: ReadonlyMap<
+  number,
+  { readonly falling?: 'rain' | 'snow'; readonly wind: 'none' | 'across' }
+> = new Map([
+  [0x58, { falling: 'snow', wind: 'none' }],
+  [0x5c, { wind: 'across' }],
+  [0x60, { falling: 'rain', wind: 'none' }],
+]);
+export const RAIN = 0x60;
+export const RAIN_FRAMES = 0x92e4;
+export const RAIN_FRAME_COUNT = 4;
+/** Items of one weather routine and kind further apart than this (metres) are two stretches. */
+export const WEATHER_GAP = 100;
 /** The girl (0x64) and her sign (0x68) of STAGE UP! and GOAL!, drawn over the screen. */
 export const GIRL = 0x64;
 export const SIGN = 0x68;

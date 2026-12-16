@@ -15,6 +15,8 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   boundaries: 32,
   knots: 1024,
   environmentKnots: 256,
+  weatherStretches: 64,
+  weatherImages: 8,
   lanes: 64,
   spritePlacements: 16384,
   stripElements: 2048,

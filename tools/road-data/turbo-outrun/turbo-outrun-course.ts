@@ -67,6 +67,7 @@ import {
   GROUND_MATERIAL,
 } from './turbo-outrun-constants.js';
 import { isDip, turboOutrunPlacements, type PlacedObject } from './turbo-outrun-objects.js';
+import { weatherStretches, type WeatherStretch } from './turbo-outrun-weather.js';
 import { lineAhead } from '../out-run-hardware/object-approach.js';
 import {
   lineDistances,
@@ -92,10 +93,11 @@ import {
   type CourseGateDocument,
   type LaneDocument,
   type SectionDocument,
+  type WeatherDocument,
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 70;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 71;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -245,7 +247,9 @@ export function turboOutrunCourses(set: RomSet) {
       clock,
     });
     if (placing.placed.some((o) => o.g >= layout.total)) throw contractUnmet("An object stands past the course's end");
-    return { leg, layout, placing, stretches, skies, checkpoints, finish };
+    // What falls, as stretches of weather.
+    const weather = weatherStretches(programs.main, placing.weather, positionMetres(clock));
+    return { leg, layout, placing, weather, stretches, skies, checkpoints, finish };
   });
 
   // Each leg's things of several pieces, planned over every leg, then joined leg by leg, their pictures built once
@@ -260,7 +264,10 @@ export function turboOutrunCourses(set: RomSet) {
         throw contractUnmet(`A thing of several pieces at ${from} crosses a Section of leg ${leg.leg + 1}`);
     return { ...leg, placed };
   });
-  const uses = laid.flatMap(({ placed }) => placed.filter((o) => !o.joined).map((o) => o.use));
+  const uses = laid.flatMap(({ placed, weather }) => [
+    ...placed.filter((o) => !o.joined).map((o) => o.use),
+    ...weather.flatMap((w) => w.uses),
+  ]);
   const nameOf = pictureNames(uses);
   // Every board but a strip's that does not loop, which reaches to the scenery's reach across every leg: how far the
   // pictures on the ground reach beyond the outermost lanes, a strip by its nearest picture.
@@ -282,7 +289,7 @@ export function turboOutrunCourses(set: RomSet) {
   const pictures = boards.map(({ name, width, image }) => ({ name, width: width!, image: image! }));
   const colored = new Map(boards.map((b) => [b.name, b.colored]));
 
-  const courses = laid.map(({ leg, layout, placing, placed, stretches, skies, checkpoints, finish }) => {
+  const courses = laid.map(({ leg, layout, placing, placed, weather, stretches, skies, checkpoints, finish }) => {
     const { pieces } = layout;
     /** The leg's course with `profile` its heights. */
     const write = (profile: Profile) =>
@@ -296,6 +303,7 @@ export function turboOutrunCourses(set: RomSet) {
             beyond,
             nameOf,
             objects: placed.filter((o) => o.g >= piece.from && (o.g < piece.to || i === pieces.length - 1)),
+            weather,
             first: i === 0,
             last: i === pieces.length - 1,
             stretches,
@@ -310,11 +318,29 @@ export function turboOutrunCourses(set: RomSet) {
         ),
         chainLinks(pieces, CENTRE_LANE),
       );
+    const metres = positionMetres(layout.clock);
     return {
       id: courseId(leg),
       document: write(layout.profile),
       layout,
       placing: placing.report,
+      // Each stretch of weather: its stations, what falls, the wind, its kind and its items.
+      weather: weather.map((w) => ({
+        from: round1(layout.station(w.from)),
+        to: round1(layout.station(w.to)),
+        stage: (() => {
+          const at = [...layout.course].reverse().find((c) => c.start <= w.from)!;
+          return {
+            name: at.stage.name,
+            from: round1((w.from - at.start) * metres),
+            to: round1((w.to - at.start) * metres),
+          };
+        })(),
+        falling: w.falling,
+        wind: w.wind,
+        kind: w.kind,
+        items: w.items,
+      })),
       dip: { ...DIP, ...layout.mounds },
     };
   });
@@ -354,6 +380,8 @@ interface SectionContext {
   /** The leg's heights. */
   readonly profile: Profile;
   readonly objects: readonly PlacedObject[];
+  /** The leg's stretches of weather. */
+  readonly weather: readonly WeatherStretch[];
   /** Each picture's colored columns' width (`coloredColumns`), metres, by name: a body's most. */
   readonly colored: ReadonlyMap<string, number>;
   /** How far SAND reaches beyond the outermost lanes, metres. */
@@ -406,6 +434,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
     walls: [],
     sprites: sectionSprites(context, frame),
     environments: sectionEnvironments(context, frame),
+    weather: sectionWeather(context, frame),
     gates: sectionGateDocuments(context, frame),
   };
 }
@@ -637,6 +666,23 @@ function sectionSprites(context: SectionContext, frame: SectionFrame) {
   );
 }
 
+/** A Section's weather: each stretch of the leg's within it, cut at its ends, its particle's pictures in its palette. */
+function sectionWeather(context: SectionContext, frame: SectionFrame): WeatherDocument[] {
+  const { from, to } = frame.piece;
+  const at = (g: number) => frame.stations.at(frame.stationOf(g));
+  return context.weather
+    .map((w) => ({ w, a: Math.max(w.from, from), b: Math.min(w.to, to) }))
+    .filter(({ a, b }) => frame.stationOf(b) - frame.stationOf(a) > WRITTEN_SLACK)
+    .map(({ w, a, b }) => ({
+      start: at(a),
+      end: at(b),
+      falling: w.falling,
+      wind: w.wind,
+      images: w.uses.map(context.nameOf),
+      palette: paletteName(w.uses[0]!.palette),
+    }));
+}
+
 /**
  * A Section's skies: the one shown at its start, and each that comes in within it, facing as the original's heading 0
  * does in the Section's frame.
@@ -746,7 +792,7 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
     report: {
       conversion: TURBO_OUTRUN_CONVERSION_VERSION,
       kmh: built.kmh,
-      courses: built.courses.map(({ id, layout, placing, dip }, k) => {
+      courses: built.courses.map(({ id, layout, placing, weather, dip }, k) => {
         const { width } = layout;
         const arcs = layout.plan.elements.filter((s) => s.turn !== 0);
         const radius = (s: (typeof arcs)[number]) =>
@@ -777,6 +823,7 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
           tightest: { at: round1(tightest.from), radius: round1(radius(tightest)) },
           ...gradeReport(layout.heights, layout.screenProfile, layout.overlaps),
           objects: placing,
+          weather,
           dip: Object.fromEntries(Object.entries(dip).map(([key, v]) => [key, round3(v)])),
         };
       }),

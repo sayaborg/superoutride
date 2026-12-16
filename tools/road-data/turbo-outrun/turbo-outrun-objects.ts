@@ -37,6 +37,7 @@ import {
   ONE_TO_ONE,
   SOLID,
   THROWN,
+  WEATHER_ROUTINES,
 } from './turbo-outrun-constants.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { readKind, readSizeList } from './turbo-outrun-sprites.js';
@@ -67,12 +68,20 @@ export interface PlacedObject {
   };
 }
 
+/** An item of what falls where it comes to the car: its course position and its kind. */
+export interface WeatherItem {
+  readonly g: number;
+  readonly kind: number;
+}
+
 /** The start figures' places in the sprite list, after every object's: they stand in no slot. */
 const FIGURES_ORDER = 1 << 30;
 
 /** What the placing reports. */
 export interface PlacingReport {
   readonly placed: number;
+  /** The items of what falls, made into stretches of weather, not objects. */
+  readonly weather: number;
   readonly start: { readonly passing: number; readonly sized: number };
   readonly figures: number;
   readonly girls: number;
@@ -91,7 +100,8 @@ export interface PlacingReport {
  * The objects on leg `leg`'s course: `objects` from the scenery model, each stage's from its course position
  * `start(stage)`, by the road width `width` (units, by course position, straight between the original's points), which
  * their laterals follow and by which the roads are apart for one as it comes out;
- * with the leg's start figures and the runs' stops, and those of `objects` below the road (`belowGround`).
+ * with the leg's start figures and the runs' stops, and those of `objects` below the road (`belowGround`); and the items
+ * of what falls where they come to the car (`weather`), which are no objects.
  */
 export function turboOutrunPlacements(
   main: Uint8Array,
@@ -105,8 +115,9 @@ export function turboOutrunPlacements(
     readonly ahead: (line: number) => number;
     readonly clock: ProgramClock;
   },
-): { placed: PlacedObject[]; report: PlacingReport; belowGround: StandingObject[] } {
+): { placed: PlacedObject[]; weather: WeatherItem[]; report: PlacingReport; belowGround: StandingObject[] } {
   const { width } = inputs;
+  const weather: WeatherItem[] = [];
   const { rightFromLeftWidth } = readConstants(main);
   const placed: PlacedObject[] = [];
   const belowGround: StandingObject[] = [];
@@ -125,6 +136,10 @@ export function turboOutrunPlacements(
 
   for (const o of inputs.objects) {
     const kind = readKind(main, o.item.kind);
+    if (WEATHER_ROUTINES.has(kind.routine)) {
+      weather.push({ g: inputs.start(o.stage) + o.position, kind: o.item.kind });
+      continue;
+    }
     const strip = [STRIP_A, STRIP_B].find((f) => kind.routine >= f.from && kind.routine <= f.to);
     if (strip || kind.routine === FAR_STRIP) {
       placed.push(stripPiece(o, kind, strip, inputs));
@@ -235,9 +250,11 @@ export function turboOutrunPlacements(
   }
   return {
     placed,
+    weather,
     belowGround,
     report: {
       placed: placed.length,
+      weather: weather.length,
       start,
       figures,
       girls,

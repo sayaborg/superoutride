@@ -23,6 +23,7 @@ type CourseDiagnosticCode =
   | 'invalid_appearance'
   | 'invalid_placement'
   | 'invalid_gate'
+  | 'invalid_weather'
   | 'invalid_rules';
 
 /** The shared admission diagnostic, with the course's semantic codes. */

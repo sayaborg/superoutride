@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "MONACO",
   "entry": "monaco-1",
   "maxLaps": 4,
@@ -19761,6 +19761,7 @@
           "transition": 42.700567
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -31924,6 +31925,7 @@
           "transition": 230.833188
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

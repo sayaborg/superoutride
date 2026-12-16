@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 63,
+  "version": 64,
   "name": "OUTRUN A",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -20982,6 +20982,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "start",
@@ -23082,6 +23083,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -28409,6 +28411,7 @@
           "transition": 260.444444
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "parting",
@@ -29542,6 +29545,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -44570,6 +44574,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -53712,6 +53717,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -58199,6 +58205,7 @@
           "transition": 260.444444
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "parting",
@@ -59052,6 +59059,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -72278,6 +72286,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -82213,6 +82222,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -85200,6 +85210,7 @@
           "transition": 260.444444
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "parting",
@@ -86098,6 +86109,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -100053,6 +100065,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -106060,6 +106073,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -110444,6 +110458,7 @@
           "transition": 260.444444
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "parting",
@@ -111748,6 +111763,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -123706,6 +123722,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "checkpoint",
@@ -130889,6 +130906,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -134042,6 +134060,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": []
     },
     {
@@ -140545,6 +140564,7 @@
           "transition": 0
         }
       ],
+      "weather": [],
       "gates": [
         {
           "kind": "finish",

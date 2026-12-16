@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 63;
+export const COURSE_DOCUMENT_VERSION = 64;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -138,6 +138,24 @@ export interface EnvironmentDocument {
   /** Metres from the knot over which its background replaces the one before it; 0 at once, as a window's must be. */
   readonly transition: number;
 }
+/** What falls in a weather stretch ([Weather](../../docs/content-and-gameplay.md#weather)). */
+export const WEATHER_FALLING = Object.freeze(['rain', 'snow', 'sand'] as const);
+export type WeatherFalling = (typeof WEATHER_FALLING)[number];
+/** The wind in a weather stretch: none, or across the road from its left to its right. */
+export const WEATHER_WIND = Object.freeze(['none', 'across'] as const);
+export type WeatherWind = (typeof WEATHER_WIND)[number];
+/**
+ * A stretch of the Section from `start` to `end` in one weather: what falls, the wind, and its particle's pictures in
+ * `palette`, the first as it falls and any after it in turn as it lands.
+ */
+export interface WeatherDocument {
+  readonly start: CoursePosition;
+  readonly end: CoursePosition;
+  readonly falling: WeatherFalling;
+  readonly wind: WeatherWind;
+  readonly images: readonly string[];
+  readonly palette: string;
+}
 export interface SpriteDocument {
   readonly kind: 'sprite';
   readonly image: string;
@@ -223,6 +241,8 @@ export interface SectionDocument {
   readonly walls: readonly WallDocument[];
   readonly sprites: readonly RepeatElement<SpriteDocument>[];
   readonly environments: readonly RepeatElement<EnvironmentDocument>[];
+  /** The Section's weather stretches, in order and apart; where none lies the weather is clear. */
+  readonly weather: readonly WeatherDocument[];
   readonly gates: readonly CourseGateDocument[];
 }
 
@@ -575,6 +595,20 @@ function environment(value: unknown, path: string): EnvironmentDocument {
     transition,
   });
 }
+function weather(value: unknown, path: string): WeatherDocument {
+  const w = readRecord(value, path, ['start', 'end', 'falling', 'wind', 'images', 'palette']);
+  return Object.freeze({
+    start: position(w.start, `${path}/start`),
+    end: position(w.end, `${path}/end`),
+    falling: readEnum(w.falling, WEATHER_FALLING, `${path}/falling`),
+    wind: readEnum(w.wind, WEATHER_WIND, `${path}/wind`),
+    images: readArray(w.images, `${path}/images`, (item, at) => readString(item, at, ID), {
+      min: 1,
+      max: COURSE_DOCUMENT_LIMITS.weatherImages,
+    }),
+    palette: readString(w.palette, `${path}/palette`, ID),
+  });
+}
 function sprite(value: unknown, path: string): SpriteDocument {
   const s = readRecord(value, path, ['kind', 'image', 'palette', 'at', 'lateral', 'groundOffset', 'body']);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
@@ -709,6 +743,7 @@ function section(value: unknown, path: string): SectionDocument {
     'walls',
     'sprites',
     'environments',
+    'weather',
     'gates',
   ]);
   return Object.freeze({
@@ -750,6 +785,7 @@ function section(value: unknown, path: string): SectionDocument {
       { max: COURSE_DOCUMENT_LIMITS.spritePlacements },
     ),
     environments: environments(v.environments, `${path}/environments`),
+    weather: readArray(v.weather, `${path}/weather`, weather, { max: COURSE_DOCUMENT_LIMITS.weatherStretches }),
     gates: readArray(v.gates, `${path}/gates`, gate, { max: COURSE_DOCUMENT_LIMITS.gates }),
   });
 }
@@ -868,8 +904,8 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
 }
 
 /**
- * The images a course uses, by name, each once in order of first use: its environments' backgrounds and windows and its
- * sprites' images, a movable body's knocked images included. They are the files `content/images/<name>.json`.
+ * The images a course uses, by name, each once in order of first use: its environments' backgrounds and windows, its
+ * sprites' images, a movable body's knocked images included, and its weather's particles' images. They are the files `content/images/<name>.json`.
  */
 export function courseImageNames(document: CourseDocument): readonly string[] {
   const names = new Set<string>();
@@ -883,6 +919,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       const movable = sprite.body?.[0]!.movable;
       if (movable) names.add(movable.knocked.airborne).add(movable.knocked.landed);
     });
+    for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }
   return [...names];
 }
