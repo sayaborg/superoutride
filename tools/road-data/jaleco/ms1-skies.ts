@@ -9,7 +9,7 @@
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
-import { TRANSPARENT } from '../shared/sky-baking.js';
+import { bandTurn, SKY_WIDTH, skyYawOrigin, TRANSPARENT } from '../shared/sky-baking.js';
 import { CLEAR_PEN, TILE, tileOf, tilePen } from './ms1-tiles.js';
 import { paletteEntry } from './palette.js';
 
@@ -30,6 +30,11 @@ export interface BoardSkies {
   readonly rows: number;
   /** The bits of a plane's tile word its palette entry takes, its top bits (`tileOf`). */
   readonly entryBits: number;
+  /** The main program's `move.l $1a(a5), $28(a6)` loading each plane's scene's steps, and its `cmp.l` of the next. */
+  readonly steps: readonly [number, number];
+  readonly nextStep: readonly [number, number];
+  /** The road position's address, which a step's start is compared with. */
+  readonly position: number;
 }
 
 /**
@@ -96,6 +101,98 @@ export function boardScenes(main: Uint8Array, board: BoardSkies, plane: Plane, s
     });
   }
   return out;
+}
+
+/** A step of a scene's plane: from road position `start`, the rows its plane moves by the next step's start, at `rate`. */
+export interface SceneStep {
+  readonly start: number;
+  readonly rows: number;
+  readonly rate: number;
+}
+
+/** A scene's record's pointer to its steps (+1A), 8 bytes a step, as each plane's program loads it (`$28(a6)`). */
+const STEPS_AT = 0x1a;
+const STEP_BYTES = 8;
+const MOST_STEPS = 256;
+
+/**
+ * Plane `plane`'s scenes' steps in stage `stage`, a list a scene: as a scene loads, its record's +1A is its steps
+ * (`move.l $1a(a5), $28(a6)`), each its start (+0), its rows (+4) and its rate (+6); each frame the program takes the
+ * next step where the road position reaches its start (`cmp.l`), adding the step left's rows to its plane's offset,
+ * and moves the plane by the rate times the low word of the position past the step's start over 65,536 rows. The steps
+ * read are a scene's first and each one after whose start lies before the next scene's or `end`; a scene starting at or
+ * past `end` reads none.
+ */
+export function sceneSteps(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
+  const [high, low] = [Math.floor(board.position / 0x10000), board.position % 0x10000];
+  instruction(main, board.steps[plane], [0x2d6d, STEPS_AT, 0x0028], "a scene's steps (move.l $1a(a5), $28(a6))");
+  instruction(
+    main,
+    board.nextStep[plane],
+    [0x206e, 0x0028, 0x2639, high, low, 0xb6a8, 0x0008],
+    'the next step (cmp.l)',
+  );
+  const { at, size } = sceneTable(main, board, plane);
+  const first = long(main, at + 4 * stage);
+  const scenes = boardScenes(main, board, plane, stage);
+  return scenes.map((scene, i): readonly SceneStep[] => {
+    const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
+    if (scene.start >= end) return [];
+    const steps: SceneStep[] = [];
+    for (let s = long(main, first + i * size + STEPS_AT); ; s += STEP_BYTES) {
+      const start = long(main, s);
+      if (steps.length && start >= until) return steps;
+      if (steps.length === MOST_STEPS) throw romDiffers(`A scene's steps at 0x${s.toString(16)} do not end`);
+      steps.push({ start, rows: sword(main, s + 4), rate: sword(main, s + 6) });
+    }
+  });
+}
+
+/** The positions over which a step's rise goes on before it falls back: the low word of the position past its start. */
+const RISE_WORD = 0x10000;
+
+/**
+ * A level a plane rests at: its scene (its index), its rows from its scene's own offset, from road position `from` to
+ * `to`, reached by a move from `move` (`from` where it is reached at once).
+ */
+export interface PlaneRest {
+  readonly scene: number;
+  readonly rows: number;
+  readonly move: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * Plane `plane`'s levels in stage `stage` to its end `end`, each where the plane rests (K's rule, 2026-12-16: a sky for
+ * each level a plane rests at). A step whose rate carries the plane toward the level the next takes (the rate's sign
+ * its rows'), never falling back (its length within the low word's 65,536 positions), moves it there: the plane rests at
+ * no level within it, and the level it reaches is reached by a move from its start. Any other step, one of rate 0 or
+ * one whose motion falls back or turns away, holds the plane where it began, a rest; the rows it adds come at once where
+ * the next begins. A level held over no length is passed through. Rests at one level of one scene in a row are one.
+ */
+export function planeRests(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
+  const scenes = boardScenes(main, board, plane, stage);
+  const rests: PlaneRest[] = [];
+  let move: number | null = null;
+  for (const [i, steps] of sceneSteps(main, board, plane, stage, end).entries()) {
+    const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
+    let base = 0;
+    for (const [k, step] of steps.entries()) {
+      const next = steps[k + 1]?.start ?? until;
+      const [from, to] = [Math.max(step.start, scenes[i]!.start), Math.min(next, until)];
+      const moves = step.rate !== 0 && Math.sign(step.rate) === Math.sign(step.rows) && next - step.start <= RISE_WORD;
+      if (moves) move ??= from;
+      else if (to > from) {
+        const last = rests.at(-1);
+        if (last && move === null && last.scene === i && last.rows === base) rests[rests.length - 1] = { ...last, to };
+        else rests.push({ scene: i, rows: base, move: move ?? from, from, to });
+        move = null;
+      }
+      if (k + 1 < steps.length) base += step.rows;
+    }
+  }
+  return rests;
 }
 
 /** A record's columns where its scene clears its plane, each column tile 0 (CISCO HEAT's M 0xA2E6). */
@@ -189,4 +286,19 @@ export function boardSky(
     front && scenePicture(main, board, tiles[1], front),
   ].filter((band): band is SkyBand => !!band);
   return { layers, facing: 0, ramp };
+}
+
+/** The scene of the sky's facing band (`boardSky`): the back plane's where it shows a picture, else the front's. */
+export const facingScene = (back: BoardScene | undefined, front: BoardScene | undefined): BoardScene | undefined =>
+  [back, front].find((scene) => scene && sceneWidth(scene) !== null);
+
+/**
+ * The yaw origin of the sky of the back plane's scene `back` and the front plane's `front` (`boardSky`) where its facing
+ * band's picture is shown (`pictureShown`), turning its pixels a turn (`bandTurn`): the facing band shows `SKY_MIDDLE`
+ * at the screen's middle, as the program loads it.
+ */
+export function boardSkyOrigin(back: BoardScene | undefined, front: BoardScene | undefined): number {
+  const facing = facingScene(back, front);
+  const turn = facing ? bandTurn(sceneWidth(facing)!) : SKY_WIDTH;
+  return skyYawOrigin(SKY_MIDDLE, turn);
 }

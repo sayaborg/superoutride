@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -283,10 +283,24 @@ the design the most consistent ([Sky baking](original-road-data.md#sky-baking)'s
 H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start; FV-2
 faces again only where the facing band's picture changes (CHASE H.Q. conversion version 27, TOP SPEED's 32); only their
 Sections' sky yaw origins change. Moving BIG RUN's and CISCO
-HEAT's facing (`yawOf`) onto the shared `pictureShown` is a later small PR, after CHF-7 and BIG RUN's BX-4k.
+HEAT's facing (`yawOf`) onto the shared `pictureShown`: CISCO HEAT's with CHF-7, BIG RUN's with BX-4l.
 
 For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
 the city or the clouds ahead as the original shows them there, and no jump where only the clouds or the colors change.
+
+## Stage CHF-7 — CISCO HEAT's skies by the levels its planes rest at
+
+K's decisions (2026-12-16): every original's far view is one picture, turned by physics, not by the original; a sky
+for each level a plane rests at, the levels it passes through and the motions that never stop not laid.
+
+- CHF-7, done: a sky for each level a plane rests at (`planeRests`, the JALECO board's), its moves between them a
+  change, its motions that fall back not taken ([its skies](cisco-heat-road-data.md#its-skies)). Its skies 31 to 26.
+  Each sky faces where its facing band's picture is shown (`pictureShown`, Stage FV's rule 4). Conversion
+  version 19. BIG RUN's skies take the same rules in BX-4l (nine of its scenes change).
+
+What remains is K's DEV check. For K to look at in DEV: STAGE 1 from 16,300 to 28,500 (plane 1's picture shown for a
+while), STAGE 3 from 400,000 and STAGE 5 from its start to 240,000 (the far view holding still where it rose and fell
+back).
 
 ## Stage FS — The shadows at the pictures' feet
 

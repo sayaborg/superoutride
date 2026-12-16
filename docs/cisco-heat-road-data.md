@@ -296,7 +296,9 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   picture is its columns in turn, round, a band of its width ([Sky baking](original-road-data.md#sky-baking)); a plane
   whose record shows no picture is no band. Plane 0 faces the sky where it shows a picture, else plane 1. Each plane is
   loaded with its scroll 8 (M 0xA246, 0xA644), its pixel 136 at the screen's middle column (`SKY_MIDDLE`), each band's
-  middle.
+  middle: a sky faces so where its facing band's picture, that plane's scene, is shown, and the other plane's scene, a
+  level, a set or a fade changes no facing (`facingScene`, `boardSkyOrigin`, `pictureShown`; [Sky
+  baking](original-road-data.md#sky-baking)'s rule 4).
 - **Their slide.** The program does not turn a plane with the road's heading: it slides each plane only through a curve
   and back on a straight (M 0xA454). Through a curve it moves a slide toward a limit of the car's speed by a rate of it
   (its table at M 0xA9B2, 8 bytes an index, the rate and then the limit, 16.16 pixels a frame; the index twice the
@@ -306,20 +308,18 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   own scale ([Sky baking](original-road-data.md#sky-baking)).
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (its shared word 0x500, M 0xA1EE), so that a picture's bottom row lies its scene's offset below the horizon less
-  the screen's 240 rows, whatever the road's rows. Along a scene the program
-  moves a plane up and down by its record's table of steps (+1A, 8 bytes a step: its start, its rows and its rate, M
-  0xA3F8, 0xA804): each frame it moves the plane by the step's rate times the position past its start over 65,536
-  rows, and adds its rows to the plane's offset where the next step begins. Its product is `mulu.w` of the rate and
-  the position's difference (M 0xA42A, 0xA434; plane 0's M 0xA836, 0xA840; a negative rate negated either side): the
-  difference's low word alone, so that along a step the plane rises at its rate through each 65,536 positions and falls
-  back at the next. Each level a plane reaches is a sky of its own (`planeMoves`): a rise over each run of 65,536
-  positions within its step, its end to the nearest row, the sky changing over the metres between; its fall back, and
-  a step's rows where the next step begins, at once. The steps longer than 65,536 positions with a rate, STAGE 3's
-  plane 1 from 400,000 (6 rows a run) and STAGE 5's plane 0 from 0 (10 rows a run), rise and fall back so. Plane 1
-  adds the road CPU's word as it is (M 0xA43C); plane 0 adds it and a quarter of it less 0x58 (M 0xA848 to 0xA858:
-  `subi.w #$58`, `asr.w #2`), so that it moves 1.25 times as far as the road's rows; a sky lays both planes at the
-  road's rows alike, its band moving with the horizon as one. A scene's start changes its sky at once, and changes
-  that overlap are joined (`joinedChanges`).
+  the screen's 240 rows, whatever the road's rows. Along a scene the program moves a plane up and down by its record's
+  table of steps (+1A, 8 bytes a step: its start, its rows and its rate; loaded at M 0xA650 and 0xA252, taken at 0xA804
+  and 0xA3F8), each frame by the step's rate times the low word of the position past its start over 65,536 rows
+  (`mulu.w`, M 0xA42A, 0xA836), adding its rows to the plane's offset where the next step begins. A sky is laid for
+  each level a plane rests at (K, 2026-12-16; `planeRests`, `jaleco/ms1-skies`): a step whose rate carries the plane
+  toward the level the next takes, within one low word, moves it there, and the sky changes over that move from the
+  level it rested at before; any other step (rate 0, or a motion that falls back each 65,536 positions or turns away)
+  holds it where the step began, its rows coming at once where the next begins; a level held over no length is passed
+  through, no sky. So STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0, which rise and fall back, hold their
+  level, and STAGE 1's plane 1 is shown from 16,300 to 28,500 only. Plane 0's 1.25 times the road's rows (M 0xA848 to
+  0xA858) is not taken: both planes move with the horizon alike, the camera's alone. A scene's start changes its sky at
+  once, and changes that overlap are joined (`joinedChanges`).
 
 ## Its conversion
 

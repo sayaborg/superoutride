@@ -1504,6 +1504,8 @@ bands' widths, copies and scales (`skyBands`):
 | CHASE H.Q.                                        | all three          |   768 |      2 | 0.979 |
 | TOP SPEED                                         | horizon and clouds |  1024 |      2 | 0.734 |
 | CONTINENTAL CIRCUS                                | all three          |   256 |      6 | 0.979 |
+| BIG RUN                                           | back (plane 0)     |  1024 |      2 | 0.734 |
+| BIG RUN                                           | front (plane 1)    |  1536 |      1 | 0.979 |
 | CISCO HEAT                                        | by its scene       |   512 |      3 | 0.979 |
 | CISCO HEAT                                        | by its scene       |   704 |      2 | 1.068 |
 | CISCO HEAT                                        | by its scene       |   768 |      2 | 0.979 |

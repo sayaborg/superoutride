@@ -14,7 +14,7 @@ import type { RomSet } from '../shared/rom-set.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import { cellPositionsOf } from '../shared/screen-frames.js';
 import { micrometre } from '../shared/section-writing.js';
-import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
+import { pictureShown, SkyBandsReport, sectionYawOrigin } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { VERTICAL_RADII } from '../shared/shared-constants.js';
 import {
@@ -27,12 +27,20 @@ import {
   type BoardCourseRoads,
   type BoardSkyKnot,
 } from '../jaleco/board-course.js';
-import { boardScenes, boardSky, sceneWidth, skyRamp, SKY_MIDDLE } from '../jaleco/ms1-skies.js';
+import {
+  boardScenes,
+  boardSky,
+  boardSkyOrigin,
+  facingScene,
+  planeRests,
+  sceneSteps,
+  skyRamp,
+} from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import { roadTables, type HeldStretch, type RoadNumber, type RoadProfileRecord } from '../jaleco/road-tables.js';
-import { ciscoHeatSkies, planeMoves, STAGES } from './cisco-heat-backgrounds.js';
+import { ciscoHeatSkies, STAGES } from './cisco-heat-backgrounds.js';
 import { joinedChanges } from '../shared/color-stretches.js';
 import {
   carUnits,
@@ -85,7 +93,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 18;
+export const CISCO_HEAT_CONVERSION_VERSION = 19;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -142,9 +150,9 @@ const NO_COLUMNS = 0xffffffff;
 
 /**
  * Stage `stage`'s sky rows of its read account (end `end`): each plane's scenes, placed where they start before its end
- * (none where they clear their plane); each plane's scenes' steps, placed where they leave their plane at its scene's
- * own offset, as a sky lays it; its sky's sets, its first and its last placed, those between the fade's steps (`effect`);
- * and where its fade begins.
+ * (none where they clear their plane); each plane's scenes' steps, placed, each read for the levels its plane rests at
+ * (`planeRests`); its sky's sets, its first and its last placed, those between the fade's steps
+ * (`effect`); and where its fade begins.
  */
 function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, stage: number, end: number) {
   const name = nameOf(stage);
@@ -161,10 +169,7 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
     accountRow({
       table: `plane ${plane}'s scenes' steps, ${name}`,
       read: plane === 0 ? 'M 0xA804' : 'M 0xA3F8',
-      ...tally(
-        planeMoves(main, board, plane, stage, end).flatMap((scene) => scene.laid),
-        (laid) => (laid ? 'placed' : 'unread'),
-      ),
+      ...tally(sceneSteps(main, board, plane, stage, end).flat(), () => 'placed'),
     }),
   );
   const fade = skyFade(main, stage);
@@ -519,22 +524,25 @@ export function ciscoHeatCourses(set: RomSet) {
     const levelled = roads.map((r) => levelledRoad(r.profile, end, metres));
     const read = [levelled[0]!.road, levelled[1]!.road] as const;
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
-    // Its skies: each plane's scene in force at its level, with the ramp's first set, and its last from where its fade
-    // begins, laid over its ticks at FADE_KMH; each change from where the original begins it over its length, those
-    // that overlap joined.
+    // Its skies: each plane's scene at each level it rests at (`planeRests`; K, 2026-12-16: a sky for each level a plane
+    // rests at, moving with the camera alone), with the ramp's first set, and its last from where its fade begins, laid
+    // over its ticks at FADE_KMH; each change from where the original begins it over its length, those that overlap
+    // joined.
     const scenes = ([0, 1] as const).map((plane) => boardScenes(main, board, plane, stage));
-    const moves = ([0, 1] as const).map((plane) => planeMoves(main, board, plane, stage, end));
-    const sceneAt = (plane: 0 | 1, p: number): number => scenes[plane]!.filter((sc) => sc.start <= p).length - 1;
+    const rests = ([0, 1] as const).map((plane) => planeRests(main, board, plane, stage, end));
     const fade = skyFade(main, stage);
     const changeAt = fade.at < end ? fade.at : Infinity;
     const fadeMetres = (fade.ticks * TICK_SECONDS * FADE_KMH) / 3.6;
     // Each plane's scene and its level where a change begins at `p`, as the change leaves it.
     const planeAt = (plane: 0 | 1, p: number) => {
-      const i = sceneAt(plane, p);
-      if (i < 0) return undefined;
-      const rows = moves[plane]![i]!.moves.filter((m) => m.at <= p).at(-1)?.rows ?? 0;
-      const scene = scenes[plane]![i]!;
-      return { index: i, rows, scene: rows === 0 ? scene : { ...scene, y: scene.y + rows } };
+      const rest = rests[plane]!.filter((r) => r.move <= p).at(-1);
+      if (!rest) return undefined;
+      const scene = scenes[plane]![rest.scene]!;
+      return {
+        index: rest.scene,
+        rows: rest.rows,
+        scene: rest.rows === 0 ? scene : { ...scene, y: scene.y + rest.rows },
+      };
     };
     const levelName = (rows: number) => (rows === 0 ? '' : rows > 0 ? `p${rows}` : `m${-rows}`);
     const skyName = (p: number) => {
@@ -543,10 +551,9 @@ export function ciscoHeatCourses(set: RomSet) {
       const part = (plane: typeof back) => (plane ? `${plane.index}${levelName(plane.rows)}` : 'none');
       return { image: `cisco-heat-sky-${stage}-${part(back)}-${part(front)}-${set}`, back, front, set };
     };
-    // Its changes, positions: each scene's start at once, each plane's move over its span, the fade over its metres.
+    // Its changes, positions: each rest from the start of the move that reaches it, the fade over its metres.
     const skyChanges = [
-      ...scenes.flat().map((sc) => ({ at: sc.start, length: 0, metres: 0 })),
-      ...moves.flat().flatMap((scene) => scene.moves.map((m) => ({ at: m.at, length: m.length, metres: 0 }))),
+      ...rests.flat().map((r) => ({ at: r.move, length: r.from - r.move, metres: 0 })),
       ...(fade.at < end ? [{ at: fade.at, length: 0, metres: fadeMetres }] : []),
     ]
       .filter((c) => c.at > 0 && c.at < end)
@@ -671,7 +678,7 @@ export function ciscoHeatCourses(set: RomSet) {
           return { run, colors: colors.map(() => most), material };
         });
       },
-      skies: ({ station, path, back }) => {
+      skies: ({ station, path }) => {
         // Each change's start and its stretch, metres: its positions' along the course, or its fade's.
         const changes = skyChanges.map((c) => ({
           at: station(c.at),
@@ -686,10 +693,18 @@ export function ciscoHeatCourses(set: RomSet) {
           [skyName(0), ...shown.map((c) => c.sky)],
           shown.map(({ at, length }) => ({ at, length })),
         );
-        const knots = [
-          { s: 0, transition: 0, ...joined.colors[0]! },
-          ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
-        ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image);
+        // Each knot facing where its facing band's picture, that plane's scene, is shown (`pictureShown`): the other
+        // plane's scene, a level, a set or a fade changes no facing.
+        const knots = pictureShown(
+          [
+            { s: 0, transition: 0, ...joined.colors[0]! },
+            ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
+          ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image),
+          (k) => {
+            const facing = facingScene(k.back?.scene, k.front?.scene);
+            return facing ? `${facing.plane} ${facing.start}` : 'none';
+          },
+        );
         for (const k of knots) {
           skies.add(k.image);
           const palette = palettes[k.set === 0 ? 0 : 1][1];
@@ -699,18 +714,13 @@ export function ciscoHeatCourses(set: RomSet) {
             PIXEL_ASPECT,
           );
         }
-        // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
-        // scene loads, turning its pixels a turn (`bandTurn`).
-        const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
+        // Each sky's yaw: its facing plane faces its middle column where its picture is shown (`boardSkyOrigin`), turned
+        // as the road turns from there (Sky baking's rule 4).
         const yawOf = (k: BoardSkyKnot, s: number) => {
           const knot = k as (typeof knots)[number];
-          const loaded = knot.back ? headingAt(knot.back.scene.start) : 0;
-          const facing = [knot.back, knot.front].map((plane) => plane && sceneWidth(plane.scene)).find((w) => !!w);
-          const turn = facing ? bandTurn(facing) : SKY_WIDTH;
-          const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
-          return micrometre(
-            sectionYawOrigin(origin, ((path.pose(s).heading - path.pose(back).heading) * 180) / Math.PI),
-          );
+          const origin = boardSkyOrigin(knot.back?.scene, knot.front?.scene);
+          const turn = ((path.pose(s).heading - path.pose(knot.shown).heading) * 180) / Math.PI;
+          return micrometre(sectionYawOrigin(origin, turn));
         };
         return { knots, yawOf };
       },
