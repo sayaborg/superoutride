@@ -3,7 +3,7 @@
  * its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`), its heights,
  * pictures, colors, materials, skies and objects as its programs give them.
  */
-import { instruction } from '../cpu/program-words.js';
+import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { groundMaterial, isKerb } from '../shared/ground-material.js';
@@ -32,6 +32,7 @@ import {
   bigRunObjects,
   hitEffects,
   NOT_MET_ON_ROAD_2,
+  objectZoom,
   NOT_MET_PRIORITY_ON_ROAD_2,
   objectPriority,
   ownCarPoint,
@@ -77,7 +78,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 15;
+export const BIG_RUN_CONVERSION_VERSION = 16;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -188,17 +189,18 @@ const FADE_KMH = 200;
  * table's whole numbers round its 153,000 ÷ (d + 600) least.
  */
 function spritePixelUnits(main: Uint8Array) {
+  return (nearestZoom(main) & 0xff) / 128;
+}
+
+/** The objects' zoom at the nearest distance, 0, the word the course's objects are drawn at (`objectZoom`). */
+function nearestZoom(main: Uint8Array) {
   const [high, low] = instruction(main, 0xab28, [0x43f9, null, null], "the objects' zoom (lea)");
-  const d = 0;
-  const zoom = main[high * 0x10000 + low + 2 * d + 1]!;
-  return zoom / 128 / (EYE / (d + EYE));
+  return word(main, high * 0x10000 + low);
 }
 /** An object's flags: mirrored (bit 8, M 0xB186). */
 const MIRRORED = 0x100;
 /** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
 const SCREEN_PIXEL_HEIGHT = 6 / 7;
-/** Its eye's distance behind the plane a unit is a pixel at, positions. */
-const EYE = 600;
 
 /** An object's flags' bit 15: its lateral and height drawn by its own rule. */
 
@@ -254,19 +256,29 @@ export function bigRunCourses(set: RomSet) {
   // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
   const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
   const upOf = (o: BigRunObject) => acrossOf(o) * SCREEN_PIXEL_HEIGHT;
-  // A descriptor's sprite's drawn height, units up: its rows of tiles at its scale down (128 its own size).
-  const drawnUnits = (descriptor: number) => {
-    const d = bigRunDescriptor(main, descriptor);
-    return (d.down * SPRITE_TILE * spritePixelUnits(main) * d.yScale) / 128;
+  // An object's scales across and down (1 a sprite's own size): its descriptor's (128 its own size) times the zooms its
+  // flags draw it at over the objects' zoom (`objectZoom`), both at the nearest distance; and those zooms where they
+  // are not the objects' own.
+  const zoom = nearestZoom(main);
+  const [zoomAcross, zoomDown] = [zoom >> 8, zoom & 0xff];
+  const scalesOf = (o: BigRunObject) => {
+    const d = bigRunDescriptor(main, o.descriptor);
+    const drawn = objectZoom(main, o.flags, zoom);
+    return {
+      across: (d.xScale / 128) * (drawn.across / zoomAcross),
+      down: (d.yScale / 128) * (drawn.down / zoomDown),
+      zoomed: drawn.across !== zoomAcross || drawn.down !== zoomDown ? drawn : null,
+    };
   };
+  // An object's sprite's drawn height, units up: its rows of tiles at its scale down.
+  const drawnUnits = (o: BigRunObject) =>
+    bigRunDescriptor(main, o.descriptor).down * SPRITE_TILE * spritePixelUnits(main) * scalesOf(o).down;
   // A sprite's pixel at scale 128, metres: its zoom at a distance over the road's pixels a unit there (M 0x11DE00).
   const unitMetres = spritePixelUnits(main) * ACROSS;
   const unitOf = (o: BigRunObject) => spritePixelUnits(main) * acrossOf(o);
-  // A descriptor's sprite's width, units across at its own scale.
-  const widthUnits = (descriptor: number) => {
-    const d = bigRunDescriptor(main, descriptor);
-    return (d.across * SPRITE_TILE * spritePixelUnits(main) * d.xScale) / 128;
-  };
+  // An object's sprite's width, units across.
+  const widthUnits = (o: BigRunObject) =>
+    bigRunDescriptor(main, o.descriptor).across * SPRITE_TILE * spritePixelUnits(main) * scalesOf(o).across;
   // Each stage's objects its course lays (before its end, none the program moves or picks: `notLaid`).
   // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
   // (bit 15) is placed as any other, its height all shrunk with the road's.
@@ -274,11 +286,16 @@ export function bigRunCourses(set: RomSet) {
   const laid = stages.map(({ stage, end }) =>
     bigRunObjects(main, stage).filter((o) => !notLaid(o) && o.position < end),
   );
-  // Its objects' boards: one a descriptor and mirroring over every stage, its pen 0 a shadow or a color as its record
+  // Its objects' boards: one a descriptor, zoom and mirroring over every stage, one at a zoom not the objects' own named
+  // by it (`-zoom<across>`, `-zoom<across>x<down>` where they differ), its pen 0 a shadow or a color as its record
   // asks (M 0xB52A), a palette each set of its colors a stage's sprites' palette gives the entry its objects take; a
   // picture drawn both ways two boards, the one of color `-unshaded` (`shadingNames`).
+  const zoomName = (o: BigRunObject) => {
+    const z = scalesOf(o).zoomed;
+    return !z ? '' : z.across === z.down ? `-zoom${z.across}` : `-zoom${z.across}x${z.down}`;
+  };
   const pictureOf = (o: BigRunObject) =>
-    `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${(o.flags & MIRRORED) !== 0 ? '-mirrored' : ''}`;
+    `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}${(o.flags & MIRRORED) !== 0 ? '-mirrored' : ''}`;
   const shading = shadingNames(laid.flat(), pictureOf, (o) => o.shadow);
   const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
   const boardOf = (o: BigRunObject) => {
@@ -288,8 +305,8 @@ export function bigRunCourses(set: RomSet) {
       tile: d.tile,
       across: d.across,
       down: d.down,
-      xScale: d.xScale / 128,
-      yScale: d.yScale / 128,
+      xScale: scalesOf(o).across,
+      yScale: scalesOf(o).down,
       mirrored: (o.flags & MIRRORED) !== 0,
       shadows: o.shadow,
     };
@@ -310,7 +327,7 @@ export function bigRunCourses(set: RomSet) {
     const [left, width] = hit.across;
     if (width === 0) return { body: null, unmet: 'no-width' };
     const d = bigRunDescriptor(main, o.descriptor);
-    const down = (spritePixelUnits(main) * d.yScale) / 128;
+    const down = spritePixelUnits(main) * scalesOf(o).down;
     const [top, height] = hit.down;
     const [boxTop, boxBottom] = [o.height - top * down, o.height - (top + height) * down];
     // A picture between the roads is drawn down from one road's row to the other's: its box reaches the car's point.
@@ -329,7 +346,7 @@ export function bigRunCourses(set: RomSet) {
       if (leaves(priorityOf(o, stage, o.position)).every((q) => q === NOT_MET_PRIORITY_ON_ROAD_2))
         return { body: null, unmet: 'road-2' };
     }
-    const pixel = unitOf(o) * (d.xScale / 128);
+    const pixel = unitOf(o) * scalesOf(o).across;
     const from = (o.flags & MIRRORED) !== 0 ? d.across * SPRITE_TILE - left - width : left;
     return { body: [{ across: (from + width / 2) * pixel, width: width * pixel }] };
   };
@@ -344,7 +361,7 @@ export function bigRunCourses(set: RomSet) {
     const sprite = boardOf(o);
     const rows = sprite.down * SPRITE_TILE * unitMetres * SCREEN_PIXEL_HEIGHT;
     const mirrored = sprite.mirrored ? '-mirrored' : '';
-    const face = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}-face-${Math.round(height * 100)}cm`;
+    const face = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}-face-${Math.round(height * 100)}cm`;
     const name = `${face}${mirrored}${unshaded(o)}`;
     return { ...sprite, name, yScale: height / rows };
   };
@@ -526,7 +543,7 @@ export function bigRunCourses(set: RomSet) {
         const faceAt = (o: BigRunObject) => {
           const p = o.position;
           const apart = own!.rise(1, p) + own!.rise(2, p);
-          const { height, capped: held } = faceHeight(apart, drawnUnits(o.descriptor) * UP);
+          const { height, capped: held } = faceHeight(apart, drawnUnits(o) * UP);
           if (height === 0) {
             unplaced.set(o, 'empty');
             return null;
@@ -552,7 +569,7 @@ export function bigRunCourses(set: RomSet) {
           const p = o.position;
           // Its lateral from road 2's centre where it is placed across from it (bit 14 on road 1).
           const centre = o.road === 2 || o.acrossFromOtherRoad ? 0 : shown1.at(p);
-          const lift = (o.height - drawnUnits(o.descriptor)) * upOf(o);
+          const lift = (o.height - drawnUnits(o)) * upOf(o);
           if (o.road === 1 && p >= leavesAt && p >= notTakenEnd) {
             unplaced.set(o, 'off-course');
             return null;
@@ -572,7 +589,7 @@ export function bigRunCourses(set: RomSet) {
             image: board.name,
             palette,
             // A vehicle at its own scale about its picture's middle, laid at the scale across.
-            lateral: (centre + o.lateral) * ACROSS + (widthUnits(o.descriptor) / 2) * (ACROSS - acrossOf(o)),
+            lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
             groundOffset: lift + rise,
             body,
           };

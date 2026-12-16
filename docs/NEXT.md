@@ -272,8 +272,13 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
   its middle lane, 105 units between its lane lines' middles, 3.6 m, a unit 34.3 mm (20.7 mm before); its vehicles
   (two wrecks and its service trucks) at its own car's scale, laid at its scale across. Conversion version 13; racing
   lines solved again.
+- BX-4m, done: each object drawn at the zoom its record's flags give it (M 0xAB9A to 0xAC2E, `objectZoom`): bits 12
+  and 13 00 without bit 15 half its descriptor's size, so the roadside people (STARTING RUN's spectators 0x738,
+  VICTORY RUN's 0x174C, SPECIAL STAGE 3's 0x17F4) stand on the road instead of sinking half into it; its body and box
+  at that size. Conversion version 16; racing lines solved again.
 
-What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
+What remains is K's DEV check: the people at STARTING RUN's start and goal, VICTORY RUN's 0x174C and SPECIAL STAGE 3's
+0x17F4 standing on the road at half their former size; the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's
 0x13A4 from 174,500 to 187,600, and 0x0750's crowd, whose color 0 lies under their feet like a shadow).
 

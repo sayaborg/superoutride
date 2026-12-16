@@ -288,16 +288,30 @@ notes](research/big-run.md#its-objects)).
   1.992 units at every distance (255 ÷ 128 at 0, where the table's whole numbers round least), the road's pixels a unit
   there 600 ÷ (d + 600); its lateral (+8) and height (+A) are scaled as the road's units (M 0xB0F2 to 0xB1A4, the table
   at 0x122E00).
+- **Their zoom by their flags** (M 0xAB9A to 0xAC2E, `objectZoom`). Before the descriptor's scales, a record's flags
+  (+C) change the objects' zoom word, its across in its high byte and its down in its low: bits 12 and 13 00 halve both
+  bytes (`asr.w #1`, `andi.w #$7f7f`), and with bit 15 add 0x80 to each half; with bit 15, 01 takes the word from the
+  table at 0x110F00 by its down byte, 10 its down from the table at 0x111100, and 11 its across 0xF8; without bit 15,
+  01, 10 and 11 leave it. Bits 6 and 11 take a kind's zoom instead (M 0xAB40 to 0xAB96), which no record of kind 0 sets.
+  An object is drawn at that zoom over the objects' own at the nearest distance, 0 (255 both): the 1,086 records of
+  bits 00 without bit 15 at 127, half their descriptor's size (the people at the roadside: STARTING RUN's spectators
+  0x738, VICTORY RUN's 0x174C, SPECIAL STAGE 3's 0x17F4 of flags 0x1A and 0x9A), SPECIAL STAGE 1's 122 0x990 records
+  of 11 with bit 15 at 0xF8 across, the rest at their descriptor's. Its board is its size (one a descriptor, zoom and
+  mirroring, `-zoom<across>` or `-zoom<across>x<down>` where the zoom is not the objects' own), and its box is met at
+  that zoom (M 0x4852 down, M 0x489C across), so its body is as wide as its box at its size.
 - **Their places.** BIG RUN's sprites are drawn down from their top edge (MAME's description: its zoomed sprites' y
   their top edge, CISCO HEAT's their bottom edge, x the left edge of both), and the main program puts a sprite's y at
   240 less the road's row at its distance and (+A plus `$f604a`) times the road's pixels a unit (M 0xB1A4 to 0xB200): so
   +A is the height of its picture's top edge over its road, its foot its drawn height below, 16 × its tiles down × 1.992
-  units × its scale down ÷ 128. `$f6048` and `$f604a` sway the pictures each frame (M 0xAC48 to 0xB06A) and are not
-  taken into their places. Each course's objects' bottoms lie at a median of −0.29 to 0.17 m from the road; those more
-  than 1 m above it (44, 32, 8, 220, 1,057 and 110, course by course) are the upper parts of objects drawn in pieces, as
-  the original draws them, a tree's crowns over its trunk, a building's upper floors, a cliff's ledge (SPECIAL STAGE 4's
-  trees, 997 of its 1,057 more than 1 m up); those below it the cliffs hanging from a road's edge, the other road's
-  objects at its own heights, and pictures whose foot the original draws below the road's row, as STARTING RUN's
-  spectators (+A 78 units, drawn 159).
+  units × its scale down ÷ 128 at its zoom. `$f6048` and `$f604a` sway the pictures each frame (M 0xAC48 to 0xB06A)
+  and are not taken into their places. Each course's objects' bottoms lie at a median of −0.11 to −0.03 m from the
+  road; those more than 1 m above it (58, 33, 69, 281, 1,126 and 114, course by course) are the upper parts of objects
+  drawn in pieces, as the original draws them, a tree's crowns over its trunk, a building's upper floors, a cliff's
+  ledge; those more than 1 m below it (26 in STARTING RUN, 85 in SPECIAL STAGE 1) the other road's objects at its own
+  heights. A picture's +A is mostly a few units less than its drawn height, its foot up to 0.45 m below the road's
+  row; lower lie SPECIAL STAGE 1's 26 walls 0x564 across from road 2 (1.23 m), VICTORY RUN's 19 0x1C5C and SPECIAL
+  STAGE 1's 0x1464 and 0x1470 (0.52 to 0.55 m), and the 100 of the 123 records of bits 12 and 13 10 without bit 15, at
+  their descriptor's size, +A about three quarters of it (0x1F08, 0x1F14, 0x1CC8 and the vehicles 0x1164 and 0x1170,
+  0.43 to 0.69 m below).
 - **Their colors** are the sprites' palette as the stage loads it: its first 24 entries at boot (M 0x179C), then its
   stage's list from entry 25 (M 0xB884: an entry's words' offset, signed, into the table at M 0xB894 each).

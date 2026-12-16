@@ -125,6 +125,18 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
 - **A height not shrunk (bit 15, bits 12 and 13).** Part of the height (+A plus `$f604a`) is added without the road's
   shrink (M 0xB1A4 to 0xB1DC): its half where the bits are 00, none where 11, an eighth else. SPECIAL STAGE 1 has 244
   (descriptor 0x990, bits 11: none, 291,400 to 339,800), SPECIAL STAGE 2 31 (bits 00: half, 264,500 to 313,000).
+- **A zoom by the flags (M 0xAB9A to 0xAC2E).** The zoom word from 0x11DE00 (`2(a5)`, its across in its high byte and
+  its down in its low before M 0xB254 multiplies the descriptor's scales into it) is changed by the record's flags,
+  `d3` from +C (M 0xAB12, unchanged to here) and `d6` its copy (M 0xAB3E): `andi.w #$3000, d3` 0 → `tst.w d6`: bit 15
+  set, each byte halved and 0x80 added (M 0xABA8: `asr.w #1`, `andi.w #$7f7f`, `addi.w #$8080`), clear, each byte
+  halved (M 0xABBE); else `tst.w d6` clear leaves it (M 0xABD2); 0x1000 takes the word at 0x110F00 + 2 × its low
+  byte (M 0xABDE: 0x4040 at 0 to 0xFFFF at 255), 0x2000 keeps its high byte and adds the word at 0x111100 + 2 × its
+  low byte (M 0xAC00: 0x40 to 0xFF), 0x3000 keeps its low byte with 0xF8 high (M 0xAC22: `addi.w #$f800`). Bits 6 and
+  11 branch before it (M 0xAB40 to 0xAB96: bit 6 compares the kind with the zoom; bit 11 below kind 0x24 takes the
+  zoom from the table at 0x965A times the road's scale), set only by records of other kinds. Of the kind 0 records
+  that are not faces: 1,086 of bits 00 without bit 15 (half), 123 of 10 and 10,700 of 11 without it (unchanged), 122 of
+  11 with it (across 0xF8); the box a car meets is scaled by the sprite's final zoom word (M 0x4852 its down byte, M
+  0x489C its across), so by this zoom too.
 - **Priority against the road (M 0xB284 to 0xB51E).** The sprite's attribute word is the palette entry (flags' bits 0
   to 5), a priority 0x100 to 0x500, and the shadow (flags' bit 9 to 0x1000, M 0xB52A, after the priority is added: its pen 0 not drawn, else drawn
   in color 0); bit 10, read only with bit 9 (M 0xB538), orders its drawing: the sprite is listed by M 0x12CB6
