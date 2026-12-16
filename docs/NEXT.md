@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-c, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -275,6 +275,10 @@ stage of breaking things.
   and face scenes; a band of TOP SPEED or CHASE H.Q.; a camera looking back.
 - BS-b, done: the old casting removed, the stage's cleanup: the image document's `shadow`, the recipe's `shadow: "board"`,
   the perspective baking (`tools/graphics/board-shadow.ts`) and the tools reading them.
+- BS-c: POLE POSITION II draws its ground (K, 2026-12-16): the picture's edge's color out from the road's picture as
+  far as the course reaches, color alone, as FINAL LAP 2's, so the boards beyond its limits stand on drawn ground and
+  their shadows fall on it; it looks as before; the shadows still darken only ground that is drawn. Conversion version 27.
+  DEV: FUJI's, SUZUKA's and SEASIDE's boards.
 
 ## Stage FV — The far view's one rule
 
