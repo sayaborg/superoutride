@@ -219,8 +219,16 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   its sprite's color word's bit 12 (M 0xB52A): its pen 0 is then a shadow and is not drawn, else it is its palette
   entry's color 0 (black in most), as in CISCO HEAT; a picture drawn both ways is two boards, the one of color named
   `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
-  after by its kind or its priority; neither bit 9 nor bit 10 is a hit. Objects of the other kinds, which the program
-  moves or picks, are not placed.
+  after by its kind or its priority; neither bit 9 nor bit 10 is a hit.
+- **Which objects stand** is how the program draws each (`objectDrawing`, [its objects](#its-objects)), CISCO HEAT's
+  rule: what the program draws where its record puts it stands there, as its first picture. Placed: a record of +6 0
+  or without its flags' bit 11; a piece seen near (bit 6, +6 the zoom it is drawn nearer than); a picture its kind's
+  routine picks by the clock (+6 0x24 to 0x3B), its record's descriptor the first; one that breaks where the car meets
+  it (+6 0x4C to 0x77 but 0x5C and 0x60), as it stands until then; and +6 0x78 or more. One with bit 15 takes its
+  lateral as the program draws it where the car meets it: +6, the part not shrunk by its distance, is a pixel a unit
+  there, so the whole lateral (+8) is shrunk with the road's, as its height is. Not placed: the picture seen far in
+  place of the pieces near at its place (bit 11, +6 below 0x24), a screen effect (`effect`), each paired with pieces
+  placed; and the kinds the program moves as the car nears (+6 0x3C to 0x4B, 0x5C and 0x60), `moving`.
 - **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12; [research](research/big-run.md#what-the-car-meets)):
   its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to 0x493C). An object is fixed, with a body, where one
   of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,
@@ -275,8 +283,8 @@ zoomed sprites (`jaleco/zoom-sprites`), each picture a board of its sprite (`jal
 notes](research/big-run.md#its-objects)).
 
 - **A record** (16 bytes, in the order of their positions, M 0x9874's table a stage): its position (+0), its picture's
-  descriptor (+4, bytes into the descriptors' table at M 0xB07A), its kind (+6: 0 a picture standing where it is put,
-  others moved or picked by the program), its lateral from its road's centre (+8), its height over the road (+A) and
+  descriptor (+4, bytes into the descriptors' table at M 0xB07A), its +6 (by its flags a zoom, a kind or a part of its
+  lateral: `objectDrawing`), its lateral from its road's centre (+8), its height over the road (+A) and
   its flags (+C), whose bit 7 puts it on road 1 and else on road 2, and whose bits 0 to 5 are its palette entry.
 - **A descriptor** (12 bytes): its scales down and across (the high bytes of +0 and +2, 128 its own size), its sprite's
   tiles across and down (+4) from its first tile (+6), and its attribute (+0xA).
@@ -292,7 +300,9 @@ notes](research/big-run.md#its-objects)).
   (+C) change the objects' zoom word, its across in its high byte and its down in its low: bits 12 and 13 00 halve both
   bytes (`asr.w #1`, `andi.w #$7f7f`), and with bit 15 add 0x80 to each half; with bit 15, 01 takes the word from the
   table at 0x110F00 by its down byte, 10 its down from the table at 0x111100, and 11 its across 0xF8; without bit 15,
-  01, 10 and 11 leave it. Bits 6 and 11 take a kind's zoom instead (M 0xAB40 to 0xAB96), which no record of kind 0 sets.
+  01, 10 and 11 leave it. A piece seen near (bit 6) and a kind of +6 0x24 or more (bit 11) come to these rules too (M
+  0xAB54, M 0xAB66); only a picture seen far (bit 11, +6 below 0x24) takes its kind's zoom (M 0xAB6A to 0xAB96), and it
+  is not placed.
   An object is drawn at that zoom over the objects' own at the nearest distance, 0 (255 both): the 1,086 records of
   bits 00 without bit 15 at 127, half their descriptor's size (the people at the roadside: STARTING RUN's spectators
   0x738, VICTORY RUN's 0x174C, SPECIAL STAGE 3's 0x17F4 of flags 0x1A and 0x9A), SPECIAL STAGE 1's 122 0x990 records

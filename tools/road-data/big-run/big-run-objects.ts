@@ -15,7 +15,7 @@ export interface BigRunObject {
   readonly position: number;
   /** Its picture's descriptor, bytes into the descriptors' table. */
   readonly descriptor: number;
-  /** Its kind: 0 a picture standing where it is put, others moved or picked by the program. */
+  /** Its word +6: by its flags, a distance's zoom, a kind or an unshrunk part of its lateral (`objectDrawing`). */
   readonly kind: number;
   /** Its road (its flags' bit 7: road 1), lateral from that road's centre (units) and height over it. */
   readonly road: RoadNumber;
@@ -51,6 +51,9 @@ const FACE = 0x4000;
 const OWN_RULE = 0x8000;
 const RULE_BITS = 0x3000;
 const SHADOW = 0x200;
+/** Its flags' bits: its +6 a zoom it is drawn nearer than (6), a kind (11). */
+const NEAR = 0x40;
+const KIND = 0x800;
 
 /**
  * The rows of the screen a picture between the roads spans at a distance where road 2's row lies `difference` rows
@@ -127,9 +130,6 @@ function checkObjectRules(main: Uint8Array) {
   );
 }
 
-/** Its flags' bits a kind's routine draws by, taking its zoom from its kind (M 0xAB40 to 0xAB96): no record of kind 0 sets them. */
-const KIND_ZOOM = 0x840;
-
 /**
  * The zooms an object's sprite is drawn at, across and down (each a byte, 128 a descriptor's scale), from the objects'
  * zoom at its distance `zoom` (the word at 0x11DE00, its across in its high byte and its down in its low, M 0xAB2E), by
@@ -138,8 +138,14 @@ const KIND_ZOOM = 0x840;
  * from the table at 0x111100 by it, 11 its across 0xF8, unshrunk; else it is the objects' zoom. A descriptor's scales
  * multiply them (M 0xB254 to 0xB280), and an object's box is met at them (M 0x4852, M 0x489C).
  */
-export function objectZoom(main: Uint8Array, flags: number, zoom: number): { across: number; down: number } {
-  if (flags & KIND_ZOOM) throw contractUnmet(`An object of flags 0x${flags.toString(16)} takes its kind's zoom`);
+export function objectZoom(main: Uint8Array, o: BigRunObject, zoom: number): { across: number; down: number } {
+  // A piece seen near and a kind of +6 0x24 or more go on to these rules (M 0xAB54, M 0xAB66); a picture seen far takes
+  // the table at 0x965A's zoom (`objectDrawing`) and is not drawn by them.
+  if ((o.flags & (NEAR | KIND)) === KIND && o.kind < 0x24)
+    throw contractUnmet(`An object of flags 0x${o.flags.toString(16)} and +6 0x${o.kind.toString(16)} is seen far`);
+  instruction(main, 0xab54, [0x6044], 'a piece seen near: these rules (bra.b $ab9a)');
+  instruction(main, 0xab66, [0x6432], 'a kind of 0x24 or more: these rules (bcc.b $ab9a)');
+  const flags = o.flags;
   instruction(main, 0xab9a, [0x0243, 0x3000, 0x6630, 0x4e71, 0x4a46, 0x6a18], 'bits 12 and 13, bit 15 (tst.w d6)');
   instruction(main, 0xaba8, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x0643, 0x8080], '00 and bit 15: half + 0x80');
   instruction(main, 0xabbe, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x3b43, 0x0002], '00: half (andi.w #$7f7f)');
@@ -206,6 +212,62 @@ export function bigRunObjects(main: Uint8Array, stage: number): readonly BigRunO
     });
   }
   return out;
+}
+
+/**
+ * How the program draws an object (`objectDrawing`), by its flags' bits 6 and 11 and its +6:
+ * - `plain`: its descriptor's picture where its record puts it (M 0xB076), as a record of +6 0;
+ * - `near`: bit 6, +6 a zoom: drawn as `plain` only where its distance's zoom is more (M 0xAB40 to 0xAB50), a piece
+ *   seen near;
+ * - `far`: bit 11 and +6 below 0x24: drawn as `plain` only where its distance's zoom is the table at 0x965A's +6th
+ *   word's or less, at that table's scale (M 0xAB60 to 0xAB96): one picture seen far in place of the pieces near at its
+ *   place;
+ * - `picks`: bit 11 and +6 0x24 to 0x3B: the picture its kind's routine picks by the clock (`$f6012`), its record's
+ *   descriptor the first (M 0xAC70 to 0xACCC, 0xB024 to 0xB072);
+ * - `breaks`: bit 11 and +6 0x4C to 0x77 but 0x5C and 0x60: its kind's picture, its record's descriptor, until the car
+ *   meets it (the object met, `$f0a60`, M 0x983A to 0x9844), then its frames and pieces thrown (M 0xAE3A to 0xAEE6);
+ * - `moves`: bit 11 and +6 0x3C to 0x4B (M 0xAFCA to 0xB020), 0x5C or 0x60 (M 0xAD4C to 0xAE36): moved by the
+ *   program from its distance's 0x1F40, 0x2328 or 0x1B58 on, its lateral an index into the routine's tables.
+ * Bit 11 and +6 0x78 or more draws as `plain`, its distance taken 0x50 further for its order (M 0xAD2E to 0xAD3C);
+ * without bit 11 +6 is no kind, and with bit 15 the part of its lateral not shrunk by its distance (`plain`, M 0xB0F2 to
+ * 0xB10A: the screen's x its lateral less +6 times the road's pixels a unit, then +6, so +6 is drawn the same at every
+ * distance and the whole lateral where the car meets it, where a unit is a pixel).
+ */
+export type ObjectDrawing = 'plain' | 'near' | 'far' | 'picks' | 'breaks' | 'moves';
+
+/** Each object's `ObjectDrawing`, the branches read from their instructions. */
+export function objectDrawing(main: Uint8Array): (o: BigRunObject) => ObjectDrawing {
+  instruction(main, 0xab40, [0x0803, 0x0006, 0x6712, 0x4e71, 0x3a28, 0x0006, 0xba6d, 0x0002, 0x6400], 'bit 6: near');
+  instruction(
+    main,
+    0xab58,
+    [0x0803, 0x000b, 0x673c, 0x4e71, 0x0c68, 0x0024, 0x0006, 0x6432, 0x4e71, 0x43fa],
+    'bit 11, +6 below 0x24: far (cmpi.w #$24)',
+  );
+  instruction(main, 0xab72, [0x3a29, 0x0002, 0xba6d, 0x0002, 0x6500], "far within the table's zoom (bcs)");
+  instruction(main, 0xac4e, [0x0806, 0x000b, 0x6700, null, 0x0806, 0x0006, 0x6600], 'bit 11 without bit 6: a kind');
+  instruction(main, 0xac64, [0x3028, 0x0006, 0x0c40, 0x0024, 0x6500], 'below 0x24: plain');
+  instruction(main, 0xad26, [0x0c40, 0x004c, 0x6500, null, 0x0c40, 0x0078, 0x650c], '0x4C, 0x78 (cmpi.w)');
+  instruction(main, 0xad36, [0x066e, 0x0050, 0x000a, 0x6000], '0x78 on: plain, 0x50 further (addi.w #$50)');
+  instruction(main, 0xafca, [0x0440, 0x003c, 0x6b54], '0x3C on: moves (subi.w #$3c, bmi)');
+  instruction(main, 0xaff2, [0x0c6e, 0x1f40, 0x000a], 'from 0x1F40');
+  instruction(main, 0xad4c, [0x0c40, 0x0010, 0x6600], '0x5C: moves');
+  instruction(main, 0xad6e, [0x0c6e, 0x2328, 0x000a], 'from 0x2328');
+  instruction(main, 0xade2, [0x0c40, 0x0014, 0x6652], '0x60: moves');
+  instruction(main, 0xae02, [0x0c6e, 0x1b58, 0x000a], 'from 0x1B58');
+  instruction(main, 0xae3a, [0x2410, 0xb4b9, 0x000f, 0x0a60, 0x6600], 'the others: until met (cmp.l $f0a60)');
+  instruction(main, 0x9844, [0x23c0, 0x000f, 0x0a60], 'the object met (move.l d0, $f0a60)');
+  instruction(main, 0xb0f6, [0x4a46, 0x6a5a, 0x4e71, 0x3628, 0x0006, 0x9a43, 0xcbc7], 'bit 15: +6 not shrunk');
+  return (o) => {
+    if (o.flags & NEAR) return 'near';
+    if (!(o.flags & KIND)) return 'plain';
+    const k = o.kind;
+    if (k < 0x24) return 'far';
+    if (k < 0x3c) return 'picks';
+    if (k < 0x4c) return 'moves';
+    if (k < 0x78) return k === 0x5c || k === 0x60 ? 'moves' : 'breaks';
+    return 'plain';
+  };
 }
 
 /**

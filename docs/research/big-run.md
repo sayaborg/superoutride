@@ -84,9 +84,32 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   row from that road's CPU (`$883BE` and on for road 2, `$8C3BE` for road 1, by its flags' bit 7; bit 14 takes road
   2's), its height (+A) times its zoom over the road, its descriptor's scales times its zoom (M 0xB25A to 0xB27E), its
   palette entry its flags' bits 0 to 5 (M 0xB284), and its record's +E its width for the screen's edges (M 0xB110).
-- Kinds other than 0 are moved or drawn by the program (M 0xAC5E on: 0x24 to 0x2C, 0x30, 0x38, 0x4C to 0x78); +6 is a
-  kind only where the flags' bit 11 is set (M 0xAC5E, below 0x24 by the table at 0x965A). With bit 15 it is an
-  unshrunk part of the lateral (M 0xB0F6 to 0xB108); with bit 6 it is compared with the zoom.
+- **A record's +6 (BX-4n).** The routine reads it by the flags (`objectDrawing`), each branch then drawing as a
+  record of +6 0 (M 0xB076: its descriptor's picture where its record puts it) unless named:
+  - Bit 6: +6 is a zoom; drawn only where its distance's zoom (`2(a5)`) is more (M 0xAB40 to 0xAB50): a piece seen
+    near. Bit 6 is taken before bit 11 (M 0xAC56).
+  - Bit 11, +6 below 0x24: the table at 0x965A's +6th two words, a scale and a zoom; drawn only where its distance's
+    zoom is that zoom or less, its zoom then the scale times the road's (M 0xAB60 to 0xAB96): a picture seen far in
+    place of the pieces near at its place. Every one has pieces at its position and road, and every piece one (STARTING
+    RUN's 41,800: 0x1278, +6 0x14, zoom 0x2828, with 0x498, 0x4A4, 0x4B0 and 0x4BC, each +6 0x2828).
+  - Bit 11, +6 0x24 to 0x3B: a picture its kind's routine picks by the clock (`$f6012`): 0x2C one of four (the table at
+    M 0xB6AC), 0x38 one of four (M 0xACD0), 0x30 and 0x34 one of two, the second moved by a few pixels (M 0xB024 to
+    0xB072); 0x24 and 0x28 one picture each (M 0xAC70 to 0xAC7E; no record takes them). The record's descriptor is the
+    first in every record.
+  - Bit 11, +6 0x3C to 0x4B: moved from its distance's 0x1F40 on, its lateral an index into the routine's tables (M
+    0xAFCA to 0xB020); 0x5C and 0x60 from 0x2328 and 0x1B58 (M 0xAD4C to 0xAE36).
+  - Bit 11, +6 0x4C to 0x77 but 0x5C and 0x60: its kind's picture (the table at M 0xACE0, the record's descriptor in
+    every record) until the car meets it, the object met (`$f0a60`, set from `$f047a` at M 0x9844); then its frames
+    and six pieces thrown (M 0xAE3A to 0xAEE6).
+  - Bit 11, +6 0x78 or more: its distance taken 0x50 further, for its drawing order only (M 0xAD2E to 0xAD3C).
+  - Without bit 11, +6 is no kind; with bit 15 the screen's x is the lateral less +6 times the road's pixels a unit at
+    its distance (the table at 0x122E00, 0x8000 a pixel a unit at distance 0), then +6 (M 0xB0F2 to 0xB10A): +6 is
+    drawn the same at every distance, the whole lateral where the car meets it.
+
+  Records of +6 other than 0, to each stage's end and over the whole table: near pieces 144, 218, 124, 0, 62 and 304;
+  far pictures 50, 109, 62, 0, 31 and 142; 0x78 or more 0, 464, 191, 0, 0, 0; bit 15 without bit 11 0, 122, 31, 0, 0,
+  0; without bit 11 or 15 0, 0, 26, 0, 0, 0; 0x24 to 0x77 66, 63, 101, 25, 56 and 66 (moved: 37, 20, 46, 3, 22, 0).
+
 - A descriptor's word +0 is its sprite's scale down and +2 its scale across (M 0xB254 to 0xB280, as MAME's description
   has a sprite's zoom word: its high byte down, its low byte across); 225 of the 304 descriptors used differ in them.
 - **Faces between the roads (flags' bit 14, bit 7 clear: road 2's objects).** The routine takes the difference of road
@@ -133,7 +156,8 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   byte (M 0xABDE: 0x4040 at 0 to 0xFFFF at 255), 0x2000 keeps its high byte and adds the word at 0x111100 + 2 × its
   low byte (M 0xAC00: 0x40 to 0xFF), 0x3000 keeps its low byte with 0xF8 high (M 0xAC22: `addi.w #$f800`). Bits 6 and
   11 branch before it (M 0xAB40 to 0xAB96: bit 6 compares the kind with the zoom; bit 11 below kind 0x24 takes the
-  zoom from the table at 0x965A times the road's scale), set only by records of other kinds. Of the kind 0 records
+  zoom from the table at 0x965A times the road's scale), set only by records of other kinds; a piece seen near, once
+  drawn, and bit 11 of +6 0x24 or more come on to it (M 0xAB54 `bra.b $ab9a`, M 0xAB66 `bcc.b $ab9a`). Of the kind 0 records
   that are not faces: 1,086 of bits 00 without bit 15 (half), 123 of 10 and 10,700 of 11 without it (unchanged), 122 of
   11 with it (across 0xF8); the box a car meets is scaled by the sprite's final zoom word (M 0x4852 its down byte, M
   0x489C its across), so by this zoom too.
