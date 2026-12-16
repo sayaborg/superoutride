@@ -77,7 +77,7 @@ import {
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 13;
+export const BIG_RUN_CONVERSION_VERSION = 14;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -639,7 +639,7 @@ export function bigRunCourses(set: RomSet) {
     };
   });
   // Its pictures between the roads' boards, baked from every course's.
-  const faceBoards = zoomBoards(sprites, faceUses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT);
+  const faceBoards = zoomBoards(sprites, faceUses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT, { terrain: true });
   for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
   skyBands.write(outputs);
   return {

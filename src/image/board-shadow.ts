@@ -1,0 +1,79 @@
+import { IndexedPattern } from './indexed-image.js';
+import type { SpriteFrame } from './sprite.js';
+
+/**
+ * The one game-wide light (K, 2026-12-16): fixed to the screen, from the upper left, 75° high and 45° across. Its
+ * parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and, the ground's depth drawn
+ * at a third (the picture contract's camera, 6 m behind and 2 m above), `h · cos(a) · cot(e) / 3` up.
+ */
+export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 75, azimuth: 45 });
+
+const elevation = (BOARD_SHADOW_LIGHT.elevation * Math.PI) / 180,
+  azimuth = (BOARD_SHADOW_LIGHT.azimuth * Math.PI) / 180;
+
+/** Where a board's point one unit above the ground falls: `across` units right and `up` units up, as drawn. */
+export const BOARD_SHADOW_SHIFT = Object.freeze({
+  across: Math.sin(azimuth) / Math.tan(elevation),
+  up: Math.cos(azimuth) / Math.tan(elevation) / 3,
+});
+
+/**
+ * The shadow `frame` casts as drawn, mirrored when `flip`: each opaque texel above its base point's ground line moved by
+ * `BOARD_SHADOW_SHIFT` times its height there, every texel its moved area touches opaque, so no thin thing loses its
+ * shadow. Rows at or below the ground line cast nothing. The shadow's left column is the picture's (the light comes from
+ * the left), its base point the picture's across and its bottom edge the ground line; null when nothing casts.
+ */
+export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame | null {
+  const { across, up } = BOARD_SHADOW_SHIFT;
+  const { width, pattern } = frame;
+  const ground = frame.anchorY + 0.5;
+  const rows = Math.min(frame.height, Math.ceil(ground));
+  // Each row's texels as drawn, read once.
+  const line = new Uint8Array(width);
+  const read = (y: number) => {
+    let any = false;
+    for (let x = 0, at = y * width; x < width; x++, at++) {
+      const opaque = pattern.indexAt(at) !== 0;
+      line[flip ? width - 1 - x : x] = opaque ? 1 : 0;
+      any ||= opaque;
+    }
+    return any;
+  };
+  let first = 0;
+  while (first < rows && !read(first)) first++;
+  if (first === rows) return null;
+  const tallest = ground - first;
+  const height = Math.max(1, Math.ceil(up * tallest - 1e-9));
+  const shadowWidth = width + Math.ceil(across * tallest);
+  const marks = new Uint8Array(shadowWidth * height);
+  for (let y = first; y < rows; y++) {
+    if (y > first && !read(y)) continue;
+    // The row's heights above the ground line, and the frame's rows they fall on, counted up from its bottom edge.
+    const low = ground - Math.min(y + 1, ground),
+      high = ground - y;
+    const bandLow = Math.floor(up * low),
+      bandHigh = Math.min(height - 1, Math.ceil(up * high) - 1);
+    for (let x = 0; x < width;) {
+      if (!line[x]) {
+        x++;
+        continue;
+      }
+      const start = x;
+      while (x < width && line[x]) x++;
+      for (let band = bandLow; band <= bandHigh; band++) {
+        const from = Math.max(low, band / up),
+          to = Math.min(high, (band + 1) / up);
+        if (!(to > from)) continue;
+        const offset = (height - 1 - band) * shadowWidth;
+        marks.fill(1, offset + Math.floor(start + across * from), offset + Math.ceil(x + across * to));
+      }
+    }
+  }
+  return Object.freeze({
+    width: shadowWidth,
+    height,
+    anchorX: flip ? width - 1 - frame.anchorX : frame.anchorX,
+    anchorY: height - 0.5,
+    pattern: new IndexedPattern(shadowWidth, height, marks),
+  });
+}

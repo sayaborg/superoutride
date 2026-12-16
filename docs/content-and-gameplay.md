@@ -166,7 +166,7 @@ world width (its master width at 40 texels/m) or whose middle lies outside the i
 `/body/<i>/width` and `/body/<i>/across`) and a body on a board extending sideways
 (`invalid_placement` at `/body`);
 the appearance compiler resolves the knocked images like the placement's own and requires a movable body's image and its
-airborne and landed images each to carry a shadow, and the knocked images not to extend sideways and to stand on their
+airborne and landed images each to cast a shadow (to stand: neither lying nor the ground's shape), and the knocked images not to extend sideways and to stand on their
 bottom edge (`invalid_placement` at the image's pointer); the object casts the shadow
 ([Shadows](architecture.md#shadows)).
 

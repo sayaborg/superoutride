@@ -1269,9 +1269,14 @@ it a course image, the originals differing only by their flags and K's table. It
 - **No shadow.** An original's picture carries no shadow (K, 2026-12-11). In the Sega originals' pictures pen 10 is
   transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding
   (`pictureBody`; SUPER HANG-ON's has no such flag, its pen 10 always a color and its shadow palette's uses not placed); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
-  A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. The other originals' sprite
-  hardware draws no shadow and their programs draw none apart. A shadow painted at a standing picture's feet is taken
-  ([Shadows at the feet](#shadows-at-the-feet)).
+  A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. JALECO's pen 0 is transparent where
+  its use draws it as a shadow ([CISCO HEAT's objects](cisco-heat-road-data.md#its-objects)). KONAMI's sprite hardware
+  draws pen 10 as a shadow in a sprite whose attribute asks for it (its word 4's bit 14, MAME's description), which its
+  object's byte 0x0B's bit 6 sets (M 0x8374); no start routine of WEC LE MANS 24's roadside types sets it, so their pen
+  10 is a color. The other originals' sprite hardware draws no shadow and their programs draw none apart. A shadow
+  painted at a standing picture's feet is taken ([Shadows at the feet](#shadows-at-the-feet)). The game casts every
+  standing picture's shadow by one light ([Board shadows](architecture.md#board-shadows)); a picture between two roads,
+  the ground's own shape, is marked `terrain` and casts none.
 - **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
   (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
   bottom edge, the other originals' the row their chapters name, their ROM's bottom row where it draws a picture from

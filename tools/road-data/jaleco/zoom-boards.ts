@@ -68,9 +68,16 @@ export function boardUses() {
  * use's scale across, and down its scale down's share of that times `aspect` (a screen pixel's height over its width):
  * each its name, colored columns from its left edge (metres), its width and its image, its palettes the use's: pen 15
  * transparent (index 0), pens 1 to 14 their own indices, and pen 0 transparent where the use draws it as a shadow,
- * else index 15 in its palette's color 0; one a name.
+ * else index 15 in its palette's color 0; one a name. Pictures between two roads are marked `terrain`: the ground's
+ * own shape, casting no shadow.
  */
-export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetres: number, aspect: number) {
+export function zoomBoards(
+  rom: Uint8Array,
+  uses: readonly BoardUse[],
+  unitMetres: number,
+  aspect: number,
+  terrain: { readonly terrain?: true } = {},
+) {
   const seen = new Set<string>();
   return uses.flatMap((use) => {
     const { name } = use;
@@ -107,7 +114,7 @@ export function zoomBoards(rom: Uint8Array, uses: readonly BoardUse[], unitMetre
         name: p.name,
         colors: [0, ...p.colors.slice(1, COLORED_SHADOW), use.shadows ? 0 : p.colors[SPRITE_SHADOW]!],
       })),
-      spriteTable().get(tableKey(name))?.lies ? { lies: true } : {},
+      { ...(spriteTable().get(tableKey(name))?.lies ? { lies: true } : {}), ...terrain },
     );
     let [from, to] = [Infinity, -Infinity];
     pixels.forEach((v, at) => {

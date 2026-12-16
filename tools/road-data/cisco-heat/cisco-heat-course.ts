@@ -85,7 +85,7 @@ const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 17;
+export const CISCO_HEAT_CONVERSION_VERSION = 18;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -971,7 +971,7 @@ export function ciscoHeatCourses(set: RomSet) {
     };
   });
   // Its pictures between the roads' boards, baked from every course's.
-  const faceBoards = zoomBoards(sprites, faceUses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT);
+  const faceBoards = zoomBoards(sprites, faceUses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT, { terrain: true });
   for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
   skyBands.write(outputs);
   return {

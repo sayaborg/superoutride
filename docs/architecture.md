@@ -619,8 +619,9 @@ hold NaN for the player's point and -1 for its variants.
 
 A shadow is a picture of its own, drawn with the picture it belongs to: the same size, at the same scale. Every
 picture that has one casts it, a vehicle's (the player's included), a movable object's (standing, flying or landed)
-and a fixed object's, with its anchor at the road beneath the picture's base point (the profile height at the base
-point's station), so it is the picture's shadow at every size and turns with the vehicle.
+and a fixed object's ([Board shadows](#board-shadows)), with its anchor at the road beneath the picture's base point
+(the profile height at the base point's station), so it is the picture's shadow at every size and turns with the
+vehicle.
 
 A shadow and an image that all lies are ground pictures, and one rule lays them. A ground picture lies on the ground
 about its anchor that faces the camera: its rows on and above its anchor's screen row on the farther ground, the
@@ -641,20 +642,25 @@ of several roads every road shares the Section's route coordinates, so a shadow 
 
 ### Board shadows
 
-A board shadow (a sprite recipe's `shadow: "board"`, product pictures' among them) treats the body above its base
-as a zero-thickness vertical board. Painted parts below the base remain visible but do not cast. One game-wide light initially comes from the camera's upper
-left, elevation 60° and horizontal azimuth 45° (K, 2026-10-29). Define board coordinates x right, y up, z away from
-the camera. Toward the light is (-sin(a) cos(e), sin(e), -cos(a) cos(e)); a board point (x, y, 0), y > 0, casts onto
-(x + y sin(a) cot(e), 0, y cos(a) cot(e)). Rasterize the projected opaque texel areas, not only their centres: clip each projected quadrilateral to each output
-row, then mark the texels whose interiors it intersects. Sub-texel projected areas remain visible; a zero-area
-projection casts nothing. `tools/graphics/board-shadow.ts` owns the one shared light (`BOARD_SHADOW_LIGHT`) and
-this projection (`boardShadow`).
+Every course image that stands casts its board shadow (K, 2026-12-16): one game-wide light, fixed to the screen, from
+the upper left, elevation 75° and horizontal azimuth 45°, casting parallel light with no perspective. A point of the
+board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e) / 3` up, the third the
+ground's depth drawn shortened as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and
+2 m above, sees it: 0.1895 h right and 0.0632 h up. The game casts it from the picture once, where the image is
+admitted (`castBoardShadow`, `src/image/board-shadow.ts`, which owns the light, `BOARD_SHADOW_LIGHT`): every opaque
+texel above the ground line through the base point moves by its height there, and every texel the moved area touches
+is opaque, so no thin thing loses its shadow; rows at or below the ground line, the part lying in front of the base
+point, cast nothing. The shadow's left column is the picture's, its bottom edge the ground line. An image that all lies
+(`lies`) or that is the ground's own shape (`terrain`, a face between two roads) casts none; a window's picture is
+drawn by its window and casts none ([Ground and background](#ground-and-background)).
 
-Observe that ground shape using the [Picture contract](image-assets.md#picture-contract)'s size-0 camera: 6 m
-behind the base and 2 m above it, focal length 240 px, no pitch or roll. Relative to the projected base, the ground
-point (X, 0, Z) has screen coordinates (240 X / (6 + Z), 480 / (6 + Z) - 80), screen y down. Frame it on the base's
-texel grid with an integer anchor offset. Save it as the image's shadow frame. The renderer's half-brightness operation is unchanged. Mirrors reflect the completed frame with the
-picture; they do not recast the light. Changing the light rebuilds shadows from saved pictures without regeneration.
+One shadow serves every placement of its picture. A fixed object raised above the ground (`groundOffset`) draws it
+moved as far as the light moves a point that high; one sunk into the ground draws it moved back and only its rows cast
+from above the ground. A board extending sideways repeats its shadow with it, every image width the way it extends, and
+each repetition's shadow reaches over its neighbour's. A picture drawn flipped (`flip`) casts its shadow as it is
+drawn, so the light comes from the left on either ruler. A picture's own painted shadow is its colors and stays. A
+vehicle's shadow is its picture set's, cast straight down ([Picture contract](image-assets.md#picture-contract)), and
+a moving or knocked object's lies beneath it, raised by none.
 
 ### Walls
 

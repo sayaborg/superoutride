@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24) awaits K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-b, then K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24) awaits K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -333,13 +333,29 @@ What remains is K's DEV check.
 For K to look at in DEV: STAGE 5 at 5.8 km and 8.2 to 8.3 km and STAGE 1 at 0.74 to 0.84 km (CHS-1); STAGE 3's road
 colours along the whole stage (CHS-2).
 
+## Stage BS — Board shadows by one light
+
+K's decisions (2026-12-11 to 2026-12-16): every standing course picture casts a shadow the game makes from it by one
+light, fixed to the screen from the upper left, 75° high and 45° across, parallel with no perspective, the ground's
+depth at a third ([Board shadows](architecture.md#board-shadows)). One rule for every original and product course, with
+no exception for night, tunnels or a board extending sideways; a picture's own painted shadow stays; a face between two
+roads and a window cast none; a vehicle's shadow stays straight down, and a moving object's stays beneath it until the
+stage of breaking things.
+
+- BS-a: shadows cast from the pictures where they are admitted and drawn parallel: raised, sunk and repeating boards,
+  flipped pictures on the reversed ruler; BIG RUN's and CISCO HEAT's faces marked `terrain` (conversion versions 14 and
+  18). DEV: OUT RUN's START, CHECK and the GATEWAY arch; WEC LE MANS 24's, BIG RUN's and CISCO HEAT's standing, raised
+  and face scenes; a band of TOP SPEED or CHASE H.Q.; a camera looking back.
+- BS-b: the old casting removed, the stage's cleanup: the image document's `shadow`, the recipe's `shadow: "board"`,
+  the perspective baking (`tools/graphics/board-shadow.ts`) and the tools reading them.
+
 ## Stage FS — The shadows at the pictures' feet
 
 K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one
 rule over every original, leaving one rather than taking too much ([Shadows at the
 feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it keeps SUPER HANG-ON 062's, the black at its pillar's sides its body (Stage FS-b).
 (CHASE H.Q. conversion version 25, CONTINENTAL CIRCUS's 17, SUPER HANG-ON's 53, TURBO OUTRUN's 70, TOP SPEED's 30.)
-WEC LE MANS 24's pictures are raised again once its `weclemana` set is at hand.
+WEC LE MANS 24's pictures, raised from its `weclemana` set, pass the same rule (it takes weclemana-146's).
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
 

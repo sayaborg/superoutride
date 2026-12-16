@@ -2,7 +2,8 @@ import { wrapAngle } from '../core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfilePolylineReader, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
-import type { SpriteAsset } from '../image/sprite.js';
+import type { SpriteAsset, SpriteFrame } from '../image/sprite.js';
+import { castBoardShadow } from '../image/board-shadow.js';
 import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { RouteWall } from './course-wall.js';
@@ -97,12 +98,25 @@ const made = (cache: WeakMap<SpriteAsset, SpriteAsset>, asset: SpriteAsset, make
   return picture;
 };
 
-/** A picture read on the reversed ruler: flipped left to right, extending sideways the other way. */
+// A shadow's turned counterpart: the shadow its picture casts drawn flipped the other way, cast once for each picture.
+const turnedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>();
+
+/**
+ * A picture read on the reversed ruler: flipped left to right, extending sideways the other way, its shadows cast from
+ * it as it is now drawn, so the light still comes from the left.
+ */
 export function mirrored(asset: SpriteAsset): SpriteAsset {
   return made(mirrors, asset, () => {
     const { flip, extend, ...rest } = asset;
+    const levels = asset.levels.map((level) => {
+      if (!level.shadow) return level;
+      let shadow = turnedShadows.get(level.shadow);
+      if (shadow === undefined) turnedShadows.set(level.shadow, (shadow = castBoardShadow(level, !flip)));
+      return Object.freeze({ ...level, shadow });
+    });
     return {
       ...rest,
+      levels: Object.freeze(levels),
       ...(!flip && { flip: true as const }),
       ...(extend && { extend: extend === 'left' ? ('right' as const) : ('left' as const) }),
     };
