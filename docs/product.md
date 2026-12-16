@@ -384,7 +384,7 @@ elements, each reading one observation; the active run rules determine which app
 | A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
 | TIME ATTACK record exists      | RECORD at READY; the difference at each gate and lap                        |
 | Slowing needed (SETTINGS)      | SLOW DOWN                                                                   |
-| A rival joins or parts         | Its series' message for it, if any: who speaks over what it says, for 3 s   |
+| A rival joins or parts         | Its series' message for it, if any: who speaks over what it says, for 10 s  |
 
 The player's opponent is, of the competitors present, the one ranked just above the player, or second when the player
 leads (K, 2026-12-07): one rule for a race of one rival (DUEL) and of several (RACE), and none for the player alone
