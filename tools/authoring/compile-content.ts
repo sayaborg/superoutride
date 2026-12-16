@@ -26,8 +26,8 @@ import { compileAudioSettings } from '../../src/content/audio-catalog.js';
 import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
 import { ENGINE_LOUDNESS_ID, engineLoudnessSources, readEngineLoudness } from '../../src/content/engine-loudness.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256 } from './engine-loudness.js';
-import { admitPuffPicture, compilePuffs, puffPictureNames } from '../../src/content/puff-catalog.js';
-import { readCourseImage, type CourseImage } from '../../src/image/sprite.js';
+import { compilePuffs } from '../../src/content/puff-catalog.js';
+import { readCourseImage } from '../../src/image/sprite.js';
 import {
   readVehicleSpriteSetDocument,
   type SpriteAssets,
@@ -287,36 +287,18 @@ async function compile(
     return delivered('surface-sound', documents);
   });
 
-  // The puffs, admitted against the material catalog with the pictures they name; delivered with those pictures.
+  // The puffs, admitted against the material catalog; their pictures are baked when the game loads.
   const puffFiles = await read('puffs');
-  // A picture the store does not hold is left to the document's admission, which names it.
-  const puffPictures = new Map<string, Uint8Array<ArrayBuffer> | null>();
-  for (const name of new Set(puffFiles.flatMap((file) => puffPictureNames(parseJsonLeniently(file.bytes)))))
-    puffPictures.set(name, await store.read(imagePath(places, name)).catch(() => null));
-  const puffs = await stage(
-    'puffs',
-    [materials.key, ...inputs(puffFiles), ...[...puffPictures].flat().map((input) => input ?? '')],
-    async () => {
-      const documents = await sources('puffs', puffFiles);
-      const pictures = new Map<string, CourseImage>();
-      const pictureFiles: DeliveredFile[] = [];
-      for (const [name, bytes] of puffPictures) {
-        if (!bytes) continue;
-        const document = `content/${imagePath(places, name)}`;
-        const value = parseJson(bytes, document);
-        pictures.set(name, requireLoaded(admitPuffPicture(value, document)));
-        pictureFiles.push(deliveredFile('puff-picture', name, encodeContentJson(value)));
-      }
-      requireLoaded(
-        compilePuffs(
-          documents,
-          materials.value.catalog.source.materials.map((material) => material.id),
-          pictures,
-        ),
-      );
-      return [...delivered('puffs', documents), ...pictureFiles];
-    },
-  );
+  const puffs = await stage('puffs', [materials.key, ...inputs(puffFiles)], async () => {
+    const documents = await sources('puffs', puffFiles);
+    requireLoaded(
+      compilePuffs(
+        documents,
+        materials.value.catalog.source.materials.map((material) => material.id),
+      ),
+    );
+    return delivered('puffs', documents);
+  });
 
   // The contact explosion: its script, an original's, and the pictures it names, each admitted as delivered.
   const scriptPath = explosionPath(CONTACT_EXPLOSION_SCRIPT),
@@ -624,15 +606,6 @@ async function compile(
     unpicturedSeries: frontEnd.value.unpictured,
     seriesClasses: series.value.seriesClasses,
   });
-}
-
-/** A saved document's JSON value, or null for bytes that are not: only to find what a stage reads. */
-function parseJsonLeniently(bytes: Uint8Array): unknown {
-  try {
-    return parseJson(bytes, '');
-  } catch {
-    return null;
-  }
 }
 
 /** The image names a course document's bytes use, read leniently: only to key the course's stage. */

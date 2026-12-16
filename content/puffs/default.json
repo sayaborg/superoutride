@@ -1,21 +1,8 @@
 {
   "format": "superoutride.puffs",
-  "version": 2,
+  "version": 3,
   "kinds": {
     "smoke": {
-      "pictures": [
-        ["puff-smoke-4-a", "puff-smoke-4-b"],
-        ["puff-smoke-5-a", "puff-smoke-5-b"],
-        ["puff-smoke-6-a", "puff-smoke-6-b"],
-        ["puff-smoke-7-a", "puff-smoke-7-b"],
-        ["puff-smoke-8-a", "puff-smoke-8-b"],
-        ["puff-smoke-9-a", "puff-smoke-9-b"],
-        ["puff-smoke-10-a", "puff-smoke-10-b"],
-        ["puff-smoke-11-a", "puff-smoke-11-b"],
-        ["puff-smoke-12-a", "puff-smoke-12-b"],
-        ["puff-smoke-13-a", "puff-smoke-13-b"],
-        ["puff-smoke-14-a", "puff-smoke-14-b"]
-      ],
       "releaseDegrees": 0,
       "responseSeconds": 0.05,
       "riseMps": 0.5,
@@ -27,15 +14,6 @@
       "color": 27515
     },
     "spray": {
-      "pictures": [
-        ["puff-spray-4-a", "puff-spray-4-b"],
-        ["puff-spray-5-a", "puff-spray-5-b"],
-        ["puff-spray-6-a", "puff-spray-6-b"],
-        ["puff-spray-7-a", "puff-spray-7-b"],
-        ["puff-spray-8-a", "puff-spray-8-b"],
-        ["puff-spray-9-a", "puff-spray-9-b"],
-        ["puff-spray-10-a", "puff-spray-10-b"]
-      ],
       "releaseDegrees": 20,
       "responseSeconds": 0.1,
       "riseMps": -1,
@@ -46,18 +24,6 @@
       "dotTexels": 2
     },
     "dust": {
-      "pictures": [
-        ["puff-dust-5-a", "puff-dust-5-b"],
-        ["puff-dust-6-a", "puff-dust-6-b"],
-        ["puff-dust-7-a", "puff-dust-7-b"],
-        ["puff-dust-8-a", "puff-dust-8-b"],
-        ["puff-dust-9-a", "puff-dust-9-b"],
-        ["puff-dust-10-a", "puff-dust-10-b"],
-        ["puff-dust-11-a", "puff-dust-11-b"],
-        ["puff-dust-12-a", "puff-dust-12-b"],
-        ["puff-dust-13-a", "puff-dust-13-b"],
-        ["puff-dust-14-a", "puff-dust-14-b"]
-      ],
       "releaseDegrees": 30,
       "responseSeconds": 0.15,
       "riseMps": -0.3,
@@ -68,7 +34,6 @@
       "dotTexels": 2
     },
     "flame": {
-      "pictures": [["puff-flame-3-a", "puff-flame-3-b"]],
       "releaseDegrees": 0,
       "responseSeconds": 0.05,
       "riseMps": 0.5,
@@ -80,18 +45,6 @@
       "color": 32260
     },
     "spark": {
-      "pictures": [
-        ["puff-spark-0-a", "puff-spark-0-b"],
-        ["puff-spark-1-a", "puff-spark-1-b"],
-        ["puff-spark-2-a", "puff-spark-2-b"],
-        ["puff-spark-3-a", "puff-spark-3-b"],
-        ["puff-spark-4-a", "puff-spark-4-b"],
-        ["puff-spark-5-a", "puff-spark-5-b"],
-        ["puff-spark-6-a", "puff-spark-6-b"],
-        ["puff-spark-7-a", "puff-spark-7-b"],
-        ["puff-spark-8-a", "puff-spark-8-b"],
-        ["puff-spark-9-a", "puff-spark-9-b"]
-      ],
       "releaseDegrees": 0,
       "responseSeconds": 1,
       "riseMps": -9.8,

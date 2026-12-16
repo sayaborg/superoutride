@@ -51,7 +51,6 @@ const CONTENT_KINDS: readonly ContentKind[] = [
   'audio',
   'front-end',
   'puffs',
-  'puff-picture',
   'recording',
   'music',
 ];

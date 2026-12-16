@@ -31,7 +31,7 @@ loop and input run between them and TITLE, the attract demo and the PRE-RACE car
 page's own startup reads once the files decided from the manifest before reading starts
 ([startup files](../src/shell/startup-files.ts)): the text tiles, then every file of the kinds the page reads whole
 (materials, engine sounds, vehicle sprite sets, vehicle and driving documents, the course index, screen pictures, music
-documents, series, FREE PLAY rules, the front end, the contact explosion and the puffs with their pictures, audio
+documents, series, FREE PLAY rules, the front end, the contact explosion and the puffs, audio
 settings, surface sounds and engine loudness); courses, their products and recordings are read after it and are not
 among them. Its progress is the share of those files' bytes read (K, 2026-11-13): the sizes the manifest gives of the
 files read, fetched, verified against their digests, decoded and admitted, over the sizes of them all. A file counts
@@ -1045,11 +1045,10 @@ follows is the player's setting, not a DEV selection.
 [Calibration](calibration.md#vehicle-settings) lists values, units and ranges.
 
 DEV's PUFFS group (`puff-settings`) changes the [puffs](tire-puffs.md)' records for the page's lifetime: a chosen
-kind's six motion values and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
+kind's six motion values, its particles and dot size and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
 ground throws (a kind without a color of its own), and its work per puff; a chosen touching side's (tire or body) kind
-(one with a color of its own) and work per puff; and the exhaust's kind. A kind's particles and dot size are shown, not
-changed: its pictures are drawn from them by `npm run puff-pictures`. Each value is the document's one value check's
-(`checkPuffMotion`, `checkPuffWork`); a value it refuses leaves the previous one. A change applies to the puffs thrown
+(one with a color of its own) and work per puff; and the exhaust's kind. A changed kind's pictures are baked anew from it. Each value is the
+document's one value check's (`checkPuffMotion`, `checkPuffLook`, `checkPuffWork`); a value it refuses leaves the previous one. A change applies to the puffs thrown
 after it, in the run and in new runs; its reset returns to the delivered document's records and a page reload restores
 them.
 

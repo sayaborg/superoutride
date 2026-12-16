@@ -23,8 +23,6 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
       return `audio/${id}.json`;
     case 'puffs':
       return `puffs/${id}.json`;
-    case 'puff-picture':
-      return `puff-pictures/${id}.json`;
     case 'recording':
       return `recordings/${id}.m4a`;
     case 'music':

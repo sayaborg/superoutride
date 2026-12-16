@@ -6,21 +6,20 @@ takes (a puff's and a knocked object's), the puffs' colors and pictures, and the
 
 ## Puff document
 
-`content/puffs/default.json` is the one `superoutride.puffs` version 2 document (manifest kind `puffs`, ID `default`):
+`content/puffs/default.json` is the one `superoutride.puffs` version 3 document (manifest kind `puffs`, ID `default`):
 
 ```text
 {format, version,
- kinds:    {<kind>: {pictures: [[<image>, ...], ...], releaseDegrees, responseSeconds, riseMps,
-                     startDiameterMeters, growthMps, lifeSeconds, particles, dotTexels, color?}, ...},
+ kinds:    {<kind>: {releaseDegrees, responseSeconds, riseMps, startDiameterMeters, growthMps, lifeSeconds,
+                     particles, dotTexels, color?}, ...},
  surfaces: {<material ID>: null | {kind, joulesPerPuff}, ...},
  sides:    {tire: {kind, joulesPerPuff}, body: {kind, joulesPerPuff}},
  events:   {exhaust: {kind}}}
 ```
 
 The kinds are content data like material IDs (`smoke`, `spray`, `dust`, `flame` and `spark` today); code names none of
-them. A kind's `pictures` are its sizes from the smallest, each one or more shapes named by course image. Six values say
-how its puffs move, grow and end: `releaseDegrees` in [0, 90), positive `responseSeconds`, finite `riseMps`, positive
-`startDiameterMeters`, `growthMps` at least 0 and positive `lifeSeconds`. Two say how its pictures are drawn
+them. Six values say how its puffs move, grow and end: `releaseDegrees` in [0, 90), positive `responseSeconds`, finite `riseMps`, positive
+`startDiameterMeters`, `growthMps` at least 0 and positive `lifeSeconds`. Two say how its pictures are baked
 ([Pictures](#pictures)): `particles` and `dotTexels`, positive integers. `color` (RGB555) is the kind's own color; a kind
 the ground throws has none and takes the ground's ([Color](#color)).
 
@@ -30,12 +29,9 @@ one surface record and no other material has one: null for hard ground, which no
 `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` spray. `sides` says what each touching side throws where the
 ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
 each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
-has one. One function checks a kind's six motion values and one a work per puff; admission and DEV use them.
-
-Every shape of a size is as wide as the others and draws one color (slots 0 and 1 alone), and the sizes increase in
-diameter. Admission resolves the pictures among the saved course images; an unknown picture or kind is an
-`unresolved_reference`. The build delivers the document as authored with the pictures it names (manifest kind
-`puff-picture`, by name), and the game loads the document and decodes its pictures once, at startup.
+has one. One function checks a kind's six motion values, one its `particles` and `dotTexels` and one a work per puff;
+admission and DEV use them. An unknown kind or material is an `unresolved_reference`. The build delivers the document
+as authored, and the game loads it and bakes every kind's pictures from it once, at startup ([Pictures](#pictures)).
 
 ## Throwing
 
@@ -141,29 +137,29 @@ step and draw them in the frames they render, checking the limit and that a repl
 ## DEV
 
 With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: a
-kind's six motion values and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
-and work per puff and the exhaust's kind, under the same checks as admission. A kind's `particles` and `dotTexels` are
-shown, not changed: its pictures are drawn from them by `npm run puff-pictures`. A puff keeps its kind's values as they
+kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
+and work per puff and the exhaust's kind, under the same checks as admission. A changed kind's pictures are baked anew from it. A puff keeps its kind's values as they
 were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
 
 ## Pictures
 
 A puff is a cluster of particles released at once (K, 2026-12-16): they neither multiply nor vanish, and the air's
-turbulence spreads them in a bell, a normal distribution, so a puff twice as wide is a quarter as dense. Every picture
-is drawn by `npm run puff-pictures` ([Image assets](image-assets.md#drawn-pictures)) from the kind's values in this
-document, which it also writes the picture names into:
+turbulence spreads them in a bell, a normal distribution, so a puff twice as wide is a quarter as dense. No picture
+is saved: when the game loads, one function (`puffPictures` in `src/image/puff-pictures.ts`) bakes each kind's pictures
+from its values in this document, once per kind record, and a puff draws the baked pictures. The same values bake the
+same pictures, texel for texel:
 
 - Each kind draws, from a seed of its own name, `particles` points of a unit two-dimensional normal distribution.
 - Its size of diameter `d` places the same points `σ = d/4` from the centre, so the same particles drift apart from size
   to size. The picture is `d × 40` texels square, standing on the middle of its bottom edge.
 - Each particle is a square dot `dotTexels` wide; overlapping dots are one, so a small size has a solid core and a large
-  one is sparse. Points beyond the picture's edge are not drawn. No outline, shading or shadow.
+  one is sparse. Points beyond the picture's edge are not drawn. No outline, shading or shadow: a puff casts none.
 - The sizes are the steps of one ladder, 0.25 m and every fourth root of 2 (about 1.19) above it, fine enough that a
   puff growing from one size to the next moves its dots by little, from the step nearest the kind's
   `startDiameterMeters` to the one nearest its last diameter, `startDiameterMeters + growthMps * lifeSeconds`; a kind
-  that does not grow has one size. Each size has two shapes from two seeds, `puff-<kind>-<step>-a` and `-b`.
+  that does not grow has one size. Each size has two shapes from two seeds, named `puff-<kind>-<step>-a` and `-b`.
 
-A picture is an opaque course image with one color, slot 1 of its one palette, `dot`, which the game replaces with the
+A picture is an opaque course image, made in memory, with one color, slot 1 of its one palette, `dot`, which the game replaces with the
 puff's color. No picture of an original is used: one set serves every course.
 
 Opaque pictures follow the original hardware. In MAME's Out Run driver the sprite shadow pen (0xA with the shadow

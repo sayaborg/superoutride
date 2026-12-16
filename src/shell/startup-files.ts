@@ -21,7 +21,6 @@ const STARTUP_KINDS: readonly ContentKind[] = [
   'explosion',
   'explosion-picture',
   'puffs',
-  'puff-picture',
   'audio',
   'surface-sound',
   'engine-loudness',

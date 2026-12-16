@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { sequence } from '../graphics/drawn/raster.js';
+import { sequence } from '../../src/core/sequence.js';
 
 /**
  * Reproducible provisional game sound: a seeded 1.2 s synthesized AAC recording. The explosion's pictures are POLE
