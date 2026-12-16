@@ -22,7 +22,8 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
   indices: [row-major indices],
   shadow?: {width, height, anchorX, anchorY, indices: [row-major indices]},
   extend?: "left" | "right",
-  lies?: true
+  lies?: true,
+  terrain?: true
 }
 ```
 
@@ -39,17 +40,16 @@ through 15; equal colors can occupy distinct slots.
 color. Images declare all 16 slots. Every named color colors the same indices; a selected color is resolved once
 before drawing.
 
-`shadow` is optional: a binary frame whose anchor is the image's base point on the road, nonzero indices opaque, drawn
-at the image's scale. A movable object's standing, flying and
-landed images each carry one ([Content and gameplay](content-and-gameplay.md#sprites-and-environment)); the
-provisional ones are the object's square seen by the size-0 contract camera ([Picture contract](#picture-contract)).
+`shadow` is optional, a binary frame of the image's extent and anchor, read and not drawn: every image that stands
+casts the board shadow the game makes from its picture ([Board shadows](architecture.md#board-shadows)).
 `extend` is optional: it makes the image a board extending sideways, which repeats within its plane the way it names
 to the frame's edge ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. An
 image's mirror image (`-mirrored`) extends the other way. It is for looks alone: an extending image is never a solid
 object's ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
 `lies` is optional and only `true`: all of the image lies on the ground about its anchor, drawn in its colors as a
 shadow is, and none of it stands ([Shadows](architecture.md#shadows)); it is for looks alone, a picture lying on the
-road no material.
+road no material. Neither does it cast a shadow. `terrain` is optional and only `true`: the image is the ground's own
+shape, a face between two roads a conversion raised, not a thing on the ground, and casts no shadow.
 Course sprites select one declared palette by its required name, including an explicit default name.
 The course compiler validates that reference and shares image/name resources. Rendering applies each
 selected palette once; no raw course replacement palettes remain.
@@ -553,11 +553,11 @@ Vehicle pictures and their generator follow this contract; this section is its o
   slot-15 texel for each of the left and right lamps; size 5 need not. This is the generator's rule; drawing does
   nothing special for lamps.
 
-Course images are saved at their full size alone ([Completed sprite images](#completed-sprite-images)); the movable
-objects' shadows follow the size-0 camera.
+Course images are saved at their full size alone ([Completed sprite images](#completed-sprite-images)); their
+shadows are cast by the game ([Board shadows](architecture.md#board-shadows)).
 
-A picture may be drawn flipped left to right about its anchor (`flip`), its shadow with it, as a late-1980s board's
-sprite hardware flips one. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
+A picture may be drawn flipped left to right about its anchor (`flip`), as a late-1980s board's sprite hardware flips
+one; its shadow is cast from it as it is drawn. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
 reads the road on a reversed ruler, and two separate properties follow. First, as that ruler's consequence and no
 rule of a board's, every picture without its own image for each direction, standing or lying (a course image, a tire
 puff, an explosion, a strip lying on the road), is read flipped and extending sideways the other way (`mirrored`); a

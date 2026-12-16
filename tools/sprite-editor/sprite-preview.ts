@@ -3,7 +3,7 @@ import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage }
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame, pixelsPerMeterAtDepth } from '../../src/view/display-scale.js';
 import { drawScaledSprite } from '../../src/view/sprite.js';
-import { placeShadow, shadowRowSpans, type PlacedShadow } from '../../src/view/sprite-shadow.js';
+import { createPlacedShadow, placeShadow, shadowRowSpans } from '../../src/view/sprite-shadow.js';
 import { make } from '../browser-shared/dom.js';
 
 /** The depths a preview offers, in metres. */
@@ -79,18 +79,7 @@ export function createRoadPreview() {
     }),
   );
   const { focalLength, horizonRow, height } = CAMERA_DEFINITION;
-  const shadow: PlacedShadow = {
-    frame: null!,
-    flip: false,
-    left: 0,
-    top: 0,
-    scale: 0,
-    scaleX: 0,
-    d: 0,
-    row: 0,
-    dNear: 0,
-    dFar: 0,
-  };
+  const shadow = createPlacedShadow();
   const spans: number[] = [];
   // The picture asked for, the one last drawn, and whether the frames are on the screen.
   type Wanted = { readonly asset: CourseImage; readonly palette: string };

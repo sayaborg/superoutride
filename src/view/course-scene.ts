@@ -150,7 +150,7 @@ export function createCourseScene(
           key: `${section.id} ${index}`,
           sprite: Object.freeze({
             ...sprite,
-            shadow: Object.freeze({ y: readers.height.sample(footprint.s) }),
+            shadow: Object.freeze({ ...sprite.shadow, y: readers.height.sample(footprint.s) }),
           }),
         }));
         reversedStatic = null;

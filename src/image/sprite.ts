@@ -7,6 +7,7 @@ import {
   requireAdmission,
 } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
+import { castBoardShadow } from './board-shadow.js';
 
 /**
  * Texels per metre at an image's base point: a course image's, and a vehicle picture's size `k` at `40 / 2^k`, the
@@ -42,8 +43,8 @@ export type SpriteExtend = 'left' | 'right';
 /**
  * An image the renderer draws: its sizes, size `k` at `40 / 2^k` texels per metre (a course image has its full size
  * alone, a vehicle picture every size of its set), for a board extending sideways the way it repeats, whether all of it
- * lies on the ground, and whether it is drawn flipped left to right about its base point, its shadow with it, as a
- * late-1980s board's sprite hardware flips one.
+ * lies on the ground, and whether it is drawn flipped left to right about its base point, as a late-1980s board's
+ * sprite hardware flips one. Its shadows are as it is drawn: a flipped image's are cast from it flipped.
  */
 export interface SpriteAsset {
   readonly name: string;
@@ -85,6 +86,8 @@ export interface CourseImageDocument {
   readonly extend?: SpriteExtend;
   /** All of it lies on the ground about its base point, as a shadow does, drawn in its colors. */
   readonly lies?: true;
+  /** It is the ground's own shape, a face between two roads, not a thing on the ground: it casts no shadow. */
+  readonly terrain?: true;
 }
 
 /**
@@ -126,6 +129,7 @@ export function readCourseImage(value: unknown): CourseImage {
       ...(has(value, 'shadow') ? ['shadow'] : []),
       ...(has(value, 'extend') ? ['extend'] : []),
       ...(has(value, 'lies') ? ['lies'] : []),
+      ...(has(value, 'terrain') ? ['terrain'] : []),
     ],
     'superoutride.course-image',
     9,
@@ -142,19 +146,27 @@ export function readCourseImage(value: unknown): CourseImage {
     document.anchorY === undefined
       ? height - 0.5
       : readNumber(document.anchorY, '/anchorY', { min: -0.5, max: height - 0.5 });
-  const full = Object.freeze({
+  if (document.shadow !== undefined) readShadow(document.shadow);
+  const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') };
+  if (document.lies !== undefined)
+    requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
+  const lies = document.lies === undefined ? {} : { lies: true as const };
+  if (document.terrain !== undefined)
+    requireAdmission(document.terrain === true, 'invalid_value', '/terrain', 'terrain must be true when present');
+  const picture = Object.freeze({
     width,
     height,
     anchorX,
     anchorY,
     pattern: readFrameIndices(document.indices, '/indices', width, height),
-    paletteRgb555: palettes[defaultPalette]!.colors,
-    shadow: document.shadow === undefined ? null : readShadow(document.shadow),
   });
-  const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') };
-  if (document.lies !== undefined)
-    requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
-  const lies = document.lies === undefined ? {} : { lies: true as const };
+  // A board casts its shadow from its picture by the one light; a picture lying on the ground or of the ground casts
+  // none.
+  const full = Object.freeze({
+    ...picture,
+    paletteRgb555: palettes[defaultPalette]!.colors,
+    shadow: document.lies || document.terrain ? null : castBoardShadow(picture),
+  });
   return Object.freeze({
     name,
     width,

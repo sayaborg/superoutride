@@ -24,6 +24,7 @@ import { deriveVehicleLeanRadians } from './vehicle-visuals.js';
 import {
   liesOn,
   placeOnGround,
+  createPlacedShadow,
   placeShadow,
   shadowRowSpans,
   type GroundPlace,
@@ -335,19 +336,20 @@ export function renderDriving(
     anchor.z = z;
     anchor.s = s;
     const projected = pseudoProject(anchor, camera, workspace.shadowProjection);
-    const shadow = (pool[shadows.length] ??= {
-      frame: null!,
-      flip: false,
-      left: 0,
-      top: 0,
-      scale: 0,
-      scaleX: 0,
-      d: 0,
-      row: 0,
-      dNear: 0,
-      dFar: 0,
-    });
-    if (placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow, widthRatio))
+    const shadow = (pool[shadows.length] ??= createPlacedShadow());
+    if (
+      placeShadow(
+        asset,
+        projected.x,
+        projected.y,
+        projected.scale,
+        projected.depth,
+        terrain,
+        shadow,
+        widthRatio,
+        place.raise,
+      )
+    )
       shadows.push(shadow);
   };
   for (const sprite of sprites)

@@ -13,11 +13,14 @@ interface CourseSpriteAuthoring {
 }
 
 /**
- * Where a picture's shadow is anchored: the height at its base point, the road's under a moving picture's and a fixed
- * object's own (a floating one's above the road), the shadow lying on the ground about it as every ground picture does.
+ * Where a picture's shadow is anchored: the ground's height beneath its base point, the shadow lying on the ground about
+ * it as every ground picture does; and how far a fixed object's base point is raised above that ground (its
+ * `groundOffset`, negative sunk into it), by which the light moves its shadow. A moving picture's shadow lies beneath
+ * it, raised by none.
  */
 export interface SpriteShadowPlace {
   readonly y: number;
+  readonly raise?: number;
 }
 
 interface CourseSpritePlace {
@@ -74,14 +77,15 @@ export function compileCourseSprite(
   const position = guide.coordinates.toWorld(source.s, source.l, createPlanCoordinateSample());
   const ground = height.sample(source.s);
   const y = ground + (source.groundOffset ?? 0);
-  // A fixed object casts its shadow frame at its picture's size, anchored on the road beneath its base point.
+  // A fixed object casts its shadow frame at its picture's size, anchored on the road beneath its base point and moved
+  // by the light as far as its base point is raised.
   const place = {
     name: source.name,
     x: position.x,
     y,
     z: position.z,
     sRender: position.s,
-    shadow: { y: ground },
+    shadow: { y: ground, raise: source.groundOffset ?? 0 },
     heading: position.heading,
   };
   return { ...place, asset: source.asset };
