@@ -157,7 +157,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 40,
+          "density": 39.5,
           "path": "lane",
           "vehicles": [
             {

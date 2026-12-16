@@ -66,7 +66,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 0.5,
+          "density": 0.2,
           "path": "lane",
           "vehicles": [
             {
@@ -77,7 +77,7 @@
           "speedKilometersPerHour": 100
         },
         {
-          "density": 8.4,
+          "density": 0.7,
           "path": "line",
           "vehicles": [
             {

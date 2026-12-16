@@ -236,8 +236,8 @@ of the series has the same; each class also has its time margin and whether it f
   TURBO OUTRUN's four sections, as riders filter between the cars of an open road. Its name is an original title in
   the original it is set in, and it borrows that original's racing lines, which it never moves (K, 2026-12-02). Each
   class is one section, run once with TURBO OUTRUN's margin of 1.35; the player rides one of the four bikes and starts
-  last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 40 a
-  kilometre; nothing drives the racing line, chases the player or boosts. The name, the bikes, their numbers and the
+  last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 39.5
+  to 40 a kilometre; nothing drives the racing line, chases the player or boosts. The name, the bikes, their numbers and the
   density are for now; it borrows TURBO OUTRUN's picture and title track.
 
 ## 6. Flow and screens

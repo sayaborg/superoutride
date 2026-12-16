@@ -34,7 +34,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 12.1,
+          "density": 11,
           "path": "lane",
           "vehicles": [
             {
@@ -69,7 +69,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 38.5,
+          "density": 3.7,
           "path": "line",
           "vehicles": [
             {
@@ -91,6 +91,158 @@
       "id": "b",
       "title": "OUTRUN B",
       "course": "outrun-b",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "appears": null,
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 11.1,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        },
+        {
+          "density": 3.7,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "c-left",
+      "title": "OUTRUN C LEFT",
+      "course": "outrun-c-left",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "stages": null,
+          "slot": 0,
+          "appears": null,
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 11,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+              "weight": 1
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "weight": 1
+            },
+            {
+              "vehicle": "FORD_CARGO_CF_6000_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_325I_CONVERTIBLE_1987",
+              "weight": 1
+            },
+            {
+              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+              "weight": 1
+            },
+            {
+              "vehicle": "MERCEDES_BENZ_240D_1977",
+              "weight": 1
+            },
+            {
+              "vehicle": "MORRIS_850_1960",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 90
+        },
+        {
+          "density": 3.7,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "weight": 1
+            },
+            {
+              "vehicle": "BMW_M3_1987",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
+      "id": "c-right",
+      "title": "OUTRUN C RIGHT",
+      "course": "outrun-c-right",
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
@@ -145,159 +297,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 37.9,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-left",
-      "title": "OUTRUN C LEFT",
-      "course": "outrun-c-left",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12.1,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 38.5,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-right",
-      "title": "OUTRUN C RIGHT",
-      "course": "outrun-c-right",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 14.1,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 6.4,
+          "density": 2.9,
           "path": "line",
           "vehicles": [
             {
@@ -338,7 +338,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 13.2,
+          "density": 11.8,
           "path": "lane",
           "vehicles": [
             {
@@ -373,7 +373,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 6.6,
+          "density": 1.6,
           "path": "line",
           "vehicles": [
             {
@@ -414,7 +414,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 13.9,
+          "density": 12.6,
           "path": "lane",
           "vehicles": [
             {
@@ -449,7 +449,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 10.4,
+          "density": 2.3,
           "path": "line",
           "vehicles": [
             {
