@@ -2177,11 +2177,14 @@ Defaults for K to confirm before the stage closes, each its PR's:
   radius it gives the plan from a table's arcs (its rule's `leastLaneRadius`); its scale
   across its own car's rear frame's 97.3 units where it is drawn at its own size, the study's 97 measured again ([its
   conversion](cisco-heat-road-data.md#its-conversion)).
-- **Its buildings around a crossing** (CHF-10). On its four blocks: no nearer the crossing than the other street's
-  carriageway and than the building before them, the nearest on each side at its block's corner (conversion version
-  22). Of the 1,479 buildings within 160 m of its 29 crossings, those standing on a crossing street's carriageway go
-  from 188 to 67, the rest arrow boards across the street ahead and pictures spanning the course's own road. For K
-  to look at in DEV: STAGE 1's three crossings (167,384, 218,983, 299,928) and STAGE 3's 379,173.
+- **Its objects around a crossing** (CHF-11b). Each keeps the original's distance along from its 90° crossing street's
+  band (kind 22) and its distance across, from the 45° street's carriageway on the same block (conversion version
+  23), so the 45° blocks open and the 135° ones close up. Of the 1,479 buildings within 160 m of its 29 crossings,
+  those on a crossing street's carriageway: 188 before CHF-10, 67 after it, 121 now: 26 arrow boards across the street
+  ahead, 55 of the sign gantry over the course's road (its beam and arrow signs), 11 standing within the band in the
+  original, and 29 others, mostly a picture whose middle clears the 45° edge but whose end, within half its width of
+  the band in the original, crosses it. For K to look at in DEV: STAGE 1's three crossings (167,384, 218,983,
+  299,928) and STAGE 3's 379,173.
 - **Its objects' places** (CS-4a). An object's lateral is its picture's left edge from its road's centre and its height
   its picture's bottom edge over its road, as its sprites are drawn up from their y; its scale its flags' bits 12 to 14;
   those of its flags' bits 11 (between the two roads) and 15 (moved by the program) read as the others; a hit where its

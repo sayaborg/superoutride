@@ -239,6 +239,12 @@ export interface BoardCourseContext {
   readonly streets: readonly BoardStreet[];
   limit(p: number, side: -1 | 1): number;
   bend(p: number, x: number): number;
+  /**
+   * Where a line `x` units right of the centre of the street the right angle at `at` leaves (`leaves`) or takes
+   * (`takes`) lies at `p`, units across P, along the whole straight street, drawn there or not; it throws where the
+   * street is not taken across P.
+   */
+  street(at: number, street: 'leaves' | 'takes', p: number, x: number): number;
 }
 
 /** A stage of an original on the board, as its course is laid from it. */
@@ -777,6 +783,10 @@ export function layBoardCourse(stage: BoardStage) {
     streets,
     limit,
     bend,
+    street: (at, street, p, x) => {
+      const line = crossings.find((c) => c.corner.at === at)!.lines[street];
+      return (line.lateral(p, (x * ACROSS) / metres) * metres) / ACROSS;
+    },
   };
   const placed = stage.sprites(context);
   const runsOf = (road: RoadNumber, p: number) => stage.runsOf(original(road, p), pictureAt(road, p), p);
