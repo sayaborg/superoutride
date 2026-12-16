@@ -164,6 +164,15 @@ fifth of a crest's. No downforce is added; a car may bottom out and may jump.
   GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN
   SPECIAL STAGE 4's crest that was 74 m.
 
+## Stage LW — The live window
+
+K's decision of 2026-12-16: rivals and traffic drive as vehicles only within 300 m of the player either way
+(`RUN_RULE_LIMITS.liveWindow`), which holds all a view shows; traffic is a flow along the Route that the window shows,
+appearing and leaving at either end; rivals outside run as points by their plans and enter as traffic appears. The
+traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)). Left for K: traffic in view is now as dense as
+its positions, thinner than before while the player gains on it (OUT RUN's first road, 1.1 vehicles within 200 m ahead
+on average against 3.0); K sets the classes' densities by DEV.
+
 ## Stage WX — Weather, a state of a stretch of the course
 
 K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
@@ -1458,8 +1467,8 @@ TURBO OUTRUN's roads and series are not touched.
   VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
   name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main; its four courses'
   reference times add the four bikes' runs on those lines.
-- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 20 a kilometre, the
-  traffic limit 32 and the classes' titles):
+- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 20 a kilometre and the
+  classes' titles; Stage LW removed the traffic limit 32):
   - Load: sixteen bikes and 20 a kilometre take 11 to 13 ms an update on average and 21 to 23 ms at worst on the
     implementer's machine, against 16.7 ms a frame; not seen on a device. K sets the density or the limit by a device.
   - The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (SECTION 2 at 6,190 m, SECTION 1 at

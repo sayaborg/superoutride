@@ -128,26 +128,27 @@ readers, the driver's live domain and residency decisions (observable rivals) re
 window or the Route's occurrences change.
 
 One loading coverage record (`resolveLoadingCoverage`) derives the window's forward and rear extents once from four
-inputs: the camera window the scene supplies (its camera distance behind the player's route position, near and far
-depth, and how far behind the field its onlooker looks back: the far depth for a watched run's onlooker, whose cameras
-may look back, and 0 for the player's camera, which only looks ahead), the driver lookahead, recovery backtrack with the
-projection window and contact reach, and one fixed step at the vehicle speed bound.
+inputs: the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player, in which rivals and
+traffic drive as vehicles; [Traffic](content-and-gameplay.md#traffic)), the driver lookahead, recovery backtrack with
+the projection window and contact reach, and one fixed step at the vehicle speed bound. The live window holds all the
+camera window the scene supplies shows: its camera distance behind the player's route position and far depth ahead,
+and how far behind the field its onlooker looks back (the far depth for a watched run's onlooker, whose cameras may look
+back, and 0 for the player's camera, which only looks ahead). So nothing appears, leaves or changes how it moves in
+view; a camera window beyond it (`cameraDistance + far` or `behind` above the live window) is a `RangeError`.
 
 ```text
 maximumStepMeters = MAXIMUM_VEHICLE_SPEED * SIM_DT
-forwardMeters     = max(cameraDistance + far, driver lookahead, projection window) + maximumStepMeters
-rearMeters        = max(cameraDistance + near, behind, recovery backtrack + projection window + contactReachMeters)
-                    + maximumStepMeters
+forwardMeters     = max(live window, driver lookahead, projection window) + maximumStepMeters
+rearMeters        = max(live window, recovery backtrack + projection window + contactReachMeters) + maximumStepMeters
 ```
 
 `MAXIMUM_VEHICLE_SPEED` is the product's 240 m/s (864 km/h) vehicle speed bound, which vehicle admission
 enforces ([Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)); it does not clamp physics.
 Contact reach is the ceiling of the largest `hypot(forwardOffset, freeReachDown)` across the catalog's
 front/rear contact stations, so pitching or yawing a vehicle cannot enlarge that local reach.
-The step allowance retains the rear footprint until the next refresh. With the current camera, driver and
-fleet (`cameraDistance` is `D_cam`, 6 m) the record is 4 m per step, 484 m forward
-(`max(6 + 200, 480, 50) + 4`) and 64 m rear (`max(6 + 2.5, 0, 8 + 50 + 2) + 4`), a watched run's 204 m rear
-(`max(6 + 2.5, 200, 8 + 50 + 2) + 4`). `RouteRuntime`'s window and the scenarios' one-step check read it.
+The step allowance retains the rear footprint until the next refresh. With the current driver and fleet the record is
+4 m per step, 484 m forward (`max(300, 480, 50) + 4`) and 304 m rear (`max(300, 8 + 50 + 2) + 4`), for the player's
+camera and a watched run's alike. `RouteRuntime`'s window and the scenarios' one-step check read it.
 Advancing the window never changes existing stations or vehicle poses. A single-successor circuit repeats its
 ordered cycle of Sections for successive laps. Derived projection intervals, height knots, Strip
 intervals and sprite lists rebuild only when the occurrence list changes.

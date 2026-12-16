@@ -105,9 +105,13 @@ export function createRunMechanics(runVehicle: RunVehicle): RunMechanics {
   return Object.freeze({ model, limits, speedCap: limits.speedCap(0) });
 }
 
-/** A resolved traffic group of the run: metres between its positions, its path and the candidates drawn for them. */
+/**
+ * A resolved traffic group of the run: metres between its positions, the speed its flow moves at (m/s), its path and
+ * the candidates drawn for them.
+ */
 export interface ResolvedTraffic {
   readonly spacing: number;
+  readonly speed: number;
   readonly path: TrafficSettings['path'];
   readonly candidates: readonly TrafficCandidate[];
 }
@@ -247,6 +251,7 @@ export function resolveRunSetup(
         const trafficSpeed = group.speedKilometersPerHour / KILOMETERS_PER_HOUR_PER_METER_PER_SECOND;
         return Object.freeze({
           spacing: 1000 / group.density,
+          speed: trafficSpeed,
           path: group.path,
           candidates: Object.freeze(
             group.vehicles.map((id, index) => {

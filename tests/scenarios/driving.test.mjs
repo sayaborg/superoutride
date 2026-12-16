@@ -1,14 +1,10 @@
 import { scenarioTests } from './driving-harness.mjs';
-import { createTrafficPositions, trafficGroupSeed } from '../../src/race/traffic.js';
+import { createTrafficFlow, trafficGroupSeed } from '../../src/race/traffic.js';
 
-// The first seed whose two traffic groups, 100 m apart each, have their positions within 1 cm of each other's: every
-// position of the second group falls where one of the first appears, in the same step.
+// The first seed whose two traffic groups, 100 m apart each, have their positions within 1 cm of each other's: as both
+// flow at one speed, every position of the second group falls where one of the first appears, in the same step.
 const coincidentSeed = (() => {
-  const offset = (seed) => {
-    let first = NaN;
-    createTrafficPositions({ spacing: 100 }, seed, -1).pass(100, (position, s) => (first = position === 0 ? s : first));
-    return first;
-  };
+  const offset = (seed) => createTrafficFlow({ spacing: 100, speed: 0 }, seed).station(0, 0);
   for (let seed = 0; ; seed++)
     if (Math.abs(offset(trafficGroupSeed(seed, 0)) - offset(trafficGroupSeed(seed, 1))) < 0.01) return seed;
 })();
@@ -43,28 +39,28 @@ scenarioTests({
       seconds: 120,
       expect: { outcome: 'ENDED', position: 'P1/1' },
     },
-    // RACE with traffic on TSUKUBA, the test series' traffic class: a bounded stretch in which traffic appears ahead and
-    // leaves the view behind the player; the outcome is open.
+    // RACE with traffic on TSUKUBA, the test series' traffic class: a bounded stretch in which traffic slower than the
+    // player appears ahead and leaves the live window behind it; the outcome is open.
     {
       name: 'RACE with the test series traffic',
       mode: 'RACE',
       class: 'traffic',
       policy: 'finish',
       seed: 7,
-      seconds: 30,
+      seconds: 45,
       bounded: true,
       expect: { traffic: true },
     },
     // RACE with two traffic groups on TSUKUBA, cars in their lanes and cars on the racing line, at 10 a kilometre each,
-    // in a seed whose groups' positions coincide: both groups appear, each its own vehicles on its own path, together
-    // within the traffic limit, and no car appears on another's place, though the two groups' reach it in one step.
+    // flowing at one speed in a seed whose groups' positions coincide: both groups appear, each its own vehicles on its
+    // own path, and no car appears on another's place, though the two groups' reach it in one step.
     {
       name: 'RACE with two traffic groups at the same places',
       mode: 'RACE',
       class: 'traffic-groups',
       policy: 'finish',
       seed: coincidentSeed,
-      seconds: 30,
+      seconds: 60,
       bounded: true,
       expect: { traffic: true },
     },

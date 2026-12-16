@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createHash } from 'node:crypto';
+import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
+import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
+import { prepareRun } from '../../src/race/run-preparation.js';
+import { createCourseRace } from '../../src/race/course-race.js';
+import { createCourseScene } from '../../src/view/course-scene.js';
+import { resolveLoadingCoverage } from '../../src/race/loading-coverage.js';
+import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { footprintsOverlap } from '../../src/race/body-contacts.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
+import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
+import { fieldClass } from './field-class.mjs';
+
+const content = await readDeliveredContent();
+const materials = await loadSurfaceMaterials(content);
+const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const catalog = { vehicles: definitions.vehicles, driving: definitions.driving, materials };
+const course = await loadDeliveredCourse(content, 'tsukuba', materials);
+const WINDOW = RUN_RULE_LIMITS.liveWindow;
+// TSUKUBA's lap: its Sections around the cycle from the entry.
+let LAP = 0;
+for (let section = course.entry; LAP === 0 || section !== course.entry; section = section.outgoing[0].to.section)
+  LAP += section.coordinates.domain.end;
+/** Route station `s` off the player's, around the lap as drivers see it. */
+const around = (s, player) => {
+  const ds = s - player;
+  return ds - Math.round(ds / LAP) * LAP;
+};
+const brake = Object.freeze({ steering: 0, throttle: false, brake: true });
+const footprint = ({ vehicle, model }) => ({
+  s: vehicle.course.s,
+  l: vehicle.course.l,
+  length: model.compiledVehicle.footprint,
+  width: model.compiledVehicle.footprint,
+});
+
+/**
+ * A RACE on TSUKUBA in the TESTAROSSA with `rivals` rivals ahead of the player and one lane group of GOLF GTI 16Vs at
+ * 10 a kilometre and `kmh`: the run driver drives the player for `driveSeconds` from GO, then it brakes to a stop and
+ * stands, for `seconds` in all. `each` sees the race and its scene after every step from GO.
+ */
+async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = () => {} }) {
+  const traffic = [
+    { density: 10, path: 'lane', vehicles: ['GOLF_GTI_16V'], weights: [1], speedKilometersPerHour: kmh },
+  ];
+  const runClass = fieldClass(course, 'TESTAROSSA', { rivals, laps: 9, traffic });
+  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
+  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
+  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const race = createCourseRace({ setup, runtime: scene.runtime });
+  race.start();
+  while (race.outcome.status === 'READY') race.advance(null);
+  const digest = createHash('sha256');
+  for (let tick = 0; tick * SIM_DT < seconds; tick++) {
+    race.advance(tick * SIM_DT < driveSeconds ? null : brake);
+    each(race, tick, scene);
+    for (const c of [race.player, ...race.rivals]) digest.update(JSON.stringify(c.actor.vehicle));
+    for (const t of race.traffic) digest.update(JSON.stringify([t.id, t.vehicle]));
+  }
+  return digest.digest('hex');
+}
+
+/** Each traffic vehicle's station off the player's when it appeared and when it was last present. */
+function trafficTrail() {
+  const trail = new Map();
+  const each = (race) => {
+    const p = race.player.actor.vehicle.course.s;
+    for (const t of race.traffic) {
+      const off = t.vehicle.course.s - p;
+      if (!trail.has(t.id)) trail.set(t.id, { first: off, last: off });
+      else trail.get(t.id).last = off;
+    }
+  };
+  return { trail, each };
+}
+
+test('the live window holds every view; a camera window beyond it is refused', () => {
+  const window = { cameraDistance: 6, near: 2.5, far: 200, behind: 200 };
+  const coverage = resolveLoadingCoverage(window, definitions.vehicles);
+  assert.ok(coverage.rearMeters >= WINDOW && coverage.forwardMeters >= WINDOW);
+  assert.throws(() => resolveLoadingCoverage({ ...window, far: WINDOW }, definitions.vehicles), RangeError);
+  assert.throws(() => resolveLoadingCoverage({ ...window, behind: WINDOW + 1 }, definitions.vehicles), RangeError);
+});
+
+test('traffic slower than the player appears at the front end of the window and leaves at its rear end', async () => {
+  const { trail, each } = trafficTrail();
+  const digest = await run({ kmh: 60, driveSeconds: 60, seconds: 60, each });
+  assert.ok(trail.size > 0, 'no traffic appeared');
+  // A position crossing in at the front end stands within one step of the flow and the player of it.
+  for (const [id, { first }] of trail) assert.ok(first > WINDOW - 3 && first <= WINDOW, `${id} appeared at ${first}`);
+  const left = [...trail.values()].filter(({ last }) => last < -WINDOW + 3);
+  assert.ok(left.length > 0, 'no traffic left at the rear end');
+  // The same seed drives the same run.
+  assert.equal(await run({ kmh: 60, driveSeconds: 60, seconds: 60 }), digest);
+});
+
+test('traffic faster than the stopped player appears at the rear end, passes it and leaves at the front end', async () => {
+  const { trail, each } = trafficTrail();
+  // The player drives clear of the Route's start, so the window's rear end lies on the Route, then stops.
+  await run({ kmh: 120, driveSeconds: 20, seconds: 70, each });
+  const behind = [...trail.entries()].filter(([, { first }]) => first < 0);
+  assert.ok(behind.length > 0, 'no traffic appeared behind');
+  for (const [id, { first }] of behind) assert.ok(first >= -WINDOW && first < -WINDOW + 3, `${id} at ${first}`);
+  assert.ok(
+    behind.some(([, { last }]) => last > WINDOW - 3),
+    'no traffic from behind passed the player and left at the front end',
+  );
+});
+
+test('a rival outside the window runs as a point and drives its vehicle again once inside it', async (t) => {
+  let pointSteps = 0,
+    shown = 0,
+    outside = false,
+    drivenAfter = 0,
+    lastS = -Infinity,
+    crossings = [];
+  await run({
+    rivals: 1,
+    kmh: 50,
+    driveSeconds: 20,
+    seconds: 110,
+    each: (race) => {
+      const rival = race.rivals[0];
+      const { vehicle } = rival.actor;
+      assert.ok(rival.progress.s >= lastS, 'its progress went back');
+      lastS = rival.progress.s;
+      crossings = [...rival.crossingSeconds];
+      // Outside the window at a step's start, it runs as a point through the step: placed along the Route at its plan's
+      // speed, with none of its physics.
+      if (outside) {
+        pointSteps++;
+        assert.ok(vehicle.speed > 0, 'a point stood');
+        assert.equal(vehicle.longitudinalAcceleration, 0);
+      } else if (pointSteps > 0 && vehicle.longitudinalAcceleration !== 0) drivenAfter++;
+      const off = Math.abs(around(vehicle.course.s, race.player.actor.vehicle.course.s));
+      // Still a point where the view shows it (the camera's distance and far depth): it could not enter.
+      if (off <= 6 + 200 && vehicle.longitudinalAcceleration === 0 && vehicle.speed > 1) shown++;
+      outside = off > WINDOW;
+    },
+  });
+  assert.ok(pointSteps > 0, 'the rival never left the window');
+  assert.ok(drivenAfter > 0, 'the rival never drove its vehicle again in the window');
+  t.diagnostic(`steps a point was where the view shows it: ${shown}`);
+  // Its gates are crossed in order through its time as a point: laps of them.
+  assert.ok(crossings.length >= 4, `${crossings.length} crossings`);
+  for (let i = 1; i < crossings.length; i++) assert.ok(crossings[i] > crossings[i - 1]);
+});
+
+test('a rival in the window behind the stopped player keeps clear of the traffic there and passes it', async () => {
+  const PLACED = 3000;
+  let passed = 0,
+    overlaps = 0,
+    behindSteps = 0;
+  const aheadOf = new Map();
+  await run({
+    rivals: 1,
+    kmh: 50,
+    driveSeconds: 20,
+    seconds: 80,
+    each: (race, tick, scene) => {
+      const rival = race.rivals[0];
+      const { body } = rival;
+      const p = race.player.actor.vehicle.course.s;
+      // Once traffic has filled the window behind the stopped player, the rival comes in 280 m behind it.
+      if (tick === PLACED) {
+        const s = p - 280;
+        placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
+          s,
+          l: body.driving.target(s),
+          turn: 0,
+          speed: 30,
+        });
+        body.previous.s = s;
+        body.previous.l = body.vehicle.course.l;
+        assert.ok(
+          race.traffic.some((t) => t.vehicle.course.s > s && t.vehicle.course.s < p),
+          'no traffic ahead of the rival',
+        );
+        return;
+      }
+      if (tick < PLACED || rival.actor.vehicle.course.s >= p) return;
+      behindSteps++;
+      for (const t of race.traffic) {
+        if (footprintsOverlap(footprint(rival.actor), footprint(t))) overlaps++;
+        const ahead = t.vehicle.course.s > rival.actor.vehicle.course.s;
+        if (aheadOf.get(t.id) === true && !ahead) passed++;
+        aheadOf.set(t.id, ahead);
+      }
+    },
+  });
+  assert.ok(behindSteps > 0);
+  assert.equal(overlaps, 0, 'the rival ran into traffic behind the player');
+  assert.ok(passed > 0, 'the rival passed no traffic behind the player');
+});

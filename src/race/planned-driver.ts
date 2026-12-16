@@ -769,7 +769,7 @@ export function plannedNode(
 
 /**
  * The driver's planned speed at route station `s` along `lane`, before `end` when one is given: its plan from its
- * speed cap, which no faster speed changes.
+ * speed cap, which no faster speed changes, in `ws`. A `smooth` path is planned on its own curvature.
  */
 export function plannedSpeed(
   road: DriverRoad,
@@ -779,8 +779,8 @@ export function plannedSpeed(
   domain: DrivingDomain,
   end: PlanEnd | null = null,
   smooth = false,
+  ws = createPlannedDriverWorkspace(),
 ): number {
-  const ws = createPlannedDriverWorkspace();
   return plan(road, s, driver.speedCap, driver, lane, ws, domain, end, 0, smooth).target;
 }
 

@@ -30,7 +30,6 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -431,7 +430,6 @@ export async function runScenario({ course }, scenario) {
     for (const id of trafficIds) if (!presentTraffic.has(id)) traffic.departed++;
     trafficIds = presentTraffic;
     traffic.maxPresent = Math.max(traffic.maxPresent, presentTraffic.size);
-    assert.ok(presentTraffic.size <= RUN_RULE_LIMITS.traffic, 'more traffic vehicles at once than the run rules allow');
     // The resident occurrences, as rendered and sampled physically.
     for (const occurrence of scene.runtime.window.occurrences) {
       finiteState(
@@ -624,10 +622,12 @@ export async function runScenario({ course }, scenario) {
   if (scenario.expect?.traffic) {
     assert.ok(traffic.appeared.length > 0, 'no traffic appeared');
     assert.ok(traffic.departed > 0, 'no traffic left the view');
-    // Each traffic group's vehicles are its own candidates on its own path: the first group's IDs TRAFFIC_0001, …,
-    // the second's TRAFFIC_2_0001, ….
+    // Each traffic group's vehicles are its own candidates on its own path: the first group's IDs TRAFFIC_0001, … and
+    // TRAFFIC_-0001, …, the second's TRAFFIC_2_0001, ….
     const groups = runClass.traffic.map((group, index) =>
-      traffic.appeared.filter((t) => t.id.startsWith(index === 0 ? 'TRAFFIC_0' : `TRAFFIC_${index + 1}_`)),
+      traffic.appeared.filter((t) =>
+        index === 0 ? /^TRAFFIC_-?\d+$/.test(t.id) : t.id.startsWith(`TRAFFIC_${index + 1}_`),
+      ),
     );
     assert.equal(
       groups.reduce((n, appeared) => n + appeared.length, 0),
