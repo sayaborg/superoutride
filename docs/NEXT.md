@@ -318,7 +318,7 @@ the design the most consistent ([Sky baking](original-road-data.md#sky-baking)'s
 H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start; FV-2
 faces again only where the facing band's picture changes (CHASE H.Q. conversion version 27, TOP SPEED's 32); only their
 Sections' sky yaw origins change. Moving BIG RUN's and CISCO
-HEAT's facing (`yawOf`) onto the shared `pictureShown`: CISCO HEAT's with CHF-7, BIG RUN's with BX-4l.
+HEAT's facing (`yawOf`) onto the shared `pictureShown`: CISCO HEAT's with CHF-7, BIG RUN's with BX-4l (done).
 
 For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
 the city or the clouds ahead as the original shows them there, and no jump where only the clouds or the colors change.
@@ -331,7 +331,10 @@ for each level a plane rests at, the levels it passes through and the motions th
 - CHF-7, done: a sky for each level a plane rests at (`planeRests`, the JALECO board's), its moves between them a
   change, its motions that fall back not taken ([its skies](cisco-heat-road-data.md#its-skies)). Its skies 31 to 26.
   Each sky faces where its facing band's picture is shown (`pictureShown`, Stage FV's rule 4). Conversion
-  version 19. BIG RUN's skies take the same rules in BX-4l (nine of its scenes change).
+  version 19. BIG RUN's skies take the same rules and code (`boardSkies`, BX-4l): its scenes that rest nowhere shown at
+  the level they end at from their start ([their rows](big-run-road-data.md#its-skies)). Its skies 25 to 23, its
+  conversion version 19. For K to look at in DEV: STARTING RUN from 56,000, SPECIAL STAGE 2 from its start to 316,000,
+  SPECIAL STAGE 3 (one sky, plane 0 at the level it ends at) and SPECIAL STAGE 4 to 190,000.
 
 What remains is K's DEV check. For K to look at in DEV: STAGE 1 from 16,300 to 28,500 (plane 1's picture shown for a
 while), STAGE 3 from 400,000 and STAGE 5 from its start to 240,000 (the far view holding still where it rose and fell

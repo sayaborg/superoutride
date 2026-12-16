@@ -9878,7 +9878,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "VICTORY RUN",
-          "background": { "image": "big-run-sky-5-0-none-0", "horizonY": 320, "yawOrigin": 14.353786 },
+          "background": { "image": "big-run-sky-5-0p24-none-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         }
@@ -12310,7 +12310,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "VICTORY RUN",
-          "background": { "image": "big-run-sky-5-0-none-0", "horizonY": 320, "yawOrigin": 14.364846 },
+          "background": { "image": "big-run-sky-5-0p24-none-0", "horizonY": 320, "yawOrigin": 14.364846 },
           "window": null,
           "transition": 0
         }
@@ -13724,7 +13724,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "VICTORY RUN",
-          "background": { "image": "big-run-sky-5-0-none-0", "horizonY": 320, "yawOrigin": 322.309688 },
+          "background": { "image": "big-run-sky-5-0p24-none-0", "horizonY": 320, "yawOrigin": 322.309688 },
           "window": null,
           "transition": 0
         }

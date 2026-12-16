@@ -59,13 +59,18 @@ BIG RUN's programs hold them (`big-run-backgrounds`).
   a whole number of its pictures a turn ([Sky baking](original-road-data.md#sky-baking)): plane 0's 1,024 pixels twice
   (`bandTurn` 2,048, scale 0.734), plane 1's 1,536 once (1,536, 0.979). Plane 0 faces the sky where it shows a picture,
   else plane 1. Each plane is loaded with its scroll 8 (M 0x8EDE, 0x930C), its pixel 136 at the screen's middle column
-  (`SKY_MIDDLE`), each band's middle, facing the heading where the back's scene loads (until BX-4l).
+  (`SKY_MIDDLE`), each band's middle, facing the heading where its facing band's picture is shown (`pictureShown`,
+  `boardSkyOrigin`), as CISCO HEAT's.
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (`$f6022`, M 0x8E88), so that a picture's bottom row lies its scene's offset below the horizon less the screen's
   240 rows, whatever the road's rows: 32 to 138 rows below it. Along a scene the program moves a plane up and down by its
   record's table of steps (+1A; loaded at M 0x9318 and 0x8EEA, taken at 0x94F8 and 0x90AC). The board's rule lays a sky
-  for each level a plane rests at ([CISCO HEAT's](cisco-heat-road-data.md#its-skies), K, 2026-12-16, `planeRests`);
-  BIG RUN's skies do not take it yet, each scene at its own offset (nine of its 27 scenes rest elsewhere).
+  for each level a plane rests at, by CISCO HEAT's reading and code ([its skies](cisco-heat-road-data.md#its-skies),
+  K, 2026-12-16; `planeRests` and `boardSkies`, `jaleco/ms1-skies`), BIG RUN keeping only its tables' addresses. Its
+  steps often chain motions with no rest between them: eleven of its scenes rest nowhere, each shown at the level it
+  ends at from its start (STARTING RUN's plane 0 from 56,000 and plane 1 from 116,000 and 165,000, SPECIAL STAGE 2's
+  plane 0 from 0 and plane 1 from 0, 105,000, 189,000 and 242,000, SPECIAL STAGE 3's plane 0, its one sky, and
+  SPECIAL STAGE 4's plane 1 from 0 and 70,000). Its skies 25 to 23.
 
 ## Its course tables
 

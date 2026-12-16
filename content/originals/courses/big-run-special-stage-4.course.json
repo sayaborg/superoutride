@@ -8651,14 +8651,14 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-0-0-0", "horizonY": 320, "yawOrigin": 14.353786 },
+          "background": { "image": "big-run-sky-4-0p32-0p32-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s6", "offset": 143.808207 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-0-1-0", "horizonY": 320, "yawOrigin": 14.353786 },
+          "background": { "image": "big-run-sky-4-0p32-1m8-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         }
@@ -13369,9 +13369,16 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-0-1-0", "horizonY": 320, "yawOrigin": 14.340417 },
+          "background": { "image": "big-run-sky-4-0p32-1m8-0", "horizonY": 320, "yawOrigin": 14.340417 },
           "window": null,
           "transition": 0
+        },
+        {
+          "at": { "joint": "c4", "offset": -29.695495 },
+          "name": "SPECIAL STAGE 4",
+          "background": { "image": "big-run-sky-4-1-2m40-0", "horizonY": 320, "yawOrigin": 14.352912 },
+          "window": null,
+          "transition": 1436.494785
         }
       ],
       "weather": [],
@@ -20349,21 +20356,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-0-1-0", "horizonY": 320, "yawOrigin": 14.341292 },
-          "window": null,
-          "transition": 0
-        },
-        {
-          "at": { "joint": "s5", "offset": 52.936023 },
-          "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-0-2-0", "horizonY": 320, "yawOrigin": 14.341292 },
-          "window": null,
-          "transition": 0
-        },
-        {
-          "at": { "joint": "s5", "offset": 92.618199 },
-          "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-1-2-0", "horizonY": 320, "yawOrigin": 303.594983 },
+          "background": { "image": "big-run-sky-4-1-2m40-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         }
@@ -29748,16 +29741,23 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-1-2-0", "horizonY": 320, "yawOrigin": 303.595461 },
+          "background": { "image": "big-run-sky-4-1-2m40-0", "horizonY": 320, "yawOrigin": 14.354264 },
           "window": null,
           "transition": 0
         },
         {
+          "at": { "joint": "s3", "offset": 24.364857 },
+          "name": "SPECIAL STAGE 4",
+          "background": { "image": "big-run-sky-4-1-2m48-0", "horizonY": 320, "yawOrigin": 14.354264 },
+          "window": null,
+          "transition": 152.115009
+        },
+        {
           "at": { "joint": "s5", "offset": 153.821343 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-1-3-0", "horizonY": 320, "yawOrigin": 303.595461 },
+          "background": { "image": "big-run-sky-4-1-3-0", "horizonY": 320, "yawOrigin": 14.354264 },
           "window": null,
-          "transition": 0
+          "transition": 502.640901
         }
       ],
       "weather": [],
@@ -33706,21 +33706,21 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-1-3-0", "horizonY": 320, "yawOrigin": 303.580883 },
+          "background": { "image": "big-run-sky-4-1-3-0", "horizonY": 320, "yawOrigin": 14.339686 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s0", "offset": 148.583296 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-2-3-0", "horizonY": 320, "yawOrigin": 14.353717 },
+          "background": { "image": "big-run-sky-4-2-3-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "end", "offset": -158.728705 },
           "name": "SPECIAL STAGE 4",
-          "background": { "image": "big-run-sky-4-2-3-15", "horizonY": 320, "yawOrigin": 14.353717 },
+          "background": { "image": "big-run-sky-4-2-3-15", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 88.888889
         }
