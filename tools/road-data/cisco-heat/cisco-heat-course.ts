@@ -72,16 +72,11 @@ import { arcRoad } from '../jaleco/road-heights.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 import { metresAcross } from '../jaleco/road-lines.js';
 
-/**
- * The descriptors whose hits span the road across its middle, which would leave the car no way past (the course format
- * refuses a road its bodies close): drawn, with no body (K's to confirm).
- */
-const OPEN: ReadonlySet<number> = new Set([0x0ff0, 0x5484, 0x5490]);
 /** The most runs a road's picture lays with their stripes, half the format's active strips: past it, one color a run. */
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 19;
+export const CISCO_HEAT_CONVERSION_VERSION = 20;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -791,9 +786,11 @@ export function ciscoHeatCourses(set: RomSet) {
             unplaced.set(o, 'empty');
             return [];
           }
-          // A hit within its picture's columns, as the course format holds a solid part; none for a descriptor whose
-          // hit would close the road (`OPEN`) where it stands on it, nor where K's table passes the car through it.
-          const meets = (to || !OPEN.has(o.descriptor)) &&
+          // A hit within its picture's columns, as the course format holds a solid part, where the original meets it:
+          // where it stands, as it meets the car where it draws it (M 0xE824), but on a road that lies apart in height
+          // from the car's, which it meets only on the car's road (M 0xE83C: STAGE 5's 421,908 to 492,700); none
+          // where K's table passes the car through it.
+          const meets = (to || o.road === on.course(p) || Math.abs(rise) <= PARTED) &&
             !spriteTable().get(tableKey(board.name))?.noBody &&
             place.meets && {
               from: Math.max(place.meets.from, 0),

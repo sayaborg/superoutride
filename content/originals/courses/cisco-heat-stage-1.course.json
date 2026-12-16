@@ -19296,7 +19296,7 @@
           "at": { "joint": "s2", "offset": 16.203704 },
           "lateral": -19.952113,
           "groundOffset": 0,
-          "body": null
+          "body": [{ "across": 6.060924, "width": 11.364233, "movable": null }]
         },
         {
           "kind": "sprite",
