@@ -259,7 +259,7 @@ export async function runScenario({ course }, scenario) {
   const sprites = createRaceSprites(definitions.vehicles, (response) =>
     explosionShowsVehicle(explosion.script, response),
   );
-  // The tire puffs advance every fixed step as the run's do, and are drawn with the other vehicles.
+  // The puffs advance every fixed step as the run's do, and are drawn with the other vehicles.
   const puffs = createTirePuffs(puffDocument, definitions.vehicles);
   const digest = createHash('sha256');
   const evidence = {
@@ -274,7 +274,7 @@ export async function runScenario({ course }, scenario) {
     recoveries: [],
     choices: [],
     frames: 0,
-    /** The most tire puffs alive at once. */
+    /** The most puffs alive at once. */
     maxPuffs: 0,
   };
   let camera;
@@ -363,6 +363,11 @@ export async function runScenario({ course }, scenario) {
       puffs.advance([observed.player, ...observed.rivals, ...observed.traffic], camera, scene);
       assert.ok(puffs.count <= PUFF_LIMIT, 'more puffs than the limit');
       evidence.maxPuffs = Math.max(evidence.maxPuffs, puffs.count);
+      // The puffs' pictures, their places, shapes and colors, replay as the vehicles do.
+      for (const sprite of puffs.sprites(scene.world.coordinates))
+        digest.update(
+          `${sprite.x} ${sprite.y} ${sprite.z} ${sprite.asset.name} ${sprite.asset.levels[0].paletteRgb555[1]}`,
+        );
     }
     for (const [index, c] of competitors.entries()) {
       const v = c.actor.vehicle;

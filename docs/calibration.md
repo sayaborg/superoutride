@@ -379,41 +379,50 @@ and the internal rolling control rate (`ROLLING_SYNTHESIS`), the noise band's nu
 bound included) and the
 synthesis's sample rates (`SYNTHESIS_RATE_DOMAIN`, 44100 to 192000 Hz, author values).
 
-## Tire puffs
+## Puffs
 
-The [puff document](../content/puffs/default.json) holds the [tire puffs](tire-puffs.md)' values. None has a measured
-basis; they are the implementer's starting points for K to set with DEV's PUFFS group and adopt by its export. Per kind:
+The [puff document](../content/puffs/default.json) holds the [puffs](tire-puffs.md)' values. None has a measured
+basis: they are the implementer's provisional values, for K to set with DEV's PUFFS group and adopt by its export
+(仮の値、K が DEV の PUFFS で決める). Per kind (a color as `0xRRGGBB` before its RGB555 rounding):
 
-| Kind  | `releaseDegrees` | `responseSeconds` | `riseMps` | `startDiameterMeters` | `growthMps` | `lifeSeconds` |
-| ----- | ---------------- | ----------------- | --------- | --------------------- | ----------- | ------------- |
-| smoke | 0                | 0.05              | 0.5       | 0.5                   | 1.5         | 1.5           |
-| spray | 20               | 0.1               | −1.0      | 0.5                   | 1.0         | 1.0           |
-| dust  | 30               | 0.15              | −0.3      | 0.6                   | 1.2         | 2.0           |
+| Kind  | `releaseDegrees` | `responseSeconds` | `riseMps` | `startDiameterMeters` | `growthMps` | `lifeSeconds` | `particles` | `dotTexels` | `color`  |
+| ----- | ---------------- | ----------------- | --------- | --------------------- | ----------- | ------------- | ----------- | ----------- | -------- |
+| smoke | 0                | 0.05              | 0.5       | 0.5                   | 1.5         | 1.5           | 60          | 2           | 0xD8DCE0 |
+| spray | 20               | 0.1               | −1.0      | 0.5                   | 1.0         | 1.0           | 40          | 2           | ground's |
+| dust  | 30               | 0.15              | −0.3      | 0.6                   | 1.2         | 2.0           | 60          | 2           | ground's |
+| flame | 0                | 0.05              | 0.5       | 0.4                   | 0           | 0.1           | 40          | 2           | 0xFF8020 |
+| spark | 0                | 1                 | −9.8      | 0.25                  | 4           | 0.25          | 12          | 2           | 0xFFC040 |
 
 Smoke particles are held by the air almost at once and rise slowly with their heat. Spray is drops of about 0.1–0.2 mm:
 their Stokes response time is about 0.03–0.12 s and their terminal speed about 0.3–0.7 m/s, the larger the faster; at
 30 m/s and φ = 20° a drop rises to about 0.8 m in 0.24 s and would reach the road at about 1.15 s, after its 1.0 s life.
-Dust is fine and settles slowly. Per surface:
+Dust is fine and settles slowly. A flame does not spread (one size) and lives about 0.1 s; the air leaves it behind a
+moving vehicle within its 0.05 s response. Sparks are few particles the air hardly catches (τ = 1 s, so gravity pulls
+them, `riseMps = −g τ`), spreading fast and living 0.25 s; thrown at rest on the road, they lie on it as they spread.
 
-| Material    | Kind  | Palette | `metersPerPuff` | `joulesPerPuff` |
-| ----------- | ----- | ------- | --------------- | --------------- |
-| ASPHALT     | smoke | smoke   | null            | 10000           |
-| PACKED_DIRT | dust  | dirt    | 2               | 10000           |
-| KERB        | smoke | smoke   | null            | 10000           |
-| GRASS       | dust  | grass   | null            | 10000           |
-| DIRT        | dust  | dirt    | 2               | 10000           |
-| SAND        | dust  | sand    | 2               | 10000           |
-| WATER       | spray | spray   | 1               | 10000           |
-| SNOW        | dust  | smoke   | 2               | 10000           |
+Per surface material and touching side, the lost work per puff:
+
+| Ground      | Throws | `joulesPerPuff` |
+| ----------- | ------ | --------------- |
+| ASPHALT     | hard   |                 |
+| KERB        | hard   |                 |
+| PACKED_DIRT | dust   | 500             |
+| GRASS       | dust   | 800             |
+| DIRT        | dust   | 1000            |
+| SAND        | dust   | 1300            |
+| WATER       | spray  | 700             |
+| SNOW        | dust   | 300             |
+| tire (hard) | smoke  | 10000           |
+| body (hard) | spark  | 2000            |
 
 With the game-wide tire (G = 2.5, C = 40, a peak slip of 0.1875) and TESTAROSSA's static rear load of about 9.6 kN, the
 peak lies at a lateral slip speed of about 5.6 m/s at 30 m/s; a drift at a slip speed of 10 m/s gives a sliding power of
-about 105 kW, about 10 puffs a second, and a light slide at 7 m/s about 3 a second. Rolling at 30 m/s throws 10 a second
-per axle on a surface of 3 m per puff. WATER throws spray rolling every metre: a tire rolling through standing water
-lifts it all the time. PACKED_DIRT and DIRT both start from the loose dirt's earlier record and KERB from ASPHALT's
-(K, 2026-12-16). SNOW throws a white powder: of today's
-kinds and colors the nearest are dust (fine, settling slowly) in the smoke's white, every 2 m rolling as the loose dirt
-and sand throw theirs.
+about 105 kW, about 10 smoke puffs a second, and a light slide at 7 m/s about 3 a second, as before only the rear threw.
+Soft ground throws while the tire only rolls: each material's work per puff is about its rolling resistance times that
+load over 1.3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 770 J a metre), so a rear tire rolling at
+30 m/s throws about 20 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
+(a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark; a wall's friction at 30 m/s
+and a push of a few kN throws tens a second.
 
 ## Weather
 

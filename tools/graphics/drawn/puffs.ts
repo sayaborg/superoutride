@@ -1,149 +1,104 @@
-import { rgb555ToRgba, rgbaToRgb555, rgba, unpackRgba } from '../../../src/image/rgb555.js';
-import { createRaster, outlined, plot, sequence, type Color, type Raster } from './raster.js';
+import { rgb555ToRgba, unpackRgba } from '../../../src/image/rgb555.js';
+import { createRaster, plot, sequence, type Color, type Raster } from './raster.js';
 import { TEXELS_PER_METRE } from './kit.js';
 
 /**
- * The tire puffs' pictures: clouds of overlapping lumps, outlined and lit from the upper left in three tones, as the
- * drawn kit draws, each standing on the middle of its bottom row and as wide and as tall as the diameter
- * it shows. Every picture has four used slots: 1 the outline, 2 the shade, 3 the middle tone and 4 the light. The
- * clouds are colored by name: `smoke`, `dirt`, `sand` and `grass`; spray's mist and drops by `spray`.
+ * The puffs' pictures ([Tire puffs](../../../docs/tire-puffs.md#pictures)): one puff is a cluster of particles released
+ * at once, which neither multiply nor vanish and spread in a bell (a normal distribution). Each kind draws its
+ * particles once, `particles` points of a unit two-dimensional normal distribution from its own seed, and its size of
+ * diameter `d` places the same points `σ = d/4` from the centre: the same particles drift apart from size to size.
+ * Each particle is a square dot `dotTexels` wide; overlapping dots are one, so a small size has a solid core and a large
+ * one is sparse. No outline, shading or shadow. A picture is `d × 40` texels square, stands on the middle of its bottom
+ * edge and has one color, slot 1 of its one palette, `dot`, which the game replaces with the color a puff takes.
  */
 
-/** A palette's four used colors, outline to light, as `0xRRGGBB`. */
-type Tones = readonly [outline: Color, shade: Color, middle: Color, light: Color];
+/** The ladder of sizes, in metres: 0.25 m and every step of `PUFF_SIZE_RATIO`, the fourth root of 2, above it. */
+export const PUFF_SIZE_RATIO = Math.SQRT2 ** 0.5;
+const LADDER_START = 0.25;
+const ladderDiameter = (j: number) => LADDER_START * PUFF_SIZE_RATIO ** j;
+/** The ladder step nearest a diameter by ratio. */
+const ladderStep = (diameter: number) =>
+  Math.max(0, Math.round(Math.log(diameter / LADDER_START) / Math.log(PUFF_SIZE_RATIO)));
 
-const CLOUD_TONES: Readonly<Record<string, Tones>> = {
-  smoke: [0x707880, 0xa8b0b8, 0xd0d4d8, 0xf4f4f4],
-  dirt: [0x4a3020, 0x7a5434, 0x9c7048, 0xc09468],
-  sand: [0x7a6440, 0xc0a070, 0xdcc08c, 0xf0dcb0],
-  grass: [0x3a4a24, 0x5a7a34, 0x9a7a4c, 0xb8ac78],
-};
-const SPRAY_TONES: Readonly<Record<string, Tones>> = { spray: [0x6c88a8, 0xa8c0d8, 0xd0e0ec, 0xf8fcff] };
-
-/** A palette's colors in RGB555, the drawn colors' nearest; slot 0 and the unused slots 5-15 are 0. */
-function rgb555Palette(tones: Tones): number[] {
-  return [
-    0,
-    ...tones.map((tone) => rgbaToRgb555(rgba(tone >> 16, (tone >> 8) & 255, tone & 255))),
-    ...Array(11).fill(0),
-  ];
+/** The values of a kind its pictures are drawn from: its look, and the diameters its life passes through. */
+export interface PuffPictureKind {
+  readonly particles: number;
+  readonly dotTexels: number;
+  readonly startDiameterMeters: number;
+  readonly growthMps: number;
+  readonly lifeSeconds: number;
 }
 
-/** The color a palette's slot draws as `0xRRGGBB`: its RGB555 color expanded, so a source holds exactly its colors. */
-function drawnColor(rgb555: number): Color {
-  const { r, g, b } = unpackRgba(rgb555ToRgba(rgb555));
-  return (r << 16) | (g << 8) | b;
-}
-
-/** The sizes' diameters in metres: 0.25 m to 4 m in steps of √2. */
-export const PUFF_DIAMETERS = Array.from({ length: 9 }, (_, k) => 0.25 * Math.SQRT2 ** k);
-
-/** One lump: a disc at (`x`, `y`) of `radius` texels. */
-type Lump = readonly [x: number, y: number, radius: number];
-
-/**
- * Lumps drawn back to front within the picture's disc, each pixel in three tones by how its lump's surface, a sphere's,
- * faces the light from the upper left and the front, the whole outlined, a pixel wide below 40 texels and two above.
- */
-function drawLumps(width: number, lumps: readonly Lump[], palette: readonly number[]): Raster {
-  const r = createRaster(width, width);
-  const [outline, shade, middle, light] = [1, 2, 3, 4].map((slot) => drawnColor(palette[slot]!));
-  outlined(
-    r,
-    outline!,
-    (layer) => {
-      for (const [x, y, radius] of lumps)
-        for (let py = Math.floor(y - radius); py <= Math.ceil(y + radius); py++)
-          for (let px = Math.floor(x - radius); px <= Math.ceil(x + radius); px++) {
-            const nx = (px + 0.5 - x) / radius,
-              ny = (py + 0.5 - y) / radius;
-            const nn = nx * nx + ny * ny;
-            if (nn > 1) continue;
-            // The lump's surface as a sphere's, lit from the upper left and the front.
-            const facing = -0.45 * nx - 0.55 * ny + 0.7 * Math.sqrt(1 - nn);
-            plot(layer, px, py, facing > 0.8 ? light! : facing < 0.35 ? shade! : middle!);
-          }
-    },
-    width < TEXELS_PER_METRE ? 1 : 2,
-  );
-  return r;
-}
-
-/** The picture's width in texels for a diameter, at least 3. */
-const texels = (diameter: number) => Math.max(3, Math.round(diameter * TEXELS_PER_METRE));
-
-/** A billowing cloud `diameter` metres across: a broad lump low and smaller ones heaped above it. */
-function cloud(diameter: number, seed: number, palette: readonly number[]): Raster {
-  const width = texels(diameter);
-  const edge = Math.max(1, width / 20);
-  const next = sequence(seed);
-  const lumps: Lump[] = [];
-  for (let i = 0; i < 9; i++) {
-    const radius = width * (0.14 + 0.08 * next());
-    const angle = next() * 2 * Math.PI,
-      reach = (width / 2 - edge - radius) * Math.sqrt(next());
-    lumps.push([width / 2 + Math.cos(angle) * reach, width / 2 + Math.sin(angle) * reach, radius]);
-  }
-  // The lowest lumps first, so the upper ones heap in front of them.
-  lumps.sort((a, b) => b[1] - a[1]);
-  lumps.unshift([width / 2, width - edge - width * 0.22, width * 0.22]);
-  return drawLumps(width, lumps, palette);
-}
-
-/** Water drops thrown from a tire: scattered small drops within the picture's disc. */
-function drops(diameter: number, seed: number, palette: readonly number[]): Raster {
-  const width = texels(diameter);
-  const next = sequence(seed);
-  const radius = Math.max(1, width * 0.07);
-  const lumps: Lump[] = [];
-  for (let i = 0; i < 9; i++) {
-    const angle = next() * 2 * Math.PI,
-      reach = (width / 2 - radius - 1) * Math.sqrt(next());
-    lumps.push([
-      width / 2 + Math.cos(angle) * reach,
-      width / 2 + Math.sin(angle) * reach,
-      radius * (0.7 + 0.6 * next()),
-    ]);
-  }
-  return drawLumps(width, lumps, palette);
-}
-
-/** A flat mist of spray: low wide lumps. */
-function mist(diameter: number, seed: number, palette: readonly number[]): Raster {
-  const width = texels(diameter);
-  const next = sequence(seed);
-  const lumps: Lump[] = [];
-  for (let i = 0; i < 5; i++) {
-    const radius = width * (0.16 + 0.06 * next());
-    lumps.push([radius + 1 + next() * (width - 2 * radius - 2), width - radius - 1 - next() * width * 0.3, radius]);
-  }
-  lumps.sort((a, b) => b[1] - a[1]);
-  return drawLumps(width, lumps, palette);
-}
-
-/** A drawn puff picture: its name, its raster and its named palettes (the first the default). */
+/** A drawn puff picture: its name, its raster and its one palette. */
 export interface PuffPicture {
   readonly name: string;
   readonly raster: Raster;
   readonly palettes: Readonly<Record<string, readonly number[]>>;
 }
 
-const palettesOf = (tones: Readonly<Record<string, Tones>>) =>
-  Object.fromEntries(Object.entries(tones).map(([name, colors]) => [name, rgb555Palette(colors)]));
+/** The one palette: slot 1 white, a placeholder for the color a puff takes. */
+const DOT = 0x7fff;
+const PALETTES = Object.freeze({ dot: Object.freeze([0, DOT, ...Array<number>(14).fill(0)]) });
+const drawnColor = (rgb555: number): Color => {
+  const { r, g, b } = unpackRgba(rgb555ToRgba(rgb555));
+  return (r << 16) | (g << 8) | b;
+};
 
-/**
- * Every puff picture: per size `k` (0 the smallest), two cloud shapes `puff-cloud-<k>-a` and `-b` in the cloud palettes,
- * and spray's two shapes, the mist `puff-mist-<k>` and the drops `puff-drops-<k>`, in the spray palette.
- */
-export function drawPuffPictures(): PuffPicture[] {
-  const clouds = palettesOf(CLOUD_TONES),
-    spray = palettesOf(SPRAY_TONES);
-  const smoke = clouds.smoke!,
-    water = spray.spray!;
-  return PUFF_DIAMETERS.flatMap((diameter, k) => [
-    { name: `puff-cloud-${k}-a`, raster: cloud(diameter, 11 + k, smoke), palettes: clouds },
-    { name: `puff-cloud-${k}-b`, raster: cloud(diameter, 31 + k, smoke), palettes: clouds },
-    { name: `puff-mist-${k}`, raster: mist(diameter, 51 + k, water), palettes: spray },
-    { name: `puff-drops-${k}`, raster: drops(diameter, 71 + k, water), palettes: spray },
-  ]);
+/** A seed of a name: its characters folded, so a kind's particles stay its own whatever the other kinds are. */
+function seedOf(name: string): number {
+  let seed = 2166136261;
+  for (const character of name) seed = Math.imul(seed ^ character.codePointAt(0)!, 16777619);
+  return seed >>> 0;
+}
+
+/** `count` points of a unit two-dimensional normal distribution from `seed` (Box-Muller). */
+function normalPoints(count: number, seed: number): (readonly [number, number])[] {
+  const next = sequence(seed);
+  return Array.from({ length: count }, () => {
+    const radius = Math.sqrt(-2 * Math.log(1 - next())),
+      angle = 2 * Math.PI * next();
+    return [radius * Math.cos(angle), radius * Math.sin(angle)] as const;
+  });
+}
+
+/** The size of `diameter` metres: `points` `σ = diameter/4` from the centre, each a square `dot` texels wide. */
+function drawDots(diameter: number, points: readonly (readonly [number, number])[], dot: number): Raster {
+  const width = Math.max(1, Math.round(diameter * TEXELS_PER_METRE));
+  const raster = createRaster(width, width);
+  const sigma = (diameter * TEXELS_PER_METRE) / 4;
+  const color = drawnColor(DOT);
+  for (const [x, y] of points) {
+    const left = Math.round(width / 2 + sigma * x - dot / 2),
+      top = Math.round(width / 2 + sigma * y - dot / 2);
+    for (let py = top; py < top + dot; py++)
+      for (let px = left; px < left + dot; px++)
+        if (px >= 0 && py >= 0 && px < width && py < width) plot(raster, px, py, color);
+  }
+  return raster;
+}
+
+/** The ladder steps a kind's life passes through, from its start diameter to its last. */
+export function puffSizeSteps(kind: PuffPictureKind): number[] {
+  const first = ladderStep(kind.startDiameterMeters),
+    last = ladderStep(kind.startDiameterMeters + kind.growthMps * kind.lifeSeconds);
+  return Array.from({ length: last - first + 1 }, (_, k) => first + k);
+}
+
+/** A kind's picture names by size, smallest first, two shapes each: `puff-<kind>-<step>-a` and `-b`. */
+export function puffPictureNamesOf(name: string, kind: PuffPictureKind): string[][] {
+  return puffSizeSteps(kind).map((step) => [`puff-${name}-${step}-a`, `puff-${name}-${step}-b`]);
+}
+
+/** Every picture of every kind, each size's two shapes from the kind's two seeds. */
+export function drawPuffPictures(kinds: Readonly<Record<string, PuffPictureKind>>): PuffPicture[] {
+  return Object.entries(kinds).flatMap(([name, kind]) => {
+    const shapes = [0, 1].map((shape) => normalPoints(kind.particles, seedOf(`${name} ${shape}`)));
+    return puffSizeSteps(kind).flatMap((step) =>
+      shapes.map((points, shape) => ({
+        name: `puff-${name}-${step}-${'ab'[shape]}`,
+        raster: drawDots(ladderDiameter(step), points, kind.dotTexels),
+        palettes: PALETTES,
+      })),
+    );
+  });
 }

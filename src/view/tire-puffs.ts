@@ -1,54 +1,70 @@
-import type { CompiledPuffs, PuffDocument, PuffKindRecord, PuffPictureSize } from '../content/puff-catalog.js';
+import type {
+  CompiledPuffs,
+  PuffDocument,
+  PuffEvent,
+  PuffKindRecord,
+  PuffPictureSize,
+  PuffThrowRecord,
+} from '../content/puff-catalog.js';
+import { fly, type FlyingPoint } from '../core/flight.js';
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
-import { createSpritePalette, type CourseImage } from '../image/sprite.js';
+import type { SurfaceMaterial } from '../course/surface-material.js';
+import { createSpriteColors, type CourseImage } from '../image/sprite.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
-import type { TireObservation } from '../vehicle/physics/vehicle-tire-observation.js';
 import { RENDER_FAR_DEPTH_METERS, RENDER_NEAR_DEPTH_METERS, type CameraState } from './camera.js';
 import type { CourseSprite } from './course-sprite.js';
 
 /** The most puffs alive at once, an author's value for performance; a new puff replaces the oldest beyond it. */
 export const PUFF_LIMIT = 256;
 
-/** One puff: its base point on the Route (`s`, `l`, height `y`), its speeds along those, its age and its look. */
-interface Puff {
-  s: number;
-  l: number;
-  y: number;
-  speedS: number;
-  speedL: number;
-  speedY: number;
+/** One puff: a flying point on the Route, whether it has landed, its age and its look. */
+interface Puff extends FlyingPoint {
+  landed: boolean;
   age: number;
   kind: PuffKindRecord;
   sizes: readonly PuffPictureSize[];
-  palette: string;
+  /** The palette its pictures take: transparent, then its one color. */
+  colors: readonly number[];
   /** Its birth's order, which turns its shapes. */
   serial: number;
   sprite: CourseSprite;
 }
 
-/** One contact patch's carried fractions of a puff, rolling and sliding, and the side its next puff leaves from. */
-interface PatchState {
-  rolling: number;
-  sliding: number;
+/** One vehicle's carried fractions of a puff per rubbing contact, its rear tire's next side and its exhaust's state. */
+interface VehicleState {
+  tire: number;
   side: number;
+  bottom: number;
+  wall: number;
+  afterfire: number;
+  fuelCut: boolean;
 }
 
-/** The scene a step reads: the Route's coordinates and height, its resident window, and a station's camera depth. */
+/** The scene a step reads: the Route's coordinates, height and ground, its resident window, and a station's depth. */
 interface PuffScene {
-  readonly world: { readonly coordinates: PlanCoordinateReader; readonly height: ProfileReader };
+  readonly world: {
+    readonly coordinates: PlanCoordinateReader;
+    readonly height: ProfileReader;
+    readonly surfaces: { sample(s: number, l: number): SurfaceMaterial | null };
+  };
   readonly runtime: { readonly window: { at(s: number): unknown } };
   depth(camera: CameraState, s: number): number;
+  /** The ground's drawn color at a route point (RGB555), -1 where it is transparent. */
+  groundColor(s: number, l: number): number;
 }
 
 /**
- * The puffs the tires throw ([Tire puffs](../../docs/tire-puffs.md)), owned by the observer like its vehicle sprites. Each
- * fixed step `advance` moves every puff and lets each vehicle within the drawing depth throw new ones from its tire
- * observations, with the kinds and surfaces of `records` at that step; `sprites` gives every puff's picture for the
- * frame, each the size nearest its diameter in the palette its surface names. It draws no randomness.
+ * The puffs vehicles throw ([Tire puffs](../../docs/tire-puffs.md)), owned by the observer like its vehicle sprites.
+ * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
+ * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground and rubbing on
+ * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground the touching side
+ * wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
+ * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color.
+ * It draws no randomness.
  */
 export function createTirePuffs(
   puffs: CompiledPuffs,
@@ -56,99 +72,167 @@ export function createTirePuffs(
   records: () => PuffDocument = () => puffs.source,
 ) {
   // The records each step throws with: the delivered document's, or DEV's; a puff keeps its kind's as it was thrown.
-  let { kinds, surfaces } = puffs.source;
+  let document = puffs.source;
   const compiled = new Map(vehicles.map((vehicle) => [vehicle.compiledVehicle.id, vehicle.compiledVehicle]));
   // Live puffs from the oldest; spent ones wait in the pool.
   const live: Puff[] = [],
     pool: Puff[] = [];
   let births = 0;
-  let patches = new Map<string, { front: PatchState; rear: PatchState }>(),
-    seen = new Map<string, { front: PatchState; rear: PatchState }>();
+  let states = new Map<string, VehicleState>(),
+    seen = new Map<string, VehicleState>();
   const projection = { s: 0, l: 0, inDomain: false },
     workspace = createPlanProjectionWorkspace(),
     sample = createPlanCoordinateSample(),
     point = { x: 0, z: 0 };
-  // Each picture in each palette, resolved once on first use.
-  const colored = new Map<CourseImage, Map<string, CourseImage>>();
-  const inPalette = (asset: CourseImage, palette: string) => {
-    let byPalette = colored.get(asset);
-    if (!byPalette) colored.set(asset, (byPalette = new Map()));
-    let resolved = byPalette.get(palette);
-    if (!resolved) byPalette.set(palette, (resolved = createSpritePalette(asset, palette)));
+  // Each color's palette, and each picture in each, resolved once on first use.
+  const palettes = new Map<number, readonly number[]>();
+  const paletteOf = (color: number) => {
+    let palette = palettes.get(color);
+    if (!palette) palettes.set(color, (palette = Object.freeze([0, color, ...Array<number>(14).fill(0)])));
+    return palette;
+  };
+  const colored = new Map<CourseImage, Map<readonly number[], CourseImage>>();
+  const inColors = (asset: CourseImage, colors: readonly number[]) => {
+    let byColors = colored.get(asset);
+    if (!byColors) colored.set(asset, (byColors = new Map()));
+    let resolved = byColors.get(colors);
+    if (!resolved) byColors.set(colors, (resolved = createSpriteColors(asset, colors)));
     return resolved;
   };
   const sprites: CourseSprite[] = [];
 
-  /** Throw one puff from a patch at `forward` along the body and `track` across it, its wheel turned by `steer`. */
-  const throwPuff = (
+  /**
+   * Throw one puff of `kind` from the world point (`x`, `z`) near `actor`, `lift` above the road, with the world
+   * velocity (`velocityX`, `velocityY`, `velocityZ`): in `color`, or the ground's there when null, where the ground is
+   * drawn, and none where it is transparent or off the resident Route.
+   */
+  const throwAt = (
     actor: CompetitorObservation,
     scene: PuffScene,
-    tire: TireObservation,
-    surface: string,
-    forward: number,
-    track: number,
-    radius: number,
-    steer: number,
-    state: PatchState,
+    kind: string,
+    color: number | null,
+    x: number,
+    z: number,
+    lift: number,
+    velocityX: number,
+    velocityY: number,
+    velocityZ: number,
   ) => {
-    const record = surfaces[surface]!;
-    const kind = kinds[record.kind]!;
-    const lateral = (state.side * track) / 2;
-    state.side = -state.side;
-    const sinYaw = Math.sin(actor.yaw),
-      cosYaw = Math.cos(actor.yaw);
-    const heading = actor.yaw + steer;
-    const sinWheel = Math.sin(heading),
-      cosWheel = Math.cos(heading);
-    const release = (kind.releaseDegrees * Math.PI) / 180;
-    // The tread leaves the patch turned `release` past it, behind the patch for a wheel turning forward.
-    const behind = -Math.sign(tire.wheelSpeed) * radius * Math.sin(release);
-    point.x = actor.x + sinYaw * forward + cosYaw * lateral + sinWheel * behind;
-    point.z = actor.z + cosYaw * forward - sinYaw * lateral + cosWheel * behind;
+    point.x = x;
+    point.z = z;
     const { world } = scene;
     const { s, l, inDomain } = world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
     if (!inDomain || !scene.runtime.window.at(s)) return;
-    // The tread's velocity in the wheel's frame (forward, right, up), then along the Route's heading and across it.
-    const along = tire.longitudinalVelocity - tire.wheelSpeed * Math.cos(release);
-    const across = tire.lateralVelocity;
-    const velocityX = sinWheel * along + cosWheel * across,
-      velocityZ = cosWheel * along - sinWheel * across;
+    const drawn = color ?? scene.groundColor(s, l);
+    if (drawn < 0) return;
     const routeHeading = world.coordinates.toWorld(s, l, sample).heading;
     const puff = live.length < PUFF_LIMIT ? (pool.pop() ?? createPuff()) : live.shift()!;
     puff.s = s;
     puff.l = l;
-    puff.y = world.height.sample(s) + radius * (1 - Math.cos(release));
+    puff.y = world.height.sample(s) + lift;
     puff.speedS = velocityX * Math.sin(routeHeading) + velocityZ * Math.cos(routeHeading);
     puff.speedL = velocityX * Math.cos(routeHeading) - velocityZ * Math.sin(routeHeading);
-    puff.speedY = Math.abs(tire.wheelSpeed) * Math.sin(release);
+    puff.speedY = velocityY;
+    puff.landed = false;
     puff.age = 0;
-    puff.kind = kind;
-    puff.sizes = puffs.pictures[record.kind]!;
-    puff.palette = record.palette;
+    puff.kind = document.kinds[kind]!;
+    puff.sizes = puffs.pictures[kind]!;
+    puff.colors = paletteOf(drawn);
     puff.serial = births++;
     live.push(puff);
   };
 
-  /** One patch's step: its rolling and sliding fractions grow, and each whole one throws a puff. */
-  const throwFrom = (
-    actor: CompetitorObservation,
-    scene: PuffScene,
-    tire: TireObservation,
-    state: PatchState,
-    forward: number,
-    track: number,
-    radius: number,
-    steer: number,
-  ) => {
-    // A patch that transmits no force throws nothing and keeps its fractions.
-    if (tire.surface === null) return;
-    const record = surfaces[tire.surface]!;
-    if (record.metersPerPuff !== null) state.rolling += (Math.abs(tire.wheelSpeed) * SIM_DT) / record.metersPerPuff;
-    if (record.joulesPerPuff !== null) state.sliding += (tire.slidingPower * SIM_DT) / record.joulesPerPuff;
-    for (; state.rolling >= 1; state.rolling -= 1)
-      throwPuff(actor, scene, tire, tire.surface, forward, track, radius, steer, state);
-    for (; state.sliding >= 1; state.sliding -= 1)
-      throwPuff(actor, scene, tire, tire.surface, forward, track, radius, steer, state);
+  /**
+   * What wears where the ground at the route point nearest the world point (`x`, `z`) is: its soft ground's record, the
+   * touching side's on hard ground, or null where there is no ground. `soft` tells which.
+   */
+  const wearing = (actor: CompetitorObservation, scene: PuffScene, x: number, z: number, side: 'tire' | 'body') => {
+    point.x = x;
+    point.z = z;
+    const { s, l, inDomain } = scene.world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
+    const material = inDomain ? scene.world.surfaces.sample(s, l) : null;
+    if (!material) return null;
+    const soft = document.surfaces[material.id] ?? null;
+    return { material, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
+  };
+
+  /** One vehicle's rubbing and exhaust over a step, at its rear. */
+  const throwFrom = (actor: CompetitorObservation, scene: PuffScene, state: VehicleState) => {
+    const vehicle = compiled.get(actor.vehicleId)!;
+    const sinYaw = Math.sin(actor.yaw),
+      cosYaw = Math.cos(actor.yaw);
+    // A point `forward` along the body and `lateral` to its right.
+    const atX = (forward: number, lateral: number) => actor.x + sinYaw * forward + cosYaw * lateral;
+    const atZ = (forward: number, lateral: number) => actor.z + cosYaw * forward - sinYaw * lateral;
+    // The body's rear end, its overhangs taken as equal: half its length behind the middle of its axles.
+    const rearEnd = (vehicle.frontAxle - vehicle.rearAxle) / 2 - vehicle.overallLength / 2;
+
+    // The rear tire: its sliding work, and on soft ground its rolling resistance's too, from its patch.
+    const tire = actor.tires.rear;
+    const patch = wearing(actor, scene, atX(-vehicle.rearAxle, 0), atZ(-vehicle.rearAxle, 0), 'tire');
+    if (patch) {
+      const rolling = patch.soft ? patch.material.rollingResistance * tire.load * Math.abs(tire.wheelSpeed) : 0;
+      state.tire += ((tire.slidingPower + rolling) * SIM_DT) / patch.record.joulesPerPuff;
+      const kind = document.kinds[patch.record.kind]!;
+      const release = (kind.releaseDegrees * Math.PI) / 180;
+      const radius = vehicle.rearStation.rollingRadius;
+      // The tread leaves the patch turned `release` past it, behind the patch for a wheel turning forward, with its
+      // velocity in the wheel's frame (forward, right, up).
+      const behind = -Math.sign(tire.wheelSpeed) * radius * Math.sin(release);
+      const along = tire.longitudinalVelocity - tire.wheelSpeed * Math.cos(release),
+        across = tire.lateralVelocity;
+      for (; state.tire >= 1; state.tire -= 1) {
+        const lateral = (state.side * vehicle.rearTrack) / 2;
+        state.side = -state.side;
+        throwAt(
+          actor,
+          scene,
+          patch.record.kind,
+          patch.soft ? null : (kind.color ?? null),
+          atX(-vehicle.rearAxle + behind, lateral),
+          atZ(-vehicle.rearAxle + behind, lateral),
+          radius * (1 - Math.cos(release)),
+          sinYaw * along + cosYaw * across,
+          Math.abs(tire.wheelSpeed) * Math.sin(release),
+          cosYaw * along - sinYaw * across,
+        );
+      }
+    }
+    // The body: bottoming at its rear end's middle, rubbing a wall at its rear corner on the wall's side, each left
+    // behind at rest on the road.
+    const body = (carried: 'bottom' | 'wall', work: number, lateral: number) => {
+      const x = atX(rearEnd, lateral),
+        z = atZ(rearEnd, lateral);
+      const ground = wearing(actor, scene, x, z, 'body');
+      if (!ground) return;
+      state[carried] += work / ground.record.joulesPerPuff;
+      const color = ground.soft ? null : (document.kinds[ground.record.kind]!.color ?? null);
+      for (; state[carried] >= 1; state[carried] -= 1)
+        throwAt(actor, scene, ground.record.kind, color, x, z, 0, 0, 0, 0);
+    };
+    body('bottom', actor.rubs.bottom, 0);
+    body('wall', actor.rubs.wall, (actor.rubs.wallSide * vehicle.overallWidth) / 2);
+  };
+
+  /** One puff of `event`'s kind from `actor`: at its rear end's middle, its rear wheel's radius up, with its velocity. */
+  const event = (actor: CompetitorObservation, scene: PuffScene, name: PuffEvent) => {
+    const vehicle = compiled.get(actor.vehicleId)!;
+    const kind = document.events[name].kind;
+    const sinYaw = Math.sin(actor.yaw),
+      cosYaw = Math.cos(actor.yaw);
+    const rearEnd = (vehicle.frontAxle - vehicle.rearAxle) / 2 - vehicle.overallLength / 2;
+    throwAt(
+      actor,
+      scene,
+      kind,
+      document.kinds[kind]!.color!,
+      actor.x + sinYaw * rearEnd,
+      actor.z + cosYaw * rearEnd,
+      vehicle.rearStation.rollingRadius,
+      sinYaw * actor.longitudinalSpeed + cosYaw * actor.lateralSpeed,
+      0,
+      cosYaw * actor.longitudinalSpeed - sinYaw * actor.lateralSpeed,
+    );
   };
 
   return Object.freeze({
@@ -157,63 +241,35 @@ export function createTirePuffs(
       return live.length;
     },
     /**
-     * One fixed step: every puff moves, grows older and ends at the end of its life, below the road under it or off the
-     * resident Route; then every vehicle of `actors` whose route position lies within the drawing depth of `camera`
-     * throws its new puffs.
+     * One fixed step: every puff flies, landing on the road where it reaches it, grows older and ends at the end of its
+     * life or off the resident Route; then every vehicle of `actors` whose route position lies within the drawing
+     * depth of `camera` throws its new puffs. A vehicle's exhaust throws one flame per afterfire and one as its fuel is
+     * cut; one first seen throws none for what it did before.
      */
     advance(actors: readonly CompetitorObservation[], camera: CameraState, scene: PuffScene) {
-      const { height } = scene.world;
+      const ground = (s: number) => scene.world.height.sample(s);
       let kept = 0;
       for (const puff of live) {
-        const { responseSeconds, riseMps, lifeSeconds } = puff.kind;
-        // Still air's hold, solved exactly over the step: stable however short the response.
-        const hold = Math.exp(-SIM_DT / responseSeconds),
-          travel = responseSeconds * (1 - hold);
-        puff.s += puff.speedS * travel;
-        puff.l += puff.speedL * travel;
-        puff.y += riseMps * SIM_DT + (puff.speedY - riseMps) * travel;
-        puff.speedS *= hold;
-        puff.speedL *= hold;
-        puff.speedY = riseMps + (puff.speedY - riseMps) * hold;
+        if (!puff.landed) puff.landed = fly(puff, SIM_DT, airOf(puff.kind), ground);
         puff.age += SIM_DT;
-        if (puff.age >= lifeSeconds || !scene.runtime.window.at(puff.s) || puff.y < height.sample(puff.s))
-          pool.push(puff);
+        if (puff.age >= puff.kind.lifeSeconds || !scene.runtime.window.at(puff.s)) pool.push(puff);
         else live[kept++] = puff;
       }
       live.length = kept;
-      ({ kinds, surfaces } = records());
-      [patches, seen] = [seen, patches];
+      document = records();
+      [states, seen] = [seen, states];
       seen.clear();
       for (const actor of actors) {
-        const vehicle = compiled.get(actor.vehicleId)!;
-        const state = patches.get(actor.id) ?? {
-          front: { rolling: 0, sliding: 0, side: 1 },
-          rear: { rolling: 0, sliding: 0, side: 1 },
-        };
+        const { afterfire, fuelCut } = actor.powertrain;
+        const state = states.get(actor.id) ?? { tire: 0, side: 1, bottom: 0, wall: 0, afterfire, fuelCut };
         seen.set(actor.id, state);
+        const fires = afterfire - state.afterfire + (fuelCut && !state.fuelCut ? 1 : 0);
+        state.afterfire = afterfire;
+        state.fuelCut = fuelCut;
         const depth = scene.depth(camera, actor.course.s);
         if (depth < RENDER_NEAR_DEPTH_METERS || depth > RENDER_FAR_DEPTH_METERS) continue;
-        const { frontStation, rearStation } = vehicle;
-        throwFrom(
-          actor,
-          scene,
-          actor.tires.front,
-          state.front,
-          vehicle.frontAxle,
-          vehicle.frontTrack,
-          frontStation.rollingRadius,
-          actor.frontSteerAngle,
-        );
-        throwFrom(
-          actor,
-          scene,
-          actor.tires.rear,
-          state.rear,
-          -vehicle.rearAxle,
-          vehicle.rearTrack,
-          rearStation.rollingRadius,
-          0,
-        );
+        throwFrom(actor, scene, state);
+        for (let k = 0; k < fires; k++) event(actor, scene, 'exhaust');
       }
     },
     /** Every puff's picture this frame, standing at its base point and casting no shadow; reused frame to frame. */
@@ -228,12 +284,21 @@ export function createTirePuffs(
         sprite.y = puff.y;
         sprite.z = position.z;
         sprite.sRender = puff.s;
-        sprite.asset = inPalette(size.shapes[puff.serial % size.shapes.length]!, puff.palette);
+        sprite.asset = inColors(size.shapes[puff.serial % size.shapes.length]!, puff.colors);
         sprites.push(sprite);
       }
       return sprites;
     },
   });
+}
+
+/** A kind's air: still air holds it over its response and pulls it toward its settling speed. */
+const airs = new WeakMap<PuffKindRecord, { holdSeconds: number; pullMps2: number }>();
+function airOf(kind: PuffKindRecord) {
+  let air = airs.get(kind);
+  if (!air)
+    airs.set(kind, (air = { holdSeconds: kind.responseSeconds, pullMps2: kind.riseMps / kind.responseSeconds }));
+  return air;
 }
 
 function createPuff(): Puff {
@@ -244,10 +309,11 @@ function createPuff(): Puff {
     speedS: 0,
     speedL: 0,
     speedY: 0,
+    landed: false,
     age: 0,
     kind: null!,
     sizes: [],
-    palette: '',
+    colors: [],
     serial: 0,
     sprite: { name: 'puff', x: 0, y: 0, z: 0, sRender: 0, asset: null!, shadow: null },
   };

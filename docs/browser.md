@@ -1044,12 +1044,14 @@ as written), and its `puffs/default.json` button the PUFFS group's records as th
 follows is the player's setting, not a DEV selection.
 [Calibration](calibration.md#vehicle-settings) lists values, units and ranges.
 
-DEV's PUFFS group (`puff-settings`) changes the [tire puffs](tire-puffs.md)' records for the page's lifetime: a chosen
-kind's six values, and a chosen surface's kind, palette (one every picture of that kind has; choosing a kind whose
-pictures lack the surface's palette takes their first) and its rolling and sliding amounts, as number fields where an
-empty amount is null. Each value is the document's one value check's (`checkPuffMotion`, `checkPuffAmounts`); a value
-it refuses leaves the previous one. A change applies to the puffs thrown after it, in the run and in new runs; its
-reset returns to the delivered document's records and a page reload restores them.
+DEV's PUFFS group (`puff-settings`) changes the [puffs](tire-puffs.md)' records for the page's lifetime: a chosen
+kind's six motion values and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
+ground throws (a kind without a color of its own), and its work per puff; a chosen touching side's (tire or body) kind
+(one with a color of its own) and work per puff; and the exhaust's kind. A kind's particles and dot size are shown, not
+changed: its pictures are drawn from them by `npm run puff-pictures`. Each value is the document's one value check's
+(`checkPuffMotion`, `checkPuffWork`); a value it refuses leaves the previous one. A change applies to the puffs thrown
+after it, in the run and in new runs; its reset returns to the delivered document's records and a page reload restores
+them.
 
 ### Sound controls
 

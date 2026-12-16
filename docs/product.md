@@ -569,11 +569,11 @@ below it, grounded or in the air, so the height and landing point of a jump read
 with each picture, drawn at the same size with its base on the road beneath, turning with the vehicle and halving the
 road's brightness; it falls on the road alone, never on walls, vehicles or objects. Vehicle pictures and their shadows
 are generated, every size of each its own picture, from a solid built from four views of the vehicle (front, side, rear
-and top), by the [picture contract](image-assets.md#picture-contract). Tires throw puffs by the surface under them:
-smoke when sliding on dry asphalt (more the more they slide); spray on wet asphalt and through water; dust in the colour
-of the shoulder, dirt and sand when rolling or sliding there, and of grass and earth when sliding on grass. Every
-vehicle in view throws them. Puffs are opaque pictures like the rest, hidden by what stands before them: a front tire's
-puffs pass behind the player's body, a rear tire's are drawn over it ([Tire puffs](tire-puffs.md)). Courses and assets
+and top), by the [picture contract](image-assets.md#picture-contract). Every vehicle in view throws puffs from its rear: a rear tire sliding on
+hard ground throws smoke (more the more it slides), and the body sparks where it bottoms or scrapes a wall; on soft
+ground the ground itself flies, dust or spray in the ground's own color, while the tire only rolls there too; the
+exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a cluster of dots that comes apart as it
+spreads, an opaque picture like the rest, hidden by what stands before it ([Puffs](tire-puffs.md)). Courses and assets
 are saved files.
 Courses, images and definitions are saved documents. One authoring core compiles them for the build, the CLI and the
 workbench. The workbench is a browser page served with each build: it edits documents, previews measured racing lines

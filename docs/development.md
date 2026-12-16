@@ -1056,17 +1056,18 @@ which nothing reads. The build admits the saved pictures and draws nothing.
 
 ### Puff pictures command
 
-The [tire puffs](tire-puffs.md)' pictures come from a production-only generator, deterministic, printing one JSON
+The [puffs](tire-puffs.md#pictures)' pictures come from a production-only generator, deterministic, printing one JSON
 result or its diagnostics:
 
 ```sh
 npm run puff-pictures
 ```
 
-It draws every puff picture's source with the raster of [`tools/graphics/drawn/`](../tools/graphics/drawn)
-([Image assets](image-assets.md#drawn-pictures)), writes it with its recipe and named palettes to
-`content/sprite-sources/`, and makes its course image as `npm run sprite -- import <name>` does. Any source can be
-replaced by another image of the same name and size and made by the sprite command without this one.
+It reads each kind's `particles`, `dotTexels` and diameters from the puff document, draws every puff picture's source
+with the raster of [`tools/graphics/drawn/`](../tools/graphics/drawn) ([Image assets](image-assets.md#drawn-pictures)),
+writes it with its recipe and its palette to `content/sprite-sources/`, makes its course image as `npm run sprite --
+import <name>` does, writes each kind's picture names into the document and removes every other puff picture and
+source. Run it after changing a kind's particles, dot size, start diameter, growth or life.
 
 ### Road data commands
 

@@ -1,122 +1,170 @@
-# Tire puffs
+# Puffs
 
-A puff is one cloud a tire throws from the road: smoke, spray or dust. This document owns the puff document, how many
-puffs a tire throws and where, how they move, grow and end, their pictures and the limit on them.
+A puff is one cluster of particles a vehicle throws from its rear: tire smoke, spray, dust, a flame or sparks. This
+document owns the puff document, which contacts and events throw puffs and where, the one flight every flying point
+takes (a puff's and a knocked object's), the puffs' colors and pictures, and the limit on them (K, 2026-12-16).
 
 ## Puff document
 
-`content/puffs/default.json` is the one `superoutride.puffs` version 1 document (manifest kind `puffs`, ID `default`):
+`content/puffs/default.json` is the one `superoutride.puffs` version 2 document (manifest kind `puffs`, ID `default`):
 
 ```text
 {format, version,
  kinds:    {<kind>: {pictures: [[<image>, ...], ...], releaseDegrees, responseSeconds, riseMps,
-                     startDiameterMeters, growthMps, lifeSeconds}, ...},
- surfaces: {<material ID>: {kind, palette, metersPerPuff | null, joulesPerPuff | null}, ...}}
+                     startDiameterMeters, growthMps, lifeSeconds, particles, dotTexels, color?}, ...},
+ surfaces: {<material ID>: null | {kind, joulesPerPuff}, ...},
+ sides:    {tire: {kind, joulesPerPuff}, body: {kind, joulesPerPuff}},
+ events:   {exhaust: {kind}}}
 ```
 
-The kinds are content data like material IDs (`smoke`, `spray` and `dust` today); code names none of them. A kind's
-`pictures` are its sizes from the smallest, each one or more shapes named by course image. Its six values say how its
-puffs move, grow and end: `releaseDegrees` in [0, 90), positive `responseSeconds`, finite `riseMps`, positive
-`startDiameterMeters`, `growthMps` at least 0 and positive `lifeSeconds`. Every surface material of the
-[material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly one surface record and no other
-material has one: its `kind`, one of the document's kinds; its `palette`, a named palette of every picture of that kind;
-and how many puffs it throws, `metersPerPuff` and `joulesPerPuff`, each positive or null for none. One function checks
-a kind's six values and one a surface's two amounts; admission and DEV use them.
+The kinds are content data like material IDs (`smoke`, `spray`, `dust`, `flame` and `spark` today); code names none of
+them. A kind's `pictures` are its sizes from the smallest, each one or more shapes named by course image. Six values say
+how its puffs move, grow and end: `releaseDegrees` in [0, 90), positive `responseSeconds`, finite `riseMps`, positive
+`startDiameterMeters`, `growthMps` at least 0 and positive `lifeSeconds`. Two say how its pictures are drawn
+([Pictures](#pictures)): `particles` and `dotTexels`, positive integers. `color` (RGB555) is the kind's own color; a kind
+the ground throws has none and takes the ground's ([Color](#color)).
 
-Every shape of a size is as wide as the others, and the sizes increase in
-diameter. Admission resolves the pictures among the saved course images; an unknown picture, kind or palette is an
-`unresolved_reference`. The build delivers the document as authored with the pictures it names (manifest kind `image`,
-by name), and the game loads the document and decodes its pictures once, at startup.
+Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
+one surface record and no other material has one: null for hard ground, which nothing of flies, or, for soft ground, the
+`kind` it throws and `joulesPerPuff`, the lost work per puff. Hard today: `ASPHALT` and `KERB`; soft: `GRASS`, `DIRT`,
+`PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` spray. `sides` says what each touching side throws where the
+ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
+each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
+has one. One function checks a kind's six motion values and one a work per puff; admission and DEV use them.
+
+Every shape of a size is as wide as the others and draws one color (slots 0 and 1 alone), and the sizes increase in
+diameter. Admission resolves the pictures among the saved course images; an unknown picture or kind is an
+`unresolved_reference`. The build delivers the document as authored with the pictures it names (manifest kind
+`puff-picture`, by name), and the game loads the document and decodes its pictures once, at startup.
 
 ## Throwing
 
-Every fixed step (`SIM_DT`), each throwing vehicle's front and rear contact patches throw from their tire observations
-([Vehicle physics](vehicle-physics.md#observations)) and their surface's record:
+A puff comes from a vehicle's rear alone (K, 2026-12-16), in one of two ways: from the work a rubbing contact loses, or
+one per event. The vehicles that throw are the player, the rivals and the traffic whose route position lies within the
+drawing depth of that step's camera (`RENDER_NEAR_DEPTH_METERS` to `RENDER_FAR_DEPTH_METERS` ahead of it); the others
+throw nothing and carry nothing.
 
-```text
-rolling: |wheelSpeed| * SIM_DT / metersPerPuff puffs
-sliding: slidingPower * SIM_DT / joulesPerPuff puffs
-```
+**What flies.** On hard ground the touching side wears: a tire throws smoke, the body sparks, the `sides` records. On
+soft ground the ground flies, whatever touches it: its own surface record. The ground is read at the contact's point on
+the Route (`locateLocal`, then the Route's material there); a point with no material throws nothing.
 
-Each patch carries its rolling and its sliding fraction from step to step and throws one puff each time a fraction
-reaches 1. A patch whose surface is null (no force transmitted) throws nothing that step and keeps its fractions; a null
-amount throws nothing of that way. Rolling is one puff per distance the tread travels; sliding one per amount of the
-friction work beyond the tire law's peak, so a tire the torque protections hold at the peak throws no sliding puffs.
+**From lost work.** Every fixed step (`SIM_DT`) each throwing vehicle adds each rubbing contact's lost work over the
+step, read from what the physics and the race already observe, over the work per puff of what flies there, to that
+contact's carried fraction, and throws one puff each time the fraction reaches 1. The contacts:
 
-The vehicles that throw are the player, the rivals and the traffic whose route position lies within the drawing depth
-of that step's camera (`RENDER_NEAR_DEPTH_METERS` to `RENDER_FAR_DEPTH_METERS` ahead of it); the others throw nothing and
-carry nothing.
+| Contact                          | Lost work over the step                                                                                                                                                       | Where the puff leaves, and how fast                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| The rear tire and the ground     | `slidingPower * SIM_DT` ([Observations](vehicle-physics.md#observations)); on soft ground also the rolling resistance's, `rollingResistance * load * \|wheelSpeed\| * SIM_DT` | Its patch, as below                                                                                    |
+| The bottomed body and the ground | The kinetic energy the suspension bump stops took, either axle (`rubs.bottom`)                                                                                                | The body's rear end, in its middle, at the road's height, at rest                                      |
+| The body and a wall              | The friction work of the walls and course limits that push it (`rubs.wall`)                                                                                                   | The body's rear end, at its corner on the wall's side (`rubs.wallSide`), at the road's height, at rest |
 
-**Where.** A patch lies at its axle (`frontAxle` ahead of the body's centre, `rearAxle` behind it) and half its track
-to one side, turned by the body's yaw; each patch alternates sides puff by puff, starting on the right. A two-wheeler's
-tracks are 0, so the same rule throws from the middle. A puff leaves where the tread has turned `releaseDegrees` (φ)
-past the patch: `-sign(wheelSpeed) * r * sin φ` along the wheel's heading and `r * (1 - cos φ)` above the road's height
-there, `r` that wheel's rolling radius. The wheel's heading is the body's yaw, with `frontSteerAngle` added at the
-front. The point's route position comes from its projection onto the Route (`locateLocal`); a point off the
-coordinate domain or the resident Route throws nothing.
+The front tires throw nothing. Hard ground throws nothing for rolling: the work does not break it up. The body's rear end
+takes its overhangs as equal: `(frontAxle - rearAxle)/2 - overallLength/2` along the body from its centre, and its
+corner `overallWidth/2` to the side. Nothing draws randomness.
 
-**How fast.** In the wheel's frame (forward, right, up) a puff leaves at
+**The rear tire's patch.** The patch lies `rearAxle` behind the body's centre and half the rear track to one side,
+turned by the body's yaw; it alternates sides puff by puff, starting on the right. A two-wheeler's track is 0, so the
+same rule throws from the middle. A puff leaves where the tread has turned `releaseDegrees` (φ) of its kind past the
+patch: `-sign(wheelSpeed) * r * sin φ` along the body and `r * (1 - cos φ)` above the road's height there, `r` the rear
+wheel's rolling radius. In the wheel's frame (forward, right, up) it leaves at
 
 ```text
 (longitudinalVelocity - wheelSpeed * cos φ,  lateralVelocity,  |wheelSpeed| * sin φ)
 ```
 
-turned by the wheel's heading into the world and then along and across the Route's heading at its route position. At
-φ = 0 a puff leaves with the patch's slip velocity (smoke); above 0 a faster wheel throws it higher (water, dirt).
+turned by the body's yaw into the world and then along and across the Route's heading at its route position. At φ = 0 a
+puff leaves with the patch's slip velocity (smoke); above 0 a faster wheel throws it higher (water, dirt).
 
-## Motion
+**One per event.** An event throws one puff of its kind from a vehicle: the one entry takes the vehicle and the event,
+in the step it happens. The exhaust's events are each afterfire the powertrain counts (`powertrain.afterfire` rising
+by one) and the fuel cut coming in (`powertrain.fuelCut` turning true); a vehicle first seen throws none for what it did
+before. Its puff leaves the body's rear end, in its middle, the rear wheel's rolling radius above the road, with the
+body's velocity, so a flame goes on with the vehicle until the air leaves it behind.
 
-A puff then moves on the Route as a knocked object does, by its route position (`s`, `l`), its height and its speeds
-along, across and up. Still air holds it with the time constant τ = `responseSeconds`, and its vertical speed settles
-to `riseMps` (up positive). Each fixed step solves this exactly, so it is stable however small τ is:
+## Flight
+
+Every flying point, a puff and a knocked roadside object ([Roadside objects](content-and-gameplay.md#roadside-objects))
+alike, moves by one function (`fly`, `src/core/flight.ts`) on the Route: its route position (`s`, `l`), its height and
+its speeds along, across and up. Still air catches it with the time constant τ, and a steady pull `a` (its weight less
+its buoyancy, up positive) acts on it, so its velocity settles to `(0, 0, aτ)`:
 
 ```text
-k = exp(-SIM_DT / τ)
-s += speedS * τ * (1 - k)           speedS *= k
-l += speedL * τ * (1 - k)           speedL *= k
-y += riseMps * SIM_DT + (speedY - riseMps) * τ * (1 - k)
-speedY = riseMps + (speedY - riseMps) * k
+dv/dt = a * up - v / τ
 ```
 
-Its diameter is `startDiameterMeters + growthMps * age`. A puff ends when its age reaches `lifeSeconds`, when its base
-point falls below the road under it, or when it leaves the resident Route. At most `PUFF_LIMIT` (256, an author's value
-for performance to be judged on devices) are alive; a new puff beyond it replaces the oldest. Nothing draws randomness.
+Each fixed step solves this exactly, so it is stable however small τ is. With `x = SIM_DT / τ`:
+
+```text
+k = exp(-x)                                carry = SIM_DT * (1 - k) / x       drift = τ * (SIM_DT - carry)
+s += speedS * carry                        speedS *= k
+l += speedL * carry                        speedL *= k
+y += speedY * carry + a * drift            speedY = speedY * k + a * carry
+```
+
+A point the air never catches (τ infinite, `x = 0`) takes their limits, `carry = SIM_DT` and `drift = SIM_DT²/2`: its
+parabola under the pull alone. In the step its height reaches the road's height at its new route position it lands: it
+lies on the road, at rest.
+
+A puff's τ is its kind's `responseSeconds` and its pull `riseMps / responseSeconds`, so it settles to `riseMps`. A
+knocked object's τ is infinite and its pull gravity, `-VEHICLE_GRAVITY`. A landed puff stays where it lies. A puff's
+diameter is `startDiameterMeters + growthMps * age`; it ends when its age reaches `lifeSeconds` or when it leaves the
+resident Route. At most `PUFF_LIMIT` (256, an author's value for performance to be judged on devices) are alive; a new
+puff beyond it replaces the oldest.
+
+## Color
+
+What flies is the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
+leaves: the color the ground is drawn in there, read as the ground sampler reads its Strips at the camera's own depth,
+so a ground darkening far away gives its near color; where the ground is transparent nothing is thrown. Smoke, sparks
+and a flame take their kind's own `color`. A material comes from the ground's color ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), so a
+color gives a material, which gives what flies and its color.
+
+A picture has one color: its palette is the transparent slot and that color, and each picture is resolved in a color
+once, as a course image is in a named palette.
 
 ## Drawing
 
 A puff is drawn each frame as a board standing at its base point, with no shadow, ordered by depth among the
 other pictures ([Architecture](architecture.md#sprites-and-painter)): the size of its kind whose diameter is nearest its
 own by ratio (the smallest or largest beyond them), the shapes of that size taken in turn by the puff's birth order, in
-its surface's palette, each picture resolved in a palette once. A front tire's puffs are therefore hidden by the player's
-body until it has passed them, and a rear tire's are drawn over it.
+its color. The rear's puffs leave behind the player's body and are drawn over it.
 
 ## Owners
 
 The observer owns the puffs as it owns its vehicle pictures (`createTirePuffs` in `src/view/tire-puffs.ts`); the race
 knows nothing of them. A run advances them in each fixed step after the race's advance, from `race.observe()`'s player,
-rivals and traffic, with the step's camera, and draws their pictures through the scene's `pictures`, beside the other
-vehicles' `vehicles`; each run assembly, a DEV rebuild's included, starts with none. The attract demo runs through the
-same step. The driving scenarios advance them every fixed step and draw them in the frames they render, checking the
-limit.
+rivals and traffic, with the step's camera and scene (its Route readers and its ground's color), and draws their
+pictures through the scene's `pictures`, beside the other vehicles' `vehicles`; each run assembly, a DEV rebuild's
+included, starts with none. The attract demo runs through the same step. The driving scenarios advance them every fixed
+step and draw them in the frames they render, checking the limit and that a replay draws the same.
 
 ## DEV
 
-With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with:
-a kind's six values and a surface's kind, palette and amounts, under the same checks as admission. A puff keeps its
-kind's values as they were when it was thrown. Its export saves the records as this document in the saved layout, to
-adopt as content.
+With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: a
+kind's six motion values and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
+and work per puff and the exhaust's kind, under the same checks as admission. A kind's `particles` and `dotTexels` are
+shown, not changed: its pictures are drawn from them by `npm run puff-pictures`. A puff keeps its kind's values as they
+were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
 
 ## Pictures
 
-Every puff picture is an opaque course image of at most 16 colors with two-level transparency
-([Image assets](image-assets.md#completed-sprite-images)), standing at its base point on the middle of its bottom edge
-(the default anchor) and casting no shadow. A picture shows a puff of the diameter its master's width represents,
-`W/40` metres. Each kind of puff has a run of pictures whose diameters differ by √2; a size may have several shapes.
+A puff is a cluster of particles released at once (K, 2026-12-16): they neither multiply nor vanish, and the air's
+turbulence spreads them in a bell, a normal distribution, so a puff twice as wide is a quarter as dense. Every picture
+is drawn by `npm run puff-pictures` ([Image assets](image-assets.md#drawn-pictures)) from the kind's values in this
+document, which it also writes the picture names into:
 
-The pictures are drawn by `npm run puff-pictures` ([Image assets](image-assets.md#drawn-pictures)): nine sizes from
-0.25 m to 4 m, `k` 0 to 8, with two shapes each. Smoke and dust share the cloud shapes `puff-cloud-<k>-a` and `-b`,
-colored by the named palettes `smoke`, `dirt`, `sand` and `grass`; spray has the mist `puff-mist-<k>` and the
-drops `puff-drops-<k>`, colored by `spray`.
+- Each kind draws, from a seed of its own name, `particles` points of a unit two-dimensional normal distribution.
+- Its size of diameter `d` places the same points `σ = d/4` from the centre, so the same particles drift apart from size
+  to size. The picture is `d × 40` texels square, standing on the middle of its bottom edge.
+- Each particle is a square dot `dotTexels` wide; overlapping dots are one, so a small size has a solid core and a large
+  one is sparse. Points beyond the picture's edge are not drawn. No outline, shading or shadow.
+- The sizes are the steps of one ladder, 0.25 m and every fourth root of 2 (about 1.19) above it, fine enough that a
+  puff growing from one size to the next moves its dots by little, from the step nearest the kind's
+  `startDiameterMeters` to the one nearest its last diameter, `startDiameterMeters + growthMps * lifeSeconds`; a kind
+  that does not grow has one size. Each size has two shapes from two seeds, `puff-<kind>-<step>-a` and `-b`.
+
+A picture is an opaque course image with one color, slot 1 of its one palette, `dot`, which the game replaces with the
+puff's color. No picture of an original is used: one set serves every course.
 
 Opaque pictures follow the original hardware. In MAME's Out Run driver the sprite shadow pen (0xA with the shadow
 flag, `(pix & 0x400f) == 0x400a` in `src/mame/sega/segaorun.cpp`) darkens or brightens what lies beneath according to

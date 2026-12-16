@@ -16,6 +16,7 @@ export function createBumpStopWorkspace() {
     arm: { x: 0, y: 0, z: 0 },
     yaw: 0,
     pitch: 0,
+    rate: 0,
     excess: 0,
     impulse: 0,
   });
@@ -29,7 +30,9 @@ type BumpStopRow = BumpStopWorkspace['front'];
  * substep's force update, the compression rate along the surface normal at the contact may not
  * exceed max(0,(qTravel-q)/dt), so the next position does not pass qTravel. Nonnegative normal
  * impulses at the contact points solve that two-row complementarity problem exactly; they act on
- * translation, yaw and pitch through the same inertias as contact forces and never add energy.
+ * translation, yaw and pitch through the same inertias as contact forces and never add energy. It returns, as an
+ * observation, the kinetic energy the impulses took (J): each row's impulse times its compression rate's mean over the
+ * impact, its rate before less half the rate the two impulses take from it.
  */
 export function applySuspensionBumpStops(
   vehicle: BumpStopState,
@@ -39,10 +42,10 @@ export function applySuspensionBumpStops(
   rear: ContactObservation,
   dt: number,
   workspace: BumpStopWorkspace,
-): void {
+): number {
   const a = prepareBumpStopRow(vehicle, compiledVehicle, body, front, dt, workspace.front, workspace);
   const b = prepareBumpStopRow(vehicle, compiledVehicle, body, rear, dt, workspace.rear, workspace);
-  if (!((a.active && a.excess > 0) || (b.active && b.excess > 0))) return;
+  if (!((a.active && a.excess > 0) || (b.active && b.excess > 0))) return 0;
   const { mass } = compiledVehicle;
   if (!a.active || !b.active) {
     const row = a.active ? a : b;
@@ -75,6 +78,21 @@ export function applySuspensionBumpStops(
   }
   applyBumpStopImpulse(vehicle, a, mass);
   applyBumpStopImpulse(vehicle, b, mass);
+  return takenEnergy(a, b, body, mass, workspace) + takenEnergy(b, a, body, mass, workspace);
+}
+
+/** The kinetic energy row `i`'s impulse took, `other`'s impulse acting with it: its impulse times its mean rate. */
+function takenEnergy(
+  i: BumpStopRow,
+  other: BumpStopRow,
+  body: BodyKinematics,
+  mass: number,
+  workspace: BumpStopWorkspace,
+): number {
+  if (!i.active || !(i.impulse > 0)) return 0;
+  let taken = bumpStopResponse(i, i, body, mass, workspace) * i.impulse;
+  if (other.active && other.impulse > 0) taken += bumpStopResponse(i, other, body, mass, workspace) * other.impulse;
+  return i.impulse * (i.rate - taken / 2);
 }
 
 function applyBumpStopImpulse(vehicle: BumpStopState, row: BumpStopRow, mass: number): void {
@@ -112,6 +130,7 @@ function prepareBumpStopRow(
     normal.y * (vehicle.velocityY + scratch.y) +
     normal.z * (vehicle.velocityZ + scratch.z)
   );
+  row.rate = rate;
   row.excess = rate - Math.max(0, (contact.station.suspension.qTravel + contact.gap) / dt);
   const moment = cross3(row.arm, normal, scratch);
   row.yaw = moment.y / compiledVehicle.yawInertia;

@@ -832,6 +832,7 @@ export function createCourseRace(options: {
         body.step.input,
         simulationSeconds,
         body.actor.contactResponse,
+        body.wallRub,
       );
     }
     for (const vehicle of traffic)
@@ -841,6 +842,7 @@ export function createCourseRace(options: {
         vehicle.step.input,
         simulationSeconds,
         vehicle.actor.contactResponse,
+        vehicle.wallRub,
       );
   };
   // Only rivals and traffic in the resident window are observable; this is the single residency decision.

@@ -51,6 +51,7 @@ export interface PresentVehicle {
   readonly previous: { s: number; l: number };
   recovered: boolean;
   readonly contactForce: Writable<Vec3>;
+  readonly wallRub: { work: number; side: number };
   readonly sighting: Writable<VehicleSighting>;
   readonly step: {
     readonly state: RecoveryState;
@@ -91,6 +92,7 @@ export function createPresentVehicle(
     previous: { s: actor.vehicle.course.s, l: actor.vehicle.course.l },
     recovered: false,
     contactForce,
+    wallRub: { work: 0, side: 0 },
     sighting: {
       s: 0,
       l: 0,

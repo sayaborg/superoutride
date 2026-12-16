@@ -3,6 +3,7 @@ import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { CourseObject } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
+import { fly } from '../core/flight.js';
 import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
 import {
   createContactParty,
@@ -60,6 +61,9 @@ interface KnockedObject {
  * A roadside object's identity: its Section and its index among the Section's objects. Every occurrence of a Section
  * holds the same objects, so a Section met again meets, and shows knocked, the same ones.
  */
+/** A knocked object's air: none catches it, and gravity alone pulls it. */
+const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GRAVITY });
+
 const objectKey = (section: CompiledSection, index: number) => `object ${section.id} ${index}`;
 
 /** An object's extent along the road: a movable object's footprint is a square of its width; a fixed one has no depth. */
@@ -97,8 +101,8 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * would (`createContactFaces`), as a party of its footprint (`objectDepth` along the road, its width across), at rest. A fixed object never moves, so only the
  * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
  * pushed it is knocked: it receives the opposite horizontal force and an upward force of that force times
- * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as a point under gravity alone
- * with constant horizontal speed, on route coordinates, until its height reaches the road height at its station, where it
+ * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as a point the air never catches
+ * (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
  * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
@@ -121,6 +125,8 @@ export function createRoadsideObjects(options: {
     force = createContactPush(),
     sample = createPlanCoordinateSample();
   const knocked = new Map<string, KnockedObject>();
+  // The road height at a station, within the Route's extent.
+  const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: KnockedObject[] = [];
   /** Whether the object at `index` of an occurrence still stands. */
   const standing = (occurrence: RouteOccurrence, index: number) => !knocked.has(objectKey(occurrence.section, index));
@@ -227,17 +233,11 @@ export function createRoadsideObjects(options: {
         );
       }
     },
-    /** One step of every flying object: gravity on its height, its horizontal speeds on its route position, landing. */
+    /** One step of every flying object: its flight under gravity alone, and its landing. */
     advance() {
       for (const record of observations) {
         if (record.state !== 'airborne') continue;
-        record.speedY -= VEHICLE_GRAVITY * step;
-        record.s += record.speedS * step;
-        record.l += record.speedL * step;
-        record.y += record.speedY * step;
-        const ground = height.sample(Math.min(extent.end, Math.max(extent.start, record.s)));
-        if (record.y > ground) continue;
-        record.y = ground;
+        if (!fly(record, step, FREE_FLIGHT, ground)) continue;
         record.state = 'landed';
         const landing = route.at(record.s) ?? record.occurrence;
         record.at = {

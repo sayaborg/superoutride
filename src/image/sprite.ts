@@ -192,7 +192,12 @@ export function readSpritePalettes(document: Record<string, unknown>) {
 
 /** A course image in a named color: its full size drawn in that palette. */
 export function createSpritePalette(asset: CourseImage, name: string): CourseImage {
-  const full = Object.freeze({ ...asset.levels[0]!, paletteRgb555: asset.palettes[name]!.colors });
+  return createSpriteColors(asset, asset.palettes[name]!.colors);
+}
+
+/** A course image in the colors `colors`, slot by slot: its full size drawn in them. */
+export function createSpriteColors(asset: CourseImage, colors: readonly number[]): CourseImage {
+  const full = Object.freeze({ ...asset.levels[0]!, paletteRgb555: colors });
   return Object.freeze({ ...asset, levels: Object.freeze([full]) });
 }
 
