@@ -12,6 +12,99 @@
   "racingLines": "own",
   "classes": [
     {
+      "id": "japan",
+      "title": "FINAL LAP 2 JAPAN",
+      "course": "final-lap-2-japan",
+      "laps": 4,
+      "vehicles": [
+        "MCLAREN_MP4_4"
+      ],
+      "entries": [
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race",
+          "stages": null,
+          "slot": 0,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "MCLAREN_MP4_4",
+          "color": "race",
+          "stages": null,
+          "slot": 1,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-2",
+          "stages": null,
+          "slot": 2,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "MCLAREN_MP4_4",
+          "color": "race-2",
+          "stages": null,
+          "slot": 3,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-3",
+          "stages": null,
+          "slot": 4,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "MCLAREN_MP4_4",
+          "color": "race-3",
+          "stages": null,
+          "slot": 5,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-4",
+          "stages": null,
+          "slot": 6,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "MCLAREN_MP4_4",
+          "color": "race",
+          "stages": null,
+          "slot": 7,
+          "appears": null,
+          "messages": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": [
+        {
+          "density": 2,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 150
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    },
+    {
       "id": "monaco",
       "title": "FINAL LAP 2 MONACO",
       "course": "final-lap-2-monaco",

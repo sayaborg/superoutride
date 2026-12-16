@@ -10,11 +10,6 @@ export const COURSE_IDS = ['final-lap-2-japan', 'final-lap-2-monaco', 'final-lap
  * eight's, the rest's one (K, 2026-12-16). Its table cannot tell a figure eight.
  */
 export const RINGS: readonly (1 | 2)[] = [2, 1, 1, 1];
-/**
- * The courses held back, by the programs' course numbers (Stage OL-6, for now): JAPAN, whose lap by its rings lays its
- * first Section with more Strips than a Section admits. K decides how it is raised.
- */
-export const HELD_BACK: ReadonlySet<number> = new Set([0]);
 /** USA's course number: its road picture's first row sets the scale across (K, 2026-12-08). */
 export const USA = 3;
 /**

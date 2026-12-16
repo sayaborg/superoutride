@@ -161,12 +161,13 @@ pixel rows at its 16 units).
   drawn.
 - **Laid.** A run recurring at one spacing three times or more is laid over the stretch from its first time's curve
   table position to its last's end, its times at their phase counted from the line in the lap's mean units, its length
-  and spacing kept ([Places and patterns](original-road-data.md#places-and-patterns)); any other run from its curve
+  and spacing kept ([Places and patterns](original-road-data.md#places-and-patterns)), a time within half a unit of the
+  stretch's end counted, not cut off as a sliver; any other run from its curve
   table position to the next. Runs of one side, spacing and count whose first times lie within a spacing of each other
   are one repeat. The part left of P is drawn first.
 - **What it takes.** Every Section keeps within the format's limits with its patches, so no course leaves them out:
-  JAPAN's three take 1,377, 229 and 528 Strips of 2,048 (22,121, 4,620 and 8,150 pieces of 131,072), MONACO's two 332
-  and 1,395 (9,952 and 63,334), ITALY's two 276 and 652 (6,849 and 18,369), USA's two 300 and 394 (7,751 and 7,997).
+  JAPAN's three take 1,058, 147 and 321 Strips of 2,048, MONACO's two 788 and 399, ITALY's two 195 and 449, USA's two
+  144 and 202.
 - **Letters.** USA's road reads "namco" from 2,858.5 m to 2,865.7 m round its lap, 68 m before its line: 19 of its
   second Section's Strips. JAPAN's, MONACO's and ITALY's roads draw no letters.
 
@@ -187,15 +188,14 @@ heading closes and its place and height need not; its places are its table's. JA
 rest one (`RINGS`, K, 2026-12-16). FINAL LAP 2's JAPAN may differ from the Suzuka Circuit and from POLE POSITION II's
 SUZUKA (K, 2026-11-04). Each is 2,927.2 m round:
 
-| Course | Rings, turn scale (rad a value a metre)                         | Its lap's end from its line | Tightest arc | Pieces; Sections | Crossings within a lap |
-| ------ | --------------------------------------------------------------- | --------------------------- | ------------ | ---------------- | ---------------------- |
-| JAPAN  | left 1,386.4 to 2,747.1 m, 0.0006522; right the rest, 0.0008310 | 73.0 m                      | 12.8 m       | held back        | 3, 1.5 m to 3 m apart  |
-| MONACO | one, 0.0005580                                                  | 1,007.9 m                   | 19.9 m       | 100; 2           | none                   |
-| ITALY  | one, 0.0004308                                                  | 415.7 m                     | 45.5 m       | 67; 2            | none                   |
-| USA    | one, 0.0003084                                                  | 0 m                         | 129.7 m      | 21; 2            | none                   |
+| Course | Rings, turn scale (rad a value a metre)                         | Its lap's end from its line | Tightest arc | Pieces; Sections | Crossings within a lap  |
+| ------ | --------------------------------------------------------------- | --------------------------- | ------------ | ---------------- | ----------------------- |
+| JAPAN  | left 1,386.4 to 2,747.1 m, 0.0006522; right the rest, 0.0008310 | 73.0 m                      | 12.8 m       | 167; 3           | 3, 1.6 m to 3.0 m apart |
+| MONACO | one, 0.0005580                                                  | 1,007.9 m                   | 19.9 m       | 100; 2           | none                    |
+| ITALY  | one, 0.0004308                                                  | 415.7 m                     | 45.5 m       | 67; 2            | none                    |
+| USA    | one, 0.0003084                                                  | 0 m                         | 129.7 m      | 21; 2            | none                    |
 
-A ring's metres are from its table's start. JAPAN is held back for now (`HELD_BACK`, Stage OL-6): its lap's first
-Section holds more Strips than a Section admits, and K decides how it is raised. Its underpass stands at its table's
+A ring's metres are from its table's start. JAPAN's underpass stands at its table's
 place, 1,162.7 m from its line, as everything its ROMs place, where its lap by its rings does not pass under itself.
 
 ### Its heights
@@ -230,12 +230,12 @@ a lap a piece (`final-lap-2-screen-frames`):
 The pieces as solved (looks in rows of the original's 224, both ways; the level road's for comparison; the vertical
 curves the piece's; the solve's time on one thread) and the laps as laid (heights from the line's; its lap's end's):
 
-| Course | Look (level road's) | Vertical curves | Solved in | Steepest  | Highest; lowest | Its lap's end |
-| ------ | ------------------- | --------------- | --------- | --------- | --------------- | ------------- |
-| JAPAN  | 2.246 (7.314)       | 14              | 886 s     | held back |                 |               |
-| MONACO | 1.039 (11.339)      | 3               | 1,031 s   | 10.5 %    | +56.6; −18.6 m  | +3.75 m       |
-| ITALY  | 1.189 (10.125)      | 3               | 783 s     | 9.2 %     | +4.5; −53.9 m   | +2.80 m       |
-| USA    | 1.306 (15.139)      | 2               | 804 s     | 10.0 %    | +59.1; −56.3 m  | +6.26 m       |
+| Course | Look (level road's) | Vertical curves | Solved in | Steepest | Highest; lowest | Its lap's end |
+| ------ | ------------------- | --------------- | --------- | -------- | --------------- | ------------- |
+| JAPAN  | 2.246 (7.314)       | 14              | 886 s     | 8.3 %    | +13.4; −6.2 m   | +1.57 m       |
+| MONACO | 1.039 (11.339)      | 3               | 1,031 s   | 10.5 %   | +56.6; −18.6 m  | +3.75 m       |
+| ITALY  | 1.189 (10.125)      | 3               | 783 s     | 9.2 %    | +4.5; −53.9 m   | +2.80 m       |
+| USA    | 1.306 (15.139)      | 2               | 804 s     | 10.0 %   | +59.1; −56.3 m  | +6.26 m       |
 
 ### Its skies
 
@@ -413,7 +413,7 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   car's centre where it lies 0x15E0 laterals from the object, this course the car's side at the picture's face, so no
   car runs into the picture. Before and after the stretch it is led in, over the part's width (1.50 m), from the part's
   outer edge, its ends there free and as thick as the part, so that a car on the shoulder is turned in along the
-  lead-in. JAPAN is held back for now ([its courses](#final-lap-2s-courses)).
+  lead-in.
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
@@ -466,7 +466,6 @@ FINAL LAP 2 has no passages but its underpass.
 | `COURSE_IDS`   | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
 | `USA`          | 3                                                 | USA, whose road picture's first row sets the scale across (K, 2026-12-08)                                                                                        |
 | `RINGS`        | 2, 1, 1, 1                                        | each course's rings, by course number: JAPAN a figure eight, two (K, 2026-12-16); a table cannot tell one                                                        |
-| `HELD_BACK`    | 0                                                 | JAPAN, held back for now: its first Section holds more Strips than a Section admits (Stage OL-6)                                                                 |
 | `BACK_ROWS`    | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
 | `BACK_REPEATS` | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
 | `FRONT_ROWS`   | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |

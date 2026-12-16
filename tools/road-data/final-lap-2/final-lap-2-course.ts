@@ -50,14 +50,14 @@ import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { COURSE_IDS, HELD_BACK, RINGS } from './final-lap-2-constants.js';
+import { COURSE_IDS, RINGS } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
 import { frontWords, sectionFronts } from './final-lap-2-front-sections.js';
 import { joinedChanges } from '../shared/color-stretches.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 28;
+export const FINAL_LAP_2_CONVERSION_VERSION = 29;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -344,8 +344,7 @@ export function finalLap2Courses(set: RomSet) {
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
   const fronts: AccountCourses['fronts'][number][] = [];
-  const raised = COURSE_IDS.flatMap((id, c) => (HELD_BACK.has(c) ? [] : [{ id, c }]));
-  const courses = raised.map(({ id, c }) => {
+  const courses = COURSE_IDS.map((id, c) => {
     const name = names[c]!;
     const across = courseAcross(p, c, tiles, palette, metres);
     // Its lap from its table, each interval the clock's, each ring turned once round.
