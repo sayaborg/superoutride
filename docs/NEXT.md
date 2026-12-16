@@ -168,10 +168,12 @@ whether the shape closes; so does this game.
   courses named " OPEN" and FUJI SKY compared in DEV.
 - OL-6, done: POLE POSITION II's, FINAL LAP 2's and CONTINENTAL CIRCUS's courses each turn each of their rings once
   round under their own names; the trial courses, the models (`model-laps.json`, `solveLap`, the course sources and
-  the position map) and LA SARTHE removed. FINAL LAP 2's JAPAN is held back: its first Section's strips pass the
-  format's 2,048 entries. DEV: the courses' new shapes and the FINAL LAP 2 underpass at its table's place.
+  the position map) and LA SARTHE removed. FINAL LAP 2's JAPAN was held back, its first Section's strips past
+  the format's 2,048 entries. DEV: the courses' new shapes and the FINAL LAP 2 underpass at its table's place.
 - OL-6t, done: POLE POSITION II's TEST from its table as it is, its straights no longer evened (revising K's
   2026-11-04); its lap ends 93.9 m from its line. DEV: TEST's straights and its lap's end.
+- OL-6j: FINAL LAP 2's JAPAN raised: a repeat's time within half a unit of its stretch's end counted, not cut off as
+  a sliver; its Sections take 1,058, 147 and 321 Strips. DEV: JAPAN, and its underpass at its table's place.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.
 
 ## Stage WE — WEC LE MANS 24

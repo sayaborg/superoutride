@@ -218,6 +218,11 @@
       "description": "The Victory Run! From Saint-Louis down the Atlantic coast to Dakar and the finish line of the 11th Rally."
     },
     {
+      "id": "final-lap-2-japan",
+      "name": "FINAL LAP 2 JAPAN",
+      "description": "Suzuka, 1985 to 1987: the first two corners rebuilt in '85 with a straight between them, the Spoon tightened in '84, one long Degner until its '87 split, and the chicane."
+    },
+    {
       "id": "final-lap-2-monaco",
       "name": "FINAL LAP 2 MONACO",
       "description": "Monte Carlo's 1986 to 1996 layout, minus the new harbor chicane: Sainte Devote, Casino Square, the Loews hairpin, the tunnel, then flat out to Tabac, the pool and Rascasse."

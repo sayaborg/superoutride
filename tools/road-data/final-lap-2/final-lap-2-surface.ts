@@ -133,14 +133,17 @@ export function finalLap2Surface(options: {
   /**
    * A run recurring `count` times `spacing` units apart from unit `u`, `size` units each, over the stretch from its first
    * time's curve table position to its last's end: its times at their phase counted from the line in the lap's mean
-   * units, its length and spacing kept (Places and patterns), the stretch's ends cut.
+   * units, its length and spacing kept (Places and patterns), the stretch's ends cut; a time within half a unit of the
+   * stretch's end is counted, not cut.
    */
   const recurring = (run: Run, u: number, spacing: number, count: number, size: number) => {
     const [a, b] = [at(u, false), at(u + (count - 1) * spacing + size, true)];
     const [every, span] = [micrometre(spacing * unit), size * unit];
     const phase = ((((u - line) % spacing) + spacing) % spacing) * unit;
-    const first = phase + Math.ceil((a - phase) / every - 1e-9) * every;
-    const times = Math.max(0, Math.floor((b - first - span) / every + 1e-9) + 1);
+    // Within half a unit, the picture's least step, a time is where its unit is.
+    const near = unit / 2 / every;
+    const first = phase + Math.ceil((a - phase) / every - near) * every;
+    const times = Math.max(0, Math.floor((b - first - span) / every + near) + 1);
     single(run, a, Math.min(b, first - every + span));
     if (times >= 2) {
       const key = `${run.side} ${every} ${times}`;
