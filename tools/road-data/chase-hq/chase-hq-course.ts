@@ -47,6 +47,7 @@ import {
 import {
   backgroundMode,
   chaseHqSky,
+  farPicture,
   paletteTicks,
   type SkyChange,
   skyChanges,
@@ -98,7 +99,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 26;
+export const CHASE_HQ_CONVERSION_VERSION = 27;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -478,7 +479,7 @@ export function chaseHqCourses(set: RomSet) {
     }
     counted.changes += recordChanges.length;
     const stretches = colorStretches(changes.colors, changes.changes, 0, length);
-    // Its sky's knots, each its picture (its far set's and mode's bands) facing where the original lays it (`SKY_MIDDLE`).
+    // Its sky's knots, each its far band's picture facing where the original lays it (`SKY_MIDDLE`).
     const skyKnots = pictureShown(
       changes.colors.map((c, i) => ({
         s: i === 0 ? 0 : changes.changes[i - 1]!.at,
@@ -486,7 +487,7 @@ export function chaseHqCourses(set: RomSet) {
         transition: i === 0 ? 0 : changes.changes[i - 1]!.length,
         sky: c,
       })),
-      (k) => `${k.sky.set} ${k.sky.mode}`,
+      (k) => farPicture(k.sky.set, k.sky.mode),
     );
     for (const k of skyKnots) {
       skies.add(k.image);

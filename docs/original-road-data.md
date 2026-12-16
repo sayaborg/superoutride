@@ -1469,9 +1469,10 @@ The far view follows one rule in every original (K, 2026-12-04, 2026-12-16):
 2. **Its size.** Each band is laid at the whole number of its pictures a turn nearest its own size, alike across and
    down. How fast the original scrolls a band sets neither its size nor how it turns.
 3. **Where it changes.** A picture changes only where its original changes it.
-4. **How it faces.** Where its original shows a picture, the column the original shows at the screen's middle there
-   faces the road's heading there; from there it turns by rule 1. Where the same picture goes on (its colors alone
-   change, a Section's border), it is not faced again: the sky never jumps.
+4. **How it faces.** Where its original shows its facing band's picture, the column the original shows at the screen's
+   middle there faces the road's heading there; from there it turns by rule 1. It is faced again only where the facing
+   band's picture changes, or another band comes to face the sky; where the facing picture goes on (only the other
+   bands or the colors change, a Section's border), it is not: the sky never jumps.
 5. **The road's turn is another number.** An original whose ROMs hold no road shape (TOP SPEED, CHASE H.Q.) turns its
    road by the pixels its farthest band scrolls, one picture a turn (`skyTurnPlan`): the road's sharpness (K,
    2026-12-16), not the sky's size of rule 2.
@@ -1560,9 +1561,9 @@ station), those with no ground either side, and the pictures shown again over an
 The skies face by the facing band (rule 4): the sky's yaw origin shows its middle, of its pixels a turn, at this
 game's camera's centre at the road's heading where its original shows the picture (`skyYawOrigin`). An original whose
 background scrolls on with its heading from its start shows every picture so from the course's start. One that lays a
-picture at its middle as it loads it shows it so where the picture changes, the change's start, its colors' changes
-aside (`pictureShown`; TOP SPEED's and CHASE H.Q.'s chapters); a picture that changes within a tunnel, where its
-record lies. A Section's is that place's plus the road's turn from there to its start, continued from Section to
+picture at its middle as it loads it shows it so where its facing band's picture changes, the change's start, the
+other bands' and the colors' changes aside (`pictureShown`; TOP SPEED's and CHASE H.Q.'s chapters); a picture that
+changes within a tunnel, where its record lies. A Section's is that place's plus the road's turn from there to its start, continued from Section to
 Section, and taken by the sky's period, 1504 / 240 rad, only where it would leave the format's ±360°
 (`sectionYawOrigin`, every original's).
 

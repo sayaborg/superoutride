@@ -280,12 +280,13 @@ stage of breaking things.
 
 K's decisions of 2026-12-16: the far view is one picture at infinity in every original, turning by physics alone, and
 the design the most consistent ([Sky baking](original-road-data.md#sky-baking)'s five rules). TOP SPEED's and CHASE
-H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start (CHASE
-H.Q. conversion version 26, TOP SPEED's 31); only their Sections' sky yaw origins change. Moving BIG RUN's and CISCO
+H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start; FV-2
+faces again only where the facing band's picture changes (CHASE H.Q. conversion version 27, TOP SPEED's 32); only their
+Sections' sky yaw origins change. Moving BIG RUN's and CISCO
 HEAT's facing (`yawOf`) onto the shared `pictureShown` is a later small PR, after CHF-7 and BIG RUN's BX-4k.
 
 For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
-the city or the clouds ahead as the original shows them there, and no jump where only the colors change.
+the city or the clouds ahead as the original shows them there, and no jump where only the clouds or the colors change.
 
 ## Stage FS — The shadows at the pictures' feet
 

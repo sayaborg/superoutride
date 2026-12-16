@@ -208,8 +208,9 @@ over it (`colorStretches`, `stretchColor`), each place's colors its stretch's wh
 The original's screen stays a step short of each road color it steps to, its step written only while short of the
 target (M 0xF80); the course takes the table's colors.
 The original's bands' scrolls go back to 0 where a record sets a background again: the sky faces so, its column 175
-ahead, from the start of each change of its far set or background mode, its scene's and road palette's changes aside,
-and goes on where a record sets the same picture again ([Sky baking](original-road-data.md#sky-baking), rule 4). The
+ahead, from the start of each change of its far band's picture (its far set's, and mode 4's rows under it:
+`farPicture`), the nearer bands', the scene's and the road palette's changes aside, and goes on where a record sets the
+same far picture again ([Sky baking](original-road-data.md#sky-baking), rule 4). The
 nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies,
 4.0 to 8.2 MB, stage 2 left the most.
 

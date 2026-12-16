@@ -147,6 +147,12 @@ export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode:
   };
 }
 
+/**
+ * The far band's picture, which faces the sky, of far set `set` and background mode `mode`: its set's rows, and in mode 4
+ * the lower band's first four under them (`tables`' `far`); the other modes show the same far band.
+ */
+export const farPicture = (set: number, mode: number) => `${set}${mode === 4 ? ' 4' : ''}`;
+
 /** A record's background mode (its byte 6 through the modes' table), null where it sets none. */
 export const backgroundMode = (main: Uint8Array, record: ChaseHqRecord) =>
   record.background === 0 ? null : word(main, tables(main).modes + 2 * record.background);
