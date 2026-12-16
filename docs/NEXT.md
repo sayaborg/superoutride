@@ -223,6 +223,8 @@ Its cars and its series are made once K's car model exists, not in this stage.
   from gate to gate. DEV: the laps rising one over another, the turns at their original angles, the objects at the
   start, at the finish and in C12 and C13, the five times of day, the road's width.
 - WE-9, done in OL-6: LA SARTHE, its model, its position map and the pictures and palettes it alone used removed.
+- WS-1, done: its series image, K's picture, as `arcade-tribute-wec-le-mans-24` ([Screen
+  pictures](image-assets.md#screen-pictures)). Its card on SELECT SERIES, after OUTRUN's, waits for K's title music.
 - WE-7: its chapter, research note and measured products; this section removed (by K's word).
 
 ## Stage BX-4 — BIG RUN back on one road
