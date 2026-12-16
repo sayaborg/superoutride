@@ -15,8 +15,7 @@ import { masterMapping, spriteMasterHeight, withMasterAnchor, type SourceImage }
 /**
  * The product picture first made from the original picture `original` (`asset`), looking as the original does: its
  * body PNG (`spriteBodyPng`) and a recipe importing the whole PNG at one texel a pixel with the original's anchor, its
- * palettes under their names (the default first), `shadow: "board"` when the original has a shadow, `mirror` when the
- * course also shows the reflection, and `basedOn` one piece: the original with the PNG's digest and the identity transform.
+ * palettes under their names (the default first), `mirror` when the course also shows the reflection, and `basedOn` one piece: the original with the PNG's digest and the identity transform.
  */
 export async function originalProductSource(
   asset: CourseImage,
@@ -24,7 +23,7 @@ export async function originalProductSource(
   mirror: boolean,
 ): Promise<{ readonly png: Uint8Array<ArrayBuffer>; readonly recipe: SpriteRecipe }> {
   const level = asset.levels[0]!;
-  const { body, shadow } = spriteLayers(level);
+  const { body } = spriteLayers(level);
   const png = spriteBodyPng(asset);
   const names = [asset.defaultPalette, ...Object.keys(asset.palettes).filter((name) => name !== asset.defaultPalette)];
   return {
@@ -37,7 +36,6 @@ export async function originalProductSource(
       anchor: { x: body.anchorX, y: body.anchorY },
       mask: [],
       palettes: Object.fromEntries(names.map((name) => [name, asset.palettes[name]!.colors])),
-      ...(shadow ? { shadow: 'board' as const } : {}),
       ...(mirror ? { mirror: true as const } : {}),
       basedOn: [
         {
@@ -96,7 +94,7 @@ export function registeredProductSource(
   // A PNG pixel p lies at the master's t.scale·p + t, which the old recipe maps on to its source and the original body.
   const old = masterMapping(recipe, frame.width).transform;
   const fine = (value: number) => Math.round(value * 1e9) / 1e9;
-  const { dither, shadow, mirror, bakedSha256 } = recipe;
+  const { dither, mirror, bakedSha256 } = recipe;
   const unplaced: SpriteRecipe = {
     format: SPRITE_RECIPE_FORMAT,
     version: SPRITE_RECIPE_VERSION,
@@ -106,7 +104,6 @@ export function registeredProductSource(
     mask: [],
     palettes: null,
     ...(dither ? { dither } : {}),
-    ...(shadow ? { shadow } : {}),
     ...(mirror ? { mirror } : {}),
     ...(bakedSha256 ? { bakedSha256 } : {}),
     // A padded PNG pixel p is the old source's pixel crop + texel · (t.scale · (p − pad) + t).

@@ -53,7 +53,7 @@ export function masterBytes(master: CourseImageDocument): {
   readonly master: MasterBytes;
   readonly transfer: ArrayBuffer[];
 } {
-  const { indices: slots, shadow: _, ...rest } = master;
+  const { indices: slots, ...rest } = master;
   const indices = Uint8Array.from(slots);
   return { master: { ...rest, indices }, transfer: [indices.buffer] };
 }

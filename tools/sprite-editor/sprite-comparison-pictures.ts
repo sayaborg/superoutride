@@ -1,5 +1,4 @@
 import { readCourseImage, type SpriteLevel, type CourseImage } from '../../src/image/sprite.js';
-import { boardShadow } from '../graphics/board-shadow.js';
 import { placedOriginalBody } from '../graphics/sprite-basis.js';
 import { recipeOriginal, type SpriteRecipe } from '../graphics/sprite-import.js';
 import { shadowOffset, spriteLayers } from '../graphics/sprite-layers.js';
@@ -51,7 +50,7 @@ export interface ComparisonPictures {
   readonly originals: readonly OriginalShape[];
   /** Picture 2: the original over its shadow, or a baked picture's pieces' originals composed. */
   readonly original: PictureData;
-  /** Picture 3: the original body placed by the recipe over the board shadow it casts; null for an original. */
+  /** Picture 3: the original body placed by the recipe; null for an original. */
   readonly placed: PictureData | null;
   /** Picture 5: the product master over its shadow; null for an original. */
   readonly product: PictureData | null;
@@ -125,7 +124,6 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
     };
   }
   const level = master.levels[0]!;
-  const caster = (frame: SlotFrame) => (recipe.shadow ? boardShadow(frame) : null);
   let picture2: PictureData, placed: SlotFrame, colors: readonly number[];
   if (recipeOriginal(recipe)) {
     // A product of one original: picture 2 is the original itself, 3 its body placed by the recipe.
@@ -146,12 +144,11 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
     colors = made.colors;
     picture2 = framePicture(placed, colors, null);
   }
-  const shadow = caster(placed);
   return {
     pictures: {
       originals: shapes,
       original: keep(picture2),
-      placed: keep(framePicture(placed, colors, shadow)),
+      placed: keep(framePicture(placed, colors, null)),
       product: keep(imagePicture(level, palette ? master.palettes[palette]?.colors : null)),
       outline: placed,
     },

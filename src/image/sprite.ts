@@ -58,15 +58,6 @@ export interface SpriteAsset {
 export const frameAnchorX = (frame: SpriteFrame, flip: boolean | undefined) =>
   flip ? frame.width - 1 - frame.anchorX : frame.anchorX;
 
-/** A course image's shadow: a binary frame, nonzero opaque, at the image's scale. */
-export interface SpriteShadowDocument {
-  readonly width: number;
-  readonly height: number;
-  readonly anchorX: number;
-  readonly anchorY: number;
-  readonly indices: readonly number[];
-}
-
 export interface CourseImageDocument {
   readonly format: 'superoutride.course-image';
   readonly version: 9;
@@ -81,7 +72,6 @@ export interface CourseImageDocument {
   readonly palettes: Readonly<Record<string, SpritePalette>>;
   /** Its full size's row-major indices. */
   readonly indices: readonly number[];
-  readonly shadow?: SpriteShadowDocument;
   /** A board extending sideways: the way it repeats. */
   readonly extend?: SpriteExtend;
   /** All of it lies on the ground about its base point, as a shadow does, drawn in its colors. */
@@ -126,7 +116,6 @@ export function readCourseImage(value: unknown): CourseImage {
       'defaultPalette',
       'palettes',
       'indices',
-      ...(has(value, 'shadow') ? ['shadow'] : []),
       ...(has(value, 'extend') ? ['extend'] : []),
       ...(has(value, 'lies') ? ['lies'] : []),
       ...(has(value, 'terrain') ? ['terrain'] : []),
@@ -146,7 +135,6 @@ export function readCourseImage(value: unknown): CourseImage {
     document.anchorY === undefined
       ? height - 0.5
       : readNumber(document.anchorY, '/anchorY', { min: -0.5, max: height - 0.5 });
-  if (document.shadow !== undefined) readShadow(document.shadow);
   const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') };
   if (document.lies !== undefined)
     requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
@@ -200,23 +188,6 @@ export function readSpritePalettes(document: Record<string, unknown>) {
     'Default palette must name an image palette',
   );
   return { palettes, defaultPalette };
-}
-
-/** A course image's shadow: a frame whose anchor is the image's base point on the ground, at the image's scale. */
-function readShadow(value: unknown): SpriteFrame {
-  const shadow = readRecord(value, '/shadow', ['width', 'height', 'anchorX', 'anchorY', 'indices']);
-  const extent = { min: 1, max: 1 << 20, integer: true };
-  const width = readNumber(shadow.width, '/shadow/width', extent);
-  const height = readNumber(shadow.height, '/shadow/height', extent);
-  const anchorX = readNumber(shadow.anchorX, '/shadow/anchorX');
-  const anchorY = readNumber(shadow.anchorY, '/shadow/anchorY');
-  return Object.freeze({
-    width,
-    height,
-    anchorX,
-    anchorY,
-    pattern: readFrameIndices(shadow.indices, '/shadow/indices', width, height),
-  });
 }
 
 /** A course image in a named color: its full size drawn in that palette. */

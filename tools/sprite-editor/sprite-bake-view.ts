@@ -507,10 +507,6 @@ export function createBakeView(
           placement,
         });
       }
-      // A board shadow when a piece standing on the ground has a shadow.
-      const shadow = chosen.some(
-        ({ piece, i }) => piece.groundOffset === 0 && taken.pictures[i]!.asset.levels[0]!.shadow,
-      );
       // The PNG, its colors and palettes and its course images are made off the page's thread (`bakePicture`).
       const recipe: SpriteRecipe = {
         format: SPRITE_RECIPE_FORMAT,
@@ -520,7 +516,6 @@ export function createBakeView(
         anchor: { x: anchorX, y: anchorY },
         mask: [],
         palettes: null,
-        ...(shadow ? { shadow: 'board' as const } : {}),
         basedOn,
       };
       const {

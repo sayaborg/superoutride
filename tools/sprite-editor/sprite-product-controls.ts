@@ -48,7 +48,7 @@ export interface Reading {
 /**
  * The controls of an original or product picture: its height above the ground (m, with texels), its base point across
  * and its ground row (master texels; by number, by a click on a picture, or by the arrow keys one texel at a time), its
- * shadow and its dither; the collision width of its placements with a body (by number, by dragging a line, by the
+ * dither; the collision width of its placements with a body (by number, by dragging a line, by the
  * arrow keys, or back to its original's ratio in the original course); the palette shown (said to `palette`); and
  * Revert picture. Each change is one edit writing the recipe and the course images its import makes, or the course's
  * widths. The first change of an original picture first makes its product picture in the same edit: the original's
@@ -79,7 +79,6 @@ export function createProductControls(
   const shownPalette = make('select');
   const revert = make('button', 'Revert picture', { type: 'button' });
   const texels = make('span', '', { class: 'hint' });
-  const shadow = make('input', '', { type: 'checkbox' });
   const dither = make('select');
   dither.append(...['none', ...SPRITE_DITHERS.filter((d) => d !== 'none')].map((d) => make('option', d, { value: d })));
   const note = make('p', '', { role: 'status', class: 'hint' });
@@ -101,8 +100,6 @@ export function createProductControls(
     labelled('Base point across', fields.across),
     ' ',
     labelled('ground row', fields.ground),
-    ' ',
-    labelled('Shadow', shadow),
     ' ',
     labelled('Dither', dither),
     make('br'),
@@ -384,12 +381,6 @@ export function createProductControls(
   revert.addEventListener('click', () =>
     revertPicture().catch((error: Error) => (note.textContent = `Not reverted: ${error.message}`)),
   );
-  shadow.addEventListener('change', () => {
-    const from = drawnFrom.get(shadow);
-    if (!from) return;
-    const { shadow: _, ...rest } = from.recipe;
-    void edit(from, () => (shadow.checked ? { ...rest, shadow: 'board' } : rest), 'Set shadow');
-  });
   dither.addEventListener('change', () => {
     const from = drawnFrom.get(dither);
     if (!from) return;
@@ -523,9 +514,7 @@ export function createProductControls(
       if (names.includes(chosen)) shownPalette.value = chosen;
     }
     revert.hidden = reading.target.picture.kind !== 'product';
-    shadow.checked = reading.recipe.shadow === 'board';
     dither.value = reading.recipe.dither ?? 'none';
-    drawnFrom.set(shadow, reading);
     drawnFrom.set(dither, reading);
   };
 

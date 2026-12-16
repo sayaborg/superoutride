@@ -20,7 +20,6 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
   palettes: {original: {colors: [RGB555 integers]},
              alternate: {colors: [RGB555 integers]}},
   indices: [row-major indices],
-  shadow?: {width, height, anchorX, anchorY, indices: [row-major indices]},
   extend?: "left" | "right",
   lies?: true,
   terrain?: true
@@ -40,8 +39,8 @@ through 15; equal colors can occupy distinct slots.
 color. Images declare all 16 slots. Every named color colors the same indices; a selected color is resolved once
 before drawing.
 
-`shadow` is optional, a binary frame of the image's extent and anchor, read and not drawn: every image that stands
-casts the board shadow the game makes from its picture ([Board shadows](architecture.md#board-shadows)).
+An image carries no shadow: every image that stands casts the board shadow the game makes from its picture
+([Board shadows](architecture.md#board-shadows)).
 `extend` is optional: it makes the image a board extending sideways, which repeats within its plane the way it names
 to the frame's edge ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. An
 image's mirror image (`-mirrored`) extends the other way. It is for looks alone: an extending image is never a solid
@@ -358,7 +357,7 @@ published with each build, so the sprite editor reopens them. The master's name 
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
  mask: [{x,y,width,height,hidden}, ...], palettes: {name: [rgb555, ...], ...} | null,
- dither?: "none" | "ordered" | "diffusion", shadow?: "board", mirror?: true,
+ dither?: "none" | "ordered" | "diffusion", mirror?: true,
  basedOn?: [{image, bodySha256, transform: {scale, x, y},
             placement?: {image, palette, across, up, moved: {x, y}}}, ...],
  bakedSha256?: "<hex>"}
@@ -366,8 +365,7 @@ published with each build, so the sprite editor reopens them. The master's name 
 
 The fields marked `?` may be omitted, which means a recipe without them. `anchor.y` is the ground row in source
 texel-centre coordinates; `dither` chooses the nearest colors (`none`), an ordered 4×4 Bayer dither or error diffusion;
-`shadow: "board"` casts the board shadow; `mirror: true` also writes `<name>-mirrored`, the picture and its shadow
-reflected together. `basedOn` lists the pieces a product picture is based on, at least one: a picture made from one
+`mirror: true` also writes `<name>-mirrored`, the picture reflected. `basedOn` lists the pieces a product picture is based on, at least one: a picture made from one
 original lists that one, a baked picture each piece. A piece names an original picture, the SHA-256 of its body PNG
 (its whole master) and the map of a source pixel p to the original body's `scale·p + (x, y)`. A
 baked piece also keeps `placement`, its placement before baking, which Revert picture puts back: the picture it showed
@@ -387,11 +385,11 @@ chooses one, `original`, of 15 colors by the color rule ([Candidate palettes](#c
 describes, with the recipe's default palette, and carries every named palette of the recipe. Its anchor maps by pixel
 edges, `anchor.y` to the master's `anchorY`. With `dither` `ordered` or `diffusion`, the master's slots are chosen
 from the same samples by `quantizeSpriteSamples` (a 4×4 Bayer offset in linear light, or Floyd–Steinberg error
-diffusion between opaque texels) in place of the nearest slot. With `shadow: "board"` it casts the
-[board shadow](architecture.md#board-shadows) of the part above its ground row. It is written as its named
+diffusion between opaque texels) in place of the nearest slot. The game casts its shadow
+([Board shadows](architecture.md#board-shadows)). It is written as its named
 file, `content/images/<name>.json` with the master in the saved layout, `<name>`
-being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture and its shadow
-reflected together, the light not cast again); it replaces an image of that name, so every course naming it shows the
+being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture
+reflected); it replaces an image of that name, so every course naming it shows the
 new image. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
 that source's import, byte for byte: a change to the import or to a source imports its images again in the same
 change, and the sprite command's check ([Development](development.md#workbench)) fails naming each image that is not.
@@ -437,7 +435,7 @@ change, and the sprite command's check ([Development](development.md#workbench))
   compares two frames of one extent: the texels opaque in both over those opaque in either.
 - `originalProductSource` makes the product picture first made from an original, looking as the original does: its
   body PNG (`spriteBodyPng`) and a recipe importing the whole PNG at one texel a pixel with the original's anchor, its
-  palettes under their names (the default first), `shadow: "board"` when the original has a shadow, `mirror` when asked
+  palettes under their names (the default first), `mirror` when asked
   and `basedOn` one piece, the original with the PNG's digest and the identity transform. Each of the 24 original pictures
   ENDURO RACER's product course still used when it was removed (K, 2026-11-06) imported so to its original's body,
   texel for texel and color for color.
