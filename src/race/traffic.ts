@@ -19,6 +19,7 @@ import {
   writeCompetitorObservation,
   type CompetitorObservation,
 } from './competitor-observation.js';
+import { SIM_DT } from './fixed-step.js';
 import { createVehicle } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
@@ -70,18 +71,21 @@ export function weightedCandidate<T extends { readonly weight: number }>(candida
 }
 
 /**
- * A traffic group's positions on the Route: stations `offset + k × spacing` (k = 0, 1, …) with the offset in
- * [0, spacing) drawn from the group's seed (`trafficGroupSeed`). `pass(line, visit)` visits, in order, each position
- * the appearance line has reached since the previous call; positions at or before the line at creation are never
- * visited.
+ * A traffic group's flow along the Route (Stage LW): its positions k (every integer) stand at
+ * `σ_k(t) = offset + k × spacing + speed × t` at simulation second t, the offset in [0, spacing) drawn from the group's
+ * seed (`trafficGroupSeed`). `within(from, to, t)` writes the first and last positions standing in [from, to] at t
+ * (first > last when none).
  */
-export function createTrafficPositions(traffic: ResolvedTraffic, seed: number, startLine: number) {
-  const { spacing } = traffic;
+export function createTrafficFlow(traffic: Pick<ResolvedTraffic, 'spacing' | 'speed'>, seed: number) {
+  const { spacing, speed } = traffic;
   const offset = (mix(seed ^ TRAFFIC_SALTS.offset) / HASH_RANGE) * spacing;
-  let next = Math.max(0, Math.floor((startLine - offset) / spacing) + 1);
+  const station = (position: number, t: number) => offset + position * spacing + speed * t;
   return Object.freeze({
-    pass(line: number, visit: (position: number, s: number) => void) {
-      for (let s = offset + next * spacing; s <= line; s = offset + next * spacing) visit(next++, s);
+    station,
+    within(from: number, to: number, t: number, out: { first: number; last: number }) {
+      out.first = Math.ceil((from - station(0, t)) / spacing);
+      out.last = Math.floor((to - station(0, t)) / spacing);
+      return out;
     },
   });
 }
@@ -92,33 +96,44 @@ export interface TrafficMotion extends PresentVehicle {
   readonly observation: CompetitorObservation;
 }
 
-/** One position of a traffic group the appearance line reached: the group, the position and its station. */
+/** A traffic vehicle in its field: its group and its position in the group's flow. */
+interface TrafficVehicle extends TrafficMotion {
+  readonly group: TrafficGroup;
+  readonly position: number;
+}
+
+/** One position of a traffic group that entered the live window: the group, the position and its station. */
 interface TrafficVisit {
   readonly group: TrafficGroup;
   readonly position: number;
   readonly s: number;
 }
 
-/** A traffic group in a run: its resolved settings, its index, its seed and its positions. */
+/**
+ * A traffic group in a run: its resolved settings, its index, its seed, its flow and the positions in the live window
+ * at its last update.
+ */
 interface TrafficGroup {
   readonly traffic: ResolvedTraffic;
   readonly index: number;
   readonly seed: number;
   readonly totalWeight: number;
-  readonly positions: ReturnType<typeof createTrafficPositions>;
+  readonly flow: ReturnType<typeof createTrafficFlow>;
+  readonly live: { first: number; last: number };
 }
 
 /**
- * The run's traffic, its one or two groups: each appears at its own positions as the appearance line, the farthest
- * rendered station ahead of the player, reaches them, every group's in Route order, at most `limit` of them together at
- * once, drives as rivals do and leaves once out of view. A vehicle appearing in an update counts as occupying its place
- * for the positions after it in that update, of either group. It shares the Route, the vehicle models, placement and
- * the drivers' lane decisions with the competitors, and reads the player's view (`appearanceLine`, `outOfView`).
+ * The run's traffic, its one or two groups' flows shown in the live window (Stage LW): a position appears where its
+ * flow stands when it crosses either end of the window into it, every group's in Route order, drives as rivals do, and
+ * leaves once its vehicle is outside the window; it may appear again when it next crosses in, never while its vehicle
+ * is present. A position that cannot appear when it crosses in waits for its next crossing. A vehicle appearing in an
+ * update counts as occupying its place for the positions after it in that update, of either group. It shares the
+ * Route, the vehicle models, placement and the drivers' lane decisions with the competitors, and reads the live window
+ * (`live`).
  */
 export function createTrafficField(options: {
   readonly traffic: readonly ResolvedTraffic[] | null;
   readonly seed: number;
-  readonly limit: number;
   readonly runtime: {
     readonly readers: VehicleWorld & { readonly coordinates: PlanCoordinateReader };
     readonly window: {
@@ -134,30 +149,41 @@ export function createTrafficField(options: {
   readonly laneDriving: ReturnType<typeof createLaneDriving>;
   /** Takes the racing line at station s from lateral l, as an appearing rival does: its intent and new path offset. */
   readonly takeLine: (intent: LaneIntent, s: number, l: number) => PathOffset;
-  readonly view: { readonly appearanceLine: () => number; readonly outOfView: (s: number) => boolean };
+  /** The live window: the player's Route station and how far it reaches either way. */
+  readonly live: { readonly center: () => number; readonly meters: number };
   readonly simulationSeconds: () => number;
 }) {
-  const { runtime, laneField, modelOf, placement, laneDriving, takeLine } = options;
-  const { appearanceLine, outOfView } = options.view;
-  const vehicles: TrafficMotion[] = [];
+  const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live } = options;
+  const outside = (s: number) => Math.abs(s - live.center()) > live.meters;
+  const vehicles: TrafficVehicle[] = [];
+  // The positions in the window when the run begins are in it already: they never crossed in.
   const groups: readonly TrafficGroup[] = (options.traffic ?? []).map((traffic, index) => {
     const seed = trafficGroupSeed(options.seed, index);
+    const flow = createTrafficFlow(traffic, seed);
     return {
       traffic,
       index,
       seed,
       totalWeight: traffic.candidates.reduce((sum, candidate) => sum + candidate.weight, 0),
-      positions: createTrafficPositions(traffic, seed, appearanceLine()),
+      flow,
+      live: flow.within(live.center() - live.meters, live.center() + live.meters, options.simulationSeconds(), {
+        first: 0,
+        last: -1,
+      }),
     };
   });
+  const now = { first: 0, last: -1 };
   // The positions an update visits, and the traffic appearing in it, which the present vehicles do not hold yet.
   const visits: TrafficVisit[] = [];
-  const appearing: TrafficMotion[] = [];
-  // A position passes unused when the traffic is full, the Route does not reach it yet, its road has one lane, its
+  const appearing: TrafficVehicle[] = [];
+  // The vehicle of each group's positions present, by group, then position.
+  const present = (group: TrafficGroup, position: number) =>
+    vehicles.some((motion) => motion.group === group && motion.position === position);
+  // A position passes unused when its vehicle is present, the Route does not reach it, its road has one lane, its
   // place is occupied, by a present vehicle or one appearing before it in the same update, or a vehicle behind whose
   // driver does not pass could not stop for it.
   const appear = ({ group, position, s }: TrafficVisit) => {
-    if (vehicles.length >= options.limit || !runtime.window.at(s)) return;
+    if (present(group, position) || !runtime.window.at(s)) return;
     const { traffic, seed } = group;
     const candidate = weightedCandidate(traffic.candidates, trafficDraw(seed, 'vehicle', position, group.totalWeight));
     const model = modelOf(candidate.vehicle);
@@ -178,8 +204,10 @@ export function createTrafficField(options: {
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
     const offset = traffic.path === 'line' ? takeLine(intent, s, l) : null;
     if (offset) lane = (station: number) => laneField.targetL(station, intent);
-    // The first group's IDs are TRAFFIC_0001, …; the second's TRAFFIC_2_0001, ….
-    const id = `TRAFFIC_${group.index === 0 ? '' : `${group.index + 1}_`}${String(position + 1).padStart(4, '0')}`;
+    // The first group's IDs are TRAFFIC_0001, … for positions 0, 1, … and TRAFFIC_-0001, … for −1, …; the second's
+    // TRAFFIC_2_0001, ….
+    const number = position < 0 ? `-${String(-position).padStart(4, '0')}` : String(position + 1).padStart(4, '0');
+    const id = `TRAFFIC_${group.index === 0 ? '' : `${group.index + 1}_`}${number}`;
     const vehicle = createVehicle(model, runtime.readers, {
       s,
       l,
@@ -196,7 +224,7 @@ export function createTrafficField(options: {
       target: lane,
       net: createSafetyNet(),
     };
-    const motion: TrafficMotion = Object.assign(
+    const motion: TrafficVehicle = Object.assign(
       createPresentVehicle(
         id,
         {
@@ -211,6 +239,8 @@ export function createTrafficField(options: {
       ),
       {
         driving,
+        group,
+        position,
         observation: createCompetitorObservation(
           id,
           candidate.vehicle.vehicleDefinition.compiledVehicle.id,
@@ -231,17 +261,29 @@ export function createTrafficField(options: {
       for (const motion of vehicles)
         advancePresentVehicle(runtime.readers, motion, laneDriving.drive(motion), motion.driving.driver.steering);
     },
-    /** Traffic out of view leaves, then the positions the appearance line reached appear; true when either changed. */
+    /**
+     * Traffic outside the live window leaves, then the positions that crossed into it appear; true when either changed.
+     */
     update(): boolean {
       if (groups.length === 0) return false;
       const before = vehicles.length;
       for (let i = vehicles.length - 1; i >= 0; i -= 1)
-        if (outOfView(vehicles[i]!.vehicle.course.s)) vehicles.splice(i, 1);
-      // Every group's positions the line reached, in Route order (a sort that keeps each group's own order).
-      const line = appearanceLine();
+        if (outside(vehicles[i]!.vehicle.course.s)) vehicles.splice(i, 1);
+      // Every group's positions in the window now that were not at its last update, in Route order (a sort that keeps
+      // each group's own order).
+      // The update ends a step, which the simulation seconds count once it is over.
+      const t = options.simulationSeconds() + SIM_DT;
       visits.length = 0;
-      for (const group of groups) group.positions.pass(line, (position, s) => visits.push({ group, position, s }));
-      if (groups.length > 1) visits.sort((a, b) => a.s - b.s);
+      for (const group of groups) {
+        const was = group.live;
+        group.flow.within(live.center() - live.meters, live.center() + live.meters, t, now);
+        for (let position = now.first; position <= now.last; position += 1)
+          if (position < was.first || position > was.last)
+            visits.push({ group, position, s: group.flow.station(position, t) });
+        was.first = now.first;
+        was.last = now.last;
+      }
+      visits.sort((a, b) => a.s - b.s);
       appearing.length = 0;
       for (const visit of visits) appear(visit);
       return vehicles.length !== before || appearing.length > 0;

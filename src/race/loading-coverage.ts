@@ -4,6 +4,7 @@ import { MAXIMUM_VEHICLE_SPEED } from '../vehicle/physics/vehicle-definitions.js
 import { PLANNED_DRIVER } from './planned-driver.js';
 import { SIM_DT } from './fixed-step.js';
 import { RECOVERY_POLICY } from './recovery.js';
+import { RUN_RULE_LIMITS } from '../course/run-rules.js';
 
 /** The observer's loading window, supplied by the view that renders the course. */
 export interface CourseLoadingWindow {
@@ -26,13 +27,18 @@ export interface LoadingCoverage {
 }
 
 /**
- * The one loading coverage record, derived once from the camera window, the driver lookahead,
- * recovery backtrack (with the projection window and contact reach) and one step at the speed bound.
+ * The one loading coverage record, derived once from the live window (`RUN_RULE_LIMITS.liveWindow`), the driver
+ * lookahead, recovery backtrack (with the projection window and contact reach) and one step at the speed bound. The
+ * live window holds all the camera window shows, ahead (`cameraDistance + far`) and behind (`behind`), so that nothing
+ * appears, leaves or changes how it moves in view; a camera window beyond it is a `RangeError`.
  */
 export function resolveLoadingCoverage(
   window: CourseLoadingWindow,
   vehicles: readonly CompiledVehicleDefinition[],
 ): LoadingCoverage {
+  const { liveWindow } = RUN_RULE_LIMITS;
+  if (liveWindow < window.cameraDistance + window.far || liveWindow < window.behind)
+    throw new RangeError(`The live window of ${liveWindow} m does not hold the camera window`);
   const maximumStepMeters = MAXIMUM_VEHICLE_SPEED * SIM_DT;
   const contactReachMeters = Math.ceil(
     Math.max(
@@ -46,14 +52,9 @@ export function resolveLoadingCoverage(
   return Object.freeze({
     view: window,
     maximumStepMeters,
-    forwardMeters:
-      Math.max(window.cameraDistance + window.far, PLANNED_DRIVER.lookahead, PLAN_PROJECTION_WINDOW_METERS) +
-      maximumStepMeters,
+    forwardMeters: Math.max(liveWindow, PLANNED_DRIVER.lookahead, PLAN_PROJECTION_WINDOW_METERS) + maximumStepMeters,
     rearMeters:
-      Math.max(
-        window.cameraDistance + window.near,
-        window.behind,
-        RECOVERY_POLICY.backtrackDistance + PLAN_PROJECTION_WINDOW_METERS + contactReachMeters,
-      ) + maximumStepMeters,
+      Math.max(liveWindow, RECOVERY_POLICY.backtrackDistance + PLAN_PROJECTION_WINDOW_METERS + contactReachMeters) +
+      maximumStepMeters,
   });
 }

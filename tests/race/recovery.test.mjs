@@ -554,6 +554,8 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
     }
     const s = sector2(scene, 150);
     const fromL = lane('b') + 1;
+    // The player stands 60 m behind, so the rival is in the live window and drives its vehicle.
+    place(scene, race.player.body, s - 60, lane('a'));
     place(scene, rival.body, s, fromL, { drop: RECOVERY_POLICY.fallDepth + 1 });
     race.advance(idle);
     assert.equal(rival.actor.recovery.lastReason, 'fallen');
@@ -767,6 +769,8 @@ test('a driver waits while a vehicle takes the side that clears a fixed object, 
 
 test('a driver with no side open stops behind a fixed object, and the safety net recovers it in 2 s', async () => {
   const { race, scene, rival, route } = await lineRival(row(OBJECT_AT, -13, 13));
+  // The player stands braked 60 m behind, so the rival is in the live window and drives its vehicle.
+  place(scene, race.player.body, sector2(scene, OBJECT_AT - 100), route(-LANE / 2));
   place(scene, rival.body, sector2(scene, OBJECT_AT - 40), route(-LANE / 2), { speed: 10 });
   let standing = 0;
   for (let step = 0; step < 15 * 60 && !rival.actor.recovery.recoveries; step++) {
@@ -817,15 +821,17 @@ test("the Route's ends are limits across the road: fast, airborne or reversing, 
 });
 
 test('a recovery whose backtrack lies behind the resident Route places the vehicle where the Route holds it', async () => {
-  // The field stands in Sector 2, so the resident Route lets Sector 1 go and does not take it back. A rival then
-  // stands 3 m into Sector 2 and falls: 8 m behind it lies behind the resident Route's start.
+  // The field stands far enough into Sector 2 that the resident Route lets Sector 1 go, and does not take it back. A
+  // rival then stands 3 m into Sector 2, in the live window behind the player, and falls: 8 m behind it lies behind
+  // the resident Route's start.
   const { race, scene } = await run({ rivals: 1 });
   const rival = race.rivals[0];
-  place(scene, race.player.body, sector2(scene, 150), lane('a'));
-  place(scene, rival.body, sector2(scene, 160), lane('b'));
+  place(scene, race.player.body, sector2(scene, 330), lane('a'));
+  place(scene, rival.body, sector2(scene, 340), lane('b'));
   race.advance(braked);
   const start = scene.runtime.window.start;
   assert.equal(start, sector2(scene, 0));
+  place(scene, race.player.body, sector2(scene, 60), lane('a'));
   place(scene, rival.body, sector2(scene, 3), lane('b'));
   race.advance(braked);
   assert.equal(scene.runtime.window.start, start);
