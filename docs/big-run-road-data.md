@@ -156,8 +156,9 @@ notes](research/big-run.md#its-road-across)).
   positions (R1 0xD2C, R2 0xD00: eight stripes, 165, 45, 30 and 15 positions twice): a town's row its variant's four
   entries on (4 × variant + stripe); a desert's 31 on by its variant, and the next where its stripe's bit 2 is set; a
   river's (kind 2) its line's other half, in entry 40 where its variant is 0 and in 32 else.
-- **Its palettes.** Each road layer's palette is the road layers' (M 0x176A), its entries 1 to 24 STARTING RUN's, which
-  it loads for each layer and no later stage replaces (M 0xB8FA, 0xB91C), entry 31 its stage's (M 0xB93E, 0xB8DE) and
+- **Its palettes.** Each road layer's palette is the road layers' (M 0x176A, to both), its entries 1 to 24 STARTING
+  RUN's, which no later stage replaces: the first layer's, road 1's (its colors from 0x9E000, MAME's description), from
+  M 0xB924, and the second's, road 2's (from 0x9D800), from M 0xB8FA; entry 31 its stage's (M 0xB93E, 0xB8DE) and
   the sky's entries 25 to 30 its stage's first set of 16 (M 0xB97E), which fade to its last as a position passes its
   stage's (M 0xBC66 to 0xBCD6): STARTING RUN's from dawn to day after 20,000 and SPECIAL STAGE 2's to dusk after 360,000.
 
