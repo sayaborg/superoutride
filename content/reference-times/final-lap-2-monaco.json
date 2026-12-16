@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "d8ccf1c45bee58d062a966c79c23885c2e47220b8fd4d4baa0b65c2c0f04942f",
+  "courseBuildSha256": "aadd5e8b09282f8a456c10e07a5334589fbabf62ac75e8ccf2fceadb1931f5d7",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
-      "vehicleSha256": "2f4e683afaeb9cec2c4b90f5c3f9eea8598e1d510db2fef8e1642cfedce73fdc",
-      "initialSeconds": 58.825982232976756,
-      "after": [["monaco-GOAL", [55.744680244870935, 56.01189034710555, 55.64397945917864]]]
+      "vehicleSha256": "014a26e60cf5c1a593cc3f4e52763a61cde27c31dc5a2530939e50c8b62994c9",
+      "initialSeconds": 58.70479393024012,
+      "after": [["monaco-GOAL", [55.71586863860016, 55.88979216166375, 55.651232319326]]]
     }
   ]
 }

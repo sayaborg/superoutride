@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "491224d6ff9d2d40b2e40d9e9ba521d2625c4e8cd0543fee2148b88cbaf48bf8",
+  "courseBuildSha256": "177348f187a16391ec20b794539bfc2f3284721c8b4ba7a99a5a2ad8ccf6e693",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.0000178,
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
-      "vehicleSha256": "c7197ea83cf06816937ad9c84d62eb8c24a54163a46c2d342ea4875ea543f6e5",
+      "vehicleSha256": "f7a4fcbafd8d9a2f40f1859f8a0ea34c778341764fdd81034778c527795fa82f",
       "seconds": 816,
       "minimumCurvatureSeconds": 816.014
     }

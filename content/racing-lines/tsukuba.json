@@ -1,26 +1,26 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "22ba40cd9e018d698670d6228905adf0ccb9cc6c4ac03b2e99f1bc7f5b1eaddd",
+  "courseBuildSha256": "e3f45b3fb82063e161830d767e9dd9850496911d4db9fb60ab4b9b37765cbece",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.000316,
   "vehicles": [
     {
       "vehicleId": "911_TURBO_3_3_1986",
-      "vehicleSha256": "d31f237a7f865188c494cffef6e6f43f7a09261950f2b3031eadf738a9d72b85",
+      "vehicleSha256": "fd997164d5c0ef80e82661e2adb989cecaa28a93b8327d3e5bf24ef4c9b64bb7",
       "seconds": 54.104,
       "minimumCurvatureSeconds": 54.923
     },
     {
       "vehicleId": "GOLF_GTI_16V",
-      "vehicleSha256": "4407f939a81fb493f4ab58343c363540d37c780493f8cd39eabbe17981f3d839",
+      "vehicleSha256": "00534f0fcc771fa410163cece7ca65561cd316f334356c6088ff74555c48428c",
       "seconds": 57.796,
       "minimumCurvatureSeconds": 58.71
     },
     {
       "vehicleId": "VFR750R",
-      "vehicleSha256": "3f6597be260577e7d8318fcbbe753ea9c14e3977f692141776ab8c4dc74368de",
+      "vehicleSha256": "2eb7785ab4647e134e61c4018a1aba3386da65351435b0ba03732bb36567815e",
       "seconds": 52.414,
       "minimumCurvatureSeconds": 53.255
     }
