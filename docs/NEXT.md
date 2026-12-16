@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-c, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -303,7 +303,7 @@ and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and go
 ## Stage BS — Board shadows by one light
 
 K's decisions (2026-12-11 to 2026-12-16): every standing course picture casts a shadow the game makes from it by one
-light, fixed to the screen from the upper left, 75° high and 45° across, parallel with no perspective, the ground's
+light, fixed to the screen from the upper left, 60° high (75° until BS-d) and 45° across, parallel with no perspective, the ground's
 depth at a third ([Board shadows](architecture.md#board-shadows)). One rule for every original and product course, with
 no exception for night, tunnels or a board extending sideways; a picture's own painted shadow stays; a face between two
 roads and a window cast none; a vehicle's shadow stays straight down, and a moving object's stays beneath it until the
@@ -315,10 +315,14 @@ stage of breaking things.
   and face scenes; a band of TOP SPEED or CHASE H.Q.; a camera looking back.
 - BS-b, done: the old casting removed, the stage's cleanup: the image document's `shadow`, the recipe's `shadow: "board"`,
   the perspective baking (`tools/graphics/board-shadow.ts`) and the tools reading them.
-- BS-c: POLE POSITION II draws its ground (K, 2026-12-16): the picture's edge's color out from the road's picture as
+- BS-c, done: POLE POSITION II draws its ground (K, 2026-12-16): the picture's edge's color out from the road's picture as
   far as the course reaches, color alone, as FINAL LAP 2's, so the boards beyond its limits stand on drawn ground and
   their shadows fall on it; it looks as before; the shadows still darken only ground that is drawn. Conversion version 27.
   DEV: FUJI's, SUZUKA's and SEASIDE's boards.
+- BS-d: the light 60° high, 45° across as before (K, 2026-12-16, from scenes at 60°, 65°, 70° and 75°; at 75° SUPER
+  HANG-ON's, CONTINENTAL CIRCUS's and POLE POSITION II's shadows hardly showed). One number changes, the rule stays. DEV:
+  OUT RUN's CHECK and GATEWAY arch, SUPER HANG-ON's trees, CONTINENTAL CIRCUS's boards, WEC LE MANS 24, BIG RUN and
+  CISCO HEAT.
 
 ## Stage FV — The far view's one rule
 

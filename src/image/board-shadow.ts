@@ -2,11 +2,11 @@ import { IndexedPattern } from './indexed-image.js';
 import type { SpriteFrame } from './sprite.js';
 
 /**
- * The one game-wide light (K, 2026-12-16): fixed to the screen, from the upper left, 75° high and 45° across. Its
+ * The one game-wide light (K, 2026-12-16): fixed to the screen, from the upper left, 60° high and 45° across. Its
  * parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and, the ground's depth drawn
  * at a third (the picture contract's camera, 6 m behind and 2 m above), `h · cos(a) · cot(e) / 3` up.
  */
-export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 75, azimuth: 45 });
+export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 60, azimuth: 45 });
 
 const elevation = (BOARD_SHADOW_LIGHT.elevation * Math.PI) / 180,
   azimuth = (BOARD_SHADOW_LIGHT.azimuth * Math.PI) / 180;
