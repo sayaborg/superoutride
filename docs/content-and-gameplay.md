@@ -954,7 +954,7 @@ in) is reached in the step in which the player, in the entry's first stage and i
 `at` metres into the Section, and from then appears in the first step it can: at the player's route station plus its
 `offset`, ahead or behind it, once that place lies within the Section, on its Section's lane (carried across seams as
 a driver's
-lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, provisional, the same for every
+lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
 appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
 ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
@@ -1229,7 +1229,7 @@ lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed
 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
 stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster than the player
-([Race time and events](#race-time-and-events); its places for now, K to set them in DEV). Stage 1's appears on COCONUT
+([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT
 BEACH's right road, lane e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median
 closes (1248 m in), and so is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one
 appears where its stage's road comes in, 50 m ahead of the player once it passes the
@@ -2054,7 +2054,7 @@ one recovery method); with no free place it asks again the next step.
 
 - **Standing:** its vehicle has stood, `hypot(longitudinalSpeed, lateralSpeed)` below the speed deadzone (0.15 m/s),
   for `PLANNED_DRIVER.standingSeconds` (2 s, 120 fixed steps).
-- **No progress:** its vehicle has gone `PLANNED_DRIVER.progressSeconds` (10 s, provisional; K decides it in DEV) of
+- **No progress:** its vehicle has gone `PLANNED_DRIVER.progressSeconds` (10 s; K, 2026-12-16) of
   steps without passing the farthest route station it has reached on this drive, laps included. A recovery sets that
   station again where it places the vehicle. Moving backwards is free within the count: one that gets past its
   farthest station before it fills asks for nothing.

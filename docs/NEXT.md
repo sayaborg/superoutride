@@ -120,7 +120,8 @@ Each line is one area as it stands, with the document that owns it.
   [Traffic](content-and-gameplay.md#traffic), [Body contact](content-and-gameplay.md#body-contact)).
 - **Vehicle physics.** Five-point torque curves, fuel cut, the brush tire law (a tire's grip and stiffness, one
   friction circle, the game-wide load sensitivity, a vehicle's grip balance between its axles), protection, steering
-  and recovery ([Vehicle physics](vehicle-physics.md)); [Stage TR](#stage-tr--the-brush-tire)'s values await K's DEV.
+  and recovery ([Vehicle physics](vehicle-physics.md)); the motorcycles' tuning remains
+  ([Stage TR](#stage-tr--the-brush-tire)).
 - **Audio.** The audio scene and sound graph, engine sounds by one model of the exhaust's tubes and spaces (Stage ES:
   afterfires the powertrain decides, one kernel, the light one ([Stage EL](#stage-el--the-light-engine-sound)), a compressor before each vehicle's measured gain;
   silencers in eight so far, [Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)), tire audio (UNIFIED),
@@ -135,9 +136,10 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24) awaits K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
-[Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
-replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
+Next PR: [Stage BS](#stage-bs--board-shadows-by-one-light) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main;
+[Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
+[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
+[Stage AT](#stage-at--the-attract-demo-remade)'s turns by series; [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
 [Stage 16](#stage-16--produce-product-courses).
 
@@ -221,7 +223,7 @@ decided.
   them run on the research CPU.
 - BX-4e, done: each object's pen 0 a shadow only where its record's flags' bit 9 asks (M 0xB52A), else its palette
   entry's color 0, as CHP-1 does for CISCO HEAT; 0x13A4 drawn both ways, two boards. Conversion version 8.
-- BX-4f, done: [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)'s rules, one for both originals
+- BX-4f, done: [CISCO HEAT's rules](cisco-heat-road-data.md#its-conversion), one for both originals
   (K, 2026-12-12): its roads part more than `PARTED`, 0.25 m, apart; the road not driven there drawn as its ground's
   color; its skies' far view below the horizon, VICTORY RUN's left open from 189,331 to 215,001. Conversion version 11.
 - BX-4g, done: the 81 hits the conversion gave where a record's flags' bits 9 and 10 are both set are gone: bit 9 is
@@ -241,97 +243,6 @@ decided.
 What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's
 0x13A4 from 174,500 to 187,600, and 0x0750's crowd, whose color 0 lies under their feet like a shadow).
-
-## Stage CHF — CISCO HEAT's two heights, faces and open edges
-
-K's decision (2026-12-11, BIG RUN's BX-4 rules): one road driven and one height laid; where its two roads part in
-height the road not driven is not drawn, its objects at its own height and its ground's color below the horizon; its
-pictures between the roads (flags' bit 11) boards stretched to the heights apart, hanging or standing, with no body;
-where its pictures leave its sides clear and no road lies beneath, its far view below the horizon.
-
-- CHF-1, done: its two roads part where they lie more than 0.25 m apart (`PARTED`, half `FACE_STEP`); the road not
-  driven there drawn as its ground's color (board-course); its pictures between the roads (STAGE 4's 47
-  hanging, 1 to 17 m) boards baked as BIG RUN's, their hits gone; its objects at their own road's height; its skies'
-  far view below the horizon; its open edges in STAGE 1, 4 and 5 reported. Conversion version 13. BIG RUN's parting
-  and faces' heights now shared (`partedStretches`, `faceHeight`), its outputs unchanged by construction.
-- CHF-2, done (K, 2026-12-12): every object on the road not driven stands at that road's own centre, as the course
-  lays it, and height; its report counts them (`otherRoad`) and lists those within the course's road's limits where
-  their road lies apart (`onCourse`), which JX-2 checks against the original's screens: among them STAGE 5's signs at
-  44,000 to 50,700, road 1 laid 4.3 to 6.6 m left of the course there.
-- CHF-3, done (K, 2026-12-12, Stage JX-2): the course takes the road the main program puts its car on
-  ([the road its car is on](cisco-heat-road-data.md#the-road-its-car-is-on)), its car at its road's centre at its top
-  speed, in place of P with its holds and of STAGE 5's road 1 from 340,872 (K, 2026-11-12); P is road 1 from where the
-  course is on road 1 after road 1 has left for good (STAGE 5's 507,330, 3.6 m beside road 2), board-course's rule.
-  STAGE 5's wait (`WAITING`) is gone: road 1 parts below it from 422,304 to 492,312, and its 12 pictures between the
-  roads (0x441C) hang 4 to 16.6 m. Conversion version 14; BIG RUN, whose plan never changes road, unchanged by
-  construction. Open for Stage JX-3: where a corner's turn ends (taken at its corner); which road the board shows where
-  the two lie at one place (road 2 over road 1, as MAME's description draws them; the road CPUs read the car's road,
-  R1 0x144C, 0x19F8, 0x2A06, not read here); and both roads' 18° jump at STAGE 5's 351,908, laid as a turn whichever
-  road the course takes.
-- CHF-4, done (K, 2026-12-12): a corner puts the car on road 1 where it is taken, 20,000 positions before its mark (M
-  0x6268, the player's +0x14 by its address), so that the course is on road 1 before all 29 corners; there the two
-  lie at one place and road 2 is drawn over road 1, so that layer 0's colour (STAGE 1's pink from 151,704) shows only
-  where road 2's pen is clear (the board's order above). Conversion version 15.
-- CHF-5, done (K, 2026-12-12, Stage JX-3): a plane's steps move it by the rate times the low word of the position past
-  the step's start (`mulu.w`), rising through each 65,536 positions and falling back
-  ([its skies](cisco-heat-road-data.md#its-skies)): STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0 now
-  rise and fall back, and STAGE 5's plane 0 steps at 342,000 and 553,000 move as their rates do. Conversion
-  version 16. Not laid: plane 0's 1.25 times the road's rows less 22 (M 0xA848 to 0xA858), which needs each sky band its own
-  share of the horizon's move in the engine. Its ground's colour is already pen 0 of the entry its row's variant and
-  stripe pick (STAGE 5's sand where road 1's variant is 0xF and road 2's 0x1D, from 340,872); `CITY` is only a
-  material, no colour. STAGE 1's white about 35,000 is plane 0's first scene's own fog, its entry 1's pens 0 and 1.
-- CHF-6, done (K, 2026-12-12): a stage starts its car on its place's road on the starting grid (M 0x5B94 to 0x5BC8),
-  the race's branch, not the attract demo's (M 0x5BCC to 0x5C06); STAGE 5 now starts on road 2 to the corner's 144,732,
-  as JX-2's MAME record changes road first at 144,863. Conversion version 17. Open for Stage JX-4: the player's place
-  (`$f01c0`, from the cabinet's `$f0020`), read as the grid's first place.
-
-What remains is K's DEV check. For K to look at in DEV: STAGE 4 from 513,816 to 559,816 (the right cliff hanging, the
-ground below it); STAGE 4 from 565,701 to its goal (no ground at its sides, the far view below); STAGE 5 from 360,000
-to 505,000 (the sky open, thin pillars on both sides, the far view's orange sky); STAGE 5 from 507,728 (beneath the
-bridge, road 2 not drawn, up to 58.6 m above) and from 563,296 to 577,520 (road 2 below); STAGE 5 at 50,000 (road 1's
-signs, still before the course's road: road 1 lies there); STAGE 1 from its start to 33,988 and from 302,352 (its open
-edges); STAGE 1 from 150,000 to 167,384 (the course on road 1, road 2 drawn over it); STAGE 2's corners at 92,476,
-160,213 and 263,107, STAGE 3's at 26,418, 50,006 and 128,364, STAGE 4's at 31,248, 52,248 and 73,248, STAGE 5's at 164,732 (the car on
-road 1 from 20,000 positions before each); STAGE 5 from 20,000 to 240,000 and STAGE 3 from 440,000 to 600,000 (the
-far view rising and falling back every 65,536 positions); STAGE 5 at 338,000 and STAGE 4 from 470,000 to 490,000 (the
-ground's colour); STAGE 1 at 35,000 (the fog's white).
-
-## Stage CHP — CISCO HEAT's pen 0 by its shadow flag
-
-K found CISCO HEAT's pictures clear in scattered places in DEV: their pen 0 was always clear, where the board draws it
-as a shadow only where a sprite's attribute's bit 12 is set and as its palette's color 0 otherwise. Stage GP's rule
-(K, 2026-12-11) applies: the ROM's flag alone decides.
-
-- CHP-1, done: a record's flags' bit 9 sets its sprite's bit 12 (M 0xE882, M 0xE89C; a kind's routine keeps it,
-  M 0x28C0C); a board's pen 0 is clear where its objects shade and its palette's color 0 where they do not, a picture
-  drawn both ways two boards, the latter's `-unshaded` (none is). Conversion version 12. Of the 517 pictures, 319 are
-  drawn with pen 0 a color: 134 images gain colored pixels and 21 their palettes' unused slot alone; no picture is
-  newly placed, no body widens and no course or racing line changes. BIG RUN's pen 0 follows its own flag from BX-4e.
-
-What remains is K's DEV check. For K to look at in DEV: the pictures filled where they were clear (STAGE 3's
-`ciscoheat-5280-15` at 5.55 km and `5274-15` at 8.22 km, STAGE 1's `120c-15` from 2.36 km); shadows under objects still clear; no new
-holes or dark blocks through STAGE 1 to 5.
-
-## Stage CHS — CISCO HEAT's strips against the original
-
-K finds CISCO HEAT's strips unlike the original's: stretches seen through and fences broken off. The auditor ran the
-original through its five stages and compared its two road layers' rows and palettes with this game's strips at the
-same places; two differences have one fix the ROM decides, the rest match.
-
-- CHS-1, done: where the two roads overlap and road 1 moves along a stretch of strips, the road beneath is left out only
-  where the road over it paints it at every station of the stretch, so that no clear wedge opens between them
-  (STAGE 1 at 0.74 to 0.90 km, STAGE 2 at 0.28 to 0.37 km, STAGE 4 and STAGE 5, inside its road at 5.74 to 5.85 km
-  and 8.21 to 8.59 km), conversion version 9. Only the strips of STAGE 1, 2, 4 and 5 change, heights and racing
-  lines not.
-- CHS-2, done: STAGE 3 takes both colour-change lists in a race, as every stage does: its exclusion (M 0xF01C,
-  M 0xF226) is passed over while `$f0022` is not 0 (M 0xF012, M 0xF21C), as it is in a race (0 in the attract
-  demo); conversion version 10. Of its 13 records 12 are placed, one past its end. Only STAGE 3's course changes,
-  its Sections 41 → 48 where its colours now change, its heights not; its racing line is solved again.
-
-What remains is K's DEV check.
-
-For K to look at in DEV: STAGE 5 at 5.8 km and 8.2 to 8.3 km and STAGE 1 at 0.74 to 0.84 km (CHS-1); STAGE 3's road
-colours along the whole stage (CHS-2).
 
 ## Stage BS — Board shadows by one light
 
@@ -358,163 +269,6 @@ feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or tak
 WEC LE MANS 24's pictures, raised from its `weclemana` set, pass the same rule (it takes weclemana-146's).
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
-
-## Stage JT — Things baked together apart
-
-K's decision of 2026-12-12: the joining rule holds, measured as the originals place their pieces ([Things of several
-pieces](original-road-data.md#things-of-several-pieces)).
-
-- JT-1 and JT-2, done: CONTINENTAL CIRCUS's descriptions float by their sprites' cells, not their clear rows.
-- JT-3: a thing whose floating piece its original stands alone, in no thing, is not baked (OUTRUN conversion version 94, TURBO
-  OUTRUN's 69, CONTINENTAL CIRCUS's 15), done.
-- JT-c: CONTINENTAL CIRCUS's standing descriptions meeting at an edge are one thing (its CHECK POINT), and every one
-  whose cells stand on the ground stands on its lowest colored row (CONTINENTAL CIRCUS conversion version 16).
-
-For K to look at in DEV: CONTINENTAL CIRCUS's palms, trees, cactus, buildings and arrow board beside their boards, its
-CHECK POINT whole again, its crowds, log cabins and trees on the ground; TURBO OUTRUN's SABAILAND board over BOZU's; OUT RUN's board 052 over its reflection, now pieces, as the camera
-turns.
-
-## Stage GP — The originals' pictures as their ROMs draw them
-
-K's decision of 2026-12-11: an original's picture keeps its ROM's place, size, base point and pen 10, with no shadow,
-and K's table holds only K's own judgements, each with its reason ([Pictures from the
-extract](original-road-data.md#pictures-from-the-extract)).
-
-- GP-1, done: no original's picture carries a shadow; the Sega originals' pen 10 is transparent where their ROM draws
-  shadows allowed and a color else; the shadow pictures drawn apart are not drawn.
-- GP-2, done: OUTRUN's and TURBO OUTRUN's pictures stand on their routines' anchors, every Sega picture keeping its
-  original's rows; nothing is lowered to rest.
-- GP-3, done: what lies is what the originals' on-road routines lay and K's table's four entries.
-- GP-4, done: TOP SPEED's grass, sand and dunes are their pictures, repeating outward, the ground beneath them keeping
-  its color and material.
-- GP-5, done: SUPER HANG-ON's pen 10 is a color, its shadow palette's (0x3F) 12 uses not placed; ENDURO RACER's
-  scenery all carries one shadow flag, its pictures as they were; the originals' pictures stand on their ROM's base
-  row (`partsOnGrid` has no default), TOP SPEED's four bands across the road 5 rows lower; TURBO OUTRUN's grass and
-  stones lie with their bodies.
-- GP-6: TOP SPEED's water is its pictures, its shore drawn once and its water repeating outward over the ground's
-  Strips of its colors; CHASE H.Q.'s roadside bands (0x640 to 0x664) repeat outward.
-
-(OUTRUN conversion version 93, TURBO OUTRUN's 68, SUPER HANG-ON's 51, ENDURO RACER's 58, TOP SPEED's 29, CHASE H.Q.'s
-24, CISCO HEAT's 12.) For K to look at in DEV: COCONUT BEACH's sea, its upper half standing and its lower lying on the nearer ground;
-OUTRUN's grass strips; DEATH VALLEY's stones and DESERT's sand patches lying; TURBO OUTRUN MIAMI's waves' upper half
-standing; the Sega originals' objects with no shadow; ENDURO RACER's and OUTRUN's goal grass standing whole; CISCO
-HEAT's puddles on STAGES 1, 4 and 5 lying and passed over; TOP SPEED's grass, sand and dunes reaching outward; SUPER
-HANG-ON's start gate's black corner braces and its crowds' and roadside objects' pen 10; ENDURO RACER's roadside;
-POLE POSITION II's boards meeting the ground; TURBO OUTRUN's grass and stones (0x27570) lying and pushing the car back;
-TOP SPEED's water, one shore and its water reaching to the screen's edge, the ground between its pictures reading as
-water; CHASE H.Q.'s dunes and grass reaching outward far off, and where they repeat; with Stage BW's boards, the bands'
-seams holding as the camera turns.
-
-## Stage SW — Stripes and widths as the ROMs place them
-
-K's decision of 2026-12-11: what the originals' programs place, the courses place so: OUT RUN's and TURBO OUTRUN's
-stripes from their stripe table, every original's road and lane widths straight between the original's points
-(CHASE H.Q.'s mask changes by its change table), OUT RUN's fork and goal stretches by their program's comparisons, and
-ENDURO RACER's road and ground colors at each stage's head. The conversions had placed them by rules of their own:
-stripes from GO, widths joined by one monotone cubic, the fork's stretch by rounded lengths, and stage 3's colors at
-4,068.
-
-- SW-1, done: OUT RUN's and TURBO OUTRUN's stripes are placed from the stripe table the sub program draws (S 0x1ABC,
-  S 0x1A08; `readStripeStart`), the phase word 0 at GO: the nearest line's stripe centred at phase 6, its second word
-  over [−2, 14) phase units from GO and its first from 2.765432 m after GO for 3.160494 m, where it began at
-  3.160494 m (OUTRUN conversion version 90, TURBO OUTRUN's 65). Only those originals' courses change; their racing
-  lines and reference times keep their times.
-- SW-2, done: road and lane widths lie straight between the originals' points, one width both drawn and decided by
-  (OUTRUN conversion version 91, TURBO OUTRUN's 66, FINAL LAP 2's 25, TOP SPEED's 26, CHASE H.Q.'s 22); `monotone-cubic`
-  is gone. CHASE H.Q.'s mask changes move by its ROM's change table, the nearest row's bytes at the middle of their
-  0x20 positions (SW-2b). The widths change most at OUTRUN's narrowings after a fork (4.14 m wider at GATEWAY's
-  262 m, where the cubic had already narrowed), TURBO OUTRUN's by up to 2.15 m (NEW YORK, 611 m), TOP SPEED's by
-  0.35 m (0.69 m on C), CHASE H.Q.'s by 2.42 m (3.5 m into a fork's Section); FINAL LAP 2's do not change. GATEWAY's
-  arch top follows its narrowing road as 20 pictures, where it was one; K accepts them and keeps the joining rule
-  (2026-12-11). The racing lines are solved again; the reference times change on OUT RUN (TESTAROSSA, by −1.6 to
-  +10.9 s, C RIGHT 476.6 → 487.5 s) and TURBO OUTRUN (by up to 20.2 s), TOP SPEED's and CHASE H.Q.'s keeping theirs.
-- SW-3, done: OUT RUN's fork and goal stretches are read by their program's comparisons (OUTRUN conversion version
-  92). A fork stretch is held at 776 (the road coming in 0 or 72 wide), 770 (162) or 772 (212), closes from 776 or
-  768 and ends at 433 or 432, where it ended at 431.5; the goal stretches hold at 776 or 770. Each course is 10.01 m
-  longer (24,398.51 → 24,408.53 m). Height table 131's piece (GATEWAY, starting 1.5 positions later, 2483.875 and
-  5196.875 on the roads) lies on another climb and alone is solved again (K, 2026-12-11), its grades unchanged and
-  every other piece as it was. On the same place of each Section the heights move by at most 0.36 m and the grades by
-  at most 0.89 points (GATEWAY, 54.5 m in: 4.20 → 3.31 %); OUT RUN B's do not change. The reference times (TESTAROSSA)
-  are B 441.28 → 447.03 s, C LEFT 454.96 → 452.07 s, C RIGHT 487.48 → 503.56 s, D 455.78 → 472.77 s and E 456.32 →
-  455.87 s, their recoveries C RIGHT 2 → 4, D 0 → 1.
-- SW-4, done: ENDURO RACER's road and ground colors change at each stage's head, position 2048 × (n − 1): at 2048,
-  4096, 6144 and 8192, where they changed at 2048, 4068, 6144 and 8192 (conversion version 57). Stage 3's sky still
-  comes in at 4068; below its horizon it is now stage 2's ground color, the farthest ground where it first shows.
-  Only ENDURO RACER's course and stage 3's sky change, its heights not.
-- SW-5, done: ENDURO RACER's course draws no edge bands (K, 2026-12-12): the original's are barely seen, and the
-  course's 0.23 m narrow bands flickered on and off every 2 positions. The surface's color runs to the edge bands'
-  outer edges, 5.553 m from the centre, on every stage, over the fords and on the ramps; widths, lanes, materials,
-  objects, limits, stripes, the ground and the ramps' bands are unchanged (conversion version 59). The road's edge
-  band colors are read and not placed (`unread`).
-
-What remains is K's DEV check.
-
-For K to look at in DEV: OUT RUN's stripes at its start and about 600 m after each fork; TURBO OUTRUN's stripes at
-each section's start; FINAL LAP 2's narrowing; TOP SPEED's and CHASE H.Q.'s lane changes (CHASE H.Q. stage 1's first,
-345.7 to 358.0 m); OUT RUN's forks before and after, and GATEWAY 54.5 m in; ENDURO RACER
-stage 3's head, 4068 to 4096 (5,006 to 5,040 m); ENDURO RACER's road's edges, on every stage.
-
-## Stage PA — Objects over another passage's road
-
-K's decision of 2026-12-09 ([6. Objects](original-road-data.md#6-objects)): every object stands where its original
-puts it, one over another passage's road in the plan too. A course's passages are neither drawn to each other nor
-met, an object being met at its route position; the original, which has no plan, shows all 1,529 of its scenery
-table's items. ENDURO RACER's rule of 2026-10-21 left 177 out (134 with bodies, 21 of them on the road; 43 scenery
-alone), changing its driving from the original's.
-
-- PA-1, done: ENDURO RACER's conversion places its scenery table's 1,529 items and its start's five templates, none
-  `off-course` in its read account (conversion version 56); `overpasses` keeps only `crossings`, whose answers do not
-  change. Its course and racing lines are raised again, no other original's output changing: objects 1,345 → 1,522,
-  with bodies 1,117 → 1,251, on the road with bodies 178 → 199 (by stage 52, 49, 0, 24, 53 → 57, 56, 0, 27, 59); the
-  racing lines solve on every stage, their reference 476.734 → 477.289 s (the least-curvature line's 482.698 →
-  483.205 s).
-
-What remains is K's DEV check. For K to look at in DEV: the objects with bodies back on the road, by the auditor's count stage 1 at 1,655 m and
-2,117–2,123 m; stage 2 at 2,921 m, 3,833 m and 4,272–4,426 m; stage 4 at 8,035 m and 8,838–8,850 m; stage 5 at
-10,886–10,935 m and 12,138–12,253 m; and how the racing lines pass them.
-
-## Stage SM — Standing, marker and messages
-
-K's decisions of 2026-12-07, for every series; Stage RO, RENDEZVOUS IN OUTRUN's changes, stands on it.
-
-- SM-1, done: one opponent, of the competitors present the one ranked just above the player (second when the player
-  leads), and its distance under POS's value, `+` ahead and `-` behind
-  ([HUD](product.md#9-hud), [Browser](browser.md#hud)); the RIVAL distance line is gone. STAGE leaves POS's row no
-  room, so the distance stands under the value, from its left (row 3, ornate small, WHITE).
-- SM-2, done: the marker over the opponent, RIVAL in a DUEL and its rank's ordinal in a RACE (`1st`, `2nd` …).
-- SM-3, done: an entry's join and part messages (series version 24; the part message became the fork messages in RO-6,
-  [Series documents](content-and-gameplay.md#series-documents)), two centred lines on rows 10 and 11, the speaker
-  ornate small SUNSET over the line ornate small WHITE, 5 s each for now (Stage RO), one at a time in order
-  ([Browser](browser.md#hud)). RENDEZVOUS IN OUTRUN's are Stage RO's.
-
-For K to look at in DEV: where the distance stands; the messages' rows, colors and 5 s (with Stage RO's texts).
-
-## Stage RO — RENDEZVOUS IN OUTRUN on OUTRUN's roads
-
-K's decisions of 2026-12-07: RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on their racing lines; its own roads are gone.
-
-- RO-1, done: its roads, courses, sounds, texts, racing lines and reference times deleted; its classes run `outrun-a`
-  to `outrun-e`, `borrowed`; the appearance rule as before, stage 1's rival on `coconut-beach` lane `e` for now.
-- RO-2, done: an entry appears on the road (series version 25, `appears`) once the player passes its point, `behind`
-  metres behind the player at its speed + 8 m/s (`APPEARANCE_CLOSING`), where its lane first holds it; stages 2 to 5
-  from the fork Section's start (53 to 55 m in, 62 to 73 m before the road closes, at 30 and 60 m/s), stage 5's queue
-  GTO, COUNTACH, 911, ESPRIT 10, 22, 34 and 46 m behind; a rival parts at its last stage's fork whichever of it and the
-  player passes first, leaving at once when the player does.
-- RO-3, done: the rivals' join and part messages, the same in all six classes; at stage 5 the GTO's alone, as ALL.
-- RO-4, done (K, 2026-12-07: the rivals joined late): `behind` became `offset` (series version 26), ahead positive and
-  behind negative. Stages 2 to 4's rivals appear 50 m ahead, stage 5's GTO, COUNTACH, 911, ESPRIT 86, 74, 62 and 50 m
-  ahead, each seen on the road coming in joining the player's road; stage 1's stays 10 m behind. A message shows 5 s.
-- RO-5, done (K, 2026-12-08): stage 1's rival also appears 50 m ahead, from 1130 m into COCONUT BEACH, 116 m before
-  the median closes; the GTO runs from stage 4 to the GOAL; three come back at stage 5, COUNTACH +74 (ALL: "Miss us?"),
-  911 +62 and ESPRIT +50.
-- RO-6, done (K, 2026-12-08): the part message became the fork messages (series version 27, `fork: {ahead, behind}`),
-  by which of the rival and the player passes its fork first; the GTO says its own at stage 4's fork and drives on.
-  Leaving stays `stages`'.
-
-Provisional, K to set in DEV: the offsets (stages 1 to 4 +50 m; stage 5 +74, +62, +50 m), the closing speed Δ
-(8 m/s), stage 1's point (1130 m into COCONUT BEACH) and the messages' 5 s. For K to look at in DEV: the rivals
-seen ahead on the road coming in and joining before the roads become one, stage 5's queue, the partings both ways and
-the messages, at each fork both ways.
 
 ## Stage TW — Tunnels through windows
 
@@ -1397,21 +1151,18 @@ solids](image-assets.md#model-solids)).
 ## Stage RV — RENDEZVOUS IN OUTRUN
 
 K's decisions of 2026-12-01, 2026-12-02 and 2026-12-07: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN
-OUTRUN as shown, in capitals) is an original series on OUTRUN's own roads (Stage RO), no ARCADE TRIBUTE, after the
+OUTRUN as shown, in capitals) is an original series on OUTRUN's own roads, no ARCADE TRIBUTE, after the
 manner of a series with one rival a stage. Its series and its rivals, stages 1 to 4's, each turning into its fork's
 road not taken (RV-3, K, 2026-12-02: seen to go along the road not taken's picture, no road there to drive), and all
 four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). What remains:
 
-- RV-5's report, K to decide the fix: with traffic the player's run driver ran out of time in COCONUT BEACH's fork
-  piece on OUTRUN's roads too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage
-  RS), more often with the rivals; the RENDEZVOUS-only start road's numbers left with it (Stage RO). To be measured
-  again on OUTRUN's roads with the rivals, now that AP-2 is in main.
-- Provisional, K to set in DEV: the name; the appearances' points, offsets and closing speed, stage 1's place
-  (`coconut-beach` lane `e`, 1130 m in) (Stage RO); stage 5's order; the
-  motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the
-  rivals' pace (their power to mass against the TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24,
-  the auditor's arithmetic, not timed runs); its picture and music, OUTRUN's.
-- For K to look at in DEV: each rival's appearance and parting, and its messages, on every class.
+- RV-5's report: with traffic the player's run driver ran out of time in COCONUT BEACH's fork piece on OUTRUN's roads
+  too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage RS), more often with the
+  rivals. To be measured again on OUTRUN's roads with the rivals, now that AP-2 is in main.
+- Provisional, and kept so (K, 2026-12-16): the name; stage 5's order; the motorcycles in its traffic and their share
+  (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the rivals' pace (their power to mass against the
+  TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic, not timed runs), which K
+  considers with the drivers' AI; its picture and music, OUTRUN's.
 - Not in this stage: a win or loss shown, and GHOST RIDERS in TURBO OUTRUN (sixteen motorcycles in dense traffic on
   TURBO OUTRUN's roads).
 
@@ -1838,12 +1589,9 @@ What stays open, for K:
 K's requirements of 2026-11-14 are in place (AT-0 to AT-4): the demo is a reel of films with the run only watched;
 cameras look back through one reversed reader; every shot is a row of one table; chance and TITLE's four directions
 make the same two choices, the next shot and the next class; its one line of text is a ticker of subjects
-([Browser](browser.md#card-rows)). What stays open before the stage closes:
-
-- Awaiting K (the default meanwhile is the recommended one): a machine's words are built from its listing's facts, with
-  no new text (`machineWords`).
-- To confirm on a device: the shot table's values, `cut`, the ticker's speed and row, and how often and how the shots
-  looking back show, now that a watched run's loading window keeps the drawing depth behind the field.
+([Browser](browser.md#card-rows)). K has confirmed on a device the shot table's values, `cut`, the ticker's speed and
+row and the shots looking back, and a machine's words built from its listing's facts (`machineWords`) (2026-12-16).
+What remains: the demo's turns change series, not class (K, 2026-12-16).
 
 ## Stage PS — Product pictures and courses (ENDURO RACER first)
 
@@ -2170,86 +1918,6 @@ whose road surface is drawn with sprites waits for a future model of its own, pr
 boundary, SUPER MONACO GP frozen at `8beb28f7` (conversion version 36), what was learned, the candidates, what the
 model needs and how to start it are in [The sprite-road model](sprite-road-model.md).
 
-## Stage RC — One recovery
-
-K's decisions of 2026-11-12. A vehicle does not leave its course: the course limits are closed everywhere, along both
-sides and across the road at the Route's start and at its end; a place to fall is material-free ground inside the
-limits, and `openLimits`, `road-end` and the lateral `outside-domain` go. A vehicle whose CG is 3 m below the ground
-recovers, supported or not (`fallen`, replacing `surface-penetration`); `overturned`, `explosion` and `manual` stay; a
-vehicle to whose wheels drive reaches while below 0.15 m/s for 44 steps recovers whatever holds it, its input unread
-(`stuck`, replacing `blocked`; K's revision of 2026-11-12); BRANCH goes, and `wrong-course` with it. Every recovery is
-one: at rest, at the centre of the lane nearest the vehicle, 8 m behind the farther of where it is and where it was last
-safe.
-
-The auditor's choices (reported to K): the stage's name and its three PRs; a centre outside the coordinate domain (which
-should not happen once the limits close) recovers the same way in its step and is logged for development, not listed as
-a condition; the limits across the road are limits as the side ones are, for contact records, sound and explosion.
-
-- **RC-1, the conditions and the one recovery (no format change).** A driver whose vehicle a recovery placed drives on
-  from there: a lane driver takes that lane as its own, a racing line driver takes the line from that lane's centre,
-  as on the grid (the implementer's reading of "drives that lane again" for racing line drivers).
-- **RC-2, limits always closed (format change; K confirms before main).** Limits across the road at the Route's start
-  and terminal, pushing back along the road with the side limits' spring-damper on half the footprint; `openLimits`
-  removed from the format, the compilers, the tools, road data and `content/`; `outside-domain` and `road-end`
-  removed.
-- **RC-3, BRANCH removed (format change; into main by K's word, 2026-11-14).** Gates, multi-exit Sections, fork
-  signs, closed roads, `wrong-course`, `legalRecovery`, `legalTarget`, target exits and `rivalExit` go; lanes, merges
-  and one Link per Section stay. Its lists of what goes and what stays are written in its PR first, split if that
-  reads better.
-
-The two CHASE H.Q. faults Stage TR's field runs found are on main (RC-4, a lane handed across a seam, and RC-5, a
-recovery outside the coordinate domain; the auditor's additions and K's word, 2026-11-16), and so is RC-6, a seam's
-limit step closed across the road (K, 2026-11-16). For K in DEV: how a vehicle meets a step at CISCO HEAT 5
-(1,457.94 m) and 3 (2,274.12 m), where the road narrows from 72 m and 41 m to 10 m, and at CHASE H.Q. 2 left
-(1,758.46 m) and 1 right (3,453.77 m); where a step's wide side is no place for a wall, K decides that course's widths
-there later. A driver's path reads each station's own limits, so it steps in at a narrowing seam rather than easing
-in before it.
-
-- RC-7, a recovery takes the nearest lane that runs on across the next seam (K, 2026-11-17), is on main. Where a
-  path that clears an object leads into a step, no rule is added; K considers it if vehicles still meet steps.
-
-Not decided, for later: after a recovery a vehicle stands at rest with its engine at idle, and the slipping clutch
-delivers nothing until the engine has risen (NSR500 stands about 0.7 s); K judges it in DEV. A course with holes needs
-its recovery places on material (`supportedTargetSurface` stops a recovery there now); what AI drivers do before the
-limit at the road's end (the AI review); and what `stuck` leaves out: creeping on faster than 0.15 m/s, and a driver
-braked to rest.
-
-## Stage AD — Three driver roles and lighter driving
-
-K's decisions of 2026-11-12. A driver's utilization is the true fraction of the limit: no planning margin and no
-capacity correction (AD-1). No rival follows a pace schedule: a rival follows the player by utilization, 0.85 level,
-0.70 to 0.98, within 200 m and with a 6 s lag, at its vehicle's whole speed; the standard driver (0.90) drives the
-reference runs, the attract demo and the takeover; the roles are one table of rival, standard and traffic (AD-2). The
-driving is made lighter: a lookahead fitted to the speed, fewer lane-position reads, and a plan redone every few steps
-(AD-3; its lane-position part after RC-3). The protection solvers are only examined; simpler traffic and unseen rivals
-are not made now.
-
-K's decisions of 2026-11-13. A driver whose vehicle has stood 2 s asks for the player's manual recovery, a safety net
-that asks no cause (AD-2). Roadside objects are of two kinds, by the physics' own `movable`: a driver does not see a
-movable one and drives through it, the physics doing the rest; a fixed one is part of the road's shape, which its path
-clears before any other path rule, over the whole ground inside the course limits, its plan held for it only while no
-clearing path is open; lane drivers merge past it as now (AD-4, after AD-3). AD-4 also examines, without changing
-them, why a pack of one model laps about 12 s slower than one alone at TSUKUBA, and reports what to change.
-
-K's decisions of 2026-11-15. The safety net gains a second count: a driver whose vehicle has gone 10 s without
-passing the farthest point it has reached asks for the same recovery, the reference run's driver too (AD-5; the
-10 s provisional, K decides it in DEV). AD-5 also reports, without changing them, what FL2 JAPAN's reference driver did
-in the 120 s it went backwards along the limit, why a plan held three steps runs wide in that corner, and how many of
-the VFR750R's 30 TSUKUBA laps leave the pavement when it plans every step. The replanning interval stays 3 until K
-decides it from those reports.
-
-The auditor's choices (reported to K): the stage's name and PRs; utilization read in steps of 0.01; a rival's
-utilization starting at its level. Provisional numbers: the lag 6 s and the span 200 m, which K can change in DEV.
-The replanning interval is measured (K, 2026-11-13): the largest of 2, 3 and 4 steps at which every reference run
-finishes on the pavement, 3 (`PLANNED_DRIVER.replanSteps`).
-
-Order with Stage RC (K, 2026-11-12, revised 2026-11-13): RC-1, AD-1, AD-2 with the safety net, AD-2 and RC-2 into main,
-RC-3, AD-3, AD-4. RC-3 changes formats and went into main by K's word (2026-11-14), before AD-3's lane-position part.
-
-Not decided, for later: the replanning interval and the no-progress count (AD-5's reports, K's DEV check); whether the
-protection solvers can be skipped with the same results (AD-3.4's report);
-simpler traffic and unseen rivals (not now, K); small differences between rivals, should their order set too firmly.
-
 ## Stage VT — Vehicle values by kind
 
 VT-1 (K, 2026-11-29): the four-wheel racing vehicles share one tire and one suspension, and the two-wheelers the
@@ -2268,18 +1936,19 @@ rear `grip*(1+b)`, 0 by default; the HUD's tire gauge shows the part of the cont
 are DEV's ([Tire law](vehicle-physics.md#tire-law)).
 
 - TR-1, the law and its values, and TR-2, the grip balance, are on main (K's word, 2026-11-16), every vehicle at
-  grip balance 0; the values below are K's to set in DEV.
+  grip balance 0.
 - TR-3, the steering input asks the front tire for a force at its static load (K, 2026-11-16), is on main (K's word,
-  2026-11-17). The default stiffness (40) stays until K sets it in DEV.
+  2026-11-17). The default stiffness, 40, is K's (2026-12-16).
 - TR-4, a planned driver reads the steering rule's definition backwards, the loads no part of it (K, 2026-11-17), is
   on main. The limits model's front lateral bound is unchanged (the auditor withdrew that change).
 
 Not decided, for K in DEV after the stage:
 
+- The motorcycles' tuning (K, 2026-12-16).
 - The tires of the four F1 cars and the two GP motorcycles, each vehicle's own values (for now the F1 cars share one
   tire and the GP motorcycles run on the default, K, 2026-11-29, [Racing vehicles](racing-vehicles.md)), their grip
   balance and how downforce is treated.
-- Each production vehicle's grip balance; BAL leaves DEV once every vehicle's is decided.
+- Each production vehicle's grip balance; BAL stays in DEV until the motorcycles' tuning ends, when K decides it.
 - At grip balance 0, since TR-3, the rear steps out about as far as before Stage TR when the throttle is lifted at full
   steering input (TESTAROSSA at 160 km/h: the body slip angle reaches 8.4°, against 7.9° before Stage TR and 13.0°
   before TR-3) and settles without weaving; at 0.10 it reaches 4.8°. Whether BAL is still needed is K's to judge; the
@@ -2337,8 +2006,8 @@ K decided (2026-11-12):
   curve, by its speed and up to a limit, and back on a straight, so its sky is baked as one turning a fixed number of
   pixels a degree, the rate at which its planes shift through its curves at its default speed, its chapter giving how.
 - **One road layer.** The board takes no second road layer: its courses are raised on one road layer and one height,
-  the road not driven not drawn where its two roads part in height ([Stage
-  CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges)).
+  the road not driven not drawn where its two roads part in height ([as CISCO
+  HEAT's](cisco-heat-road-data.md#its-conversion)).
 - **STAGE 5's end.** Its course follows road 1 there, as its main program puts the car on it from 507,330 past its
   goal; road 2 is the road not taken from there.
 - **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a
@@ -2412,15 +2081,6 @@ The PRs, in order:
 - **CS-5** The stage closes, its scale across left for K to adjust at the end: this section goes, what is left goes to
   [Courses of the originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
   product](product.md#arcade-tribute).
-
-## Stage RW — The scale across by lane and track
-
-Stage RW set every original's scale across by one of two rules (K, 2026-12-08 and 2026-12-09; [4. Length and
-time](original-road-data.md#4-length-and-time)): a public road's lane nearest its middle is `LANE_METRES`, and a racing
-road's track, kerb to kerb, is `TRACK_LANES` lanes; a kerb is its track's material. All ten originals then raised take it (RW-4
-to RW-13; BIG RUN, back later, keeps its own car's scale until its width is decided); CISCO HEAT's scale was already so (RW-8, without Stage JS's JS-4, which had not reached main). K drives in
-DEV each original's start and its tightest corner, POLE POSITION II's and CONTINENTAL CIRCUS's boards and gates, and
-POLE POSITION II's kerbs.
 
 ## Stage SR — The flattest road a screen shows
 

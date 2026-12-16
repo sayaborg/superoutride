@@ -77,7 +77,7 @@ export const PLANNED_DRIVER = Object.freeze({
   /**
    * Seconds a driven vehicle goes without passing the farthest route station it has reached, laps included, before its
    * driver asks for the player's manual recovery: the safety net's second count, which catches a vehicle that moves
-   * but does not get on (K, 2026-11-15; provisional, K decides in DEV). Moving backwards is free within it.
+   * but does not get on (K, 2026-11-15 and 2026-12-16). Moving backwards is free within it.
    */
   progressSeconds: 10,
   /**
