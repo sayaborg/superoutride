@@ -157,7 +157,8 @@ player choosing the course after the class:
 
 Every class runs 3 laps, at most the course's most, and a course without laps once: laps are the class's, not the
 course's. Rivals and traffic are all the player's own vehicle, their colors drawn by the run's seed; the classes name
-no vehicle. Traffic is LOW for now, 5 vehicles per kilometre at 80 km/h (K, 2026-11-19). There is no clock, and
+no vehicle. Traffic is at 80 km/h (K, 2026-11-19), about as much in view as 5 vehicles a kilometre showed before the live
+window (Stage LW-2). There is no clock, and
 FREE PLAY records nothing.
 
 ## 5. Series
@@ -235,7 +236,7 @@ of the series has the same; each class also has its time margin and whether it f
   TURBO OUTRUN's four sections, as riders filter between the cars of an open road. Its name is an original title in
   the original it is set in, and it borrows that original's racing lines, which it never moves (K, 2026-12-02). Each
   class is one section, run once with TURBO OUTRUN's margin of 1.35; the player rides one of the four bikes and starts
-  last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 20 a
+  last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 40 a
   kilometre; nothing drives the racing line, chases the player or boosts. The name, the bikes, their numbers and the
   density are for now; it borrows TURBO OUTRUN's picture and title track.
 

@@ -170,9 +170,15 @@ fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 K's decision of 2026-12-16: rivals and traffic drive as vehicles only within 300 m of the player either way
 (`RUN_RULE_LIMITS.liveWindow`), which holds all a view shows; traffic is a flow along the Route that the window shows,
 appearing and leaving at either end; rivals outside run as points by their plans and enter as traffic appears. The
-traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)). Left for K: traffic in view is now as dense as
-its positions, thinner than before while the player gains on it (OUT RUN's first road, 1.1 vehicles within 200 m ahead
-on average against 3.0); K sets the classes' densities by DEV.
+traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
+
+- LW-2, done (K, 2026-12-16: keep the look of before): each class's traffic group's density is its former density
+  times the traffic it showed within 200 m ahead before the live window over what it shows after (the run driver,
+  120 s, seeds 1 to 3), to one decimal place, at most 40. Lane groups show within about a fifth of before; groups on
+  the racing line, near the player's own speed, show too little either way to hold a ratio (OUTRUN A's 1.5 a kilometre
+  became 38.5), and three showed none after, so kept theirs (ENDURO RACER's lanes, TOP SPEED C and D's line). At 40:
+  GHOST RIDERS' four sections, POLE POSITION II SEASIDE and SUPER HANG-ON AFRICA. Left for K: the line groups'
+  densities, by DEV.
 
 ## Stage WX — Weather, a state of a stretch of the course
 
@@ -1493,7 +1499,7 @@ TURBO OUTRUN's roads and series are not touched.
   VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
   name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main; its four courses'
   reference times add the four bikes' runs on those lines.
-- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 20 a kilometre and the
+- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 40 a kilometre and the
   classes' titles; Stage LW removed the traffic limit 32):
   - Load: sixteen bikes and 20 a kilometre take 11 to 13 ms an update on average and 21 to 23 ms at worst on the
     implementer's machine, against 16.7 ms a frame; not seen on a device. K sets the density or the limit by a device.

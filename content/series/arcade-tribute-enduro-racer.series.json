@@ -77,7 +77,7 @@
           "speedKilometersPerHour": 100
         },
         {
-          "density": 1.5,
+          "density": 8.4,
           "path": "line",
           "vehicles": [
             {

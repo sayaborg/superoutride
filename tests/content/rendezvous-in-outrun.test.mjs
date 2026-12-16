@@ -98,7 +98,8 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   for (const runClass of series.classes) {
     assert.equal(runClass.traffic.length, 1);
     const [group] = runClass.traffic;
-    assert.deepEqual([group.path, group.density, group.speedKilometersPerHour], ['lane', 6, 90]);
+    // Its density is each class's own (Stage LW-2).
+    assert.deepEqual([group.path, group.speedKilometersPerHour], ['lane', 90]);
     assert.deepEqual(group.vehicles, [...cars, ...bikes]);
     assert.deepEqual(group.weights, [...cars.map(() => 3), ...bikes.map(() => 1)]);
     for (const id of bikes) assert.equal(vehicles.find((v) => v.compiledVehicle.id === id).listing.form, 'bike');
