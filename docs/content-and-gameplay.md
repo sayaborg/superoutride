@@ -1209,8 +1209,8 @@ of 1960, the Wrangler of 1987, the 911 Turbo 3.3 of 1986, the Cargo CF6000 of 19
 densities and speeds are for now. The police Nova of 1975 is to chase the player (K, 2026-12-01); no vehicle chases the
 player in main, and the rules of a chasing car are not designed. The F40's reference runs recover 4 to 10 times a section.
 
-ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
-USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
+ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original MONACO, ITALY and USA
+(JAPAN held back for now), 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
 eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
 traffic LOTUS 79 SPECIALs of `path: line`, at 2 a kilometre and up to 150 km/h (provisional).
 
@@ -2160,14 +2160,15 @@ provisionally, and its jumps are mounds across its road.
 POLE POSITION II's courses (`pole-position-ii-fuji` FUJI, `pole-position-ii-test` TEST, `pole-position-ii-suzuka`
 SUZUKA, `pole-position-ii-seaside` SEASIDE) are CIRCUITs of four laps written by the road data tool from the original's
 ROMs ([POLE POSITION II road data](pole-position-ii-road-data.md#pole-position-iis-courses)), which owns their plan,
-lanes, strips, profile, gates and skies: TEST an oval of its own, the others each its curve table's lap closed nearest
-its circuit. Each finish is at its start line; their boards show the original's sprites, provisionally.
+lanes, strips, profile, gates and skies: TEST an oval of its own, the others each its curve table's lap turning each of
+its rings once round ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)). Each finish is at its start line; their boards show the original's sprites, provisionally.
 
 FINAL LAP 2's courses (`final-lap-2-japan` JAPAN, `final-lap-2-monaco` MONACO, `final-lap-2-italy` ITALY,
 `final-lap-2-usa` USA) are CIRCUITs of four laps written by the road data tool from the original's ROMs ([FINAL LAP 2
 road data](final-lap-2-road-data.md#final-lap-2s-courses)), which owns their plan, lanes, strips, profile, gates and
-skies: USA an oval of its own, the others each its curve table's lap closed nearest its circuit. Each finish is at its
-start line; they show no scenery yet.
+skies: each its curve table's lap turning each of its rings once round ([Plan from a curve
+table](original-road-data.md#plan-from-a-curve-table)). JAPAN is held back for now. Each finish is at its start line;
+they show no scenery yet.
 
 The originals' courses have no class now: a class is the game's design and names the courses it runs (K, 2026-10-31).
 FREE PLAY drives them untimed, the field from the grid's front at GO, and their measured products are their racing

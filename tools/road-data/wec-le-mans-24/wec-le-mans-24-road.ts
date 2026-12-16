@@ -5,7 +5,6 @@
  */
 import { long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { curveRuns } from '../shared/curve-plan.js';
 
 /** The lap, road positions (M 0x8722), and its line's position (M 0x27AC). */
 export const LAP = 0x9f7ed;
@@ -64,25 +63,6 @@ export function roadTable(sub: Uint8Array, table: keyof typeof TABLES): RoadReco
 /** Each record's length to the next, or to the lap's end, road positions. */
 export const recordLengths = (records: readonly RoadRecord[]): number[] =>
   records.map((r, k) => (records[k + 1]?.position ?? LAP) - r.position);
-
-/**
- * The curve table's corners, in order from the line: each run of records turning one way
- * ([Plan from a curve table](../../../docs/original-road-data.md#plan-from-a-curve-table)), its first position and the
- * position it ends at, past the lap's end where it runs over it.
- */
-export function corners(curve: readonly RoadRecord[]): [number, number][] {
-  const lengths = recordLengths(curve);
-  const values = curve.map((r) => (r.radius ? (r.right ? -1 : 1) / r.radius : 0));
-  const runs = curveRuns(values).filter((run) => run.sign !== 0);
-  const out = runs.map((run) => {
-    const start = curve[run.from]!.position;
-    let end = start;
-    for (let i = 0; i < run.count; i++) end += lengths[(run.from + i) % curve.length]!;
-    return [start, end] as [number, number];
-  });
-  const from = (p: number) => (((p - LINE) % LAP) + LAP) % LAP;
-  return out.sort((a, b) => from(a[0]) - from(b[0]));
-}
 
 /** The grade's angle at road position `p` of the height table `height`, radians: its record's heading, turned along its arc. */
 export function gradeAngle(height: readonly RoadRecord[], p: number): number {

@@ -181,72 +181,22 @@ grid the rule of [GO](#final-lap-2s-tables) laid on to a run's competitors by [t
 that a car's length parts those on one side, and its bike grid the general form from 1.19 m before the line; each is
 its heights [read back from its screen](#its-heights); its sky is [its own](#its-skies).
 
-USA's plan is its curve table's by the [plan from a curve table](original-road-data.md#plan-from-a-curve-table): an
-oval of two right corners, which closes as it is (K, 2026-11-04); its turn scale closes it in one round. It is 2,927.2 m
-round, of 21 pieces, its tightest arc 129.7 m, in 2 Sections.
+Each lap is its curve table's by the [plan from a curve table](original-road-data.md#plan-from-a-curve-table), a
+circuit's lap: each interval the clock's, 11.43 m, none stretched, each of its rings turned once round, so that its
+heading closes and its place and height need not; its places are its table's. JAPAN is a figure eight, two rings, the
+rest one (`RINGS`, K, 2026-12-16). FINAL LAP 2's JAPAN may differ from the Suzuka Circuit and from POLE POSITION II's
+SUZUKA (K, 2026-11-04). Each is 2,927.2 m round:
 
-ITALY OPEN (`final-lap-2-italy-open`), a trial of Stage OL (K, 2026-12-14), is ITALY's table by the rule of no model,
-as USA's: each interval the clock's, its turn scale once round in a lap, so its heading closes and its place does not,
-its lap ending 415.7 m from its line; its heights its piece's at factor 1, no mean taken off, so that each lap rises
-2.80 m. It is 2,927.2 m round (ITALY's 0.508), of 67 pieces, its tightest arc 45.5 m, its steepest grade 9.2 %, in 2
-Sections; its places are its table's, its skies' pictures, boards and colors ITALY's.
+| Course | Rings, turn scale (rad a value a metre)                         | Its lap's end from its line | Tightest arc | Pieces; Sections | Crossings within a lap |
+| ------ | --------------------------------------------------------------- | --------------------------- | ------------ | ---------------- | ---------------------- |
+| JAPAN  | left 1,386.4 to 2,747.1 m, 0.0006522; right the rest, 0.0008310 | 73.0 m                      | 12.8 m       | held back        | 3, 1.5 m to 3 m apart  |
+| MONACO | one, 0.0005580                                                  | 1,007.9 m                   | 19.9 m       | 100; 2           | none                   |
+| ITALY  | one, 0.0004308                                                  | 415.7 m                     | 45.5 m       | 67; 2            | none                   |
+| USA    | one, 0.0003084                                                  | 0 m                         | 129.7 m      | 21; 2            | none                   |
 
-MONACO OPEN (`final-lap-2-monaco-open`), a second trial of Stage OL (K, 2026-12-15), is MONACO's table by the same rule,
-its lap ending 1,007.9 m from its line and 3.75 m above it. It is 2,927.2 m round (MONACO's 0.874), of 100 pieces, its
-tightest arc 19.9 m, its steepest grade 10.5 %, in 2 Sections; it does not cross itself within a lap. Its places are its
-table's, its skies' pictures, boards and colors MONACO's.
-
-JAPAN, MONACO and ITALY are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width its
-road's between its edge lines at its line (15.39 m) and its lanes' least radius by its lane there. FINAL LAP 2's JAPAN
-may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-11-04). The laps as solved
-(`model-laps.json`), the turn scale 1 being where the table's turns' magnitudes sum to its model's:
-
-| Course | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums              | Solved in |
-| ------ | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | ----------------------------- | --------- |
-| JAPAN  | 0.812 (0.0003651 rad/m)               | −241.3 m | 0.245; 0.760                          | 29.7 m, 67.8 m                          | 1 (its model's); 15.4 m | −0.6 % (−20.3 % to +42.8 %)              | −0.7 % (−4.8 % to +20.0 %)                 | 22.8 m       | 167; 3           | 1.005; not closed; not closed | 95 s      |
-| MONACO | 0.781 (0.0006022 rad/m)               | −212.9 m | 0.783; 1.565                          | 53.1 m, 136.5 m                         | 0; 15.4 m               | −5.3 % (−19.2 % to +50.1 %)              | −0.7 % (−29.3 % to +35.6 %)                | 18.5 m       | 100; 3           | 2.933, 2.347, 2.933           | 176 s     |
-| ITALY  | 0.655 (0.0002511 rad/m)               | −458.7 m | 0.105; 0.765                          | 19.5 m, 47.2 m                          | 0; 333.6 m              | +4.2 % (−37.3 % to +16.3 %)              | −0.8 % (−12.8 % to +20.8 %)                | 78.1 m       | 67; 2            | 0.870, 0.870, 0.870           | 94 s      |
-
-Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
-change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
-three starts reach that meets the rule, its starts' sums in order of their departures; JAPAN's two other starts, whose
-turn scales fell to the least the procedure solves, reach no lap that closes. JAPAN crosses itself where its model does
-(at 2,644 m and 4,993 m, about 115° apart): the passage crossed
-is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two passages do not touch,
-for vehicles meet by their stations along the route ([Body contact](content-and-gameplay.md#body-contact)).
-
-### Its models
-
-Each model is a layout of K's course sources: the circuit over the years FINAL LAP 2 took it, at real size from its
-start line (K's estimate), with its circuit's elevation ([A lap on its
-model](original-road-data.md#a-lap-on-its-model)). Its file names every source; those copied or changed are:
-
-- **JAPAN**, `suzuka_1985_1987`: Suzuka from the turns 1 and 2 of March 1985 to Degner's change of July 1987;
-  5,928.26 m. Its start line is the 1983 layout's (POLE POSITION II's SUZUKA), moved across to this line. Its elevation,
-  41 m, is read from the Geospatial Information Authority of Japan's elevation tiles on the later ground. Its
-  centreline was read from the Geospatial Information Authority of Japan's tiles. 出典：国土地理院ウェブサイト（https://maps.gsi.go.jp/development/ichiran.html）。地理院タイルを加工して作成。 A photograph published by Car
-  Watch (https://car.watch.impress.co.jp/img/car/docs/1254/928/html/072_o.jpg.html) was compared for the early chicane.
-- **MONACO**, `monaco_1986_1996`: FINAL LAP 2's Monaco after the circuit of 1986 to 1996, its harbour chicane left out
-  (one 530 m straight from the tunnel to Tabac); 3,349.02 m. Its start line lies 150 m before Sainte Dévote, by later
-  published distances. Its table has no Loews hairpin: its lap runs straight across beneath the model's. From
-  Marcel Overdijk and F1DB contributors, circuit artwork by Jules Roy (https://github.com/f1db/f1db/tree/main/src/assets/circuits;
-  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), sampled, scaled and approximated by K with tangent lines and
-  circular arcs; Tomislav Bacinger's circuits (https://github.com/bacinger/f1-circuits), whose MIT licence notice its file
-  holds, aligned its common roads, and the Automobile Club de Monaco's media kit its quay.
-- **ITALY**, `monza_1976_1993`: FINAL LAP 2's Monza after the circuit of 1976 to 1993, Ascari alone of its chicanes
-  kept; 5,766.36 m. Its start line lies 560 m after the Parabolica's last arc, by later published distances. From
-  Regione Lombardia – D.G. Territorio e Sistemi verdi - Struttura giuridico per il territorio, rigenerazione urbana e
-  sviluppo dell’infrastruttura dati territoriali, Ortofoto 1975 (CC BY 4.0,
-  https://creativecommons.org/licenses/by/4.0/), its historical pavement used for alignment, Rettifilo and Roggia
-  bypassed by K with straight tangents; and from Marcel Overdijk and F1DB contributors, circuit artwork by Jules Roy (https://github.com/f1db/f1db/tree/main/src/assets/circuits;
-  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), sampled, scaled and approximated by K with tangent lines and
-  circular arcs. The Autodromo Nazionale Monza's history gave Curva Grande's
-  two radii.
-
-MONACO's and ITALY's elevations, 42 m and 12.8 m, are Formula1.com's for the circuits as raced in 2016, taken for
-FINAL LAP 2's on the same ground ("Highs and lows - which F1 track has the most elevation changes?", 21 October 2016,
-https://www.formula1.com/en/latest/article/highs-and-lows-which-f1-track-has-the-most-elevation-changes-.7I9JEcBw3R2AqXbnJ6hyvc).
-A course's inexact geometry carries no copyright (K, 2026-11-04).
+A ring's metres are from its table's start. JAPAN is held back for now (`HELD_BACK`, Stage OL-6): its lap's first
+Section holds more Strips than a Section admits, and K decides how it is raised. Its underpass stands at its table's
+place, 1,162.7 m from its line, as everything its ROMs place, where its lap by its rings does not pass under itself.
 
 ### Its heights
 
@@ -274,23 +224,18 @@ a lap a piece (`final-lap-2-screen-frames`):
   the whole number of units nearest 10 m that divides the lap, 1,024 (11.43 m).
   The pieces are kept with the others (`screen-pieces.json`, by the course's name).
 - **Laid.** The piece's grades lie at their curve table positions on the lap as laid ([Places and
-  patterns](original-road-data.md#places-and-patterns)), times one factor a lap, its length by the clock over its
-  length as laid, less their mean over the lap, so that the lap closes in height (K, 2026-11-06); from the line round
-  the lap. A run laid longer than its table's at the mean interval rises or falls the more, one laid shorter the less,
-  and the grade does not step where two runs meet.
+  patterns](original-road-data.md#places-and-patterns)), as the piece gives them, the lap not closed in height
+  (K, 2026-12-16); from the line round the lap.
 
-The laps as solved (looks in rows of the original's 224, both ways; the level road's for comparison; the vertical
-curves the piece's; the factor a lap's; heights from the line's, as laid; the solve's time on one
-thread):
+The pieces as solved (looks in rows of the original's 224, both ways; the level road's for comparison; the vertical
+curves the piece's; the solve's time on one thread) and the laps as laid (heights from the line's; its lap's end's):
 
-| Course | Look (level road's) | Vertical curves | Factor (a lap) | Steepest | Highest; lowest | Solved in |
-| ------ | ------------------- | --------------- | -------------- | -------- | --------------- | --------- |
-| JAPAN  | 2.246 (7.314)       | 14              | 0.494          | 4.1 %    | +12.2; −7.5 m   | 886 s     |
-| MONACO | 1.039 (11.339)      | 3               | 0.874          | 9.6 %    | +62.8; −19.1 m  | 1,031 s   |
-| ITALY  | 1.189 (10.125)      | 3               | 0.508          | 4.7 %    | +2.1; −54.3 m   | 783 s     |
-| USA    | 1.306 (15.139)      | 2               | 1              | 9.8 %    | +57.6; −61.0 m  | 804 s     |
-
-JAPAN's two passages where it crosses itself (2,580.2 m and 4,928.3 m) lie at 5.2 m and 5.8 m.
+| Course | Look (level road's) | Vertical curves | Solved in | Steepest  | Highest; lowest | Its lap's end |
+| ------ | ------------------- | --------------- | --------- | --------- | --------------- | ------------- |
+| JAPAN  | 2.246 (7.314)       | 14              | 886 s     | held back |                 |               |
+| MONACO | 1.039 (11.339)      | 3               | 1,031 s   | 10.5 %    | +56.6; −18.6 m  | +3.75 m       |
+| ITALY  | 1.189 (10.125)      | 3               | 783 s     | 9.2 %     | +4.5; −53.9 m   | +2.80 m       |
+| USA    | 1.306 (15.139)      | 2               | 804 s     | 10.0 %    | +59.1; −56.3 m  | +6.26 m       |
 
 ### Its skies
 
@@ -411,8 +356,7 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   the middle, the sign (0xE20 on and 0xE50 on, color 0xA); beside the lower, 0xB2C twice at either end; the beam (0xE80,
   0xE84, 0xE88 twelve times, 0x4E84, 0x4E80); three rows of the walls, two sprites at either end (0xE8C on from the
   left, 0x4E8C on from the right); all but the sign in color 0xC. It stands at its step's curve table position, its
-  lateral 4.05 m right of P (2,500 laterals): on JAPAN at 2,492.8 m, before the crossing where it is laid
-  ([its place](#final-lap-2s-objects), below). The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
+  lateral 4.05 m right of P (2,500 laterals) ([its place](#final-lap-2s-objects), below). The master's 0xD26E (the class 5 handler in its table at 0xD0DE) compares the car's position and the
   object's each over 4 (`lsr.l #2`, `underpassReach`): within 0x64 of each other, 0x190 units (JAPAN's 2,484.6 to
   2,501.1 m), it pushes the car aside (0x460812 = 0x80, its $16 ±1) where its x lies 0x15E0 laterals or more from the
   object's (`underpassOpening`), so its walls are two parts, from that, 9.07 m, out to its colored columns, 1.50 m
@@ -462,19 +406,14 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   edge: each stands where the picture does (its station and lateral, its base point the picture's, outside the band),
   its bottom row the picture's.
 
-  **Its place.** The picture and its band's two boards are laid once, where the lap as laid passes under itself (K,
-  2026-12-04): of the two passages where it crosses itself (`crossings`, 2,580.2 m and 4,928.3 m), the lower before
-  the vertical curves (5.23 m against 5.76 m), 2,580.2 m, 87.4 m after its table's place. Its walls' stretch moves with
-  it, the metres its 0x190 units span either side of its table's place (2,571.9 m to 2,588.4 m). Each wall is an
-  invisible solid wall (`walls` of `layCourse`) along its part's inner face, the opening's edge, over that stretch (K,
-  2026-12-05): the original hits the car's centre where it lies 0x15E0 laterals from the object, this course the car's
-  side at the picture's face, so no car runs into the picture. Before and after the stretch it is led in, over the
-  part's width (1.50 m, from 2,570.5 m and to 2,589.9 m), from the part's outer edge, its ends there free and as thick
-  as the part, so that a car on the shoulder is turned in along the lead-in. The course's limits there are −6.90 m and
-  10.89 m from P and the opening −5.02 m to 13.13 m: the left face lies 1.87 m within the left limit, so the way
-  between the walls is the left face to the right limit, 15.91 m (it was the left part's middle, −5.77 m, to it, 16.66
-  m); the right limit lies within the opening, so no car reaches the right wall; between the left limit and the left
-  part's outer edge (−6.52 m) lie 0.38 m, which the lead-in's end closes, so none passes outside the walls.
+  **Its place.** The picture and its band's two boards are laid once, at its table's place, as everything its ROMs
+  place, and its walls' stretch the metres its 0x190 units span either side of it (K, 2026-12-16; it was moved to where
+  the lap on its model passed under itself, K, 2026-12-04). Each wall is an invisible solid wall (`walls` of
+  `layCourse`) along its part's inner face, the opening's edge, over that stretch (K, 2026-12-05): the original hits the
+  car's centre where it lies 0x15E0 laterals from the object, this course the car's side at the picture's face, so no
+  car runs into the picture. Before and after the stretch it is led in, over the part's width (1.50 m), from the part's
+  outer edge, its ends there free and as thick as the part, so that a car on the shoulder is turned in along the
+  lead-in. JAPAN is held back for now ([its courses](#final-lap-2s-courses)).
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
@@ -525,9 +464,9 @@ FINAL LAP 2 has no passages but its underpass.
 | Constant       | Value                                             | Why                                                                                                                                                              |
 | -------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `COURSE_IDS`   | `final-lap-2-japan`, …                            | the courses by the programs' numbers                                                                                                                             |
-| `USA`          | 3                                                 | USA, an oval raised from its own table (K, 2026-11-04)                                                                                                           |
-| `OPEN_COURSES` | 2, `final-lap-2-italy-open`                       | ITALY raised again with no model, a ring that need not close: Stage OL's trial (K, 2026-12-14)                                                                   |
-| `MODELS`       | 0, 1, 2                                           | JAPAN's, MONACO's and ITALY's models (K, 2026-11-04)                                                                                                             |
+| `USA`          | 3                                                 | USA, whose road picture's first row sets the scale across (K, 2026-12-08)                                                                                        |
+| `RINGS`        | 2, 1, 1, 1                                        | each course's rings, by course number: JAPAN a figure eight, two (K, 2026-12-16); a table cannot tell one                                                        |
+| `HELD_BACK`    | 0                                                 | JAPAN, held back for now: its first Section holds more Strips than a Section admits (Stage OL-6)                                                                 |
 | `BACK_ROWS`    | face 0's rows 60 to 63 and 0 to 13, then 14 to 27 | the back layer: its picture's 18 rows above the horizon and its ground's 14, one tile each, below it, as the master's 0x2E1E lays them (K, 2026-11-04)           |
 | `BACK_REPEATS` | 3                                                 | the back's 512-pixel picture three times a turn, 1536 pixels: the whole number nearest the original's own turn of it (3.48 on USA), least scaled (K, 2026-11-04) |
 | `FRONT_ROWS`   | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |

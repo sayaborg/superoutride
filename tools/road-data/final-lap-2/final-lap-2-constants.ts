@@ -6,24 +6,16 @@
 /** The conversion's course ids, by the programs' course numbers. */
 export const COURSE_IDS = ['final-lap-2-japan', 'final-lap-2-monaco', 'final-lap-2-italy', 'final-lap-2-usa'];
 /**
- * The courses with a model and their models (K, 2026-11-08): JAPAN on Suzuka from 1985 to 1987, MONACO on Monaco from
- * 1986 to 1996 and ITALY on Monza from 1976 to 1993, by the programs' course numbers.
+ * Each course's rings, by the programs' course numbers: a lap of each turns once round each ring, JAPAN's two, a figure
+ * eight's, the rest's one (K, 2026-12-16). Its table cannot tell a figure eight.
  */
-export const MODELS: ReadonlyMap<number, string> = new Map([
-  [0, 'suzuka_1985_1987'],
-  [1, 'monaco_1986_1996'],
-  [2, 'monza_1976_1993'],
-]);
+export const RINGS: readonly (1 | 2)[] = [2, 1, 1, 1];
 /**
- * The courses raised again with no model as rings that need not close (Stage OL, K, 2026-12-14), a trial: each its
- * course number and its id. Its table at the clock's intervals, turned once round a lap, its place and heights not
- * closed.
+ * The courses held back, by the programs' course numbers (Stage OL-6, for now): JAPAN, whose lap by its rings lays its
+ * first Section with more Strips than a Section admits. K decides how it is raised.
  */
-export const OPEN_COURSES: ReadonlyMap<number, string> = new Map([
-  [1, 'final-lap-2-monaco-open'],
-  [2, 'final-lap-2-italy-open'],
-]);
-/** USA's course number: an oval raised from its own table (K, 2026-11-04). */
+export const HELD_BACK: ReadonlySet<number> = new Set([0]);
+/** USA's course number: its road picture's first row sets the scale across (K, 2026-12-08). */
 export const USA = 3;
 /**
  * The back layer's tile rows as the master's 0x2E1E lays face 0: its picture's 18 rows from row 60 (60 to 63, then 0 to

@@ -17,43 +17,6 @@ export const INTERVALS = 256;
 const INTERVAL_UNITS = 2 ** 24;
 /** A name's bytes: its letters between brackets, padded with spaces. */
 const NAME_BYTES = 10;
-/**
- * The background's pixels a curve value turns it over an interval: its scroll is the high word of the long $8180, which
- * gains a frame the curve, negated, times the speed's high word, at most 255, shifted left 8 and then by the shift
- * read (the first program's 0x1D16 to 0x1D3A: neg, cp, ldb, clrb, sll, mult, addl, ldl and ld to 0xC000), while the
- * road position gains the speed's long over 8 (0x1CC0, `intervalMetres`); so an interval of 2^24 positions turns it
- * that shift's 2^(8 + shift) × 2^24 × 8 / 2^32 pixels a value, whatever the speed.
- */
-export function skyPixelsAValue(p: PolePositionII) {
-  const [shift] = instruction(
-    p.first,
-    0x1d16,
-    [
-      0x8d32,
-      0x6101,
-      0x818c,
-      0x0b01,
-      0x00ff,
-      0xe202,
-      0x2101,
-      0x00ff,
-      0xa091,
-      0x8c98,
-      0xb311,
-      null,
-      0x9912,
-      0x5602,
-      0x8180,
-      0x5d02,
-      0x8180,
-      0x6f02,
-      0xc000,
-    ],
-    "the background's scroll",
-  );
-  return (2 ** (8 + ((shift! << 16) >> 16)) * INTERVAL_UNITS * 8) / 2 ** 32;
-}
-
 /** The text's character codes: digits from 0, letters from 10, the brackets 0x28 and 0x29, the space 0x24. */
 const LETTER_A = 0x0a;
 const OPEN = 0x28;

@@ -44,40 +44,29 @@ Eight courses, BRAZIL to JAPAN in the program's order (its names at M 0x46FA), e
 - **Its clock.** The speedometer shows the frame's step itself as km/h (M 0x37F0, the sub program setting it to the
   speed word over 32 as it advances the road by it, S 0x670C to 0x6716), its tasks running once a frame (S 0x73E,
   0x538; that none overruns a frame is assumed): a position is 4.6253 mm (`POSITION_METRES`), a lap 4,979 to 8,651 m,
-  0.81 to 2.16 times the circuit's length its names list (M 0x46DA); a lap on its model takes its own.
+  0.81 to 2.16 times the circuit's length its names list (M 0x46DA).
 
-### Its laps on their models
+### Its laps
 
-Each course is a lap on its model ([A lap on its model](original-road-data.md#a-lap-on-its-model)), K's course sources'
-layout of the circuit the original drew (`MODELS`): BRAZIL Jacarepaguá as it was from 1978 to 1995, AMERICA Watkins Glen
-from 1975 to 1985, FRANCE Dijon-Prenois's extended Grand Prix circuit, MONACO as it was from 1976 to 1985, GERMANY
-Hockenheim from 1970 to 1981, SPAIN Jarama from 1967 to 1979, MEXICO Long Beach from 1976 to 1981 and JAPAN Suzuka from
-1962 to 1983 (K, 2026-11-06). Its curve table is read from its line, each record an interval of its own length, its
-values negated, as the original's positive value bends the road right where a plan's turns left; its road a racing
-road's, 12.6 m wide ([Its scale across](#its-road-across)), its lanes' least radius its two lanes'. The laps were solved
-by the procedure (`model-laps.json`, `continentalCircusModelLaps`), each the least of the valleys its three starts reach
-that meets the rule: turn scales 0.72 (MEXICO) to 1.14 (MONACO); their sums 0.156 (SPAIN) to 1.192 (MEXICO), their
-points 11.3 m (SPAIN) to 45.1 m (GERMANY) from their models' in root mean square and 23.7 m to 117.6 m at most; their
-runs 0.73 (GERMANY) to 1.45 (MEXICO) times their tables' lengths; none crossing itself but JAPAN, once, where its model
-does (at 2,429 m and 5,009 m, about 125° apart); their roads 12.6 m (BRAZIL) to 151.7 m (FRANCE) apart at least. Their
-starts' sums, in order of their departures: BRAZIL 0.943, 0.943, 0.943; AMERICA 0.497, 6.042, 8.972; FRANCE 0.302,
-7.521, 7.971; MONACO 0.557, 1.549, 1.692 not meeting the rule; GERMANY 1.066, 1.066, 1.066; SPAIN 0.156, 7.582 not
-meeting the rule, 0.156; MEXICO 1.192, 5.038, 7.510; JAPAN 0.646, 14.589 not meeting the rule, 14.112; each solved in
-52 s (AMERICA) to 189 s (JAPAN).
+Each lap is its curve table's by the [plan from a curve table](original-road-data.md#plan-from-a-curve-table), a
+circuit's lap: its curve table read from its line, each record an interval of its own length at the clock's position
+(`POSITION_METRES`), none stretched, its values negated, as the original's positive value bends the road right where a
+plan's turns left; each of its rings turned once round, so that its heading closes and its place need not. JAPAN is a
+figure eight, two rings, the rest one (`RINGS`, K, 2026-12-16); its road a racing road's, 12.6 m wide ([Its scale
+across](#its-road-across)), its lanes' least radius its two lanes'.
 
-BRAZIL OPEN (`continental-circus-brazil-open`), a trial of Stage OL (K, 2026-12-14), is BRAZIL's table by the rule of
-no model: each record its own length at the clock's position (`POSITION_METRES`), its values negated as above, its turn
-scale once round in a lap, so its heading closes and its place does not, its lap ending 1,703.2 m from its line; its
-heights at factor 1, no mean taken off, so that each lap falls 0.012 m, times its lens ratio at that position (0.802).
-It is 8,651.3 m round (BRAZIL's 1.784), of 28 pieces, its tightest arc 37.0 m, its steepest grade 18.3 %, in 3 Sections;
-it crosses itself three times, its passages 1.2 m, 3.3 m and 40.9 m apart in height. Its places are its table's,
-its sky, things, bands and colors BRAZIL's.
+| Course  | Round     | Rings, turn scale (rad a value a metre)                         | Its lap's end from its line | Tightest arc | Pieces; Sections | Crossings within a lap, its passages' heights before the vertical curves |
+| ------- | --------- | --------------------------------------------------------------- | --------------------------- | ------------ | ---------------- | ------------------------------------------------------------------------ |
+| BRAZIL  | 8,651.3 m | one, 0.0001527                                                  | 1,703.2 m                   | 37.0 m       | 28; 3            | 3: 1.2 m, 40.9 m and 3.3 m apart                                         |
+| AMERICA | 6,338.6 m | one, 0.0002958                                                  | 262.3 m                     | 34.1 m       | 25; 3            | none                                                                     |
+| FRANCE  | 4,979.3 m | one, 0.0001980                                                  | 171.2 m                     | 37.1 m       | 18; 2            | none                                                                     |
+| MONACO  | 6,558.1 m | one, 0.0001953                                                  | 976.8 m                     | 25.6 m       | 39; 2            | 1: 10.2 m apart                                                          |
+| GERMANY | 5,502.1 m | one, 0.0002416                                                  | 539.5 m                     | 27.6 m       | 24; 2            | none                                                                     |
+| SPAIN   | 7,348.9 m | one, 0.0002067                                                  | 663.2 m                     | 28.6 m       | 34; 3            | 2, at one height                                                         |
+| MEXICO  | 5,251.4 m | one, 0.0003165                                                  | 844.0 m                     | 13.6 m       | 30; 5            | 6: one 7.0 m apart, five at one height                                   |
+| JAPAN   | 6,274.8 m | left 1,569.8 to 5,301.6 m, 0.0002744; right the rest, 0.0002395 | 439.7 m                     | 23.5 m       | 29; 3            | 5: 20.4 m, none, 2.1 m, 10.9 m and 19.7 m apart                          |
 
-MONACO OPEN (`continental-circus-monaco-open`), a second trial of Stage OL (K, 2026-12-15), is MONACO's table by the same
-rule, its lap ending 976.8 m from its line and 0.0001 m below it, times its lens ratio at that position (0.802). It is
-6,558.1 m round (MONACO's 1.968), of 39 pieces, its tightest arc 25.6 m, its steepest grade 10.0 %, in 2 Sections; it
-crosses itself once, its passages 10.2 m apart in height. Its places are its table's, its tunnel's zone and mouths
-among them, its sky, things, bands and colors MONACO's.
+A ring's metres are from its line. Its places are its table's, its tunnels' zones and mouths among them.
 
 ### Its heights
 
@@ -95,9 +84,8 @@ units a position (40.9 in MONACO and JAPAN).
 
 `continental-circus-course` raises the eight (`continental-circus-brazil` to `continental-circus-japan`), each named by
 its course's name (BRAZIL to JAPAN; the course format admits 21 characters a name, so CONTINENTAL CIRCUS BRAZIL is the
-course texts'), each its lap on its model laid by [a circuit laid out](original-road-data.md#a-circuit-laid-out) from
-its line: 3,291.1 m (MEXICO) to 6,789.1 m (GERMANY), 18 to 39 pieces, cut at its checkpoints and, in JAPAN,
-where its road comes near itself, 2 Sections (3 in BRAZIL, AMERICA and JAPAN). A lap's position lies at its
+course texts'), each [its lap](#its-laps) laid by [a circuit laid out](original-road-data.md#a-circuit-laid-out) from
+its line, cut at its checkpoints and where its road comes near itself. A lap's position lies at its
 record's interval's place on the lap as laid ([Places and patterns](original-road-data.md#places-and-patterns)). Its
 things stand there ([Its things placed](#its-things-placed)).
 
@@ -118,32 +106,29 @@ things stand there ([Its things placed](#its-things-placed)).
   its positions at the lap's mean position (its length over its positions), so that its grades are the clock's times one
   factor a lap; its runs fitted to its own numbers, its rises in units over a sample, within a unit and a half (the one
   rule of every table fitted, `RUN_UNITS`, K, 2026-12-02), decided exactly on them, each queue level again at its end by
-  a change of grade there; the lap less its mean grade, so that it closes in height. One step is replaced (K,
+  a change of grade there; the lap not closed in height (K, 2026-12-16), though every lap's hills end before its line.
+  One step is replaced (K,
   2026-11-10): in the shapes of 512, 896 and 1,792 samples that hold it (shapes 11 to 20), the step from sample 384, 704
   or 1,408 to the next is twice its neighbours' in the ROM, 81.8 units a position (61.4 in the shapes of 512 samples,
   40.9 in the lower two of each other length), and is laid as the mean of its two neighbours' steps, 40.9 (30.7, 20.5):
   one sample, 0.148 m long, halved all eight courses' heights by the grades' rule. A unit up is 15/14 of a lateral unit
   (`UP`), the road's half width over 0x40000: 25.75 µm. Then each times its factor, f = the lens ratio
   ([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen)): its eye's focal
-  length, a position over a unit up, with a position its lap's mean as laid, over its screen's 224 rows (`SCREEN_ROWS`,
-  its 320 columns at 4:3), 0.371 (SPAIN) to 0.989 (GERMANY) (K, 2026-12-06; a position its lap's own length, K,
-  2026-12-08: it was the clock's, 0.702 for all eight). So its steepest grade at its factor, before its curves, is the
-  same, 18.3 %, in each but JAPAN (9.2 %) and MONACO (17.2 %). Each departs from its
+  length, a position over a unit up, a position the clock's, its laps being the clock's, over its screen's 224 rows
+  (`SCREEN_ROWS`, its 320 columns at 4:3), 0.802 for all eight (K, 2026-12-06). Each departs from its
   tables by at most 0.002 in grade and 0.02 m in height. The [vertical curves](original-road-data.md#vertical-curves)
   then bend its grade changes; the table gives the heights as laid.
 
-| Course  | Runs | Its factor | Steepest | Highest; lowest |
-| ------- | ---- | ---------- | -------- | --------------- |
-| BRAZIL  | 671  | 0.449      | 18.3 %   | +21.1; −1.4 m   |
-| AMERICA | 390  | 0.691      | 16.0 %   | +14.0; −0.3 m   |
-| FRANCE  | 345  | 0.59       | 13.5 %   | +15.9; 0 m      |
-| MONACO  | 142  | 0.407      | 9.2 %    | +15.5; −0.2 m   |
-| GERMANY | 178  | 0.989      | 18.3 %   | +27.1; −0.2 m   |
-| SPAIN   | 356  | 0.371      | 18.3 %   | +22.7; −0.5 m   |
-| MEXICO  | 415  | 0.503      | 18.3 %   | +18.9; 0 m      |
-| JAPAN   | 168  | 0.773      | 9.2 %    | +40.0; 0 m      |
-
-JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 18.8 m and 19.1 m.
+| Course  | Runs | Steepest | Highest; lowest |
+| ------- | ---- | -------- | --------------- |
+| BRAZIL  | 671  | 18.3 %   | +40.9; 0 m      |
+| AMERICA | 390  | 17.9 %   | +17.7; 0 m      |
+| FRANCE  | 345  | 17.9 %   | +20.8; 0 m      |
+| MONACO  | 142  | 10.1 %   | +30.7; 0 m      |
+| GERMANY | 178  | 18.2 %   | +20.4; 0 m      |
+| SPAIN   | 356  | 18.3 %   | +49.1; −0.8 m   |
+| MEXICO  | 415  | 18.3 %   | +34.7; 0 m      |
+| JAPAN   | 168  | 9.2 %    | +40.9; 0 m      |
 
 - **Its road across.** Its picture's at its own car's line ([Its road across](#its-road-across)): two lanes, a and b,
   each 6.3 m, either side of P, its road's centre; its body, its two lines and each edge's three bands, each a band
@@ -154,8 +139,7 @@ JAPAN's two passages where it crosses itself (2,428.6 m and 5,009.0 m) lie at 18
   its body and lines group 1's.
 - **Its stripes.** Each band and the ground take their bank's color by their place ([Its road's
   colors](#its-roads-colors)): the color most of the banks' period, 2048 positions, takes is the band's, the rest the
-  road's surface's Strips, a period's parts repeated over the lap at the lap's mean position (4.38 m in SPAIN to 11.69 m
-  in GERMANY a period). A place's bank is that of its running position 0x7FFF on, the line's 0x831F, the race's first
+  road's surface's Strips, a period's parts repeated over the lap at the clock's position (9.47 m a period). A place's bank is that of its running position 0x7FFF on, the line's 0x831F, the race's first
   lap's (the original's lap is no whole number of periods, so each later lap
   shifts its stripes).
 - **Its zones.** Each a place's colors over its stretch ([Its zones](#its-zones)).
@@ -278,7 +262,7 @@ damage to mend there (K, 2026-11-06) (`continental-circus-pit-lanes`):
   550,000. The main program writes road B's word 2 as road A's with that word and w / 2 added and its half width w / 2,
   w road A's half width there (M 0x4E40 to 0x4E56, 0x4E9A to 0x4EA6): its centre lies its half width and its profile
   from road A's, under road A at its ends and 16.37 m from P at most, on the side whose word 2 is the greater, the left
-  by MAME's description, as the curves' sign is, which the laps on their models bear out, and the side on which the road
+  by MAME's description, as the curves' sign is, and the side on which the road
   task widens its car's bound (S 0x285C; not seen on a picture of the original). Its centre is a Boundary through every
   fourth sample at its first position, read straight between as its heights are (`KNOT_SAMPLES`: 673 knots, within the
   format's 1,024 a Boundary), departing from its samples read straight between by 0.8 mm at most; a lateral unit is the

@@ -173,10 +173,9 @@ selection: one class for each course, in the reference game's order (K, 2026-10-
 are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05). WEC LE MANS 24, left out on 2026-11-08 as the
-only one whose cars are Group C sports prototypes, returns (K, 2026-12-11): its one course is laid on the plane of K's
-model of the Circuit de la Sarthe of 1986 ([a course laid on its model's
-plane](original-road-data.md#a-course-laid-on-its-models-plane)), its cars and its series made once K's car model
-exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
+only one whose cars are Group C sports prototypes, returns (K, 2026-12-11): its one course, LE MANS, is its original's
+race laid end to end ([a road laid out](original-road-data.md#a-road-laid-out); K, 2026-12-16), its cars and its series
+made once K's car model exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 ([NEXT](NEXT.md#originals-with-a-sprite-road-surface)).
 
@@ -193,7 +192,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
 | ARCADE TRIBUTE - BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
-| ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS, LA SARTHE                                             |
+| ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
 
 WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11).
 CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its four roads, TOP SPEED A to D, each
