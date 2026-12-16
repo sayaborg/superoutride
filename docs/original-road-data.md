@@ -613,9 +613,8 @@ grade of the road and lie outside it.
   again within the limit would change the large form. Where the road is still steeper, the
   [vertical curves](#vertical-curves) hold it at the limit there and nowhere else. The factors are SUPER HANG-ON's
   0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496. CISCO HEAT's tables
-  take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)). BIG RUN's keep
-  0.537, 0.25 over its steepest grade, and take no vertical curves, until its least radii are decided
-  (K, 2026-12-11; [its heights](big-run-road-data.md#its-heights)).
+  take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)). BIG RUN's 2.676
+  (K, 2026-12-16; [its heights](big-run-road-data.md#its-heights)).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables) is read back piece by piece: each piece, of the
   roads this game allows, the flattest within its width of the road that looks nearest the original, the original's

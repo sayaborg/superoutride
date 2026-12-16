@@ -157,7 +157,8 @@ table ([Vertical curves](original-road-data.md#vertical-curves)): a public road'
 fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 
 - VR-1, done: the table (`VERTICAL_RULES`), the screen's solve and the pieces' admission within each original's own limit,
-  CISCO HEAT's own limit and BIG RUN's road without the rule gone.
+  CISCO HEAT's own limit and BIG RUN's road without the rule gone; BIG RUN's heights' factor its lens ratio, 2.676, as
+  every 3D road's (K, 2026-12-16; its BX-2 factor, 0.537, gone).
 - VR-2: the screen's pieces solved again (`screen-pieces --starts`).
 - VR-3: every original raised again and its racing lines and reference times measured again. DEV: CONTINENTAL CIRCUS
   GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN
@@ -246,8 +247,8 @@ Its cars and its series are made once K's car model exists, not in this stage.
 K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (the one its program puts its car on) and one
 height laid; where its two roads part in height, the road not driven is not drawn and its ground's color lies in its place; road 1's
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
-to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its least radii are
-decided.
+to the heights apart. Its heights' factor is its lens ratio, 2.676 (K, 2026-12-16, [Stage
+VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
 
 - BX-4a to BX-4d, done: its conversion, outputs, series and documents restored on today's parts; the road the course
   does not take not drawn where the two roads part in height, each object at its own road's height; the pictures
@@ -2519,8 +2520,8 @@ Left by the stages that raised them, beside what follows:
   driving in DEV, its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 - BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. One
   road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's picture is not
-  drawn, its pictures between the roads are boards baked to the heights apart, and its heights keep BX-2's factor, 0.537,
-  until its least radii are decided ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
+  drawn, its pictures between the roads are boards baked to the heights apart, and its heights' factor is its lens ratio, 2.676
+  ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
   the original draws them ([its chapter](big-run-road-data.md#its-conversion)): a scene's steps up and down along it (21
   of its 26 scenes, 2 to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the
   horizon, its ramp's first row's. Not read into the course: the rows' and objects' priorities, its objects' unshrunk

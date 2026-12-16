@@ -74,7 +74,7 @@ import {
   stageGrid,
   TICK_SECONDS,
 } from './big-run-road.js';
-import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
+import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
 export const BIG_RUN_CONVERSION_VERSION = 14;
@@ -172,8 +172,6 @@ function focalRows(road1: Uint8Array) {
 
 /** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
 const RUN_OUT = 2000;
-/** The grades' limit BX-2 laid BIG RUN's heights to (K, 2026-11-09), before the shared rule held grades by curves. */
-const BX2_GRADE = 0.25;
 /** The material beneath a clear run, which shows no ground: the desert's. */
 const CLEAR_GROUND: Material = 'SAND';
 /** The ramp's sets: the first, and the last its change fades to. */
@@ -235,17 +233,9 @@ export function bigRunCourses(set: RomSet) {
       roads: [bigRunRoadTables(programOf(1), 1, stage, end), bigRunRoadTables(programOf(2), 2, stage, end)] as const,
     };
   });
-  // Its heights' factor as BX-2 laid them (K, 2026-11-09): its lens ratio, or BX2_GRADE over its steepest record's
-  // grade where that is less. BIG RUN takes no least vertical radii, so the vertical curves' rule does not hold its
-  // grades; its heights are to be solved again if it is restored.
-  const steepest = Math.max(
-    ...stages.flatMap((s) =>
-      s.roads.map((t) =>
-        Math.max(...t.profile.filter((r) => r.start < s.goal).map((r) => Math.abs(Math.tan(r.grade * ANGLE_RADIANS)))),
-      ),
-    ),
-  );
-  const f = Math.min(lensRatio(focalRows(cpus[0]), SCREEN_ROWS), BX2_GRADE / steepest);
+  // Its heights' factor, as every 3D road's (K, 2026-12-16): its lens ratio; its grades past its limit the vertical
+  // curves' rule holds.
+  const f = lensRatio(focalRows(cpus[0]), SCREEN_ROWS);
   const skies = new Set<string>();
   // Its planes show through its road's clear pens below the horizon too (K, 2026-12-11).
   const skyBands = new SkyBandsReport(true);

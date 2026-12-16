@@ -128,11 +128,12 @@ P turns 90° right from 186,655 and road 1 goes straight on. BIG RUN's tables ho
 A road's 3D road becomes a profile along its positions (`bigRunProfile`): each record's grade is its
 height's rise a position, the sine of its grade's angle, as the table's heights rise; a vertical arc's grade changes
 evenly to the next record's, a straight's at once where it ends. Laid on from the first record, it departs from the
-table's heights by up to 25.8 positions where a record starts. Its steepest grade among the records starting before a
-goal is the tangent of 25° (STARTING RUN's and SPECIAL STAGE 2's), so its factor f, the least of its lens ratio (2.7 to
-3.1) and 0.25 ÷ its steepest grade, is 0.25 ÷ 0.466, 0.537, as K decided (2026-11-09); whether its lens ratio takes its place
-is K's to decide. Its road then takes the [vertical curves' rule](original-road-data.md#vertical-curves) of a steep or
-off-road course (K, 2026-12-16).
+table's heights by up to 25.8 positions where a record starts. Its factor f is its lens ratio, as every 3D road's
+([Profile from the original's screen](original-road-data.md#profile-from-the-originals-screen); K, 2026-12-16): its
+focal length, the first entry of its road CPU's table at 0x1ADC whose word at 0x1B9A is at most 0x2000, z·s ÷ (0x4000 −
+s), 599.4 rows, over its screen's 224 rows, 2.676. Its road then takes the [vertical curves'
+rule](original-road-data.md#vertical-curves) of a steep or off-road course, which holds its grades past 60 % at the
+limit.
 
 ## Its road across
 
@@ -174,7 +175,7 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
 
 - **Its road.** From its start, laid on back for its grid and the camera, to its goal and on to the first record of
   either road past it, at most 2,000 positions: road 2's plan as P ([its plan](#its-plan)), its heights road 2's 3D
-  road times f, 0.537, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
+  road times f, 2.676, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
   road its car is on](#the-road-its-car-is-on)), within a steep or off-road course's least radii and grade limit
   ([Vertical curves](original-road-data.md#vertical-curves)), the rule taking the course whole before it is cut into
   Sections.
