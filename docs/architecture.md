@@ -644,10 +644,10 @@ of several roads every road shares the Section's route coordinates, so a shadow 
 ### Board shadows
 
 Every course image that stands casts its board shadow (K, 2026-12-16): one game-wide light, fixed to the screen, from
-the upper left, elevation 75° and horizontal azimuth 45°, casting parallel light with no perspective. A point of the
+the upper left, elevation 60° and horizontal azimuth 45°, casting parallel light with no perspective. A point of the
 board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e) / 3` up, the third the
 ground's depth drawn shortened as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and
-2 m above, sees it: 0.1895 h right and 0.0632 h up. The game casts it from the picture once, where the image is
+2 m above, sees it: 0.4082 h right and 0.1361 h up. The game casts it from the picture once, where the image is
 admitted (`castBoardShadow`, `src/image/board-shadow.ts`, which owns the light, `BOARD_SHADOW_LIGHT`): every opaque
 texel above the ground line through the base point moves by its height there, and every texel the moved area touches
 is opaque, so no thin thing loses its shadow; rows at or below the ground line, the part lying in front of the base
