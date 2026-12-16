@@ -95,10 +95,12 @@ second's 0x1DCC makes it the objects' lateral as its 5/64 (its two shifts right,
 is 0.31 mm and the limits lie 10.31 m either side of P, 2.04 m beyond the picture's edges; no arc's inside is so tight
 that the format clips them at the plan's clearance. The ground (`GRASS`) reaches them: the kerbs, the outermost bands,
 keep their colors to the picture's edges, and `GRASS` lies from there, the kerbs' outer sides, 8.27 m from P, to the
-limits, beyond the picture material alone; there the ground is the picture's edge's color, step 0's in the course's
-first palette, which the course gives its skies as its ground's ([the color below a sky's
-horizon](original-road-data.md#the-color-below-a-skys-horizon)). The first program slows the car from the kerbs' inner
-edges; here the grass's material does, from the kerbs' outer edges.
+limits, material alone. The ground beyond the picture is drawn in the picture's edge's color, step 0's in the course's
+first palette, out from its edges as far as the course reaches, color alone (`beyond`, as FINAL LAP 2's), so the
+objects beyond the limits stand on drawn ground and their shadows fall on it (K, 2026-12-16); the course gives its skies
+the same color as its ground's ([the color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)),
+so it looks as before. The first program slows the car from the kerbs' inner edges; here the grass's material does, from
+the kerbs' outer edges.
 
 A band is the steps in turn of one material and the same colors in each of the course's eight palettes. By [Places and
 patterns](original-road-data.md#places-and-patterns), an interval of its stripes is the lap's mean interval, laid from

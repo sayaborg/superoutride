@@ -81,7 +81,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 26;
+export const POLE_POSITION_II_CONVERSION_VERSION = 27;
 
 /**
  * Where the sky faces: the background's column at the screen's middle at GO, its scroll 0 there (the second program's
@@ -406,6 +406,8 @@ export function polePositionIICourses(set: RomSet) {
       const turn = Math.floor(at / startLine.row) % two.length;
       return { from: station(at), to: station(at + startLine.row), bands: crossSection([palette(two[turn]!)]).bands };
     });
+    // The ground beyond the road's Strips is its picture's edge, step 0, in the course's first palette.
+    const ground = palette(palettes[c]![0]!)[0]!;
     const sky = `${id}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     const limits = {
@@ -426,6 +428,8 @@ export function polePositionIICourses(set: RomSet) {
       name,
       lap,
       crossSection: across,
+      // Drawn, out from the picture's edges as far as the course reaches; its material the limits' ground's.
+      beyond: ground,
       limits,
       skies: [{ s: 0, image: sky, transition: 0 }],
       laps: LAPS,
@@ -443,8 +447,7 @@ export function polePositionIICourses(set: RomSet) {
       lane: LANE,
       leastLaneRadius,
     });
-    // The ground beyond the road's Strips is its picture's edge, step 0, in the course's first palette.
-    outputs.course(id, laid.document, palette(palettes[c]![0]!)[0]!);
+    outputs.course(id, laid.document, ground);
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     if (tightest < leastLaneRadius) throw contractUnmet(`${name}'s tightest arc is tighter than its lanes keep`);
