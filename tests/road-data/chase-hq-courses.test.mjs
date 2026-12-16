@@ -15,7 +15,7 @@ test("CHASE H.Q.'s fork shows no ground between its road narrowing and the road 
     const k = sections.findIndex((s) => (s.boundaries ?? []).some((b) => b.id.startsWith('not-taken')));
     assert.ok(k > 0, `${id} draws no road not taken`);
     // The 12.3 m before the fork: the one road the original draws, its body across its full mask in metres.
-    const [, body] = sections[k - 1].strips.filter((s) => s.material === 'ASPHALT');
+    const body = sections[k - 1].strips.find((s) => s.material === 'ASPHALT' && s.left < 0 && s.right > 0);
     assert.equal(typeof body.left, 'number');
     assert.equal(typeof body.right, 'number');
     // From the fork's record on, the road not taken starts where that one road's other side was, its inner side at P.
