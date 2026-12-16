@@ -42,6 +42,8 @@ const GRID_CLEAR = 1000;
 const SAMPLE = 500;
 /** A turn's inside read at this many even steps over it, and the plan laid at most this many times to keep it. */
 const INSIDE_SAMPLES = 8;
+/** A position this far before a Section's start lies in the Section before it. */
+const SAME_POSITION = 1e-6;
 const PLAN_PASSES = 8;
 /** The radius a crossing's centreline rounds its corner at where its table leaves room, metres (K, 2026-11-27). */
 const CROSSING_RADIUS = 100;
@@ -463,6 +465,29 @@ export function layBoardCourse(stage: BoardStage) {
   const along = lanes.lanesAlong(lateral1, new PiecewiseLinear([{ from: 0, to: end, a: 0, b: 0 }]));
   const laneNames = ['a', 'b', 'c', 'm', 'd', 'e', 'f'] as const;
   const laneAt = (lane: keyof DrivenLanes, p: number) => along.widths[lane].at(p) * ACROSS;
+  // The lane the course's road is driven by at `p`, its Section's Link leaving by it: b, the left road's, but e, the
+  // right road's, where the course takes the right road where the roads part, so that a line keeps to the course's
+  // road; the side road 1 lies on in a parting is where it lies farthest from P.
+  const partingAt = (p: number) => plan.beside.partings.find((g) => g.from <= p && p < g.to);
+  const courseLane = (p: number): 'b' | 'e' => {
+    const g = partingAt(p);
+    if (!g) return 'b';
+    const samples = Array.from({ length: INSIDE_SAMPLES + 1 }, (_, k) =>
+      lateral1.at(Math.min(g.from + ((g.to - g.from) * k) / INSIDE_SAMPLES, end)),
+    );
+    const road1Right = samples.reduce((x, y) => (Math.abs(y) > Math.abs(x) ? y : x)) > 0;
+    return (heldOn(p) === 1) === road1Right ? 'e' : 'b';
+  };
+  /** Lane `lane`'s centre at `p`, units across P: b's, or e's, from b's across the lanes between. */
+  const laneCentre = (lane: 'b' | 'e', p: number) =>
+    along.centreLane.at(p) +
+    (lane === 'b'
+      ? 0
+      : along.widths.b.at(p) / 2 +
+        along.widths.c.at(p) +
+        along.widths.m.at(p) +
+        along.widths.d.at(p) +
+        along.widths.e.at(p) / 2);
   const leftEdge = (p: number) => (along.centreLane.at(p) - along.widths.a.at(p) - along.widths.b.at(p) / 2) * ACROSS;
   const rightEdge = (p: number) => leftEdge(p) + laneNames.reduce((sum, l) => sum + laneAt(l, p), 0);
   const stand = (s: number): StartGrids => {
@@ -933,16 +958,17 @@ export function layBoardCourse(stage: BoardStage) {
       const present = laneNames.filter((_, k) => widthKnots[k]!.some(([, w]) => w > 0));
       const laneDocs: LaneDocument[] = present.map((l) => {
         const w = widthKnots[laneNames.indexOf(l)]!;
-        return {
-          kind: 'lane',
-          id: l,
-          width: w.every(([, x]) => x === w[0]![1]) ? w[0]![1] : w.map(([s, x]) => ({ at: positionAt(s), width: x })),
-        };
+        const width = w.every(([, x]) => x === w[0]![1])
+          ? w[0]![1]
+          : w.map(([s, x]) => ({ at: positionAt(s), width: x }));
+        return { kind: 'lane', id: l, width };
       });
+      // Its centre lane, the lane its Link before it leaves by.
+      const centreLane = span.from > 0 ? courseLane(positionOf(span.from) - SAME_POSITION) : 'b';
       const centre = simplified(
         steps.map(
           (s) =>
-            [s, micrometre(bend(inside(s), along.centreLane.at(Math.max(0, positionOf(s)))) * ACROSS)] as [
+            [s, micrometre(bend(inside(s), laneCentre(centreLane, Math.max(0, positionOf(s)))) * ACROSS)] as [
               number,
               number,
             ],
@@ -1314,11 +1340,11 @@ export function layBoardCourse(stage: BoardStage) {
       };
       return {
         lanes: laneDocs,
-        centerLane: 'b',
+        centerLane: centreLane,
         centerLateral: centre.every(([, v]) => v === centre[0]![1])
           ? centre[0]![1]
           : centre.map(([s, lateral]) => ({ at: positionAt(s), lateral })),
-        linkLane: 'b',
+        linkLane: courseLane((Math.max(0, positionOf(span.from)) + positionOf(span.to)) / 2),
         // Its lanes driven on its held road's surface's material wherever its pictures give them none (a clear run).
         strips: [
           // The ground beneath all, from limit to limit, between the roads' pictures where they lie apart.

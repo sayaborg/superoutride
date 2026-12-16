@@ -75,13 +75,23 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   tables (M 0xCE6C to 0xD3B8). Its zoom is the objects' table's word w as (w / 2 & 127) + (w / 8 & 31) (M 0xCDB4 to
   0xCDD8, to `$f0508`), so a car's pixel at its own size spans 1.23 units near the camera, its rear frame 97.0 to 97.5
   units within 1,000 positions.
-- **Road 1 across where the roads part.** Measured in MAME (2026-12-16), STAGE 4, the car at road 2's centre: road 1's
-  centre at the car's row (`$983ae`) less road 2's (`$903ae`), about 1.25 of it a unit there (the car's `$f0208` moved
-  31 units moves `$903ae` 38 to 43): 608 (486 units) from 105,000 to 125,000, 760 at 128,148, 1,677 at 130,725 and
-  3,421 to 5,165 from 135,000 to 141,000, where the conversion's road 1 lies 391 to 3,325 units off, 25 to 35 % nearer;
-  470 (376 units) from 250,567 to 283,987 and 1,452 at 289,087, where it lies 391 and about 1,197 off.
-- **Open.** How the program meets the car with an object (from M 0xE964); what bits 11 and 15 do for the hits; where the
-  road CPUs take road 1's place across from where the two roads part.
+- **Road 1 across where the roads part.** Measured in MAME (2026-12-16), the car at road 2's centre: road 1's centre at
+  the car's row (`$983ae`) less road 2's (`$903ae`), a unit across a unit there once the car has settled (`$903ae` is
+  0x180 less `$f0208`): STAGE 4, 608 from 105,000 to 125,000, 760 at 128,148, 1,677 at 130,725 and 3,421 to 5,165
+  from 135,000 to 141,000, where the conversion's road 1 lies 391 to 3,325 units off; 470 from 250,567 to 283,987 and
+  1,452 at 289,087, where it lies 391 and about 1,197 off. Its first road CPU lays road 1 its plan's +6 apart, in
+  positions taken as units across (R1 0x184C to 0x188C, [its two roads' gap on its
+  screen](../cisco-heat-road-data.md#its-conversion)); the conversion lays them as its plan does, in metres along (K,
+  2026-12-04 and 2026-12-05), a position 0.639 of a unit across: so 608 positions apart are 391 units.
+- **The car's limits across** (M 0x6818 to 0x6A62). Its place across `$30(a6)` (`$f0208` negated, road 2's centre at the
+  car's row 0x180 plus it) is held within 384 units (0x180) of its road's centre each side, widened by the two roads'
+  centres' difference at the car's row where road 1 lies on that side, so that the ground between them is driven; from
+  284 units (0x11C) on it scrapes; `$30(a6)` positive is the car left of its road. Where it is held nearer: STAGE 1
+  before 33,875 (0x8453), 283 on its left on road 2, and on its right 282 on road 1 and 864 on road 2; STAGE 1 from
+  299,928 (0x49398), 256 on its right; STAGE 5 from 421,900 (0x6700C) to 556,330 (0x87D2A), 282 or 283 on a side the
+  other road does not widen (road 2 both sides; road 1 its own road's 384 on its right to 492,700 (0x7849C), and both
+  sides from 506,830 (0x7BBCE)). A corner's turn has its own (M 0x66AA, 0x181).
+- **Open.** How the program meets the car with an object (from M 0xE964); what bits 11 and 15 do for the hits.
 
 ## Its skies
 

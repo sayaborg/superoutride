@@ -2180,6 +2180,14 @@ Defaults for K to confirm before the stage closes, each its PR's:
   those of its flags' bits 11 (between the two roads) and 15 (moved by the program) read as the others; a hit where its
   program meets the car with it, between its descriptor's columns +0 and +2 within its picture's, the program's own
   meeting not read; none of the road not taken where it lies apart in height (CHF-8).
+- **Its lanes where its roads part** (CHF-9). Each Link leaves by the course's road's lane, b or e, BIG RUN's alike
+  (conversion versions 21 and 20). Not driven to every goal (K, 2026-12-16: its course itself is at fault): the run
+  driver, no rivals or traffic, stalls where the racing line takes, at one sample and the next, gaps either side of a
+  body, each sample's widest (STAGE 4's PORSCHE at 2,300 m and SQUIRE at 4,870 to 5,040 m, where the ground between
+  the parted roads, which the original lets the car drive, splits them; STAGE 5's PORSCHE at 971 m, road 1's vans
+  0x56DC and 0x56E8 on the course's road where road 1 lies 4.7 m off); and SQUIRE rolls back up grades of 44 % (STAGE
+  1 from 186 m), 60 % (STAGE 2 at 1,688 to 1,706 m; STAGE 5 from 195 to 600 m, 251 m up) and 54 % (STAGE 4 from
+  7,914 m).
 - **Its objects** (CS-4). A board a descriptor, scale and mirroring, in its stage's sprites'
   palette; at the course's height as their road is drawn, none past the road not taken; those of other kinds, which
   the program moves or picks, not placed ([its conversion](cisco-heat-road-data.md#its-conversion)).

@@ -6199,8 +6199,8 @@
         { "kind": "lane", "id": "e", "width": 1.8 },
         { "kind": "lane", "id": "f", "width": 3.651429 }
       ],
-      "centerLane": "b",
-      "centerLateral": -0.9,
+      "centerLane": "e",
+      "centerLateral": 0.9,
       "boundaries": [
         {
           "id": "outer-left",
@@ -13004,8 +13004,8 @@
         { "kind": "lane", "id": "e", "width": 1.8 },
         { "kind": "lane", "id": "f", "width": 3.651429 }
       ],
-      "centerLane": "b",
-      "centerLateral": -0.9,
+      "centerLane": "e",
+      "centerLateral": 0.9,
       "boundaries": [
         {
           "id": "outer-left",
@@ -33401,8 +33401,8 @@
         { "kind": "lane", "id": "e", "width": 1.8 },
         { "kind": "lane", "id": "f", "width": 3.651429 }
       ],
-      "centerLane": "b",
-      "centerLateral": -0.9,
+      "centerLane": "e",
+      "centerLateral": 0.9,
       "boundaries": [
         {
           "id": "outer-left",
@@ -35082,7 +35082,7 @@
   "links": [
     {
       "id": "big-run-special-stage-1-1-big-run-special-stage-1-2",
-      "from": { "section": "big-run-special-stage-1-1", "lane": "b" },
+      "from": { "section": "big-run-special-stage-1-1", "lane": "e" },
       "to": "big-run-special-stage-1-2"
     },
     {
@@ -35092,7 +35092,7 @@
     },
     {
       "id": "big-run-special-stage-1-3-big-run-special-stage-1-4",
-      "from": { "section": "big-run-special-stage-1-3", "lane": "b" },
+      "from": { "section": "big-run-special-stage-1-3", "lane": "e" },
       "to": "big-run-special-stage-1-4"
     },
     {
@@ -35102,7 +35102,7 @@
     },
     {
       "id": "big-run-special-stage-1-5-big-run-special-stage-1-6",
-      "from": { "section": "big-run-special-stage-1-5", "lane": "b" },
+      "from": { "section": "big-run-special-stage-1-5", "lane": "e" },
       "to": "big-run-special-stage-1-6"
     }
   ]

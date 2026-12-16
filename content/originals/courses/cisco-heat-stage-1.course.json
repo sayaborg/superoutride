@@ -6919,8 +6919,8 @@
         { "kind": "lane", "id": "e", "width": 3.6 },
         { "kind": "lane", "id": "f", "width": 2.940845 }
       ],
-      "centerLane": "b",
-      "centerLateral": -1.8,
+      "centerLane": "e",
+      "centerLateral": 1.8,
       "boundaries": [
         {
           "id": "outer-left",
@@ -69350,7 +69350,7 @@
   "links": [
     {
       "id": "cisco-heat-stage-1-1-cisco-heat-stage-1-2",
-      "from": { "section": "cisco-heat-stage-1-1", "lane": "b" },
+      "from": { "section": "cisco-heat-stage-1-1", "lane": "e" },
       "to": "cisco-heat-stage-1-2"
     },
     {
