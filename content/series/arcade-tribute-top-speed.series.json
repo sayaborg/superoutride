@@ -34,7 +34,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 20.5,
           "path": "lane",
           "vehicles": [
             {
@@ -69,7 +69,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 6.7,
           "path": "line",
           "vehicles": [
             {
@@ -110,7 +110,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 22.3,
           "path": "lane",
           "vehicles": [
             {
@@ -145,7 +145,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 12,
           "path": "line",
           "vehicles": [
             {
@@ -186,7 +186,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 20,
           "path": "lane",
           "vehicles": [
             {
@@ -262,7 +262,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 20,
           "path": "lane",
           "vehicles": [
             {

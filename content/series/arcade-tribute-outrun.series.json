@@ -34,7 +34,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 12.1,
           "path": "lane",
           "vehicles": [
             {
@@ -69,7 +69,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 38.5,
           "path": "line",
           "vehicles": [
             {
@@ -110,7 +110,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 12,
           "path": "lane",
           "vehicles": [
             {
@@ -145,7 +145,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 37.9,
           "path": "line",
           "vehicles": [
             {
@@ -186,7 +186,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 12.1,
           "path": "lane",
           "vehicles": [
             {
@@ -221,7 +221,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 38.5,
           "path": "line",
           "vehicles": [
             {
@@ -262,7 +262,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 14.1,
           "path": "lane",
           "vehicles": [
             {
@@ -297,7 +297,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 6.4,
           "path": "line",
           "vehicles": [
             {
@@ -338,7 +338,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 13.2,
           "path": "lane",
           "vehicles": [
             {
@@ -373,7 +373,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 6.6,
           "path": "line",
           "vehicles": [
             {
@@ -414,7 +414,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 6,
+          "density": 13.9,
           "path": "lane",
           "vehicles": [
             {
@@ -449,7 +449,7 @@
           "speedKilometersPerHour": 90
         },
         {
-          "density": 1.5,
+          "density": 10.4,
           "path": "line",
           "vehicles": [
             {
