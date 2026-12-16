@@ -178,10 +178,10 @@ function courseFiguresDocument(figures: CourseFigures) {
     road: {
       widthMeters: [figures.road.widthMeters.least, figures.road.widthMeters.most].map(height),
       lanes: [figures.road.lanes.least, figures.road.lanes.most],
-      surfaces: figures.road.surfaces.map(({ material, share }) => [
-        material,
-        fixed(share, COURSE_INDEX_FIGURES.shareDecimals),
-      ]),
+      // Each surface whose share shows at the delivered precision: one under half its last place is left out.
+      surfaces: figures.road.surfaces
+        .map(({ material, share }) => [material, fixed(share, COURSE_INDEX_FIGURES.shareDecimals)] as const)
+        .filter(([, share]) => share > 0),
     },
   };
 }

@@ -2311,7 +2311,7 @@ route. `road` is the road holding each Section's centre lane, read every 4 m: `{
 [least, most], surfaces}`, its width edge to edge, its lanes wider than 0, and `surfaces` the materials under its lanes'
 centres as `[material, share]`, each material once with its share of the readings, the larger first. The index writes
 heights, the climb, gains, losses and widths to 0.1 m, the grade, the turning and the shares to a thousandth and the
-straight and radius in whole metres, and admits what the cards have room to write (`COURSE_INDEX_FIGURES`): heights
+straight and radius in whole metres (a material whose share rounds to 0 is left out), and admits what the cards have room to write (`COURSE_INDEX_FIGURES`): heights
 within 9999 m of the start, a grade up to 9.999, 999 corners to either hand, a straight up to 999999 m, a radius up
 to a bend's 1000 m, gains and losses up to 99999 m, turning up to 99999 rad, 999 partings, a width up to 999.9 m and 99
 lanes; its surfaces' shares sum to 1 within their rounding.
