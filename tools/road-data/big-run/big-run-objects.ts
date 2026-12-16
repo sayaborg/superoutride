@@ -6,7 +6,7 @@
  * and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
-import { romDiffers } from '../shared/conversion-errors.js';
+import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber } from '../jaleco/road-tables.js';
 
@@ -125,6 +125,45 @@ function checkObjectRules(main: Uint8Array) {
     [0x0806, 0x0009, 0x671c, 0x4e71, 0x006d, 0x1000, 0x000e, 0x0806, 0x000a, 0x670e, 0x4e71, 0x4eb9, 0x0001, 0x2cb6],
     'bit 9: its shadow (ori.w #$1000, $e(a5)); bit 10 with it: its drawing order (jsr $12cb6)',
   );
+}
+
+/** Its flags' bits a kind's routine draws by, taking its zoom from its kind (M 0xAB40 to 0xAB96): no record of kind 0 sets them. */
+const KIND_ZOOM = 0x840;
+
+/**
+ * The zooms an object's sprite is drawn at, across and down (each a byte, 128 a descriptor's scale), from the objects'
+ * zoom at its distance `zoom` (the word at 0x11DE00, its across in its high byte and its down in its low, M 0xAB2E), by
+ * its flags (M 0xAB9A to 0xAC2E): bits 12 and 13 00 halve both (`asr.w #1`, `andi.w #$7f7f`), and with bit 15 add 0x80
+ * to each half, half of it unshrunk; with bit 15, 01 takes both from the table at 0x110F00 by its down, 10 its down
+ * from the table at 0x111100 by it, 11 its across 0xF8, unshrunk; else it is the objects' zoom. A descriptor's scales
+ * multiply them (M 0xB254 to 0xB280), and an object's box is met at them (M 0x4852, M 0x489C).
+ */
+export function objectZoom(main: Uint8Array, flags: number, zoom: number): { across: number; down: number } {
+  if (flags & KIND_ZOOM) throw contractUnmet(`An object of flags 0x${flags.toString(16)} takes its kind's zoom`);
+  instruction(main, 0xab9a, [0x0243, 0x3000, 0x6630, 0x4e71, 0x4a46, 0x6a18], 'bits 12 and 13, bit 15 (tst.w d6)');
+  instruction(main, 0xaba8, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x0643, 0x8080], '00 and bit 15: half + 0x80');
+  instruction(main, 0xabbe, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x3b43, 0x0002], '00: half (andi.w #$7f7f)');
+  instruction(main, 0xabd0, [0x4a46, 0x6a5e, 0x4e71, 0x0c43, 0x1000, 0x661c], 'else none without bit 15; 01');
+  const [h1, l1] = instruction(main, 0xabde, [0x43f9, null, null, 0x362d, 0x0002, 0x0243, 0x00ff], '01 (lea)');
+  instruction(main, 0xabee, [0x3b71, 0x3000, 0x0002], "01: the table's word");
+  instruction(main, 0xabf8, [0x0c43, 0x2000, 0x6624], '10');
+  const [h2, l2] = instruction(main, 0xac00, [0x43f9, null, null, 0x362d, 0x0002, 0x3a03, 0x0245, 0xff00], '10 (lea)');
+  instruction(main, 0xac16, [0xda71, 0x3000], "10: its across and the table's word");
+  instruction(main, 0xac22, [0x3a2d, 0x0002, 0x0245, 0x00ff, 0x0645, 0xf800], '11: its across 0xF8');
+  const rule = flags & RULE_BITS;
+  const unshrunk = (flags & OWN_RULE) !== 0;
+  const down = zoom & 0xff;
+  const drawn =
+    rule === 0
+      ? ((zoom >> 1) & 0x7f7f) + (unshrunk ? 0x8080 : 0)
+      : !unshrunk
+        ? zoom
+        : rule === 0x1000
+          ? word(main, h1 * 0x10000 + l1 + 2 * down)
+          : rule === 0x2000
+            ? ((zoom & 0xff00) + word(main, h2 * 0x10000 + l2 + 2 * down)) & 0xffff
+            : (down + 0xf800) & 0xffff;
+  return { across: drawn >> 8, down: drawn & 0xff };
 }
 
 const RECORD_BYTES = 16;
