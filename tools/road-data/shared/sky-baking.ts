@@ -54,9 +54,10 @@ export function sectionYawOrigin(origin: number, turn: number): number {
 }
 
 /**
- * Where each of a course's sky knots, in order along it, shows its picture (`picture`, its colors aside): its own
- * place, `s`, or, where the knot before shows the same picture and only its colors change, that knot's, so that a
- * picture faces once, where its original shows it, and goes on facing so (`sectionYawOrigin`).
+ * Where each of a course's sky knots, in order along it, shows its facing band's picture (`picture`, its colors aside):
+ * its own place, `s`, or, where the knot before shows the same facing picture and only its other bands or its colors
+ * change, that knot's, so that a picture faces once, where its original shows it, and goes on facing so
+ * (`sectionYawOrigin`).
  */
 export function pictureShown<K extends { readonly s: number }>(
   knots: readonly K[],

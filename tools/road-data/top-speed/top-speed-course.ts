@@ -104,7 +104,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 31;
+export const TOP_SPEED_CONVERSION_VERSION = 32;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -796,14 +796,14 @@ export function topSpeedCourses(set: RomSet) {
     // Its tunnels' and its overpasses' dark road are a place's colors, at once at their ends; so is a hill's (`hills`).
     const darkAt = (s: number) => inTunnel(s) || under.some((u) => s >= u.from - 1e-9 && s < u.to - 1e-9);
     const skyImage = (c: State) => skyName(c.a, c.b, c.sky);
-    // Its sky's knots, each its picture (its two bands') facing where the original loads it (`SKY_MIDDLE`).
+    // Its sky's knots, each its horizon band's picture, the facing band's, facing where the original loads it.
     const skyKnots = pictureShown(
       changeRuns
         .filter((t, i) => i === 0 || t.before !== null || changeRuns[i - 1]!.colors !== t.colors)
         .map((t, i) => ({ s: t.from, state: t.colors, transition: i === 0 || t.before === null ? 0 : t.to - t.from }))
         .map((k) => ({ ...k, image: skyImage(k.state) }))
         .filter((k, i, all) => i === 0 || k.transition > 0 || k.image !== all[i - 1]!.image),
-      (k) => `${k.state.a} ${k.state.b}`,
+      (k) => `${k.state.a}`,
     );
     for (const k of skyKnots) {
       skies.add(k.image);

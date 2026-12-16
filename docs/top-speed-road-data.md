@@ -245,10 +245,10 @@ never set, so that it turns by its rows' scrolls alone: two bands of pictures ov
   whole cloud band 1/2, three strips 3/4, 1/2 and 1/4 from the top; the sky turns them all with the horizon band, as one
   picture. Every band is laid with its picture's pixel 432 at the screen's middle as it is loaded (M 0x8DEE: its columns
   from its column 32, the layer shown from its 16th pixel by MAME's description), at a stage's start and wherever its
-  picture changes: each band's middle. The sky faces so there, from the start of each change of its pictures, its color
-  set's changes aside ([Sky baking](original-road-data.md#sky-baking), rule 4). Each band and strip, 1,024 pixels, is
-  laid two copies a turn at 0.734 its size ([Sky baking](original-road-data.md#sky-baking)), a strip's rows and its
-  place below the horizon alike.
+  picture changes: each band's middle. The sky faces so there, from the start of each change of its horizon band's
+  picture, the facing band's, the cloud band's and the color set's changes aside ([Sky
+  baking](original-road-data.md#sky-baking), rule 4). Each band and strip, 1,024 pixels, is laid two copies a turn at
+  0.734 its size ([Sky baking](original-road-data.md#sky-baking)), a strip's rows and its place below the horizon alike.
 - **Their rows.** In steady driving the horizon band's last row lies one row below the road's first line (M 0x76B6 to
   0x777A), the cloud band's strips over it.
 - **Their colors.** A color set (1 to 10; set 0 is black, in tunnels) gives each band's four lines (M 0x86F4, 0x872A):
