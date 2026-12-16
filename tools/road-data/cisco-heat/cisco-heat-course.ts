@@ -3,7 +3,7 @@
  * courses, each its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`),
  * its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
  */
-import { CISCO_HEAT_GRADE_LIMIT, LANE_METRES } from '../shared/shared-constants.js';
+import { CISCO_HEAT_GRADE_LIMIT } from '../shared/shared-constants.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -74,6 +74,7 @@ import {
 import { stageEnd } from './cisco-heat-screen-frames.js';
 import { arcRoad } from '../jaleco/road-heights.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
+import { metresAcross } from '../jaleco/road-lines.js';
 
 /**
  * The descriptors whose hits span the road across its middle, which would leave the car no way past (the course format
@@ -421,9 +422,11 @@ export function ciscoHeatCourses(set: RomSet) {
   const metres = positionMetres(main);
   const sprites = assembleCiscoHeatSprites(set);
   // Its most common picture's lanes, which its two roads keep wherever they go.
-  const lanes = lanesOverTwoRoads(ciscoHeatLanePicture(programOf(2), rom));
-  // Its scale across: its inner lane, from its centre line's middle to its lane line's, a lane (K, 2026-12-02).
-  const ACROSS = LANE_METRES / lanes.line;
+  const picture = ciscoHeatLanePicture(programOf(2), rom);
+  const lanes = lanesOverTwoRoads(picture);
+  // Its scale across, a public road's: its inner lane, from its centre line's middle to its lane line's, a lane (K,
+  // 2026-12-02).
+  const ACROSS = metresAcross(picture);
   // Its vehicles' scale: its own car's straight picture as wide as the sedan.
   const CAR_UNITS = carUnits(main, sedanFrames(main), (tile, x, y) => spritePen(sprites, tile, x, y));
   const VEHICLE_ACROSS = CAR_METRES / CAR_UNITS;

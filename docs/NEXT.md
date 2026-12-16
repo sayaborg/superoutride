@@ -281,7 +281,7 @@ made once K's car model exists, not in this stage.
 K's decision (2026-12-11): BIG RUN comes back with nothing added to the engine. One road is driven (the one its program puts its car on) and one
 height laid; where its two roads part in height, the road not driven is not drawn and its ground's color lies in its place; road 1's
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
-to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its road's width and least radii are
+to the heights apart. Its heights keep BX-2's factor, 0.537 (K, 2026-11-09), until its least radii are
 decided.
 
 - BX-4a to BX-4d, done: its conversion, outputs, series and documents restored on today's parts; the road the course
@@ -302,6 +302,10 @@ decided.
 - BX-4i, done: the road the course takes is the one the original's program puts its car on, its car at its road's
   centre (`$f047e`, M 0x4B2E to 0x4C14, read 0xC5 ahead; its start the grid's first slot's, M 0xF42), as CHF-3 does for
   CISCO HEAT: SPECIAL STAGE 2 on road 1 from 211,689 to its end. Conversion version 12.
+- BX-4k, done: its scale across a public road's (K, 2026-12-16), as CISCO HEAT's and by its code (`metresAcross`):
+  its middle lane, 105 units between its lane lines' middles, 3.6 m, a unit 34.3 mm (20.7 mm before); its vehicles
+  (two wrecks and its service trucks) at its own car's scale, laid at its scale across. Conversion version 13; racing
+  lines solved again.
 
 What remains is K's DEV check: the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's
@@ -2854,13 +2858,13 @@ Left by the stages that raised them, beside what follows:
 - BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. One
   road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's picture is not
   drawn, its pictures between the roads are boards baked to the heights apart, and its heights keep BX-2's factor, 0.537,
-  until its road's width and least radii are decided ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
+  until its least radii are decided ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
   the original draws them ([its chapter](big-run-road-data.md#its-conversion)): a scene's steps up and down along it (21
   of its 26 scenes, 2 to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the
   horizon, its ramp's first row's. Not read into the course: the rows' and objects' priorities, its objects' unshrunk
   heights (bit 15), the program's own limit to the car's lateral, and how the program meets its hits. Its objects of
-  kinds other than 0, which the program moves or picks, are not placed. K adjusts its scale (1.76 m, its own car, a
-  unit across 20.7 mm) by driving in DEV.
+  kinds other than 0, which the program moves or picks, are not placed. Its scale across is a public road's, a unit
+  34.3 mm (K, 2026-12-16).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course

@@ -54,7 +54,7 @@ import {
   townEnd,
   type LayerPalette,
 } from './big-run-road-picture.js';
-import { lineRuns, paintedRuns, roadPictureOf } from '../jaleco/road-lines.js';
+import { lineRuns, metresAcross, paintedRuns, roadPictureOf } from '../jaleco/road-lines.js';
 import {
   assembleBigRunMain,
   assembleBigRunRoadCpu,
@@ -77,7 +77,7 @@ import {
 import { ANGLE_RADIANS, type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 12;
+export const BIG_RUN_CONVERSION_VERSION = 13;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -139,10 +139,17 @@ const NAMES = Object.freeze([
 const idOf = (name: string) => `big-run-${name.toLowerCase().replace(/ /g, '-')}`;
 
 /**
- * Its scale across (K, 2026-11-09): its own car's straight picture (`ownCarUnits`) is as wide as a Peugeot 405 Turbo 16
- * Grand Raid, 1.76 m (Ultimatecarpage).
+ * Its own car, a Peugeot 405 Turbo 16 Grand Raid: its straight picture (`ownCarUnits`) 1.76 m wide (Ultimatecarpage),
+ * its vehicles' scale.
  */
 const CAR_METRES = 1.76;
+
+/**
+ * Its standing vehicles' descriptors, by their pictures: two wrecks, a car and a truck, and its service trucks, which
+ * keep their size at its own car's scale, only their places across laid at its scale across, as CISCO HEAT's (K,
+ * 2026-12-02).
+ */
+const VEHICLES: ReadonlySet<number> = new Set([0x1164, 0x1170, 0x1308, 0x1314, 0x1320, 0x132c]);
 
 /** Its screen: 224 rows shown at 4:3 of 256 columns, a pixel 7/6 as wide as high. */
 const SCREEN_ROWS = 224;
@@ -208,7 +215,8 @@ export function bigRunCourses(set: RomSet) {
   const outputs = new OriginalOutputs();
   // Its town's picture, whose lanes its two roads keep wherever they go (K, 2026-11-11).
   const town = paintedRuns(lineRuns(rom, nearestLine(programOf(2), 2, 0, 0, true)));
-  const lanes = lanesOverTwoRoads(roadPictureOf(town));
+  const picture = roadPictureOf(town);
+  const lanes = lanesOverTwoRoads(picture);
   // Each stage's end, past its goal by RUN_OUT or to the first record of either road past it, and its tables to it.
   const stages = Array.from({ length: STAGES }, (_, stage) => {
     const goal = stageGoal(main, stage);
@@ -248,9 +256,14 @@ export function bigRunCourses(set: RomSet) {
   const hitOf = bigRunHits(main);
   const effectOf = hitEffects(main);
   const priorityOf = objectPriority(main);
-  const ACROSS = CAR_METRES / carUnits;
+  // Its scale across, a public road's (K, 2026-12-16): its middle lane, between its lane lines' middles, a lane.
+  const ACROSS = metresAcross(picture);
+  // Its vehicles' scale: its own car's straight picture as wide as its car.
+  const VEHICLE_ACROSS = CAR_METRES / carUnits;
+  const acrossOf = (o: BigRunObject) => (VEHICLES.has(o.descriptor) ? VEHICLE_ACROSS : ACROSS);
   // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
   const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
+  const upOf = (o: BigRunObject) => acrossOf(o) * SCREEN_PIXEL_HEIGHT;
   // A descriptor's sprite's drawn height, units up: its rows of tiles at its scale down (128 its own size).
   const drawnUnits = (descriptor: number) => {
     const d = bigRunDescriptor(main, descriptor);
@@ -258,6 +271,12 @@ export function bigRunCourses(set: RomSet) {
   };
   // A sprite's pixel at scale 128, metres: its zoom at a distance over the road's pixels a unit there (M 0x11DE00).
   const unitMetres = spritePixelUnits(main) * ACROSS;
+  const unitOf = (o: BigRunObject) => spritePixelUnits(main) * acrossOf(o);
+  // A descriptor's sprite's width, units across at its own scale.
+  const widthUnits = (descriptor: number) => {
+    const d = bigRunDescriptor(main, descriptor);
+    return (d.across * SPRITE_TILE * spritePixelUnits(main) * d.xScale) / 128;
+  };
   // Each stage's objects its course lays (before its end, none the program moves or picks: `notLaid`).
   // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
   // (bit 15) is placed as any other, its height all shrunk with the road's.
@@ -320,11 +339,13 @@ export function bigRunCourses(set: RomSet) {
       if (leaves(priorityOf(o, stage, o.position)).every((q) => q === NOT_MET_PRIORITY_ON_ROAD_2))
         return { body: null, unmet: 'road-2' };
     }
-    const pixel = unitMetres * (d.xScale / 128);
+    const pixel = unitOf(o) * (d.xScale / 128);
     const from = (o.flags & MIRRORED) !== 0 ? d.across * SPRITE_TILE - left - width : left;
     return { body: [{ across: (from + width / 2) * pixel, width: width * pixel }] };
   };
   const uses = boardUses();
+  const vehicles = boardUses();
+  const usesOf = (o: BigRunObject) => (VEHICLES.has(o.descriptor) ? vehicles : uses);
   // Its pictures between the roads (bit 14 on road 2): each its descriptor's sprite at its own scale across, stretched
   // down to `height` metres without mixing colors (as chosen lines shrink a picture), one a descriptor, height and
   // mirroring, named by its height in centimetres; baked once the courses have placed them.
@@ -344,10 +365,15 @@ export function bigRunCourses(set: RomSet) {
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
-      uses.add(boardOf(o), stage, o.color, entry);
+      usesOf(o).add(boardOf(o), stage, o.color, entry);
     }
   }
-  const boards = new Map(zoomBoards(sprites, uses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT).map((b) => [b.name, b]));
+  const boards = new Map(
+    [
+      ...zoomBoards(sprites, uses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT),
+      ...zoomBoards(sprites, vehicles.uses(), spritePixelUnits(main) * VEHICLE_ACROSS, SCREEN_PIXEL_HEIGHT),
+    ].map((b) => [b.name, b]),
+  );
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
   const courses = stages.map(({ stage, goal, end, roads: [road1, road2] }) => {
     const name = NAMES[stage]!;
@@ -524,7 +550,7 @@ export function bigRunCourses(set: RomSet) {
           const p = o.position;
           // Its lateral from road 2's centre where it is placed across from it (bit 14 on road 1).
           const centre = o.road === 2 || o.acrossFromOtherRoad ? 0 : shown1.at(p);
-          const lift = (o.height - drawnUnits(o.descriptor)) * UP;
+          const lift = (o.height - drawnUnits(o.descriptor)) * upOf(o);
           if (o.road === 1 && p >= leavesAt && p >= notTakenEnd) {
             unplaced.set(o, 'off-course');
             return null;
@@ -534,7 +560,7 @@ export function bigRunCourses(set: RomSet) {
             unplaced.set(o, 'empty');
             return null;
           }
-          const palette = uses.paletteOf(board.name, stage, o.color);
+          const palette = usesOf(o).paletteOf(board.name, stage, o.color);
           const rise = own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
@@ -543,7 +569,8 @@ export function bigRunCourses(set: RomSet) {
             s: station(p),
             image: board.name,
             palette,
-            lateral: (centre + o.lateral) * ACROSS,
+            // A vehicle at its own scale about its picture's middle, laid at the scale across.
+            lateral: (centre + o.lateral) * ACROSS + (widthUnits(o.descriptor) / 2) * (ACROSS - acrossOf(o)),
             groundOffset: lift + rise,
             body,
           };

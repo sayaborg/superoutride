@@ -242,13 +242,19 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   none stands where it rounds to nothing. Its pen 0 follows its flags' bit 9 as any object's: STARTING RUN's and
   SPECIAL STAGE 1's are drawn with their shadow, SPECIAL STAGE 2's with color 0. Its +A is not taken; its body is as
   any object's, its box down reaching the car on either road.
-- **Its scale across** is its own car's straight picture's (K, 2026-11-09), as wide as a real car of its kind in 1989,
-  the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
+- **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K,
+  2026-12-16), one for its six stages, its road's and its things' alike: its town's picture, the same in its desert but
+  for its colors, has its road's middle within its middle lane, between its lane lines' middles (105 units, its
+  picture's), which is `LANE_METRES`, 3.6 m, a unit across 34.3 mm; its outer lanes, ending at its edge bands, are not
+  measured; its road, 318 units, is 10.9 m. Up is the plan's own scale, its screen drawing a unit up as a unit across.
+- **Its vehicles** standing beside its road (`VEHICLES`, by their pictures: a wrecked car and a wrecked truck, 0x1164
+  and 0x1170, and its service trucks, 0x1308 to 0x132C) keep their size at its own car's scale, only their places
+  across, their pictures' middles, laid at its scale across, as CISCO HEAT's: its own car's straight picture is as
+  wide as a real car of its kind in 1989, the Peugeot 405 T16 Grand Raid's 1,760 mm ([Ultimatecarpage, its
   specifications](https://www.ultimatecarpage.com/spec/4960/Peugeot-405-T16-Grand-Raid.html), Dimensions): its frame
   0, 64 colored columns, drawn at the zoom its distance gives (M 0x12200, the table at 0x13B000: 102,000 ÷ (d + 600))
-  over the road's pixels a unit there, 600 ÷ (d + 600), is 85.0 units at every distance, so a unit across is
-  1.76 m ÷ 85.0, 20.7 mm. Up is the plan's own scale, its screen drawing a unit up as a unit across. It keeps this scale,
-  not [the lanes' rule](original-road-data.md#4-length-and-time), until its road's width is decided (K, 2026-12-11).
+  over the road's pixels a unit there, 600 ÷ (d + 600), is 85.0 units at every distance, so a unit at its scale is
+  1.76 m ÷ 85.0, 20.7 mm.
 - **Its skies** are its planes' scenes in force with the sky's entries' first set, and their last from where its stage's
   sky changes, laid where a scene starts and over 1.6 s at 200 km/h where the sky changes; a sky's yaw is its back
   plane facing its middle column where its scene loads, turning 8 pixels a degree. Below the horizon its planes go on

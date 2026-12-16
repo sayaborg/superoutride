@@ -739,7 +739,7 @@ grade of the road and lie outside it.
   [vertical curves](#vertical-curves) hold it at the limit there and nowhere else. The factors are SUPER HANG-ON's
   0.286, CONTINENTAL CIRCUS's 0.325 to 0.866 a course, TOP SPEED's 1.108 and CHASE H.Q.'s 0.496. CISCO HEAT's tables
   take a factor of 2, K's within its measured span ([its heights](cisco-heat-road-data.md#its-heights)). BIG RUN's keep
-  0.537, 0.25 over its steepest grade, and take no vertical curves, until its road's width and least radii are decided
+  0.537, 0.25 over its steepest grade, and take no vertical curves, until its least radii are decided
   (K, 2026-12-11; [its heights](big-run-road-data.md#its-heights)).
 - **A screen alone** (OUTRUN's and TURBO OUTRUN's height tables, ENDURO RACER's slope words, FINAL LAP 2's slope
   tables) is read back piece by piece: each piece, of the
@@ -1916,9 +1916,9 @@ Besides what its conversion writes, a raised original holds these in the reposit
   another's numbers), at its nearest line where the road keeps its width. Its one constant is a lane, 3.6 m
   (`LANE_METRES`), and a racing road's number of lanes (`TRACK_LANES`); no other width is written as a number. An
   original's road is one of two kinds, and its rule is its kind's:
-  - **A public road** (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q. and CISCO HEAT): of the lanes between its picture's
-    lines' middles, the one nearest the road's middle is `LANE_METRES`. Where the road's middle lies within a lane
-    (OUTRUN, TURBO OUTRUN), that lane; where it lies on a line (TOP SPEED, CHASE H.Q., CISCO HEAT), the lane beside
+  - **A public road** (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q., CISCO HEAT and BIG RUN): of the lanes between its
+    picture's lines' middles, the one nearest the road's middle is `LANE_METRES`. Where the road's middle lies within a
+    lane (OUTRUN, TURBO OUTRUN, BIG RUN), that lane; where it lies on a line (TOP SPEED, CHASE H.Q., CISCO HEAT), the lane beside
     that line, the same either side. White and yellow lines count alike; a line in the surface's own color, which does
     not show (OUTRUN's middle line), is no line; a lane with no line on its outer side (one ending at an edge's band or
     a kerb) is not measured.
@@ -1930,9 +1930,6 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
   Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
   rule (its lines' number or places).
-
-  BIG RUN, raised again after these rules, keeps its own car's scale (1.76 m) until its road's width is decided (K,
-  2026-12-11; [its conversion](big-run-road-data.md#its-conversion)).
 
   A **kerb** is a band outside the track along its edge whose colors or pattern change along the road (FINAL LAP 2's
   red band among them); a public road's edge bands are its kerbs. A kerb is the track's material: its place sets the
