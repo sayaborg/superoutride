@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "7d42299380cc414e1e5b2dfc61ab0bb1d7abc803861e9887c9474f5fe877cd3d",
+  "courseBuildSha256": "9c488d8ce1cf42416d880b633039c552a24086fad4b84fc32a3bcb63045299de",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.0001,
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
-      "vehicleSha256": "5eaf79606036c599f5c6f164b66924ea9a87ad9ab2e55df9527edc1d2d250816",
+      "vehicleSha256": "e1f4b2aa602d5d86a77693efce97dd572948ac6aef638ec9fcb042f589cc78aa",
       "seconds": 212.833,
       "minimumCurvatureSeconds": 213.595
     }

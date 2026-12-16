@@ -412,8 +412,6 @@ export function polePositionIICourses(set: RomSet) {
         bands: crossSection([palette(two[turn]!)], kerbs).bands,
       };
     });
-    // The ground beyond the road's Strips is its picture's edge, step 0, in the course's first palette.
-    const ground = palette(palettes[c]![0]!)[0]!;
     const sky = `${id}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     // The ground beyond the road's Strips: its picture's edge, step 0, in the course's first palette.
