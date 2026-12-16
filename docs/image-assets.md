@@ -131,14 +131,13 @@ their bottom edge (the default anchor). Each picture is written as a source with
 `content/sprite-sources/<name>.png` and `.json`, and imported as a course image; replacing a source with another image
 of the same name and size and running its command replaces the picture without touching a course.
 
-The [puffs](tire-puffs.md#pictures)' pictures are drawn by the same program, `npm run puff-pictures`
-([Development](development.md#puff-pictures-command)), in a look of their own: clusters of square dots of one color, with
-no outline, shading or shadow, opaque, standing on the middle of their bottom edge. Each kind's particles are the same
+The [puffs](tire-puffs.md#pictures)' pictures are not drawn here: the game bakes them in memory when it loads, from the
+puff document's values, in a look of their own: clusters of square dots of one color, with no outline, shading or
+shadow, opaque, standing on the middle of their bottom edge. Each kind's particles are the same
 seeded points of a normal distribution at every size, spread `σ = d/4` for a picture of diameter `d`, as wide and as tall
 as `d` at 40 texels per metre (widths rounded to whole texels); the sizes are steps of the fourth root of 2 from 0.25 m,
 those the kind's life passes through, with two shapes each, `puff-<kind>-<step>-a` and `-b`. Every picture's one
-palette, `dot`, has slot 1 alone, which the game replaces with the puff's color. Each is saved as a sprite source with
-its recipe and imported as a course image.
+palette, `dot`, has slot 1 alone, which the game replaces with the puff's color. None is saved.
 
 ## Background transitions
 

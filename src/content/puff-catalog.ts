@@ -4,7 +4,6 @@ import {
   AdmissionError,
   DefinitionDomainError,
   deepFreeze,
-  readArray,
   readDictionary,
   readDocument,
   readNumber,
@@ -15,9 +14,8 @@ import {
   type AdmissionResult,
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
-import { readCourseImage, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../image/sprite.js';
-import { eachInTurn, type ContentDelivery } from './content-delivery.js';
-import { decodeContentJson } from './content-manifest.js';
+import { puffPictures } from '../image/puff-pictures.js';
+import type { ContentDelivery } from './content-delivery.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
 import { requireLoaded } from './content-load-error.js';
 import { admitSingleDocument, type DocumentSource } from './document-catalog.js';
@@ -25,7 +23,7 @@ import { admitSingleDocument, type DocumentSource } from './document-catalog.js'
 /** The single puff document's identifier: its file name and manifest ID. */
 export const PUFFS_ID = 'default';
 export const PUFFS_FORMAT = 'superoutride.puffs';
-export const PUFFS_VERSION = 2;
+export const PUFFS_VERSION = 3;
 
 /** How every puff of a kind moves, grows and ends ([Tire puffs](../../docs/tire-puffs.md#flight)). */
 export interface PuffMotion {
@@ -43,7 +41,7 @@ export interface PuffMotion {
   readonly lifeSeconds: number;
 }
 
-/** How a kind's pictures are drawn: how many particles one puff holds and each dot's side in texels. */
+/** How a kind's pictures are baked: how many particles one puff holds and each dot's side in texels. */
 export interface PuffLook {
   /** Particles in one puff: a positive integer. */
   readonly particles: number;
@@ -52,12 +50,11 @@ export interface PuffLook {
 }
 
 /**
- * A kind of puff as its document writes it: its motion, its look, its pictures by size, smallest first, each size's
- * shapes by name, and its own color (RGB555), which a kind a wearing side or an event throws has and a kind the ground
- * throws has not: that one takes the ground's.
+ * A kind of puff as its document writes it: its motion, its look and its own color (RGB555), which a kind a wearing side
+ * or an event throws has and a kind the ground throws has not: that one takes the ground's. Its pictures are baked from
+ * its look and the diameters its motion passes through.
  */
 export interface PuffKindRecord extends PuffMotion, PuffLook {
-  readonly pictures: readonly (readonly string[])[];
   readonly color?: number;
 }
 
@@ -92,17 +89,10 @@ export interface PuffDocument {
   readonly events: Readonly<Record<PuffEvent, PuffEventRecord>>;
 }
 
-/** One size of a kind's pictures: the diameter it shows (its pictures' width / 40) and its shapes. */
-export interface PuffPictureSize {
-  readonly diameterMeters: number;
-  readonly shapes: readonly CourseImage[];
-}
-
-/** The admitted puffs: the document, its delivered SHA-256 and each kind's pictures by size, smallest first. */
+/** The admitted puffs: the document and its delivered SHA-256. */
 export interface CompiledPuffs {
   readonly source: PuffDocument;
   readonly sha256: string;
-  readonly pictures: Readonly<Record<string, readonly PuffPictureSize[]>>;
 }
 
 const MOTION_KEYS = [
@@ -131,6 +121,13 @@ export function checkPuffMotion(motion: PuffMotion): void {
     throw new DefinitionDomainError('growthMps', 'growthMps must be finite and >= 0');
 }
 
+/** The one check of a kind's look, which admission and DEV share: particles and dot size are positive integers. */
+export function checkPuffLook(look: PuffLook): void {
+  for (const field of ['particles', 'dotTexels'] as const)
+    if (!(Number.isSafeInteger(look[field]) && look[field] >= 1))
+      throw new DefinitionDomainError(field, `${field} must be an integer >= 1`);
+}
+
 /** The one check of a work per puff, which admission and DEV share: positive and finite. */
 export function checkPuffWork(record: Pick<PuffThrowRecord, 'joulesPerPuff'>): void {
   const { joulesPerPuff } = record;
@@ -138,37 +135,16 @@ export function checkPuffWork(record: Pick<PuffThrowRecord, 'joulesPerPuff'>): v
     throw new DefinitionDomainError('joulesPerPuff', 'joulesPerPuff must be finite and > 0');
 }
 
-/** The picture names a puff document names, read leniently: only to find the images to admit with it. */
-export function puffPictureNames(value: unknown): string[] {
-  const names = new Set<string>();
-  const kinds = (value as { kinds?: unknown } | null)?.kinds;
-  if (kinds && typeof kinds === 'object')
-    for (const kind of Object.values(kinds as Record<string, unknown>)) {
-      const pictures = (kind as { pictures?: unknown } | null)?.pictures;
-      if (Array.isArray(pictures))
-        for (const size of pictures)
-          if (Array.isArray(size)) for (const name of size) if (typeof name === 'string') names.add(name);
-    }
-  return [...names];
-}
-
-/** Admit a saved course image the puff document names, as its delivered or authored document `path`. */
-export function admitPuffPicture(value: unknown, path: string): AdmissionResult<CourseImage> {
-  return admit(path, () => readCourseImage(value));
-}
-
 /**
- * Admit the `superoutride.puffs` version 2 document against the material catalog's IDs and the admitted pictures it
- * names: exactly one record per material; each kind's sizes in increasing diameter, every shape of a size as wide as
- * the others and of one color (slots 0 and 1 alone); every kind a surface names without a color of its own, and every
- * kind a side or an event names with one. `checkPuffMotion` and `checkPuffWork` alone validate the values.
+ * Admit the `superoutride.puffs` version 3 document against the material catalog's IDs: exactly one record per
+ * material; every kind a surface names without a color of its own, and every kind a side or an event names with one.
+ * `checkPuffMotion`, `checkPuffLook` and `checkPuffWork` alone validate the values.
  */
 export function compilePuffDocument(
   value: unknown,
   path: string,
   sha256: string,
   materialIds: readonly string[],
-  pictures: ReadonlyMap<string, CourseImage>,
 ): AdmissionResult<CompiledPuffs> {
   return admit(path, () => {
     const v = readDocument(
@@ -177,61 +153,24 @@ export function compilePuffDocument(
       PUFFS_FORMAT,
       PUFFS_VERSION,
     );
-    const sizes: Record<string, PuffPictureSize[]> = {};
-    const kinds = readDictionary(v.kinds, '/kinds', (entry, at, name) => {
+    const kinds = readDictionary(v.kinds, '/kinds', (entry, at) => {
       const colored = typeof entry === 'object' && entry !== null && Object.hasOwn(entry, 'color');
-      const record = readRecord(entry, at, [
-        'pictures',
-        ...MOTION_KEYS,
-        'particles',
-        'dotTexels',
-        ...(colored ? ['color'] : []),
-      ]);
+      const record = readRecord(entry, at, [...MOTION_KEYS, 'particles', 'dotTexels', ...(colored ? ['color'] : [])]);
       const motion = Object.fromEntries(MOTION_KEYS.map((key) => [key, readNumber(record[key], `${at}/${key}`)]));
       admitDomain(
         () => checkPuffMotion(motion as unknown as PuffMotion),
         (field) => relativePointer(field, at),
       );
-      const count = { min: 1, max: Number.MAX_SAFE_INTEGER, integer: true };
       const look = {
-        particles: readNumber(record.particles, `${at}/particles`, count),
-        dotTexels: readNumber(record.dotTexels, `${at}/dotTexels`, count),
+        particles: readNumber(record.particles, `${at}/particles`),
+        dotTexels: readNumber(record.dotTexels, `${at}/dotTexels`),
       };
+      admitDomain(
+        () => checkPuffLook(look),
+        (field) => relativePointer(field, at),
+      );
       const color = colored ? { color: readRgb555(record.color, `${at}/color`) } : {};
-      const names = readArray(
-        record.pictures,
-        `${at}/pictures`,
-        (size, sizeAt) => readArray(size, sizeAt, (shape, shapeAt) => readString(shape, shapeAt), { min: 1 }),
-        { min: 1 },
-      );
-      sizes[name] = names.map((shapes, k) => {
-        const resolved = shapes.map((shape, j) => {
-          const at2 = `${at}/pictures/${k}/${j}`;
-          const picture = pictures.get(shape);
-          if (!picture) throw new AdmissionError('unresolved_reference', at2, `Unknown picture: ${shape}`);
-          requireAdmission(
-            picture.width === pictures.get(shapes[0]!)!.width,
-            'invalid_value',
-            at2,
-            'Every shape of a size is as wide as the others',
-          );
-          requireAdmission(oneColor(picture), 'invalid_value', at2, 'A puff picture has one color, slot 1');
-          return picture;
-        });
-        return Object.freeze({
-          diameterMeters: resolved[0]!.width / SPRITE_SOURCE_TEXELS_PER_METER,
-          shapes: Object.freeze(resolved),
-        });
-      });
-      sizes[name].forEach((size, k) =>
-        requireAdmission(
-          k === 0 || size.diameterMeters > sizes[name]![k - 1]!.diameterMeters,
-          'invalid_value',
-          `${at}/pictures/${k}`,
-          'Sizes increase in diameter',
-        ),
-      );
-      return { pictures: names, ...motion, ...look, ...color } as unknown as PuffKindRecord;
+      return { ...motion, ...look, ...color } as unknown as PuffKindRecord;
     });
     // A kind named at `at`: one of the kinds, with a color of its own or without, as what throws it requires.
     const kindAt = (record: Record<string, unknown>, at: string, colored: boolean) => {
@@ -285,49 +224,34 @@ export function compilePuffDocument(
       sides,
       events,
     }) as PuffDocument;
-    return Object.freeze({ source, sha256, pictures: Object.freeze(sizes) });
+    return Object.freeze({ source, sha256 });
   });
-}
-
-/** Whether a picture draws one color: every texel transparent or slot 1. */
-function oneColor(picture: CourseImage): boolean {
-  const { pattern } = picture.levels[0]!;
-  for (let i = 0; i < pattern.width * pattern.height; i++) if (pattern.indexAt(i) > 1) return false;
-  return true;
 }
 
 /** Admit the puffs from their sources, from the build's files or delivery's manifest alike: exactly one, `default`. */
 export function compilePuffs(
   sources: readonly DocumentSource[],
   materialIds: readonly string[],
-  pictures: ReadonlyMap<string, CourseImage>,
 ): AdmissionResult<CompiledPuffs> {
   const single = admitSingleDocument(sources, PUFFS_ID, 'puff document');
   if (!single.ok) return single;
-  return compilePuffDocument(single.value.value, single.value.path, single.value.sha256, materialIds, pictures);
+  return compilePuffDocument(single.value.value, single.value.path, single.value.sha256, materialIds);
 }
 
 /**
- * Transport verifies the saved bytes before admission; each composition loads the document and decodes the pictures it
- * names once, from their manifest image entries.
+ * Transport verifies the saved bytes before admission; each composition loads the document once and bakes every kind's
+ * pictures from it, so no puff waits for its pictures.
  */
 export async function loadPuffs(
   content: ContentDelivery,
   materialIds: readonly string[],
   slices: WorkSlices = UNSLICED,
 ): Promise<CompiledPuffs> {
-  const sources = await content.documents('puffs');
-  const names = [...new Set(sources.flatMap((source) => puffPictureNames(source.value)))];
-  const pictures = new Map<string, CourseImage>();
-  // Each picture is decoded and admitted in a unit of `slices` of its own.
-  await eachInTurn(
-    names.map((name) => content.bytes('puff-picture', name)),
-    async (bytes, index) => {
-      if (slices.due()) await slices.pause();
-      const name = names[index]!;
-      const { path } = content.manifest.files.find((file) => file.kind === 'puff-picture' && file.id === name)!;
-      pictures.set(name, requireLoaded(admitPuffPicture(decodeContentJson(bytes), path)));
-    },
-  );
-  return requireLoaded(compilePuffs(sources, materialIds, pictures));
+  const puffs = requireLoaded(compilePuffs(await content.documents('puffs'), materialIds));
+  // Each kind is baked in a unit of `slices` of its own.
+  for (const [name, kind] of Object.entries(puffs.source.kinds)) {
+    if (slices.due()) await slices.pause();
+    puffPictures(name, kind);
+  }
+  return puffs;
 }

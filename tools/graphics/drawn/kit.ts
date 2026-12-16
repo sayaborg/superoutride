@@ -4,13 +4,13 @@ import {
   fillPolygon,
   fillRect,
   outlined,
-  sequence,
   textWidth,
   writeText,
   type Color,
   type Point,
   type Raster,
 } from './raster.js';
+import { sequence } from '../../../src/core/sequence.js';
 
 /**
  * Drawn pictures, at the picture contract's 40 texels per metre, each standing on its base point at the middle of its

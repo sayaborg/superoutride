@@ -377,6 +377,9 @@ later, through the same event entry and color.
 - FX-1, done: the one flight (`fly`), the throwing, the version 2 puff document and its dot pictures, the bump stops'
   energy and the walls' friction work as observations, DEV's PUFFS group. Every value is provisional
   ([Calibration](calibration.md#puffs)).
+- FX-2a, done: the dot pictures baked when the game loads from the version 3 puff document (no picture files), and
+  DEV's PUFFS changing a kind's particles and dot size.
+- FX-2b: `tire-puffs` renamed `puffs`, names only, after FX-2a.
 
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and

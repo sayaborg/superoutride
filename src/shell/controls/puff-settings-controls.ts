@@ -1,23 +1,27 @@
 import {
+  checkPuffLook,
   checkPuffMotion,
   checkPuffWork,
   PUFF_SIDES,
   type CompiledPuffs,
   type PuffDocument,
   type PuffKindRecord,
+  type PuffLook,
   type PuffMotion,
   type PuffSide,
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
 
-const MOTION_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion, unit: string])[] = [
+const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],
   ['Response', 'responseSeconds', 's'],
   ['Rise', 'riseMps', 'm/s'],
   ['Start diameter', 'startDiameterMeters', 'm'],
   ['Growth', 'growthMps', 'm/s'],
   ['Life', 'lifeSeconds', 's'],
+  ['Particles', 'particles', ''],
+  ['Dot', 'dotTexels', 'texels'],
 ];
 
 /** The choice of a hard surface: nothing of it flies. */
@@ -35,10 +39,10 @@ const rgb555Of = (hex: string) => {
 
 /**
  * DEV's PUFFS group, the puff document's values as number fields, choices and a color: a chosen kind's six motion
- * values and its own color (a kind without one takes the ground's); a chosen surface, hard or the kind its soft ground
- * throws and its work per puff; a chosen touching side's kind and work per puff; and the exhaust's kind. A kind's
- * particles and dot size are shown, not changed: its pictures are drawn from them by `npm run puff-pictures`.
- * `checkPuffMotion` and `checkPuffWork` are the values' one check; the ground throws only kinds without a color of their
+ * values, its particles and dot size and its own color (a kind without one takes the ground's); a chosen surface, hard
+ * or the kind its soft ground throws and its work per puff; a chosen touching side's kind and work per puff; and the
+ * exhaust's kind. A changed kind's pictures are baked anew from it. `checkPuffMotion`, `checkPuffLook` and
+ * `checkPuffWork` are the values' one check; the ground throws only kinds without a color of their
  * own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The group starts from,
  * and its reset returns to, the delivered document; `read` returns the same object until a value changes. A change
  * applies to the puffs thrown after it.
@@ -92,12 +96,13 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const setKind = (kind: PuffKindRecord) => {
     current = { ...current, kinds: { ...current.kinds, [kindChoice.value]: kind } };
   };
-  const motionInputs = MOTION_FIELDS.map(([label, field, unit]) => {
+  const kindInputs = KIND_FIELDS.map(([label, field, unit]) => {
     const element = input(label, 'number');
     listen(element, 'change', () => {
       const kind: PuffKindRecord = { ...current.kinds[kindChoice.value]!, [field]: Number(element.value) };
       try {
         checkPuffMotion(kind);
+        checkPuffLook(kind);
       } catch {
         // The kind's value check refused it: keep the previous value.
         element.value = String(current.kinds[kindChoice.value]![field]);
@@ -110,13 +115,11 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const color = input('Color', 'color');
   const colorRow = labelled('Color', color, '');
   listen(color, 'change', () => setKind({ ...current.kinds[kindChoice.value]!, color: rgb555Of(color.value) }));
-  const pictures = document.createElement('p');
   const showKind = () => {
     const kind = current.kinds[kindChoice.value]!;
-    for (const { element, field } of motionInputs) element.value = String(kind[field]);
+    for (const { element, field } of kindInputs) element.value = String(kind[field]);
     colorRow.hidden = kind.color === undefined;
     if (kind.color !== undefined) color.value = hexOf(kind.color);
-    pictures.textContent = `Pictures: ${kind.particles} particles, ${kind.dotTexels}-texel dots (npm run puff-pictures)`;
   };
 
   // What wears and throws: a kind and its work per puff, the choice's `kinds`.
@@ -205,9 +208,8 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     legend,
     note,
     kindChoice,
-    ...motionInputs.map(({ row }) => row),
+    ...kindInputs.map(({ row }) => row),
     colorRow,
-    pictures,
     surfaceChoice,
     ...surface.rows,
     sideChoice,

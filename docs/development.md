@@ -1054,21 +1054,6 @@ It reads `content/screen-picture-sources/recipes.json` and the sources beside it
 `content/screen-pictures/<name>.json` and a check sheet of it, `dist/screen-pictures/<name>.png`, over a grey ground,
 which nothing reads. The build admits the saved pictures and draws nothing.
 
-### Puff pictures command
-
-The [puffs](tire-puffs.md#pictures)' pictures come from a production-only generator, deterministic, printing one JSON
-result or its diagnostics:
-
-```sh
-npm run puff-pictures
-```
-
-It reads each kind's `particles`, `dotTexels` and diameters from the puff document, draws every puff picture's source
-with the raster of [`tools/graphics/drawn/`](../tools/graphics/drawn) ([Image assets](image-assets.md#drawn-pictures)),
-writes it with its recipe and its palette to `content/sprite-sources/`, makes its course image as `npm run sprite --
-import <name>` does, writes each kind's picture names into the document and removes every other puff picture and
-source. Run it after changing a kind's particles, dot size, start diameter, growth or life.
-
 ### Road data commands
 
 The road data tool reads an original's road data from its program ROMs ([Original road data](original-road-data.md)). It
@@ -1263,8 +1248,7 @@ format/version. The delivery layout (`layoutDelivery` in
 | `surface-sound`      | `default`                                                            | `surface-sounds/<id>.json`                | Surface-sound document ([Tire audio](tire-audio.md#surface-sounds))                                                             |
 | `audio`              | `default`                                                            | `audio/<id>.json`                         | Game-wide sound settings ([Audio](audio.md#audio-document))                                                                     |
 | `front-end`          | `selection`                                                          | `front-end/<id>.json`                     | Front end selection ([Content and gameplay](content-and-gameplay.md#front-end-selection-document))                              |
-| `puffs`              | `default`                                                            | `puffs/<id>.json`                         | Puff document ([Tire puffs](tire-puffs.md#puff-document)); its pictures are `puff-picture` entries                              |
-| `puff-picture`       | Puff picture name                                                    | `puff-pictures/<id>.json`                 | A picture the puff document names, as saved                                                                                     |
+| `puffs`              | `default`                                                            | `puffs/<id>.json`                         | Puff document ([Tire puffs](tire-puffs.md#puff-document)); the game bakes its pictures                                          |
 | `explosion`          | `polepos2-explosion`                                                 | `explosions/<id>.json`                    | The contact explosion's script ([Content and gameplay](content-and-gameplay.md#body-contact))                                   |
 | `explosion-picture`  | Picture name                                                         | `explosion-pictures/<id>.json`            | A picture the explosion script names, as saved                                                                                  |
 | `recording`          | `<group>/<name>`: `music/<id>`, `effects/<name>` or `impacts/<name>` | `recordings/<id>.m4a`                     | Recording, AAC-LC in MP4 ([Audio](audio.md#recordings-and-music-documents))                                                     |

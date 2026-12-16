@@ -3,7 +3,6 @@ import type {
   PuffDocument,
   PuffEvent,
   PuffKindRecord,
-  PuffPictureSize,
   PuffThrowRecord,
 } from '../content/puff-catalog.js';
 import { fly, type FlyingPoint } from '../core/flight.js';
@@ -11,6 +10,7 @@ import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../co
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
 import type { SurfaceMaterial } from '../course/surface-material.js';
+import { puffPictures, type PuffPictureSize } from '../image/puff-pictures.js';
 import { createSpriteColors, type CourseImage } from '../image/sprite.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { SIM_DT } from '../race/fixed-step.js';
@@ -63,7 +63,8 @@ interface PuffScene {
  * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground and rubbing on
  * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground the touching side
  * wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
- * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color.
+ * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color,
+ * of the pictures baked from its kind's record.
  * It draws no randomness.
  */
 export function createTirePuffs(
@@ -136,7 +137,7 @@ export function createTirePuffs(
     puff.landed = false;
     puff.age = 0;
     puff.kind = document.kinds[kind]!;
-    puff.sizes = puffs.pictures[kind]!;
+    puff.sizes = puffPictures(kind, puff.kind);
     puff.colors = paletteOf(drawn);
     puff.serial = births++;
     live.push(puff);
