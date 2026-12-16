@@ -384,6 +384,8 @@ later, through the same event entry and color.
 - FX-2a, done: the dot pictures baked when the game loads from the version 3 puff document (no picture files), and
   DEV's PUFFS changing a kind's particles and dot size.
 - FX-2b, done: the puffs' module and document named `puffs`, names only.
+- FX-3, done: the body rubs solid walls alone (course limits, Route ends and seams' steps throw nothing), and what it
+  throws leaves with its velocity turned `releaseDegrees` up; the sparks' provisional values (K, 2026-12-16).
 
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and

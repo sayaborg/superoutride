@@ -40,21 +40,28 @@ one per event. The vehicles that throw are the player, the rivals and the traffi
 drawing depth of that step's camera (`RENDER_NEAR_DEPTH_METERS` to `RENDER_FAR_DEPTH_METERS` ahead of it); the others
 throw nothing and carry nothing.
 
-**What flies.** On hard ground the touching side wears: a tire throws smoke, the body sparks, the `sides` records. On
-soft ground the ground flies, whatever touches it: its own surface record. The ground is read at the contact's point on
-the Route (`locateLocal`, then the Route's material there); a point with no material throws nothing.
+**What flies.** What flies is the rubbed face's (K, 2026-12-16). On hard ground the touching side wears: a tire throws
+smoke, the body sparks, the `sides` records. On soft ground the ground flies, whatever touches it: its own surface
+record. The ground is read at the contact's point on the Route (`locateLocal`, then the Route's material there); a point
+with no material throws nothing. A wall has no material and is hard: the body rubbing it always wears and throws sparks,
+whatever ground lies below.
 
 **From lost work.** Every fixed step (`SIM_DT`) each throwing vehicle adds each rubbing contact's lost work over the
 step, read from what the physics and the race already observe, over the work per puff of what flies there, to that
 contact's carried fraction, and throws one puff each time the fraction reaches 1. The contacts:
 
-| Contact                          | Lost work over the step                                                                                                                                                       | Where the puff leaves, and how fast                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| The rear tire and the ground     | `slidingPower * SIM_DT` ([Observations](vehicle-physics.md#observations)); on soft ground also the rolling resistance's, `rollingResistance * load * \|wheelSpeed\| * SIM_DT` | Its patch, as below                                                                                    |
-| The bottomed body and the ground | The kinetic energy the suspension bump stops took, either axle (`rubs.bottom`)                                                                                                | The body's rear end, in its middle, at the road's height, at rest                                      |
-| The body and a wall              | The friction work of the walls and course limits that push it (`rubs.wall`)                                                                                                   | The body's rear end, at its corner on the wall's side (`rubs.wallSide`), at the road's height, at rest |
+| Contact                          | Lost work over the step                                                                                                                                                       | Where the puff leaves, and how fast                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| The rear tire and the ground     | `slidingPower * SIM_DT` ([Observations](vehicle-physics.md#observations)); on soft ground also the rolling resistance's, `rollingResistance * load * \|wheelSpeed\| * SIM_DT` | Its patch, as below                                                                                     |
+| The bottomed body and the ground | The kinetic energy the suspension bump stops took, either axle (`rubs.bottom`)                                                                                                | The body's rear end, in its middle, at the road's height, as below                                      |
+| The body and a wall              | The friction work of the solid walls that push it (`rubs.wall`, [Barrier lines](content-and-gameplay.md#barrier-lines))                                                       | The body's rear end, at its corner on the wall's side (`rubs.wallSide`), at the road's height, as below |
 
-The front tires throw nothing. Hard ground throws nothing for rolling: the work does not break it up. The body's rear end
+The body rubs a solid wall alone (K, 2026-12-16): a wall is a thing in the course, while a course limit, a Route end or
+a seam's step is a line of its rules and throws nothing. What the body throws leaves with the body's velocity over the
+ground (its body-frame speeds `longitudinalSpeed` and `lateralSpeed`), turned up by the kind's `releaseDegrees` φ as the
+tread's speed is: its horizontal part times `cos φ`, and the speed times `sin φ` up, so a spark from a fast bottoming
+flies in an arc behind the vehicle. The front tires throw nothing. Hard
+ground throws nothing for rolling: the work does not break it up. The body's rear end
 takes its overhangs as equal: `(frontAxle - rearAxle)/2 - overallLength/2` along the body from its centre, and its
 corner `overallWidth/2` to the side. Nothing draws randomness.
 

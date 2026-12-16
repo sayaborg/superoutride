@@ -45,15 +45,15 @@
       "color": 32260
     },
     "spark": {
-      "releaseDegrees": 0,
-      "responseSeconds": 1,
-      "riseMps": -9.8,
+      "releaseDegrees": 4,
+      "responseSeconds": 0.4,
+      "riseMps": -1,
       "startDiameterMeters": 0.25,
-      "growthMps": 4,
-      "lifeSeconds": 0.25,
+      "growthMps": 3,
+      "lifeSeconds": 1,
       "particles": 12,
       "dotTexels": 2,
-      "color": 32488
+      "color": 32608
     }
   },
   "surfaces": {
