@@ -22196,7 +22196,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SPECIAL STAGE 3",
-          "background": { "image": "big-run-sky-3-0-none-0", "horizonY": 320, "yawOrigin": 14.353786 },
+          "background": { "image": "big-run-sky-3-0p16-none-0", "horizonY": 320, "yawOrigin": 14.353786 },
           "window": null,
           "transition": 0
         }

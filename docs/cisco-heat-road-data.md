@@ -312,11 +312,13 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   table of steps (+1A, 8 bytes a step: its start, its rows and its rate; loaded at M 0xA650 and 0xA252, taken at 0xA804
   and 0xA3F8), each frame by the step's rate times the low word of the position past its start over 65,536 rows
   (`mulu.w`, M 0xA42A, 0xA836), adding its rows to the plane's offset where the next step begins. A sky is laid for
-  each level a plane rests at (K, 2026-12-16; `planeRests`, `jaleco/ms1-skies`): a step whose rate carries the plane
-  toward the level the next takes, within one low word, moves it there, and the sky changes over that move from the
-  level it rested at before; any other step (rate 0, or a motion that falls back each 65,536 positions or turns away)
-  holds it where the step began, its rows coming at once where the next begins; a level held over no length is passed
-  through, no sky. So STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0, which rise and fall back, hold their
+  each level a plane rests at (K, 2026-12-16; `planeRests`, `jaleco/ms1-skies`). A rest is a level the plane holds
+  over a length of road: a level held over no length is none, and one cut by the stage's end is one if it has length
+  there. A scene with no rest has one level, the one it ends at, shown from its start, so that its picture changes where
+  the original's does (Sky baking's rule 3). A step whose rate carries the plane toward the level the next takes,
+  within one low word, moves it there, and the sky changes over that move from the level it rested at before; any
+  other step (rate 0, or a motion that falls back each 65,536 positions or turns away) holds it where the step began,
+  its rows coming at once where the next begins, and a scene's own level is held until its first step begins. So STAGE 3's plane 1 from 400,000 and STAGE 5's plane 0 from 0, which rise and fall back, hold their
   level, and STAGE 1's plane 1 is shown from 16,300 to 28,500 only. Plane 0's 1.25 times the road's rows (M 0xA848 to
   0xA858) is not taken: both planes move with the horizon alike, the camera's alone. A scene's start changes its sky at
   once, and changes that overlap are joined (`joinedChanges`).

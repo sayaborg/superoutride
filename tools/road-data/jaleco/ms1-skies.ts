@@ -9,7 +9,18 @@
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
-import { bandTurn, SKY_WIDTH, skyYawOrigin, TRANSPARENT } from '../shared/sky-baking.js';
+import {
+  bandTurn,
+  pictureShown,
+  sectionYawOrigin,
+  SKY_WIDTH,
+  skyYawOrigin,
+  TRANSPARENT,
+  type SkyBandsReport,
+} from '../shared/sky-baking.js';
+import { joinedChanges } from '../shared/color-stretches.js';
+import { micrometre } from '../shared/section-writing.js';
+import type { CoursePath } from '../shared/course-path.js';
 import { CLEAR_PEN, TILE, tileOf, tilePen } from './ms1-tiles.js';
 import { paletteEntry } from './palette.js';
 
@@ -169,27 +180,39 @@ export interface PlaneRest {
  * its rows'), never falling back (its length within the low word's 65,536 positions), moves it there: the plane rests at
  * no level within it, and the level it reaches is reached by a move from its start. Any other step, one of rate 0 or
  * one whose motion falls back or turns away, holds the plane where it began, a rest; the rows it adds come at once where
- * the next begins. A level held over no length is passed through. Rests at one level of one scene in a row are one.
+ * the next begins; the level its scene loads it at is held until its first step begins. A rest is a level the plane
+ * holds over a length of road (one cut by the stage's end too, if it has length there); a level held over no length is
+ * passed through. A scene that rests nowhere has one level, the one it ends at, shown from its start, so that its
+ * picture changes where the original's does. Rests at one level of one scene in a row are one.
  */
 export function planeRests(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
   const scenes = boardScenes(main, board, plane, stage);
   const rests: PlaneRest[] = [];
   let move: number | null = null;
+  const rest = (scene: number, rows: number, from: number, to: number) => {
+    const last = rests.at(-1);
+    if (last && move === null && last.scene === scene && last.rows === rows) rests[rests.length - 1] = { ...last, to };
+    else rests.push({ scene, rows, move: move ?? from, from, to });
+    move = null;
+  };
   for (const [i, steps] of sceneSteps(main, board, plane, stage, end).entries()) {
+    const start = scenes[i]!.start;
     const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
+    // The level its scene loads it at, held until its first step begins.
+    if (steps.length && steps[0]!.start > start) rest(i, 0, start, Math.min(steps[0]!.start, until));
     let base = 0;
     for (const [k, step] of steps.entries()) {
       const next = steps[k + 1]?.start ?? until;
-      const [from, to] = [Math.max(step.start, scenes[i]!.start), Math.min(next, until)];
+      const [from, to] = [Math.max(step.start, start), Math.min(next, until)];
       const moves = step.rate !== 0 && Math.sign(step.rate) === Math.sign(step.rows) && next - step.start <= RISE_WORD;
       if (moves) move ??= from;
-      else if (to > from) {
-        const last = rests.at(-1);
-        if (last && move === null && last.scene === i && last.rows === base) rests[rests.length - 1] = { ...last, to };
-        else rests.push({ scene: i, rows: base, move: move ?? from, from, to });
-        move = null;
-      }
-      if (k + 1 < steps.length) base += step.rows;
+      else if (to > from) rest(i, base, from, to);
+      base += step.rows;
+    }
+    // A scene that rests nowhere shows the level it ends at from its start, its picture where the original changes it.
+    if (steps.length && !rests.some((r) => r.scene === i)) {
+      move = null;
+      rest(i, base, start, until);
     }
   }
   return rests;
@@ -301,4 +324,111 @@ export function boardSkyOrigin(back: BoardScene | undefined, front: BoardScene |
   const facing = facingScene(back, front);
   const turn = facing ? bandTurn(sceneWidth(facing)!) : SKY_WIDTH;
   return skyYawOrigin(SKY_MIDDLE, turn);
+}
+
+/** What a stage's skies are laid from (`boardSkies`): its original's tables and pictures, and its sky's change. */
+export interface BoardStageSkies {
+  readonly main: Uint8Array;
+  readonly board: BoardSkies;
+  readonly tiles: readonly [Uint8Array, Uint8Array];
+  /** The road CPU's program holding the sky's rows (`skyRamp`). */
+  readonly road: Uint8Array;
+  readonly stage: number;
+  readonly end: number;
+  /** Its skies' names' start, `<original>-sky`. */
+  readonly name: string;
+  /** The road layer's palette at its ramp's first set and at its last. */
+  readonly palettes: readonly [readonly (readonly number[])[], readonly (readonly number[])[]];
+  /** Its last set's number, in its skies' names. */
+  readonly lastSet: number;
+  /** Where its ramp changes to its last set and over how many metres; none where it does not. */
+  readonly change: { readonly at: number; readonly metres: number } | null;
+  /** Its pixels' width over their height. */
+  readonly aspect: number;
+}
+
+/**
+ * A stage's skies, the JALECO board's ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): each
+ * plane's scene at each level it rests at (`planeRests`; K, 2026-12-16), named by its scene, its level and its ramp's
+ * set, with the ramp's first set and its last from where it changes; each change from where the original begins it
+ * over its length, those that overlap joined (`joinedChanges`). Laid by its course's stations and path: its knots, each
+ * laid into `bands` and named into `names`, and each Section's yaw origin, a sky facing where its facing band's picture
+ * is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
+ */
+export function boardSkies(stage: BoardStageSkies) {
+  const { main, board, end, change } = stage;
+  const planes = [0, 1] as const;
+  const scenes = planes.map((plane) => boardScenes(main, board, plane, stage.stage));
+  const rests = planes.map((plane) => planeRests(main, board, plane, stage.stage, end));
+  const changeAt = change && change.at < end ? change.at : Infinity;
+  // Each plane's scene and its level where a change begins at `p`, as the change leaves it.
+  const planeAt = (plane: Plane, p: number) => {
+    const rest = rests[plane]!.filter((r) => r.move <= p).at(-1);
+    if (!rest) return undefined;
+    const scene = scenes[plane]![rest.scene]!;
+    return {
+      index: rest.scene,
+      rows: rest.rows,
+      scene: rest.rows === 0 ? scene : { ...scene, y: scene.y + rest.rows },
+    };
+  };
+  const levelName = (rows: number) => (rows === 0 ? '' : rows > 0 ? `p${rows}` : `m${-rows}`);
+  const skyName = (p: number) => {
+    const [back, front] = [planeAt(0, p), planeAt(1, p)];
+    const set = p >= changeAt ? stage.lastSet : 0;
+    const part = (plane: typeof back) => (plane ? `${plane.index}${levelName(plane.rows)}` : 'none');
+    return { image: `${stage.name}-${stage.stage}-${part(back)}-${part(front)}-${set}`, back, front, set };
+  };
+  // Its changes, positions: each rest from the start of the move that reaches it, the ramp's change over its metres.
+  const changes = [
+    ...rests.flat().map((r) => ({ at: r.move, length: r.from - r.move, metres: 0 })),
+    ...(changeAt < end ? [{ at: changeAt, length: 0, metres: change!.metres }] : []),
+  ]
+    .filter((c) => c.at > 0 && c.at < end)
+    .sort((a, b) => a.at - b.at || a.length - b.length);
+  return (
+    { station, path }: { station(p: number): number; readonly path: CoursePath },
+    bands: SkyBandsReport,
+    names: Set<string>,
+  ) => {
+    // Each change's start and its stretch, metres: its positions' along the course, or its ramp's.
+    const shown = changes
+      .map((c) => ({ at: station(c.at), length: c.metres + station(c.at + c.length) - station(c.at), p: c.at }))
+      .map((c) => ({ ...c, sky: skyName(c.p) }))
+      .filter((c, k, all) => c.sky.image !== (k ? all[k - 1]!.sky : skyName(0)).image);
+    const joined = joinedChanges(
+      [skyName(0), ...shown.map((c) => c.sky)],
+      shown.map(({ at, length }) => ({ at, length })),
+    );
+    // Each knot facing where its facing band's picture, that plane's scene, is shown: the other plane's scene, a
+    // level, a set or a change of the ramp faces it no more.
+    const knots = pictureShown(
+      [
+        { s: 0, transition: 0, ...joined.colors[0]! },
+        ...joined.changes.map((c, k) => ({ s: c.at, transition: c.length, ...joined.colors[k + 1]! })),
+      ].filter((k, i, all) => i === 0 || k.image !== all[i - 1]!.image),
+      (k) => {
+        const facing = facingScene(k.back?.scene, k.front?.scene);
+        return facing ? `${facing.plane} ${facing.start}` : 'none';
+      },
+    );
+    for (const k of knots) {
+      names.add(k.image);
+      const palette = stage.palettes[k.set === 0 ? 0 : 1];
+      bands.lay(
+        k.image,
+        () => boardSky(main, board, stage.tiles, stage.road, palette, k.back?.scene, k.front?.scene),
+        stage.aspect,
+      );
+    }
+    // Each sky's yaw: its facing band faces its middle column where its picture is shown (`boardSkyOrigin`), turned
+    // as the road turns from there (Sky baking's rule 4).
+    const yawOf = (k: { readonly s: number }, s: number) => {
+      const knot = k as (typeof knots)[number];
+      const origin = boardSkyOrigin(knot.back?.scene, knot.front?.scene);
+      const turn = ((path.pose(s).heading - path.pose(knot.shown).heading) * 180) / Math.PI;
+      return micrometre(sectionYawOrigin(origin, turn));
+    };
+    return { knots, yawOf };
+  };
 }

@@ -13,18 +13,10 @@ import type { Material } from '../shared/road-surface.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { shadingNames } from '../shared/sprite-rules.js';
-import { micrometre } from '../shared/section-writing.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
-import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_WIDTH, skyYawOrigin } from '../shared/sky-baking.js';
+import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
-import {
-  faceHeight,
-  layBoardCourse,
-  PARTED,
-  partedStretches,
-  type BoardCourseRoads,
-  type BoardSkyKnot,
-} from '../jaleco/board-course.js';
+import { faceHeight, layBoardCourse, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-course.js';
 import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
   bigRunDescriptor,
@@ -44,7 +36,7 @@ import {
 } from './big-run-objects.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import { BIG_RUN_SKIES, STAGES } from './big-run-backgrounds.js';
-import { boardScenes, boardSky, sceneWidth, SKY_MIDDLE, type BoardScene } from '../jaleco/ms1-skies.js';
+import { boardSkies } from '../jaleco/ms1-skies.js';
 import {
   nearestLine,
   rowEntry,
@@ -79,7 +71,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 18;
+export const BIG_RUN_CONVERSION_VERSION = 19;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -407,34 +399,27 @@ export function bigRunCourses(set: RomSet) {
     const plain = objects.filter((o) => !notLaid(o));
     const unplaced = new Map<BigRunObject, NotPlacedReason>();
     const stripeOf = [stripes(programOf(1), 1), stripes(programOf(2), 2)] as const;
-    // Its skies: each plane's scene in force and the ramp's set, changing where a scene starts or the ramp's change
-    // begins (over its fade at the own car's top speed).
-    const scenes = ([0, 1] as const).map((plane) => boardScenes(main, BIG_RUN_SKIES, plane, stage));
-    const sceneAt = (plane: 0 | 1, p: number): BoardScene | undefined =>
-      [...scenes[plane]!].reverse().find((sc) => sc.start <= p);
+    // Its skies: the board's (`boardSkies`), its ramp's last set from where its change begins, where it changes its
+    // ramp's colors, over its fade at FADE_KMH.
     const skyRecord = skyChangeAt(main, stage);
     const [first, last] = SKY_ENTRIES;
-    const rampChanges =
-      skyRecord < end &&
-      Array.from(
-        { length: last - first + 1 },
-        (_, e) => palettes[0][1][first + e]!.join() !== palettes[1][1][first + e]!.join(),
-      ).some(Boolean);
-    const changeAt = rampChanges ? skyRecord : Infinity;
-    const skyChanges = [...new Set([0, ...scenes.flat().map((sc) => sc.start), ...(rampChanges ? [skyRecord] : [])])]
-      .filter((p) => p >= 0 && p < end)
-      .sort((a, b) => a - b);
-    const fade = (SKY_FADE_TICKS * TICK_SECONDS * FADE_KMH) / 3.6;
-    const skyName = (p: number) => {
-      const [back0, front] = [sceneAt(0, p), sceneAt(1, p)];
-      const set = p >= changeAt ? LAST_SKY_SET : 0;
-      return {
-        image: `big-run-sky-${stage}-${back0 ? scenes[0]!.indexOf(back0) : 'none'}-${front ? scenes[1]!.indexOf(front) : 'none'}-${set}`,
-        back: back0,
-        front,
-        set,
-      };
-    };
+    const rampChanges = Array.from(
+      { length: last - first + 1 },
+      (_, e) => palettes[0][1][first + e]!.join() !== palettes[1][1][first + e]!.join(),
+    ).some(Boolean);
+    const skiesOf = boardSkies({
+      main,
+      board: BIG_RUN_SKIES,
+      tiles,
+      road: programOf(2),
+      stage,
+      end,
+      name: 'big-run-sky',
+      palettes: [palettes[0][1], palettes[1][1]],
+      lastSet: LAST_SKY_SET,
+      change: rampChanges ? { at: skyRecord, metres: (SKY_FADE_TICKS * TICK_SECONDS * FADE_KMH) / 3.6 } : null,
+      aspect: PIXEL_ASPECT,
+    });
     // Its heights as laid, for its objects each at its own road's height.
     let own: ReturnType<typeof courseHeights> | undefined;
     let takes: ((p: number) => RoadNumber) | undefined;
@@ -509,37 +494,7 @@ export function bigRunCourses(set: RomSet) {
           return { run, colors, material };
         });
       },
-      skies: ({ station, path, back }) => {
-        const knots = skyChanges.map((p, i) => ({
-          s: i === 0 ? 0 : station(p),
-          p,
-          ...skyName(p),
-          transition: p === changeAt && i > 0 ? fade : 0,
-        }));
-        for (const k of knots) {
-          skies.add(k.image);
-          const palette = palettes[k.set === 0 ? 0 : 1][1];
-          skyBands.lay(
-            k.image,
-            () => boardSky(main, BIG_RUN_SKIES, tiles, programOf(2), palette, k.back, k.front),
-            PIXEL_ASPECT,
-          );
-        }
-        // Each sky's yaw: its facing plane, the back where it shows a picture, faces its middle column where the back's
-        // scene loads, turning its pixels a turn (`bandTurn`).
-        const headingAt = (p: number) => ((path.pose(station(p)).heading - path.pose(back).heading) * 180) / Math.PI;
-        const yawOf = (k: BoardSkyKnot, s: number) => {
-          const knot = k as (typeof knots)[number];
-          const loaded = knot.back ? headingAt(knot.back.start) : 0;
-          const facing = [knot.back, knot.front].map((scene) => scene && sceneWidth(scene)).find((w) => !!w);
-          const turn = facing ? bandTurn(facing) : SKY_WIDTH;
-          const origin = skyYawOrigin(SKY_MIDDLE + (turn / 360) * loaded, turn);
-          return micrometre(
-            sectionYawOrigin(origin, ((path.pose(s).heading - path.pose(back).heading) * 180) / Math.PI),
-          );
-        };
-        return { knots, yawOf };
-      },
+      skies: (context) => skiesOf(context, skyBands, skies),
       // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's top edge
       // over its road, its sprite drawn down from it (its foot its drawn height below), a unit up a screen pixel's
       // height over its width of a unit across, as its picture is drawn; at its own road's height, the course's where the
