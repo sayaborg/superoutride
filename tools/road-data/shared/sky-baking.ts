@@ -41,15 +41,32 @@ export const bandTurn = (width: number) => bandCopies(width) * width;
 export const bandScale = (width: number) => SKY_WIDTH / bandTurn(width);
 
 /**
- * A Section's sky's yaw origin, degrees: the course's, `origin`, and the road's turn from the course's start to the
- * Section's start, `turn` degrees, continued from Section to Section, so that the sky never jumps at a border; taken
- * by the sky's period only where it would leave the format's ±360°, which moves the picture by a whole width.
+ * A Section's sky's yaw origin, degrees: its picture's, `origin`, where its original shows it, and the road's turn from
+ * there to the Section's start, `turn` degrees, continued from Section to Section, so that the sky never jumps at a
+ * border; taken by the sky's period only where it would leave the format's ±360°, which moves the picture by a whole
+ * width.
  */
 export function sectionYawOrigin(origin: number, turn: number): number {
   let yaw = origin + turn;
   while (yaw > 360) yaw -= SKY_PERIOD;
   while (yaw < -360) yaw += SKY_PERIOD;
   return yaw;
+}
+
+/**
+ * Where each of a course's sky knots, in order along it, shows its picture (`picture`, its colors aside): its own
+ * place, `s`, or, where the knot before shows the same picture and only its colors change, that knot's, so that a
+ * picture faces once, where its original shows it, and goes on facing so (`sectionYawOrigin`).
+ */
+export function pictureShown<K extends { readonly s: number }>(
+  knots: readonly K[],
+  picture: (knot: K) => string,
+): (K & { readonly shown: number })[] {
+  let shown = 0;
+  return knots.map((k, i) => {
+    if (i === 0 || picture(k) !== picture(knots[i - 1]!)) shown = k.s;
+    return { ...k, shown };
+  });
 }
 
 /**

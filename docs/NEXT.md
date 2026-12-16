@@ -260,6 +260,17 @@ stage of breaking things.
 - BS-b, done: the old casting removed, the stage's cleanup: the image document's `shadow`, the recipe's `shadow: "board"`,
   the perspective baking (`tools/graphics/board-shadow.ts`) and the tools reading them.
 
+## Stage FV — The far view's one rule
+
+K's decisions of 2026-12-16: the far view is one picture at infinity in every original, turning by physics alone, and
+the design the most consistent ([Sky baking](original-road-data.md#sky-baking)'s five rules). TOP SPEED's and CHASE
+H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start (CHASE
+H.Q. conversion version 26, TOP SPEED's 31); only their Sections' sky yaw origins change. Moving BIG RUN's and CISCO
+HEAT's facing (`yawOf`) onto the shared `pictureShown` is a later small PR, after CHF-7 and BIG RUN's BX-4k.
+
+For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
+the city or the clouds ahead as the original shows them there, and no jump where only the colors change.
+
 ## Stage FS — The shadows at the pictures' feet
 
 K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one

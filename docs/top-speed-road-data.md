@@ -172,12 +172,13 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
 
 A course turns as its horizon band turns ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)):
 each record (128 − |c|) / 2 pixels of the band's 1,024 a turn, c its curve's class, none for a class of 0
-(`coursePieces`, `skyTurnPlan`). The main program's turn a frame is the class's complement to 0x8000 times the camera's
-advance over 2 (M 0x6156 to 0x6168), the band keeping 21 bits of its fraction (M 0x8A9E), and a record is 0x2000 of the
-advance ([research notes](research/top-speed.md#the-sky)). A positive class turns right: it moves the band left, as the
-scenery moves as the road turns right. The courses' classes run from 4 to 60, to 90 in D, their radii from 64.6 m
-to 117.8 m and 210.8 m. Each line's shift across in the road's picture is a replacement that cannot be avoided: the
-curves look otherwise.
+(`coursePieces`, `skyTurnPlan`): the road's sharpness, one picture a turn, not the sky's two ([Sky
+baking](original-road-data.md#sky-baking), rule 5). The main program's turn a frame is the class's complement to 0x8000
+times the camera's advance over 2 (M 0x6156 to 0x6168), the band keeping 21 bits of its fraction (M 0x8A9E), and a
+record is 0x2000 of the advance ([research notes](research/top-speed.md#the-sky)). A positive class turns right: it
+moves the band left, as the scenery moves as the road turns right. The courses' classes run from 4 to 60, to 90 in D,
+their radii from 64.6 m to 117.8 m and 210.8 m. Each line's shift across in the road's picture is a replacement that
+cannot be avoided: the curves look otherwise.
 
 ## Its road across
 
@@ -241,11 +242,13 @@ never set, so that it turns by its rows' scrolls alone: two bands of pictures ov
   horizon is the [farthest ground's color](original-road-data.md#the-color-below-a-skys-horizon).
 - **Their turns.** The horizon band turns by 128 less the curve's class as the car goes (M 0x6116 to 0x6178), a turn of
   its 1,024 pixels, and faces the sky. A cloud strip turns at its share of the horizon band's (M 0x8A6A to 0x8B66): a
-  whole cloud band 1/2, three strips 3/4, 1/2 and 1/4 from the top; the sky turns them all with the horizon band, as
-  one picture. Every band is laid with its picture's pixel 432 at the screen's middle as it is loaded (M 0x8DEE: its
-  columns from its column 32, the layer shown from its 16th pixel by MAME's description), at a stage's start and
-  wherever its picture changes: each band's middle. Each band and strip, 1,024 pixels, is laid two copies a turn at
-  0.734 its size ([Sky baking](original-road-data.md#sky-baking)), a strip's rows and its place below the horizon alike.
+  whole cloud band 1/2, three strips 3/4, 1/2 and 1/4 from the top; the sky turns them all with the horizon band, as one
+  picture. Every band is laid with its picture's pixel 432 at the screen's middle as it is loaded (M 0x8DEE: its columns
+  from its column 32, the layer shown from its 16th pixel by MAME's description), at a stage's start and wherever its
+  picture changes: each band's middle. The sky faces so there, from the start of each change of its pictures, its color
+  set's changes aside ([Sky baking](original-road-data.md#sky-baking), rule 4). Each band and strip, 1,024 pixels, is
+  laid two copies a turn at 0.734 its size ([Sky baking](original-road-data.md#sky-baking)), a strip's rows and its
+  place below the horizon alike.
 - **Their rows.** In steady driving the horizon band's last row lies one row below the road's first line (M 0x76B6 to
   0x777A), the cloud band's strips over it.
 - **Their colors.** A color set (1 to 10; set 0 is black, in tunnels) gives each band's four lines (M 0x86F4, 0x872A):

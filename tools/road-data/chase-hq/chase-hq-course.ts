@@ -26,7 +26,14 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
-import { bandTurn, SkyBandsReport, sectionYawOrigin, SKY_HORIZON, skyYawOrigin } from '../shared/sky-baking.js';
+import {
+  bandTurn,
+  SkyBandsReport,
+  pictureShown,
+  sectionYawOrigin,
+  SKY_HORIZON,
+  skyYawOrigin,
+} from '../shared/sky-baking.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
 import {
@@ -91,7 +98,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 25;
+export const CHASE_HQ_CONVERSION_VERSION = 26;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -471,12 +478,16 @@ export function chaseHqCourses(set: RomSet) {
     }
     counted.changes += recordChanges.length;
     const stretches = colorStretches(changes.colors, changes.changes, 0, length);
-    const skyKnots = changes.colors.map((c, i) => ({
-      s: i === 0 ? 0 : changes.changes[i - 1]!.at,
-      image: skyName(c.set, c.mode, c.scene),
-      transition: i === 0 ? 0 : changes.changes[i - 1]!.length,
-      sky: c,
-    }));
+    // Its sky's knots, each its picture (its far set's and mode's bands) facing where the original lays it (`SKY_MIDDLE`).
+    const skyKnots = pictureShown(
+      changes.colors.map((c, i) => ({
+        s: i === 0 ? 0 : changes.changes[i - 1]!.at,
+        image: skyName(c.set, c.mode, c.scene),
+        transition: i === 0 ? 0 : changes.changes[i - 1]!.length,
+        sky: c,
+      })),
+      (k) => `${k.sky.set} ${k.sky.mode}`,
+    );
     for (const k of skyKnots) {
       skies.add(k.image);
       skyBands.lay(k.image, () => chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1);
@@ -965,13 +976,18 @@ export function chaseHqCourses(set: RomSet) {
             frame,
           ),
         );
-        const turned = ((path.pose(span.from).heading - path.pose(back).heading) * 180) / Math.PI;
-        const yaw = micrometre(sectionYawOrigin(yawOrigin, turned));
         // Its environments: the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near
         // mouth's the inside's color and the far mouth's the sky in force there, each with its mouth's window.
         const skyAt = (s: number) => [...skyKnots].reverse().find((k) => k.s <= s + 1e-6)!;
         const within = (s: number) => tunnels.find((t) => s > t.entry.s + 1e-6 && s < t.exit.s - 1e-6);
-        const sky = (k: (typeof skyKnots)[number]) => ({ image: k.image, horizonY: SKY_HORIZON, yawOrigin: yaw });
+        // A knot's sky: its picture facing as where the original shows it, turned as the road turns from there.
+        const sky = (k: (typeof skyKnots)[number]) => ({
+          image: k.image,
+          horizonY: SKY_HORIZON,
+          yawOrigin: micrometre(
+            sectionYawOrigin(yawOrigin, ((path.pose(span.from).heading - path.pose(k.shown).heading) * 180) / Math.PI),
+          ),
+        });
         const windowOf = (mouth: (typeof things)[number]) => ({
           image: kept.windows.get(mouth.kind)!.name,
           lateral: mouth.lateral,

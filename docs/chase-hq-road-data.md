@@ -54,10 +54,11 @@ grids and the camera behind them (`cameraDistance`), as TURBO OUTRUN's leg is: 1
 
 A course turns as its far sky band turns ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)):
 each record its curve's size's word of the band's turn table (M 0x6332) over 8 pixels, of 768 a turn (`coursePieces`,
-`skyTurnPlan`). A positive curve turns right: run on `cpu-68000` with a curve forced each way, the sub program's road
-frame (S 0x6C2) bends the road ahead right for a positive curve, and at each fork the left branch begins bending left
-and the right one right. Each line's shift across in the road's picture is a replacement that cannot be avoided: the
-curves look otherwise.
+`skyTurnPlan`): the road's sharpness, one picture a turn, not the sky's two ([Sky
+baking](original-road-data.md#sky-baking), rule 5). A positive curve turns right: run on `cpu-68000` with a curve forced
+each way, the sub program's road frame (S 0x6C2) bends the road ahead right for a positive curve, and at each fork the
+left branch begins bending left and the right one right. Each line's shift across in the road's picture is a replacement
+that cannot be avoided: the curves look otherwise.
 
 ### Its heights
 
@@ -206,8 +207,11 @@ the second, the set between not shown. The road's bands and the ground beyond th
 over it (`colorStretches`, `stretchColor`), each place's colors its stretch's whatever the Section's or the bands' cuts.
 The original's screen stays a step short of each road color it steps to, its step written only while short of the
 target (M 0xF80); the course takes the table's colors.
-The original's bands' scrolls go back to 0 where a record sets a background again; the sky here keeps facing as the road
-turns. The nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies, 4.0 to 8.2 MB, stage 2 left the most.
+The original's bands' scrolls go back to 0 where a record sets a background again: the sky faces so, its column 175
+ahead, from the start of each change of its far set or background mode, its scene's and road palette's changes aside,
+and goes on where a record sets the same picture again ([Sky baking](original-road-data.md#sky-baking), rule 4). The
+nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies,
+4.0 to 8.2 MB, stage 2 left the most.
 
 ### Its start
 
