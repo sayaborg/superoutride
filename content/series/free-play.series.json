@@ -55,7 +55,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 15.8,
+          "density": 13,
           "path": "lane",
           "vehicles": [
             {
@@ -353,7 +353,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 26.6,
+          "density": 15.3,
           "path": "lane",
           "vehicles": [
             {
@@ -431,7 +431,7 @@
       "rankLimits": {},
       "traffic": [
         {
-          "density": 14.9,
+          "density": 12.4,
           "path": "lane",
           "vehicles": [
             {
