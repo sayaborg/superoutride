@@ -382,12 +382,17 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   stands from the road's middle, along the course's road past the corner on the side it turns to and along the street
   back on the other, across as the next object of its picture past it stands, and none stands within the course's
   limits. Where neither stands (STAGE 5's 185,732), the corner is a cross with nothing moved. Its objects stand at their
-  stations, its sky turns with the road; but around a crossing its buildings, pictures at least 4 m wide
-  (`BUILDING_METRES`), stand on its four blocks (CHF-10): each on its own street, the one it comes on before the corner
-  and the one it takes after, at its own place, but no nearer the crossing than the other street's carriageway (its
-  lanes' outer edges) and than the building before it on its side, and the nearest the crossing on each side at that
-  edge, its block's corner. A T's street ahead is not drawn, so nothing past its corner is moved by it. 204 are
-  moved: STAGE 1's 17, STAGE 2's 60, STAGE 3's 90, STAGE 4's 25 and STAGE 5's 12. Its tables' own jumps, STAGE 1's two of 10° at 147,760 and 155,760 among
+  stations, its sky turns with the road; but around a crossing its objects keep the original's blocks (CHF-11b). The
+  original crosses its streets at 90°, its crossing street a band of kind 22 records across its road, the last starting
+  at the corner (624 positions, 10.1 m, where a record before it is one; 312 at STAGE 1's three corners and STAGE 2's
+  92,476); we cross at 45°. Each object before the corner keeps how far along its street it stands from the band's near
+  edge, set as far from the near edge of the street taken's carriageway (its lanes' outer edges) where the line of its
+  picture's middle meets it; each after the corner, as far from the band's far edge and the far edge of the street
+  left's carriageway. One block, one mapping, for every object, buildings and small alike: the blocks of 45° open and
+  those of 135° close up, as the 45° draws them; one set past the corner on its own street's line stands on that line.
+  It moves those within its street's drawn halves (to 200 m, or halfway to the next corner), so where they end the
+  shift stops (14.6 m at the median). Its arrow boards and a T's row stand as above, and nothing after a T moves.
+  2,682 objects are moved: STAGE 1's 242, STAGE 2's 707, STAGE 3's 1,218, STAGE 4's 358 and STAGE 5's 157. Its tables' own jumps, STAGE 1's two of 10° at 147,760 and 155,760 among
   them, are laid as its tables give them. All 29 are laid: STAGE 1's 3, STAGE 2's 8, STAGE 3's 12, STAGE 4's 4 and
   STAGE 5's 2.
 - **Its lanes** are its most common picture's ([its road across](#its-road-across)) over its two roads, each at its
