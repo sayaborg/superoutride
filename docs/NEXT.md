@@ -135,7 +135,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial)'s OL-3, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-8a to WE-8c, then K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s AP-2 awaits K's decision on main, after the road not taken test's PR; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
+Next PR: [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close-trial)'s OL-3, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage JT](#stage-jt--things-baked-together-apart) awaits K's DEV check; [Stage CHF](#stage-chf--cisco-heats-two-heights-faces-and-open-edges) awaits K's DEV check; [Stage CHP](#stage-chp--cisco-heats-pen-0-by-its-shadow-flag) awaits K's DEV check; [Stage WE](#stage-we--wec-le-mans-24)'s WE-8a to WE-8c, then K's DEV check, then WE-7 by K's word; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check; [Stage SW](#stage-sw--stripes-and-widths-as-the-roms-place-them) awaits K's DEV check; [Stage GP](#stage-gp--the-originals-pictures-as-their-roms-draw-them) awaits K's DEV check; [Stage CHS](#stage-chs--cisco-heats-strips-against-the-original) awaits K's DEV check; [Stage PA](#stage-pa--objects-over-another-passages-road) awaits K's DEV check; [Stage RW](#stage-rw--the-scale-across-by-lane-and-track) awaits K's DEV check; [Stage RO](#stage-ro--rendezvous-in-outrun-on-outruns-roads) awaits K's DEV check; [Stage SM](#stage-sm--standing-marker-and-messages) awaits K's DEV check; [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun) awaits K's DEV check and K's decision on RV-5's report; [Stage AT](#stage-at--the-attract-demo-remade) awaits K's device check; [Stage RC](#stage-rc--one-recovery) and
 [Stage AD](#stage-ad--three-driver-roles-and-lighter-driving) are made and await K's DEV check and K's choice of the
 replanning interval (AD-5's reports); in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
@@ -1445,7 +1445,7 @@ four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). 
 - RV-5's report, K to decide the fix: with traffic the player's run driver ran out of time in COCONUT BEACH's fork
   piece on OUTRUN's roads too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage
   RS), more often with the rivals; the RENDEZVOUS-only start road's numbers left with it (Stage RO). To be measured
-  again on OUTRUN's roads with the rivals once AP-2 is in.
+  again on OUTRUN's roads with the rivals, now that AP-2 is in main.
 - Provisional, K to set in DEV: the name; the appearances' points, offsets and closing speed, stage 1's place
   (`coconut-beach` lane `e`, 1130 m in) (Stage RO); stage 5's order; the
   motorcycles in its traffic and their share (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the
@@ -1586,8 +1586,8 @@ touches (its brake lights flicker).
     line runs close beside objects off the road. K decides it in the next step.
   - On RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slides off the line into the wall (on main a rival
     recovers there twice), perhaps from the grades (estimate). It is looked at again after GG-4.
-  - GHOST RIDERS' clock margin (GR-4) and RENDEZVOUS' running out of time (RV-5) are looked at again once AP-2 is in
-    main.
+  - GHOST RIDERS' clock margin (GR-4) and RENDEZVOUS' running out of time (RV-5) are looked at again, now that AP-2 is
+    in main (since 2026-12-02; K, 2026-12-16).
 
 ## Stage C4M — The Corvette C4 of 1984 from K's model
 
