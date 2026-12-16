@@ -158,7 +158,7 @@ kinetic energy: with the response matrix `K`, impulses `lambda >= 0` and final c
 remains the suspension force. The stop is deterministic and allocates nothing. It returns, as an observation, the
 kinetic energy it took, `sum(lambda*c) - lambda*K*lambda/2` with the rates `c` before it; vehicle state's
 `bumpStopWork` sums it over the update's substeps and both axles (0 for a held or placed vehicle and after a recovery),
-and the race copies it into the competitor observation's `rubs.bottom` ([Puffs](tire-puffs.md#throwing)). Nothing in
+and the race copies it into the competitor observation's `rubs.bottom` ([Puffs](puffs.md#throwing)). Nothing in
 the physics reads it.
 
 Contact mechanics never distinguishes stations by identity. Each contact's wheel direction is the body

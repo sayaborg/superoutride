@@ -3,7 +3,7 @@ import { IndexedPattern } from './indexed-image.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from './sprite.js';
 
 /**
- * The puffs' pictures ([Tire puffs](../../docs/tire-puffs.md#pictures)), baked when the game loads from a kind's values
+ * The puffs' pictures ([Puffs](../../docs/puffs.md#pictures)), baked when the game loads from a kind's values
  * and drawn as any course image is. One puff is a cluster of particles released at once, which neither multiply nor
  * vanish and spread in a bell (a normal distribution). Each kind draws its particles once, `particles` points of a unit
  * two-dimensional normal distribution from its own seed, and its size of diameter `d` places the same points `σ = d/4`

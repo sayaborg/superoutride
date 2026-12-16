@@ -145,7 +145,7 @@ export function createCourseScene(
       camera: CameraState,
       /** Every other vehicle's picture, its shadow place included. */
       vehicles: readonly CourseSprite[],
-      /** The other pictures: the tire puffs'. */
+      /** The other pictures: the puffs'. */
       pictures: readonly CourseSprite[],
       /** The race's knocked movable objects; every other movable placement stands. */
       knocked: readonly KnockedObjectObservation[],

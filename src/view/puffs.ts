@@ -58,7 +58,7 @@ interface PuffScene {
 }
 
 /**
- * The puffs vehicles throw ([Tire puffs](../../docs/tire-puffs.md)), owned by the observer like its vehicle sprites.
+ * The puffs vehicles throw ([Puffs](../../docs/puffs.md)), owned by the observer like its vehicle sprites.
  * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
  * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground and rubbing on
  * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground the touching side
@@ -67,7 +67,7 @@ interface PuffScene {
  * of the pictures baked from its kind's record.
  * It draws no randomness.
  */
-export function createTirePuffs(
+export function createPuffs(
   puffs: CompiledPuffs,
   vehicles: readonly CompiledVehicleDefinition[],
   records: () => PuffDocument = () => puffs.source,

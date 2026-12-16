@@ -131,7 +131,7 @@ their bottom edge (the default anchor). Each picture is written as a source with
 `content/sprite-sources/<name>.png` and `.json`, and imported as a course image; replacing a source with another image
 of the same name and size and running its command replaces the picture without touching a course.
 
-The [puffs](tire-puffs.md#pictures)' pictures are not drawn here: the game bakes them in memory when it loads, from the
+The [puffs](puffs.md#pictures)' pictures are not drawn here: the game bakes them in memory when it loads, from the
 puff document's values, in a look of their own: clusters of square dots of one color, with no outline, shading or
 shadow, opaque, standing on the middle of their bottom edge. Each kind's particles are the same
 seeded points of a normal distribution at every size, spread `σ = d/4` for a picture of diameter `d`, as wide and as tall

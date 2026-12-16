@@ -367,7 +367,7 @@ and contacts all use it. In the step a vehicle pushes a movable object it is kno
 opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
 `tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Flying, it is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
-one flight every flying point takes ([Flight](tire-puffs.md#flight)); walls, limits and other objects do not act on it.
+one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it.
 In the step its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
 race publishes each knocked object's Section, placement index, state (flying or landed) and place: its route position
 and height while flying, and once landed the Section and Section coordinates it lies at.

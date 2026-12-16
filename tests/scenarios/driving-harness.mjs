@@ -16,7 +16,7 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createRaceSprites } from '../../src/view/race-sprites.js';
 import { loadContactExplosion } from '../../src/content/contact-explosion-pictures.js';
 import { explosionShowsVehicle } from '../../src/view/contact-explosion-sprites.js';
-import { createTirePuffs, PUFF_LIMIT } from '../../src/view/tire-puffs.js';
+import { createPuffs, PUFF_LIMIT } from '../../src/view/puffs.js';
 import { loadPuffs } from '../../src/content/puff-catalog.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
@@ -260,7 +260,7 @@ export async function runScenario({ course }, scenario) {
     explosionShowsVehicle(explosion.script, response),
   );
   // The puffs advance every fixed step as the run's do, and are drawn with the other vehicles.
-  const puffs = createTirePuffs(puffDocument, definitions.vehicles);
+  const puffs = createPuffs(puffDocument, definitions.vehicles);
   const digest = createHash('sha256');
   const evidence = {
     outsideDomain: false,
