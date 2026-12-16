@@ -34,6 +34,7 @@ import {
   NOT_MET_ON_ROAD_2,
   objectZoom,
   NOT_MET_PRIORITY_ON_ROAD_2,
+  objectDrawing,
   objectPriority,
   ownCarPoint,
   ownCarUnits,
@@ -78,7 +79,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 16;
+export const BIG_RUN_CONVERSION_VERSION = 17;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -263,7 +264,7 @@ export function bigRunCourses(set: RomSet) {
   const [zoomAcross, zoomDown] = [zoom >> 8, zoom & 0xff];
   const scalesOf = (o: BigRunObject) => {
     const d = bigRunDescriptor(main, o.descriptor);
-    const drawn = objectZoom(main, o.flags, zoom);
+    const drawn = objectZoom(main, o, zoom);
     return {
       across: (d.xScale / 128) * (drawn.across / zoomAcross),
       down: (d.yScale / 128) * (drawn.down / zoomDown),
@@ -279,10 +280,17 @@ export function bigRunCourses(set: RomSet) {
   // An object's sprite's width, units across.
   const widthUnits = (o: BigRunObject) =>
     bigRunDescriptor(main, o.descriptor).across * SPRITE_TILE * spritePixelUnits(main) * scalesOf(o).across;
-  // Each stage's objects its course lays (before its end, none the program moves or picks: `notLaid`).
-  // Why an object is not placed where it is not: moved or picked by the program (its kind). One of its own height rule
-  // (bit 15) is placed as any other, its height all shrunk with the road's.
-  const notLaid = (o: BigRunObject): NotPlacedReason | null => (o.face || o.kind === 0 ? null : 'moving');
+  // Each stage's objects its course lays (before its end, each the program draws where its record puts it: `notLaid`).
+  // Why an object is not placed where it is not: moved by the program, or a picture drawn far off in place of the
+  // pieces near at its place, which are placed (`objectDrawing`). A picture its kind's routine picks stands as its
+  // first, one that breaks where the car meets it as it stands. One of its own height or lateral rule (bit 15) is placed
+  // as any other, its height and lateral all shrunk with the road's, as the program draws them where the car meets it.
+  const drawing = objectDrawing(main);
+  const notLaid = (o: BigRunObject): NotPlacedReason | null => {
+    if (o.face) return null;
+    const d = drawing(o);
+    return d === 'moves' ? 'moving' : d === 'far' ? 'effect' : null;
+  };
   const laid = stages.map(({ stage, end }) =>
     bigRunObjects(main, stage).filter((o) => !notLaid(o) && o.position < end),
   );
@@ -393,8 +401,8 @@ export function bigRunCourses(set: RomSet) {
     const profiles = [bigRunProfile(road1.profile, end), bigRunProfile(road2.profile, end)] as const;
     // A road's palette, its layer's (road 1 the first road CPU's), by its stage and sky's set.
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
-    // Its objects: those of kind 0, a picture standing where it is put, up to its end; the others, which the program
-    // moves or picks, are not placed (counted).
+    // Its objects up to its end: those the program draws where their records put them; the others (`notLaid`) are not
+    // placed (counted).
     const objects = bigRunObjects(main, stage).filter((o) => o.position < end);
     const plain = objects.filter((o) => !notLaid(o));
     const unplaced = new Map<BigRunObject, NotPlacedReason>();

@@ -1752,14 +1752,14 @@ each reason (`notPlaced`). A record is counted as the program reads it: the piec
 are each placed. `accountRow` makes a row and refuses, as the conversion's fault (an `Error`), one whose `records` is not
 `placed` and its `notPlaced` together, or one with a reason not among these six, which every original shares:
 
-| Reason       | The records                                                                   |
-| ------------ | ----------------------------------------------------------------------------- |
-| `off-course` | lie off the course: past a stage's end, on a road not taken, above the road   |
-| `moving`     | move, and are traffic's or rivals', not the course's                          |
-| `effect`     | are a screen effect the board makes and no course holds (a palette's cycling) |
-| `hud`        | are what the screen shows over the race: text, gauges                         |
-| `empty`      | are pictures that draw nothing                                                |
-| `unread`     | are read by the original and by no part of the conversion                     |
+| Reason       | The records                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `off-course` | lie off the course: past a stage's end, on a road not taken, above the road                                                    |
+| `moving`     | move, and are traffic's or rivals', not the course's                                                                           |
+| `effect`     | are a screen effect the board makes and no course holds (a palette's cycling, a picture drawn far in place of the pieces near) |
+| `hud`        | are what the screen shows over the race: text, gauges                                                                          |
+| `empty`      | are pictures that draw nothing                                                                                                 |
+| `unread`     | are read by the original and by no part of the conversion                                                                      |
 
 A record no reason fits, that the original's program gives none for, is `unread`, as is every record of a table the
 conversion does not read at all. Each original's chapter names the tables its account holds, with where they are read,

@@ -276,8 +276,14 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
   and 13 00 without bit 15 half its descriptor's size, so the roadside people (STARTING RUN's spectators 0x738,
   VICTORY RUN's 0x174C, SPECIAL STAGE 3's 0x17F4) stand on the road instead of sinking half into it; its body and box
   at that size. Conversion version 16; racing lines solved again.
+- BX-4n, done: every object the program draws where its record puts it is placed, by how its +6 is read
+  (`objectDrawing`, [research](research/big-run.md#its-objects)): the pieces seen near (flags' bit 6), the pictures a
+  kind's routine picks by the clock (as their first) or that break where the car meets them (as they stand), +6 0x78 or
+  more and the records without bit 11; the pictures seen far in place of the pieces near (`effect`) and the kinds the
+  program moves (`moving`) are not. About 1,840 more objects. Conversion version 17; racing lines solved again.
 
-What remains is K's DEV check: the people at STARTING RUN's start and goal, VICTORY RUN's 0x174C and SPECIAL STAGE 3's
+What remains is K's DEV check: STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
+of 0x990 from 291,400; the people at STARTING RUN's start and goal, VICTORY RUN's 0x174C and SPECIAL STAGE 3's
 0x17F4 standing on the road at half their former size; the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's
 0x13A4 from 174,500 to 187,600, and 0x0750's crowd, whose color 0 lies under their feet like a shadow).
