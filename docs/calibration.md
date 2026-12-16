@@ -391,14 +391,15 @@ basis: they are the implementer's provisional values, for K to set with DEV's PU
 | spray | 20               | 0.1               | −1.0      | 0.5                   | 1.0         | 1.0           | 40          | 2           | ground's |
 | dust  | 30               | 0.15              | −0.3      | 0.6                   | 1.2         | 2.0           | 60          | 2           | ground's |
 | flame | 0                | 0.05              | 0.5       | 0.4                   | 0           | 0.1           | 40          | 2           | 0xFF8020 |
-| spark | 0                | 1                 | −9.8      | 0.25                  | 4           | 0.25          | 12          | 2           | 0xFFC040 |
+| spark | 4                | 0.4               | −1.0      | 0.25                  | 3           | 1.0           | 12          | 2           | 0xFFE000 |
 
 Smoke particles are held by the air almost at once and rise slowly with their heat. Spray is drops of about 0.1–0.2 mm:
 their Stokes response time is about 0.03–0.12 s and their terminal speed about 0.3–0.7 m/s, the larger the faster; at
 30 m/s and φ = 20° a drop rises to about 0.8 m in 0.24 s and would reach the road at about 1.15 s, after its 1.0 s life.
 Dust is fine and settles slowly. A flame does not spread (one size) and lives about 0.1 s; the air leaves it behind a
-moving vehicle within its 0.05 s response. Sparks are few particles the air hardly catches (τ = 1 s, so gravity pulls
-them, `riseMps = −g τ`), spreading fast and living 0.25 s; thrown at rest on the road, they lie on it as they spread.
+moving vehicle within its 0.05 s response. A spark is one motion in three parts (K, 2026-12-16): few particles burst
+apart (3 m/s), thrown from a bottoming body at 40 m/s turned 4° up they rise in an arc to about 0.6 m in about 0.5 s
+as the air (τ = 0.4 s) takes their speed, then drift down at 1 m/s, a loud yellow, for 1 s.
 
 Per surface material and touching side, the lost work per puff:
 

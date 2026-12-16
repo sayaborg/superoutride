@@ -1978,7 +1978,9 @@ move), `F = max(0, m(ω²x + 2ζωv))`; `v` is how fast the overlap grows: the v
 the line's slope times the vehicle's speed along the road, since a slanted line closes on a vehicle driving along it.
 Friction along the road's horizontal tangent opposes the vehicle's speed along the road with magnitude
 `min(barrierFriction × F, m × |v_along| / step)`, never reversing that speed within the step. No vertical force or moment
-arises and height is not compared.
+arises and height is not compared. The friction's work on a solid wall alone is the body's rubbing
+([Puffs](puffs.md#throwing)): a wall is a thing in the course, while a course limit, the Route's ends and a seam's steps
+are lines of its rules.
 
 The Route's ends are course limits across the road too (K, 2026-11-12): its start keeps vehicles after it and its
 terminal, the end of a Section no Link leaves, before it (a circuit has none). Each acts as a side limit does, turned

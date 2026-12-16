@@ -61,8 +61,8 @@ interface PuffScene {
  * The puffs vehicles throw ([Puffs](../../docs/puffs.md)), owned by the observer like its vehicle sprites.
  * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
  * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground and rubbing on
- * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground the touching side
- * wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
+ * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground and on a wall the
+ * touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
  * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color,
  * of the pictures baked from its kind's record.
  * It draws no randomness.
@@ -199,20 +199,46 @@ export function createPuffs(
         );
       }
     }
-    // The body: bottoming at its rear end's middle, rubbing a wall at its rear corner on the wall's side, each left
-    // behind at rest on the road.
-    const body = (carried: 'bottom' | 'wall', work: number, lateral: number) => {
+    // The body: bottoming at its rear end's middle on the ground, rubbing a wall at its rear corner on the wall's side,
+    // each thrown from the road's height with the body's velocity over the ground, turned `releaseDegrees` up, as the
+    // tread's is. What flies is the rubbed face's: the ground's where it bottoms, and a wall, which has no material, is
+    // hard, so the body wears on it.
+    const speed = Math.hypot(actor.longitudinalSpeed, actor.lateralSpeed);
+    const body = (
+      carried: 'bottom' | 'wall',
+      work: number,
+      lateral: number,
+      rubbed: (x: number, z: number) => { readonly soft: boolean; readonly record: PuffThrowRecord } | null,
+    ) => {
       const x = atX(rearEnd, lateral),
         z = atZ(rearEnd, lateral);
-      const ground = wearing(actor, scene, x, z, 'body');
-      if (!ground) return;
-      state[carried] += work / ground.record.joulesPerPuff;
-      const color = ground.soft ? null : (document.kinds[ground.record.kind]!.color ?? null);
+      const face = rubbed(x, z);
+      if (!face) return;
+      state[carried] += work / face.record.joulesPerPuff;
+      const kind = document.kinds[face.record.kind]!;
+      const color = face.soft ? null : (kind.color ?? null);
+      const release = (kind.releaseDegrees * Math.PI) / 180;
+      const along = actor.longitudinalSpeed * Math.cos(release),
+        across = actor.lateralSpeed * Math.cos(release);
       for (; state[carried] >= 1; state[carried] -= 1)
-        throwAt(actor, scene, ground.record.kind, color, x, z, 0, 0, 0, 0);
+        throwAt(
+          actor,
+          scene,
+          face.record.kind,
+          color,
+          x,
+          z,
+          0,
+          sinYaw * along + cosYaw * across,
+          speed * Math.sin(release),
+          cosYaw * along - sinYaw * across,
+        );
     };
-    body('bottom', actor.rubs.bottom, 0);
-    body('wall', actor.rubs.wall, (actor.rubs.wallSide * vehicle.overallWidth) / 2);
+    body('bottom', actor.rubs.bottom, 0, (x, z) => wearing(actor, scene, x, z, 'body'));
+    body('wall', actor.rubs.wall, (actor.rubs.wallSide * vehicle.overallWidth) / 2, () => ({
+      soft: false,
+      record: document.sides.body,
+    }));
   };
 
   /** One puff of `event`'s kind from `actor`: at its rear end's middle, its rear wheel's radius up, with its velocity. */
