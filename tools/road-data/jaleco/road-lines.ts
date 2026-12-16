@@ -4,7 +4,8 @@
  * road picture across.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import type { Paint, RoadPicture } from '../shared/two-roads.js';
+import { LANE_METRES } from '../shared/shared-constants.js';
+import { lanesOverTwoRoads, paintAt, type Paint, type RoadPicture } from '../shared/two-roads.js';
 import { CLEAR_PEN } from './ms1-tiles.js';
 
 /** A road ROM line: 1,024 pixels at 4 bits, the left pixel of a byte its high nibble, its centre at pixel edge 512. */
@@ -88,3 +89,17 @@ export function paintedRuns(runs: readonly PenRun[]): PaintedRun[] {
 /** A line's road picture across from its centre (`RoadPicture`): its painted runs' edges, the ground's and clear's outside. */
 export const roadPictureOf = (runs: readonly PaintedRun[]): RoadPicture =>
   runs.slice(1).map((r) => ({ at: r.from, right: r.paint === 'clear' ? 'outside' : r.paint }));
+
+/**
+ * A unit across of a public road of picture `picture`, metres ([4. Length and
+ * time](../../../docs/original-road-data.md#4-length-and-time)): of the lanes between its lines' middles, the one nearest
+ * its middle is `LANE_METRES`. Where its middle lies on a line (CISCO HEAT), the lane beside it, from that line's middle
+ * to the next's (`lanesOverTwoRoads`' `line`); where it lies within a lane (BIG RUN), that lane, between the lines either
+ * side of it. Fails where the picture has no line on the lane's other side.
+ */
+export function metresAcross(picture: RoadPicture): number {
+  const { line } = lanesOverTwoRoads(picture);
+  if (paintAt(picture, 0) === 'line') return LANE_METRES / line;
+  if (paintAt(picture, -line) !== 'line') throw romDiffers('A road picture has no line left of its middle lane');
+  return LANE_METRES / (2 * line);
+}
