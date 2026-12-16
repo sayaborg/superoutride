@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readCourseDocument } from '../../src/course/course-document.ts';
 import { layRoad } from '../../tools/road-data/shared/road-layout.ts';
 import { micrometre } from '../../tools/road-data/shared/section-writing.ts';
+import { VERTICAL_RULES } from '../../tools/road-data/shared/shared-constants.ts';
 
 /** A straight road of 600 m, two lanes either side of P, cut where a tunnel's limits begin and end (200 m, 400 m). */
 const ROAD = { left: -3.6, right: 3.6 };
@@ -57,6 +58,7 @@ const layout = (section = parts) => ({
   cuts: [200, 400],
   reach: 10,
   road: { bends: [], kinks: [] },
+  ...VERTICAL_RULES.outrun,
   grids: {
     origin: { s: 190, lateral: 0 },
     originals: { car: { places: [{ ahead: 0, right: 0 }] } },
