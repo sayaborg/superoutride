@@ -19,7 +19,8 @@ const piece = (start, end, left, right, color, leftEnd = left, rightEnd = right)
 const whole = (ground) => [{ ground, start: 0, end: ground.length, lateralOrigin: 0 }];
 function row(intervals, { s = 4, l = -4, stepL = 0.25, count = 32 } = {}) {
   const pixels = new Uint16Array(count).fill(BG);
-  const laterals = Float64Array.from({ length: count }, (_, i) => l + i * stepL);
+  // Pixel i at lateral l + i × stepL.
+  const laterals = { first: 0, k: 1, times: stepL, minus: stepL / 2 - l, over: 1 };
   createStripGroundSampler(intervals).sampleSpan(pixels, 0, count, s, laterals, 0, createStripRenderMetrics());
   return pixels;
 }

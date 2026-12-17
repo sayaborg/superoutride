@@ -19,7 +19,7 @@ import { SoftwareSurface } from '../../src/view/software-surface.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { linearToRgb555, rgb555LinearChannel } from '../../src/image/image-filter.js';
-import { createStripRenderMetrics } from '../../src/view/strip-ground-sampler.js';
+import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
 
 // OUTRUN A with the fork's GATEWAY sky changing over 1000 m from its knot, past its Section's end, and a color pair over
 // the road's whole width from 100 m to 400 m into the change.
@@ -171,7 +171,7 @@ test("a color pair mixes in linear light by the change's share at each row's sta
     const pixels = new Uint16Array(1);
     // A row's point mixes by the share at its own station, near or far.
     for (const depth of [0, 150]) {
-      visual.ground.sampleSpan(pixels, 0, 1, knot + along, Float64Array.of(0), depth, stats);
+      visual.ground.sampleSpan(pixels, 0, 1, knot + along, pointLaterals(0), depth, stats);
       const mixed = linearToRgb555(...from.map((c, i) => c + p * (to[i] - c)));
       assert.equal(pixels[0], mixed, `the road at ${along} m (${depth} m ahead)`);
     }

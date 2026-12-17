@@ -11,7 +11,7 @@ import { routeOccurrenceAt, sectionStations, type CourseLayout, type PlacedSecti
 import { routeS } from '../../src/course/course-route.js';
 import { createRouteSkies } from '../../src/view/route-sky.js';
 import { createRouteGroundSampler } from '../../src/view/course-route-visual-readers.js';
-import { createStripRenderMetrics } from '../../src/view/strip-ground-sampler.js';
+import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
 
 /**
  * The ground and the walls as the game's Strips declare them, each resolved slab drawn as it is: the ground's cross
@@ -209,7 +209,7 @@ function routeMix(layout: CourseLayout) {
               : 0;
           // A pixel the game leaves unwritten is transparent.
           pixel[0] = 0xffff;
-          sampler.sampleSpan(pixel, 0, 1, station, Float64Array.of(l - origin), 0, stats);
+          sampler.sampleSpan(pixel, 0, 1, station, pointLaterals(l - origin), 0, stats);
           return { color: pixel[0] === 0xffff ? null : rgb555Bytes(pixel[0]!), left, right };
         }),
       };

@@ -30,7 +30,7 @@ interface WallRow {
 /** A renderer's wall scratch: one column of pixels and their heights, and the measurements. */
 export interface WallWorkspace {
   column: Uint16Array;
-  heights: Float64Array;
+  readonly heights: { first: number; k: number; times: number; minus: number; over: number };
   readonly strips: StripRenderMetrics;
   wallPixels: number;
 }
@@ -66,14 +66,15 @@ export function drawWallColumn(
     y1 = Math.min(target.height - 1, Math.ceil(Math.max(above, below)) + 1);
   if (x1 < x0 || y1 < y0) return x;
   const count = y1 - y0 + 1;
-  if (workspace.column.length < count) {
-    workspace.column = new Uint16Array(target.height);
-    workspace.heights = new Float64Array(target.height);
-  }
+  if (workspace.column.length < count) workspace.column = new Uint16Array(target.height);
   const column = workspace.column,
     heights = workspace.heights;
   column.fill(UNWRITTEN, 0, count);
-  for (let i = 0; i < count; i++) heights[i] = (ground - pixelCentre(y0 + i, k)) / scale;
+  // Pixel i's height, `(ground − pixelCentre(y0 + i)) / scale`, as a lateral.
+  heights.first = y0;
+  heights.k = k;
+  heights.minus = -ground;
+  heights.over = scale;
   wall.color.sampleSpan(column, 0, count, row.s, heights, row.d, workspace.strips);
   for (let i = 0; i < count; i++) {
     const color = column[i]!;
