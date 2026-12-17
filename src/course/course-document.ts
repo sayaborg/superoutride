@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 65;
+export const COURSE_DOCUMENT_VERSION = 66;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -184,13 +184,27 @@ export interface SpriteBodyPartDocument {
 }
 /**
  * How a movable body moves: its `mass` (kg), the elevation `launchDegrees` (0 or more, under 90) at which a hit throws
- * it, and the pieces it flies as once hit (`knocked`, one or more), each the sprite images it shows while flying and
- * once landed, drawn in the placement's palette: one piece is the object thrown whole, more the object broken.
+ * it, the vehicle coming near that starts it moving by itself (`near`, null: none does), and the pieces it flies as
+ * once hit (`knocked`, one or more), each the sprite images it shows while flying and once landed, drawn in the
+ * placement's palette: one piece is the object thrown whole, more the object broken. A near start moves its first.
  */
 export interface MovableBodyDocument {
   readonly mass: number;
   readonly launchDegrees: number;
+  readonly near: NearStartDocument | null;
   readonly knocked: readonly KnockedPieceDocument[];
+}
+
+/**
+ * A movable body's start by itself: when a vehicle comes `meters` or less before it along the Route, it sets off at
+ * the speeds `along` the road, `across` it (in the lateral's direction) and `up`, m/s. Started upward, it flies
+ * under gravity and lands; started level, it keeps its height over the road ([Points](../../docs/puffs.md#points)).
+ */
+export interface NearStartDocument {
+  readonly meters: number;
+  readonly along: number;
+  readonly across: number;
+  readonly up: number;
 }
 
 /** A knocked piece's sprite images: while it flies and once it has landed. */
@@ -660,7 +674,7 @@ function bodyPart(value: unknown, path: string): SpriteBodyPartDocument {
   });
 }
 function movableBody(value: unknown, path: string): MovableBodyDocument {
-  const m = readRecord(value, path, ['mass', 'launchDegrees', 'knocked']);
+  const m = readRecord(value, path, ['mass', 'launchDegrees', 'near', 'knocked']);
   return Object.freeze({
     mass: readNumber(m.mass, `${path}/mass`, {
       min: 0,
@@ -668,6 +682,7 @@ function movableBody(value: unknown, path: string): MovableBodyDocument {
       exclusiveMin: true,
     }),
     launchDegrees: readNumber(m.launchDegrees, `${path}/launchDegrees`, { min: 0, max: 90, exclusiveMax: true }),
+    near: m.near === null ? null : nearStart(m.near, `${path}/near`),
     knocked: readArray(
       m.knocked,
       `${path}/knocked`,
@@ -680,6 +695,16 @@ function movableBody(value: unknown, path: string): MovableBodyDocument {
       },
       { min: 1, max: COURSE_DOCUMENT_LIMITS.objectPieces },
     ),
+  });
+}
+function nearStart(value: unknown, path: string): NearStartDocument {
+  const n = readRecord(value, path, ['meters', 'along', 'across', 'up']);
+  const speed = { min: -COURSE_DOCUMENT_LIMITS.objectSpeedMps, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps };
+  return Object.freeze({
+    meters: readNumber(n.meters, `${path}/meters`, { min: 0, max: COURSE_DOCUMENT_LIMITS.objectNearMeters }),
+    along: readNumber(n.along, `${path}/along`, speed),
+    across: readNumber(n.across, `${path}/across`, speed),
+    up: readNumber(n.up, `${path}/up`, { min: 0, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps }),
   });
 }
 function wallStrip(value: unknown, path: string): WallStripDocument {

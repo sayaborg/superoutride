@@ -41,7 +41,8 @@ export const micrometre = (value: number) =>
  * `groundOffset` up, to the micrometre, its body one part `body` metres across on its lateral, its parts (each its
  * middle `across` metres right of its lateral and its width) or none (null), shown on every route. A thing its
  * original throws or breaks when hit (`knocked`, its pieces' pictures) has a movable body, one part on its lateral, of
- * the originals' mass and elevation (`THROWN`).
+ * the originals' mass and elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
+ * far, metres, and at what speeds along, across to the right and up, m/s) starts by itself.
  */
 export const spriteElement = (sprite: {
   readonly image: string;
@@ -51,6 +52,7 @@ export const spriteElement = (sprite: {
   readonly groundOffset: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
   readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
+  readonly near?: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
 }): SpriteDocument => ({
   kind: 'sprite',
   image: sprite.image,
@@ -68,6 +70,14 @@ export const spriteElement = (sprite: {
             ? {
                 mass: THROWN.massKilograms,
                 launchDegrees: THROWN.launchDegrees,
+                near: sprite.near
+                  ? {
+                      meters: micrometre(sprite.near.meters),
+                      along: micrometre(sprite.near.along),
+                      across: micrometre(sprite.near.across),
+                      up: micrometre(sprite.near.up),
+                    }
+                  : null,
                 knocked: sprite.knocked.map((piece) => ({ ...piece })),
               }
             : null,

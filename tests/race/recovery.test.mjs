@@ -53,7 +53,8 @@ const MOVABLE = 'movable-fixture';
  * A synthetic flat circuit of three Sections, each a 200 m straight and a 120° right arc of 80 m radius with two lanes
  * and 8 m of runoff each side. Sector 2 has a hole in its right runoff and a solid wall beside its right lane; Sector 3
  * is DIRT on its left half and SAND on its right. `objects` stand in Sector 2's straight, each a body at `offset`
- * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, or the number of its pieces) or fixed.
+ * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, the number of its pieces, or `{ near }`
+ * its start by itself) or fixed.
  */
 function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
   const id = (k) => `sector-${k + 1}`;
@@ -70,7 +71,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 65,
+    version: 66,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -158,7 +159,8 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
                     ? {
                         mass: 50,
                         launchDegrees: 30,
-                        knocked: Array.from({ length: movable === true ? 1 : movable }, () => ({
+                        near: movable.near ?? null,
+                        knocked: Array.from({ length: typeof movable === 'number' ? movable : 1 }, () => ({
                           airborne: MOVABLE,
                           landed: MOVABLE,
                         })),
@@ -713,6 +715,41 @@ test('a movable object of several pieces is broken by a hit: each piece flies it
   for (let k = 1; k < pieces; k++) assert.ok(Math.abs(moved[k] / moved[0] - (k + 1)) < 1e-6, `piece ${k}: ${moved}`);
   for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
   assert.ok(knocked.every((piece) => piece.state === 'landed' && piece.at !== null));
+});
+
+test('a movable object started by a vehicle coming near moves level at its speeds, and stands again on the next lap', async () => {
+  const near = { meters: 30, along: 0, across: 4, up: 0 };
+  const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('b'), movable: { near } }]) });
+  const body = race.player.body;
+  place(scene, body, sector2(scene, OBJECT_AT - 60), lane('a'), { speed: 20 });
+  const { knocked } = race.observe();
+  for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
+  // It sets off as the vehicle comes 30 m before it, whole, from its place on the road.
+  assert.equal(knocked.length, 1);
+  const [point] = knocked;
+  const gap = sector2(scene, OBJECT_AT) - body.vehicle.course.s;
+  assert.ok(gap <= near.meters && gap > near.meters - 1, `started ${gap} m before it`);
+  assert.deepEqual([point.piece, point.state], [0, 'airborne']);
+  const from = { s: point.s, l: point.l, y: point.y };
+  for (let step = 0; step < 120; step++) race.advance(idle);
+  // Started level, it keeps its height over the road and goes on across at its speed, never landing, the vehicle
+  // passing it untouched.
+  assert.equal(point.state, 'airborne');
+  assert.ok(Math.abs(point.s - from.s) < 1e-9 && Math.abs(point.y - from.y) < 1e-9);
+  assert.ok(Math.abs(point.l - from.l - near.across * 2) < 0.1, `moved ${point.l - from.l} m across in 2 s`);
+  // Once its Section has left the resident window it is gone, and the next lap meets it standing.
+  // The vehicle is set on 200 m at a time, the resident Route following it.
+  const first = sector2(scene, 0);
+  for (let s = first + 200; s <= first + 1000; s += 200) {
+    place(scene, body, s, lane('a'), { speed: 20 });
+    for (let step = 0; step < 10; step++) race.advance(idle);
+  }
+  assert.equal(knocked.length, 0);
+  const next = scene.runtime.route.occurrences.find((o) => o.section.id === 'sector-2' && o.start > first);
+  place(scene, body, next.start + OBJECT_AT - 60, lane('a'), { speed: 20 });
+  for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
+  assert.equal(knocked.length, 1);
+  assert.ok(knocked[0].s > next.start, 'started again in the next lap');
 });
 
 /** A run on the ring with `objects` and a racing line rival: the rival, and route laterals from native ones there. */

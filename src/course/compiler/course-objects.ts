@@ -76,7 +76,7 @@ export function compileCourseSpritePlacements(
 /**
  * The Section's solid sprites as objects, one per part of each placement's body: its middle `across` beside the
  * placement's lateral and its width, within the image's columns and no wider than its world width, from the road height
- * plus `groundOffset` up the image's world height, and, for a movable part, its mass and launch elevation; a placement's
+ * plus `groundOffset` up the image's world height, and, for a movable part, its mass, launch elevation and start; a placement's
  * parts in their order. The image's size is read here once; a state-selected sign cannot be solid, nor a board extending
  * sideways, which is for looks alone. Each object keeps its placement's index, the sprite identity.
  */
@@ -125,6 +125,14 @@ export function compileCourseSpriteObjects(
                 mass: part.movable.mass,
                 launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
                 pieces: part.movable.knocked.length,
+                near: part.movable.near
+                  ? Object.freeze({
+                      meters: part.movable.near.meters,
+                      speedS: part.movable.near.along,
+                      speedL: part.movable.near.across,
+                      speedY: part.movable.near.up,
+                    })
+                  : null,
               })
             : null,
         }),

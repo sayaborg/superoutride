@@ -324,3 +324,45 @@ export function objectMotion(main: Uint8Array): (o: CiscoHeatObject) => 'standin
   });
   return (o) => (o.flags & ROUTINE && moves[o.kind] ? 'moving' : 'standing');
 }
+
+/** The zoom at which a picture is drawn its own size (`ciscoHeatPlace`): a tile's 128. */
+const OWN_ZOOM = 128;
+
+/**
+ * How an object of a kind whose routine moves it by itself sets off, or null for one whose does not: from where the car
+ * comes `from` positions before it, at `along` positions a tick (less: towards the car) and `across` units a tick.
+ * - The balloons' routine (0x38, 0x6A, 0x6B; M 0x2978A) takes its along offset down each tick by its zoom's low byte
+ *   over 4 (`lsr.w #2`, `sub.w d0, $a(a4)`), from where it is drawn, 20,000 positions ahead (M 0xDE0A): taken at the zoom
+ *   that draws it its own size, 128.
+ * - The runners' (0x1C, 0x1D; M 0x296F4) wait for the car to meet their record, then add 2 across a tick, away from the
+ *   road's centre (M 0x29748: `move.w #2, d0`, negated where its lateral is negative); its frames are not taken.
+ */
+export function ciscoHeatStarts(
+  main: Uint8Array,
+): (o: CiscoHeatObject) => { readonly from: number; readonly along: number; readonly across: number } | null {
+  const [drawn] = instruction(main, 0xde0a, [0x0681, 0x0000, null], 'the objects drawn ahead (addi.l #n, d1)');
+  const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
+  const table = 0x28b38 + ((disp! << 16) >> 16);
+  const balloons = 0x2978a,
+    runners = 0x296f4;
+  instruction(main, balloons + 0xc, [0x302d, 0x0002, 0x0240, 0x00ff, 0xe448, 0x916c, 0x000a], "a balloon's offset");
+  const [step] = instruction(
+    main,
+    runners + 0x54,
+    [0x303c, null, 0x2079, 0x000f, 0x6018, 0x4a68, 0x0008, 0x6a02, 0x4440, 0xd16c, 0x000a],
+    "a runner's offset",
+  );
+  instruction(
+    main,
+    runners + 0x18,
+    [0x2039, 0x000f, MET, 0xb094],
+    'a runner waits for the car (move.l $f0612, cmp.l (a4))',
+  );
+  return (o) => {
+    if (!(o.flags & ROUTINE)) return null;
+    const routine = long(main, table + 4 * o.kind);
+    if (routine === balloons) return { from: drawn!, along: -(OWN_ZOOM >> 2), across: 0 };
+    if (routine === runners) return { from: 0, along: 0, across: o.lateral < 0 ? -step! : step! };
+    return null;
+  };
+}

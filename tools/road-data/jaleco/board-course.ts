@@ -181,7 +181,10 @@ export interface BoardSkyKnot {
   readonly transition: number;
 }
 
-/** A sprite placed on a course; one that a hit throws or breaks has a movable body (`knocked`, its pieces' pictures). */
+/**
+ * A sprite placed on a course; one that a hit throws or breaks has a movable body (`knocked`, its pieces' pictures),
+ * one that sets off by itself as a vehicle comes near its start (`near`).
+ */
 export interface BoardSprite {
   readonly s: number;
   readonly image: string;
@@ -190,6 +193,7 @@ export interface BoardSprite {
   readonly groundOffset: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
   readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
+  readonly near?: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
 }
 
 /**
@@ -1399,6 +1403,7 @@ export function layBoardCourse(stage: BoardStage) {
               groundOffset: t.groundOffset,
               body: t.body,
               ...(t.knocked ? { knocked: t.knocked } : {}),
+              ...(t.near ? { near: t.near } : {}),
             }),
           ),
         environments: [

@@ -674,3 +674,29 @@ export function bigRunPieces(main: Uint8Array): readonly number[] {
   const from = high! * 0x10000 + low! - (tableHigh! * 0x10000 + tableLow!);
   return Array.from({ length: (count! & 0xff) + 1 }, (_, k) => from + word(main, 0x113b4 + 2 * k));
 }
+
+/**
+ * How an object the program moves (`moves`) sets off: from where the car comes `from` positions before it (its
+ * distance, M 0xAFF2, 0xAD6E, 0xAE02), at `across` units from its record's lateral (its routine's table, indexed by its
+ * lateral, M 0xAFE6, 0xAD5A, 0xADF0), moving across by `speed` units a tick, less across (its lateral's bits 0 to 4
+ * plus its routine's base, `sub.w d2, (a2)`, M 0xB006, 0xAD82, 0xAE16). Its height's hop (0x5C's, M 0xAD8E to 0xADA2),
+ * its pictures by the clock and its turn back once 0x600 across (0x3C to 0x4B's, M 0xB00A) are not taken.
+ */
+export function bigRunStarts(main: Uint8Array): (o: BigRunObject) => { from: number; across: number; speed: number } {
+  const routine = (at: { distance: number; table: number; index: number; mask: number; base: number; sub: number }) => {
+    const [from] = instruction(main, at.distance, [0x0c6e, null, 0x000a], 'its distance (cmpi.w #n, $a(a6))');
+    const [disp] = instruction(main, at.table, [0x47fa, null], "its start's table (lea pc)");
+    instruction(main, at.index, [0x3028, 0x0008], 'its lateral, an index (move.w 8(a0), d0)');
+    instruction(main, at.mask, [0x0242, 0x001f], "its speed's bits (andi.w #$1f, d2)");
+    const [base] = instruction(main, at.base, [0x0642, null], "its speed's base (addi.w #n, d2)");
+    instruction(main, at.sub, [0x9552], 'across, less (sub.w d2, (a2))');
+    return { from: from!, table: at.table + 2 + ((disp! << 16) >> 16), base: base! };
+  };
+  const dust = routine({ distance: 0xaff2, table: 0xafe6, index: 0xafec, mask: 0xaffe, base: 0xb002, sub: 0xb006 });
+  const hop = routine({ distance: 0xad6e, table: 0xad5a, index: 0xad60, mask: 0xad7a, base: 0xad7e, sub: 0xad82 });
+  const run = routine({ distance: 0xae02, table: 0xadf0, index: 0xadf4, mask: 0xae0e, base: 0xae12, sub: 0xae16 });
+  return (o) => {
+    const r = o.kind === 0x5c ? hop : o.kind === 0x60 ? run : dust;
+    return { from: r.from, across: sword(main, r.table + o.lateral), speed: (o.lateral & 0x1f) + r.base };
+  };
+}

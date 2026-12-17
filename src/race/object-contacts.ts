@@ -57,6 +57,10 @@ interface KnockedObject {
   speedL: number;
   speedY: number;
   at: { section: CompiledSection; s: number; l: number } | null;
+  /** A point started level: its height over the road, which it keeps; null for one in flight. */
+  carried: number | null;
+  /** A started object's key, by its occurrence: it stands again in the next one; null for one knocked. */
+  started: string | null;
 }
 
 /**
@@ -67,6 +71,19 @@ interface KnockedObject {
 const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GRAVITY });
 
 const objectKey = (section: CompiledSection, index: number) => `object ${section.id} ${index}`;
+const startKey = (occurrence: RouteOccurrence, index: number) => `start ${occurrence.ordinal} ${index}`;
+
+/** The farthest a vehicle starts one of a Section's objects from, m; -1 where none starts by itself. */
+const farthestStarts = new WeakMap<CompiledSection, number>();
+function farthestStart(section: CompiledSection): number {
+  let farthest = farthestStarts.get(section);
+  if (farthest === undefined)
+    farthestStarts.set(
+      section,
+      (farthest = Math.max(-1, ...section.objects.map((object) => object.movable?.near?.meters ?? -1))),
+    );
+  return farthest;
+}
 
 /** An object's extent along the road: a movable object's footprint is a square of its width; a fixed one has no depth. */
 export const objectDepth = (object: CourseObject) => (object.movable ? object.width : 0);
@@ -126,13 +143,15 @@ export function createRoadsideObjects(options: {
     object = createContactParty(),
     force = createContactPush(),
     sample = createPlanCoordinateSample();
-  // The keys of the knocked objects.
+  // The keys of the knocked objects, and of the started ones by their occurrences.
   const knocked = new Set<string>();
+  const started = new Set<string>();
   // The road height at a station, within the Route's extent.
   const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: KnockedObject[] = [];
   /** Whether the object at `index` of an occurrence still stands. */
-  const standing = (occurrence: RouteOccurrence, index: number) => !knocked.has(objectKey(occurrence.section, index));
+  const standing = (occurrence: RouteOccurrence, index: number) =>
+    !knocked.has(objectKey(occurrence.section, index)) && !started.has(startKey(occurrence, index));
   /*
    * Visit the standing objects of the resident occurrences whose route stations lie from `start` through `end`, in
    * occurrence and station order, each read from its Section's station-ordered list, never by scanning.
@@ -166,6 +185,45 @@ export function createRoadsideObjects(options: {
     for (const occurrence of route.occurrences) reach = Math.max(reach, widestObject(occurrence.section) / 2);
     return reach;
   };
+  // Where an object's points set off: its place, from its foot or the road where its foot is below it.
+  const footOf = (occurrence: RouteOccurrence, index: number) =>
+    Math.max(occurrence.section.objects[index]!.bottom + occurrence.heightOrigin, ground(object.s));
+  // The farthest a resident object is started from.
+  const startReach = () => {
+    let reach = -1;
+    for (const occurrence of route.occurrences) reach = Math.max(reach, farthestStart(occurrence.section));
+    return reach;
+  };
+  /*
+   * Start an object by itself: it sets off whole, as its first piece, at its start's speeds; started upward it flies
+   * under gravity and lands, started level it keeps its height over the road. It stands again in the next occurrence.
+   */
+  const start = (
+    occurrence: RouteOccurrence,
+    index: number,
+    near: NonNullable<NonNullable<CourseObject['movable']>['near']>,
+  ) => {
+    writeObjectParty(object, occurrence, index);
+    const key = startKey(occurrence, index);
+    started.add(key);
+    const y = footOf(occurrence, index);
+    observations.push({
+      section: occurrence.section,
+      sprite: occurrence.section.objects[index]!.sprite!,
+      piece: 0,
+      state: 'airborne',
+      occurrence,
+      s: object.s,
+      l: object.l,
+      y,
+      speedS: near.speedS,
+      speedL: near.speedL,
+      speedY: near.speedY,
+      at: null,
+      carried: near.speedY > 0 ? null : y - ground(object.s),
+      started: key,
+    });
+  };
   const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
     const source = occurrence.section.objects[index]!;
     const { mass, launchRadians, pieces } = movable;
@@ -176,8 +234,8 @@ export function createRoadsideObjects(options: {
     const speedL = ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass;
     const speedY = (push * Math.tan(launchRadians) * step) / mass;
     knocked.add(objectKey(occurrence.section, index));
-    // Its pieces fly from its place, from its foot or the road where its foot is below it, piece k of n at (k + 1)/n of
-    // that velocity: one piece is the object thrown whole.
+    // Its pieces fly from its place, piece k of n at (k + 1)/n of that velocity: one piece is the object thrown whole.
+    const y = footOf(occurrence, index);
     for (let k = 0; k < pieces; k++) {
       const share = (k + 1) / pieces;
       observations.push({
@@ -188,11 +246,13 @@ export function createRoadsideObjects(options: {
         occurrence,
         s: object.s,
         l: object.l,
-        y: Math.max(source.bottom + occurrence.heightOrigin, ground(object.s)),
+        y,
         speedS: speedS * share,
         speedL: speedL * share,
         speedY: speedY * share,
         at: null,
+        carried: null,
+        started: null,
       });
     }
   };
@@ -227,15 +287,24 @@ export function createRoadsideObjects(options: {
       );
     },
     objectReach,
-    /** The knocked objects' pieces, in the order they were knocked. */
+    /** The knocked objects' pieces and the started objects, in the order they were knocked or started. */
     knocked: observations as readonly KnockedObjectObservation[],
     /** Whether the object at `index` of an occurrence still stands (fixed objects always do). */
     standing,
     /** The standing objects' contacts for one step, from the state at its start, added to each body's contact force. */
     contacts(bodies: readonly ContactBody[]) {
-      const reach = objectReach();
+      const reach = objectReach(),
+        starts = startReach();
       for (const body of bodies) {
         writeVehicleParty(vehicle, body);
+        // Every object the vehicle came near enough to over the step starts by itself, before any contact.
+        const from = Math.min(vehicle.previousS, vehicle.s),
+          to = Math.max(vehicle.previousS, vehicle.s);
+        if (starts >= 0)
+          visitStanding(from, to + starts, (occurrence, index, s) => {
+            const near = occurrence.section.objects[index]!.movable?.near;
+            if (near && s - to <= near.meters) start(occurrence, index, near);
+          });
         // Every object the footprint could have met over the step, including one it passed through within it.
         const near = vehicle.length / 2 + reach;
         visitStanding(
@@ -245,10 +314,30 @@ export function createRoadsideObjects(options: {
         );
       }
     },
-    /** One step of every flying object: its flight under gravity alone, and its landing. */
+    /**
+     * One step of every moving object: a level started one carried on at its speeds at its height over the road, every
+     * other's flight under gravity alone, and its landing. A started object whose occurrence has left the resident
+     * window is gone, to stand again where the Route meets its Section anew.
+     */
     advance() {
+      const first = route.occurrences[0]!.ordinal;
+      let kept = 0;
+      for (const record of observations) {
+        if (record.started !== null && record.occurrence.ordinal < first) {
+          started.delete(record.started);
+          continue;
+        }
+        observations[kept++] = record;
+      }
+      observations.length = kept;
       for (const record of observations) {
         if (record.state !== 'airborne') continue;
+        if (record.carried !== null) {
+          record.s += record.speedS * step;
+          record.l += record.speedL * step;
+          record.y = ground(record.s) + record.carried;
+          continue;
+        }
         if (!fly(record, step, FREE_FLIGHT, ground)) continue;
         record.state = 'landed';
         const landing = route.at(record.s) ?? record.occurrence;

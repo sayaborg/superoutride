@@ -22,6 +22,7 @@ import {
   bigRunDescriptor,
   bigRunHits,
   bigRunPieces,
+  bigRunStarts,
   bigRunObjects,
   hitEffects,
   NOT_MET_ON_ROAD_2,
@@ -73,7 +74,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 24;
+export const BIG_RUN_CONVERSION_VERSION = 25;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -276,7 +277,7 @@ export function bigRunCourses(set: RomSet) {
   const notLaid = (o: BigRunObject): NotPlacedReason | null => {
     if (o.face) return null;
     const d = drawing(o);
-    return d === 'moves' ? 'moving' : d === 'far' ? 'effect' : null;
+    return d === 'far' ? 'effect' : null;
   };
   const laid = stages.map(({ stage, end }) =>
     bigRunObjects(main, stage).filter((o) => !notLaid(o) && o.position < end),
@@ -363,6 +364,7 @@ export function bigRunCourses(set: RomSet) {
   // The pieces an object that breaks throws (`bigRunPieces`): each its descriptor's sprite at its own size, its pen 0 a
   // shadow, drawn in its object's palette entry; named by its object's board, so that they take its palettes' names.
   const pieces = bigRunPieces(main);
+  const starts = bigRunStarts(main);
   const pieceBoards = (o: BigRunObject) =>
     pieces.map((offset, k) => {
       const d = bigRunDescriptor(main, offset);
@@ -450,7 +452,8 @@ export function bigRunCourses(set: RomSet) {
     let takes: ((p: number) => RoadNumber) | undefined;
     const unmet = new Map<string, number>();
     let atOwnHeight = 0,
-      broken = 0;
+      broken = 0,
+      started = 0;
     // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
     const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
     const { laid, plan, path, station, placed, skyKnots, heights, openEdges } = layBoardCourse({
@@ -590,6 +593,23 @@ export function bigRunCourses(set: RomSet) {
               knocked: thrown.map((piece) => ({ airborne: piece, landed: piece })),
             };
           }
+          if (drawing(o) === 'moves') {
+            // What the program moves sets off by itself as the car comes near: a movable body on its lateral, as wide
+            // as its picture, from its routine's start across, level at its routine's speed across (Stage MO). A
+            // tick is the program's (TICK_SECONDS); 0x3C to 0x4B's dust crosses once, where the program sends it back.
+            const start = starts(o);
+            started++;
+            return {
+              s: station(p),
+              image: board.name,
+              palette,
+              lateral: (centre + o.lateral + start.across) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
+              groundOffset: lift + rise,
+              body: Math.min(widthUnits(o) * acrossOf(o), board.width),
+              knocked: [{ airborne: board.name, landed: board.name }],
+              near: { meters: start.from * metres, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
+            };
+          }
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
@@ -646,6 +666,7 @@ export function bigRunCourses(set: RomSet) {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
         broken,
+        started,
         unmet: Object.fromEntries([...unmet].sort()),
         atOwnHeight,
       },

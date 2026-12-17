@@ -114,6 +114,17 @@ diameter is `startDiameterMeters + growthMps * age`; it ends when its age reache
 resident Route. At most `PUFF_LIMIT` (256, an author's value for performance to be judged on devices) are alive; a new
 puff beyond it replaces the oldest.
 
+## Points
+
+A roadside object that moves is a point of this one flight, and holds only what starts it and how fast
+([Roadside objects](content-and-gameplay.md#roadside-objects)): a hit throws it whole or breaks it into pieces, each a
+point given its share of the push, or a vehicle coming within its `near` distance before it sets it off whole at its
+own speeds along, across and up. A point started upward flies under gravity and lands, as a knocked one; one started
+level (`up` 0: a balloon, an animal or a person running, dust) is carried: it moves at its speeds and keeps its height
+over the road, never landing, which is the one place the pull is 0. A knocked point stays knocked for the run; a started
+one is gone once its occurrence leaves the resident Route, and the Route's next occurrence of its Section (a lap on)
+meets it standing again.
+
 ## Color
 
 What flies is the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it

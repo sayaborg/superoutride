@@ -408,12 +408,20 @@ does. The rules are not to grow.
   classes 3, 11 and 13 to 17 (its snow, class 12, and what lies on the road are passed over) and BIG RUN's objects
   that break (+6 0x4C to 0x77 but 0x5C and 0x60, its six pieces' pictures read from the ROM) are movable, of the
   originals' one mass and elevation (`THROWN`).
-- MO-2: what a vehicle coming near starts and what moves from the start (BIG RUN's +6 0x3C to 0x4B, 0x5C and 0x60;
-  CISCO HEAT's balloons and the kinds that wait for the car to meet their record: the toll booths' roofs, 0x72, 0x6C,
-  0x6E, 0x1D), reset each lap.
+- MO-2, done: a movable body's `near` (from how far a vehicle before it starts it, and its speeds along, across and
+  up), course format version 66 ([Points](puffs.md#points)). BIG RUN's +6 0x3C to 0x4B (dust), 0x5C (ostriches) and
+  0x60, 128, set off across the road from their routines' starts at their routines' speeds, a tick 1/30 s (the routine
+  is called once an object a pass of its objects, M 0x9EF2; the call from its main loop is not traced); its dust
+  crosses once, where its program sends it back to cross again. CISCO HEAT's balloons (0x38, 0x6A, 0x6B, 33) drift
+  towards the car from where it draws them at their routine's speed at the zoom that draws them their own size; its
+  runner (0x1C, 0x1D, one) runs off the road as the car meets its record. Started ones stand again each lap. Not moved
+  (standing at their first frames, as before): CISCO HEAT's toll booths (0x41: a roof thrown up, a picture of its own
+  not on its course, and the booth broken by frames), 0x72 (springing up and back), 0x6C (frames) and 0x6E (a spout
+  in place).
 - MO-3: CISCO HEAT's taxi and the cars parked, as vehicles; how parked cars are placed is not designed.
 
-For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences.
+For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's
+ostriches (STARTING RUN, about 1,300 m), CISCO HEAT STAGE 1's balloons.
 
 ## Stage TW — Tunnels through windows
 

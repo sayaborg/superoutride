@@ -156,11 +156,13 @@ legs or a row of buildings under one board; an original's thing of several piece
 body's parts are its pieces' bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
 ([Things of several pieces](original-road-data.md#things-of-several-pieces)).
 `across` is the part's middle, metres from the placement's lateral in its
-direction, `width` a positive width in metres, and `movable` null for a fixed part or `{mass, launchDegrees, knocked:
-[{airborne, landed}, …]}` for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
+direction, `width` a positive width in metres, and `movable` null for a fixed part or `{mass, launchDegrees, near,
+knocked: [{airborne, landed}, …]}` for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
 `across` 0 may have (`invalid_placement` at `/body/<i>/movable`): `mass` in kilograms (positive, up to
 `objectMassKilograms`), `launchDegrees` the elevation a hit throws it at (0 or more, under 90; one
-`invalid_numeric_domain` outside), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
+`invalid_numeric_domain` outside), `near` null or `{meters, along, across, up}`: a vehicle that comes `meters` (0 to
+`objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right positive) and `up`
+(0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
 the object thrown whole, more the object broken, each piece's `airborne` and `landed` the sprite images it shows while
 flying and once landed, drawn in the placement's palette (they may name one image twice). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
@@ -353,7 +355,7 @@ centred on (s, l), in contacts, drivers' sightings and placement alike, standing
 placement's lateral plus its `across`, its width, from the road height plus `groundOffset` up its image's world height
 (read from the image once, at compilation); `sprite` is its placement's index among the Section's expanded sprites, the
 identity race and appearance share (every part of a body has it), and `movable` holds a movable part's mass, launch
-elevation and number of pieces (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
+elevation, number of pieces and start (`near`, null where none) (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
 dimensions: redrawing the image at another size changes how it
 collides. Each free end of a
 solid wall is another: at that end's station and the wall's lateral there, its declared thickness wide and of unlimited
@@ -375,6 +377,14 @@ In the step its height reaches the road height at its station it lands: it stays
 race publishes each knocked object's pieces, each with its Section, placement index, piece index, state (flying or
 landed) and place: its route position
 and height while flying, and once landed the Section and Section coordinates it lies at.
+
+A movable object with a `near` start is also started: in the step a vehicle comes within `meters` before it along the
+Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its first
+piece, at its speeds along, across and up, and stands no more in that occurrence. Started upward, it flies and lands as
+a knocked piece; started level, it is carried at its speeds at its height over the road and never lands
+([Points](puffs.md#points)). The race keeps a started object by its occurrence, not its Section: once that occurrence
+leaves the resident Route the object is gone, and the next occurrence of its Section meets it standing. The race
+publishes it with the knocked pieces.
 
 ### Section gates and run settings
 
@@ -491,6 +501,8 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
 | Movable object `objectMassKilograms`                                     |           10000 kg | A 5 t concrete barrier × 2                                                                                             |
 | Movable object `objectPieces`                                            |                  8 | BIG RUN's six pieces of what breaks, rounded up                                                                        |
+| Movable object `objectNearMeters`                                        |             1000 m | CISCO HEAT's balloons' 20,000 positions ahead at 25.4 mm (508 m), × 2, rounded up                                      |
+| Movable object `objectSpeedMps`                                          |            400 m/s | BIG RUN's dust's fastest, 95 units a tick at 34.3 mm, 30 ticks a second (98 m/s), × 4                                  |
 | Sprite body `bodyParts`                                                  |                 16 | The most solid parts one original's object has (two), with room to spare                                               |
 | `imageEncodedBytes` / `imageMasterTexels` per image                      |   16 MiB / 2097152 | The largest picture, WEC LE MANS 24's `weclemana-joined-01a`, rounded up to a power of two; 8 encoded bytes/texel      |
 | Unique course images `imageTotalEncodedBytes` / `imageTotalTexels`       | 128 MiB / 33554432 | The most a course holds, CISCO HEAT STAGE 2's 19.7 M texels, rounded up to a power of two; allow 4 encoded bytes/texel |
