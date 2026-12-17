@@ -128,20 +128,30 @@ export class TilePicture {
 
   /**
    * Writes every destination pixel of one row of an opaque picture, repeating it horizontally: pixel `i` shows the
-   * picture's column `floor(imageX + i × step)`. At step 1 interiors share their tile lookup.
+   * picture's column `floor(imageX + i × step)`, each run of pixels showing one column filled at once. At step 1 interiors
+   * share their tile lookup.
    */
   paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step = 1): void {
     const tileRow = (imageY >>> TILE_SHIFT) * this.columns,
       row = (imageY & TILE_MASK) << TILE_SHIFT;
     if (step !== 1) {
-      for (let i = 0; i < width; i++) {
+      // Pixels showing one column form a run, as `imageX + i × step` only grows: each run's end, first estimated, is
+      // settled by the same expression, and the run is one lookup and one fill.
+      for (let i = 0; i < width;) {
         const column = Math.floor(imageX + i * step),
           x = ((column % this.width) + this.width) % this.width;
+        let end = Math.max(i + 1, Math.min(width, Math.ceil((column + 1 - imageX) / step)));
+        while (end > i + 1 && Math.floor(imageX + (end - 1) * step) !== column) end--;
+        while (end < width && Math.floor(imageX + end * step) === column) end++;
         const tile = (tileRow + (x >>> TILE_SHIFT)) * 2;
-        target[destination + i] =
+        target.fill(
           this.#palettes[
             (this.#tiles[tile + 1]! << 4) + this.#patterns[this.#tiles[tile]!]!.indexAt(row + (x & TILE_MASK))
-          ]!;
+          ]!,
+          destination + i,
+          destination + end,
+        );
+        i = end;
       }
       return;
     }

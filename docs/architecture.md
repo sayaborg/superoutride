@@ -471,6 +471,9 @@ logical frame, and at `k = 1` every pixel is the one drawn before fineness exist
   are decided per display row; ground rows are generated per display row.
 - Line thinning counts logical lines: a display row takes the rank of the logical line its centre lies in, so a change
   looks the same at every `k`.
+- Drawing goes by runs: consecutive display pixels that meet one texel, one image row or one Strip are filled with one
+  color read once, and a row that shows what the row above it showed is copied from it. A run's ends are settled by
+  the same comparison each pixel's point makes, so every pixel is the one the per-pixel rule gives, at every `k`.
 
 ## Ground and background
 

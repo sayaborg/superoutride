@@ -40,17 +40,27 @@ export function backgroundHorizon(camera: PseudoCamera): number {
 }
 
 /**
- * Paint display row `y`'s pixels `left` to `right` of a frame of fineness `k` from the background scrolled to `pan`:
- * each pixel shows the image's pixel its logical centre `(cx, cy)` meets, `(floor(pan + cx), floor(imageHorizonY + cy
- * − yH))`, the logical horizon row `yH` meeting the image's, rows beyond the image repeating its edge row; one color
- * fills them.
+ * The image row display row `y` of a frame of fineness `k` shows of `background`: the row its logical centre `cy` meets,
+ * `floor(imageHorizonY + cy − yH)`, the logical horizon row `yH` meeting the image's, rows beyond the image repeating its
+ * edge row; -1 for one color.
+ */
+export function backgroundRow(background: SkyBackground, y: number, yH: number, k = 1): number {
+  if ('color' in background) return -1;
+  const height = background.image.height;
+  return Math.max(0, Math.min(height - 1, Math.floor(background.imageHorizonY + pixelCentre(y, k) - yH)));
+}
+
+/**
+ * Paint display row `y`'s pixels `left` to `right` of a frame of fineness `k` from the background scrolled to `pan`,
+ * showing its image row `imageY` (`backgroundRow`): each pixel shows the image's column its logical centre `cx` meets,
+ * `floor(pan + cx)`; one color fills them.
  */
 export function paintBackgroundSpan(
   target: SoftwareSurface,
   background: SkyBackground,
   pan: number,
   y: number,
-  yH: number,
+  imageY: number,
   left: number,
   right: number,
   k = 1,
@@ -59,7 +69,12 @@ export function paintBackgroundSpan(
     target.pixels.fill(background.color, y * target.width + left, y * target.width + right);
     return;
   }
-  const image = background.image;
-  const imageY = Math.max(0, Math.min(image.height - 1, Math.floor(background.imageHorizonY + pixelCentre(y, k) - yH)));
-  image.paintRow(target.pixels, y * target.width + left, pan + pixelCentre(left, k), imageY, right - left, 1 / k);
+  background.image.paintRow(
+    target.pixels,
+    y * target.width + left,
+    pan + pixelCentre(left, k),
+    imageY,
+    right - left,
+    1 / k,
+  );
 }
