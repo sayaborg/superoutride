@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "SPECIAL STAGE 4",
   "entry": "big-run-special-stage-4-1",
   "maxLaps": 1,
@@ -10437,6 +10437,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -11575,6 +11576,7 @@
           "body": [{ "across": 2.510156, "width": 1.673438, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -16308,6 +16310,7 @@
           "body": [{ "across": 2.732143, "width": 1.092857, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -24204,6 +24207,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -34967,6 +34971,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -40286,6 +40291,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "OUTRUN B",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -20963,6 +20963,7 @@
           "body": [{ "across": 0, "width": 1.723944, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -23019,6 +23020,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -28476,6 +28478,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -29870,6 +29873,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -52784,6 +52788,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -57756,6 +57761,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -59005,6 +59011,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -70916,6 +70923,7 @@
           ]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -76679,6 +76687,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -79926,6 +79935,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -81112,6 +81122,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -97874,6 +97885,7 @@
           "body": [{ "across": 0, "width": 1.31831, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -103067,6 +103079,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -108341,6 +108354,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -109383,6 +109397,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -135165,6 +135180,7 @@
           "body": [{ "across": 0, "width": 5.678873, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -141457,6 +141473,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

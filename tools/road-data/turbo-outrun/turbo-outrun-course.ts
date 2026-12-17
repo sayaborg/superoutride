@@ -442,6 +442,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
     strips,
     walls: [],
     sprites: sectionSprites(context, frame),
+    crossings: [],
     environments: sectionEnvironments(context, frame),
     weather: sectionWeather(context, frame),
     gates: sectionGateDocuments(context, frame),

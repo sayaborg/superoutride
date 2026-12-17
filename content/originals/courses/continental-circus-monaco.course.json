@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "MONACO",
   "entry": "continental-circus-monaco-1",
   "maxLaps": 1,
@@ -3849,6 +3849,7 @@
           "body": [{ "across": 0.004817, "width": 3.290366, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -12375,6 +12376,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },

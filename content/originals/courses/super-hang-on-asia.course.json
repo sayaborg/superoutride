@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "ASIA",
   "entry": "asia-1",
   "maxLaps": 1,
@@ -2757,6 +2757,7 @@
           "body": [{ "across": 0, "width": 3.054049, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -5611,6 +5612,7 @@
           "body": [{ "across": 0, "width": 1.465944, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -7527,6 +7529,7 @@
           "body": [{ "across": 0, "width": 1.465944, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -10107,6 +10110,7 @@
           "body": [{ "across": 0, "width": 1.563673, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -12570,6 +12574,7 @@
           "body": [{ "across": 0, "width": 3.151779, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -15244,6 +15249,7 @@
           "body": [{ "across": 0, "width": 2.589834, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -17314,6 +17320,7 @@
           "body": [{ "across": 0, "width": 2.589834, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -20204,6 +20211,7 @@
           "body": [{ "across": 0, "width": 0.977296, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -22813,6 +22821,7 @@
           "body": [{ "across": 0, "width": 0.977296, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -25102,6 +25111,7 @@
           "body": [{ "across": 0, "width": 1.172755, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -25507,6 +25517,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

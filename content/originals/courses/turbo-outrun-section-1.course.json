@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "TURBO OUTRUN SEC.1",
   "entry": "new-york",
   "maxLaps": 1,
@@ -34559,6 +34559,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -58121,6 +58122,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -75044,6 +75046,7 @@
           "body": [{ "across": 0, "width": 8.342069, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -84212,6 +84215,7 @@
           "body": [{ "across": 0, "width": 0.794483, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -116533,6 +116537,7 @@
           "body": [{ "across": 0, "width": 2.383448, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

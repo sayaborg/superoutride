@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "LE MANS",
   "entry": "wec-le-mans-24-le-mans-1",
   "maxLaps": 1,
@@ -663,6 +663,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -4028,6 +4029,7 @@
           "body": [{ "across": 0.352695, "width": 3.056694, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -5184,6 +5186,7 @@
           "body": [{ "across": 0, "width": 4.225, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -9214,6 +9217,7 @@
           "body": [{ "across": 0, "width": 0.55, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -11671,6 +11675,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -14901,6 +14906,7 @@
           "body": [{ "across": 0.352695, "width": 3.056694, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -16057,6 +16063,7 @@
           "body": [{ "across": 0, "width": 4.225, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -20186,6 +20193,7 @@
           "body": [{ "across": 0, "width": 1.45, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -22742,6 +22750,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -25972,6 +25981,7 @@
           "body": [{ "across": 0.352695, "width": 3.056694, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -27128,6 +27138,7 @@
           "body": [{ "across": 0, "width": 4.225, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -31257,6 +31268,7 @@
           "body": [{ "across": 0, "width": 0.55, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -34811,6 +34823,7 @@
           "body": [{ "across": 0, "width": 3.55, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

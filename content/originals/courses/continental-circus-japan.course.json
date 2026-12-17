@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "JAPAN",
   "entry": "continental-circus-japan-1",
   "maxLaps": 1,
@@ -7971,6 +7971,7 @@
           "body": [{ "across": 0, "width": 3.3, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -10484,6 +10485,7 @@
           "body": [{ "across": 0, "width": 3.3, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -12656,6 +12658,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

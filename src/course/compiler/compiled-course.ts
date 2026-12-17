@@ -75,7 +75,7 @@ export interface CompiledCourse {
 
 const COURSE_COMPILER = Object.freeze({
   id: 'superoutride.course-compiler',
-  version: 54,
+  version: 55,
   links: COURSE_LINK_RECIPE,
   physical: COURSE_PHYSICAL_RECIPE,
   images: COURSE_IMAGE_SOURCE_RECIPE,
@@ -174,6 +174,22 @@ async function compileSection(
       ...compileWallEnds(walls, barriers, `${path}/walls`),
     ].sort((a, b) => a.s - b.s),
   );
+  const crossings = Object.freeze(
+    section.crossings
+      .map((c, i) =>
+        Object.freeze({
+          vehicle: c.vehicle,
+          palette: c.palette,
+          s: resolve(c.at, `${path}/crossings/${i}/at`).s,
+          l: c.lateral,
+          to: c.to,
+          meters: c.near.meters,
+          speedS: c.near.along,
+          speedL: c.near.across,
+        }),
+      )
+      .sort((a, b) => a.s - b.s),
+  );
   const lateralDomain = compileMaterialCoordinateDomain(strips.material, path);
   const result: OpenSection = {
     id: section.id,
@@ -186,6 +202,7 @@ async function compileSection(
     barriers,
     ground: compileCourseGround(strips.material, `${path}/strips`),
     objects,
+    crossings,
     // Set by `compileAppearance`, once every Section is compiled and before anything reads it.
     appearance: null as unknown as OpenSection['appearance'],
     incoming: [],
