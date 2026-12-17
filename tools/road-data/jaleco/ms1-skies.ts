@@ -41,11 +41,6 @@ export interface BoardSkies {
   readonly rows: number;
   /** The bits of a plane's tile word its palette entry takes, its top bits (`tileOf`). */
   readonly entryBits: number;
-  /** The main program's `move.l $1a(a5), $28(a6)` loading each plane's scene's steps, and its `cmp.l` of the next. */
-  readonly steps: readonly [number, number];
-  readonly nextStep: readonly [number, number];
-  /** The road position's address, which a step's start is compared with. */
-  readonly position: number;
 }
 
 /**
@@ -112,110 +107,6 @@ export function boardScenes(main: Uint8Array, board: BoardSkies, plane: Plane, s
     });
   }
   return out;
-}
-
-/** A step of a scene's plane: from road position `start`, the rows its plane moves by the next step's start, at `rate`. */
-export interface SceneStep {
-  readonly start: number;
-  readonly rows: number;
-  readonly rate: number;
-}
-
-/** A scene's record's pointer to its steps (+1A), 8 bytes a step, as each plane's program loads it (`$28(a6)`). */
-const STEPS_AT = 0x1a;
-const STEP_BYTES = 8;
-const MOST_STEPS = 256;
-
-/**
- * Plane `plane`'s scenes' steps in stage `stage`, a list a scene: as a scene loads, its record's +1A is its steps
- * (`move.l $1a(a5), $28(a6)`), each its start (+0), its rows (+4) and its rate (+6); each frame the program takes the
- * next step where the road position reaches its start (`cmp.l`), adding the step left's rows to its plane's offset,
- * and moves the plane by the rate times the low word of the position past the step's start over 65,536 rows. The steps
- * read are a scene's first and each one after whose start lies before the next scene's or `end`; a scene starting at or
- * past `end` reads none.
- */
-export function sceneSteps(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
-  const [high, low] = [Math.floor(board.position / 0x10000), board.position % 0x10000];
-  instruction(main, board.steps[plane], [0x2d6d, STEPS_AT, 0x0028], "a scene's steps (move.l $1a(a5), $28(a6))");
-  instruction(
-    main,
-    board.nextStep[plane],
-    [0x206e, 0x0028, 0x2639, high, low, 0xb6a8, 0x0008],
-    'the next step (cmp.l)',
-  );
-  const { at, size } = sceneTable(main, board, plane);
-  const first = long(main, at + 4 * stage);
-  const scenes = boardScenes(main, board, plane, stage);
-  return scenes.map((scene, i): readonly SceneStep[] => {
-    const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
-    if (scene.start >= end) return [];
-    const steps: SceneStep[] = [];
-    for (let s = long(main, first + i * size + STEPS_AT); ; s += STEP_BYTES) {
-      const start = long(main, s);
-      if (steps.length && start >= until) return steps;
-      if (steps.length === MOST_STEPS) throw romDiffers(`A scene's steps at 0x${s.toString(16)} do not end`);
-      steps.push({ start, rows: sword(main, s + 4), rate: sword(main, s + 6) });
-    }
-  });
-}
-
-/** The positions over which a step's rise goes on before it falls back: the low word of the position past its start. */
-const RISE_WORD = 0x10000;
-
-/**
- * A level a plane rests at: its scene (its index), its rows from its scene's own offset, from road position `from` to
- * `to`, reached by a move from `move` (`from` where it is reached at once).
- */
-export interface PlaneRest {
-  readonly scene: number;
-  readonly rows: number;
-  readonly move: number;
-  readonly from: number;
-  readonly to: number;
-}
-
-/**
- * Plane `plane`'s levels in stage `stage` to its end `end`, each where the plane rests (K's rule, 2026-12-16: a sky for
- * each level a plane rests at). A step whose rate carries the plane toward the level the next takes (the rate's sign
- * its rows'), never falling back (its length within the low word's 65,536 positions), moves it there: the plane rests at
- * no level within it, and the level it reaches is reached by a move from its start. Any other step, one of rate 0 or
- * one whose motion falls back or turns away, holds the plane where it began, a rest; the rows it adds come at once where
- * the next begins; the level its scene loads it at is held until its first step begins. A rest is a level the plane
- * holds over a length of road (one cut by the stage's end too, if it has length there); a level held over no length is
- * passed through. A scene that rests nowhere has one level, the one it ends at, shown from its start, so that its
- * picture changes where the original's does. Rests at one level of one scene in a row are one.
- */
-export function planeRests(main: Uint8Array, board: BoardSkies, plane: Plane, stage: number, end: number) {
-  const scenes = boardScenes(main, board, plane, stage);
-  const rests: PlaneRest[] = [];
-  let move: number | null = null;
-  const rest = (scene: number, rows: number, from: number, to: number) => {
-    const last = rests.at(-1);
-    if (last && move === null && last.scene === scene && last.rows === rows) rests[rests.length - 1] = { ...last, to };
-    else rests.push({ scene, rows, move: move ?? from, from, to });
-    move = null;
-  };
-  for (const [i, steps] of sceneSteps(main, board, plane, stage, end).entries()) {
-    const start = scenes[i]!.start;
-    const until = Math.min(scenes[i + 1]?.start ?? Infinity, end);
-    // The level its scene loads it at, held until its first step begins.
-    if (steps.length && steps[0]!.start > start) rest(i, 0, start, Math.min(steps[0]!.start, until));
-    let base = 0;
-    for (const [k, step] of steps.entries()) {
-      const next = steps[k + 1]?.start ?? until;
-      const [from, to] = [Math.max(step.start, start), Math.min(next, until)];
-      const moves = step.rate !== 0 && Math.sign(step.rate) === Math.sign(step.rows) && next - step.start <= RISE_WORD;
-      if (moves) move ??= from;
-      else if (to > from) rest(i, base, from, to);
-      base += step.rows;
-    }
-    // A scene that rests nowhere shows the level it ends at from its start, its picture where the original changes it.
-    if (steps.length && !rests.some((r) => r.scene === i)) {
-      move = null;
-      rest(i, base, start, until);
-    }
-  }
-  return rests;
 }
 
 /** A record's columns where its scene clears its plane, each column tile 0 (CISCO HEAT's M 0xA2E6). */
@@ -349,43 +240,35 @@ export interface BoardStageSkies {
 
 /**
  * A stage's skies, the JALECO board's ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): each
- * plane's scene at each level it rests at (`planeRests`; K, 2026-12-16), named by its scene, its level and its ramp's
- * set, with the ramp's first set and its last from where it changes; each change from where the original begins it
- * over its length, those that overlap joined (`joinedChanges`). Laid by its course's stations and path: its knots, each
- * laid into `bands` and named into `names`, and each Section's yaw origin, a sky facing where its facing band's picture
- * is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
+ * plane's scene that begins before the stage's end at the row offset it is loaded at, its steps up and down not taken
+ * (K, 2026-12-17), named by its scenes and its ramp's set, with the ramp's first set and its last from where it changes;
+ * each change from where the original begins it over its length, those that overlap joined (`joinedChanges`). Laid by
+ * its course's stations and path: its knots, each laid into `bands` and named into `names`, and each Section's yaw
+ * origin, a sky facing where its facing band's picture is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
  */
 export function boardSkies(stage: BoardStageSkies) {
   const { main, board, end, change } = stage;
   const planes = [0, 1] as const;
-  const scenes = planes.map((plane) => boardScenes(main, board, plane, stage.stage));
-  const rests = planes.map((plane) => planeRests(main, board, plane, stage.stage, end));
+  const scenes = planes.map((plane) => boardScenes(main, board, plane, stage.stage).filter((sc) => sc.start < end));
   const changeAt = change && change.at < end ? change.at : Infinity;
-  // Each plane's scene and its level where a change begins at `p`, as the change leaves it.
+  // Each plane's scene at `p`: the last to begin by it, its scenes in their order.
   const planeAt = (plane: Plane, p: number) => {
-    const rest = rests[plane]!.filter((r) => r.move <= p).at(-1);
-    if (!rest) return undefined;
-    const scene = scenes[plane]![rest.scene]!;
-    return {
-      index: rest.scene,
-      rows: rest.rows,
-      scene: rest.rows === 0 ? scene : { ...scene, y: scene.y + rest.rows },
-    };
+    const index = scenes[plane]!.filter((sc) => sc.start <= p).length - 1;
+    return index < 0 ? undefined : { index, scene: scenes[plane]![index]! };
   };
-  const levelName = (rows: number) => (rows === 0 ? '' : rows > 0 ? `p${rows}` : `m${-rows}`);
   const skyName = (p: number) => {
     const [back, front] = [planeAt(0, p), planeAt(1, p)];
     const set = p >= changeAt ? stage.lastSet : 0;
-    const part = (plane: typeof back) => (plane ? `${plane.index}${levelName(plane.rows)}` : 'none');
+    const part = (plane: typeof back) => (plane ? `${plane.index}` : 'none');
     return { image: `${stage.name}-${stage.stage}-${part(back)}-${part(front)}-${set}`, back, front, set };
   };
-  // Its changes, positions: each rest from the start of the move that reaches it, the ramp's change over its metres.
+  // Its changes, positions: each scene's start at once, the ramp's change over its metres.
   const changes = [
-    ...rests.flat().map((r) => ({ at: r.move, length: r.from - r.move, metres: 0 })),
+    ...scenes.flat().map((sc) => ({ at: sc.start, length: 0, metres: 0 })),
     ...(changeAt < end ? [{ at: changeAt, length: 0, metres: change!.metres }] : []),
   ]
-    .filter((c) => c.at > 0 && c.at < end)
-    .sort((a, b) => a.at - b.at || a.length - b.length);
+    .filter((c) => c.at > 0)
+    .sort((a, b) => a.at - b.at);
   return (
     { station, path }: { station(p: number): number; readonly path: CoursePath },
     bands: SkyBandsReport,

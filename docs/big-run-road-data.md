@@ -64,13 +64,9 @@ BIG RUN's programs hold them (`big-run-backgrounds`).
 - **Their rows.** A plane's row offset is its scene's +8 plus the road's rows above its last line, which the road CPU
   gives (`$f6022`, M 0x8E88), so that a picture's bottom row lies its scene's offset below the horizon less the screen's
   240 rows, whatever the road's rows: 32 to 138 rows below it. Along a scene the program moves a plane up and down by its
-  record's table of steps (+1A; loaded at M 0x9318 and 0x8EEA, taken at 0x94F8 and 0x90AC). The board's rule lays a sky
-  for each level a plane rests at, by CISCO HEAT's reading and code ([its skies](cisco-heat-road-data.md#its-skies),
-  K, 2026-12-16; `planeRests` and `boardSkies`, `jaleco/ms1-skies`), BIG RUN keeping only its tables' addresses. Its
-  steps often chain motions with no rest between them: eleven of its scenes rest nowhere, each shown at the level it
-  ends at from its start (STARTING RUN's plane 0 from 56,000 and plane 1 from 116,000 and 165,000, SPECIAL STAGE 2's
-  plane 0 from 0 and plane 1 from 0, 105,000, 189,000 and 242,000, SPECIAL STAGE 3's plane 0, its one sky, and
-  SPECIAL STAGE 4's plane 1 from 0 and 70,000). Its skies 25 to 23.
+  record's table of steps (+1A), following its road's horizon over hills; as CISCO HEAT's, each scene is laid at the
+  row offset it is loaded at and its steps are not taken ([its skies](cisco-heat-road-data.md#its-skies), K,
+  2026-12-17; `boardSkies`, `jaleco/ms1-skies`), BIG RUN keeping only its tables' addresses. Its skies 25.
 
 ## Its course tables
 

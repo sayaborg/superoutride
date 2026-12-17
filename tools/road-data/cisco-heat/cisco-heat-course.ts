@@ -24,7 +24,7 @@ import {
   PARTED_STEP,
   type BoardCourseRoads,
 } from '../jaleco/board-course.js';
-import { boardScenes, boardSkies, sceneSteps, skyRamp } from '../jaleco/ms1-skies.js';
+import { boardScenes, boardSkies, skyRamp } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
@@ -76,7 +76,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 24;
+export const CISCO_HEAT_CONVERSION_VERSION = 25;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -138,9 +138,8 @@ const NO_COLUMNS = 0xffffffff;
 
 /**
  * Stage `stage`'s sky rows of its read account (end `end`): each plane's scenes, placed where they start before its end
- * (none where they clear their plane); each plane's scenes' steps, placed, each read for the levels its plane rests at
- * (`planeRests`); its sky's sets, its first and its last placed, those between the fade's steps
- * (`effect`); and where its fade begins.
+ * (none where they clear their plane), each at the row offset it is loaded at; its sky's sets, its first and its last
+ * placed, those between the fade's steps (`effect`); and where its fade begins.
  */
 function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, stage: number, end: number) {
   const name = nameOf(stage);
@@ -151,13 +150,6 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
       ...tally(boardScenes(main, board, plane, stage), (sc) =>
         sc.start >= end ? 'off-course' : sc.from === NO_COLUMNS ? 'empty' : 'placed',
       ),
-    }),
-  );
-  const steps = ([0, 1] as const).map((plane) =>
-    accountRow({
-      table: `plane ${plane}'s scenes' steps, ${name}`,
-      read: plane === 0 ? 'M 0xA804' : 'M 0xA3F8',
-      ...tally(sceneSteps(main, board, plane, stage, end).flat(), () => 'placed'),
     }),
   );
   const fade = skyFade(main, stage);
@@ -177,7 +169,7 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
     placed: faded ? 1 : 0,
     notPlaced: { 'off-course': faded ? 0 : 1 },
   });
-  return [...scenes, ...steps, sets, change];
+  return [...scenes, sets, change];
 }
 
 const idOf = (stage: number) => `cisco-heat-stage-${stage + 1}`;

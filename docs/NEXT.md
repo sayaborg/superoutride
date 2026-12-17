@@ -139,7 +139,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage CHF-7](#stage-chf-7--cisco-heats-skies-by-the-levels-its-planes-rest-at) awaits K's DEV check and decision on main; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
+Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -347,22 +347,17 @@ HEAT's facing (`yawOf`) onto the shared `pictureShown`: CISCO HEAT's with CHF-7,
 For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
 the city or the clouds ahead as the original shows them there, and no jump where only the clouds or the colors change.
 
-## Stage CHF-7 — CISCO HEAT's skies by the levels its planes rest at
+## Stage JX-5 — The JALECO skies at their scenes' own rows
 
-K's decisions (2026-12-16): every original's far view is one picture, turned by physics, not by the original; a sky
-for each level a plane rests at, the levels it passes through and the motions that never stop not laid.
+K's decision (2026-12-17): each scene's sky at the row offset it is loaded at, its plane's moves up and down not
+taken (replacing CHF-7's and BX-4l's levels a plane rests at, 2026-12-16).
 
-- CHF-7, done: a sky for each level a plane rests at (`planeRests`, the JALECO board's), its moves between them a
-  change, its motions that fall back not taken ([its skies](cisco-heat-road-data.md#its-skies)). Its skies 31 to 26.
-  Each sky faces where its facing band's picture is shown (`pictureShown`, Stage FV's rule 4). Conversion
-  version 19. BIG RUN's skies take the same rules and code (`boardSkies`, BX-4l): its scenes that rest nowhere shown at
-  the level they end at from their start ([their rows](big-run-road-data.md#its-skies)). Its skies 25 to 23, its
-  conversion version 19. For K to look at in DEV: STARTING RUN from 56,000, SPECIAL STAGE 2 from its start to 316,000,
-  SPECIAL STAGE 3 (one sky, plane 0 at the level it ends at) and SPECIAL STAGE 4 to 190,000.
+- JX-5, done: each plane's scene at its own +8, its steps not read (`boardSkies`, the JALECO board's; [its
+  skies](cisco-heat-road-data.md#its-skies), [their rows](big-run-road-data.md#its-skies)). CISCO HEAT's skies 26 to
+  18, its conversion version 25; BIG RUN's 23 to 25, version 23.
 
-What remains is K's DEV check. For K to look at in DEV: STAGE 1 from 16,300 to 28,500 (plane 1's picture shown for a
-while), STAGE 3 from 400,000 and STAGE 5 from its start to 240,000 (the far view holding still where it rose and fell
-back).
+What remains is K's DEV check. For K to look at in DEV: CISCO HEAT's STAGE 5 at about 4.1 km and BIG RUN's SPECIAL
+STAGE 1 at about 1.5 km (the city and the hills on the horizon, as the original shows them).
 
 ## Stage FS — The shadows at the pictures' feet
 
