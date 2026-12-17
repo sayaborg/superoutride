@@ -64,8 +64,7 @@ export function routeCamera(
     focalLength: definition.focalLength,
     centerX: definition.centerX,
     centerY: definition.horizonRow,
-    // It stands at its own station: the ground takes no shear as it turns.
-    groundShear: 0,
+    lineLateral: place.l,
     heldAtLimit: 0,
   });
 }
