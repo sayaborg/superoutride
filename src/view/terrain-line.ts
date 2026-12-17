@@ -2,10 +2,12 @@ import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js
 import type { ProfilePolylineReader } from '../course/geometry/profile.js';
 import { stationIndexAt } from '../course/geometry/station-sequence.js';
 import { horizonY, pseudoProject, type PseudoCamera } from './projection.js';
+import { pixelAt, pixelCentre } from './display-scale.js';
 
 interface TerrainLineGeometry {
   d: number;
   s: number;
+  /** The display row it draws. */
   y: number;
   xGroundL: number;
   xGroundR: number;
@@ -58,6 +60,7 @@ function computeForwardVisibleInterval(
 
 export interface TerrainRenderParameters {
   extent: { readonly start: number; readonly end: number };
+  /** The frame's bottom edge, in logical rows. */
   screenHeight: number;
   dMin: number;
   dMax: number;
@@ -99,10 +102,15 @@ type TerrainWorkspace = ReturnType<typeof createTerrainWorkspace>;
 const ascending = (a: number, b: number) => a - b;
 const painterOrder = (a: TerrainLine, b: TerrainLine) => b.d - a.d || a.y - b.y;
 
+/**
+ * A frame's terrain rows at fineness `k`: one for each display row whose centre line meets an interval of the drawn
+ * height, in Painter order.
+ */
 export function generateTerrainLines(
   plan: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'> },
   camera: PseudoCamera,
   parameters: TerrainRenderParameters,
+  k = 1,
   workspace = createTerrainWorkspace(),
 ): TerrainFrame {
   const { lines, boundaries, frame } = workspace;
@@ -148,14 +156,14 @@ export function generateTerrainLines(
     const yIntercept = heightLine.y - grade * dMid;
     const aY = yH - f * grade * cosPitch;
     const bY = -f * (yIntercept - camera.y) * cosPitch;
-    // The rows whose centre line, y + 0.5, meets the interval: d = bY / (y + 0.5 - aY) within it, its boundary depth
-    // the road's greater station's. The rows between the ends' projections, and one more each side, are tried.
+    // The display rows whose centre line meets the interval: d = bY / (centre - aY) within it, its boundary depth the
+    // road's greater station's. The rows between the ends' projections, and one more each side, are tried.
     const y0 = aY + bY / d0,
       y1 = aY + bY / d1;
-    const rowStart = Math.max(0, Math.floor(Math.min(y0, y1) - 0.5) - 1);
-    const rowEnd = Math.min(parameters.screenHeight - 1, Math.ceil(Math.max(y0, y1) - 0.5) + 1);
+    const rowStart = Math.max(0, Math.floor(pixelAt(Math.min(y0, y1), k) - 0.5) - 1);
+    const rowEnd = Math.min(parameters.screenHeight * k - 1, Math.ceil(pixelAt(Math.max(y0, y1), k) - 0.5) + 1);
     for (let y = rowStart; y <= rowEnd; y += 1) {
-      const d = bY / (y + 0.5 - aY);
+      const d = bY / (pixelCentre(y, k) - aY);
       if (!(parameters.reversed ? d0 < d && d <= d1 : d0 <= d && d < d1)) continue;
       const line = createTerrainLine(plan, camera, parameters, d, y, workspace);
       if (line) {

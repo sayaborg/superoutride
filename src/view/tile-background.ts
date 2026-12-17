@@ -1,6 +1,7 @@
 import { horizonY, type PseudoCamera } from './projection.js';
 import type { TilePicture } from '../image/tile-picture.js';
 import type { SoftwareSurface } from './software-surface.js';
+import { pixelCentre } from './display-scale.js';
 
 export interface TileBackground {
   readonly image: TilePicture;
@@ -26,11 +27,11 @@ export function backgroundYawX(background: TileBackground, yaw: number, focalLen
 }
 
 /**
- * The image x the frame's left edge shows: the sky's yaw `yaw` from the background's yaw origin at the focal length; 0
- * for one color.
+ * The image x at the frame's left edge: the sky's yaw `yaw` from the background's yaw origin at the focal length; 0
+ * for one color. A pixel shows the image column its logical centre `cx` meets, `floor(pan + cx)`.
  */
 export function backgroundPan(background: SkyBackground, yaw: number, camera: PseudoCamera): number {
-  return 'color' in background ? 0 : Math.round(backgroundYawX(background, yaw, camera.focalLength));
+  return 'color' in background ? 0 : backgroundYawX(background, yaw, camera.focalLength);
 }
 
 /** The screen row the background's horizon stands at: the camera's horizon. */
@@ -39,8 +40,9 @@ export function backgroundHorizon(camera: PseudoCamera): number {
 }
 
 /**
- * Paint frame row `y`'s pixels `left` to `right` from the background scrolled to `pan`: each screen row shows one image
- * row, the screen horizon row `yH` meeting the image's, rows beyond the image repeating its edge row; one color
+ * Paint display row `y`'s pixels `left` to `right` of a frame of fineness `k` from the background scrolled to `pan`:
+ * each pixel shows the image's pixel its logical centre `(cx, cy)` meets, `(floor(pan + cx), floor(imageHorizonY + cy
+ * − yH))`, the logical horizon row `yH` meeting the image's, rows beyond the image repeating its edge row; one color
  * fills them.
  */
 export function paintBackgroundSpan(
@@ -51,12 +53,13 @@ export function paintBackgroundSpan(
   yH: number,
   left: number,
   right: number,
+  k = 1,
 ) {
   if ('color' in background) {
     target.pixels.fill(background.color, y * target.width + left, y * target.width + right);
     return;
   }
   const image = background.image;
-  const imageY = Math.max(0, Math.min(image.height - 1, Math.round(background.imageHorizonY + y - yH)));
-  image.paintRow(target.pixels, y * target.width + left, pan + left, imageY, right - left);
+  const imageY = Math.max(0, Math.min(image.height - 1, Math.floor(background.imageHorizonY + pixelCentre(y, k) - yH)));
+  image.paintRow(target.pixels, y * target.width + left, pan + pixelCentre(left, k), imageY, right - left, 1 / k);
 }

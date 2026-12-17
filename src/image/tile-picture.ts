@@ -127,14 +127,27 @@ export class TilePicture {
   }
 
   /**
-   * Writes every destination pixel of one row of an opaque picture, repeating it horizontally from `imageX`;
-   * interiors share their tile lookup.
+   * Writes every destination pixel of one row of an opaque picture, repeating it horizontally: pixel `i` shows the
+   * picture's column `floor(imageX + i × step)`. At step 1 interiors share their tile lookup.
    */
-  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number): void {
-    let x = ((imageX % this.width) + this.width) % this.width,
-      written = 0;
+  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step = 1): void {
     const tileRow = (imageY >>> TILE_SHIFT) * this.columns,
       row = (imageY & TILE_MASK) << TILE_SHIFT;
+    if (step !== 1) {
+      for (let i = 0; i < width; i++) {
+        const column = Math.floor(imageX + i * step),
+          x = ((column % this.width) + this.width) % this.width;
+        const tile = (tileRow + (x >>> TILE_SHIFT)) * 2;
+        target[destination + i] =
+          this.#palettes[
+            (this.#tiles[tile + 1]! << 4) + this.#patterns[this.#tiles[tile]!]!.indexAt(row + (x & TILE_MASK))
+          ]!;
+      }
+      return;
+    }
+    const start = Math.floor(imageX);
+    let x = ((start % this.width) + this.width) % this.width,
+      written = 0;
     while (written < width) {
       const column = x & TILE_MASK,
         count = Math.min(TILE_PICTURE_TILE_SIZE - column, width - written);

@@ -1,6 +1,7 @@
 import type { PseudoCamera } from './projection.js';
 import type { SoftwareSurface } from './software-surface.js';
 import type { StripGroundReader, StripRenderMetrics } from './strip-ground-sampler.js';
+import { pixelAt, pixelCentre } from './display-scale.js';
 
 /**
  * A visible wall on the Route: its route stations, those it `holds` (`[start, end)` along the road), its lateral on the
@@ -17,7 +18,7 @@ export interface RouteWall {
   readonly color: StripGroundReader;
 }
 
-/** One terrain row as a wall column reads it: depth, station, row and the l = ±1 screen x. */
+/** One terrain row as a wall column reads it: depth, station, display row and the l = ±1 logical x. */
 interface WallRow {
   readonly d: number;
   readonly s: number;
@@ -38,11 +39,11 @@ export interface WallWorkspace {
 const UNWRITTEN = 0xffff;
 
 /**
- * Paint one wall's column for a terrain row, right after the row's ground, at the same depth. Its screen x comes from the
- * row's own affine lateral mapping, and it spans across from the x of the previous (farther) row this frame,
- * `previousX`, so a surface joins the columns: the pixels whose centres lie from the lesser x up to the greater. Each
- * pixel reads the wall's Strips at the row's station and the height its centre meets, at the depth's scale, with the
- * road's Strip sampler. Returns the column's x.
+ * Paint one wall's column for a terrain row, right after the row's ground, at the same depth, into a frame of fineness
+ * `k`. Its logical x comes from the row's own affine lateral mapping, and it spans across from the x of the previous
+ * (farther) row this frame, `previousX`, so a surface joins the columns: the display pixels whose centres lie from the
+ * lesser x up to the greater. Each pixel reads the wall's Strips at the row's station and the height its centre meets,
+ * at the depth's scale, with the road's Strip sampler. Returns the column's x.
  */
 export function drawWallColumn(
   target: SoftwareSurface,
@@ -51,18 +52,19 @@ export function drawWallColumn(
   camera: PseudoCamera,
   previousX: number,
   workspace: WallWorkspace,
+  k = 1,
 ): number {
   const x = row.xGroundL + (wall.lateralAt(row.s) + 1) * 0.5 * (row.xGroundR - row.xGroundL);
   const scale = (camera.focalLength / row.d) * Math.cos(camera.pitch);
   // The row's centre line, where its ground is.
-  const ground = row.y + 0.5;
+  const ground = pixelCentre(row.y, k);
   const from = Number.isNaN(previousX) ? x : previousX;
-  // The columns whose centres x + 0.5 lie in [lesser x, greater x).
-  const x0 = Math.max(0, Math.ceil(Math.min(from, x) - 0.5)),
-    x1 = Math.min(target.width - 1, Math.ceil(Math.max(from, x) - 0.5) - 1);
+  // The columns whose centres lie in [lesser x, greater x).
+  const x0 = Math.max(0, Math.ceil(pixelAt(Math.min(from, x), k) - 0.5)),
+    x1 = Math.min(target.width - 1, Math.ceil(pixelAt(Math.max(from, x), k) - 0.5) - 1);
   // The rows whose centres may meet the wall's heights, one more each side; its Strips decide each.
-  const above = ground - wall.top * scale - 0.5,
-    below = ground - wall.bottom * scale - 0.5;
+  const above = pixelAt(ground - wall.top * scale, k) - 0.5,
+    below = pixelAt(ground - wall.bottom * scale, k) - 0.5;
   const y0 = Math.max(0, Math.floor(Math.min(above, below)) - 1),
     y1 = Math.min(target.height - 1, Math.ceil(Math.max(above, below)) + 1);
   if (x1 < x0 || y1 < y0) return x;
@@ -74,7 +76,7 @@ export function drawWallColumn(
   const column = workspace.column,
     heights = workspace.heights;
   column.fill(UNWRITTEN, 0, count);
-  for (let i = 0; i < count; i++) heights[i] = (ground - (y0 + i + 0.5)) / scale;
+  for (let i = 0; i < count; i++) heights[i] = (ground - pixelCentre(y0 + i, k)) / scale;
   wall.color.sampleSpan(column, 0, count, row.s, heights, row.d, workspace.strips);
   for (let i = 0; i < count; i++) {
     const color = column[i]!;
