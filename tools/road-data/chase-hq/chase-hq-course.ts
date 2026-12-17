@@ -100,7 +100,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 27;
+export const CHASE_HQ_CONVERSION_VERSION = 28;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -118,7 +118,7 @@ const skyName = (set: number, mode: number, scene: number) => `chase-hq-sky-${se
  * A thing's body ([Chosen lines](../../../docs/original-road-data.md#chosen-lines)), metres right of its lateral `at`:
  * each part of its hit (`hit`, laterals `metres` each) as wide as it is, at most its picture's colored columns
  * (`colored`, from its point), and, where a car hits it on its side of P alone, the part on that side alone (P itself
- * the right's, as the lateral's top bit is); none where it has no hit, nor yet where the hit knocks it away.
+ * the right's, as the lateral's top bit is); none where it has no hit or the hit knocks it away (a movable body).
  */
 function bodyOf(hit: ChaseHqHit | null, at: number, metres: number, colored: readonly [number, number]) {
   if (!hit || hit.knocked) return null;
@@ -250,15 +250,17 @@ export function chaseHqCourses(set: RomSet) {
         body: keptBody(thing.hit, piece.across, metresAcross, piece.colored),
       }));
     const board = boardOf.get(thing.kind)!;
-    return [
-      {
-        image: board.name,
-        palette: board.palette,
-        lateral: 0,
-        groundOffset: board.groundOffset,
-        body: bodyOf(thing.hit, lateral, metresAcross, board.colored),
-      },
-    ];
+    const sprite = {
+      image: board.name,
+      palette: board.palette,
+      lateral: 0,
+      groundOffset: board.groundOffset,
+      body: bodyOf(thing.hit, lateral, metresAcross, board.colored),
+    };
+    // What a hit knocks away is thrown whole: a movable body on its point, as wide as its hit, at most its picture.
+    if (!thing.hit?.knocked) return [sprite];
+    const width = Math.min(2 * thing.hit.half * metresAcross, board.colored[1] - board.colored[0]);
+    return [{ ...sprite, body: width, knocked: [{ airborne: board.name, landed: board.name }] }];
   };
   // Its heights' factor: its lens ratio (K, 2026-12-06).
   const factor = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
@@ -401,7 +403,7 @@ export function chaseHqCourses(set: RomSet) {
       (thing.table ? counted.tableThings : counted.eventThings).push(drawn);
       if (!drawn) return [];
       const lateral = offsetAt(s) + thing.lateral * metresAcross;
-      const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null }));
+      const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null, knocked: undefined }));
       const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(s)));
       const half = (thing.hit?.half ?? 0) * metresAcross;
       if (

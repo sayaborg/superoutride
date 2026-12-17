@@ -124,7 +124,12 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
     0xAFCA to 0xB020); 0x5C and 0x60 from 0x2328 and 0x1B58 (M 0xAD4C to 0xAE36).
   - Bit 11, +6 0x4C to 0x77 but 0x5C and 0x60: its kind's picture (the table at M 0xACE0, the record's descriptor in
     every record) until the car meets it, the object met (`$f0a60`, set from `$f047a` at M 0x9844); then its frames
-    and six pieces thrown (M 0xAE3A to 0xAEE6).
+    and six pieces thrown (M 0xAE3A to 0xAEE6): each piece's record at `$f0aa6` on (10 bytes: across, up, its speeds
+    across and up from the table at 0xAEEA's row the clock picks, `$f6012` & 0x38, and its distance), moved by M
+    0x111F6 to 0x11398 each frame: piece k (`d7`, 5 down to 0) 4k units nearer a frame, across by its speed while it
+    flies, its up speed 2 less a frame and halved and turned at the ground until it is 1 or less; drawn by the table at
+    0x113B4's word k while it lies, by the clock's (`$f6012` & 0xE) while it flies, bytes into the descriptors at
+    0x129798, in its object's palette entry with bit 12 set (M 0x1136E to 0x1137C); gone once the car passes them.
   - Bit 11, +6 0x78 or more: its distance taken 0x50 further, for its drawing order only (M 0xAD2E to 0xAD3C).
   - Without bit 11, +6 is no kind; with bit 15 the screen's x is the lateral less +6 times the road's pixels a unit at
     its distance (the table at 0x122E00, 0x8000 a pixel a unit at distance 0), then +6 (M 0xB0F2 to 0xB10A): +6 is

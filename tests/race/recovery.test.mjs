@@ -53,7 +53,7 @@ const MOVABLE = 'movable-fixture';
  * A synthetic flat circuit of three Sections, each a 200 m straight and a 120° right arc of 80 m radius with two lanes
  * and 8 m of runoff each side. Sector 2 has a hole in its right runoff and a solid wall beside its right lane; Sector 3
  * is DIRT on its left half and SAND on its right. `objects` stand in Sector 2's straight, each a body at `offset`
- * metres into it and native lateral `l`, one part 1.5 m wide, movable or fixed.
+ * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, or the number of its pieces) or fixed.
  */
 function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
   const id = (k) => `sector-${k + 1}`;
@@ -70,7 +70,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 64,
+    version: 65,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -158,7 +158,10 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
                     ? {
                         mass: 50,
                         launchDegrees: 30,
-                        knocked: { airborne: MOVABLE, landed: MOVABLE },
+                        knocked: Array.from({ length: movable === true ? 1 : movable }, () => ({
+                          airborne: MOVABLE,
+                          landed: MOVABLE,
+                        })),
                       }
                     : null,
                 },
@@ -690,6 +693,26 @@ test('a driver does not see a movable object, and sees a fixed one', async () =>
     assert.deepEqual(movable.trace, free.trace);
     assert.notDeepEqual(fixed.trace, free.trace);
   }
+});
+
+test('a movable object of several pieces is broken by a hit: each piece flies its share of the push and lands', async () => {
+  const pieces = 3;
+  const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('a'), movable: pieces }]) });
+  place(scene, race.player.body, sector2(scene, OBJECT_AT - 10), lane('a'), { speed: 20 });
+  const { knocked } = race.observe();
+  for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
+  // Piece k of n flies from the object's place with (k + 1)/n of the velocity the push gave it.
+  assert.deepEqual(
+    knocked.map((piece) => piece.piece),
+    [0, 1, 2],
+  );
+  const before = knocked.map(({ s, l }) => [s, l]);
+  race.advance(idle);
+  const moved = knocked.map(({ s, l }, k) => Math.hypot(s - before[k][0], l - before[k][1]));
+  assert.ok(moved[0] > 0, `the pieces move: ${moved}`);
+  for (let k = 1; k < pieces; k++) assert.ok(Math.abs(moved[k] / moved[0] - (k + 1)) < 1e-6, `piece ${k}: ${moved}`);
+  for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
+  assert.ok(knocked.every((piece) => piece.state === 'landed' && piece.at !== null));
 });
 
 /** A run on the ring with `objects` and a racing line rival: the rival, and route laterals from native ones there. */

@@ -293,21 +293,24 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   the table at 0x728C for the player's car and at 0x7842 for the others' (in the decrypted program alone, read
   locally):
 
-  | Class  | The original's player's car                                                                                                              | The object                                              | Here                                  |
-  | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------- |
-  | 0      | pushed aside and slowed, overturned as they overlap (0x7348; 0x608CE reaching 0x18 calls 0x1AEC6)                                        | stays                                                   | a body, standing or lying             |
-  | 1      | as 0 (0x72E6 to 0x7348)                                                                                                                  | thrown (0x799E)                                         | a body, standing or lying             |
-  | 2      | thrown up (0x742A)                                                                                                                       | —                                                       | a dip across the road (below)         |
-  | 3      | not pushed: a shake and a sound, the steering lost a while when fast (0x7778)                                                            | thrown                                                  | thrown or broken: stands with no body |
-  | 4–10   | not pushed: a splash or another effect and a sound, the steering lost a while when fast (0x77E8, 0x77F8); the others skid aside (0x791E) | stays                                                   | an effect or a skid alone             |
-  | 11–17  | not pushed: an effect or a shake and a sound, the steering lost a while when fast (0x74D4 to 0x7708)                                     | thrown, or broken and gone (a puddle splashes and goes) | thrown or broken: stands with no body |
-  | 0xFFFF | no hit                                                                                                                                   | —                                                       | —                                     |
+  | Class  | The original's player's car                                                                                                              | The object                                              | Here                          |
+  | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------- |
+  | 0      | pushed aside and slowed, overturned as they overlap (0x7348; 0x608CE reaching 0x18 calls 0x1AEC6)                                        | stays                                                   | a body, standing or lying     |
+  | 1      | as 0 (0x72E6 to 0x7348)                                                                                                                  | thrown (0x799E)                                         | a body, standing or lying     |
+  | 2      | thrown up (0x742A)                                                                                                                       | —                                                       | a dip across the road (below) |
+  | 3      | not pushed: a shake and a sound, the steering lost a while when fast (0x7778)                                                            | thrown                                                  | thrown whole: a movable body  |
+  | 4–10   | not pushed: a splash or another effect and a sound, the steering lost a while when fast (0x77E8, 0x77F8); the others skid aside (0x791E) | stays                                                   | an effect or a skid alone     |
+  | 11–17  | not pushed: an effect or a shake and a sound, the steering lost a while when fast (0x74D4 to 0x7708)                                     | thrown, or broken and gone (a puddle splashes and goes) | thrown whole: a movable body  |
+  | 0xFFFF | no hit                                                                                                                                   | —                                                       | —                             |
 
   A body is a class 0 or 1 object's that is on the ground (y 0), standing or lying (the grass and stones' 377 lie with
   theirs), by its hit extents (2 road units a pixel, half
   scale 1; [Chosen lines](original-road-data.md#chosen-lines)). Thrown or
-  broken objects (class 3's drums, flags and shrubs, and 11 to 17's fences, snow, stones, shrubs and puddles) stand
-  with no body until K decides how they show it, and the rest pass through.
+  broken objects (class 3's drums, flags and shrubs, and 11 to 17's fences, snow, stones, shrubs and puddles) that stand
+  on the ground are thrown whole by a hit (Stage MO): a movable body as wide as its hit extents, of the originals'
+  mass and elevation (`THROWN`, [Shared constants](original-road-data.md#shared-constants)), flying as its own picture.
+  Class 12 is the snow, PITTSBURGH's and DENVER's alone (`SNOW`): it is passed over, as what lies on the road is
+  (the puddles); thrown objects join no other. The rest pass through.
 
 - **The start.** Each leg's start objects (330) stand by their approach or their line, the nearer ([Time made into
   position](original-road-data.md#time-made-into-position); `lineAhead` by TURBO OUTRUN's own stripes): 245 where they
@@ -497,7 +500,7 @@ data](original-road-data.md#shared-constants)'s.
 | `FRAME_LISTS`                                                                | 0x34, 0x38: 0x8A0E                   | the routines whose picture is a frame list's first                                                                                                                                                         |
 | `WEATHER_ROUTINES`, `RAIN`, `RAIN_FRAMES`, `RAIN_FRAME_COUNT`, `WEATHER_GAP` | 0x58, 0x5C, 0x60; 0x92E4, 4; 100 m   | what falls ([Weather](#weather)): snow, what the wind drives, rain, encrypted (M 0x6C12, 0x6AAA, 0x6968); rain's splash; the gap that parts two stretches, K's (2026-12-16)                                |
 | `GIRL`, `SIGN`, `GIRL_FRAMES`, `GIRL_FRAME_COUNT`, `ONE_TO_ONE`              | 0x64; 0x68; 0x8FCE, 16; line 254     | STAGE UP!'s and GOAL!'s girl and sign, drawn 1:1 from line 254                                                                                                                                             |
-| `SOLID`, `THROWN`                                                            | classes 0 and 1; 3 and 11–17         | the collision classes whose objects on the ground have a body, and those thrown or broken, without one until K decides (handlers at 0x728C, 0x7348)                                                        |
+| `SOLID`, `THROWN`, `SNOW`                                                    | classes 0 and 1; 3 and 11–17; 12     | the collision classes whose objects on the ground have a body, those thrown or broken (a movable body), and the snow among them, passed over (handlers at 0x728C, 0x7348)                                  |
 | `START_MOTION`                                                               | each leg's                           | what the countdown's motion (the routine at 0x5446) makes of the start figures' records by its last tick, mirroring and pixels (rounded as the run gave them), encrypted: the run's values (K, 2026-11-01) |
 | `PALETTE_PATCHES`                                                            | each stage's                         | the palette patches the encrypted code applies as a stage's background is loaded, encrypted: the run's values (K, 2026-11-01)                                                                              |
 | `ROAD_MATERIAL`                                                              | `ASPHALT`                            | the road's: the ROMs hold no material, so K's (2026-10-25); the ground's is read from its colors ([shared rule](original-road-data.md#the-ground-beside-the-road))                                         |

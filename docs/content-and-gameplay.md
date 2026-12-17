@@ -157,16 +157,17 @@ body's parts are its pieces' bodies, and one whose reused standing pieces stay p
 ([Things of several pieces](original-road-data.md#things-of-several-pieces)).
 `across` is the part's middle, metres from the placement's lateral in its
 direction, `width` a positive width in metres, and `movable` null for a fixed part or `{mass, launchDegrees, knocked:
-{airborne, landed}}` for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
+[{airborne, landed}, …]}` for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
 `across` 0 may have (`invalid_placement` at `/body/<i>/movable`): `mass` in kilograms (positive, up to
 `objectMassKilograms`), `launchDegrees` the elevation a hit throws it at (0 or more, under 90; one
-`invalid_numeric_domain` outside), and `airborne` and `landed` the sprite images it shows while flying and once landed,
-drawn in the placement's palette (they may name one image twice). Compilation rejects a part wider than the image's
+`invalid_numeric_domain` outside), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
+the object thrown whole, more the object broken, each piece's `airborne` and `landed` the sprite images it shows while
+flying and once landed, drawn in the placement's palette (they may name one image twice). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
 `/body/<i>/width` and `/body/<i>/across`) and a body on a board extending sideways
 (`invalid_placement` at `/body`);
 the appearance compiler resolves the knocked images like the placement's own and requires a movable body's image and its
-airborne and landed images each to cast a shadow (to stand: neither lying nor the ground's shape), and the knocked images not to extend sideways and to stand on their
+pieces' airborne and landed images each to cast a shadow (to stand: neither lying nor the ground's shape), and the knocked images not to extend sideways and to stand on their
 bottom edge (`invalid_placement` at the image's pointer); the object casts the shadow
 ([Shadows](architecture.md#shadows)).
 
@@ -351,8 +352,8 @@ Compilation publishes each Section's solid objects, a physical product apart fro
 centred on (s, l), in contacts, drivers' sightings and placement alike, standing, flying or landed. Each part of an expanded placement's body is one, its parts in their order: at its
 placement's lateral plus its `across`, its width, from the road height plus `groundOffset` up its image's world height
 (read from the image once, at compilation); `sprite` is its placement's index among the Section's expanded sprites, the
-identity race and appearance share (every part of a body has it), and `movable` holds a movable part's mass and launch
-elevation (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
+identity race and appearance share (every part of a body has it), and `movable` holds a movable part's mass, launch
+elevation and number of pieces (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
 dimensions: redrawing the image at another size changes how it
 collides. Each free end of a
 solid wall is another: at that end's station and the wall's lateral there, its declared thickness wide and of unlimited
@@ -365,11 +366,14 @@ movable objects by that identity; a standing object has no state. One search fin
 of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings, placement
 and contacts all use it. In the step a vehicle pushes a movable object it is knocked: it takes the
 opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
-`tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Flying, it is a point the air never
+`tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Its standing picture goes and it
+flies as its pieces from its place, piece k (from 0) of n with (k + 1)/n of that velocity (the pieces of what breaks
+spread along the push as BIG RUN's do, one piece the object whole). Flying, each piece is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
 one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it.
 In the step its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
-race publishes each knocked object's Section, placement index, state (flying or landed) and place: its route position
+race publishes each knocked object's pieces, each with its Section, placement index, piece index, state (flying or
+landed) and place: its route position
 and height while flying, and once landed the Section and Section coordinates it lies at.
 
 ### Section gates and run settings
@@ -486,6 +490,7 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | `lengthMeters` (chainage, signed offsets and lengths)                    |            42000 m | 21 km × 2                                                                                                              |
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
 | Movable object `objectMassKilograms`                                     |           10000 kg | A 5 t concrete barrier × 2                                                                                             |
+| Movable object `objectPieces`                                            |                  8 | BIG RUN's six pieces of what breaks, rounded up                                                                        |
 | Sprite body `bodyParts`                                                  |                 16 | The most solid parts one original's object has (two), with room to spare                                               |
 | `imageEncodedBytes` / `imageMasterTexels` per image                      |   16 MiB / 2097152 | The largest picture, WEC LE MANS 24's `weclemana-joined-01a`, rounded up to a power of two; 8 encoded bytes/texel      |
 | Unique course images `imageTotalEncodedBytes` / `imageTotalTexels`       | 128 MiB / 33554432 | The most a course holds, CISCO HEAT STAGE 2's 19.7 M texels, rounded up to a power of two; allow 4 encoded bytes/texel |

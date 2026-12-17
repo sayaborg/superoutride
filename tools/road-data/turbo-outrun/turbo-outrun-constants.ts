@@ -137,8 +137,13 @@ export const ONE_TO_ONE = 254;
  * at 0x728C, 0x7348): the objects of those standing on the ground have a body.
  */
 export const SOLID = 1;
-/** Classes 3 and 11 to 17 are thrown or broken when hit: they stand without a body until K decides how they show it. */
+/**
+ * Classes 3 and 11 to 17 are thrown or broken when hit: what of them stands on the ground is thrown whole (Stage MO),
+ * but the snow.
+ */
 export const THROWN: readonly number[] = [3, 11, 12, 13, 14, 15, 16, 17];
+/** Class 12 is the snow (PITTSBURGH's and DENVER's alone): passed over, as what lies on the road is. */
+export const SNOW = 12;
 
 /**
  * What the countdown's encrypted motion makes of a start figure's record by its last tick, at GO (but a signal's, below): the

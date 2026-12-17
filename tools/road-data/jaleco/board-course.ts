@@ -181,14 +181,15 @@ export interface BoardSkyKnot {
   readonly transition: number;
 }
 
-/** A sprite placed on a course. */
+/** A sprite placed on a course; one that a hit throws or breaks has a movable body (`knocked`, its pieces' pictures). */
 export interface BoardSprite {
   readonly s: number;
   readonly image: string;
   readonly palette: string;
   readonly lateral: number;
   readonly groundOffset: number;
-  readonly body: readonly { readonly across: number; readonly width: number }[] | null;
+  readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
+  readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
 }
 
 /**
@@ -1397,6 +1398,7 @@ export function layBoardCourse(stage: BoardStage) {
               lateral: t.lateral,
               groundOffset: t.groundOffset,
               body: t.body,
+              ...(t.knocked ? { knocked: t.knocked } : {}),
             }),
           ),
         environments: [

@@ -121,7 +121,11 @@ export function compileCourseSpriteObjects(
           top,
           sprite,
           movable: part.movable
-            ? Object.freeze({ mass: part.movable.mass, launchRadians: (part.movable.launchDegrees * Math.PI) / 180 })
+            ? Object.freeze({
+                mass: part.movable.mass,
+                launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
+                pieces: part.movable.knocked.length,
+              })
             : null,
         }),
       );

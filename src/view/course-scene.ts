@@ -147,7 +147,7 @@ export function createCourseScene(
       vehicles: readonly CourseSprite[],
       /** The other pictures: the puffs'. */
       pictures: readonly CourseSprite[],
-      /** The race's knocked movable objects; every other movable placement stands. */
+      /** The race's knocked movable objects' pieces; every other movable placement stands. */
       knocked: readonly KnockedObjectObservation[],
       /** DEV and tools only: receives the frame's measurements. */
       measurements: RenderMeasurements | null = null,
@@ -178,7 +178,7 @@ export function createCourseScene(
       const down = knocked.length ? new Set(knocked.map((k) => `${k.section.id} ${k.sprite}`)) : null;
       for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(movable.sprite);
       for (const k of knocked) {
-        const pictures = renderData.knockedPictures(k.section, k.sprite);
+        const pictures = renderData.knockedPictures(k.section, k.sprite)[k.piece]!;
         // A knocked object's picture stands at its square's centre at its own height, its shadow on the road beneath.
         const show = (s: number, l: number, asset: SpriteAsset) => {
           const position = readers.coordinates.toWorld(s, l, sample);

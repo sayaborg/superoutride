@@ -185,7 +185,7 @@ export function compileCourseAppearance(
   }
   const sprites = placements.map(({ source: placement, path: at, at: position, l, image: asset }) => {
     const instance = resource(asset, placement.palette, `${at}/palette`);
-    // A movable placement's knocked pictures share its palette; its standing, flying and landed pictures each cast a
+    // A movable placement's knocked pieces' pictures share its palette; its standing, flying and landed pictures each cast a
     // shadow, so each has one.
     const movable = placement.body?.[0]!.movable ?? null;
     const shadowed = <Picture extends CourseSpriteImage>(picture: Picture, pictureAt: string) => {
@@ -218,10 +218,14 @@ export function compileCourseAppearance(
     };
     const knocked =
       movable !== null
-        ? Object.freeze({
-            airborne: knockedPicture(movable.knocked.airborne, `${at}/body/0/movable/knocked/airborne`),
-            landed: knockedPicture(movable.knocked.landed, `${at}/body/0/movable/knocked/landed`),
-          })
+        ? Object.freeze(
+            movable.knocked.map((piece, k) =>
+              Object.freeze({
+                airborne: knockedPicture(piece.airborne, `${at}/body/0/movable/knocked/${k}/airborne`),
+                landed: knockedPicture(piece.landed, `${at}/body/0/movable/knocked/${k}/landed`),
+              }),
+            ),
+          )
         : null;
     return Object.freeze({
       instance,

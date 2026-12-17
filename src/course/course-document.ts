@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 64;
+export const COURSE_DOCUMENT_VERSION = 65;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -184,12 +184,19 @@ export interface SpriteBodyPartDocument {
 }
 /**
  * How a movable body moves: its `mass` (kg), the elevation `launchDegrees` (0 or more, under 90) at which a hit throws
- * it, and the sprite images it shows while flying and once landed (`knocked`), drawn in the placement's palette.
+ * it, and the pieces it flies as once hit (`knocked`, one or more), each the sprite images it shows while flying and
+ * once landed, drawn in the placement's palette: one piece is the object thrown whole, more the object broken.
  */
 export interface MovableBodyDocument {
   readonly mass: number;
   readonly launchDegrees: number;
-  readonly knocked: { readonly airborne: string; readonly landed: string };
+  readonly knocked: readonly KnockedPieceDocument[];
+}
+
+/** A knocked piece's sprite images: while it flies and once it has landed. */
+export interface KnockedPieceDocument {
+  readonly airborne: string;
+  readonly landed: string;
 }
 
 /**
@@ -654,7 +661,6 @@ function bodyPart(value: unknown, path: string): SpriteBodyPartDocument {
 }
 function movableBody(value: unknown, path: string): MovableBodyDocument {
   const m = readRecord(value, path, ['mass', 'launchDegrees', 'knocked']);
-  const knocked = readRecord(m.knocked, `${path}/knocked`, ['airborne', 'landed']);
   return Object.freeze({
     mass: readNumber(m.mass, `${path}/mass`, {
       min: 0,
@@ -662,10 +668,18 @@ function movableBody(value: unknown, path: string): MovableBodyDocument {
       exclusiveMin: true,
     }),
     launchDegrees: readNumber(m.launchDegrees, `${path}/launchDegrees`, { min: 0, max: 90, exclusiveMax: true }),
-    knocked: Object.freeze({
-      airborne: readString(knocked.airborne, `${path}/knocked/airborne`, ID),
-      landed: readString(knocked.landed, `${path}/knocked/landed`, ID),
-    }),
+    knocked: readArray(
+      m.knocked,
+      `${path}/knocked`,
+      (piece, at) => {
+        const k = readRecord(piece, at, ['airborne', 'landed']);
+        return Object.freeze({
+          airborne: readString(k.airborne, `${at}/airborne`, ID),
+          landed: readString(k.landed, `${at}/landed`, ID),
+        });
+      },
+      { min: 1, max: COURSE_DOCUMENT_LIMITS.objectPieces },
+    ),
   });
 }
 function wallStrip(value: unknown, path: string): WallStripDocument {
@@ -917,7 +931,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
     visitElements(section.sprites, (sprite) => {
       names.add(sprite.image);
       const movable = sprite.body?.[0]!.movable;
-      if (movable) names.add(movable.knocked.airborne).add(movable.knocked.landed);
+      for (const piece of movable?.knocked ?? []) names.add(piece.airborne).add(piece.landed);
     });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }
