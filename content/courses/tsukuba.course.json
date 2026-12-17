@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "TSUKUBA",
   "entry": "sector-1",
   "maxLaps": 30,
@@ -2679,6 +2679,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "home-a", "offset": 0 },
@@ -5316,6 +5317,7 @@
           ]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "infield", "offset": 0 },
@@ -6936,6 +6938,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "back", "offset": 0 },

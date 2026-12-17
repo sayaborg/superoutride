@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "STARTING RUN",
   "entry": "big-run-starting-run-1",
   "maxLaps": 1,
@@ -7389,6 +7389,7 @@
           "body": [{ "across": 3.903976, "width": 1.985073, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -17566,6 +17567,7 @@
           "body": [{ "across": 2.255859, "width": 4.02832, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -18278,6 +18280,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -26332,6 +26335,7 @@
           "body": [{ "across": 3.278571, "width": 5.464286, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -32027,6 +32031,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },

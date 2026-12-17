@@ -116,15 +116,25 @@ export interface ResolvedTraffic {
   readonly candidates: readonly TrafficCandidate[];
 }
 
+/** The vehicles of a course's crossing cars, unique, in Section and station order. */
+export const crossingVehicleIds = (course: Pick<CompiledCourse, 'sections'>) => [
+  ...new Set(course.sections.flatMap((section) => section.crossings.map((crossing) => crossing.vehicle))),
+];
+
 /**
- * What a run of `configuration` needs besides the player's own vehicle: every other vehicle that may drive in it, its
- * class's entries in RACE and its traffic candidates, each with its run vehicle (`vehicleIds`, unique, in first-use
- * order), and the time budgets of its clock.
+ * What a run of `configuration` on `course` needs besides the player's own vehicle: every other vehicle that may
+ * drive in it, its class's entries in RACE, its traffic candidates and its course's crossing cars, each with its run
+ * vehicle (`vehicleIds`, unique, in first-use order), and the time budgets of its clock.
  */
-export function runDemand(configuration: RunConfiguration, runClass: ClassRules) {
+export function runDemand(
+  configuration: RunConfiguration,
+  runClass: ClassRules,
+  course: Pick<CompiledCourse, 'sections'>,
+) {
   const ids = [
     ...(configuration.mode === 'RACE' ? runClass.entries.map((entry) => entry.vehicle) : []),
     ...(configuration.traffic?.flatMap((group) => group.vehicles) ?? []),
+    ...crossingVehicleIds(course),
   ];
   return Object.freeze({
     vehicleIds: Object.freeze([...new Set(ids)]),
@@ -215,6 +225,17 @@ export function resolveRunSetup(
   if (configuration.rivalCount > 0 && !field.vehicleOf)
     throw new RangeError('A run with rivals requires their run vehicles');
   if (configuration.traffic && !field.vehicleOf) throw new RangeError('A run with traffic requires its run vehicles');
+  // Each crossing car's vehicle, which it drives in its sprite set's palette.
+  const crossingIds = crossingVehicleIds(course);
+  if (crossingIds.length && !field.vehicleOf)
+    throw new RangeError('A course with crossing cars requires their run vehicles');
+  const crossingVehicles = new Map(
+    crossingIds.map((id) => [id, field.vehicleOf!(id).vehicle.vehicleDefinition] as const),
+  );
+  for (const section of course.sections)
+    for (const crossing of section.crossings)
+      if (!spriteSetColors(crossingVehicles.get(crossing.vehicle)!.spriteSet).includes(crossing.palette))
+        throw new RangeError(`Crossing car ${crossing.vehicle} has no palette ${crossing.palette}`);
   // Each run vehicle's model and limits, built once; entries and traffic sharing a vehicle share them.
   const mechanics = new Map<RunVehicle, RunMechanics>();
   const mechanicsOf = (runVehicle: RunVehicle) => {
@@ -285,6 +306,8 @@ export function resolveRunSetup(
     traffic,
     /** A run vehicle's model, limits and speed cap. */
     mechanicsOf,
+    /** A crossing car's vehicle by its id. */
+    crossingVehicleOf: (id: string) => crossingVehicles.get(id)!.compiledVehicle,
     /** The course's racing lines, which rivals and the player's run driver drive; null without them. */
     racingLines: field.racingLines ?? null,
     /** The standard driver of a run vehicle, at the standard utilization and its speed cap. */

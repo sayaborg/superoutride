@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "STAGE 2",
   "entry": "cisco-heat-stage-2-1",
   "maxLaps": 1,
@@ -3570,6 +3570,7 @@
           "body": [{ "across": 0.606092, "width": 0.101015, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -5571,6 +5572,7 @@
           "body": [{ "across": 5.303309, "width": 9.091387, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -7179,6 +7181,7 @@
           "body": [{ "across": 5.492713, "width": 9.470194, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -10540,6 +10543,7 @@
           "body": [{ "across": 0.555585, "width": 0.202031, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -14697,6 +14701,7 @@
           "body": [{ "across": 0.555585, "width": 0.202031, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -18064,6 +18069,7 @@
           "body": [{ "across": 1.193244, "width": 0.795496, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -21759,6 +21765,7 @@
           "body": [{ "across": 5.776819, "width": 11.174829, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -32951,6 +32958,7 @@
           "body": [{ "across": 2.102383, "width": 1.401589, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -35758,6 +35766,7 @@
           "body": [{ "across": 0.520861, "width": 0.47351, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -38992,6 +39001,7 @@
           "body": [{ "across": 5.113905, "width": 9.470194, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -41987,6 +41997,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -42315,6 +42326,7 @@
       ],
       "walls": [],
       "sprites": [],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -48843,6 +48855,7 @@
           "body": [{ "across": 4.924501, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -51568,6 +51581,7 @@
           "body": [{ "across": 0.757616, "width": 0.202031, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -51740,6 +51754,7 @@
           "body": [{ "across": 0.726048, "width": 0.947019, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -53796,6 +53811,7 @@
           "body": [{ "across": 0.757616, "width": 0.202031, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -58622,6 +58638,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -62029,6 +62046,7 @@
           "body": [{ "across": 2.070816, "width": 3.535539, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -68290,6 +68308,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -73319,6 +73338,7 @@
           "body": [{ "across": 3.40927, "width": 6.060924, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -79365,6 +79385,7 @@
           "body": [{ "across": 2.178145, "width": 0.189404, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -81423,6 +81444,7 @@
           "body": [{ "across": 4.450991, "width": 8.523175, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -87635,6 +87657,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -92755,6 +92778,7 @@
           "body": [{ "across": 5.682117, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -99498,6 +99522,7 @@
           "body": [{ "across": 4.924501, "width": 9.091387, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -105141,6 +105166,7 @@
           "body": [{ "across": 5.208607, "width": 0.568212, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -110208,6 +110234,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -114828,6 +114855,7 @@
           "body": [{ "across": 1.532061, "width": 2.419044, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -120060,6 +120088,7 @@
           "body": [{ "across": 6.060924, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -126491,6 +126520,7 @@
           "body": [{ "across": 4.545693, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -128658,6 +128688,7 @@
           "body": [{ "across": 5.208607, "width": 0.568212, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -133458,6 +133489,7 @@
           "body": [{ "across": 4.924501, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -138482,6 +138514,7 @@
           "body": [{ "across": 6.060924, "width": 11.364233, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -144428,6 +144461,7 @@
           "body": [{ "across": 2.178145, "width": 0.189404, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -145953,6 +145987,7 @@
           "body": [{ "across": 2.070816, "width": 3.535539, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -149566,6 +149601,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -154007,6 +154043,7 @@
           "body": [{ "across": 4.924501, "width": 8.333771, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -162565,6 +162602,7 @@
           "body": [{ "across": 1.209522, "width": 1.773966, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -165420,6 +165458,7 @@
           "body": [{ "across": 5.208607, "width": 0.568212, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -168474,6 +168513,7 @@
           "body": [{ "across": 1.193244, "width": 0.795496, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -179549,6 +179589,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

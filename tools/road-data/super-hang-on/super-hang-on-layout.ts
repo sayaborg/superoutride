@@ -640,6 +640,7 @@ function sectionDocument(
           }),
         ),
     ),
+    crossings: [],
     environments,
     weather: [],
     gates,

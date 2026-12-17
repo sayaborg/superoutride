@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "MONACO",
   "entry": "monaco-1",
   "maxLaps": 4,
@@ -19778,6 +19778,7 @@
           "body": [{ "across": 0, "width": 3.318651, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -32034,6 +32035,7 @@
           "body": [{ "across": 0, "width": 3.318651, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

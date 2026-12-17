@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "SPECIAL STAGE 3",
   "entry": "big-run-special-stage-3-1",
   "maxLaps": 1,
@@ -23754,6 +23754,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

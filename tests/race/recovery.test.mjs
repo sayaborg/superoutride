@@ -56,7 +56,7 @@ const MOVABLE = 'movable-fixture';
  * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, the number of its pieces, or `{ near }`
  * its start by itself) or fixed.
  */
-function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
+function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = []) {
   const id = (k) => `sector-${k + 1}`;
   const strip = (k, start, end, left, right, material = 'ASPHALT') => ({
     kind: 'strip',
@@ -71,7 +71,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 66,
+    version: 67,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -170,6 +170,17 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF]) {
               ],
             }))
           : [],
+      crossings:
+        k === 1
+          ? crossings.map(({ offset, lateral, to, near }) => ({
+              vehicle: 'CHEVROLET_NOVA_1975',
+              palette: 'red',
+              at: { joint: 's1', offset },
+              lateral,
+              to,
+              near,
+            }))
+          : [],
       environments: [
         {
           at: { joint: `s${k}`, offset: 0 },
@@ -254,9 +265,9 @@ const delivered = {
         : content.bytes(kind, id),
 };
 /** The ring with `objects` standing in Sector 2's straight, delivered as a fixture of its own. */
-async function ringWith(objects, rightRunoff) {
+async function ringWith(objects, rightRunoff, crossings) {
   const id = `ring-${Object.keys(fixtures).length}`;
-  fixtures[id] = () => ring(objects, rightRunoff);
+  fixtures[id] = () => ring(objects, rightRunoff, crossings);
   return loadDeliveredCourse(delivered, id, materials);
 }
 const course = await loadDeliveredCourse(delivered, 'ring', materials);
@@ -750,6 +761,44 @@ test('a movable object started by a vehicle coming near moves level at its speed
   for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
   assert.equal(knocked.length, 1);
   assert.ok(knocked[0].s > next.start, 'started again in the next lap');
+});
+
+test('a crossing car stands until a vehicle comes near, crosses at its speed and is gone past its end; it pushes as a vehicle', async () => {
+  const near = { meters: 30, along: 0, across: 4, up: 0 };
+  const crossing = { offset: OBJECT_AT, lateral: -RUNOFF, to: RUNOFF, near };
+  const { race, scene } = await run({ on: await ringWith([], undefined, [crossing]) });
+  const body = race.player.body;
+  const origin = scene.runtime.route.at(sector2(scene, OBJECT_AT)).lateralOrigin;
+  place(scene, body, sector2(scene, OBJECT_AT - 60), lane('b'), { speed: 15 });
+  const { crossings } = race.observe();
+  // It stands at its place until the vehicle comes 30 m before it.
+  assert.equal(crossings.length, 1);
+  const [car] = crossings;
+  assert.ok(
+    Math.abs(car.course.l - (-RUNOFF - origin)) < 1e-9 && Math.abs(car.course.s - sector2(scene, OBJECT_AT)) < 1e-9,
+  );
+  const standing = car.course.l;
+  for (let step = 0; step < 600 && race.observe().crossings[0].course.l === standing; step++) race.advance(idle);
+  const gap = sector2(scene, OBJECT_AT) - body.vehicle.course.s;
+  assert.ok(gap <= near.meters + 1 && gap > near.meters - 2, `started ${gap} m before it`);
+  // It drives across at its speed, facing right across the road.
+  const from = race.observe().crossings[0].course.l;
+  place(scene, body, sector2(scene, OBJECT_AT - 40), lane('b'));
+  for (let step = 0; step < Math.round(1 / SIM_DT); step++) race.advance(idle);
+  const after = race.observe().crossings[0];
+  assert.ok(Math.abs(after.course.l - from - near.across) < 0.1, `moved ${after.course.l - from} m across in 1 s`);
+  // A vehicle standing in its way is pushed as by a vehicle.
+  place(scene, body, after.course.s, lane('b'));
+  let met = false;
+  for (let step = 0; step < 120 && !met; step++) {
+    race.advance(idle);
+    met = race.playerContacts.starts.some((start) => start.counterpart === 'vehicle');
+  }
+  assert.ok(met, 'the player met it as a vehicle');
+  // Past its end it is gone.
+  place(scene, body, sector2(scene, OBJECT_AT + 40), lane('a'));
+  for (let step = 0; step < 300 && race.observe().crossings.length; step++) race.advance(idle);
+  assert.equal(race.observe().crossings.length, 0);
 });
 
 /** A run on the ring with `objects` and a racing line rival: the rival, and route laterals from native ones there. */

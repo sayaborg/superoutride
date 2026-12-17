@@ -1,0 +1,223 @@
+import { routeS, type RouteOccurrence, type RouteView } from '../course/course-route.js';
+import type { CourseCrossing } from '../course/course-objects.js';
+import type { ProfileReader } from '../course/geometry/profile.js';
+import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
+import type { CompiledVehicle } from '../vehicle/physics/vehicle-definitions.js';
+import {
+  createContactParty,
+  createContactPush,
+  writeVehicleParty,
+  type ContactBody,
+  type createContactFaces,
+} from './body-contacts.js';
+import type { ContactLog } from './contact-log.js';
+import type { ContactResponseObservation } from './contact-response.js';
+
+/** What a crossing car's body reads of its vehicle: its mass, footprint and height. */
+export type CrossingVehicle = Pick<CompiledVehicle, 'mass' | 'footprint' | 'overallHeight'>;
+
+/**
+ * A crossing car as the race publishes it, as a vehicle is drawn: its key, its vehicle and paint (`color`), its route
+ * position, its underside's height (`renderY`), its world place and yaw. It neither leans, brakes nor explodes.
+ */
+export interface CrossingCarObservation {
+  readonly id: string;
+  readonly vehicleId: string;
+  readonly color: string;
+  readonly course: { readonly s: number; readonly l: number };
+  readonly renderY: number;
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly lateralAcceleration: 0;
+  readonly brakeLampOn: false;
+  readonly contactResponse: ContactResponseObservation;
+}
+
+interface CrossingCar {
+  readonly key: string;
+  readonly occurrence: RouteOccurrence;
+  readonly crossing: CourseCrossing;
+  readonly vehicle: CrossingVehicle;
+  /** Its route position, and one step earlier. */
+  s: number;
+  l: number;
+  previousS: number;
+  previousL: number;
+  /** Its speeds along the road and across it (route lateral), m/s: zero until it starts. */
+  speedS: number;
+  speedL: number;
+  started: boolean;
+  /** Its lateral has passed its end: it is gone for the rest of its occurrence. */
+  gone: boolean;
+  readonly observation: {
+    id: string;
+    vehicleId: string;
+    color: string;
+    course: { s: number; l: number };
+    renderY: number;
+    x: number;
+    z: number;
+    yaw: number;
+    lateralAcceleration: 0;
+    brakeLampOn: false;
+    contactResponse: ContactResponseObservation;
+  };
+}
+
+const DRIVING: ContactResponseObservation = Object.freeze({
+  phase: 'driving',
+  seconds: 0,
+  sequence: 0,
+  seed: 0,
+  yaw: 0,
+});
+
+/**
+ * The race's crossing cars for fixed steps of `step` seconds ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)).
+ * Each crossing of a resident occurrence is a car: it stands at its place until a vehicle comes its `meters` or less
+ * before it, then drives on at its speeds, facing the way they point across the road, until its lateral passes its
+ * end, where it is gone. It has no driver and meets no wall, object or line: it meets every vehicle as vehicles meet
+ * each other (`createContactFaces`), a body of its vehicle's footprint, height and mass on the road, and a push changes
+ * its speeds. A car is keyed by its occurrence, so it stands again where the Route meets its Section anew; one whose
+ * occurrence has left the resident window is gone. `log` receives each contact that begins, as a vehicle's.
+ */
+export function createCrossingCars(options: {
+  readonly route: Pick<RouteView, 'occurrences'>;
+  readonly coordinates: PlanCoordinateReader;
+  readonly height: ProfileReader;
+  readonly extent: { readonly start: number; readonly end: number };
+  readonly faces: ReturnType<typeof createContactFaces>;
+  readonly step: number;
+  readonly log: ContactLog;
+  /** A crossing's vehicle by its id. */
+  readonly vehicleOf: (vehicleId: string) => CrossingVehicle;
+}) {
+  const { route, coordinates, height, extent, faces, step, log, vehicleOf } = options;
+  const vehicle = createContactParty(),
+    car = createContactParty(),
+    force = createContactPush(),
+    sample = createPlanCoordinateSample();
+  const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
+  // The resident occurrences' cars, by key, in occurrence and station order.
+  const cars = new Map<string, CrossingCar>();
+  const shown: CrossingCarObservation[] = [];
+  // Every crossing of each resident occurrence has its car; one whose occurrence has left the window is gone.
+  const settle = () => {
+    const first = route.occurrences[0]!.ordinal;
+    for (const [key, held] of cars) if (held.occurrence.ordinal < first) cars.delete(key);
+    for (const occurrence of route.occurrences)
+      occurrence.section.crossings.forEach((crossing, index) => {
+        const key = `crossing ${occurrence.ordinal} ${index}`;
+        if (cars.has(key)) return;
+        const s = routeS(occurrence, crossing.s),
+          l = crossing.l - occurrence.lateralOrigin;
+        cars.set(key, {
+          key,
+          occurrence,
+          crossing,
+          vehicle: vehicleOf(crossing.vehicle),
+          s,
+          l,
+          previousS: s,
+          previousL: l,
+          speedS: 0,
+          speedL: 0,
+          started: false,
+          gone: false,
+          observation: {
+            id: key,
+            vehicleId: crossing.vehicle,
+            color: crossing.palette,
+            course: { s, l },
+            renderY: 0,
+            x: 0,
+            z: 0,
+            yaw: 0,
+            lateralAcceleration: 0,
+            brakeLampOn: false,
+            contactResponse: DRIVING,
+          },
+        });
+      });
+  };
+  const writeCarParty = (held: CrossingCar) => {
+    car.key = held.key;
+    car.s = held.s;
+    car.l = held.l;
+    car.previousS = held.previousS;
+    car.previousL = held.previousL;
+    car.length = car.width = held.vehicle.footprint;
+    car.bottom = ground(held.s);
+    car.top = car.bottom + held.vehicle.overallHeight;
+    car.mass = held.vehicle.mass;
+    const { heading } = coordinates.toWorld(held.s, held.l, sample);
+    car.velocityX = held.speedS * Math.sin(heading) + held.speedL * Math.cos(heading);
+    car.velocityZ = held.speedS * Math.cos(heading) - held.speedL * Math.sin(heading);
+    return car;
+  };
+  return Object.freeze({
+    /** The cars standing or crossing, drawn as vehicles are: one borrowed list, written by each call. */
+    observe(): readonly CrossingCarObservation[] {
+      settle();
+      shown.length = 0;
+      for (const held of cars.values()) {
+        if (held.gone) continue;
+        const { observation } = held;
+        const at = coordinates.toWorld(held.s, held.l, sample);
+        observation.course.s = held.s;
+        observation.course.l = held.l;
+        observation.renderY = ground(held.s);
+        observation.x = at.x;
+        observation.z = at.z;
+        // It faces the way its start drives it, against the road's heading where it is.
+        observation.yaw = at.heading + Math.atan2(held.crossing.speedL, held.crossing.speedS);
+        shown.push(observation);
+      }
+      return shown;
+    },
+    /**
+     * The cars' contacts for one step, from the state at its start: each car a vehicle comes near enough to starts,
+     * then every car meets every vehicle, the force added to the vehicle's contact force and, over the step, to the
+     * car's speeds.
+     */
+    contacts(bodies: readonly ContactBody[]) {
+      settle();
+      for (const body of bodies) {
+        writeVehicleParty(vehicle, body);
+        const reach = Math.max(vehicle.previousS, vehicle.s);
+        for (const held of cars.values()) {
+          if (held.gone) continue;
+          if (
+            !held.started &&
+            held.s >= Math.min(vehicle.previousS, vehicle.s) &&
+            held.s - reach <= held.crossing.meters
+          ) {
+            held.started = true;
+            held.speedS = held.crossing.speedS;
+            held.speedL = held.crossing.speedL;
+          }
+          if (!faces.push(vehicle, writeCarParty(held), force)) continue;
+          if (force.began) log.start(body.id, 'vehicle', force.dampingPower * step);
+          body.contactForce.x -= force.x;
+          body.contactForce.z -= force.z;
+          const { heading } = coordinates.toWorld(held.s, held.l, sample);
+          held.speedS += ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / held.vehicle.mass;
+          held.speedL += ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / held.vehicle.mass;
+        }
+      }
+    },
+    /** One step of every car: it moves on at its speeds; one whose lateral passes its end is gone. */
+    advance() {
+      for (const held of cars.values()) {
+        held.previousS = held.s;
+        held.previousL = held.l;
+        if (held.gone || (held.speedS === 0 && held.speedL === 0)) continue;
+        held.s += held.speedS * step;
+        held.l += held.speedL * step;
+        const end = held.crossing.to - held.occurrence.lateralOrigin;
+        if (Math.sign(held.crossing.speedL) * (held.l - end) >= 0) held.gone = true;
+      }
+    },
+  });
+}

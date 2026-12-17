@@ -9,6 +9,7 @@ import type {
   CourseDocument,
   CourseLateralLine,
   CoursePosition,
+  CrossingDocument,
   EnvironmentDocument,
   LaneDocument,
   Lateral,
@@ -65,6 +66,8 @@ export interface SectionParts {
   readonly over?: readonly StripElementDocument[];
   /** Its sprites, in station order, those of one picture and no body repeated where they stand at a period. */
   readonly sprites?: readonly SpriteDocument[];
+  /** Its cars that cross the road by themselves. */
+  readonly crossings?: readonly CrossingDocument[];
 }
 
 /** A road's course: its options, each Section's parts by `section`. */
@@ -161,6 +164,7 @@ export function layRoad(options: RoadLayout): {
         ],
         walls: [],
         sprites: repeated(parts.sprites ?? []),
+        crossings: parts.crossings ?? [],
         environments: parts.environments,
         weather: [],
         gates: [

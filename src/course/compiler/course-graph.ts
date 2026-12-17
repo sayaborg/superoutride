@@ -9,7 +9,7 @@ import type { CompiledLane, CompiledLanes } from '../course-lanes.js';
 import type { StripMaterial } from '../strip-material.js';
 import type { CourseBarrierLine } from '../course-barriers.js';
 import type { CourseGround } from '../course-ground.js';
-import type { CourseObject } from '../course-objects.js';
+import type { CourseCrossing, CourseObject } from '../course-objects.js';
 import type { CourseWeather } from '../course-weather.js';
 
 /** A ground's colors from `beyond` metres ahead of the camera, as `CompiledSection`'s own. */
@@ -47,6 +47,8 @@ export interface CompiledSection {
   readonly ground: CourseGround;
   /** Solid objects — solid sprites, fixed or movable, and free wall ends — in station order. */
   readonly objects: readonly CourseObject[];
+  /** The cars that cross the road by themselves, in station order. */
+  readonly crossings: readonly CourseCrossing[];
   readonly appearance: CourseAppearance;
   readonly incoming: readonly CompiledLink[];
   readonly outgoing: readonly CompiledLink[];
