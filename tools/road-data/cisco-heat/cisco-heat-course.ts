@@ -78,7 +78,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 27;
+export const CISCO_HEAT_CONVERSION_VERSION = 28;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -884,7 +884,8 @@ export function ciscoHeatCourses(set: RomSet) {
                 knocked: [{ airborne: board.name, landed: board.name }],
                 near: {
                   meters: start.from * ACROSS,
-                  along: (start.along * ACROSS) / TICK_SECONDS,
+                  // A speed along at its speed's reading of a position, as its car's (K, 2026-12-17).
+                  along: (start.along * positionMetres(main)) / TICK_SECONDS,
                   across: (start.across * ACROSS) / TICK_SECONDS,
                   up: 0,
                 },
