@@ -5,7 +5,7 @@ import { wrapAngle } from '../core/math.js';
 import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
-import { SoftwareSurface } from './software-surface.js';
+import { SoftwareSurface, UNWRITTEN } from './software-surface.js';
 import { pixelAt, pixelCentre, sceneFineness } from './display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from './sprite.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
@@ -171,9 +171,6 @@ export interface ShownPicture {
   readonly x: number;
   readonly top: number;
 }
-
-/** A pixel no picture writes: RGB555 leaves the top bit clear. */
-const UNWRITTEN = 0xffff;
 
 /**
  * Where `sprite` shows in `target` as drawn so far: drawn alone into `mask` over its bounds, it shows where some pixel of

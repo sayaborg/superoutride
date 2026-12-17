@@ -9,7 +9,8 @@ import { isFixedClass, type FixedClass, type SeriesClass } from '../content/seri
 import { runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { TextLayer } from '../view/text-layer.js';
-import type { SoftwareSurface } from '../view/software-surface.js';
+import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
+import { sceneFineness } from '../view/display-scale.js';
 import type { RunRequest } from './run-request.js';
 import type { MainWorld } from './card-rows.js';
 
@@ -89,6 +90,8 @@ export function createAttractDemo(
   courses: CourseIndex,
   random: () => number,
   assemble: (request: RunRequest, subjects: DemoSubjects, random: () => number) => Promise<DemoReel>,
+  /** The page's scene layer, which the films draw into, as it stands. */
+  sceneLayer: () => SoftwareSurface,
 ): Omit<MainWorld, 'picture'> & { dispose(): void } {
   const draw = (count: number) => Math.floor(random() * count);
   // The series at `at` with its class, vehicle and color drawn.
@@ -220,11 +223,14 @@ export function createAttractDemo(
     draw(frame: SoftwareSurface, text: TextLayer | null) {
       if (!turn) return false;
       const film = turn.shown.reel!.films[turn.film]!;
-      film.draw(frame);
-      left ??= new Uint16Array(frame.pixels.length);
+      // The film is drawn into the scene layer, which shows through the frame wherever it is left unwritten.
+      const scene = sceneLayer();
+      film.draw(scene);
+      if (left?.length !== scene.pixels.length) left = new Uint16Array(scene.pixels.length);
       if (thinning < THINNING_STEPS)
-        thinLines(frame.pixels, left, frame.width, frame.height, (thinning + 1) / THINNING_STEPS);
-      left.set(frame.pixels);
+        thinLines(scene.pixels, left, scene.width, scene.height, (thinning + 1) / THINNING_STEPS, sceneFineness(scene));
+      left.set(scene.pixels);
+      frame.pixels.fill(UNWRITTEN);
       if (text) {
         // The ticker: the shown subject from the right edge, a character every few steps.
         const shown = film.subjects[turn.subject]!,

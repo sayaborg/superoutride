@@ -217,8 +217,8 @@ test('the front end screens render from the delivered content', async () => {
   await capture('free-play-vehicle');
   send('PAUSE');
   await capture('settings');
-  // CLEAR RECORDS is the list's thirteenth entry.
-  send(...Array(12).fill('DOWN'), 'CONFIRM');
+  // CLEAR RECORDS is the list's fourteenth entry.
+  send(...Array(13).fill('DOWN'), 'CONFIRM');
   await capture('clear-records');
 });
 

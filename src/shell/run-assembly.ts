@@ -1,3 +1,5 @@
+import { halveRgb555Pixels } from '../image/rgb555.js';
+import { UNWRITTEN } from '../view/software-surface.js';
 import type { CourseIndex } from '../content/course-index.js';
 import { courseRouteLinks } from '../course/compiler/course-routes.js';
 import type { ContentDelivery } from '../content/content-delivery.js';
@@ -462,7 +464,7 @@ async function assembleCourseRun(
   // The other vehicles' pictures and the puffs' and the weather's, reused frame to frame.
   const others: CourseSprite[] = [],
     puffSprites: CourseSprite[] = [];
-  const draw = () => {
+  const draw = (dim: boolean) => {
     const { scene, race, puffs, weather } = active;
     const started = performanceHud ? performance.now() : 0,
       observations = race.observe();
@@ -483,8 +485,9 @@ async function assembleCourseRun(
     const renderStarted = performanceHud ? performance.now() : 0;
     // The opponent's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD.
     const opponent = playerAsOther ? null : race.opponent;
+    const layer = shell.sceneLayer();
     const marked = scene.render(
-      shell.framebuffer,
+      layer,
       playerAsOther || !explosionShowsVehicle(page.explosion.script, observations.player.contactResponse)
         ? null
         : {
@@ -499,6 +502,9 @@ async function assembleCourseRun(
       opponent?.id ?? null,
     );
     const renderMilliseconds = performanceHud ? performance.now() - renderStarted : 0;
+    // A dimmed scene sits at half brightness under the logical layer, which it shows through wherever that is unwritten.
+    if (dim) halveRgb555Pixels(layer.pixels);
+    shell.framebuffer.clear(UNWRITTEN);
     return {
       writeHud: (text: TextLayer, menu: boolean) => {
         if (marked) drawRivalMarker(shell.framebuffer, text, marked, markerWord(race.standing, opponent!.rank));

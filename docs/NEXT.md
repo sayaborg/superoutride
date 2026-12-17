@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage HR](#stage-hr--the-display-resolution-mode)'s HR-2; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-e, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
+Next PR: [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-e, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -156,8 +156,11 @@ drawn up to the display's resolution, with no smoothing; a setting chooses it. C
 has one fineness `k` ([Scene fineness](architecture.md#scene-fineness)).
 
 - HR-1, done: the scene's drawing follows the frame's fineness; `k = 1` draws every pixel as before.
-- HR-2: the RESOLUTION setting (`ARCADE`, `DISPLAY`), the canvas at the display's pixels, the scene and logical layers
-  composed per display pixel ([Display and scheduling](browser.md#display-and-scheduling)).
+- HR-2, done: the RESOLUTION setting (`ARCADE`, `DISPLAY`), the canvas at the display's pixels, the scene and logical
+  layers composed per display pixel ([Display and scheduling](browser.md#display-and-scheduling)).
+
+What remains is K's DEV check: SETTINGS' RESOLUTION at DISPLAY, the road's edges and stripes finer, the pictures their
+own pixels drawn larger, the HUD as before; and how fast DISPLAY runs on K's devices.
 
 ## Stage VR — Vertical radii and grade limits in three groups
 

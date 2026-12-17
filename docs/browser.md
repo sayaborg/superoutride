@@ -6,10 +6,19 @@ This document owns display, scheduling, keyboard/touch/gamepad input, URL settin
 
 ## Display and scheduling
 
-The logical canvas is 320×240 with image smoothing disabled. `LOGICAL_WIDTH` and `LOGICAL_HEIGHT` are
-the frame size's only authority: every frame is made by `createLogicalFrame`, and the camera's
-projection centre is the frame centre. The frame stores RGB555; each presented frame is expanded to the
-canvas's RGBA through one 32,768-entry table. A shared driving scene supplies the game and headless
+The logical frame is 320×240. `LOGICAL_WIDTH` and `LOGICAL_HEIGHT` are the frame size's only authority: the logical
+layer is made by `createLogicalFrame`, and the camera's projection centre is the frame centre. A frame has two layers,
+both RGB555: the scene layer, `4m × 3m` display pixels ([Scene fineness](architecture.md#scene-fineness)), which the
+scene is drawn into, and the logical layer, 320×240, which text, the HUD, menus and cards are drawn into as before,
+a logical pixel filling the display pixels whose centres lie in it. A logical pixel left `UNWRITTEN` (`0xFFFF`) shows
+the scene layer's: a screen that draws a scene leaves the logical layer unwritten under it, and a screen without one
+writes every logical pixel. Presenting composes the layers per display pixel; the brightness of the black transition,
+PAUSE's and RESULT's half brightness of the scene, and line thinning, counted in logical lines, apply to the frame as
+composed, which is what a held frame holds. The canvas is the scene layer's size, with image smoothing disabled; each
+presented frame is expanded to its RGBA through one 32,768-entry table. The player's RESOLUTION setting chooses `m`:
+`ARCADE` 80, the canvas 320×240 as before; `DISPLAY` the greatest whose `4m × 3m` fits the canvas as shown times
+`devicePixelRatio`, never below 80, taken anew from the next frame whenever that changes (a turn, full screen, a
+window's size). DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless
 previews. All selected course, image, ground and run inputs are ready before driving starts. A
 failed run assembly shows LOAD FAILED in the frame without reloading the page; an incomplete run stays inactive.
 
@@ -466,7 +475,8 @@ yaw](architecture.md#camera-and-fixed-metric)) for runs with a vehicle of that f
 (FRONT or CENTER), CAR STEERING USE and BIKE STEERING USE (100%, 95% and 90%; [steering
 rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW DOWN](#slow-down)), COURSE PICTURES
 (BOARD, the course pictures drawn as boards in the road's section, or NORMAL, every picture at its full width;
-[Sprites and Painter](architecture.md#sprites-and-painter)) and CARD DESIGN ([card styles](#card-styles)), the choices
+[Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (ARCADE or DISPLAY; [Display and
+scheduling](#display-and-scheduling)) and CARD DESIGN ([card styles](#card-styles)), the choices
 wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS' card is to show the keyboard, touch and gamepad controls once its contents are designed.
 CLEAR RECORDS? offers NO (first) and YES: YES empties the records, saves the player record with its settings unchanged
@@ -939,7 +949,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 ## Player record
 
 [`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: a
-localStorage entry `super-outride-player` holding `{ "version": 11, "settings": { … }, "records": { … } }`. The
+localStorage entry `super-outride-player` holding `{ "version": 12, "settings": { … }, "records": { … } }`. The
 composition root opens it once at page load; shell controls read the admitted settings and records and change them only
 through the record.
 
@@ -952,6 +962,7 @@ through the record.
 | `steering`         | `car` and `bike`, each `{ "reference": "front" or "center", "utilization": 1, 0.95 or 0.9 }`: the player's steering rule for that form; default `center` and 0.95 for both (`DEFAULT_STEERING`) |
 | `slowDown`         | Whether the HUD shows SLOW DOWN; default `true` (ON)                                                                                                                                            |
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
+| `resolution`       | `ARCADE` or `DISPLAY`: how finely the scene is drawn; default `ARCADE`                                                                                                                          |
 
 `records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class. A key is the JSON array
 `[series ID, class ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
@@ -980,13 +991,14 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 11 with exactly these keys and value types, and version 10 without `coursePictures` (K,
-2026-12-11), which is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 12 with exactly these keys and value types, and version 11 without `resolution` (K,
+2026-12-17), which is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the
 game continues. SETTINGS and the DEV volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves
-the cameras, steering, SLOW DOWN and COURSE PICTURES, and a run reads its vehicle form's camera and steering rule, SLOW
+the cameras, steering, SLOW DOWN, COURSE PICTURES and RESOLUTION, which the frame follows from its next presented frame,
+and a run reads its vehicle form's camera and steering rule, SLOW
 DOWN and COURSE PICTURES when it is assembled, as the attract demo reads COURSE PICTURES. The race
 applies the player's steering rule only while the player's own input reaches the player's vehicle; whenever a driver
 drives it (the run driver on request, the takeover after GOAL) it drives by that driver's rule, switching at once.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ATTRACT_SECONDS, createAttractDemo } from '../../src/shell/attract-demo.js';
+import { createSceneFrame } from '../../src/view/display-scale.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 const TURN = Math.round(ATTRACT_SECONDS / SIM_DT);
@@ -37,34 +38,43 @@ const vehicles = [
 // lasts `intro` steps.
 function demoOf(endAfter = Infinity, intro = 0, series = threeSeries, random = () => 0) {
   const runs = [];
-  const demo = createAttractDemo(series, vehicles, courses, random, async (request, subjects) => {
-    const run = { classId: request.classId, steps: 0, disposed: false };
-    let introduced = 0;
-    runs.push(run);
-    return {
-      films: [
-        {
-          subjects: [subjects.course],
-          get ended() {
-            return introduced >= intro;
+  const demo = createAttractDemo(
+    series,
+    vehicles,
+    courses,
+    random,
+    async (request, subjects) => {
+      const run = { classId: request.classId, steps: 0, disposed: false };
+      let introduced = 0;
+      runs.push(run);
+      return {
+        films: [
+          {
+            subjects: [subjects.course],
+            get ended() {
+              return introduced >= intro;
+            },
+            step: () => (introduced++, false),
+            draw() {},
           },
-          step: () => (introduced++, false),
-          draw() {},
-        },
-        {
-          subjects: [subjects.series, subjects.machine],
-          get ended() {
-            return run.steps >= endAfter;
+          {
+            subjects: [subjects.series, subjects.machine],
+            get ended() {
+              return run.steps >= endAfter;
+            },
+            step: () => (run.steps++, false),
+            draw() {},
           },
-          step: () => (run.steps++, false),
-          draw() {},
-        },
-      ],
-      dispose: () => (run.disposed = true),
-    };
-  });
+        ],
+        dispose: () => (run.disposed = true),
+      };
+    },
+    () => scene,
+  );
   return { demo, runs };
 }
+// The scene layer the films draw into.
+const scene = createSceneFrame(80);
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const steps = (demo, count) => {
   for (let i = 0; i < count; i++) demo.tick();

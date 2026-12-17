@@ -1,5 +1,5 @@
 import type { PseudoCamera } from './projection.js';
-import type { SoftwareSurface } from './software-surface.js';
+import { UNWRITTEN, type SoftwareSurface } from './software-surface.js';
 import type { StripGroundReader, StripRenderMetrics } from './strip-ground-sampler.js';
 import { pixelAt, pixelCentre } from './display-scale.js';
 
@@ -34,9 +34,6 @@ export interface WallWorkspace {
   readonly strips: StripRenderMetrics;
   wallPixels: number;
 }
-
-/** Above every RGB555 color, so a column pixel the Strips left transparent keeps it. */
-const UNWRITTEN = 0xffff;
 
 /**
  * Paint one wall's column for a terrain row, right after the row's ground, at the same depth, into a frame of fineness
