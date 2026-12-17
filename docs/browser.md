@@ -12,10 +12,11 @@ both RGB555: the scene layer, `4m × 3m` display pixels ([Scene fineness](archit
 scene is drawn into, and the logical layer, 320×240, which text, the HUD, menus and cards are drawn into as before,
 a logical pixel filling the display pixels whose centres lie in it. A logical pixel left `UNWRITTEN` (`0xFFFF`) shows
 the scene layer's: a screen that draws a scene leaves the logical layer unwritten under it, and a screen without one
-writes every logical pixel. Presenting composes the layers per display pixel; the brightness of the black transition,
-PAUSE's and RESULT's half brightness of the scene, and line thinning, counted in logical lines, apply to the frame as
-composed, which is what a held frame holds. The canvas is the scene layer's size, with image smoothing disabled; each
-presented frame is expanded to its RGBA through one 32,768-entry table. The player's RESOLUTION setting chooses `m`:
+writes every logical pixel. Presenting writes the canvas's RGBA in one pass: the scene layer expanded at the brightness
+of the black transition through one 32,768-entry table for each brightness, then each pixel the logical layer wrote
+over the display pixels whose centres it holds, at that brightness. PAUSE's and RESULT's half brightness is the
+scene layer's; line thinning, counted in logical lines, takes the lines not yet new from the held frame, which is the
+frame last presented. The canvas is the scene layer's size, with image smoothing disabled. The player's RESOLUTION setting chooses `m`:
 `ARCADE` 80, the canvas 320×240 as before; `DISPLAY` the greatest whose `4m × 3m` fits the canvas as shown times
 `devicePixelRatio`, never below 80, taken anew from the next frame whenever that changes (a turn, full screen, a
 window's size). DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless

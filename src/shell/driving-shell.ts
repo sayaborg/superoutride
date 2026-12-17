@@ -1,15 +1,7 @@
 import type { createAudioLifecycle, AudioTimingSource } from './audio-lifecycle.js';
-import {
-  createLogicalFrame,
-  createSceneFrame,
-  LOGICAL_HEIGHT,
-  LOGICAL_WIDTH,
-  pixelCentre,
-  sceneFineness,
-} from '../view/display-scale.js';
-import { expandRgb555Pixels, scaleRgb555Pixels } from '../image/rgb555.js';
-import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
-import { thinLines } from '../view/line-thinning.js';
+import { createLogicalFrame, createSceneFrame, LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../view/display-scale.js';
+import type { SoftwareSurface } from '../view/software-surface.js';
+import { createFramePresentation } from './frame-presentation.js';
 import { InputManager } from '../input/input-manager.js';
 import { TouchPointers } from '../input/touch-pointers.js';
 import { GamepadReading } from '../input/gamepads.js';
@@ -116,15 +108,10 @@ export function createBrowserDevices(): BrowserDevices {
   if (!ctx) throw new Error('2D canvas context unavailable');
   const framebuffer = createLogicalFrame();
   let resolution = (): Resolution => 'ARCADE';
-  // The display's frame, 4m × 3m pixels: the scene layer, the composed frame presented and the one held for line
-  // thinning, the canvas's pixels, and each display column's and row's logical pixel, its centre's.
+  // The display's frame, 4m × 3m pixels: the scene layer, its presentation and the canvas's pixels.
   let scene = createSceneFrame(1),
-    composed = new Uint16Array(0),
-    held = new Uint16Array(0),
-    imageData: ImageData,
-    presented = new Uint32Array(0),
-    columns = new Int32Array(0),
-    rows = new Int32Array(0);
+    frame = createFramePresentation(scene),
+    imageData: ImageData;
   // ARCADE's m is 80; DISPLAY's the greatest whose 4m × 3m fits the canvas as shown in device pixels, never below 80.
   const displayM = () => {
     if (resolution() === 'ARCADE') return LOGICAL_WIDTH / 4;
@@ -136,17 +123,11 @@ export function createBrowserDevices(): BrowserDevices {
     const m = displayM();
     if (scene.width === 4 * m) return;
     scene = createSceneFrame(m);
-    const k = sceneFineness(scene),
-      { width, height } = scene;
-    canvas.width = width;
-    canvas.height = height;
+    frame = createFramePresentation(scene);
+    canvas.width = scene.width;
+    canvas.height = scene.height;
     ctx.imageSmoothingEnabled = false;
-    imageData = ctx.createImageData(width, height);
-    presented = new Uint32Array(imageData.data.buffer);
-    composed = new Uint16Array(width * height);
-    held = new Uint16Array(width * height);
-    columns = Int32Array.from({ length: width }, (_, x) => Math.floor(pixelCentre(x, k)));
-    rows = Int32Array.from({ length: height }, (_, y) => Math.floor(pixelCentre(y, k)));
+    imageData = new ImageData(new Uint8ClampedArray(frame.presented.buffer), scene.width, scene.height);
   };
   fit();
   // The page's one touch pointer reader; the whole viewport is the touch area.
@@ -173,7 +154,7 @@ export function createBrowserDevices(): BrowserDevices {
       brightness = eighths;
     },
     holdFrame(): void {
-      held.set(composed);
+      frame.hold();
     },
     setThinning(share): void {
       thinning = share;
@@ -199,25 +180,13 @@ export function createBrowserDevices(): BrowserDevices {
     sceneLayer: () => scene,
     inputManager,
     present(overlay): void {
-      // Every screen draws its whole frame anew: the layers are composed afresh each frame, so scaling the composed
-      // frame for a transition never compounds. It is expanded to the canvas's RGBA once per presented frame.
-      const { width, height } = scene,
-        logical = framebuffer.pixels,
-        below = scene.pixels;
-      for (let y = 0, i = 0; y < height; y++) {
-        const row = rows[y]! * LOGICAL_WIDTH;
-        for (let x = 0; x < width; x++, i++) {
-          const pixel = logical[row + columns[x]!]!;
-          composed[i] = pixel === UNWRITTEN ? below[i]! : pixel;
-        }
-      }
-      scaleRgb555Pixels(composed, brightness);
-      if (thinning < 1) thinLines(composed, held, width, height, thinning, sceneFineness(scene));
-      expandRgb555Pixels(composed, presented);
+      // Every screen draws its whole frame anew: the layers are presented afresh each frame, so a transition's
+      // brightness never compounds.
+      frame.present(framebuffer, brightness, thinning);
       ctx.putImageData(imageData, 0, 0);
       touchIndicators.update(inputManager.touch);
       if (overlay) {
-        ctx.setTransform(width / LOGICAL_WIDTH, 0, 0, height / LOGICAL_HEIGHT, 0, 0);
+        ctx.setTransform(scene.width / LOGICAL_WIDTH, 0, 0, scene.height / LOGICAL_HEIGHT, 0, 0);
         overlay(ctx);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       }

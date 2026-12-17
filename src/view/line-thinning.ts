@@ -34,9 +34,9 @@ export const THINNING_STEPS = 16;
  * shows `old`'s line instead. Both are `width` × `height` frames of fineness `k`, whose lines are counted logical: a
  * display row takes the rank of the logical line its centre lies in.
  */
-export function thinLines(
-  pixels: Uint16Array,
-  old: Uint16Array,
+export function thinLines<Pixels extends Uint16Array | Uint32Array>(
+  pixels: Pixels,
+  old: Pixels,
   width: number,
   height: number,
   p: number,
@@ -46,5 +46,6 @@ export function thinLines(
   const ranks = lineThinningRanks(lines),
     shown = newLineCount(lines, p);
   for (let y = 0; y < height; y++)
-    if (ranks[Math.floor(pixelCentre(y, k))]! >= shown) pixels.set(old.subarray(y * width, (y + 1) * width), y * width);
+    if (ranks[Math.floor(pixelCentre(y, k))]! >= shown)
+      pixels.set(old.subarray(y * width, (y + 1) * width) as Pixels, y * width);
 }
