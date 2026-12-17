@@ -196,6 +196,16 @@ export interface BoardSprite {
   readonly near?: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
 }
 
+/** A car that crosses the road by itself at station `s`, from lateral `lateral` to `to`, metres. */
+export interface BoardCrossing {
+  readonly s: number;
+  readonly vehicle: string;
+  readonly palette: string;
+  readonly lateral: number;
+  readonly to: number;
+  readonly near: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
+}
+
 /**
  * Which of the original's roads the course takes where: P is road 2 but from `switchAt` on, road 1 there; `course(p)` the
  * original's road the course takes at `p`, its held road or road 2; `original(road, p)` the original's road a course's
@@ -299,6 +309,8 @@ export interface BoardStage {
   };
   /** Its sprites. */
   sprites(context: BoardCourseContext): readonly BoardSprite[];
+  /** Its cars that cross the road by themselves; none where absent. */
+  crossings?(context: BoardCourseContext): readonly BoardCrossing[];
 }
 
 /**
@@ -791,6 +803,7 @@ export function layBoardCourse(stage: BoardStage) {
     },
   };
   const placed = stage.sprites(context);
+  const crossingCars = stage.crossings?.(context) ?? [];
   const runsOf = (road: RoadNumber, p: number) => stage.runsOf(original(road, p), pictureAt(road, p), p);
   // Where its pictures change within a Section, the Sections cut at as few of them as keep each one's strips within
   // the format's: a picture's stretch counts at most a strip a run and three more a color its stripe changes to.
@@ -1409,6 +1422,16 @@ export function layBoardCourse(stage: BoardStage) {
               ...(t.near ? { near: t.near } : {}),
             }),
           ),
+        crossings: crossingCars
+          .filter((c) => c.s >= span.from && (c.s < span.to || (span.to >= laidLength - 1e-6 && c.s <= span.to)))
+          .map((c) => ({
+            vehicle: c.vehicle,
+            palette: c.palette,
+            at: positionAt(c.s),
+            lateral: c.lateral,
+            to: c.to,
+            near: c.near,
+          })),
         environments: [
           environment(inForce, span.from),
           ...skyKnots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map((k) => environment(k, k.s)),

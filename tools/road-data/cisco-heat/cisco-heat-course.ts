@@ -37,6 +37,7 @@ import {
   ciscoHeatObjects,
   ciscoHeatPlace,
   ciscoHeatStarts,
+  ciscoHeatTaxi,
   ciscoHeatSpritePalette,
   objectMotion,
   sedanFrames,
@@ -78,7 +79,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 28;
+export const CISCO_HEAT_CONVERSION_VERSION = 29;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -431,6 +432,8 @@ export function ciscoHeatCourses(set: RomSet) {
   const motion = objectMotion(main);
   // What sets off by itself as the car comes near (the balloons, the runners) is placed, a movable body (Stage MO).
   const starts = ciscoHeatStarts(main);
+  // Each taxi crosses the road as a car (Stage MO-3).
+  const taxi = ciscoHeatTaxi(main);
   const pictureOf = (o: CiscoHeatObject) =>
     `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`;
   // Each stage's objects before its end, and those standing, which its boards draw.
@@ -670,6 +673,31 @@ export function ciscoHeatCourses(set: RomSet) {
       // corner as it stands from the road's middle, on the course's road past the corner on the side it turns to and
       // on the street back on the other, across as the next object of its picture past it stands, none within the
       // course's limits.
+      // Each taxi a crossing car, its two halves (0x5A, 0x5B) one: K's 1975 Nova in GM's Bright Yellow (K,
+      // 2026-12-17), about the middle of its halves' pictures, from where its routine starts it, across at its speed
+      // over its span.
+      crossings: ({ station, shown1, roads: on, bend }) => {
+        const halves = new Map<number, CiscoHeatObject[]>();
+        for (const o of objects[stage]!.all)
+          if (taxi(o)) halves.set(o.position, [...(halves.get(o.position) ?? []), o]);
+        return [...halves].map(([p, pair]) => {
+          if (pair.length !== 2 || pair[0]!.kind === pair[1]!.kind)
+            throw new Error(`${name}: the taxi at ${p} is not one front and one back half`);
+          const { from, across, span } = taxi(pair[0]!)!;
+          const centre = on.original(2, p) === pair[0]!.road ? 0 : shown1.at(p);
+          const left = Math.min(...pair.map((o) => o.lateral)),
+            right = Math.max(...pair.map((o) => o.lateral + widthOf(o)));
+          const middle = centre + (left + right) / 2;
+          return {
+            s: station(p),
+            vehicle: 'CHEVROLET_NOVA_1975',
+            palette: 'bright-yellow',
+            lateral: round3(bend(p, middle) * ACROSS),
+            to: round3(bend(p, middle + Math.sign(across) * span) * ACROSS),
+            near: { meters: round3(from * ACROSS), along: 0, across: round3((across * ACROSS) / TICK_SECONDS), up: 0 },
+          };
+        });
+      },
       sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, streets, limit, bend, street }) => {
         drawnTo = Math.max(leavesAt, notTakenEnd);
         const centreOf = (road: RoadNumber, p: number) => (on.original(2, p) === road ? 0 : shown1.at(p));
@@ -902,10 +930,11 @@ export function ciscoHeatCourses(set: RomSet) {
       table: `objects, ${name}`,
       read: 'M 0xDDFE',
       ...tally(objects[stage]!.all, (o) =>
-        motion(o) === 'moving' && !starts(o) ? 'moving' : (unplaced.get(o) ?? 'placed'),
+        motion(o) === 'moving' && !starts(o) && !taxi(o) ? 'moving' : (unplaced.get(o) ?? 'placed'),
       ),
     });
-    if (objectRow.placed !== placed.length)
+    // A taxi's two halves are placed as one crossing car.
+    if (objectRow.placed !== placed.length + objects[stage]!.all.filter((o) => taxi(o)).length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     // Its colour changes along it, each placed where the car takes it before the end, its steps where any changes a
     // color.
