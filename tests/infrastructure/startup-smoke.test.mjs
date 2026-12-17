@@ -15,7 +15,7 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
-import { createLogicalFrame } from '../../src/view/display-scale.js';
+import { createLogicalFrame, createSceneFrame } from '../../src/view/display-scale.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { gridRouteS } from '../../src/course/course-route.js';
 import { routeCamera } from '../../src/view/route-camera.js';
@@ -68,5 +68,13 @@ for (const { id: stem } of content.manifest.files.filter((file) => file.kind ===
       const back = routeCamera(scene.world, { s: start + 20, l: 0, height: 2, aim: 0, back: true }, CAMERA_DEFINITION);
       scene.render(target, null, back, [], [], [], result);
       assert.ok(result.stripGround.outputPixels > 0, `backward frame ${frame} drew no ground`);
+    }
+    // Finer scene frames, k = 2 and k = 4.5, draw the same scene.
+    for (const m of [160, 360]) {
+      const fine = createSceneFrame(m),
+        camera = updateCamera(rig, scene.world, vehicle, CAMERA_DEFINITION, 'FACING');
+      const result = createRenderMeasurements();
+      scene.render(fine, player, camera, [], [], [], result);
+      assert.ok(result.stripGround.outputPixels > 0, `the ${fine.width}×${fine.height} frame drew no ground`);
     }
   });

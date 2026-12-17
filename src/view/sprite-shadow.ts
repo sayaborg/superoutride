@@ -1,9 +1,10 @@
 import type { SpriteAsset, SpriteExtend, SpriteFrame } from '../image/sprite.js';
 import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { levelScale, spriteSizeAt } from './sprite.js';
+import { pixelAt, pixelCentre } from './display-scale.js';
 
 /**
- * Where a picture lying on the ground lies in one frame: its anchor's depth and screen row, and the depths of the ground
+ * Where a picture lying on the ground lies in one frame: its anchor's depth and display row, and the depths of the ground
  * it lies on, `[dNear, dFar]`: the terrain rows facing the camera on from its anchor, nearer to the first facing away
  * and farther to the first facing away (a crest). Its rows on and above its anchor's screen row lie on the farther of
  * that ground, those below on the nearer; a row with no such ground is not drawn.
@@ -15,7 +16,7 @@ export interface GroundPlace {
   dFar: number;
 }
 
-/** A terrain row as a ground picture reads it: its screen row, depth and whether it faces away from the camera. */
+/** A terrain row as a ground picture reads it: its display row, depth and whether it faces away from the camera. */
 interface GroundRow {
   readonly y: number;
   readonly d: number;
@@ -26,9 +27,15 @@ interface GroundRow {
  * The ground a picture anchored at depth `d` on screen row `y` lies on (`GroundPlace`), among `terrain`'s rows far to
  * near.
  */
-export function placeOnGround(terrain: readonly GroundRow[], d: number, y: number, out: GroundPlace): GroundPlace {
+export function placeOnGround(
+  terrain: readonly GroundRow[],
+  d: number,
+  y: number,
+  out: GroundPlace,
+  k = 1,
+): GroundPlace {
   out.d = out.dNear = out.dFar = d;
-  out.row = Math.floor(y);
+  out.row = Math.floor(pixelAt(y, k));
   // The first row nearer than the anchor, by halving: the rows' depths fall from far to near.
   let [lo, hi] = [0, terrain.length];
   while (lo < hi) {
@@ -41,7 +48,7 @@ export function placeOnGround(terrain: readonly GroundRow[], d: number, y: numbe
   return out;
 }
 
-/** Whether a ground picture placed at `place` lies on the terrain row at screen row `y` and depth `d`. */
+/** Whether a ground picture placed at `place` lies on the terrain row at display row `y` and depth `d`. */
 export function liesOn(place: GroundPlace, y: number, d: number): boolean {
   if (d > place.dFar || d < place.dNear) return false;
   return y <= place.row ? d >= place.d : d <= place.d;
@@ -105,6 +112,7 @@ export function placeShadow(
   widthRatio = 1,
   raise = 0,
   shear = 0,
+  k = 1,
 ): boolean {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
@@ -125,15 +133,15 @@ export function placeShadow(
   out.period = level.width;
   out.shear = shear;
   out.anchorY = yAnchor;
-  placeOnGround(terrain, d, yAnchor, out);
+  placeOnGround(terrain, d, yAnchor, out, k);
   return true;
 }
 
 /**
- * The pixels of one ground row that shadows darken, written to `out` as ascending, disjoint `[start, end)` pixel
- * pairs within `[0, width)`. A shadow lies only on the ground rows it lies on (`liesOn`); there a pixel is darkened when
- * the texel its centre meets, `((x + 0.5 − left − shear × (y + 0.5 − anchorY)) / scaleX, (y + 0.5 − top) / scale)`, is
- * opaque, a texel's edge belonging to the greater texel. A shadow whose picture repeats sideways repeats with it to the frame's edge: a pixel
+ * The display pixels of one ground row that shadows darken at fineness `k`, written to `out` as ascending, disjoint
+ * `[start, end)` pixel pairs within `[0, width)`. A shadow lies only on the ground rows it lies on (`liesOn`); there a
+ * pixel is darkened when the texel its logical centre meets, `((cx − left − shear × (cy − anchorY)) / scaleX,
+ * (cy − top) / scale)`, is opaque, a texel's edge belonging to the greater texel. A shadow whose picture repeats sideways repeats with it to the frame's edge: a pixel
  * is darkened when the texel it meets in any repetition's shadow is, so each repetition's shadow reaches its neighbour's.
  */
 export function shadowRowSpans(
@@ -141,23 +149,25 @@ export function shadowRowSpans(
   shadows: readonly PlacedShadow[],
   width: number,
   out: number[],
+  k = 1,
 ): number[] {
   out.length = 0;
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!liesOn(shadow, row.y, row.d)) continue;
     const { frame, top, scale, scaleX, extend, period } = shadow;
-    const texelRow = Math.floor((row.y + 0.5 - top) / scale);
-    const left = shadow.left + shadow.shear * (row.y + 0.5 - shadow.anchorY);
+    const cy = pixelCentre(row.y, k);
+    const texelRow = Math.floor((cy - top) / scale);
+    const left = shadow.left + shadow.shear * (cy - shadow.anchorY);
     if (!(texelRow >= 0 && texelRow < shadow.rows)) continue;
     const base = texelRow * frame.width;
     // The pixels whose centres the frame may hold, one more each side, to the frame's edge the way it repeats; each
     // pixel's point decides.
-    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(left - 0.5) - 1),
-      x1 = extend === 'right' ? width - 1 : Math.min(width - 1, Math.ceil(left + scaleX * frame.width) + 1);
+    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
+      x1 = extend === 'right' ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
     let start = -1;
     for (let x = x0; x <= x1; x++) {
-      const texel = Math.floor((x + 0.5 - left) / scaleX);
+      const texel = Math.floor((pixelCentre(x, k) - left) / scaleX);
       let opaque = false;
       if (extend === null) opaque = texel >= 0 && texel < frame.width && frame.pattern.indexAt(base + texel) !== 0;
       else {

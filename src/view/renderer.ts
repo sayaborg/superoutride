@@ -6,6 +6,7 @@ import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
 import { SoftwareSurface } from './software-surface.js';
+import { pixelAt, pixelCentre, sceneFineness } from './display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from './sprite.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import { generateTerrainLines, createTerrainWorkspace, type TerrainRenderParameters } from './terrain-line.js';
@@ -165,7 +166,7 @@ interface RenderOptions {
   readonly ground: StripGroundReader;
 }
 
-/** Where a picture shows in a drawn frame: the column of its middle and the row of its top. */
+/** Where a picture shows in a drawn frame: the logical column of its middle and logical row of its top. */
 export interface ShownPicture {
   readonly x: number;
   readonly top: number;
@@ -183,17 +184,18 @@ function shownPicture(
   target: SoftwareSurface,
   sprite: VisibleCourseSprite,
   mask: SoftwareSurface,
+  k: number,
 ): ShownPicture | null {
   const { x, y, scale } = sprite.projection;
   const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
-  const left = Math.max(0, Math.floor(x + bounds.left)),
-    right = Math.min(target.width - 1, Math.ceil(x + bounds.right)),
-    top = Math.max(0, Math.floor(y + bounds.top)),
-    bottom = Math.min(target.height - 1, Math.ceil(y + bounds.bottom));
+  const left = Math.max(0, Math.floor(pixelAt(x + bounds.left, k))),
+    right = Math.min(target.width - 1, Math.ceil(pixelAt(x + bounds.right, k))),
+    top = Math.max(0, Math.floor(pixelAt(y + bounds.top, k))),
+    bottom = Math.min(target.height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
   if (left > right || top > bottom) return null;
   for (let row = top; row <= bottom; row++)
     mask.pixels.fill(UNWRITTEN, row * target.width + left, row * target.width + right + 1);
-  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio);
+  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, 0, k);
   for (let row = top; row <= bottom; row++)
     for (let i = row * target.width + left, end = row * target.width + right; i <= end; i++)
       if (mask.pixels[i] !== UNWRITTEN && mask.pixels[i] === target.pixels[i])
@@ -202,8 +204,8 @@ function shownPicture(
 }
 
 /**
- * Paint with `paint` every pixel of `target` outside the opening of the window picture `asset` at `x`, `y`, `scale` and
- * `widthRatio`: its colored texels, as drawn alone into `mask`.
+ * Paint with `paint` every pixel of `target`, of fineness `k`, outside the opening of the window picture `asset` at
+ * logical `x`, `y`, `scale` and `widthRatio`: its colored texels, as drawn alone into `mask`.
  */
 function paintOutsideWindow(
   target: SoftwareSurface,
@@ -214,17 +216,18 @@ function paintOutsideWindow(
   scale: number,
   widthRatio: number,
   mask: SoftwareSurface,
+  k: number,
 ) {
   const width = target.width;
   const bounds = scaledSpriteBounds(asset, scale, widthRatio);
-  const left = Math.max(0, Math.floor(x + bounds.left)),
-    right = Math.min(width - 1, Math.ceil(x + bounds.right)),
-    top = Math.max(0, Math.floor(y + bounds.top)),
-    bottom = Math.min(target.height - 1, Math.ceil(y + bounds.bottom));
+  const left = Math.max(0, Math.floor(pixelAt(x + bounds.left, k))),
+    right = Math.min(width - 1, Math.ceil(pixelAt(x + bounds.right, k))),
+    top = Math.max(0, Math.floor(pixelAt(y + bounds.top, k))),
+    bottom = Math.min(target.height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
   const open = left <= right && top <= bottom;
   if (open) {
     for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
-    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio);
+    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, 0, k);
   }
   for (let row = 0; row < target.height; row++) {
     if (!open || row < top || row > bottom) {
@@ -242,7 +245,8 @@ function paintOutsideWindow(
 }
 
 /**
- * Render the driving frame into `target`; with `watched`, the name of a picture among the world's, where that picture
+ * Render the driving frame into `target`, a scene frame of any fineness (`sceneFineness`): every coordinate logical,
+ * each display pixel measured at its logical centre (`pixelCentre`); with `watched`, the name of a picture among the world's, where that picture
  * shows (`ShownPicture`) under the ground, walls and pictures drawn after it, but not the player's picture or those
  * nearer than it, else null.
  */
@@ -254,10 +258,11 @@ export function renderDriving(
   watched: string | null = null,
 ): ShownPicture | null {
   const renderCamera = camera;
+  const k = sceneFineness(target);
   // The terrain's forward visible interval also bounds the course sprites; it is computed once per frame.
-  const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, workspace.terrain);
+  const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, k, workspace.terrain);
   const height = target.height;
-  const cameraSky = skyPainter(sky, renderCamera, skyYaw, height);
+  const cameraSky = skyPainter(sky, renderCamera, skyYaw, height, k);
   // The windows in view, far to near ([Ground and background](../../docs/architecture.md#ground-and-background)): the
   // frame begins with the farthest one's background; each repaints all outside its opening, at its depth, with the
   // background before its knot, the nearest with the frame's sky, before the pictures at its knot and all nearer.
@@ -273,7 +278,7 @@ export function renderDriving(
       }
     }
   const beyond = shownWindows.length
-    ? skyPainter({ from: null, to: shownWindows[0]!.beyond, p: 1 }, renderCamera, skyYaw, height)
+    ? skyPainter({ from: null, to: shownWindows[0]!.beyond, p: 1 }, renderCamera, skyYaw, height, k)
     : cameraSky;
   for (let y = 0; y < height; y++) beyond(target, y, 0, target.width);
   if (shownWindows.length && (workspace.windowMask?.width !== target.width || workspace.windowMask.height !== height))
@@ -288,7 +293,7 @@ export function renderDriving(
       const outside =
         windowIndex === shownWindows.length - 1
           ? cameraSky
-          : skyPainter({ from: null, to: window.before, p: 1 }, renderCamera, skyYaw, height);
+          : skyPainter({ from: null, to: window.before, p: 1 }, renderCamera, skyYaw, height, k);
       const { picture } = window;
       const projection = pseudoProject(
         { x: picture.x, y: picture.y, z: picture.z, s: picture.sRender },
@@ -304,6 +309,7 @@ export function renderDriving(
         projection.scale,
         spriteWidthRatio(picture, renderCamera, coursePictures),
         workspace.windowMask!,
+        k,
       );
     }
   };
@@ -318,7 +324,7 @@ export function renderDriving(
   for (const sprite of visibleSprites)
     if (sprite.asset.lies) {
       const place = (lyingPlaces[lying.length] ??= { d: 0, row: 0, dNear: 0, dFar: 0 });
-      placeOnGround(terrain, sprite.d, sprite.projection.y, place);
+      placeOnGround(terrain, sprite.d, sprite.projection.y, place, k);
       lying.push(sprite);
     }
   const sprites = lying.length ? visibleSprites.filter((sprite) => !sprite.asset.lies) : visibleSprites;
@@ -357,6 +363,7 @@ export function renderDriving(
         widthRatio,
         place.raise,
         shear,
+        k,
       )
     )
       shadows.push(shadow);
@@ -384,7 +391,7 @@ export function renderDriving(
 
   const stripStats = workspace.strips;
   stripStats.activeStrips = stripStats.outputPixels = 0;
-  // Each screen row's terrain rows, far to near, for the picture rows lying on the ground.
+  // Each display row's terrain rows, far to near, for the picture rows lying on the ground.
   if (workspace.rowFirst.length < height + 1) workspace.rowFirst = new Int32Array(height + 1);
   const rowFirst = workspace.rowFirst,
     rowLines = workspace.rowLines;
@@ -403,7 +410,7 @@ export function renderDriving(
   const drawSheared = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number, shear: number) => {
     if (rowStart >= rowEnd) return;
     const { x, y, scale } = sprite.projection;
-    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, shear);
+    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, shear, k);
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
   };
@@ -411,7 +418,7 @@ export function renderDriving(
   // row or all of a picture that lies, take its shear; those standing, on and above that row, none.
   const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
     if (sprite.asset.lies) return drawSheared(sprite, rowStart, rowEnd, sprite.shear);
-    const fold = Math.floor(sprite.projection.y) + 1;
+    const fold = Math.floor(pixelAt(sprite.projection.y, k)) + 1;
     drawSheared(sprite, rowStart, Math.min(rowEnd, fold), 0);
     drawSheared(sprite, Math.max(rowStart, fold), rowEnd, sprite.shear);
   };
@@ -425,8 +432,8 @@ export function renderDriving(
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
     const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
-    const anchorRow = Math.floor(y),
-      bottom = Math.min(height - 1, Math.ceil(y + bounds.bottom));
+    const anchorRow = Math.floor(pixelAt(y, k)),
+      bottom = Math.min(height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
     // The ground the rows below lie on: the merge has drawn every farther terrain row, so the nearer ones start at
     // `lineIndex`; followed to the first facing away, or to the picture's bottom row.
     let groundNear = sprite.d;
@@ -469,11 +476,11 @@ export function renderDriving(
     sprites,
     (line) => {
       passWindows(line.d, false);
-      // Each pixel reads the lateral of its centre, x + 0.5, on the row's affine map: l = -1 and 1 at the row's two
+      // Each pixel reads the lateral of its logical centre on the row's affine map: l = -1 and 1 at the row's two
       // projected points.
       const sum = line.xGroundL + line.xGroundR,
         span = line.xGroundR - line.xGroundL;
-      for (let x = 0; x < target.width; x++) laterals[x] = (2 * (x + 0.5) - sum) / span;
+      for (let x = 0; x < target.width; x++) laterals[x] = (2 * pixelCentre(x, k) - sum) / span;
       const before = stripStats.outputPixels;
       ground.sampleSpan(
         target.pixels,
@@ -484,7 +491,7 @@ export function renderDriving(
         line.d,
         stripStats,
         // Shadows darken the row's own ground as it is written, before any wall or sprite at its depth.
-        shadowRowSpans(line, shadows, target.width, workspace.shade),
+        shadowRowSpans(line, shadows, target.width, workspace.shade, k),
       );
       terrainOutputPixels += stripStats.outputPixels - before;
       // Then the pictures lying on this ground row, far to near, painted into it as its shadows darken it.
@@ -493,7 +500,8 @@ export function renderDriving(
       // At equal depth: ground, then walls, then sprites.
       for (let i = 0; i < shownWalls.length; i++) {
         const wall = shownWalls[i]!;
-        if (wall.holds(line.s)) wallX[i] = drawWallColumn(target, wall, line, renderCamera, wallX[i]!, wallWorkspace);
+        if (wall.holds(line.s))
+          wallX[i] = drawWallColumn(target, wall, line, renderCamera, wallX[i]!, wallWorkspace, k);
       }
       // Then the picture rows lying on this ground row, far anchors to near.
       for (let entry = laidFirst[lineIndex++]!; entry >= 0; entry = laidNext[entry]!)
@@ -512,10 +520,21 @@ export function renderDriving(
   const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.name === watched);
   if (watchedIndex >= 0 && (workspace.watch?.width !== target.width || workspace.watch.height !== target.height))
     workspace.watch = new SoftwareSurface(target.width, target.height);
-  const watch = () => shownPicture(target, sprites[watchedIndex]!, workspace.watch!);
+  const watch = () => shownPicture(target, sprites[watchedIndex]!, workspace.watch!, k);
   let shown = watchedIndex >= 0 && watchedIndex < nearSprites ? watch() : null;
   const playerStats = selected
-    ? drawScaledSprite(target, selected.asset, playerProjection!.x, playerProjection!.y, playerProjection!.scale)
+    ? drawScaledSprite(
+        target,
+        selected.asset,
+        playerProjection!.x,
+        playerProjection!.y,
+        playerProjection!.scale,
+        0,
+        height,
+        1,
+        0,
+        k,
+      )
     : { outputSamples: 0, writtenPixels: 0 };
   for (let i = nearSprites; i < sprites.length; i++) {
     drawRows(sprites[i]!, 0, height);

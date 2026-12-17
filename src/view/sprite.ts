@@ -1,4 +1,5 @@
 import { SoftwareSurface } from './software-surface.js';
+import { pixelAt, pixelCentre } from './display-scale.js';
 import {
   frameAnchorX,
   spriteRepeatPeriodMeters,
@@ -50,13 +51,14 @@ export function scaledSpriteBounds(
 }
 
 /**
- * Draw an image's picture with its anchor at (`xAnchor`, `yAnchor`) and `pixelsPerMeter` at its base point, its width
- * drawn at `widthRatio` of that: at the size the image's scale picks, each pixel drawing the texel its centre meets,
- * `((x + 0.5 − left) / sx, (y + 0.5 − top) / s)` for the frame's left and top edges, `s` pixels a texel down and
- * `sx = s × widthRatio` across, a texel's edge belonging to the greater texel. Every row from `rowStart` to the one
- * before `rowEnd` is drawn, those below the anchor too, flipped about the anchor when the image flips. A board extending
- * sideways repeats the size the way it extends, to the frame's edge, every image width (`W / 40` m) at `sx`. Each row is
- * drawn moved right by `shear` columns per row its centre lies below the anchor, `shear × (y + 0.5 − yAnchor)`.
+ * Draw an image's picture with its anchor at logical (`xAnchor`, `yAnchor`) and `pixelsPerMeter` at its base point, its
+ * width drawn at `widthRatio` of that, into `target` at fineness `k`: at the size the image's scale picks, each display
+ * pixel drawing the texel its centre meets, `((cx − left) / sx, (cy − top) / s)` for its logical centre (`pixelCentre`)
+ * and the frame's left and top edges, `s` logical pixels a texel down and `sx = s × widthRatio` across, a texel's edge
+ * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
+ * the anchor too, flipped about the anchor when the image flips. A board extending sideways repeats the size the way it
+ * extends, to the frame's edge, every image width (`W / 40` m) at `sx`. Each row is drawn moved right by `shear` logical
+ * columns per logical row its centre lies below the anchor, `shear × (cy − yAnchor)`.
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -68,6 +70,7 @@ export function drawScaledSprite(
   rowEnd = target.height,
   widthRatio = 1,
   shear = 0,
+  k = 1,
 ): SpriteDrawStats {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
@@ -78,26 +81,29 @@ export function drawScaledSprite(
   const anchorLeft = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
   const top = yAnchor - scale * (level.anchorY + 0.5);
   const extend = asset.extend;
-  const y0 = Math.max(0, rowStart, Math.floor(top - 0.5) - 1);
-  const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(top + scale * level.height) + 1);
+  const y0 = Math.max(0, rowStart, Math.floor(pixelAt(top, k) - 0.5) - 1);
+  const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
   // The repetition's period in the size's texels.
   const period = (spriteRepeatPeriodMeters(asset) * SPRITE_SOURCE_TEXELS_PER_METER) / 2 ** levelIndex;
 
   let outputSamples = 0;
   let writtenPixels = 0;
   for (let y = y0; y <= y1; y += 1) {
-    const sy = Math.floor((y + 0.5 - top) / scale);
+    const cy = pixelCentre(y, k);
+    const sy = Math.floor((cy - top) / scale);
     if (sy < 0 || sy >= level.height) continue;
     const targetRow = y * target.width;
     const patternRow = sy * level.width;
-    const left = anchorLeft + shear * (y + 0.5 - yAnchor);
+    const left = anchorLeft + shear * (cy - yAnchor);
     // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
-    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(left - 0.5) - 1);
+    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
     const x1 =
-      extend === 'right' ? target.width - 1 : Math.min(target.width - 1, Math.ceil(left + scaleX * level.width) + 1);
+      extend === 'right'
+        ? target.width - 1
+        : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * level.width, k)) + 1);
 
     for (let x = x0; x <= x1; x += 1) {
-      let u = (x + 0.5 - left) / scaleX;
+      let u = (pixelCentre(x, k) - left) / scaleX;
       if ((extend === 'right' && u >= period) || (extend === 'left' && u < 0)) u -= Math.floor(u / period) * period;
       const sx = Math.floor(u);
       if (sx < 0 || sx >= level.width) continue;

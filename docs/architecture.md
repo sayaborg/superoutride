@@ -454,6 +454,24 @@ reversed camera draws no player of its own: every vehicle is drawn as any other.
 drawing depth behind the field (`behind`), so once the road behind exists a camera looking back sees all it draws; it
 stands only while the resident route holds that.
 
+### Scene fineness
+
+A scene frame is `4m × 3m` display pixels for a whole `m` (`createSceneFrame`); its fineness `k = m / 80`, display
+pixels per logical pixel, is the one value its size gives (`sceneFineness`), not kept elsewhere. `m = 80` is the
+logical frame, and at `k = 1` every pixel is the one drawn before fineness existed.
+
+- Every coordinate is logical, 320×240: the camera (focal length 240, centre 160, horizon row 120), 40 px/m at the
+  player's depth, `D_cam`, the picture size a scale selects and every other pixel constant. None is multiplied by `k`.
+- Display pixel `i` measures at its logical centre `(i + 0.5) / k` (`pixelCentre`); logical coordinate `c` lies at
+  display coordinate `c × k` (`pixelAt`), so the pixels whose centres lie in logical `[a, b)` are `ceil(a·k − 0.5)` to
+  `ceil(b·k − 0.5) − 1`. Every loop over display pixels converts through these two alone.
+- A picture is drawn at the size its scale selects and point-read: each display pixel takes the texel its centre meets,
+  no color mixed. Sprites, the background, shadows, puffs and a window's opening alike.
+- The ground, walls, picture placement, the horizon, a picture's fold and the rows a lying picture or shadow lies on
+  are decided per display row; ground rows are generated per display row.
+- Line thinning counts logical lines: a display row takes the rank of the logical line its centre lies in, so a change
+  looks the same at every `k`.
+
 ## Ground and background
 
 BG is one infinite tiled plane, the frame's only picture layer, and no palette is rewritten while driving (K,
