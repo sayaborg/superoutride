@@ -57,6 +57,16 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   `$a0(a6)`, +4 to `$10(a6)`, +6 the sprite's tile, +8 to `$a4(a6)`), M 0xE5E6 to 0xE654 its x and M 0xE746 to 0xE7B2
   its y, written to the sprite's words 3 and 4. Its flags' bit 11 lays a picture between the two roads' rows (its height
   the rows' difference, M 0xE6FC); bit 15 moves it by M 0x28A84 (`$f060c`, `$f060e`); kind 0x6D is special (M 0xE2EE).
+- **Their kinds' routines** (M 0x28C2C). Read along the paths each runs: kinds 8, 0x12 to 0x15 and 0x1F return at
+  once (`rts` after setting the record's +4; the code after it is no path of theirs); 0x20 and 0x21 (the cable car
+  0x5F7C and 0x5FA0) write up 0x30 and return; 0x41 (the toll booths 0x53D0, STAGE 1's 30,600 to 30,604), 0x72, 0x6E,
+  0x6C and 0x1D wait for the car to meet their record (`$f0612`, M 0xE9BE): then 0x41 throws a roof (0x453DC) up and
+  breaks the booth, 0x72 springs up and back, 0x6C and 0x1D run across. 0x38, 0x6A and 0x6B (the balloons 0x2874,
+  0x2880 and 0x288C) take their along offset down each frame, and 0x5A and 0x5B (a taxi's halves 0x56B8
+  and 0x56C4) from 0x2000 positions before the car (`$f3190`) add 6 across a frame. In MAME (2026-12-17, STAGE 1) the
+  booths stand across the bridge's lanes and the car stops on one at lateral 0 at 30,510; the cable car stands at
+  242,000; the taxi crosses the street at 244,500; the balloons drift by from 306,500. Kinds 8, 0x12 to 0x15, 0x1D,
+  0x6C, 0x6E and 0x72 were not told apart on its screen.
 - **The bottom edge.** CISCO HEAT's sprite chip takes a sprite's y as its bottom edge and draws its scaled rows up from
   it (MAME's description). Its records' heights agree: 83 to 96 % of each stage's kind 0 lie at 0.
 - **Their hits.** M 0xE8AE on, for an object nearer than the car's position (`$f0612`), of either road: M 0xE7EE

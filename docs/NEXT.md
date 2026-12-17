@@ -2198,9 +2198,12 @@ Defaults for K to confirm before the stage closes, each its PR's:
   0x56DC and 0x56E8 on the course's road where road 1 lies 4.7 m off); and SQUIRE rolls back up grades of 44 % (STAGE
   1 from 186 m), 60 % (STAGE 2 at 1,688 to 1,706 m; STAGE 5 from 195 to 600 m, 251 m up) and 54 % (STAGE 4 from
   7,914 m).
-- **Its objects** (CS-4). A board a descriptor, scale and mirroring, in its stage's sprites'
-  palette; at the course's height as their road is drawn, none past the road not taken; those of other kinds, which
-  the program moves or picks, not placed ([its conversion](cisco-heat-road-data.md#its-conversion)).
+- **Its objects** (CS-4, CHF-12). A board a descriptor, scale and mirroring, in its stage's sprites'
+  palette; at the course's height as their road is drawn, none past the road not taken; one its kind's routine moves
+  over the ground (the balloons and the crossing taxis, 39 records) not placed, every other at its first frame (69
+  more from conversion version 24: the toll booths, the cable car, crowds and others) ([its
+  objects](cisco-heat-road-data.md#its-objects), Their kinds). For K to look at in DEV: STAGE 1's toll booths at
+  about 680 m.
 - **Each way's slide** (CS-2). A plane slides by its slide's whole pixels, a pixel more one way than the other (the
   front 15 and 16, the back 7 and 8): their mean.
 - **The steps along a scene** (CS-2). Not laid: a sky lays its scene's own row offset.
