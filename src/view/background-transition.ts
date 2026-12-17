@@ -2,7 +2,13 @@ import type { RouteOccurrence } from '../course/course-route.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { PseudoCamera } from './projection.js';
 import type { SoftwareSurface } from './software-surface.js';
-import { backgroundHorizon, backgroundPan, paintBackgroundSpan, type SkyBackground } from './tile-background.js';
+import {
+  backgroundHorizon,
+  backgroundPan,
+  backgroundRow,
+  paintBackgroundSpan,
+  type SkyBackground,
+} from './tile-background.js';
 import { lineThinningRanks, newLineCount } from './line-thinning.js';
 import { pixelCentre } from './display-scale.js';
 
@@ -36,8 +42,11 @@ export interface RouteSky {
   readonly p: number;
 }
 
-/** Paints frame row `y`'s pixels `left` to `right` of a sky. */
-export type SkyPainter = (target: SoftwareSurface, y: number, left: number, right: number) => void;
+/**
+ * Paints frame rows `top` to `bottom` (exclusive), pixels `left` to `right`, of a sky; a row showing what the row above
+ * it in the same call showed (one background's one image row) is copied from it.
+ */
+export type SkyPainter = (target: SoftwareSurface, top: number, bottom: number, left: number, right: number) => void;
 
 /**
  * The painter of `sky` for `camera` at the sky's yaw `yaw` ([Image assets](../../docs/image-assets.md#background-transitions))
@@ -50,19 +59,27 @@ export function skyPainter(sky: RouteSky, camera: PseudoCamera, yaw: number, hei
   const to = sky.to,
     toPan = backgroundPan(to, yaw, camera);
   const from = sky.from;
-  if (!from) return (target, y, left, right) => paintBackgroundSpan(target, to, toPan, y, yH, left, right, k);
-  const fromPan = backgroundPan(from, yaw, camera);
+  const fromPan = from ? backgroundPan(from, yaw, camera) : 0;
   const lines = Math.round(height / k);
-  const rank = lineThinningRanks(lines),
-    shown = newLineCount(lines, sky.p);
-  return (target, y, left, right) => {
-    if (rank[Math.floor(pixelCentre(y, k))]! < shown) paintBackgroundSpan(target, to, toPan, y, yH, left, right, k);
-    else paintBackgroundSpan(target, from, fromPan, y, yH, left, right, k);
+  const rank = from ? lineThinningRanks(lines) : null,
+    shown = from ? newLineCount(lines, sky.p) : 0;
+  return (target, top, bottom, left, right) => {
+    const width = target.width;
+    let shownBackground: SkyBackground | null = null,
+      shownRow = -1;
+    for (let y = top; y < bottom; y++) {
+      const background = from && rank![Math.floor(pixelCentre(y, k))]! >= shown ? from : to;
+      const row = backgroundRow(background, y, yH, k);
+      if (background === shownBackground && row === shownRow)
+        target.pixels.copyWithin(y * width + left, (y - 1) * width + left, (y - 1) * width + right);
+      else paintBackgroundSpan(target, background, background === to ? toPan : fromPan, y, row, left, right, k);
+      shownBackground = background;
+      shownRow = row;
+    }
   };
 }
 
 /** Draw `sky` over the whole of `target`, a frame of fineness `k` (`skyPainter`). */
 export function drawSky(target: SoftwareSurface, sky: RouteSky, camera: PseudoCamera, yaw: number, k = 1): void {
-  const paint = skyPainter(sky, camera, yaw, target.height, k);
-  for (let y = 0; y < target.height; y++) paint(target, y, 0, target.width);
+  skyPainter(sky, camera, yaw, target.height, k)(target, 0, target.height, 0, target.width);
 }

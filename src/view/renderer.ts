@@ -226,19 +226,21 @@ function paintOutsideWindow(
     for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
     drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, 0, k);
   }
-  for (let row = 0; row < target.height; row++) {
-    if (!open || row < top || row > bottom) {
-      paint(target, row, 0, width);
-      continue;
-    }
+  if (!open) {
+    paint(target, 0, target.height, 0, width);
+    return;
+  }
+  paint(target, 0, top, 0, width);
+  for (let row = top; row <= bottom; row++) {
     let run = 0;
     for (let column = left, i = row * width + left; column <= right; column++, i++)
       if (mask.pixels[i] !== UNWRITTEN) {
-        if (column > run) paint(target, row, run, column);
+        if (column > run) paint(target, row, row + 1, run, column);
         run = column + 1;
       }
-    if (run < width) paint(target, row, run, width);
+    if (run < width) paint(target, row, row + 1, run, width);
   }
+  paint(target, bottom + 1, target.height, 0, width);
 }
 
 /**
@@ -277,7 +279,7 @@ export function renderDriving(
   const beyond = shownWindows.length
     ? skyPainter({ from: null, to: shownWindows[0]!.beyond, p: 1 }, renderCamera, skyYaw, height, k)
     : cameraSky;
-  for (let y = 0; y < height; y++) beyond(target, y, 0, target.width);
+  beyond(target, 0, height, 0, target.width);
   if (shownWindows.length && (workspace.windowMask?.width !== target.width || workspace.windowMask.height !== height))
     workspace.windowMask = new SoftwareSurface(target.width, height);
   let windowIndex = 0;
