@@ -366,3 +366,30 @@ export function ciscoHeatStarts(
     return null;
   };
 }
+
+/**
+ * How a taxi crosses the road, or null for an object that is no taxi: from where the car comes `from` positions
+ * before it, `across` units a tick, `span` units in all. The taxi's routine (kinds 0x5A and 0x5B, its front and back
+ * halves; M 0x295BA) waits until the car's position (`$f3190`) passes its record's less 0x2000 (`subi.l`, `cmp.l`,
+ * `bcc`), then adds 6 to its offset a tick, kept within 0x3FF (`andi.w`), drawn across towards the road's centre: less
+ * where its record's lateral is not negative (`tst.w $8(a0)`, `bmi`, `neg.w`). Its offset wraps at 0x400, back to where
+ * it set off; a crossing car crosses once.
+ */
+export function ciscoHeatTaxi(
+  main: Uint8Array,
+): (o: CiscoHeatObject) => { readonly from: number; readonly across: number; readonly span: number } | null {
+  const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
+  const table = 0x28b38 + ((disp! << 16) >> 16);
+  const taxi = 0x295ba;
+  const [from] = instruction(main, taxi + 0x12, [0x0480, 0x0000, null], 'where it starts (subi.l #n, d0)');
+  instruction(main, taxi + 0x18, [0xb0b9, 0x000f, 0x3190, 0x6400], "against the car's position (cmp.l $f3190, bcc)");
+  const [step] = instruction(main, taxi + 0x32, [null, 0xd16c, 0x000a], 'its offset a tick (moveq #n, add.w d0)');
+  const [wrap] = instruction(main, taxi + 0x38, [0x026c, null, 0x000a], 'kept within (andi.w #n)');
+  instruction(main, taxi + 0x48, [0x4a68, 0x0008, 0x6b02, 0x4440], 'towards the centre (tst.w, bmi, neg.w)');
+  if ((step! & 0xff00) !== 0x7000) throw new Error("The taxi's step is no moveq");
+  return (o) => {
+    if (!(o.flags & ROUTINE) || long(main, table + 4 * o.kind) !== taxi) return null;
+    const across = step! & 0xff;
+    return { from: from!, across: o.lateral < 0 ? across : -across, span: wrap! };
+  };
+}

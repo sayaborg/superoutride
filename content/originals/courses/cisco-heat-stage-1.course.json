@@ -60092,7 +60092,16 @@
           "body": [{ "across": 0.757616, "width": 0.202031, "movable": null }]
         }
       ],
-      "crossings": [],
+      "crossings": [
+        {
+          "vehicle": "CHEVROLET_NOVA_1975",
+          "palette": "bright-yellow",
+          "at": { "joint": "s0", "offset": 607.639437 },
+          "lateral": 12.367,
+          "to": -13.568,
+          "near": { "meters": 207.685, "along": 0, "across": -4.563, "up": 0 }
+        }
+      ],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
