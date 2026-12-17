@@ -37,6 +37,21 @@ export const pixelCentre = (i: number, k: number) => (i + 0.5) / k;
 export const pixelAt = (c: number, k: number) => c * k;
 
 /**
+ * Of the display pixels from `x` up to `end` (exclusive) on a row of texels `size` logical pixels wide from logical
+ * `left`, where pixel `i` meets texel `floor((pixelCentre(i, k) − left) / size)` and `x` meets `texel`: the first that
+ * meets another, or `end`. Found where the texel's edge lies and settled by that expression, so the run is the pixels
+ * the per-pixel rule gives.
+ */
+export function texelRunEnd(x: number, end: number, texel: number, left: number, size: number, k: number): number {
+  let next = Math.ceil(pixelAt(left + (texel + 1) * size, k) - 0.5);
+  if (!(next > x)) next = x + 1;
+  else if (next > end) next = end;
+  while (next > x + 1 && Math.floor((pixelCentre(next - 1, k) - left) / size) !== texel) next--;
+  while (next < end && Math.floor((pixelCentre(next, k) - left) / size) === texel) next++;
+  return next;
+}
+
+/**
  * The fixed display scale at the player's depth: 40 screen pixels per metre. It is a display fact, independent of
  * any vehicle's dimensions; the camera definition places the player at the depth where its focal length gives it.
  */

@@ -1,7 +1,7 @@
 import type { SpriteAsset, SpriteExtend, SpriteFrame } from '../image/sprite.js';
 import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { levelScale, spriteSizeAt } from './sprite.js';
-import { pixelAt, pixelCentre } from './display-scale.js';
+import { pixelAt, pixelCentre, texelRunEnd } from './display-scale.js';
 
 /**
  * Where a picture lying on the ground lies in one frame: its anchor's depth and display row, and the depths of the ground
@@ -165,17 +165,26 @@ export function shadowRowSpans(
     // pixel's point decides.
     const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
       x1 = extend === 'right' ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
-    let start = -1;
-    for (let x = x0; x <= x1; x++) {
+    // A run of pixels meeting one texel reads it once: where texels are two pixels wide or more, the run ends where its
+    // texel's edge lies (`texelRunEnd`); else pixel by pixel.
+    const wide = scaleX * k >= 2;
+    let start = -1,
+      read = NaN,
+      opaque = false;
+    for (let x = x0; x <= x1;) {
       const texel = Math.floor((pixelCentre(x, k) - left) / scaleX);
-      let opaque = false;
-      if (extend === null) opaque = texel >= 0 && texel < frame.width && frame.pattern.indexAt(base + texel) !== 0;
-      else {
-        // The repetitions `k` periods along the way it repeats (k ≥ 0 right, k ≤ 0 left) whose shadow holds the texel.
-        const wrapped = texel - Math.floor(texel / period) * period;
-        let column = extend === 'right' ? wrapped : Math.max(texel, wrapped);
-        for (; !opaque && column < frame.width && (extend === 'left' || column <= texel); column += period)
-          opaque = frame.pattern.indexAt(base + column) !== 0;
+      const end = wide ? texelRunEnd(x, x1 + 1, texel, left, scaleX, k) : x + 1;
+      if (texel !== read) {
+        read = texel;
+        if (extend === null) opaque = texel >= 0 && texel < frame.width && frame.pattern.indexAt(base + texel) !== 0;
+        else {
+          opaque = false;
+          // The repetitions `k` periods along the way it repeats (k ≥ 0 right, k ≤ 0 left) whose shadow holds the texel.
+          const wrapped = texel - Math.floor(texel / period) * period;
+          let column = extend === 'right' ? wrapped : Math.max(texel, wrapped);
+          for (; !opaque && column < frame.width && (extend === 'left' || column <= texel); column += period)
+            opaque = frame.pattern.indexAt(base + column) !== 0;
+        }
       }
       if (opaque) {
         if (start < 0) start = x;
@@ -183,6 +192,7 @@ export function shadowRowSpans(
         out.push(start, x);
         start = -1;
       }
+      x = end;
     }
     if (start >= 0) out.push(start, x1 + 1);
   }
