@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "466f680d4498e1c64f7f9cc4cc78d160157c2b590f19bf56e565a942a2f0878d",
+  "courseBuildSha256": "90f0f34d016af936b4726b2981e120e6424fc467ec7697a20a41ca11a53f9bb9",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -9,9 +9,9 @@
       "vehicleSha256": "2eb7785ab4647e134e61c4018a1aba3386da65351435b0ba03732bb36567815e",
       "initialSeconds": 78.31716834107264,
       "after": [
-        ["chicago-CP", [61.770399308517014]],
-        ["st-louis-CP", [80.8418743757511]],
-        ["memphis-CP", [72.67014749107025]]
+        ["chicago-CP", [63.585385823279964]],
+        ["st-louis-CP", [84.63987397375121]],
+        ["memphis-CP", [72.71725460264148]]
       ]
     },
     {
@@ -19,9 +19,9 @@
       "vehicleSha256": "a7ca4b8ec79668dfcf98eab55011dbaa2bf3b18a32c0358c1819c8ffcb5a95fc",
       "initialSeconds": 69.39205081559311,
       "after": [
-        ["chicago-CP", [61.94545789122756]],
-        ["st-louis-CP", [83.39370726173865]],
-        ["memphis-CP", [66.66717430101201]]
+        ["chicago-CP", [62.34629812028416]],
+        ["st-louis-CP", [71.30816703931418]],
+        ["memphis-CP", [68.46859222759022]]
       ]
     },
     {
@@ -29,9 +29,9 @@
       "vehicleSha256": "f44d5a8acb5b8ab3e63f4246cdb3dcb60345f1eac190bfb9ecd5ed3ae97778ac",
       "initialSeconds": 70.5035582499884,
       "after": [
-        ["chicago-CP", [62.294921360922615]],
-        ["st-louis-CP", [76.70199833866127]],
-        ["memphis-CP", [72.3032925207934]]
+        ["chicago-CP", [62.75233616746959]],
+        ["st-louis-CP", [72.33693884177009]],
+        ["memphis-CP", [71.28721249945431]]
       ]
     },
     {
@@ -39,9 +39,9 @@
       "vehicleSha256": "10590913f4efa2ee201507e16b7da8f7f88dd250113300aa9ae7b054e11cb83f",
       "initialSeconds": 78.71461737611709,
       "after": [
-        ["chicago-CP", [65.54415752674414]],
-        ["st-louis-CP", [89.37751482356916]],
-        ["memphis-CP", [73.85827316683452]]
+        ["chicago-CP", [65.909707721011]],
+        ["st-louis-CP", [88.19533786673247]],
+        ["memphis-CP", [77.4868015335384]]
       ]
     },
     {
@@ -49,9 +49,9 @@
       "vehicleSha256": "e1f4b2aa602d5d86a77693efce97dd572948ac6aef638ec9fcb042f589cc78aa",
       "initialSeconds": 77.11142033950397,
       "after": [
-        ["chicago-CP", [57.00513298643121]],
-        ["st-louis-CP", [74.00201857550823]],
-        ["memphis-CP", [64.68539205158564]]
+        ["chicago-CP", [57.45409405759922]],
+        ["st-louis-CP", [68.06440469013691]],
+        ["memphis-CP", [64.48280909857621]]
       ]
     }
   ]
