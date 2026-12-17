@@ -1,5 +1,5 @@
 import { SoftwareSurface } from './software-surface.js';
-import { pixelAt, pixelCentre } from './display-scale.js';
+import { pixelAt, pixelCentre, texelRunEnd } from './display-scale.js';
 import {
   frameAnchorX,
   spriteRepeatPeriodMeters,
@@ -10,6 +10,16 @@ import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
 const SPRITE_TRANSPARENT_INDEX = 0;
+
+/** Runs of pixels across one row meeting one texel column each: `[start, end)`, the texel, its color or -1. */
+const createRuns = (length: number) => ({
+  start: new Int32Array(length),
+  end: new Int32Array(length),
+  texel: new Int32Array(length),
+  color: new Int32Array(length),
+});
+/** Scratch for drawScaledSprite, filled anew by each draw. */
+let runs = createRuns(1024);
 
 interface SpriteDrawStats {
   outputSamples: number;
@@ -88,30 +98,73 @@ export function drawScaledSprite(
 
   let outputSamples = 0;
   let writtenPixels = 0;
+  // A row's runs of pixels meeting one texel column, made again only where the row's left edge moves (a shear), and
+  // their colors, read again only where the texel row changes.
+  let runsLeft = NaN,
+    runCount = 0,
+    colorsRow = -1;
   for (let y = y0; y <= y1; y += 1) {
     const cy = pixelCentre(y, k);
     const sy = Math.floor((cy - top) / scale);
     if (sy < 0 || sy >= level.height) continue;
-    const targetRow = y * target.width;
-    const patternRow = sy * level.width;
     const left = anchorLeft + shear * (cy - yAnchor);
-    // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
-    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
-    const x1 =
-      extend === 'right'
-        ? target.width - 1
-        : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * level.width, k)) + 1);
-
-    for (let x = x0; x <= x1; x += 1) {
-      let u = (pixelCentre(x, k) - left) / scaleX;
-      if ((extend === 'right' && u >= period) || (extend === 'left' && u < 0)) u -= Math.floor(u / period) * period;
-      const sx = Math.floor(u);
-      if (sx < 0 || sx >= level.width) continue;
-      outputSamples += 1;
-      const index = level.pattern.indexAt(patternRow + (asset.flip ? level.width - 1 - sx : sx));
-      if (index === SPRITE_TRANSPARENT_INDEX) continue;
-      target.pixels[targetRow + x] = level.paletteRgb555[index]!;
-      writtenPixels += 1;
+    if (left !== runsLeft) {
+      // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
+      const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
+      const x1 =
+        extend === 'right'
+          ? target.width - 1
+          : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * level.width, k)) + 1);
+      if (runs.start.length < x1 - x0 + 1) runs = createRuns(x1 - x0 + 1);
+      runCount = 0;
+      // Texels two pixels wide or more: a run's end where its texel's edge lies (`texelRunEnd`); else pixel by pixel.
+      if (!extend && scaleX * k >= 2)
+        for (let x = x0; x <= x1;) {
+          const sx = Math.floor((pixelCentre(x, k) - left) / scaleX);
+          if (sx >= level.width) break;
+          const end = texelRunEnd(x, x1 + 1, sx, left, scaleX, k);
+          if (sx >= 0) {
+            runs.start[runCount] = x;
+            runs.end[runCount] = end;
+            runs.texel[runCount++] = asset.flip ? level.width - 1 - sx : sx;
+          }
+          x = end;
+        }
+      else
+        for (let x = x0, shown = -1; x <= x1; x += 1) {
+          let u = (pixelCentre(x, k) - left) / scaleX;
+          if ((extend === 'right' && u >= period) || (extend === 'left' && u < 0)) u -= Math.floor(u / period) * period;
+          const sx = Math.floor(u);
+          if (sx < 0 || sx >= level.width) shown = -1;
+          else if (sx === shown) runs.end[runCount - 1] = x + 1;
+          else {
+            runs.start[runCount] = x;
+            runs.end[runCount] = x + 1;
+            runs.texel[runCount++] = asset.flip ? level.width - 1 - sx : sx;
+            shown = sx;
+          }
+        }
+      runsLeft = left;
+      colorsRow = -1;
+    }
+    // The runs' colors, read where the texel row changes, and the row's pixels.
+    const read = sy !== colorsRow,
+      patternRow = sy * level.width,
+      targetRow = y * target.width,
+      pixels = target.pixels;
+    colorsRow = sy;
+    for (let r = 0; r < runCount; r++) {
+      let color = runs.color[r]!;
+      if (read) {
+        const index = level.pattern.indexAt(patternRow + runs.texel[r]!);
+        runs.color[r] = color = index === SPRITE_TRANSPARENT_INDEX ? -1 : level.paletteRgb555[index]!;
+      }
+      const start = targetRow + runs.start[r]!,
+        end = targetRow + runs.end[r]!;
+      outputSamples += end - start;
+      if (color < 0) continue;
+      for (let i = start; i < end; i++) pixels[i] = color;
+      writtenPixels += end - start;
     }
   }
   return { outputSamples, writtenPixels };
