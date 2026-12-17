@@ -72,7 +72,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 21;
+export const BIG_RUN_CONVERSION_VERSION = 22;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -165,7 +165,7 @@ function focalRows(road1: Uint8Array) {
   return (z * s) / (0x4000 - s);
 }
 
-/** A course's road past its goal, at most, positions: the camera's distance behind the car, as the finish needs. */
+/** A course's road past its goal, positions: the camera's distance behind the car, as the finish needs (K, 2026-12-17). */
 const RUN_OUT = 2000;
 /** The material beneath a clear run, which shows no ground: the desert's. */
 const CLEAR_GROUND: Material = 'SAND';
@@ -211,17 +211,10 @@ export function bigRunCourses(set: RomSet) {
   const town = paintedRuns(lineRuns(rom, nearestLine(programOf(2), 2, 0, 0, true)));
   const picture = roadPictureOf(town);
   const lanes = lanesOverTwoRoads(picture);
-  // Each stage's end, past its goal by RUN_OUT or to the first record of either road past it, and its tables to it.
+  // Each stage's end, past its goal by RUN_OUT, and its tables to it, each road's last record there laid on to it.
   const stages = Array.from({ length: STAGES }, (_, stage) => {
     const goal = stageGoal(main, stage);
-    const reach = (road: RoadNumber) => bigRunRoadTables(programOf(road), road, stage, goal + RUN_OUT);
-    const after = [1, 2]
-      .flatMap((r) => {
-        const t = reach(r as RoadNumber);
-        return [...t.plan, ...t.profile].map((p) => p.start);
-      })
-      .filter((s) => s > goal);
-    const end = Math.min(goal + RUN_OUT, ...after);
+    const end = goal + RUN_OUT;
     return {
       stage,
       goal,
