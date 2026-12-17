@@ -13,7 +13,18 @@ const asset = Object.freeze({
   name: 'board',
   levels: [{ ...frame, paletteRgb555: [0, 0x001f, 0x7c00], shadow: frame }],
 });
-const camera = { x: 0, y: 1.5, z: 0, yaw: 0.3, pitch: 0, s: 0, focalLength: 160, centerX: 160, centerY: 100 };
+const camera = {
+  x: 0,
+  y: 1.5,
+  z: 0,
+  yaw: 0.3,
+  pitch: 0,
+  s: 0,
+  focalLength: 160,
+  centerX: 160,
+  centerY: 100,
+  groundShear: 0,
+};
 // A board 12 m ahead along the camera's yaw, 2 m to its right, standing in the road's section at `heading`.
 const place = (heading, lies) => ({
   name: 'board',

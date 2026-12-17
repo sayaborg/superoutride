@@ -588,6 +588,26 @@ keeps its width: a vehicle's and its shadow, a puff's, an explosion's and its pi
 it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
 full width instead; a run and the attract demo read it when they are assembled.
 
+A board's lying parts are sheared as the ground is (K, 2026-12-17). The frame has two faces, the ground's bands and the
+pictures; a picture's rows below its base point's, an image that all lies and a shadow belong to the picture and lie
+only in how they overlap, hidden by the ground as before. They meet the ground at the base point alone, and the camera
+turned from the road keeps that promise with the ground's own projection. The player's camera stands `D_cam` behind its
+base point on its yaw ray while its depth is counted along the road, so turned θ from the road (its yaw less the road's
+plan heading at the base point's station) it draws the point of a level, straight road drawn at (X, Y) when turned 0 at
+
+    X′ − cx = cos θ · (X − cx) + (D_cam / H) · sin θ · (Y − horizon) − f · sin θ,    Y′ = Y
+
+with no approximation, `H` the camera's height. A board takes the first term (`boardWidthRatio`) and its base point's
+projection the last; the middle one is the camera's ground shear (`groundShear`, `D_cam` and `H` its definition's,
+one value a frame). Every picture that takes the cosine takes the shear in its lying parts: each of its rows below its
+base point's screen row, every row of an image that all lies, and every row of its shadow is moved across by the shear
+times its centre's rows below the anchor, a shadow's measured from the ground's row beneath the base point (raised and
+sunk pictures alike); its standing rows, on and above the base point's row, are not moved. The repetitions of a picture
+extending sideways move with it. A picture that keeps its width (a vehicle's and its shadow, a puff's, an
+explosion's, a flying object's) takes none: a vehicle's picture is the one seen from the camera, its turn already
+drawn. Turned 0 the shear is 0 and every picture is drawn as it was. A camera standing at its own station (a route
+camera, looking back too) has no shear, as the same projection shows.
+
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
 the texel its centre meets ([Sprite read contract](#sprite-read-contract)): a course image has its full size alone, and
@@ -630,7 +650,8 @@ terrain rows farther than the anchor followed in Painter order to the first faci
 the nearer ground, the rows nearer followed to the first facing away. The ground rows draw it as they write the ground,
 before their walls and pictures: a shadow darkens only the road, an image paints its colors; a screen row with no such
 ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
-on the screen, neither shortened by the ground's perspective nor shifted, so it lies only in how it overlaps. On a row
+on the screen, neither shortened by the ground's perspective nor shifted but by its picture's shear ([Sprites and
+Painter](#sprites-and-painter)), so it lies only in how it overlaps. On a row
 it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
 reads its texel ([Sprite read contract](#sprite-read-contract)); an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
 far depths clip it.

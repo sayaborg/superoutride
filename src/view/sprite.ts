@@ -55,7 +55,8 @@ export function scaledSpriteBounds(
  * `((x + 0.5 − left) / sx, (y + 0.5 − top) / s)` for the frame's left and top edges, `s` pixels a texel down and
  * `sx = s × widthRatio` across, a texel's edge belonging to the greater texel. Every row from `rowStart` to the one
  * before `rowEnd` is drawn, those below the anchor too, flipped about the anchor when the image flips. A board extending
- * sideways repeats the size the way it extends, to the frame's edge, every image width (`W / 40` m) at `sx`.
+ * sideways repeats the size the way it extends, to the frame's edge, every image width (`W / 40` m) at `sx`. Each row is
+ * drawn moved right by `shear` columns per row its centre lies below the anchor, `shear × (y + 0.5 − yAnchor)`.
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -66,6 +67,7 @@ export function drawScaledSprite(
   rowStart = 0,
   rowEnd = target.height,
   widthRatio = 1,
+  shear = 0,
 ): SpriteDrawStats {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
@@ -73,13 +75,9 @@ export function drawScaledSprite(
     scaleX = scale * widthRatio;
   if (!(scale > 0) || !Number.isFinite(scale) || !(scaleX > 0)) return { outputSamples: 0, writtenPixels: 0 };
 
-  const left = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
+  const anchorLeft = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
   const top = yAnchor - scale * (level.anchorY + 0.5);
-  // The pixels whose centres the frame may hold, one more each side; each pixel's point decides.
   const extend = asset.extend;
-  const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(left - 0.5) - 1);
-  const x1 =
-    extend === 'right' ? target.width - 1 : Math.min(target.width - 1, Math.ceil(left + scaleX * level.width) + 1);
   const y0 = Math.max(0, rowStart, Math.floor(top - 0.5) - 1);
   const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(top + scale * level.height) + 1);
   // The repetition's period in the size's texels.
@@ -92,6 +90,11 @@ export function drawScaledSprite(
     if (sy < 0 || sy >= level.height) continue;
     const targetRow = y * target.width;
     const patternRow = sy * level.width;
+    const left = anchorLeft + shear * (y + 0.5 - yAnchor);
+    // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
+    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(left - 0.5) - 1);
+    const x1 =
+      extend === 'right' ? target.width - 1 : Math.min(target.width - 1, Math.ceil(left + scaleX * level.width) + 1);
 
     for (let x = x0; x <= x1; x += 1) {
       let u = (x + 0.5 - left) / scaleX;

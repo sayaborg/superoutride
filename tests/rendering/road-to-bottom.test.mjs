@@ -28,7 +28,18 @@ const SCREEN = 240;
 /** The terrain rows a level camera `height` over the road at station 0 draws: their lowest row and nearest depth. */
 function rows(grade, height) {
   const { plan, height: profile } = road(grade);
-  const camera = { x: 0, y: height, z: 0, yaw: 0, pitch: 0, s: 0, focalLength: 240, centerX: 160, centerY: 120 };
+  const camera = {
+    x: 0,
+    y: height,
+    z: 0,
+    yaw: 0,
+    pitch: 0,
+    s: 0,
+    focalLength: 240,
+    centerX: 160,
+    centerY: 120,
+    groundShear: 0,
+  };
   const { lines } = generateTerrainLines(plan, camera, {
     extent: { start: -1000, end: 1000 },
     screenHeight: SCREEN,

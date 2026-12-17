@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-d, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
+Next PR: [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-e, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -329,10 +329,14 @@ stage of breaking things.
   far as the course reaches, color alone, as FINAL LAP 2's, so the boards beyond its limits stand on drawn ground and
   their shadows fall on it; it looks as before; the shadows still darken only ground that is drawn. Conversion version 27.
   DEV: FUJI's, SUZUKA's and SEASIDE's boards.
-- BS-d: the light 60° high, 45° across as before (K, 2026-12-16, from scenes at 60°, 65°, 70° and 75°; at 75° SUPER
+- BS-d, done: the light 60° high, 45° across as before (K, 2026-12-16, from scenes at 60°, 65°, 70° and 75°; at 75° SUPER
   HANG-ON's, CONTINENTAL CIRCUS's and POLE POSITION II's shadows hardly showed). One number changes, the rule stays. DEV:
   OUT RUN's CHECK and GATEWAY arch, SUPER HANG-ON's trees, CONTINENTAL CIRCUS's boards, WEC LE MANS 24, BIG RUN and
   CISCO HEAT.
+- BS-e: a board's lying parts sheared with the camera's yaw (K, 2026-12-17): its rows below its base point, an image that
+  all lies and its shadow take the ground's shear `(D_cam / H)·sin θ` per row ([Sprites and
+  Painter](architecture.md#sprites-and-painter)); standing rows, vehicles and their shadows do not; turned 0 nothing
+  changes. DEV: OUT RUN's GATEWAY arch and a course's bushes or crowd, turned 15° and 30° each way.
 
 ## Stage FV — The far view's one rule
 
