@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 65,
+  "version": 66,
   "name": "SPECIAL STAGE 4",
   "entry": "big-run-special-stage-4-1",
   "maxLaps": 1,
@@ -6064,6 +6064,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -6389,6 +6390,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -6506,6 +6508,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -8018,6 +8021,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -8098,6 +8102,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -8169,6 +8174,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -16149,6 +16155,26 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-1d04",
+          "palette": "p050",
+          "at": { "joint": "c4", "offset": -61.441236 },
+          "lateral": 17.554286,
+          "groundOffset": -0.054184,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.147321,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 92.591745, "along": 0, "across": -16.457143, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d04", "landed": "bigrun-1d04" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-1800",
           "palette": "p026",
           "at": { "joint": "c4", "offset": -56.150279 },
@@ -16182,6 +16208,26 @@
           "lateral": 6.514286,
           "groundOffset": -0.133393,
           "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-1d04",
+          "palette": "p050",
+          "at": { "joint": "c4", "offset": -55.48891 },
+          "lateral": 22.011429,
+          "groundOffset": -0.054184,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.147321,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 92.591745, "along": 0, "across": -18.514286, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d04", "landed": "bigrun-1d04" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -16272,6 +16318,26 @@
           "lateral": 15.428571,
           "groundOffset": -0.106531,
           "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-1d04",
+          "palette": "p050",
+          "at": { "joint": "c4", "offset": -48.213844 },
+          "lateral": 26.468571,
+          "groundOffset": -0.054184,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.147321,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 92.591745, "along": 0, "across": -20.571429, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d04", "landed": "bigrun-1d04" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -20520,6 +20586,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -20736,6 +20803,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -20915,6 +20983,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -22450,6 +22519,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -22623,6 +22693,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -22775,6 +22846,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -23460,6 +23532,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -23627,6 +23700,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -23805,6 +23879,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -32027,6 +32102,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -32204,6 +32280,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -32437,6 +32514,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-mirrored-piece1", "landed": "bigrun-1134-mirrored-piece1" },
                   { "airborne": "bigrun-1134-mirrored-piece2", "landed": "bigrun-1134-mirrored-piece2" },
@@ -33722,6 +33800,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -33829,6 +33908,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -33927,6 +34007,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
+                "near": null,
                 "knocked": [
                   { "airborne": "bigrun-1134-piece1", "landed": "bigrun-1134-piece1" },
                   { "airborne": "bigrun-1134-piece2", "landed": "bigrun-1134-piece2" },
@@ -35320,6 +35401,26 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "c16", "offset": 10.277684 },
+          "lateral": 26.331429,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -24.685714, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-2358",
           "palette": "p047",
           "at": { "joint": "c16", "offset": 11.600423 },
@@ -35338,6 +35439,46 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "c16", "offset": 14.245901 },
+          "lateral": 30.788571,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -26.742857, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "s17", "offset": -13.346438 },
+          "lateral": 35.245714,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -28.8, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-0690",
           "palette": "p028",
           "at": { "joint": "s17", "offset": -6.732742 },
@@ -35353,6 +35494,26 @@
           "lateral": -15.312908,
           "groundOffset": -0.451837,
           "body": [{ "across": 1.9125, "width": 0.546429, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "s17", "offset": -5.410003 },
+          "lateral": 39.702857,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -30.857143, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -35392,6 +35553,26 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "s17", "offset": 5.171911 },
+          "lateral": 44.16,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -32.914286, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-1398",
           "palette": "p036",
           "at": { "joint": "s17", "offset": 6.49465 },
@@ -35407,6 +35588,66 @@
           "lateral": 6.857143,
           "groundOffset": -0.451837,
           "body": [{ "across": 1.9125, "width": 0.546429, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "s17", "offset": 7.817389 },
+          "lateral": 24,
+          "groundOffset": -0.160255,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -65.828571, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-1d34",
+          "palette": "p038",
+          "at": { "joint": "s17", "offset": 9.140128 },
+          "lateral": 48.617143,
+          "groundOffset": 0.80449,
+          "body": [
+            {
+              "across": 0,
+              "width": 2.996819,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 119.046529, "along": 0, "across": -34.971429, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-1d34", "landed": "bigrun-1d34" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "s17", "offset": 13.108346 },
+          "lateral": 22.011429,
+          "groundOffset": -0.160255,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -67.885714, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -35428,12 +35669,52 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "s17", "offset": 18.399303 },
+          "lateral": 23.451429,
+          "groundOffset": -1.952908,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -69.942857, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-2358",
           "palette": "p047",
           "at": { "joint": "c18", "offset": -19.589768 },
           "lateral": -13.501052,
           "groundOffset": -0.451837,
           "body": [{ "across": 1.9125, "width": 0.546429, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fc0",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": -16.944289 },
+          "lateral": 24.205714,
+          "groundOffset": -0.136923,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -72, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fc0", "landed": "bigrun-0fc0" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -35455,6 +35736,26 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": -11.653332 },
+          "lateral": 21.531429,
+          "groundOffset": -1.952908,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -74.057143, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-2358",
           "palette": "p047",
           "at": { "joint": "c18", "offset": -6.362376 },
@@ -35473,6 +35774,26 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": -6.362376 },
+          "lateral": 25.028571,
+          "groundOffset": -0.160255,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -76.114286, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-192c-mirrored",
           "palette": "p039",
           "at": { "joint": "c18", "offset": -5.039636 },
@@ -35482,12 +35803,52 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fcc",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": -1.071419 },
+          "lateral": 20.297143,
+          "groundOffset": -0.159107,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.873047,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -78.171429, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fcc", "landed": "bigrun-0fcc" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-10d4",
           "palette": "p039",
           "at": { "joint": "c18", "offset": 2.896799 },
           "lateral": 18.857143,
           "groundOffset": -0.265179,
           "body": [{ "across": 4.371429, "width": 6.557143, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": 4.219538 },
+          "lateral": 27.908571,
+          "groundOffset": -1.952908,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -80.228571, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -35509,6 +35870,46 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": 9.510495 },
+          "lateral": 21.634286,
+          "groundOffset": -1.952908,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -82.285714, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "c18", "offset": 14.801452 },
+          "lateral": 27.702857,
+          "groundOffset": -1.952908,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -84.342857, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-066c-mirrored",
           "palette": "p041",
           "at": { "joint": "end", "offset": -14.113627 },
@@ -35527,12 +35928,52 @@
         },
         {
           "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "end", "offset": -10.145409 },
+          "lateral": 19.885714,
+          "groundOffset": -0.160255,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -86.4, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "bigrun-1e48",
           "palette": "p029",
           "at": { "joint": "end", "offset": -8.82267 },
           "lateral": 26.605714,
           "groundOffset": -0.133967,
           "body": [{ "across": 2.595536, "width": 0.683036, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fcc",
+          "palette": "p054-4",
+          "at": { "joint": "end", "offset": -4.854452 },
+          "lateral": 25.782857,
+          "groundOffset": -0.159107,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.873047,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -88.457143, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fcc", "landed": "bigrun-0fcc" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -39289,6 +39730,26 @@
       ],
       "walls": [],
       "sprites": [
+        {
+          "kind": "sprite",
+          "image": "bigrun-0fb4",
+          "palette": "p054-4",
+          "at": { "joint": "s0", "offset": 0.436504 },
+          "lateral": 23.108571,
+          "groundOffset": -0.160255,
+          "body": [
+            {
+              "across": 0,
+              "width": 8.6,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 105.819137, "along": 0, "across": -90.514286, "up": 0 },
+                "knocked": [{ "airborne": "bigrun-0fb4", "landed": "bigrun-0fb4" }]
+              }
+            }
+          ]
+        },
         {
           "kind": "sprite",
           "image": "bigrun-069c",

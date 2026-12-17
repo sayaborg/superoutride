@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 65,
+  "version": 66,
   "name": "STAGE 2",
   "entry": "cisco-heat-stage-2-1",
   "maxLaps": 1,
@@ -158348,7 +158348,18 @@
           "at": { "joint": "s0", "offset": 57.018519 },
           "lateral": -13.892958,
           "groundOffset": 0,
-          "body": [{ "across": 0.587152, "width": 0.416689, "movable": null }]
+          "body": [
+            {
+              "across": 0,
+              "width": 1.2,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 0, "along": 0, "across": -1.521127, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-5eec-6", "landed": "ciscoheat-5eec-6" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",

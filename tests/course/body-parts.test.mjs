@@ -67,7 +67,7 @@ test("a body of two parts gives two solid objects, each its part's middle and wi
 });
 
 test('a movable body is one part on its lateral, and a part stands within its picture', async () => {
-  const movable = { mass: 50, launchDegrees: 30, knocked: [{ airborne: 'a', landed: 'b' }] };
+  const movable = { mass: 50, launchDegrees: 30, near: null, knocked: [{ airborne: 'a', landed: 'b' }] };
   const { admitted } = await compiled(([part]) => [{ ...part, movable }, part]);
   assert.equal(admitted.ok, false);
   assert.deepEqual(

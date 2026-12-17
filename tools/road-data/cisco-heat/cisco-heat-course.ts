@@ -23,6 +23,7 @@ import {
   partedStretches,
   PARTED_STEP,
   type BoardCourseRoads,
+  type BoardSprite,
 } from '../jaleco/board-course.js';
 import { boardScenes, boardSkies, skyRamp } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
@@ -35,6 +36,7 @@ import {
   ciscoHeatDescriptor,
   ciscoHeatObjects,
   ciscoHeatPlace,
+  ciscoHeatStarts,
   ciscoHeatSpritePalette,
   objectMotion,
   sedanFrames,
@@ -76,7 +78,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 25;
+export const CISCO_HEAT_CONVERSION_VERSION = 26;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -428,13 +430,15 @@ export function ciscoHeatCourses(set: RomSet) {
   const pixel = spritePixelUnits(main);
   const upOf = (o: CiscoHeatObject) => acrossOf(o) / PIXEL_ASPECT;
   const motion = objectMotion(main);
+  // What sets off by itself as the car comes near (the balloons, the runners) is placed, a movable body (Stage MO).
+  const starts = ciscoHeatStarts(main);
   const pictureOf = (o: CiscoHeatObject) =>
     `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`;
   // Each stage's objects before its end, and those standing, which its boards draw.
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, cpus, stage);
     const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
-    return { all, plain: all.filter((o) => motion(o) === 'standing') };
+    return { all, plain: all.filter((o) => motion(o) === 'standing' || starts(o)) };
   });
   // A picture drawn with its pen 0 a shadow by one object and a color by another is two boards (`shadingNames`).
   const shading = shadingNames(
@@ -557,7 +561,8 @@ export function ciscoHeatCourses(set: RomSet) {
     let atOwnHeight = 0;
     // Its objects on the road the course does not take, at that road's centre and height: how many, and those standing
     // within the course's road's limits where that road lies apart from it, across or in height.
-    let otherRoad = 0;
+    let otherRoad = 0,
+      started = 0;
     const onCourse: (string | number)[][] = [];
     // Where the road not taken is drawn to, as its sprites are given it.
     let drawnTo = Infinity;
@@ -806,7 +811,7 @@ export function ciscoHeatCourses(set: RomSet) {
             body: null,
           };
         };
-        return objects[stage]!.plain.flatMap((o) => {
+        return objects[stage]!.plain.flatMap((o): BoardSprite[] => {
           if (o.face) return [faceAt(o)];
           const to = moved.get(o);
           // On the street ahead of a corner, which the course does not take, where no place beyond its limit is.
@@ -857,6 +862,10 @@ export function ciscoHeatCourses(set: RomSet) {
               from: Math.max(place.meets.from, 0),
               to: Math.min(place.meets.to, place.width),
             };
+          // One that sets off by itself is a movable body on its lateral as wide as its picture, level at its
+          // routine's speeds from where its routine starts it.
+          const start = starts(o);
+          if (start) started++;
           return [
             {
               s: station(p),
@@ -867,10 +876,20 @@ export function ciscoHeatCourses(set: RomSet) {
                 (to ? to.lateral : (blocked?.line ?? bend)(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral)) * ACROSS +
                 (place.width / 2) * (ACROSS - scale),
               groundOffset: lift,
-              body:
-                meets && meets.to > meets.from
+              body: start
+                ? Math.min(place.width * scale, board.width)
+                : meets && meets.to > meets.from
                   ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
                   : null,
+              ...(start && {
+                knocked: [{ airborne: board.name, landed: board.name }],
+                near: {
+                  meters: start.from * metres,
+                  along: (start.along * metres) / TICK_SECONDS,
+                  across: (start.across * ACROSS) / TICK_SECONDS,
+                  up: 0,
+                },
+              }),
             },
           ];
         });
@@ -882,7 +901,9 @@ export function ciscoHeatCourses(set: RomSet) {
     const objectRow = accountRow({
       table: `objects, ${name}`,
       read: 'M 0xDDFE',
-      ...tally(objects[stage]!.all, (o) => (motion(o) === 'moving' ? 'moving' : (unplaced.get(o) ?? 'placed'))),
+      ...tally(objects[stage]!.all, (o) =>
+        motion(o) === 'moving' && !starts(o) ? 'moving' : (unplaced.get(o) ?? 'placed'),
+      ),
     });
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
@@ -951,6 +972,7 @@ export function ciscoHeatCourses(set: RomSet) {
         bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * upOf(o))),
         atOwnHeight,
         otherRoad,
+        started,
         onCourse,
       },
       // Where its roads part in height, and the road the course does not take is not pictured: from, to, the road the

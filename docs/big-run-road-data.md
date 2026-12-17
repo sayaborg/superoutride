@@ -242,7 +242,15 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   lateral as the program draws it where the car meets it: +6, the part not shrunk by its distance, is a pixel a unit
   there, so the whole lateral (+8) is shrunk with the road's, as its height is. Not placed: the picture seen far in
   place of the pieces near at its place (bit 11, +6 below 0x24), a screen effect (`effect`), each paired with pieces
-  placed; and the kinds the program moves as the car nears (+6 0x3C to 0x4B, 0x5C and 0x60), `moving`.
+  placed. The kinds the program moves as the car nears (+6 0x3C to 0x4B, its dust; 0x5C, its ostriches; 0x60) are
+  movable bodies as wide as their pictures that a vehicle starts (`bigRunStarts`, [Points](puffs.md#points)): from
+  their distances 0x1F40, 0x2328 and 0x1B58 (M 0xAFF2, 0xAD6E, 0xAE02), placed at their routines' starts across (their
+  tables, indexed by their laterals, M 0xAFE6, 0xAD5A, 0xADF0, added to their laterals), level, across at their
+  routines' speeds: their laterals' bits 0 to 4 plus 0x40, 0x18 or 0x10 units a tick, less across (right to left),
+  over the ground (a sum in memory for each lateral, no car speed in it), a tick 1/30 s (`TICK_SECONDS`; their routine
+  is called once an object a pass of the objects, M 0x9EF2, whose call from the main loop is not traced). The ostriches'
+  hop and pictures by the clock are not taken; the dust, which the program sends back to cross again once 0x600 units
+  across (M 0xB00A), crosses once.
 - **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12; [research](research/big-run.md#what-the-car-meets)):
   its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to 0x493C). An object is fixed, with a body, where one
   of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,

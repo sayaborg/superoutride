@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 65,
+  "version": 66,
   "name": "STAGE 1",
   "entry": "cisco-heat-stage-1-1",
   "maxLaps": 1,
@@ -68046,6 +68046,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 67.212963 },
+          "lateral": 1.698592,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 75.314815 },
@@ -68097,6 +68117,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 91.518519 },
+          "lateral": -5.907042,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "repeat",
@@ -68184,6 +68224,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 115.824074 },
+          "lateral": -10.977465,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 115.824074 },
@@ -68226,6 +68286,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 140.12963 },
+          "lateral": -3.371831,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68283,6 +68363,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 164.435185 },
+          "lateral": -7.174648,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 172.537037 },
@@ -68307,6 +68407,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 188.740741 },
+          "lateral": -0.83662,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68352,6 +68472,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 213.046296 },
+          "lateral": -3.371831,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68409,6 +68549,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 237.351852 },
+          "lateral": -5.907042,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 245.453704 },
@@ -68424,6 +68584,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 261.657407 },
+          "lateral": -8.442254,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68481,6 +68661,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 285.962963 },
+          "lateral": -13.512676,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 285.962963 },
@@ -68526,6 +68726,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 310.268519 },
+          "lateral": 1.698592,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 318.37037 },
@@ -68550,6 +68770,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 334.574074 },
+          "lateral": -5.907042,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68607,6 +68847,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 358.87963 },
+          "lateral": -10.977465,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "s0", "offset": 358.87963 },
@@ -68658,6 +68918,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "s0", "offset": 383.185185 },
+          "lateral": -3.371831,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68715,6 +68995,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -396.99074 },
+          "lateral": -7.174648,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "end", "offset": -388.888888 },
@@ -68739,6 +69039,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -372.685185 },
+          "lateral": -0.83662,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68796,6 +69116,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -348.379629 },
+          "lateral": -3.371831,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "end", "offset": -340.277777 },
@@ -68823,6 +69163,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -324.074074 },
+          "lateral": -5.907042,
+          "groundOffset": 2.368612,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "end", "offset": -315.972222 },
@@ -68838,6 +69198,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -299.768518 },
+          "lateral": -8.442254,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68883,6 +69263,26 @@
           "lateral": 20.28169,
           "groundOffset": 0,
           "body": [{ "across": 3.977482, "width": 7.954963, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -275.462962 },
+          "lateral": -13.512676,
+          "groundOffset": 3.95493,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -68949,6 +69349,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -243.055555 },
+          "lateral": 1.698592,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5610-5",
           "palette": "p067",
           "at": { "joint": "end", "offset": -234.953703 },
@@ -69003,6 +69423,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -210.648148 },
+          "lateral": -5.907042,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-5a24-6-mirrored",
           "palette": "p049",
           "at": { "joint": "end", "offset": -206.759259 },
@@ -69036,6 +69476,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -178.24074 },
+          "lateral": -10.977465,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -69111,6 +69571,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -145.833333 },
+          "lateral": -3.371831,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-1188-8",
           "palette": "p062",
           "at": { "joint": "end", "offset": -141.944444 },
@@ -69162,6 +69642,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2874-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -113.425925 },
+          "lateral": -7.174648,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -69244,6 +69744,26 @@
         },
         {
           "kind": "sprite",
+          "image": "ciscoheat-288c-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -81.018518 },
+          "lateral": -0.83662,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "ciscoheat-1188-8",
           "palette": "p062",
           "at": { "joint": "end", "offset": -81.018518 },
@@ -69304,6 +69824,26 @@
           "lateral": -7.605634,
           "groundOffset": 0,
           "body": [{ "across": 0.252539, "width": 0.378808, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "ciscoheat-2880-15",
+          "palette": "p068",
+          "at": { "joint": "end", "offset": -48.611111 },
+          "lateral": -3.371831,
+          "groundOffset": 5.541247,
+          "body": [
+            {
+              "across": 0,
+              "width": 6.05,
+              "movable": {
+                "mass": 40,
+                "launchDegrees": 30,
+                "near": { "meters": 324.074074, "along": -15.555556, "across": 0, "up": 0 },
+                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",

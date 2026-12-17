@@ -530,11 +530,17 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   where its record puts it unless it moves over the ground: its routine, read along the paths it can run, writes its
   offset across or along from other than a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to
   keep the frame's picture in place), and does not wait for the car to meet it (it reads no `$f0612`, the position of
-  the record the car last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its
-  writes, and one that stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is
-  clear runs none and stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds
-  0x38, 0x6A and 0x6B (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the
-  car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-objects)).
+the record the car last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its
+writes, and one that stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is
+clear runs none and stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds
+0x38, 0x6A and 0x6B (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the
+car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-objects)). The taxis are not placed
+([Stage MO](NEXT.md#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s MO-3). What sets off by itself
+(`ciscoHeatStarts`) is a movable body as wide as its picture that a vehicle starts ([Points](puffs.md#points)): the
+balloons, from where the program draws them (20,000 positions ahead, M 0xDE0A), level towards the car at their
+routine's speed, their zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws them their
+own size, 128: 32 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record,
+2 units a tick away from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`).
 - **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
   descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
   +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
