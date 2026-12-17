@@ -1503,8 +1503,9 @@ its horizon between rows 319 and 320. The original's own module gives, from its 
 
 - **Bands.** Its bands in the order the original draws them, the first drawn first (Sega's and FINAL LAP 2's back, then
   front; POLE POSITION II's panorama alone; none where it shows only its ramp), each its picture, its width and its
-  pixels in RGB555 or transparent; its bottom row's place, how many rows below the horizon (0 the first row below it);
-  and its middle, its column the original shows at the screen's middle at its heading 0, from the original's own
+  pixels in RGB555 or transparent; its bottom row's place, how many rows below the horizon (0 the first row below it),
+  where the original loads it, not as it moves the band up and down after its road's horizon over hills, which this
+  game draws in 3D (K, 2026-12-17); and its middle, its column the original shows at the screen's middle at its heading 0, from the original's own
   readings. A plane the original shows no picture on is no band. One band faces the sky (`facing`): its middle sets the
   sky's yaw origin.
 - **Ramp.** The sky's color in each row up from the horizon, the last also every row above. The color below the horizon

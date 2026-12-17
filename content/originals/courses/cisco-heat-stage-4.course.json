@@ -107164,13 +107164,6 @@
           "background": { "image": "cisco-heat-sky-3-none-0-0", "horizonY": 320, "yawOrigin": 56.410259 },
           "window": null,
           "transition": 0
-        },
-        {
-          "at": { "joint": "end", "offset": -74.796297 },
-          "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-none-0m160-0", "horizonY": 320, "yawOrigin": 56.410259 },
-          "window": null,
-          "transition": 162.037037
         }
       ],
       "weather": [],
@@ -118730,16 +118723,16 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-none-0m160-0", "horizonY": 320, "yawOrigin": 56.410259 },
+          "background": { "image": "cisco-heat-sky-3-none-0-0", "horizonY": 320, "yawOrigin": 56.410259 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s0", "offset": 87.240741 },
           "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-0p60-0m160-0", "horizonY": 320, "yawOrigin": 3.515877 },
+          "background": { "image": "cisco-heat-sky-3-0-0-0", "horizonY": 320, "yawOrigin": 3.515877 },
           "window": null,
-          "transition": 162.037037
+          "transition": 0
         }
       ],
       "weather": [],
@@ -125107,21 +125100,14 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-0p60-0m160-0", "horizonY": 320, "yawOrigin": 35.487821 },
+          "background": { "image": "cisco-heat-sky-3-0-0-0", "horizonY": 320, "yawOrigin": 35.487821 },
           "window": null,
           "transition": 0
         },
         {
-          "at": { "joint": "c5", "offset": 0.097222 },
-          "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-0p64-0m160-0", "horizonY": 320, "yawOrigin": 35.487821 },
-          "window": null,
-          "transition": 648.148148
-        },
-        {
           "at": { "joint": "s8", "offset": -43.766204 },
           "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-0p64-0m160-8", "horizonY": 320, "yawOrigin": 35.487821 },
+          "background": { "image": "cisco-heat-sky-3-0-0-8", "horizonY": 320, "yawOrigin": 35.487821 },
           "window": null,
           "transition": 177.777778
         }

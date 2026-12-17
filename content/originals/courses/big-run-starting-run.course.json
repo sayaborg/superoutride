@@ -17243,7 +17243,7 @@
         {
           "at": { "joint": "s3", "offset": 56.838104 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-0p24-none-15", "horizonY": 320, "yawOrigin": 13.451025 },
+          "background": { "image": "big-run-sky-0-0-none-15", "horizonY": 320, "yawOrigin": 13.451025 },
           "window": null,
           "transition": 0
         }
@@ -17912,7 +17912,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-0p24-none-15", "horizonY": 320, "yawOrigin": 14.354661 },
+          "background": { "image": "big-run-sky-0-0-none-15", "horizonY": 320, "yawOrigin": 14.354661 },
           "window": null,
           "transition": 0
         }
@@ -26406,21 +26406,21 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-0p24-none-15", "horizonY": 320, "yawOrigin": 283.415642 },
+          "background": { "image": "big-run-sky-0-0-none-15", "horizonY": 320, "yawOrigin": 283.415642 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c5", "offset": -22.737887 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-0p24-0m24-15", "horizonY": 320, "yawOrigin": 283.415642 },
+          "background": { "image": "big-run-sky-0-0-0-15", "horizonY": 320, "yawOrigin": 283.415642 },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c12", "offset": -9.17981 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-1p24-1p8-15", "horizonY": 320, "yawOrigin": 283.406726 },
+          "background": { "image": "big-run-sky-0-1-1-15", "horizonY": 320, "yawOrigin": 283.406726 },
           "window": null,
           "transition": 0
         }
@@ -31835,7 +31835,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STARTING RUN",
-          "background": { "image": "big-run-sky-0-1p24-1p8-15", "horizonY": 320, "yawOrigin": 26.191453 },
+          "background": { "image": "big-run-sky-0-1-1-15", "horizonY": 320, "yawOrigin": 26.191453 },
           "window": null,
           "transition": 0
         }
