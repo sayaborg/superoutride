@@ -130564,7 +130564,24 @@
           "body": [{ "across": 3.283001, "width": 6.16194, "movable": null }]
         }
       ],
-      "crossings": [],
+      "crossings": [
+        {
+          "vehicle": "CHEVROLET_NOVA_1975",
+          "palette": "bright-yellow",
+          "at": { "joint": "s0", "offset": 3.11831 },
+          "lateral": -14.615,
+          "to": 11.32,
+          "near": { "meters": 207.685, "along": 0, "across": 4.563, "up": 0 }
+        },
+        {
+          "vehicle": "CHEVROLET_NOVA_1975",
+          "palette": "bright-yellow",
+          "at": { "joint": "s0", "offset": 497.484507 },
+          "lateral": 17.133,
+          "to": -8.802,
+          "near": { "meters": 207.685, "along": 0, "across": -4.563, "up": 0 }
+        }
+      ],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

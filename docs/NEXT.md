@@ -431,10 +431,14 @@ does. The rules are not to grow.
   (standing at their first frames, as before): CISCO HEAT's toll booths (0x41: a roof thrown up, a picture of its own
   not on its course, and the booth broken by frames), 0x72 (springing up and back), 0x6C (frames) and 0x6E (a spout
   in place).
-- MO-3: CISCO HEAT's taxi and the cars parked, as vehicles; how parked cars are placed is not designed.
+- MO-3, done: a Section's `crossings`, each a car that crosses the road by itself, course format version 67
+  ([Crossing cars](content-and-gameplay.md#crossing-cars)): it stands until a vehicle comes near, crosses at its speed
+  and is gone past its end, meeting vehicles as a vehicle does. CISCO HEAT's taxis (0x5A and 0x5B, three) are K's 1975
+  Nova in GM's Bright Yellow (K, 2026-12-17). Racing lines do not avoid them.
+- The cars parked are left for CISCO HEAT's series (K, 2026-12-17); how they are placed is not designed.
 
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's
-ostriches (STARTING RUN, about 1,300 m), CISCO HEAT STAGE 1's balloons.
+ostriches (STARTING RUN, about 1,300 m), CISCO HEAT STAGE 1's balloons and its taxi (244,500, about 4 km).
 
 ## Stage TW — Tunnels through windows
 
@@ -2245,7 +2249,7 @@ Defaults for K to confirm before the stage closes, each its PR's:
   7,914 m).
 - **Its objects** (CS-4, CHF-12). A board a descriptor, scale and mirroring, in its stage's sprites'
   palette; at the course's height as their road is drawn, none past the road not taken; one its kind's routine moves
-  over the ground (the balloons and the crossing taxis, 39 records) not placed, every other at its first frame (69
+  over the ground (the balloons and the crossing taxis, 39 records) placed by Stage MO (points and crossing cars), every other at its first frame (69
   more from conversion version 24: the toll booths, the jogging people, crowds and others) ([its
   objects](cisco-heat-road-data.md#its-objects), Their kinds). For K to look at in DEV: STAGE 1's toll booths at
   about 680 m.

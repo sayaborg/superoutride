@@ -535,13 +535,20 @@ the record the car last met, M 0xE9BE). So an object that only rises or sinks, o
 writes, and one that stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is
 clear runs none and stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds
 0x38, 0x6A and 0x6B (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the
-car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-objects)). The taxis are not placed
-([Stage MO](NEXT.md#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s MO-3). What sets off by itself
+car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-objects)). What sets off by itself
 (`ciscoHeatStarts`) is a movable body as wide as its picture that a vehicle starts ([Points](puffs.md#points)): the
 balloons, from where the program draws them (20,000 positions ahead, M 0xDE0A), level towards the car at their
 routine's speed, their zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws them their
 own size, 128: 32 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record,
 2 units a tick away from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`).
+- **Its taxis.** A taxi's two records, kinds 0x5A and 0x5B at one position (its front and back halves, descriptors
+  0x56B8 and 0x56C4), are one [crossing car](content-and-gameplay.md#crossing-cars) (`ciscoHeatTaxi`, Stage MO-3): K's
+  1975 Nova in GM's Bright Yellow (`CHEVROLET_NOVA_1975`, `bright-yellow`; K, 2026-12-17: the Nova as a yellow taxi,
+  no model of its own), standing about the middle of its two halves' pictures. Its routine (M 0x295BA) waits until the
+  car's position passes its record's less 0x2000 (`subi.l`, `cmp.l $f3190`), then adds 6 to its offset a tick, kept
+  within 0x3FF, drawn across towards the road's centre (less where its record's lateral is not negative): so it
+  starts 0x2000 positions before the car, crosses at 6 units a tick and is gone 0x3FF units across, where the
+  original's offset wraps back to where it set off. Three: STAGE 1's at 244,500 and STAGE 3's at 243,500 and 263,000.
 - **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
   descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
   +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
@@ -563,7 +570,8 @@ start to its end ([its conversion](#its-conversion)):
 - **Objects** (M 0xDDFE): the stage's records before its end ([its objects](#its-objects)). One of kind 0 is placed
   where its sprite stands on the course; on the street ahead of a right angle where no place beyond the course's limit
   is, or past the road not taken's end, `off-course`; a sprite of nothing but its shadow, `empty`. Those its kind's routine
-  moves over the ground are `moving`.
+  moves over the ground are `moving`, but for those that set off by themselves and the taxis, placed (a taxi's two
+  records one crossing car).
 - **Plane 0's scenes** (M 0xA600) and **plane 1's scenes** (M 0xA1A6): the scenes to the table's end, each placed where
   it starts before the stage's end, `empty` where it clears its plane (its columns 0xFFFFFFFF), `off-course` past the
   end.
