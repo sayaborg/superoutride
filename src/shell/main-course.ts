@@ -161,6 +161,7 @@ async function startPage(): Promise<void> {
     const music = await reading.read((delivery) => loadMusic(delivery, TEXT_COLUMNS));
     const series = await reading.read((delivery) => loadSeriesCatalog(delivery, vehicles, screenPictures, music));
     const player = openPlayerRecord(browserStorage());
+    devices.followResolution(() => player.settings.resolution);
     const frontEnd = await reading.read((delivery) => loadFrontEndSelection(delivery, series, screenPictures, music));
     const explosion = await reading.read((delivery) => loadContactExplosion(delivery, slices));
     // A stopped vehicle is drawn on the frames its explosion's script draws it standing.
@@ -369,6 +370,7 @@ async function startPage(): Promise<void> {
           random,
         );
       },
+      shell.sceneLayer,
     );
     window.addEventListener('pagehide', () => attractDemo.dispose());
     // The cards' style while their design is tried (K, 2026-11-12): SETTINGS' CARD DESIGN and the C key step it.

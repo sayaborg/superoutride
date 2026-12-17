@@ -186,7 +186,7 @@ export function createDemoReel(
       if (!finished()) run.tick(look);
       return cut;
     },
-    draw: () => run.draw(),
+    draw: () => run.draw(false),
     cut: (by) => director.cut(by),
   };
   return {

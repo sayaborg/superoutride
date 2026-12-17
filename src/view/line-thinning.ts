@@ -1,3 +1,5 @@
+import { pixelCentre } from './display-scale.js';
+
 const ranks = new Map<number, Uint16Array>();
 
 /**
@@ -29,11 +31,20 @@ export const THINNING_STEPS = 16;
 
 /**
  * Line thinning at share `p` drawn into `pixels`, which hold the new picture: every line not yet the new picture's
- * shows `old`'s line instead. Both are `width` × `height` frames.
+ * shows `old`'s line instead. Both are `width` × `height` frames of fineness `k`, whose lines are counted logical: a
+ * display row takes the rank of the logical line its centre lies in.
  */
-export function thinLines(pixels: Uint16Array, old: Uint16Array, width: number, height: number, p: number): void {
-  const ranks = lineThinningRanks(height),
-    shown = newLineCount(height, p);
+export function thinLines(
+  pixels: Uint16Array,
+  old: Uint16Array,
+  width: number,
+  height: number,
+  p: number,
+  k = 1,
+): void {
+  const lines = Math.round(height / k);
+  const ranks = lineThinningRanks(lines),
+    shown = newLineCount(lines, p);
   for (let y = 0; y < height; y++)
-    if (ranks[y]! >= shown) pixels.set(old.subarray(y * width, (y + 1) * width), y * width);
+    if (ranks[Math.floor(pixelCentre(y, k))]! >= shown) pixels.set(old.subarray(y * width, (y + 1) * width), y * width);
 }

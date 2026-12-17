@@ -1,7 +1,14 @@
 import type { createAudioLifecycle, AudioTimingSource } from './audio-lifecycle.js';
-import { createLogicalFrame, LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../view/display-scale.js';
+import {
+  createLogicalFrame,
+  createSceneFrame,
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  pixelCentre,
+  sceneFineness,
+} from '../view/display-scale.js';
 import { expandRgb555Pixels, scaleRgb555Pixels } from '../image/rgb555.js';
-import { SoftwareSurface } from '../view/software-surface.js';
+import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
 import { thinLines } from '../view/line-thinning.js';
 import { InputManager } from '../input/input-manager.js';
 import { TouchPointers } from '../input/touch-pointers.js';
@@ -12,7 +19,7 @@ import { createCornerButtons } from './corner-buttons.js';
 import { mustGet } from './dom.js';
 import { createTouchIndicators } from './touch-indicators.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
-import type { VolumeName } from './player-record.js';
+import type { Resolution, VolumeName } from './player-record.js';
 import type { RecordingHandle } from './recording-player.js';
 import type { PlaybackOptions } from '../audio/recording-playback.js';
 import type { SoundBus } from '../audio/sound-graph.js';
@@ -23,11 +30,22 @@ import type { EffectRecording, ImpactRecording } from '../audio/recordings.js';
  * text tiles are read ([Browser](../../docs/browser.md#display-and-scheduling)).
  */
 export interface BrowserDevices {
+  /**
+   * The logical layer, 320×240: text, HUD, menus and cards. A pixel left `UNWRITTEN` shows the scene layer's beneath.
+   */
   readonly framebuffer: SoftwareSurface;
+  /** The scene layer at the display's fineness, which a scene is drawn into; made anew when that changes. */
+  sceneLayer(): SoftwareSurface;
   readonly inputManager: InputManager;
   /**
-   * Expand the framebuffer to the canvas at the current brightness, update the touch indicators, then draw `overlay`
-   * (DEV only) on top.
+   * Follow the player's RESOLUTION setting, read through `setting` as each frame is presented; until then ARCADE. A
+   * change takes effect from the next frame.
+   */
+  followResolution(setting: () => Resolution): void;
+  /**
+   * Compose the two layers per display pixel, the logical layer's where it is written, the scene layer's elsewhere;
+   * present that to the canvas at the current brightness and line thinning; update the touch indicators, then draw
+   * `overlay` (DEV only) on top in logical pixels.
    */
   present(overlay?: (ctx: CanvasRenderingContext2D) => void): void;
   /** The brightness frames are presented at, in eighths: the screen host's black transition sets it. */
@@ -94,14 +112,43 @@ const MENU_SOUNDS: Readonly<Record<MenuResponse, EffectRecording>> = Object.free
  */
 export function createBrowserDevices(): BrowserDevices {
   const canvas = mustGet<HTMLCanvasElement>('game');
-  canvas.width = LOGICAL_WIDTH;
-  canvas.height = LOGICAL_HEIGHT;
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) throw new Error('2D canvas context unavailable');
-  ctx.imageSmoothingEnabled = false;
-  const imageData = ctx.createImageData(LOGICAL_WIDTH, LOGICAL_HEIGHT);
   const framebuffer = createLogicalFrame();
-  const presented = new Uint32Array(imageData.data.buffer);
+  let resolution = (): Resolution => 'ARCADE';
+  // The display's frame, 4m × 3m pixels: the scene layer, the composed frame presented and the one held for line
+  // thinning, the canvas's pixels, and each display column's and row's logical pixel, its centre's.
+  let scene = createSceneFrame(1),
+    composed = new Uint16Array(0),
+    held = new Uint16Array(0),
+    imageData: ImageData,
+    presented = new Uint32Array(0),
+    columns = new Int32Array(0),
+    rows = new Int32Array(0);
+  // ARCADE's m is 80; DISPLAY's the greatest whose 4m × 3m fits the canvas as shown in device pixels, never below 80.
+  const displayM = () => {
+    if (resolution() === 'ARCADE') return LOGICAL_WIDTH / 4;
+    const box = canvas.getBoundingClientRect(),
+      ratio = window.devicePixelRatio || 1;
+    return Math.max(LOGICAL_WIDTH / 4, Math.floor(Math.min((box.width * ratio) / 4, (box.height * ratio) / 3)));
+  };
+  const fit = () => {
+    const m = displayM();
+    if (scene.width === 4 * m) return;
+    scene = createSceneFrame(m);
+    const k = sceneFineness(scene),
+      { width, height } = scene;
+    canvas.width = width;
+    canvas.height = height;
+    ctx.imageSmoothingEnabled = false;
+    imageData = ctx.createImageData(width, height);
+    presented = new Uint32Array(imageData.data.buffer);
+    composed = new Uint16Array(width * height);
+    held = new Uint16Array(width * height);
+    columns = Int32Array.from({ length: width }, (_, x) => Math.floor(pixelCentre(x, k)));
+    rows = Int32Array.from({ length: height }, (_, y) => Math.floor(pixelCentre(y, k)));
+  };
+  fit();
   // The page's one touch pointer reader; the whole viewport is the touch area.
   const pointers = new TouchPointers(window);
   const touchArea = () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
@@ -118,13 +165,15 @@ export function createBrowserDevices(): BrowserDevices {
     vehicleSound = false;
   let brightness = 8,
     thinning = 1;
-  const held = new Uint16Array(framebuffer.pixels.length);
   const shown: Omit<BrowserDevices, 'joinAudio'> = {
+    followResolution(setting): void {
+      resolution = setting;
+    },
     setBrightness(eighths): void {
       brightness = eighths;
     },
     holdFrame(): void {
-      held.set(framebuffer.pixels);
+      held.set(composed);
     },
     setThinning(share): void {
       thinning = share;
@@ -147,16 +196,33 @@ export function createBrowserDevices(): BrowserDevices {
       if (!document.fullscreenElement && page.requestFullscreen) void page.requestFullscreen().catch(() => {});
     },
     framebuffer,
+    sceneLayer: () => scene,
     inputManager,
     present(overlay): void {
-      // The RGB555 frame is expanded to the canvas's RGBA once per presented frame; every screen draws its whole frame
-      // anew, so scaling it in place for a transition never compounds.
-      scaleRgb555Pixels(framebuffer.pixels, brightness);
-      if (thinning < 1) thinLines(framebuffer.pixels, held, framebuffer.width, framebuffer.height, thinning);
-      expandRgb555Pixels(framebuffer.pixels, presented);
+      // Every screen draws its whole frame anew: the layers are composed afresh each frame, so scaling the composed
+      // frame for a transition never compounds. It is expanded to the canvas's RGBA once per presented frame.
+      const { width, height } = scene,
+        logical = framebuffer.pixels,
+        below = scene.pixels;
+      for (let y = 0, i = 0; y < height; y++) {
+        const row = rows[y]! * LOGICAL_WIDTH;
+        for (let x = 0; x < width; x++, i++) {
+          const pixel = logical[row + columns[x]!]!;
+          composed[i] = pixel === UNWRITTEN ? below[i]! : pixel;
+        }
+      }
+      scaleRgb555Pixels(composed, brightness);
+      if (thinning < 1) thinLines(composed, held, width, height, thinning, sceneFineness(scene));
+      expandRgb555Pixels(composed, presented);
       ctx.putImageData(imageData, 0, 0);
       touchIndicators.update(inputManager.touch);
-      overlay?.(ctx);
+      if (overlay) {
+        ctx.setTransform(width / LOGICAL_WIDTH, 0, 0, height / LOGICAL_HEIGHT, 0, 0);
+        overlay(ctx);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      // A change of resolution or of the display's size takes effect from the next frame.
+      fit();
     },
   };
   return Object.freeze({

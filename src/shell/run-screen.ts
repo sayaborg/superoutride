@@ -3,7 +3,6 @@ import { createMenu, type Menu, type MenuDefinition } from './menu.js';
 import { formatMilliseconds, formatRaceTime } from './race-time.js';
 import type { RunResult } from './run-result.js';
 import { ornatePalette, TEXT_PALETTES } from '../image/text-tiles.js';
-import { halveRgb555Pixels } from '../image/rgb555.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
 import type { MenuResponse, Screen } from './screen-host.js';
 import type { MenuCommand } from '../input/menu-input.js';
@@ -56,7 +55,8 @@ export type RunScreenState = ReturnType<typeof createRunScreenState>;
 /** A run's step and frame: the frame draws the scene, then its HUD is written, then it presents after the text. */
 export interface RunFrame {
   tick(): void;
-  draw(): { writeHud(text: TextLayer, menu: boolean): void; present(): void };
+  /** Draw the scene, at half brightness when `dim`, under a logical layer left unwritten for the HUD and menus. */
+  draw(dim: boolean): { writeHud(text: TextLayer, menu: boolean): void; present(): void };
   /** The ended run's result. */
   result(): RunResult;
   /** QUIT ends a running run without a finish, which RESULT then shows: false when the run cannot end so. */
@@ -161,10 +161,9 @@ export function createRunScreen(
       return state.paused ? current().command(command) : null;
     },
     render() {
-      const drawn = run.draw();
       // The PAUSE menu and RESULT sit over the stopped frame at half brightness; the scene is drawn anew each frame, so
       // the halving never compounds, and the text layer, the HUD included, stays at full brightness.
-      if (!state.live) halveRgb555Pixels(frame.pixels);
+      const drawn = run.draw(!state.live);
       text.clear();
       drawn.writeHud(text, !state.live);
       if (state.live) menu = null;

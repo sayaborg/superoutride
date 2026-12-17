@@ -1,3 +1,6 @@
+/** A pixel no drawing wrote: RGB555 leaves the top bit clear. */
+export const UNWRITTEN = 0xffff;
+
 /** A raster of RGB555 pixels (bit 15 clear). */
 export class SoftwareSurface {
   readonly pixels: Uint16Array;
