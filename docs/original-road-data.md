@@ -1883,6 +1883,14 @@ Besides what its conversion writes, a raised original holds these in the reposit
   K's number of lanes; report the alternatives with their costs (texel bounds, grid lengths, closure, how objects and
   the eye compare) for K to choose.
 
+- **One scale along and across** where an original's screen draws a position along as a unit across: JALECO's driving
+  board (BIG RUN, CISCO HEAT; K, 2026-12-17). Each road CPU draws a row at its depth plus the car's position and lays
+  its plan's points, and its two roads' difference ([two roads](#two-roads)), in positions taken as units across, so
+  its course takes a position as a unit across at the scale across, and lays everything placed by position (its plan,
+  its objects, grid, goal, checkpoint, skies' and colors' changes, its Sections' cuts) at it. Its heights keep their
+  grades: a height in positions is a unit up a position along. Its speed's reading of a position (its
+  `positionMetres`) is no scale of its world; its car runs by this game's physics.
+
 ### 5. Plan, profile, cross-section
 
 - The plan becomes straights and arcs by the [plan from a heading table](#plan-from-a-heading-table), by the [plan from

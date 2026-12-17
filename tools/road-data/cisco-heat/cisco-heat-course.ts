@@ -78,7 +78,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 26;
+export const CISCO_HEAT_CONVERSION_VERSION = 27;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -406,7 +406,6 @@ export function ciscoHeatCourses(set: RomSet) {
   const programOf = (road: RoadNumber) => cpus[road - 1]!;
   const rom = assembleCiscoHeatRoadLines(set);
   const tiles = [set.data(CISCO_HEAT_TILE_ROMS[0]!), set.data(CISCO_HEAT_TILE_ROMS[1]!)] as const;
-  const metres = positionMetres(main);
   const sprites = assembleCiscoHeatSprites(set);
   // Its most common picture's lanes, which its two roads keep wherever they go.
   const picture = ciscoHeatLanePicture(programOf(2), rom);
@@ -505,7 +504,7 @@ export function ciscoHeatCourses(set: RomSet) {
       roadTables(programOf(2), CISCO_HEAT_TABLES, 2, stage, end),
     ] as const;
     // Its heights from its tables, each road's levelled alike.
-    const levelled = roads.map((r) => levelledRoad(r.profile, end, metres));
+    const levelled = roads.map((r) => levelledRoad(r.profile, end, ACROSS));
     const read = [levelled[0]!.road, levelled[1]!.road] as const;
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
     // Its skies: the board's (`boardSkies`), its ramp's last set from where its fade begins, laid over its ticks at
@@ -589,12 +588,12 @@ export function ciscoHeatCourses(set: RomSet) {
       goal,
       end,
       checkpoint: stageCheckpoint(main, stage),
-      metres,
-      across: ACROSS,
+      // Its one scale: a position along a unit across (K, 2026-12-17).
+      unit: ACROSS,
       held,
       grid,
       lanes,
-      heights: (on) => (own = courseHeights(on, held, end, metres, read)),
+      heights: (on) => (own = courseHeights(on, held, end, ACROSS, read)),
       cuts: [],
       colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
@@ -688,7 +687,7 @@ export function ciscoHeatCourses(set: RomSet) {
               if (clear(p, left, ahead.lateral(p, board.lateral + widthOf(board)))) place = { p, lateral: left };
             }
             moved.set(board, place);
-            return place ? round1((place.p - c.at) * metres) : null;
+            return place ? round1((place.p - c.at) * ACROSS) : null;
           });
           let placed = 0;
           const later = (o: CiscoHeatObject) =>
@@ -701,7 +700,7 @@ export function ciscoHeatCourses(set: RomSet) {
             const across = next
               ? { road: next.road, lateral: next.lateral }
               : { road: o.road, lateral: farSide > 0 ? LIMIT_UNITS + 1 : -(LIMIT_UNITS + 1) - widthOf(o) };
-            const far = (Math.abs(o.lateral) * ACROSS) / metres;
+            const far = Math.abs(o.lateral);
             const turning = c.side === 'right' ? o.lateral >= 0 : o.lateral <= 0;
             const back = street('back');
             const p = turning ? c.at + far : c.at - far * Math.cos((c.degrees * Math.PI) / 180);
@@ -884,8 +883,8 @@ export function ciscoHeatCourses(set: RomSet) {
               ...(start && {
                 knocked: [{ airborne: board.name, landed: board.name }],
                 near: {
-                  meters: start.from * metres,
-                  along: (start.along * metres) / TICK_SECONDS,
+                  meters: start.from * ACROSS,
+                  along: (start.along * ACROSS) / TICK_SECONDS,
                   across: (start.across * ACROSS) / TICK_SECONDS,
                   up: 0,
                 },
@@ -957,7 +956,7 @@ export function ciscoHeatCourses(set: RomSet) {
       corners: plan.p.turns.flatMap((t) => {
         const corner = ciscoHeatRightAngles(main, stage).find((a) => t.from <= a.at && a.at <= t.to);
         if (!corner) return [];
-        const length = (t.to - t.from) * metres;
+        const length = (t.to - t.from) * ACROSS;
         return [[corner.at, corner.side, round1(length), round1(length / Math.abs(t.turn))]];
       }),
       streets: streets.map((t) => [t.corner.at, t.side, round1(station(t.from)), round1(station(t.to))]),
@@ -982,7 +981,7 @@ export function ciscoHeatCourses(set: RomSet) {
         const [over, across]: [number[], number[]] = [[], []];
         for (let p = g.from; p < g.to; p += PARTED_STEP) {
           over.push(own!.rise(1, p) + own!.rise(2, p));
-          if (p < drawnTo) across.push(Math.abs(plan.beside.lateralAt(p)) * metres);
+          if (p < drawnTo) across.push(Math.abs(plan.beside.lateralAt(p)) * ACROSS);
         }
         const span = (v: number[]) => (v.length ? [round1(Math.min(...v)), round1(Math.max(...v))] : [null, null]);
         return [g.from, g.to, taken.course(g.from), ...span(over), ...span(across)];
@@ -1009,7 +1008,7 @@ export function ciscoHeatCourses(set: RomSet) {
   return {
     outputs,
     report: {
-      positionMetres: Number(metres.toPrecision(6)),
+      positionMetres: Number(positionMetres(main).toPrecision(6)),
       carUnits: round1(CAR_UNITS),
       acrossMetres: Number(ACROSS.toPrecision(6)),
       skies: skies.size,

@@ -107,11 +107,12 @@ HEAT's does (`bigRunCarRoads`):
   STARTING RUN and VICTORY RUN, 370,000 in the SPECIAL STAGES), its checkpoint (M 0x10B8: 185,000, 182,500 in SPECIAL
   STAGE 4; none in STARTING RUN and VICTORY RUN, at 999,999) and its grid (M 0xF54: eight slots of a lateral, a road and
   a position).
-- **A road position** is 13.23 mm: a speed unit shows 0xB6DB / 65,536 km/h (M 0x15DEA) and gains the road half a
+- **A road position, as its speed reads it,** is 13.23 mm: a speed unit shows 0xB6DB / 65,536 km/h (M 0x15DEA) and gains the road half a
   position a tick straight ahead (M 0x3248), at BIG RUN's tick of 1/30 s (K, 2026-11-08): its main loop waits for
   interrupt 4, which the board gives every second frame (MAME's description, taken as an assumption), and its waiting
   clock and last seconds' warning count 30 ticks a second, while its race clock counts a shown second in 24 to 28 ticks
-  at Normal, the factory setting.
+  at Normal, the factory setting. Its world takes a position as a unit across, 34.3 mm ([one scale along and
+  across](original-road-data.md#4-length-and-time); K, 2026-12-17), 2.592 times its speed's reading.
 
 ## Its plan
 

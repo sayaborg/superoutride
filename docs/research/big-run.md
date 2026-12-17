@@ -63,6 +63,13 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   83,198: 1,025 down over 3,000). SPECIAL STAGE 1's last records fall from 0° at 364,936 to −30° at 370,172 and on to
   −150°, past its goal; VICTORY RUN's road 1 in the first road CPU's program holds no end after 275,264 (its copy in the
   second's does).
+- **Its two roads apart on its screen (MAME, 2026-12-17).** With the car held on road 2 through SPECIAL STAGE 1
+  (`$f047e`, `$f0f18` and `$f0f38` written 0 for the stage's first 200 frames), road 1's centre at the car's row
+  (`$8c3be`) less road 2's (`$883be`), every 500 positions, is the plans' difference in positions taken as units
+  across, up to 1,777 units: 2.592 times the conversion's road 1 when it laid a position at its speed's 13.23 mm and a
+  unit at 34.3 mm. Its rows lie at their depths plus the car's position (R1 0x19F0 to 0x1B24), so its screen draws a
+  position as a unit across, as CISCO HEAT's does; its course takes a position as a unit (K, 2026-12-17; [one scale along
+  and across](../original-road-data.md#4-length-and-time)).
 
 ## Its road across
 
