@@ -74,7 +74,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 25;
+export const BIG_RUN_CONVERSION_VERSION = 26;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -207,7 +207,6 @@ export function bigRunCourses(set: RomSet) {
   const programOf = (road: RoadNumber) => cpus[road - 1]!;
   const rom = concatenated(set, BIG_RUN_ROAD_ROMS);
   const tiles = [concatenated(set, BIG_RUN_TILE_ROMS[0]!), concatenated(set, BIG_RUN_TILE_ROMS[1]!)] as const;
-  const metres = positionMetres(main);
   const outputs = new OriginalOutputs();
   // Its town's picture, whose lanes its two roads keep wherever they go (K, 2026-11-11).
   const town = paintedRuns(lineRuns(rom, nearestLine(programOf(2), 2, 0, 0, true)));
@@ -418,7 +417,7 @@ export function bigRunCourses(set: RomSet) {
     // A road's palette, its layer's (road 1 the first road CPU's), by its stage and sky's set.
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
     // Its road colors as its colour changes lay them along it, a step each round of its entries, at FADE_KMH.
-    const colourSteps = roadColourSteps(main, stage, (FADE_KMH / 3.6) * (TICK_SECONDS / metres), end);
+    const colourSteps = roadColourSteps(main, stage, (FADE_KMH / 3.6) * (TICK_SECONDS / ACROSS), end);
     const paletteAt = (p: number) => colourSteps.filter((step) => step.at <= p).at(-1)?.palettes ?? palettes[0];
     // Its objects up to its end: those the program draws where their records put them; the others (`notLaid`) are not
     // placed (counted).
@@ -465,15 +464,15 @@ export function bigRunCourses(set: RomSet) {
       goal,
       end,
       checkpoint: stageCheckpoint(main, stage),
-      metres,
-      across: ACROSS,
+      // Its one scale: a position along a unit across (K, 2026-12-17).
+      unit: ACROSS,
       held,
       grid,
       lanes,
       // Its heights, f times its roads' profiles, in metres.
       heights: (on) => (
         (takes = (p) => on.course(p)),
-        (own = courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile]))
+        (own = courseHeights(on, held, end, ACROSS, f, [profiles[0].profile, profiles[1].profile]))
       ),
       cuts: town0 ? [town0] : [],
       colorChanges: colourSteps.map((step) => step.at),
@@ -607,7 +606,7 @@ export function bigRunCourses(set: RomSet) {
               groundOffset: lift + rise,
               body: Math.min(widthUnits(o) * acrossOf(o), board.width),
               knocked: [{ airborne: board.name, landed: board.name }],
-              near: { meters: start.from * metres, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
+              near: { meters: start.from * ACROSS, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
             };
           }
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
@@ -694,7 +693,7 @@ export function bigRunCourses(set: RomSet) {
   return {
     outputs,
     report: {
-      positionMetres: Number(metres.toPrecision(6)),
+      positionMetres: Number(positionMetres(main).toPrecision(6)),
       carUnits: round1(carUnits),
       acrossMetres: Number(ACROSS.toPrecision(6)),
       factor: round3(f),

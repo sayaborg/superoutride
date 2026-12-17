@@ -269,9 +269,11 @@ export interface BoardStage {
   /** Its original's least vertical radii and grade limit (`VERTICAL_RULES`). */
   readonly radii: VerticalRadii;
   readonly limit: number;
-  /** A road position and a unit across, metres. */
-  readonly metres: number;
-  readonly across: number;
+  /**
+   * Its one scale, metres: a road position along as long as a unit across, as its original's screen draws them (K,
+   * 2026-12-17; [one scale along and across](../../../docs/original-road-data.md#4-length-and-time)).
+   */
+  readonly unit: number;
   /** The stretches the original holds the car on a road over, the course's road there; elsewhere road 2. */
   readonly held: readonly HeldStretch[];
   readonly grid: readonly BoardGridSlot[];
@@ -308,13 +310,13 @@ export interface BoardStage {
  * road 2's own; its limits `LIMIT_UNITS` beyond the outermost road's centre; its skies and sprites by its hooks.
  */
 export function layBoardCourse(stage: BoardStage) {
-  const { id, name, goal, end, metres, across: ACROSS, grid, lanes } = stage;
+  const { id, name, goal, end, unit: UNIT, grid, lanes } = stage;
   // How far within the limits a crossing's road's material and outermost bands end, units: a unit, as a road's
   // elsewhere, and as far again as its lines may lie from their true places, so that only the limits bound its union.
-  const CROSSING_MARGIN = 1 + Math.ceil((2 * LINE_TOLERANCE) / ACROSS);
+  const CROSSING_MARGIN = 1 + Math.ceil((2 * LINE_TOLERANCE) / UNIT);
   // How far the course reaches across, both sides' limits: no arc nor turn of its plan bends tighter, so that its road
   // never comes near itself where it turns (the plan's least radius, `leastLaneRadius` in its rule).
-  const reach = LIMIT_UNITS * ACROSS * 2;
+  const reach = LIMIT_UNITS * UNIT * 2;
   // A right angle's turn at `CROSSING_RADIUS`, or as near it as its table leaves room but no tighter than every other
   // turn (`radii`, once its plan's partings are known; before, that least, for the plan that finds them).
   const radii = new Map<number, number>();
@@ -323,7 +325,7 @@ export function layBoardCourse(stage: BoardStage) {
     return corner ? (radii.get(corner.at) ?? reach) : reach;
   };
   const planOf = (one: readonly RoadPlanRecord[], p: readonly RoadPlanRecord[], changes: readonly number[] = []) =>
-    twoRoadPlan(one, p, end, metres, leastAt, stage.planLimits, changes);
+    twoRoadPlan(one, p, end, UNIT, leastAt, stage.planLimits, changes);
   // Its roads' records, each right angle turned by its degrees.
   const tabled = stage.roads.map((r) => rightAngled(r.plan, stage.rightAngles)) as [
     readonly RoadPlanRecord[],
@@ -372,7 +374,7 @@ export function layBoardCourse(stage: BoardStage) {
     );
     // A turn of `degrees` over `room` whole positions either side, one spare, bends at this radius.
     const angle = (corner.degrees * Math.PI) / 180;
-    radii.set(corner.at, Math.max(reach, Math.min(CROSSING_RADIUS, (2 * (room - 1) * metres) / angle)));
+    radii.set(corner.at, Math.max(reach, Math.min(CROSSING_RADIUS, (2 * (room - 1) * UNIT) / angle)));
   }
   // Where P changes road, each road's plan goes on from where it reaches, its jump from the table reported.
   const roadChanges = switchAt < Infinity ? [switchAt] : [];
@@ -396,16 +398,16 @@ export function layBoardCourse(stage: BoardStage) {
     for (const g of laid.beside.partings) {
       const [a, b] = [Math.max(g.from, from), Math.min(g.to, to, leavesAt)];
       for (let k = 0; k <= INSIDE_SAMPLES && a <= b; k++) {
-        const lateral = laid.beside.lateralAt(a + ((b - a) * k) / INSIDE_SAMPLES) * metres;
+        const lateral = laid.beside.lateralAt(a + ((b - a) * k) / INSIDE_SAMPLES) * UNIT;
         most = Math.max(most, side === 'left' ? -lateral : lateral);
       }
     }
-    return Math.max(leastAt(from, to), LIMIT_UNITS * ACROSS + most);
+    return Math.max(leastAt(from, to), LIMIT_UNITS * UNIT + most);
   };
   let plan = once;
   for (let pass = 0; ; pass++) {
     if (pass === PLAN_PASSES) throw contractUnmet(`${name}'s plan does not keep its turns' least radii`);
-    const next = twoRoadPlan(...records, end, metres, insideOf(plan), stage.planLimits, roadChanges);
+    const next = twoRoadPlan(...records, end, UNIT, insideOf(plan), stage.planLimits, roadChanges);
     const keeps =
       JSON.stringify([next.p.elements, next.road1.elements]) === JSON.stringify([plan.p.elements, plan.road1.elements]);
     plan = next;
@@ -436,9 +438,7 @@ export function layBoardCourse(stage: BoardStage) {
   ]
     .filter((p) => p >= 0 && p <= end)
     .sort((a, b) => a - b);
-  const lateral1 = straightThrough(
-    knots.map((p) => [p, p >= leavesAt ? 0 : (plan.beside.lateralAt(p) * metres) / ACROSS] as const),
-  );
+  const lateral1 = straightThrough(knots.map((p) => [p, p >= leavesAt ? 0 : plan.beside.lateralAt(p)] as const));
   // A road that leaves P and never meets it again, the road not taken (K, 2026-11-09), drawn as far as it heads within
   // 60° of P, where its lateral is taken across P; its lanes none of the course's.
   const notTaken: number[] = [];
@@ -453,10 +453,7 @@ export function layBoardCourse(stage: BoardStage) {
   const notTakenEnd = notTaken.length ? notTaken[notTaken.length - 2]! : leavesAt;
   const shown1 = straightThrough([
     ...knots.filter((p) => p < leavesAt).map((p) => [p, lateral1.at(p)] as const),
-    ...Array.from(
-      { length: notTaken.length / 2 },
-      (_, k) => [notTaken[2 * k]!, (notTaken[2 * k + 1]! * metres) / ACROSS] as const,
-    ),
+    ...Array.from({ length: notTaken.length / 2 }, (_, k) => [notTaken[2 * k]!, notTaken[2 * k + 1]!] as const),
     ...(notTakenEnd < end ? [[end, 0] as const] : []),
   ]);
   // Where road 1 jumps back onto P, its picture is drawn at its own centre to the cut there, never sweeping to P.
@@ -471,11 +468,11 @@ export function layBoardCourse(stage: BoardStage) {
     const slot = grid[k]!;
     return (slot.road === 1 ? lateral1.at(slot.position) : 0) + slot.lateral;
   };
-  const ownLateral = slotLateral(0) * ACROSS;
+  const ownLateral = slotLateral(0) * UNIT;
   // The lanes along P, road 1's and road 2's, metres.
   const along = lanes.lanesAlong(lateral1, new PiecewiseLinear([{ from: 0, to: end, a: 0, b: 0 }]));
   const laneNames = ['a', 'b', 'c', 'm', 'd', 'e', 'f'] as const;
-  const laneAt = (lane: keyof DrivenLanes, p: number) => along.widths[lane].at(p) * ACROSS;
+  const laneAt = (lane: keyof DrivenLanes, p: number) => along.widths[lane].at(p) * UNIT;
   // The lane the course's road is driven by at `p`, its Section's Link leaving by it: b, the left road's, but e, the
   // right road's, where the course takes the right road where the roads part, so that a line keeps to the course's
   // road; the side road 1 lies on in a parting is where it lies farthest from P.
@@ -499,7 +496,7 @@ export function layBoardCourse(stage: BoardStage) {
         along.widths.m.at(p) +
         along.widths.d.at(p) +
         along.widths.e.at(p) / 2);
-  const leftEdge = (p: number) => (along.centreLane.at(p) - along.widths.a.at(p) - along.widths.b.at(p) / 2) * ACROSS;
+  const leftEdge = (p: number) => (along.centreLane.at(p) - along.widths.a.at(p) - along.widths.b.at(p) / 2) * UNIT;
   const rightEdge = (p: number) => leftEdge(p) + laneNames.reduce((sum, l) => sum + laneAt(l, p), 0);
   const stand = (s: number): StartGrids => {
     const lefts = laneNames.filter((l) => laneAt(l, grid[0]!.position) > 0);
@@ -519,14 +516,14 @@ export function layBoardCourse(stage: BoardStage) {
       originals: {
         car: {
           places: grid.map((slot, j) => ({
-            ahead: (slot.position - grid[0]!.position) * metres,
-            right: slotLateral(j) * ACROSS - ownLateral,
+            ahead: (slot.position - grid[0]!.position) * UNIT,
+            right: slotLateral(j) * UNIT - ownLateral,
           })),
         },
       },
       limits: [
-        ownLateral - leftEdge(grid[0]!.position) + LIMIT_UNITS * ACROSS,
-        rightEdge(grid[0]!.position) - ownLateral + LIMIT_UNITS * ACROSS,
+        ownLateral - leftEdge(grid[0]!.position) + LIMIT_UNITS * UNIT,
+        rightEdge(grid[0]!.position) - ownLateral + LIMIT_UNITS * UNIT,
       ],
       lanes: [pair[0]!, pair[1]!],
       meet: boundary - ownLateral,
@@ -535,12 +532,12 @@ export function layBoardCourse(stage: BoardStage) {
   };
   // Laid on back for its grid and the camera behind its rearmost slot.
   const back = Math.ceil(gridReach(stand(0)) + cameraDistance(CAMERA_DEFINITION));
-  const station = (p: number) => back + p * metres;
-  const positionOf = (s: number) => (s - back) / metres;
+  const station = (p: number) => back + p * UNIT;
+  const positionOf = (s: number) => (s - back) / UNIT;
   // Its plan's pieces, metres: an arc after an arc of its own radius and side one arc, as the format holds them.
   const pieces: { length: number; turn: number }[] = [{ length: back, turn: 0 }];
   for (const e of plan.p.elements) {
-    const piece = { length: (e.to - e.from) * metres, turn: e.turn };
+    const piece = { length: (e.to - e.from) * UNIT, turn: e.turn };
     const last = pieces.at(-1)!;
     const same =
       last.turn !== 0 && piece.turn !== 0 && Math.abs(last.turn / last.length - piece.turn / piece.length) < 1e-12;
@@ -601,7 +598,7 @@ export function layBoardCourse(stage: BoardStage) {
   // a unit across the road spans there.
   const bend = (p: number, x: number) => {
     const c = crossingAt(p);
-    return c ? (lineAt(c, p).lateral(p, (x * ACROSS) / metres) * metres) / ACROSS : x;
+    return c ? lineAt(c, p).lateral(p, x) : x;
   };
   const slant = (p: number) => {
     const c = crossingAt(p);
@@ -612,7 +609,7 @@ export function layBoardCourse(stage: BoardStage) {
   // in its picture after it, from the corner's middle out as far as the screen draws or halfway to the next corner, so
   // that no two corners' halves are drawn at one station, as far as it heads within 60° of P.
   const marks = stage.rightAngles.map((a) => a.at);
-  const farthest = RENDER_FAR_DEPTH_METERS / metres;
+  const farthest = RENDER_FAR_DEPTH_METERS / UNIT;
   const streets = crossings.flatMap(
     (x): (BoardStreet & { id: string; line: typeof x.lines.leaves; picture: RoadPlanRecord })[] => {
       const c = x.corner;
@@ -657,7 +654,7 @@ export function layBoardCourse(stage: BoardStage) {
             to: Math.max(c.at, reached),
             line,
             picture: side === 'ahead' ? x.leaving : x.taking,
-            lateral: (p: number, u: number) => (line.lateral(p, (u * ACROSS) / metres) * metres) / ACROSS,
+            lateral: (p: number, u: number) => line.lateral(p, u),
           },
         ];
       };
@@ -702,8 +699,8 @@ export function layBoardCourse(stage: BoardStage) {
   // that each of its Sections reads from no more than the format holds.
   const edgesOf = (d: (typeof lined)[number]) =>
     byPaint(stage.runsOf(original(2, d.from), d.picture, d.from)).flatMap(({ run }) => [
-      run.from * ACROSS,
-      run.to * ACROSS,
+      run.from * UNIT,
+      run.to * UNIT,
     ]);
   const readingOver = (d: (typeof lined)[number], a: number, b: number) => {
     const within = (p: number) => Math.min(Math.max(p, a), b - 1e-9);
@@ -790,7 +787,7 @@ export function layBoardCourse(stage: BoardStage) {
     bend,
     street: (at, street, p, x) => {
       const line = crossings.find((c) => c.corner.at === at)!.lines[street];
-      return (line.lateral(p, (x * ACROSS) / metres) * metres) / ACROSS;
+      return line.lateral(p, x);
     },
   };
   const placed = stage.sprites(context);
@@ -838,7 +835,7 @@ export function layBoardCourse(stage: BoardStage) {
       ] as const
     ).flatMap(([a, b]) =>
       [-1, 1].flatMap((side) =>
-        knotsWithin((p) => bend(Math.min(p, b - 1e-9), side * LIMIT_UNITS) * ACROSS, a, b, LINE_TOLERANCE).map(
+        knotsWithin((p) => bend(Math.min(p, b - 1e-9), side * LIMIT_UNITS) * UNIT, a, b, LINE_TOLERANCE).map(
           ([p]) => p,
         ),
       ),
@@ -856,13 +853,13 @@ export function layBoardCourse(stage: BoardStage) {
           p < leavesAt
             ? [jumpsBack.includes(p) && atEnd ? lateral1.at(p - 1) : lateral1.at(p)]
             : p === leavesAt && atEnd
-              ? [(plan.beside.lateralAt(p) * metres) / ACROSS]
+              ? [plan.beside.lateralAt(p)]
               : [];
         const c = [0, ...road1];
-        return [
-          station(p),
-          bend(p, side < 0 ? Math.min(...c) - LIMIT_UNITS : Math.max(...c) + LIMIT_UNITS) * ACROSS,
-        ] as [number, number];
+        return [station(p), bend(p, side < 0 ? Math.min(...c) - LIMIT_UNITS : Math.max(...c) + LIMIT_UNITS) * UNIT] as [
+          number,
+          number,
+        ];
       });
     return {
       left: [[0, limitKnots(-1)[0]![1]], ...limitKnots(-1)],
@@ -874,7 +871,7 @@ export function layBoardCourse(stage: BoardStage) {
   const skyKnots = skies.knots;
   // A Section's strips: each road's picture drawn, road 1's beneath road 2's, each run striped by its colors.
   const zero = back;
-  const period = stage.stripePeriod * metres;
+  const period = stage.stripePeriod * UNIT;
   /** A stripe's runs of one color, in parts of STRIPE_PART positions, those where `beneath` (a stripe) differs alone. */
   const stripeParts = (colors: readonly (number | null)[], beneath?: readonly (number | null)[]) => {
     const parts: { from: number; to: number; color: number }[] = [];
@@ -887,7 +884,10 @@ export function layBoardCourse(stage: BoardStage) {
     }
     return parts;
   };
-  /** The parts' strips over [a, b] between `left` and `right`, each its color alone, repeated along the stripe. */
+  /**
+   * The parts' strips over [a, b] between `left` and `right`, each its color alone, repeated along the stripe; none
+   * whose ends are one as written (a part cut to less than a micrometre at either end of the span).
+   */
   const partStrips = (
     parts: readonly { from: number; to: number; color: number }[],
     left: Lateral | null,
@@ -896,11 +896,15 @@ export function layBoardCourse(stage: BoardStage) {
     b: number,
     positionAt: (s: number) => CoursePosition,
   ) =>
-    parts.flatMap((q) =>
-      periodic({ from: q.from * metres, to: q.to * metres }, period, zero, a, b, (x, y) =>
-        stripElement(positionAt(x), positionAt(y), left, right, q.color, null),
-      ),
-    ) as StripDocument[];
+    parts
+      .flatMap((q) =>
+        periodic({ from: q.from * UNIT, to: q.to * UNIT }, period, zero, a, b, (x, y) =>
+          positionAt(y).offset > positionAt(x).offset
+            ? stripElement(positionAt(x), positionAt(y), left, right, q.color, null)
+            : null,
+        ),
+      )
+      .filter((strip) => strip !== null) as StripDocument[];
   const bandStrips = (
     colors: readonly (number | null)[],
     material: Material | null,
@@ -983,7 +987,7 @@ export function layBoardCourse(stage: BoardStage) {
       const centre = simplified(
         steps.map(
           (s) =>
-            [s, micrometre(bend(inside(s), laneCentre(centreLane, Math.max(0, positionOf(s)))) * ACROSS)] as [
+            [s, micrometre(bend(inside(s), laneCentre(centreLane, Math.max(0, positionOf(s)))) * UNIT)] as [
               number,
               number,
             ],
@@ -1001,14 +1005,14 @@ export function layBoardCourse(stage: BoardStage) {
           const boundaries = reading.lines.map((r, k) => ({
             id: `${d.id}-${k}`,
             knots: knotsWithin(
-              (s) => d.line.lateral(within(positionOf(s)), r / metres) * metres,
+              (s) => d.line.lateral(within(positionOf(s)), r / UNIT) * UNIT,
               station(a),
               station(b),
               LINE_TOLERANCE,
             ).map(([s, v]) => ({ at: positionAt(s), lateral: micrometre(v) })),
           }));
           const place = (x: number): Lateral => {
-            const { line, offset } = reading.read(x * ACROSS);
+            const { line, offset } = reading.read(x * UNIT);
             return { boundary: boundaries[line]!.id, offset: micrometre(offset) };
           };
           return { ...d, boundaries, place };
@@ -1019,12 +1023,11 @@ export function layBoardCourse(stage: BoardStage) {
           .filter((s) => s >= span.from && s <= span.to)
           .sort((a, b) => a - b)
           .map(
-            (s) =>
-              [s, micrometre(shownIn(Math.max(0, positionOf(s)), positionOf(span.to)) * ACROSS)] as [number, number],
+            (s) => [s, micrometre(shownIn(Math.max(0, positionOf(s)), positionOf(span.to)) * UNIT)] as [number, number],
           ),
       );
       const roadLateral = (road: RoadNumber, x: number): Lateral =>
-        road === 2 ? micrometre(x * ACROSS) : { boundary: 'road-1-centre', offset: micrometre(x * ACROSS) };
+        road === 2 ? micrometre(x * UNIT) : { boundary: 'road-1-centre', offset: micrometre(x * UNIT) };
       // Its pictures' stretches: cut where either road's picture changes or one is drawn or not.
       const within = [
         span.from,
@@ -1344,8 +1347,8 @@ export function layBoardCourse(stage: BoardStage) {
         const shown = [...new Set(colors.filter((c): c is number => c !== null))];
         return {
           band: {
-            left: bend(mid, centre + from) * ACROSS,
-            right: bend(mid, centre + to) * ACROSS,
+            left: bend(mid, centre + from) * UNIT,
+            right: bend(mid, centre + to) * UNIT,
             colors: [color ?? 0],
             material: shown.length === 0 ? stage.clearGround : groundMaterial(shown),
           },
