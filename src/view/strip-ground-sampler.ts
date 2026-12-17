@@ -1,24 +1,44 @@
 import { linearToRgb555, rgb555LinearChannel } from '../image/image-filter.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import type { StripGround, StripStationTarget } from '../course/strip-ground.js';
+import { pixelCentre } from './display-scale.js';
 
 export interface StripRenderMetrics {
   activeStrips: number;
   outputPixels: number;
 }
+/**
+ * The laterals along a run of pixels, linear in their centres: pixel `i`'s is `(times × pixelCentre(first + i, k) −
+ * minus) / over` (`lateralAt`), so it only grows or only shrinks along the run.
+ */
+export interface PixelLaterals {
+  readonly first: number;
+  readonly k: number;
+  readonly times: number;
+  readonly minus: number;
+  readonly over: number;
+}
+
+/** Pixel `i`'s lateral on `line`. */
+export const lateralAt = (line: PixelLaterals, i: number) =>
+  (line.times * pixelCentre(line.first + i, line.k) - line.minus) / line.over;
+
+/** The one lateral `l` at every pixel. */
+export const pointLaterals = (l: number): PixelLaterals => ({ first: 0, k: 1, times: 0, minus: -l, over: 1 });
+
 export interface StripGroundReader {
   /**
    * Write `count` pixels from `offset`, each the color of the Strip containing its point: route station `s`, `depth`
-   * metres ahead of the camera, and lateral `laterals[i]` for pixel `i`. Its opaque pixels within `shade`, ascending
-   * disjoint `[start, end)` pixel pairs counted from `offset`, are written at half brightness; transparent pixels stay
-   * unwritten.
+   * metres ahead of the camera, and pixel `i`'s lateral on `laterals` (`lateralAt`). Its opaque pixels within `shade`,
+   * ascending disjoint `[start, end)` pixel pairs counted from `offset`, are written at half brightness; transparent
+   * pixels stay unwritten.
    */
   sampleSpan(
     pixels: Uint16Array,
     offset: number,
     count: number,
     s: number,
-    laterals: Float64Array,
+    laterals: PixelLaterals,
     depth: number,
     stats: StripRenderMetrics,
     shade?: readonly number[],
@@ -71,6 +91,40 @@ function spanAt(station: StripStationTarget, l: number, k: number): number {
 }
 
 /**
+ * The pixel after `x`'s run in span `k` of `station`, at most `count`, pixel `i` at lateral `lateralAt(line, i) +
+ * origin`, which grows along the run when `grows`, else shrinks: the first pixel whose lateral leaves the span, found
+ * where the line meets the span's edge and settled by `spanAt`'s comparison.
+ */
+function spanRunEnd(
+  station: StripStationTarget,
+  k: number,
+  line: PixelLaterals,
+  origin: number,
+  grows: boolean,
+  x: number,
+  count: number,
+): number {
+  // The edge the run leaves the span by: its right one where the laterals grow, else its left one.
+  const edge = grows
+    ? k + 1 < station.count
+      ? station.edges[k + 1]!
+      : Infinity
+    : k > 0
+      ? station.edges[k]!
+      : -Infinity;
+  if (!Number.isFinite(edge)) return count;
+  const stays = (i: number) => {
+    const l = lateralAt(line, i) + origin;
+    return grows ? l < edge : l >= edge;
+  };
+  const meets = (((edge - origin) * line.over + line.minus) / line.times) * line.k - 0.5 - line.first;
+  let end = Number.isFinite(meets) ? Math.max(x + 1, Math.min(count, Math.ceil(meets))) : count;
+  while (end > x + 1 && !stays(end - 1)) end--;
+  while (end < count && stays(end)) end++;
+  return end;
+}
+
+/**
  * The one ground read: every pixel takes the color of the Strip containing its point, the resolved Strips at its station
  * read at its lateral, and nothing is averaged. Within a change of sky, of share `shareAt(s)` at the row's route
  * station, a ground with color pairs mixes its old colors' point and its new colors' in linear light by that share. A
@@ -118,7 +172,7 @@ export function createStripGroundSampler(
     offset: number,
     count: number,
     s: number,
-    laterals: Float64Array,
+    laterals: PixelLaterals,
     stats: StripRenderMetrics,
     shade: readonly number[],
   ) => {
@@ -133,22 +187,35 @@ export function createStripGroundSampler(
       old.reader.readStation(at, from);
       stats.activeStrips = Math.max(stats.activeStrips, from.active);
     }
-    const origin = span.lateralOrigin;
+    // Each run of pixels in one span of each ground is one color.
+    const origin = span.lateralOrigin,
+      grows = laterals.times / laterals.over > 0;
     let k = 0,
       j = 0,
       band = 0;
-    for (let x = 0; x < count; x++) {
-      const l = laterals[x]! + origin;
+    for (let x = 0; x < count;) {
+      const l = lateralAt(laterals, x) + origin;
       k = spanAt(to, l, k);
+      let end = spanRunEnd(to, k, laterals, origin, grows, x, count);
       let color = to.colors[k]!;
       if (old) {
         j = spanAt(from, l, j);
+        end = Math.min(end, spanRunEnd(from, j, laterals, origin, grows, x, count));
         color = mix(from.colors[j]!, color, p);
       }
-      if (color === TRANSPARENT) continue;
-      while (band < shade.length && shade[band + 1]! <= x) band += 2;
-      pixels[offset + x] = band < shade.length && shade[band]! <= x ? halveRgb555(color) : color;
-      stats.outputPixels++;
+      if (color !== TRANSPARENT) {
+        const dark = halveRgb555(color);
+        // The run in pieces by `shade`, its bands at half brightness.
+        for (let i = x; i < end;) {
+          while (band < shade.length && shade[band + 1]! <= i) band += 2;
+          const shaded = band < shade.length && shade[band]! <= i;
+          const next = band < shade.length ? Math.min(end, shaded ? shade[band + 1]! : shade[band]!) : end;
+          pixels.fill(shaded ? dark : color, offset + i, offset + next);
+          i = next;
+        }
+        stats.outputPixels += end - x;
+      }
+      x = end;
     }
   };
   return Object.freeze({
@@ -157,7 +224,7 @@ export function createStripGroundSampler(
       offset: number,
       count: number,
       s: number,
-      laterals: Float64Array,
+      laterals: PixelLaterals,
       depth: number,
       stats: StripRenderMetrics,
       shade: readonly number[] = NO_SHADE,

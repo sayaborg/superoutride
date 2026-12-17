@@ -6,7 +6,7 @@ import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
 import { SoftwareSurface, UNWRITTEN } from './software-surface.js';
-import { pixelAt, pixelCentre, sceneFineness } from './display-scale.js';
+import { pixelAt, sceneFineness } from './display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from './sprite.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import { generateTerrainLines, createTerrainWorkspace, type TerrainRenderParameters } from './terrain-line.js';
@@ -116,14 +116,14 @@ export function createRenderWorkspace() {
   return {
     terrain: createTerrainWorkspace(),
     strips: createStripRenderMetrics(),
-    /** A ground row's pixels' laterals. */
-    laterals: new Float64Array(0),
+    /** A ground row's pixels' laterals: `(2 × pixelCentre(x) − (xGroundL + xGroundR)) / (xGroundR − xGroundL)`. */
+    laterals: { first: 0, k: 1, times: 2, minus: 0, over: 1 },
     /** Each frame's walls within the visible interval and the x of each one's last column. */
     walls: [] as RouteWall[],
     wallX: [] as number[],
     wall: {
       column: new Uint16Array(0),
-      heights: new Float64Array(0),
+      heights: { first: 0, k: 1, times: -1, minus: 0, over: 1 },
       strips: createStripRenderMetrics(),
       wallPixels: 0,
     } as WallWorkspace,
@@ -469,8 +469,8 @@ export function renderDriving(
   // The pictures at the player's depth or beyond join the terrain merge; the nearer ones follow the player.
   let nearSprites = sprites.length;
   if (playerProjection) while (nearSprites > 0 && sprites[nearSprites - 1]!.d < playerProjection.depth) nearSprites--;
-  if (workspace.laterals.length < target.width) workspace.laterals = new Float64Array(target.width);
   const laterals = workspace.laterals;
+  laterals.k = k;
   let lineIndex = 0,
     spriteIndex = 0;
   mergeTerrainAndSprites(
@@ -480,9 +480,8 @@ export function renderDriving(
       passWindows(line.d, false);
       // Each pixel reads the lateral of its logical centre on the row's affine map: l = -1 and 1 at the row's two
       // projected points.
-      const sum = line.xGroundL + line.xGroundR,
-        span = line.xGroundR - line.xGroundL;
-      for (let x = 0; x < target.width; x++) laterals[x] = (2 * pixelCentre(x, k) - sum) / span;
+      laterals.minus = line.xGroundL + line.xGroundR;
+      laterals.over = line.xGroundR - line.xGroundL;
       const before = stripStats.outputPixels;
       ground.sampleSpan(
         target.pixels,
