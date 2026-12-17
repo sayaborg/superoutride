@@ -124,8 +124,9 @@ export function createPuffs(
     const { world } = scene;
     const { s, l, inDomain } = world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
     if (!inDomain || !scene.runtime.window.at(s)) return;
-    const drawn = color ?? scene.groundColor(s, l);
-    if (drawn < 0) return;
+    const ground = color === null ? scene.groundColor(s, l) : -1;
+    if (color === null && ground < 0) return;
+    const drawn = color ?? towardWhite(ground, document.groundTowardWhite);
     const routeHeading = world.coordinates.toWorld(s, l, sample).heading;
     const puff = live.length < PUFF_LIMIT ? (pool.pop() ?? createPuff()) : live.shift()!;
     puff.s = s;
@@ -317,6 +318,19 @@ export function createPuffs(
       return sprites;
     },
   });
+}
+
+/**
+ * The RGB555 color `rgb555` taken the share `m` of the way to white, channel by channel: `c + (31 − c) m`, rounded. Its
+ * hue stays; it grows lighter and paler, as fine flying grains scatter light.
+ */
+function towardWhite(rgb555: number, m: number): number {
+  let out = 0;
+  for (const shift of [10, 5, 0]) {
+    const c = (rgb555 >> shift) & 31;
+    out |= Math.round(c + (31 - c) * m) << shift;
+  }
+  return out;
 }
 
 /** A kind's air: still air holds it over its response and pulls it toward its settling speed. */

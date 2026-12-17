@@ -383,7 +383,9 @@ synthesis's sample rates (`SYNTHESIS_RATE_DOMAIN`, 44100 to 192000 Hz, author va
 
 The [puff document](../content/puffs/default.json) holds the [puffs](puffs.md)' values. None has a measured
 basis: they are the implementer's provisional values, for K to set with DEV's PUFFS group and adopt by its export
-(仮の値、K が DEV の PUFFS で決める). Per kind (a color as `0xRRGGBB` before its RGB555 rounding):
+(仮の値、K が DEV の PUFFS で決める). Flying ground goes halfway toward white, `groundTowardWhite` 0.5: dust over grass
+then reads as a pale green against the grass, its hue kept. Per kind (a color as `0xRRGGBB` before its RGB555
+rounding):
 
 | Kind  | `releaseDegrees` | `responseSeconds` | `riseMps` | `startDiameterMeters` | `growthMps` | `lifeSeconds` | `particles` | `dotTexels` | `color`  |
 | ----- | ---------------- | ----------------- | --------- | --------------------- | ----------- | ------------- | ----------- | ----------- | -------- |

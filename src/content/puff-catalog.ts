@@ -23,7 +23,7 @@ import { admitSingleDocument, type DocumentSource } from './document-catalog.js'
 /** The single puff document's identifier: its file name and manifest ID. */
 export const PUFFS_ID = 'default';
 export const PUFFS_FORMAT = 'superoutride.puffs';
-export const PUFFS_VERSION = 3;
+export const PUFFS_VERSION = 4;
 
 /** How every puff of a kind moves, grows and ends ([Puffs](../../docs/puffs.md#flight)). */
 export interface PuffMotion {
@@ -77,12 +77,15 @@ export const PUFF_EVENTS = ['exhaust'] as const;
 export type PuffEvent = (typeof PUFF_EVENTS)[number];
 
 /**
- * The `superoutride.puffs` document, what the DEV export saves: the kinds; per surface material, null for hard ground
- * or what its soft ground throws; what each touching side throws where the ground is hard; and what each event throws.
+ * The `superoutride.puffs` document, what the DEV export saves: how far flying ground's color goes toward white; the
+ * kinds; per surface material, null for hard ground or what its soft ground throws; what each touching side throws where
+ * the ground is hard; and what each event throws.
  */
 export interface PuffDocument {
   readonly format: typeof PUFFS_FORMAT;
   readonly version: typeof PUFFS_VERSION;
+  /** The share of the way from the ground's drawn color to white that flying ground takes: [0, 1]. */
+  readonly groundTowardWhite: number;
   readonly kinds: Readonly<Record<string, PuffKindRecord>>;
   readonly surfaces: Readonly<Record<string, PuffThrowRecord | null>>;
   readonly sides: Readonly<Record<PuffSide, PuffThrowRecord>>;
@@ -128,6 +131,12 @@ export function checkPuffLook(look: PuffLook): void {
       throw new DefinitionDomainError(field, `${field} must be an integer >= 1`);
 }
 
+/** The one check of how far flying ground's color goes toward white, which admission and DEV share: [0, 1]. */
+export function checkPuffTowardWhite(value: number): void {
+  if (!(value >= 0 && value <= 1))
+    throw new DefinitionDomainError('groundTowardWhite', 'groundTowardWhite must lie in [0, 1]');
+}
+
 /** The one check of a work per puff, which admission and DEV share: positive and finite. */
 export function checkPuffWork(record: Pick<PuffThrowRecord, 'joulesPerPuff'>): void {
   const { joulesPerPuff } = record;
@@ -149,7 +158,7 @@ export function compilePuffDocument(
   return admit(path, () => {
     const v = readDocument(
       value,
-      ['format', 'version', 'kinds', 'surfaces', 'sides', 'events'],
+      ['format', 'version', 'groundTowardWhite', 'kinds', 'surfaces', 'sides', 'events'],
       PUFFS_FORMAT,
       PUFFS_VERSION,
     );
@@ -216,9 +225,12 @@ export function compilePuffDocument(
         return [event, { kind: kindAt(readRecord(eventRecords[event], at, ['kind']), at, true) }];
       }),
     );
+    const groundTowardWhite = readNumber(v.groundTowardWhite, '/groundTowardWhite');
+    admitDomain(() => checkPuffTowardWhite(groundTowardWhite));
     const source = deepFreeze({
       format: PUFFS_FORMAT,
       version: PUFFS_VERSION,
+      groundTowardWhite,
       kinds,
       surfaces,
       sides,

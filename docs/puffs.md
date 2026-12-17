@@ -6,10 +6,10 @@ takes (a puff's and a knocked object's), the puffs' colors and pictures, and the
 
 ## Puff document
 
-`content/puffs/default.json` is the one `superoutride.puffs` version 3 document (manifest kind `puffs`, ID `default`):
+`content/puffs/default.json` is the one `superoutride.puffs` version 4 document (manifest kind `puffs`, ID `default`):
 
 ```text
-{format, version,
+{format, version, groundTowardWhite,
  kinds:    {<kind>: {releaseDegrees, responseSeconds, riseMps, startDiameterMeters, growthMps, lifeSeconds,
                      particles, dotTexels, color?}, ...},
  surfaces: {<material ID>: null | {kind, joulesPerPuff}, ...},
@@ -29,7 +29,8 @@ one surface record and no other material has one: null for hard ground, which no
 `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` spray. `sides` says what each touching side throws where the
 ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
 each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
-has one. One function checks a kind's six motion values, one its `particles` and `dotTexels` and one a work per puff;
+has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)). One
+function checks it, one a kind's six motion values, one its `particles` and `dotTexels` and one a work per puff;
 admission and DEV use them. An unknown kind or material is an `unresolved_reference`. The build delivers the document
 as authored, and the game loads it and bakes every kind's pictures from it once, at startup ([Pictures](#pictures)).
 
@@ -127,9 +128,12 @@ meets it standing again.
 
 ## Color
 
-What flies is the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
-leaves: the color the ground is drawn in there, read as the ground sampler reads its Strips at the camera's own depth,
-so a ground darkening far away gives its near color; where the ground is transparent nothing is thrown. Smoke, sparks
+What flies takes the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
+leaves taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter
+light and look paler than the ground they leave, so dust over grass stays seen. Each RGB555 channel `c` (0–31) becomes
+`round(c + (31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in
+there, read as the ground sampler reads its Strips at the camera's own depth, so a ground darkening far away gives its
+near color; where the ground is transparent nothing is thrown. Smoke, sparks
 and a flame take their kind's own `color`. A material comes from the ground's color ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), so a
 color gives a material, which gives what flies and its color.
 
@@ -154,8 +158,8 @@ step and draw them in the frames they render, checking the limit and that a repl
 
 ## DEV
 
-With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: a
-kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
+With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: how far
+flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
 and work per puff and the exhaust's kind, under the same checks as admission. A changed kind's pictures are baked anew from it. A puff keeps its kind's values as they
 were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
 

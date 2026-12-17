@@ -1,6 +1,7 @@
 import {
   checkPuffLook,
   checkPuffMotion,
+  checkPuffTowardWhite,
   checkPuffWork,
   PUFF_SIDES,
   type CompiledPuffs,
@@ -38,11 +39,12 @@ const rgb555Of = (hex: string) => {
 };
 
 /**
- * DEV's PUFFS group, the puff document's values as number fields, choices and a color: a chosen kind's six motion
+ * DEV's PUFFS group, the puff document's values as number fields, choices and a color: how far flying ground's color
+ * goes toward white; a chosen kind's six motion
  * values, its particles and dot size and its own color (a kind without one takes the ground's); a chosen surface, hard
  * or the kind its soft ground throws and its work per puff; a chosen touching side's kind and work per puff; and the
- * exhaust's kind. A changed kind's pictures are baked anew from it. `checkPuffMotion`, `checkPuffLook` and
- * `checkPuffWork` are the values' one check; the ground throws only kinds without a color of their
+ * exhaust's kind. A changed kind's pictures are baked anew from it. `checkPuffTowardWhite`, `checkPuffMotion`,
+ * `checkPuffLook` and `checkPuffWork` are the values' one check; the ground throws only kinds without a color of their
  * own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The group starts from,
  * and its reset returns to, the delivered document; `read` returns the same object until a value changes. A change
  * applies to the puffs thrown after it.
@@ -186,11 +188,29 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     exhaust.value = current.events.exhaust.kind;
   };
 
+  // How far flying ground's color goes toward white.
+  const white = input('Ground toward white', 'number');
+  listen(white, 'change', () => {
+    const value = Number(white.value);
+    try {
+      checkPuffTowardWhite(value);
+    } catch {
+      // The value check refused it: keep the previous value.
+      white.value = String(current.groundTowardWhite);
+      return;
+    }
+    current = { ...current, groundTowardWhite: value };
+  });
+  const showWhite = () => {
+    white.value = String(current.groundTowardWhite);
+  };
+
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.className = 'selector-button';
   reset.textContent = 'Reset PUFFS to defaults';
   const showAll = () => {
+    showWhite();
     showKind();
     showSurface();
     showSide();
@@ -207,6 +227,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   fieldset.replaceChildren(
     legend,
     note,
+    labelled('Ground toward white', white, ''),
     kindChoice,
     ...kindInputs.map(({ row }) => row),
     colorRow,
