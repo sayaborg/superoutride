@@ -71,13 +71,14 @@ test("a row's entry is its kind's and variant's, by its stripe", () => {
   assert.deepEqual([rowEntry(6, 1, true, 3), rowEntry(20, 1, false, 3), rowEntry(20, 1, false, 5)], [7, 32, 33]);
 });
 
-test("a stage's palettes are the road layers', with STARTING RUN's town, its stage's entry 31 and sky's sets", () => {
+test("a stage's palettes are the road layers', with STARTING RUN's town, its stage's entries 31 to 36 and sky's sets", () => {
   const main = new Uint8Array(0x140000);
   const { put, long } = writer(main);
   put(0x176a, [0x41f9, 0x0011, 0x8880]);
   put(0xb8fa, [0x41f9, 0x0007, 0x3000]);
   put(0xb924, [0x41f9, 0x0007, 0x4440]);
   put(0xb93e, [0x41f9, 0x0007, 0x5880]);
+  put(0xb94a, [0x7005, 0x2750, 0x0800, 0x26d8]);
   put(0xb8de, [0x41fa, 0xba08 - 0xb8e0]);
   put(0xb97e, [0x41fa, 0xba20 - 0xb980]);
   put(0x118880 + 32 * 40 + 2 * 8, [0x1230]);
@@ -87,6 +88,7 @@ test("a stage's palettes are the road layers', with STARTING RUN's town, its sta
   long(0xba08 + 4, 0x30000);
   long(0x30000 + 6, 0x31000);
   put(0x31000, [0x7770]);
+  put(0x31000 + 28 * 2 + 2 * 13, [0x7771]); // entry 33, pen 13: its set's third row's
   long(0xba20 + 8 + 4, 0x32000);
   put(0x32000 + 32 * 2, [0x8880]); // stage 1's sky, set 0, entry 27
   put(0x32000 + 0xc0 * 15 + 32 * 2, [0x9990]); // set 15
@@ -94,5 +96,6 @@ test("a stage's palettes are the road layers', with STARTING RUN's town, its sta
   assert.equal(l0[40][8], rgb555Of(0x1230));
   assert.deepEqual([l0[3][0], l1[3][0]], [rgb555Of(0x4440), rgb555Of(0x5550)]);
   assert.deepEqual([l0[31][0], stagePalettes(main, 0)[0][31][0]], [rgb555Of(0x7770), rgb555Of(0x6660)]);
+  assert.deepEqual([l0[33][13], l1[33][13]], [rgb555Of(0x7771), rgb555Of(0x7771)]);
   assert.deepEqual([l1[27][0], stagePalettes(main, 1, 15)[1][27][0]], [rgb555Of(0x8880), rgb555Of(0x9990)]);
 });

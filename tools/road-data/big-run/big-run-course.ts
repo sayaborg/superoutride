@@ -41,6 +41,7 @@ import {
   nearestLine,
   rowEntry,
   SKY_ENTRIES,
+  roadColourSteps,
   skyChangeAt,
   stagePalettes,
   STRIPE_PERIOD,
@@ -71,7 +72,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 20;
+export const BIG_RUN_CONVERSION_VERSION = 21;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -393,6 +394,9 @@ export function bigRunCourses(set: RomSet) {
     const profiles = [bigRunProfile(road1.profile, end), bigRunProfile(road2.profile, end)] as const;
     // A road's palette, its layer's (road 1 the first road CPU's), by its stage and sky's set.
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
+    // Its road colors as its colour changes lay them along it, a step each round of its entries, at FADE_KMH.
+    const colourSteps = roadColourSteps(main, stage, (FADE_KMH / 3.6) * (TICK_SECONDS / metres), end);
+    const paletteAt = (p: number) => colourSteps.filter((step) => step.at <= p).at(-1)?.palettes ?? palettes[0];
     // Its objects up to its end: those the program draws where their records put them; the others (`notLaid`) are not
     // placed (counted).
     const objects = bigRunObjects(main, stage).filter((o) => o.position < end);
@@ -447,7 +451,7 @@ export function bigRunCourses(set: RomSet) {
         (own = courseHeights(on, held, end, metres, f, [profiles[0].profile, profiles[1].profile]))
       ),
       cuts: town0 ? [town0] : [],
-      colorChanges: [],
+      colorChanges: colourSteps.map((step) => step.at),
       rightAngles: [],
       acrossKinds: new Set(),
       stripePeriod: STRIPE_PERIOD,
@@ -457,7 +461,7 @@ export function bigRunCourses(set: RomSet) {
       runsOf: (road, r, p) => {
         const t = inTown(p);
         const line = nearestLine(programOf(road), road, r.kind, r.variant, t);
-        const palette: LayerPalette = palettes[0][road - 1]!;
+        const palette: LayerPalette = paletteAt(p)[road - 1]!;
         const runs = paintedRuns(lineRuns(rom, line));
         const one = runs.filter((x) => x.pen !== null).length === 1;
         const colorsOf = (run: (typeof runs)[number]) =>

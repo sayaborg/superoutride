@@ -161,11 +161,19 @@ notes](research/big-run.md#its-road-across)).
   positions (R1 0xD2C, R2 0xD00: eight stripes, 165, 45, 30 and 15 positions twice): a town's row its variant's four
   entries on (4 × variant + stripe); a desert's 31 on by its variant, and the next where its stripe's bit 2 is set; a
   river's (kind 2) its line's other half, in entry 40 where its variant is 0 and in 32 else.
-- **Its palettes.** Each road layer's palette is the road layers' (M 0x176A, to both), its entries 1 to 24 STARTING
-  RUN's, which no later stage replaces: the first layer's, road 1's (its colors from 0x9E000, MAME's description), from
-  M 0xB924, and the second's, road 2's (from 0x9D800), from M 0xB8FA; entry 31 its stage's (M 0xB93E, 0xB8DE) and
-  the sky's entries 25 to 30 its stage's first set of 16 (M 0xB97E), which fade to its last as a position passes its
-  stage's (M 0xBC66 to 0xBCD6): STARTING RUN's from dawn to day after 20,000 and SPECIAL STAGE 2's to dusk after 360,000.
+- **Its palettes.** Each road layer's palette is the road layers' (M 0x176A, to both) as its stage loads it: its entries
+  1 to 24 STARTING RUN's town's, 12 pens each, the first layer's, road 1's (its colors from 0x9E000, MAME's
+  description), from M 0xB924, and the second's, road 2's (from 0x9D800), from M 0xB8FA; its entries 31 to 36, 14 pens
+  each in both, its stage's first colour record's set's first six rows (M 0xB8DE); and the sky's entries 25 to 30 its
+  stage's first set of 16 (M 0xB97E), which fade to its last as a position passes its stage's (M 0xBC66 to 0xBCD6):
+  STARTING RUN's from dawn to day after 20,000 and SPECIAL STAGE 2's to dusk after 360,000.
+- **Its colour changes.** Along its stage, a tick at a time, the main program lays rows of colors over both layers
+  (`roadColourSteps`; [research notes](research/big-run.md#its-road-across)): each of its stage's colour records (M
+  0xBA08), from the position it gives, its set's nine sets of entries 31 to 36 in turn, two rows a tick (the first
+  record from its second set); in STARTING RUN from 15,000 the town's eight more sets of entries 1 to 24, two rows a tick,
+  as its sky turns to day; and in STARTING RUN from 128,000, and again from 155,000, four rows of 8 pens over road 1's
+  entry 31, one each eighth tick. So STARTING RUN's desert turns to its bridge's planks and water by 169,000 and SPECIAL
+  STAGE 4's savanna is green from its start. The sprites' colors some stages turn by the clock are not the road's.
 
 ## Its camera
 
@@ -191,9 +199,11 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   road's lane, b on the left road and e on the right where the roads part, as CISCO HEAT's
   ([its lanes](cisco-heat-road-data.md#its-conversion), CHF-9).
 - **Its pictures.** Each road's picture across, its nearest line's runs, is laid at its centre, cut where either road's
-  picture changes: road 2's clear runs first, road 1's picture over them, then road 2's own, as MAME draws the second
+  picture or its colors change: road 2's clear runs first, road 1's picture over them, then road 2's own, as MAME draws the second
   road layer over the first at one priority. Each run's colors are its stripes' over 510 positions, the most common laid
-  over the whole and the others repeated, in its layer's palette as its stage loads it; a part's ends are the next
+  over the whole and the others repeated, in its layer's palette as its colour changes leave it there, a step each round
+  of the entries a change lays, where the car stands the tick after at `FADE_KMH`, 200 km/h (as its sky's fade); a
+  part's ends are the next
   part's own, and what is left after a repeat lies on at its period as written, so that no two parts overlap. A picture's most common inner run
   across, its stripes and its ground, is laid beneath each stretch of its inner runs, and each other inner run over it
   only where it differs: its ground where that differs, and its stripes' parts that differ, or its own colors where those
