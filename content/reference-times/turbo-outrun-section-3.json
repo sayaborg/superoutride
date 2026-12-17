@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "7f6b559c003110ceee610d6ef933c3ced41d0923a60b394f943c438332079523",
+  "courseBuildSha256": "d18c96cda1fb370f9c543259e7d5e71b6fc0b79e23b15300fa1696b721607c02",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -10,8 +10,8 @@
       "initialSeconds": 61.7950630869575,
       "after": [
         ["miami-CP", [55.542256198415274]],
-        ["new-orleans-CP", [59.58831064001605]],
-        ["san-antonio-CP", [59.30619031557532]]
+        ["new-orleans-CP", [63.189848354750424]],
+        ["san-antonio-CP", [60.5156388442]]
       ]
     },
     {
@@ -20,8 +20,8 @@
       "initialSeconds": 61.614126055792084,
       "after": [
         ["miami-CP", [55.681791484433035]],
-        ["new-orleans-CP", [58.38166963934553]],
-        ["san-antonio-CP", [59.75891139604755]]
+        ["new-orleans-CP", [62.64794518956741]],
+        ["san-antonio-CP", [61.02156436877766]]
       ]
     },
     {
@@ -30,8 +30,8 @@
       "initialSeconds": 61.952687863389656,
       "after": [
         ["miami-CP", [56.105612613694234]],
-        ["new-orleans-CP", [59.62801736359134]],
-        ["san-antonio-CP", [59.47542649021912]]
+        ["new-orleans-CP", [62.88250347542379]],
+        ["san-antonio-CP", [60.95726764748238]]
       ]
     },
     {
@@ -40,8 +40,8 @@
       "initialSeconds": 61.940812925758294,
       "after": [
         ["miami-CP", [56.265423299377744]],
-        ["new-orleans-CP", [59.65632660783423]],
-        ["san-antonio-CP", [59.77044431247978]]
+        ["new-orleans-CP", [63.40805294798044]],
+        ["san-antonio-CP", [60.636149439035535]]
       ]
     },
     {
@@ -50,8 +50,8 @@
       "initialSeconds": 60.20515540542113,
       "after": [
         ["miami-CP", [51.08628009670796]],
-        ["new-orleans-CP", [55.074821854309405]],
-        ["san-antonio-CP", [58.03148925732813]]
+        ["new-orleans-CP", [56.82530122254552]],
+        ["san-antonio-CP", [58.6501110511129]]
       ]
     }
   ]

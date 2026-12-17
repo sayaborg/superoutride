@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "9c488d8ce1cf42416d880b633039c552a24086fad4b84fc32a3bcb63045299de",
+  "courseBuildSha256": "458333526c246cdf54d3ff16e6c44fb3678da4ede4b009d676a02129a6ec8847",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -10,8 +10,8 @@
       "initialSeconds": 73.1564906379044,
       "after": [
         ["oklahoma-city-CP", [57.28471470170146]],
-        ["denver-CP", [61.190713001822246]],
-        ["grand-canyon-CP", [52.84367167222695]]
+        ["denver-CP", [63.12280074170272]],
+        ["grand-canyon-CP", [52.971738175961065]]
       ]
     },
     {
@@ -20,8 +20,8 @@
       "initialSeconds": 81.01867673742397,
       "after": [
         ["oklahoma-city-CP", [55.71438941602362]],
-        ["denver-CP", [71.86209710470763]],
-        ["grand-canyon-CP", [53.511531260880616]]
+        ["denver-CP", [73.06176589543298]],
+        ["grand-canyon-CP", [53.564993417485056]]
       ]
     },
     {
@@ -30,8 +30,8 @@
       "initialSeconds": 70.53454003621634,
       "after": [
         ["oklahoma-city-CP", [56.64383842616735]],
-        ["denver-CP", [65.63917401591813]],
-        ["grand-canyon-CP", [53.86590634999297]]
+        ["denver-CP", [67.35992611642645]],
+        ["grand-canyon-CP", [53.84417641702976]]
       ]
     },
     {
@@ -40,8 +40,8 @@
       "initialSeconds": 72.87156078845916,
       "after": [
         ["oklahoma-city-CP", [56.967133917326066]],
-        ["denver-CP", [68.6080500793278]],
-        ["grand-canyon-CP", [55.21820626949301]]
+        ["denver-CP", [64.11763619414245]],
+        ["grand-canyon-CP", [53.843065577364314]]
       ]
     },
     {
@@ -50,8 +50,8 @@
       "initialSeconds": 77.89149831646479,
       "after": [
         ["oklahoma-city-CP", [51.51112833645722]],
-        ["denver-CP", [67.20355168919724]],
-        ["grand-canyon-CP", [48.04196537209003]]
+        ["denver-CP", [68.84977829359647]],
+        ["grand-canyon-CP", [48.262818894702946]]
       ]
     }
   ]
