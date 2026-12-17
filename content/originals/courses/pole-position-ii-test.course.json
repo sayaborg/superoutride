@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "TEST",
   "entry": "test-1",
   "maxLaps": 4,
@@ -1661,6 +1661,7 @@
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -2266,6 +2267,7 @@
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

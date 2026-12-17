@@ -39,7 +39,7 @@ export async function prepareRun(
 ) {
   const { vehicles, driving, materials } = catalog;
   const configuration = compileRunConfiguration(request, course, runClass, catalog, initialSpeed);
-  const demand = runDemand(configuration, runClass);
+  const demand = runDemand(configuration, runClass, course);
   const measured = content.manifest.files.some((file) => file.kind === 'racing-line');
   if (!measured && demand.budgets) throw new RangeError('Without measured products a run has no time limit');
   const loadEntryVehicle = async (id: string): Promise<EntryVehicle & { readonly sha256: string }> => {

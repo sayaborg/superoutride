@@ -53,6 +53,7 @@ import { countSafetyNet, createSafetyNet, placeSafetyNet } from './safety-net.js
 import { createBarrierContacts } from './barrier-contacts.js';
 import { AFTERFIRE_SALT, vehicleWord } from './seed-mix.js';
 import { createRoadsideObjects, type KnockedObjectObservation } from './object-contacts.js';
+import { createCrossingCars, type CrossingCarObservation } from './crossing-cars.js';
 import type { createRouteRuntime } from './route-runtime.js';
 import { gridRouteS, routeSectionS } from '../course/course-route.js';
 import { nextParting } from './next-parting.js';
@@ -361,6 +362,17 @@ export function createCourseRace(options: {
     faces: contactFaces,
     step: SIM_DT,
     log: contactLog,
+  });
+  // Crossing cars meet every present vehicle as vehicles meet each other.
+  const crossingCars = createCrossingCars({
+    route: runtime.window,
+    coordinates: runtime.readers.coordinates,
+    height: runtime.readers.height,
+    extent: runtime.readers.extent,
+    faces: contactFaces,
+    step: SIM_DT,
+    log: contactLog,
+    vehicleOf: options.setup.crossingVehicleOf,
   });
   // Placement and the drivers' lane decisions read the present vehicles.
   const placement = createVehiclePlacement({ window: runtime.window, laneField, roadsideObjects, bodies });
@@ -856,6 +868,7 @@ export function createCourseRace(options: {
     visibleTraffic.length = 0;
     for (const vehicle of traffic)
       if (runtime.window.at(vehicle.vehicle.course.s)) visibleTraffic.push(vehicle.observation);
+    crossingCars.observe();
   };
   const observed: {
     readonly player: CompetitorObservation;
@@ -864,11 +877,14 @@ export function createCourseRace(options: {
     readonly traffic: readonly CompetitorObservation[];
     /** The movable objects knocked so far, flying or landed, in the order they were knocked. */
     readonly knocked: readonly KnockedObjectObservation[];
+    /** The crossing cars standing or crossing in the resident window. */
+    readonly crossings: readonly CrossingCarObservation[];
   } = {
     player: playerObservation,
     rivals: visible,
     traffic: visibleTraffic,
     knocked: roadsideObjects.knocked,
+    crossings: crossingCars.observe(),
   };
   publish();
   // Borrowed fixed-step observation: whether the step recovered the player and the ids of the vehicles a wall or course
@@ -960,6 +976,7 @@ export function createCourseRace(options: {
       if (!pushedIds.includes(body.id)) pushedIds.push(body.id);
     });
     roadsideObjects.contacts(bodies);
+    crossingCars.contacts(bodies);
     for (const body of bodies)
       if (contactStarts.has(body.id))
         beginContactResponse(body.actor.contactResponse, body.vehicle, (sequence) =>
@@ -987,6 +1004,7 @@ export function createCourseRace(options: {
     // Only a running step counts: READY holds the field, and after the run ends nothing counts.
     for (const body of bodies) safetyNet(body, stepStart !== null);
     roadsideObjects.advance();
+    crossingCars.advance();
     for (const body of activeBodies) {
       minS = Math.min(minS, body.vehicle.course.s);
       maxS = Math.max(maxS, body.vehicle.course.s);

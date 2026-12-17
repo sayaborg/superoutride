@@ -35,7 +35,7 @@ CourseDocument {
 }
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
-  boundaries, strips, walls, sprites, environments, weather, gates
+  boundaries, strips, walls, sprites, crossings, environments, weather, gates
 }
 ```
 
@@ -386,6 +386,27 @@ a knocked piece; started level, it is carried at its speeds at its height over t
 leaves the resident Route the object is gone, and the next occurrence of its Section meets it standing. The race
 publishes it with the knocked pieces.
 
+### Crossing cars
+
+Section `crossings` is an array (empty when the Section has none) of `{vehicle, palette, at, lateral, to, near}`: a car
+that crosses the road by itself (Stage MO-3, K, 2026-12-17: what moves is a car or a point). `vehicle` is a vehicle's ID
+and `palette` one of its sprite set's colors, `at` its Section position and `lateral` its native lateral (metres, right
+positive, within `lateralMeters`, as `to`); `near` is a movable object's start (`{meters, along, across, up}`,
+[Roadside objects](#roadside-objects)) with `up` 0 (`invalid_numeric_domain` at `/near/up`) and `across` not 0 and
+towards `to` (`invalid_value` at `/near/across`). Compilation publishes each Section's crossings in station order, each
+`{vehicle, palette, s, l, to, meters, speedS, speedL}`.
+
+The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then in
+the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past where it
+is) it sets off at its speeds along and across, and in the step its lateral passes `to` it is gone. It faces the way
+its start drives it, against the road's heading where it is. It has no driver and meets no wall, limit, object or line;
+it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its vehicle's
+footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking the push
+as from a vehicle (its contact begins as a `vehicle` contact) and the car the opposite push, which changes its speeds.
+Once its occurrence leaves the resident Route it is gone, and the next occurrence of its Section meets it standing. The
+race publishes the standing and moving cars, each drawn as a vehicle is ([Browser](browser.md)); none is a competitor
+or traffic, and no driver sees one.
+
 ### Section gates and run settings
 
 Section `gates` is an array with these records. Every `at` uses the enclosing Section's Position, and a grid slot's
@@ -488,6 +509,7 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Section `spritePlacements` (expanded)                                    |              16384 | 21 × (200 + 20)/km × 2, rounded up; one sprite array, a repeat's too, may hold all of its Section's placements         |
 | Each Strip array `stripElements`                                         |               2048 | 21 × 30/km × 2, rounded up                                                                                             |
 | Section `walls` / each wall's Strips (`stripElements`)                   |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling          |
+| Section `crossings`                                                      |                 64 | Far more than an original's stage holds (CISCO HEAT's STAGE 3, two)                                                    |
 | Wall Strip heights `wallHeightMeters` (absolute)                         |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
 | `repeatCount`                                                            |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                    |
 | `repeatDepth` / `textCodeUnits`                                          |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                           |
@@ -782,7 +804,7 @@ surface-material document, the [document identity](#reference-times-and-clock) t
 `solidImages` holds the master `{width, height}`, in texels, of each solid sprite's image by name, the image
 dimensions its roadside objects take their shape from ([Roadside objects](#roadside-objects)).
 `buildSha256` hashes `{sourceSha256,materialsSha256,solidImages,compiler}`.
-The compiler is `superoutride.course-compiler` version 53, incorporating Link recipe v4, physical
+The compiler is `superoutride.course-compiler` version 55, incorporating Link recipe v4, physical
 recipe v9, image-source recipe v3 and appearance recipe v15. Source, material, solid image dimension or
 compiler/recipe changes invalidate dependent products.
 
@@ -1385,7 +1407,9 @@ than the player's, reused in the same order only after every one has been drawn,
 when its vehicle has no other. Each rival drives its own vehicle by the rival role. Each entry also carries its color.
 Resolving a run with rivals requires every rival's run vehicle; a missing one is a `RangeError`, never the player's
 vehicle. What a run needs is decided with its entries (`runDemand`): every other vehicle that may drive in it (class
-entries in RACE and traffic candidates) and the clock's time budgets; the browser loads exactly these.
+entries in RACE, traffic candidates and its course's [crossing cars](#crossing-cars)) and the clock's time budgets; the
+browser loads exactly these. Resolving a run on a course with crossing cars requires their run vehicles, as reference
+runs do too, and refuses a crossing whose palette its vehicle's sprite set does not declare (`RangeError`).
 The start speed is a resolved run setting: every competitor spawns at its grid slot moving at it along the
 road tangent. It is finite and may be negative; product runs and reference runs use 0. The run seed is a
 32-bit unsigned integer that run resolution takes with the configuration and checks; traffic derives from it. The

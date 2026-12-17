@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "TURBO OUTRUN SEC.3",
   "entry": "miami",
   "maxLaps": 1,
@@ -11247,6 +11247,7 @@
           "body": [{ "across": 0, "width": 4.766897, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -33728,6 +33729,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -66847,6 +66849,7 @@
           "body": [{ "across": 0, "width": 5.164138, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -109943,6 +109946,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -134441,6 +134445,7 @@
           "body": [{ "across": 0, "width": 0.794483, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -141185,6 +141190,7 @@
           "body": [{ "across": 0, "width": 8.342069, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },

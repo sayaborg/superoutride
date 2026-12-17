@@ -768,6 +768,7 @@ function sectionDocument(l: Laid, section: SectionInput): SectionDocument {
     strips,
     walls: [],
     sprites: sectionSprites(frame),
+    crossings: [],
     environments,
     weather: [],
     gates,

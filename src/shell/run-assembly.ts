@@ -38,7 +38,7 @@ import { drawVehicleLeanDebug } from './debug/vehicle-lean-debug.js';
 import type { loadSurfaceMaterials } from '../content/surface-material-catalog.js';
 import { compileRunConfiguration, type RunConfiguration } from '../race/run-configuration.js';
 import { aloneClass } from '../race/run-setup.js';
-import type { createRaceSprites } from '../view/race-sprites.js';
+import type { createRaceSprites, DrawnVehicle } from '../view/race-sprites.js';
 import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
 import { createPuffs } from '../view/puffs.js';
 import { createWeather } from '../view/weather.js';
@@ -460,6 +460,7 @@ async function assembleCourseRun(
   // Rivals and traffic are drawn and voiced by the same rules: one reused list of their observations per frame. Every
   // vehicle, the player included, casts its picture's shadow by one rule.
   const otherVehicles: CompetitorObservation[] = [];
+  const drawnVehicles: DrawnVehicle[] = [];
   const explosionSprites = createContactExplosionSprites(page.explosion);
   // The other vehicles' pictures and the puffs' and the weather's, reused frame to frame.
   const others: CourseSprite[] = [],
@@ -473,10 +474,12 @@ async function assembleCourseRun(
       playerAsOther = onlooker !== null;
     otherVehicles.length = 0;
     otherVehicles.push(...observations.rivals, ...observations.traffic);
+    // The crossing cars are drawn with them, neither voiced nor exploding.
+    drawnVehicles.length = 0;
+    if (playerAsOther) drawnVehicles.push(observations.player);
+    drawnVehicles.push(...otherVehicles, ...observations.crossings);
     others.length = 0;
-    others.push(
-      ...raceSprites(playerAsOther ? [observations.player, ...otherVehicles] : otherVehicles, camera, scene.world),
-    );
+    others.push(...raceSprites(drawnVehicles, camera, scene.world));
     puffSprites.length = 0;
     puffSprites.push(...puffs.sprites(scene.world.coordinates));
     puffSprites.push(...weather.sprites(camera, scene));

@@ -406,6 +406,7 @@ export function layCourse(options: {
               }),
             ),
         ),
+        crossings: [],
         environments: [
           { knot: [...options.skies].reverse().find((k) => k.s <= from)!, s: from },
           ...options.skies.filter((k) => k.s > from && k.s < to).map((knot) => ({ knot, s: knot.s })),

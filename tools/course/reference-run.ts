@@ -1,7 +1,7 @@
 import { routeSectionS } from '../../src/course/course-route.js';
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
-import type { RunVehicle } from '../../src/content/run-vehicle.js';
+import { createRunVehicle, type RunVehicle } from '../../src/content/run-vehicle.js';
 import {
   createPlannedDriverWorkspace,
   PLANNED_DRIVER,
@@ -81,7 +81,15 @@ export function runCourseReference(
     reference,
     catalog,
   );
-  const setup = resolveRunSetup(course, reference, configuration, REFERENCE_RUN.seed, vehicleConfiguration);
+  // The course's crossing cars drive in it as in every run.
+  const setup = resolveRunSetup(course, reference, configuration, REFERENCE_RUN.seed, vehicleConfiguration, null, {
+    vehicleOf: (vehicleId) => ({
+      vehicle: createRunVehicle(
+        catalog.vehicles.find((v) => v.compiledVehicle.id === vehicleId)!,
+        vehicleConfiguration.drivingDefinition,
+      ),
+    }),
+  });
   // The standard driver drives the player's vehicle alone (K, 2026-11-12), steering by the planned drivers' one rule.
   const race = createCourseRace({ setup, runtime: scene.runtime, playerSteering: PLANNED_DRIVER.steering });
   const { actor } = race.player;

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 66,
+  "version": 67,
   "name": "BRAZIL",
   "entry": "continental-circus-brazil-1",
   "maxLaps": 1,
@@ -8682,6 +8682,7 @@
           "body": [{ "across": 0, "width": 3.3, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -17316,6 +17317,7 @@
           "body": [{ "across": 0.92404, "width": 2.721208, "movable": null }]
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },
@@ -25834,6 +25836,7 @@
           "body": null
         }
       ],
+      "crossings": [],
       "environments": [
         {
           "at": { "joint": "c0", "offset": 0 },

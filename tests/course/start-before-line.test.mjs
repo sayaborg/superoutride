@@ -43,7 +43,7 @@ function circuit(start, climb = 0, lastTurn = 120) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
-    version: 66,
+    version: 67,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -92,6 +92,7 @@ function circuit(start, climb = 0, lastTurn = 120) {
       ],
       walls: [],
       sprites: [],
+      crossings: [],
       environments: [
         {
           at: { joint: `s${k}`, offset: 0 },

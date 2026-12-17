@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 66;
+export const COURSE_DOCUMENT_VERSION = 67;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -207,6 +207,20 @@ export interface NearStartDocument {
   readonly up: number;
 }
 
+/**
+ * A car that crosses the road by itself: vehicle `vehicle` in its sprite set's palette `palette`, standing at `at` on
+ * lateral `lateral` (m, right positive) until a vehicle comes `near.meters` before it, then driving at `near`'s speeds
+ * (along and across; `up` is 0) until its lateral passes `to`, where it is gone.
+ */
+export interface CrossingDocument {
+  readonly vehicle: string;
+  readonly palette: string;
+  readonly at: CoursePosition;
+  readonly lateral: number;
+  readonly to: number;
+  readonly near: NearStartDocument;
+}
+
 /** A knocked piece's sprite images: while it flies and once it has landed. */
 export interface KnockedPieceDocument {
   readonly airborne: string;
@@ -261,6 +275,8 @@ export interface SectionDocument {
   readonly strips: readonly StripElementDocument[];
   readonly walls: readonly WallDocument[];
   readonly sprites: readonly RepeatElement<SpriteDocument>[];
+  /** The vehicles that cross the Section's road by themselves ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)). */
+  readonly crossings: readonly CrossingDocument[];
   readonly environments: readonly RepeatElement<EnvironmentDocument>[];
   /** The Section's weather stretches, in order and apart; where none lies the weather is clear. */
   readonly weather: readonly WeatherDocument[];
@@ -697,6 +713,24 @@ function movableBody(value: unknown, path: string): MovableBodyDocument {
     ),
   });
 }
+function crossing(value: unknown, path: string): CrossingDocument {
+  const v = readRecord(value, path, ['vehicle', 'palette', 'at', 'lateral', 'to', 'near']);
+  const lateralLimit = { min: -COURSE_DOCUMENT_LIMITS.lateralMeters, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
+  const out = Object.freeze({
+    vehicle: readString(v.vehicle, `${path}/vehicle`, ID),
+    palette: readString(v.palette, `${path}/palette`, ID),
+    at: position(v.at, `${path}/at`),
+    lateral: readNumber(v.lateral, `${path}/lateral`, lateralLimit),
+    to: readNumber(v.to, `${path}/to`, lateralLimit),
+    near: nearStart(v.near, `${path}/near`),
+  });
+  // It drives on the road, towards `to`.
+  if (out.near.up !== 0)
+    throw new CourseInputError('invalid_numeric_domain', `${path}/near/up`, 'A crossing car drives on the road');
+  if (Math.sign(out.to - out.lateral) !== Math.sign(out.near.across) || out.near.across === 0)
+    throw new CourseInputError('invalid_value', `${path}/near/across`, 'A crossing car drives across towards `to`');
+  return out;
+}
 function nearStart(value: unknown, path: string): NearStartDocument {
   const n = readRecord(value, path, ['meters', 'along', 'across', 'up']);
   const speed = { min: -COURSE_DOCUMENT_LIMITS.objectSpeedMps, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps };
@@ -781,6 +815,7 @@ function section(value: unknown, path: string): SectionDocument {
     'strips',
     'walls',
     'sprites',
+    'crossings',
     'environments',
     'weather',
     'gates',
@@ -823,6 +858,7 @@ function section(value: unknown, path: string): SectionDocument {
       (item, at) => repeated(item, at, COURSE_DOCUMENT_LIMITS.spritePlacements, sprite),
       { max: COURSE_DOCUMENT_LIMITS.spritePlacements },
     ),
+    crossings: readArray(v.crossings, `${path}/crossings`, crossing, { max: COURSE_DOCUMENT_LIMITS.crossings }),
     environments: environments(v.environments, `${path}/environments`),
     weather: readArray(v.weather, `${path}/weather`, weather, { max: COURSE_DOCUMENT_LIMITS.weatherStretches }),
     gates: readArray(v.gates, `${path}/gates`, gate, { max: COURSE_DOCUMENT_LIMITS.gates }),

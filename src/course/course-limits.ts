@@ -22,6 +22,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   stripElements: 2048,
   farColors: 16,
   walls: 1024,
+  crossings: 64,
   repeatCount: 65536,
   repeatDepth: 8,
   textCodeUnits: 64,

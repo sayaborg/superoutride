@@ -9,6 +9,22 @@ import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course
 import type { ProfileReader } from '../course/geometry/profile.js';
 import { basePoint, type BasePoint } from './base-point.js';
 
+/** What a drawn vehicle's picture reads of it: a competitor, traffic or a crossing car. */
+export type DrawnVehicle = Pick<
+  CompetitorObservation,
+  | 'id'
+  | 'vehicleId'
+  | 'color'
+  | 'contactResponse'
+  | 'course'
+  | 'renderY'
+  | 'x'
+  | 'z'
+  | 'yaw'
+  | 'lateralAcceleration'
+  | 'brakeLampOn'
+>;
+
 /**
  * Observer-owned sprite assembly over borrowed, camera-independent competitor observations. Each competitor is
  * drawn from its own vehicle's sprite set in its observed color, bound once per vehicle and color on first use, standing
@@ -41,7 +57,7 @@ export function createRaceSprites(
   let held = new Map<string, number>(),
     shown = new Map<string, number>();
   return (
-    actors: readonly CompetitorObservation[],
+    actors: readonly DrawnVehicle[],
     camera: CameraState,
     world: { readonly coordinates: PlanCoordinateReader; readonly height: ProfileReader },
   ) => {
