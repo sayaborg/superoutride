@@ -462,7 +462,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   loads, of its band's pixels a turn ([its skies](#its-skies)). Below the horizon its planes go on as their scenes lay
   them, each column where no band reaches its row above's color, as its road's clear pens show them (K, 2026-12-11; [the
   color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
-- **Its objects** that stand (of kind 0, or of a kind whose routine picks frames alone) stand where their records put
+- **Its objects** that stay ([its objects](#its-objects), Their kinds) stand where their records put
   them, at their first frame, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
@@ -471,13 +471,13 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   STAGE 5's 22 more than `PARTED` from the course's, outside where its heights wait); past the road not taken's end
   none does. Its course's report counts those on the road the course does not take (`otherRoad`) and lists those
   standing within the course's road's limits where their road lies apart from it, across or in height (`onCourse`:
-  STAGE 1's 32, 2's 8, 4's 39 and 5's 158). A hit has a
+  STAGE 1's 33, 2's 8, 4's 39 and 5's 158). A hit has a
   body between the columns its program meets the car between ([its objects](#its-objects), Their hits), within its
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. As the original meets the car with an object where it draws it, of either road, each has its
   body where it stands, but one of the road the course does not take where that road lies more than `PARTED` apart from
   the course's in height, which the original meets only on the car's road (STAGE 5's 421,908 to 492,700). A standing object of any kind stands so at its first frame, its record's
-  descriptor; one its kind's routine moves is not placed ([its objects](#its-objects), Their kinds).
+  descriptor; one its kind's routine moves over the ground is not placed ([its objects](#its-objects), Their kinds).
 - **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
   from 513,816 to 559,816; STAGE 5's 12 of 0x441C from 422,000 to 479,000) stand where their records put them
   as BIG RUN's do ([its pictures between the roads](big-run-road-data.md#its-conversion)), each a
@@ -523,19 +523,23 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   to its color's word, which M 0xE89C writes with its palette entry): its pen 0 a shadow, and where the bit is clear its
   palette entry's color 0. A kind's routine rewrites only the record's bit 8 (M 0x28C0C: `andi.w #$feff`), so the bit
   is each record's own. Where the road covers a sprite the program draws it behind the road with no shadow (M 0xE7CE),
-  which a board, standing in front, does not take. Of the standing objects before each stage's end, 654 of 1,331 set
-  the bit in STAGE 1, 1,078 of 2,309 in STAGE 2, 1,143 of 2,496 in STAGE 3, 1,422 of 2,292 in STAGE 4 and 941 of
-  2,038 in STAGE 5; no picture is drawn both ways. Each picture is a board with pen 0 transparent where its objects
+  which a board, standing in front, does not take. Of the standing objects before each stage's end, 663 of 1,351 set
+  the bit in STAGE 1, 1,082 of 2,318 in STAGE 2, 1,152 of 2,518 in STAGE 3, 1,430 of 2,302 in STAGE 4 and 948 of
+  2,045 in STAGE 5; no picture is drawn both ways. Each picture is a board with pen 0 transparent where its objects
   shade and its palette's color 0 where they do not (`jaleco/zoom-boards`), two boards, the latter's `-unshaded`,
   where they did both (`shadingNames`).
 - **Their kinds.** An object whose flags' bit 15 is set runs its kind's routine each frame (M 0xE110 calls M
   0x28A84; the routines' table at M 0x28C2C, a long a kind, `objectMotion`). A routine picks the object's frame, its
   record's descriptor or one 12 bytes on (M 0x28BB6), and may write offsets across, up and along ($f6024, $f6026,
-  $f6028), which the draw adds to its place (M 0xE130; across M 0xE5FA, up M 0xE754, along M 0xE216). A routine that
-  writes them only from a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to keep the frame's
-  picture in place) or not at all picks frames alone: its objects stand, each placed at its first frame. One that
-  writes them otherwise (from the car's place, a growing count, or its own sequence) moves its objects. An object
-  whose bit 15 is clear runs none and stands.
+  $f6028), which the draw adds to its place (M 0xE130; across M 0xE5FA, up M 0xE754, along M 0xE216). An object stays
+  where its record puts it unless it moves over the ground: its routine, read along the paths it can run, writes its
+  offset across or along from other than a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to
+  keep the frame's picture in place), and does not wait for the car to meet it (it reads no `$f0612`, the position of
+  the record the car last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its
+  writes, and one that stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is
+  clear runs none and stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds
+  0x38, 0x6A and 0x6B (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the
+  car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-objects)).
 - **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
   descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
   +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
@@ -557,7 +561,7 @@ start to its end ([its conversion](#its-conversion)):
 - **Objects** (M 0xDDFE): the stage's records before its end ([its objects](#its-objects)). One of kind 0 is placed
   where its sprite stands on the course; on the street ahead of a right angle where no place beyond the course's limit
   is, or past the road not taken's end, `off-course`; a sprite of nothing but its shadow, `empty`. Those its kind's routine
-  moves are `moving`.
+  moves over the ground are `moving`.
 - **Plane 0's scenes** (M 0xA600) and **plane 1's scenes** (M 0xA1A6): the scenes to the table's end, each placed where
   it starts before the stage's end, `empty` where it clears its plane (its columns 0xFFFFFFFF), `off-course` past the
   end.

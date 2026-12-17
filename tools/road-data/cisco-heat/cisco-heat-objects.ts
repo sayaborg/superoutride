@@ -5,6 +5,7 @@
  * place as its program draws it, its sprite standing on its bottom edge. Each table found by the instruction that reads it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instructionLength, routineInstructions, routineRuns } from '../cpu/routine-paths.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber } from '../jaleco/road-tables.js';
@@ -285,32 +286,41 @@ export function sedanFrames(main: Uint8Array): number {
 
 /** Its kinds' routines' table, a long a kind (M 0x28B36: `lea table(pc)`, indexed by the kind times 4). */
 const KINDS = 0x73;
-/** The offsets a kind's routine moves its object by, across, up and along (M 0x28BEA hands them to the draw). */
-const OFFSETS = Object.freeze([0x6024, 0x6026, 0x6028]);
-/** A routine's write of its frame's offsets from its table: `move.w 0(a0,d0.w), $f60xx.l`. */
-const FRAME_OFFSET = 0x33f0;
+/** The offsets a kind's routine moves its object by over the ground, across and along (M 0x28BEA hands them to the draw). */
+const OVER_THE_GROUND = Object.freeze([0x6024, 0x6028]);
+/** The position of the record the car last met (M 0xE9BE: `move.l (a0), $f0612.l`). */
+const MET = 0x0612;
 
 /**
- * Whether an object of each kind stands where its record puts it or moves. An object whose flags' bit 15 is set runs
- * its kind's routine each frame (M 0xE110 calls M 0x28A84; its table at M 0x28C2C, a long a kind), which picks its
- * frame (the record's descriptor and those 12 bytes on, M 0x28BB6) and may move it by the offsets it writes across, up
- * and along ($f6024, $f6026, $f6028), which the draw adds to its place (M 0xE130, 0xE5FA, 0xE754, 0xE216). A routine
- * that writes them only from a table by its frame (`FRAME_OFFSET`) places each frame's picture, its object standing; one
- * that writes them otherwise moves it (`moving`). An object whose bit 15 is clear runs none and stands.
+ * Whether an object of each kind stays where its record puts it or moves over the ground. An object whose flags' bit 15
+ * is set runs its kind's routine each frame (M 0xE110 calls M 0x28A84; its table at M 0x28C2C, a long a kind), which
+ * picks its frame (the record's descriptor and those 12 bytes on, M 0x28BB6) and may move it by the offsets it writes
+ * across, up and along ($f6024, $f6026, $f6028), which the draw adds to its place (M 0xE130, 0xE5FA, 0xE754, 0xE216).
+ * Read along the paths its routine can run (`routineInstructions`), its object moves (`moving`) where it writes its
+ * offset across or along from other than a table by its frame (`move.w (d8,An,Xn)`, which keeps each frame's picture
+ * in place), unless it waits for the car to meet it (reads `MET`): an object only rising or sinking, or one that
+ * stands until the car meets it, stays. An object whose bit 15 is clear runs none and stands.
  */
 export function objectMotion(main: Uint8Array): (o: CiscoHeatObject) => 'standing' | 'moving' {
   instruction(main, 0xe110, [0x4a46, 0x6a00], "an object's routine where its flags' bit 15 is set (tst.w, bpl)");
   instruction(main, 0x28b3c, [0x2039, 0x000f, 0x6020, 0x0240, 0x00ff, 0xe548, 0x2271, 0x0000], "a kind's routine");
+  instruction(main, 0xe9be, [0x23d0, 0x000f, MET], 'the record the car meets (move.l (a0), abs.l)');
   const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
   const table = 0x28b38 + ((disp << 16) >> 16);
-  const routines = Array.from({ length: KINDS }, (_, k) => long(main, table + 4 * k));
-  const starts = [...new Set(routines)].sort((a, b) => a - b);
-  const moves = routines.map((r) => {
-    const next = starts.find((a) => a > r) ?? table;
-    for (let at = r; at + 6 <= next; at += 2)
-      if (word(main, at + 2) === 0x000f && OFFSETS.includes(word(main, at + 4)) && word(main, at - 2) !== FRAME_OFFSET)
-        return true;
-    return false;
+  const moves = Array.from({ length: KINDS }, (_, k) => {
+    const routine = long(main, table + 4 * k);
+    if (routineRuns(main, routine, [null, 0x000f, MET])) return false;
+    return [...routineInstructions(main, routine)].some((at) => {
+      const op = word(main, at);
+      const to = at + instructionLength(main, at) - 4;
+      // `move.w <ea>, abs.l` (its source not `(d8,An,Xn)`) to an offset over the ground.
+      return (
+        (op & 0xffc0) === 0x33c0 &&
+        ((op >> 3) & 7) !== 6 &&
+        word(main, to) === 0x000f &&
+        OVER_THE_GROUND.includes(word(main, to + 2))
+      );
+    });
   });
   return (o) => (o.flags & ROUTINE && moves[o.kind] ? 'moving' : 'standing');
 }
