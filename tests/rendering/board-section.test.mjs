@@ -36,7 +36,21 @@ const place = (heading, lies) => ({
   asset: lies ? { ...asset, lies: true } : asset,
   ...(heading !== undefined && { heading }),
 });
-const visible = (sprite, drawing = 'BOARD') => collectVisibleCourseSprites([sprite], camera, 1, 100, drawing)[0];
+// The road the camera stands on, along its yaw, level.
+const road = {
+  coordinates: {
+    toWorld: (s, l, out) =>
+      Object.assign(out, {
+        x: s * Math.sin(camera.yaw) + l * Math.cos(camera.yaw),
+        z: s * Math.cos(camera.yaw) - l * Math.sin(camera.yaw),
+        s,
+        l,
+        heading: camera.yaw,
+      }),
+  },
+  height: { sample: (s, out = { y: 0, grade: 0 }) => Object.assign(out, { y: 0, grade: 0 }) },
+};
+const visible = (sprite, drawing = 'BOARD') => collectVisibleCourseSprites([sprite], camera, 1, 100, drawing, road)[0];
 const draw = (sprite) => {
   const surface = new SoftwareSurface(320, 240);
   surface.clear(0);

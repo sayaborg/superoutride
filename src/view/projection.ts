@@ -13,12 +13,11 @@ export interface PseudoCamera {
   centerX: number;
   centerY: number;
   /**
-   * The ground's shear on screen as the camera stands, columns right per row down: how far the projection of a point on
-   * the ground moves across, per row below a picture's base point, beyond the board's foreshortening (`boardWidthRatio`)
-   * a picture standing there already takes. A camera standing at its own station has none; one standing `D` behind it
-   * on its yaw ray, turned θ from the road, has `(D / H)·sin θ` at its height `H` (`groundShear`).
+   * The lateral of the camera's line: the line along the road, on its ground, that the lying parts of the pictures lie
+   * parallel to (`groundLineShear`). The player's camera's is its base point's lateral; a camera standing on the route
+   * has its own.
    */
-  groundShear: number;
+  lineLateral: number;
 }
 
 interface PseudoAnchor {

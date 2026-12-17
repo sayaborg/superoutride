@@ -311,7 +311,10 @@ export function renderDriving(
     }
   };
   const visibleSprites = visible
-    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd, coursePictures)
+    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd, coursePictures, {
+        coordinates: guide.coordinates,
+        height: terrainParameters.height,
+      })
     : [];
   // A picture that all lies on the ground is drawn into the ground rows it lies on, as a shadow is, in its colors; the
   // others stand.

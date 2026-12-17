@@ -606,25 +606,33 @@ keeps its width: a vehicle's and its shadow, a puff's, an explosion's and its pi
 it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
 full width instead; a run and the attract demo read it when they are assembled.
 
-A board's lying parts are sheared as the ground is (K, 2026-12-17). The frame has two faces, the ground's bands and the
-pictures; a picture's rows below its base point's, an image that all lies and a shadow belong to the picture and lie
-only in how they overlap, hidden by the ground as before. They meet the ground at the base point alone, and the camera
-turned from the road keeps that promise with the ground's own projection. The player's camera stands `D_cam` behind its
-base point on its yaw ray while its depth is counted along the road, so turned θ from the road (its yaw less the road's
-plan heading at the base point's station) it draws the point of a level, straight road drawn at (X, Y) when turned 0 at
+A board's lying parts lie parallel to the camera's line (K, 2026-12-17). The frame has two faces, the ground's bands
+and the pictures; a picture's rows below its base point's, an image that all lies and a shadow belong to the picture
+and lie only in how they overlap, hidden by the ground as before. The camera's line is the line along the road, on its
+drawn ground, at the lateral of the player's base point (a camera standing on the route: its own, looking back too;
+`lineLateral`). Every picture that takes the cosine (`boardWidthRatio`) lays its lying parts parallel to that line where
+it stands: each of its rows below its base point's screen row, every row of an image that all lies, and every row of its
+shadow is moved across by the line's lean there times its centre's rows below the anchor, a shadow's measured from the
+ground's row beneath the base point (raised and sunk pictures alike). The lean is measured at the picture's station by
+projecting the line half a metre before and after it (`groundLineShear`): columns across over rows down. Its standing
+rows, on and above the base point's row, are not moved; the repetitions of a picture extending sideways move with it.
+A picture that keeps its width (a vehicle's and its shadow, a puff's, an explosion's, a flying object's) takes none: a
+vehicle's picture is the one seen from the camera, its turn already drawn.
+
+On a level, straight road the line leans alike at every depth. The player's camera stands `D_cam` behind its base
+point on its yaw ray while its depth is counted along the road, so turned θ from the road it draws the point drawn at
+(X, Y) when turned 0 at
 
     X′ − cx = cos θ · (X − cx) + (D_cam / H) · sin θ · (Y − horizon) − f · sin θ,    Y′ = Y
 
-with no approximation, `H` the camera's height. A board takes the first term (`boardWidthRatio`) and its base point's
-projection the last; the middle one is the camera's ground shear (`groundShear`, `D_cam` and `H` its definition's,
-one value a frame). Every picture that takes the cosine takes the shear in its lying parts: each of its rows below its
-base point's screen row, every row of an image that all lies, and every row of its shadow is moved across by the shear
-times its centre's rows below the anchor, a shadow's measured from the ground's row beneath the base point (raised and
-sunk pictures alike); its standing rows, on and above the base point's row, are not moved. The repetitions of a picture
-extending sideways move with it. A picture that keeps its width (a vehicle's and its shadow, a puff's, an
-explosion's, a flying object's) takes none: a vehicle's picture is the one seen from the camera, its turn already
-drawn. Turned 0 the shear is 0 and every picture is drawn as it was. A camera standing at its own station (a route
-camera, looking back too) has no shear, as the same projection shows.
+with no approximation, `H` the camera's height: a board takes the first term and its base point's projection the last,
+and the line's lean is the middle one, `(D_cam / H)·sin θ`, so there a lying part goes where the ground beneath it goes.
+Turned 0 on a straight road the line does not lean and every picture is drawn as its original drew it; a camera
+standing on the route sees a straight road's line lean nowhere. Where the road bends or climbs the line leans as it is
+drawn there, so the lying parts follow the road, not the camera. A line running toward the horizon's side on screen (over
+a crest, or turned from the camera) has no finite lean: the lean is taken as measured up to 4 columns a row
+(`LYING_SHEAR_EXACT`) and beyond it eases continuously toward 8 (`LYING_SHEAR_LIMIT`), so it changes with no step from
+picture to picture and frame to frame.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
@@ -668,7 +676,7 @@ terrain rows farther than the anchor followed in Painter order to the first faci
 the nearer ground, the rows nearer followed to the first facing away. The ground rows draw it as they write the ground,
 before their walls and pictures: a shadow darkens only the road, an image paints its colors; a screen row with no such
 ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
-on the screen, neither shortened by the ground's perspective nor shifted but by its picture's shear ([Sprites and
+on the screen, neither shortened by the ground's perspective nor shifted but by its picture's lean ([Sprites and
 Painter](#sprites-and-painter)), so it lies only in how it overlaps. On a row
 it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
 reads its texel ([Sprite read contract](#sprite-read-contract)); an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
