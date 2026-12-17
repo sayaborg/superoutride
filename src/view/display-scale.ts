@@ -37,18 +37,18 @@ export const pixelCentre = (i: number, k: number) => (i + 0.5) / k;
 export const pixelAt = (c: number, k: number) => c * k;
 
 /**
- * Of the display pixels from `x` up to `end` (exclusive) on a row of texels `size` logical pixels wide from logical
- * `left`, where pixel `i` meets texel `floor((pixelCentre(i, k) − left) / size)` and `x` meets `texel`: the first that
- * meets another, or `end`. Found where the texel's edge lies and settled by that expression, so the run is the pixels
- * the per-pixel rule gives.
+ * On a row of texels `size` logical pixels wide from logical `left`, where display pixel `i` meets texel
+ * `floor((pixelCentre(i, k) − left) / size)`: the first pixel from `from` up to `end` (exclusive) meeting texel `texel`
+ * or a greater one, or `end`. Found where the texel's edge lies and settled by that expression, so every pixel before it
+ * meets a lesser texel, as the per-pixel rule gives.
  */
-export function texelRunEnd(x: number, end: number, texel: number, left: number, size: number, k: number): number {
-  let next = Math.ceil(pixelAt(left + (texel + 1) * size, k) - 0.5);
-  if (!(next > x)) next = x + 1;
-  else if (next > end) next = end;
-  while (next > x + 1 && Math.floor((pixelCentre(next - 1, k) - left) / size) !== texel) next--;
-  while (next < end && Math.floor((pixelCentre(next, k) - left) / size) === texel) next++;
-  return next;
+export function pixelFrom(texel: number, left: number, size: number, k: number, from: number, end: number): number {
+  let at = Math.ceil(pixelAt(left + texel * size, k) - 0.5);
+  if (!(at > from)) at = from;
+  else if (at > end) at = end;
+  while (at > from && Math.floor((pixelCentre(at - 1, k) - left) / size) >= texel) at--;
+  while (at < end && Math.floor((pixelCentre(at, k) - left) / size) < texel) at++;
+  return at;
 }
 
 /**

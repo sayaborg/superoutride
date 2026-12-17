@@ -171,6 +171,7 @@ same way; no pixel changes at any `k` ([Scene fineness](architecture.md#scene-fi
 - HP-2, done: pictures and shadows read each texel once a run of pixels.
 - HP-3, done: the ground fills the runs between its Strips' edges.
 - HP-4, done: presenting writes the display's RGBA in one pass.
+- HP-5, done: each picture row's opaque runs made once with the picture; pictures and shadows draw those alone.
 
 What remains is K's DEV check of DISPLAY's speed.
 
