@@ -179,9 +179,9 @@ nearest row lies 96.95 rows below the horizon (its scale 16,384, a unit a pixel)
 Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-course`) are its stages,
 `big-run-starting-run`, `big-run-special-stage-1` to `-4` and `big-run-victory-run` (K, 2026-11-09):
 
-- **Its road.** From its start, laid on back for its grid and the camera, to its goal and on to the first record of
-  either road past it, at most 2,000 positions: road 2's plan as P ([its plan](#its-plan)), its heights road 2's 3D
-  road times f, 2.676, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
+- **Its road.** From its start, laid on back for its grid and the camera, to its goal and on 2,000 positions past it,
+  as its road runs on there (K, 2026-12-17), each road's last record laid on to its end: road 2's plan as P ([its
+  plan](#its-plan)), its heights road 2's 3D road times f, 2.676, and road 1's where the main program puts the car on road 1 (SPECIAL STAGE 2 from 211,689; [the
   road its car is on](#the-road-its-car-is-on)), within a steep or off-road course's least radii and grade limit
   ([Vertical curves](original-road-data.md#vertical-curves)), the rule taking the course whole before it is cut into
   Sections.
