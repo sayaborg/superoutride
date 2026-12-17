@@ -21,6 +21,7 @@ import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
   bigRunDescriptor,
   bigRunHits,
+  bigRunPieces,
   bigRunObjects,
   hitEffects,
   NOT_MET_ON_ROAD_2,
@@ -72,7 +73,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 23;
+export const BIG_RUN_CONVERSION_VERSION = 24;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -359,6 +360,31 @@ export function bigRunCourses(set: RomSet) {
     const name = `${face}${mirrored}${unshaded(o)}`;
     return { ...sprite, name, yScale: height / rows };
   };
+  // The pieces an object that breaks throws (`bigRunPieces`): each its descriptor's sprite at its own size, its pen 0 a
+  // shadow, drawn in its object's palette entry; named by its object's board, so that they take its palettes' names.
+  const pieces = bigRunPieces(main);
+  const pieceBoards = (o: BigRunObject) =>
+    pieces.map((offset, k) => {
+      const d = bigRunDescriptor(main, offset);
+      return {
+        name: `${boardOf(o).name}-piece${k + 1}`,
+        tile: d.tile,
+        across: d.across,
+        down: d.down,
+        xScale: 1,
+        yScale: 1,
+        mirrored: false,
+        shadows: true,
+      };
+    });
+  const breaks = (o: BigRunObject) => !o.face && drawing(o) === 'breaks';
+  // The boards of what breaks: every object drawing one gives its pieces its palette, as it gives the board.
+  const breaking = new Set(
+    laid
+      .flat()
+      .filter(breaks)
+      .map((o) => boardOf(o).name),
+  );
   for (const { stage } of stages) {
     const colors = spritePalette(main, stage);
     for (const o of laid[stage]!) {
@@ -367,6 +393,8 @@ export function bigRunCourses(set: RomSet) {
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
       usesOf(o).add(boardOf(o), stage, o.color, entry);
+      if (breaking.has(boardOf(o).name))
+        for (const piece of pieceBoards(o)) usesOf(o).add(piece, stage, o.color, entry);
     }
   }
   const boards = new Map(
@@ -421,7 +449,8 @@ export function bigRunCourses(set: RomSet) {
     let own: ReturnType<typeof courseHeights> | undefined;
     let takes: ((p: number) => RoadNumber) | undefined;
     const unmet = new Map<string, number>();
-    let atOwnHeight = 0;
+    let atOwnHeight = 0,
+      broken = 0;
     // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
     const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
     const { laid, plan, path, station, placed, skyKnots, heights, openEdges } = layBoardCourse({
@@ -542,6 +571,25 @@ export function bigRunCourses(set: RomSet) {
           const palette = usesOf(o).paletteOf(board.name, stage, o.color);
           const rise = own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
+          if (breaks(o)) {
+            // What breaks where the car meets it is a movable body on its lateral, as wide as its box across (its
+            // picture's width where it has none), flying as its six pieces in its palette (Stage MO).
+            const box = hitOf(o.descriptor)?.across[1] ?? 0;
+            const width = box > 0 ? box * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
+            const thrown = pieceBoards(o).map((piece) => piece.name);
+            if (thrown.some((piece) => usesOf(o).paletteOf(piece, stage, o.color) !== palette))
+              throw contractUnmet(`${name}'s pieces at ${p} take another palette than their object's`);
+            broken++;
+            return {
+              s: station(p),
+              image: board.name,
+              palette,
+              lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
+              groundOffset: lift + rise,
+              body: width,
+              knocked: thrown.map((piece) => ({ airborne: piece, landed: piece })),
+            };
+          }
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
@@ -597,6 +645,7 @@ export function bigRunCourses(set: RomSet) {
       objects: {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
+        broken,
         unmet: Object.fromEntries([...unmet].sort()),
         atOwnHeight,
       },

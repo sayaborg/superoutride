@@ -151,7 +151,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
             };
           }),
       ),
-      /** A movable placement's flying and landed pictures, by its Section and placement index. */
+      /** A movable placement's pieces' flying and landed pictures, by its Section and placement index. */
       knockedPictures(section: CompiledSection, index: number) {
         return sectionReaders(section).sprites[index]!.knocked!;
       },

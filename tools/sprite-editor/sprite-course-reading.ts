@@ -50,7 +50,7 @@ export function readCourseForEditor(request: CourseReadingRequest): CourseReadin
       const sprite = element as SpriteDocument;
       const named = new Set([sprite.image]);
       const movable = sprite.body?.[0]!.movable;
-      if (movable) named.add(movable.knocked.airborne).add(movable.knocked.landed);
+      for (const piece of movable?.knocked ?? []) named.add(piece.airborne).add(piece.landed);
       for (const name of named) uses.set(name, (uses.get(name) ?? 0) + 1);
       const one = sprite.body?.length === 1 && sprite.body[0]!.across === 0 ? sprite.body[0]! : null;
       if (one) widths.set(sprite.image, (widths.get(sprite.image) ?? new Set()).add(one.width));

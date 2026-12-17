@@ -86,7 +86,7 @@ body's velocity, so a flame goes on with the vehicle until the air leaves it beh
 
 ## Flight
 
-Every flying point, a puff and a knocked roadside object ([Roadside objects](content-and-gameplay.md#roadside-objects))
+Every flying point, a puff and a knocked roadside object's piece ([Roadside objects](content-and-gameplay.md#roadside-objects))
 alike, moves by one function (`fly`, `src/core/flight.ts`) on the Route: its route position (`s`, `l`), its height and
 its speeds along, across and up. Still air catches it with the time constant τ, and a steady pull `a` (its weight less
 its buoyancy, up positive) acts on it, so its velocity settles to `(0, 0, aτ)`:

@@ -658,3 +658,19 @@ export function ownCarPoint(main: Uint8Array, pen: (tile: number, x: number, y: 
   const unit = 1 / (EYE / (EYE + EYE));
   return { point: ((bottom * zoom) / 128 - 12) * unit, reach: 0x24 * unit };
 }
+
+/**
+ * The pieces an object that breaks throws where the car meets it (M 0xAE3A to 0xAEE6): six (`moveq #5` over them), each
+ * drawn by its own descriptor once it lies (M 0x11336 to 0x11362: piece k the table at 0x113B4's k-th word, bytes into
+ * the descriptors at 0x129798), in its object's palette entry with its pen 0 a shadow (M 0x1136E to 0x1137C). Each
+ * its descriptor's offset into the descriptors' table (`bigRunDescriptor`).
+ */
+export function bigRunPieces(main: Uint8Array): readonly number[] {
+  const [count] = instruction(main, 0xaec8, [null], 'the pieces (moveq)');
+  if ((count! & 0xff00) !== 0x7a00) throw romDiffers('the pieces (moveq #n, d5)');
+  instruction(main, 0x11350, [0x41fa, 0x0062], "the pieces' pictures (lea $113b4(pc))");
+  const [high, low] = instruction(main, 0x1135a, [0x41f9, null, null], "the pieces' descriptors (lea)");
+  const [tableHigh, tableLow] = instruction(main, 0xb07a, [0x43f9, null, null], "the descriptors' table (lea)");
+  const from = high! * 0x10000 + low! - (tableHigh! * 0x10000 + tableLow!);
+  return Array.from({ length: (count! & 0xff) + 1 }, (_, k) => from + word(main, 0x113b4 + 2 * k));
+}

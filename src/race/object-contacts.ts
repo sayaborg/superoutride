@@ -28,13 +28,14 @@ export function firstObjectFrom(objects: readonly CourseObject[], s: number): nu
 }
 
 /**
- * A knocked movable object as the race publishes it: its Section and placement index (`sprite`), whether it is flying
- * or has landed, and where. While it flies, `s` and `l` are its route position and `y` its height; once landed, `at`
+ * A knocked movable object's piece as the race publishes it: its Section and placement index (`sprite`), its index
+ * among the object's pieces (`piece`), whether it is flying or has landed, and where. While it flies, `s` and `l` are its route position and `y` its height; once landed, `at`
  * holds its place in the Section it landed in (Section station and lateral), where it lies for the rest of the run.
  */
 export interface KnockedObjectObservation {
   readonly section: CompiledSection;
   readonly sprite: number;
+  readonly piece: number;
   readonly state: 'airborne' | 'landed';
   readonly s: number;
   readonly l: number;
@@ -45,6 +46,7 @@ export interface KnockedObjectObservation {
 interface KnockedObject {
   section: CompiledSection;
   sprite: number;
+  piece: number;
   state: 'airborne' | 'landed';
   occurrence: RouteOccurrence;
   s: number;
@@ -101,8 +103,8 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * would (`createContactFaces`), as a party of its footprint (`objectDepth` along the road, its width across), at rest. A fixed object never moves, so only the
  * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
  * pushed it is knocked: it receives the opposite horizontal force and an upward force of that force times
- * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as a point the air never catches
- * (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
+ * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, piece k of n
+ * with (k + 1)/n of that velocity, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
  * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
@@ -124,7 +126,8 @@ export function createRoadsideObjects(options: {
     object = createContactParty(),
     force = createContactPush(),
     sample = createPlanCoordinateSample();
-  const knocked = new Map<string, KnockedObject>();
+  // The keys of the knocked objects.
+  const knocked = new Set<string>();
   // The road height at a station, within the Route's extent.
   const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: KnockedObject[] = [];
@@ -163,26 +166,35 @@ export function createRoadsideObjects(options: {
     for (const occurrence of route.occurrences) reach = Math.max(reach, widestObject(occurrence.section) / 2);
     return reach;
   };
-  const knock = (occurrence: RouteOccurrence, index: number, mass: number, launchRadians: number) => {
+  const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
     const source = occurrence.section.objects[index]!;
+    const { mass, launchRadians, pieces } = movable;
     // The object's share of the step's push, as its velocity change: horizontal along the push, upward by the elevation.
     const push = Math.hypot(force.x, force.z);
     const { heading } = coordinates.toWorld(object.s, object.l, sample);
-    const record: KnockedObject = {
-      section: occurrence.section,
-      sprite: source.sprite!,
-      state: 'airborne',
-      occurrence,
-      s: object.s,
-      l: object.l,
-      y: source.bottom + occurrence.heightOrigin,
-      speedS: ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / mass,
-      speedL: ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass,
-      speedY: (push * Math.tan(launchRadians) * step) / mass,
-      at: null,
-    };
-    knocked.set(objectKey(occurrence.section, index), record);
-    observations.push(record);
+    const speedS = ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / mass;
+    const speedL = ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass;
+    const speedY = (push * Math.tan(launchRadians) * step) / mass;
+    knocked.add(objectKey(occurrence.section, index));
+    // Its pieces fly from its place, from its foot or the road where its foot is below it, piece k of n at (k + 1)/n of
+    // that velocity: one piece is the object thrown whole.
+    for (let k = 0; k < pieces; k++) {
+      const share = (k + 1) / pieces;
+      observations.push({
+        section: occurrence.section,
+        sprite: source.sprite!,
+        piece: k,
+        state: 'airborne',
+        occurrence,
+        s: object.s,
+        l: object.l,
+        y: Math.max(source.bottom + occurrence.heightOrigin, ground(object.s)),
+        speedS: speedS * share,
+        speedL: speedL * share,
+        speedY: speedY * share,
+        at: null,
+      });
+    }
   };
   const meet = (body: ContactBody, occurrence: RouteOccurrence, index: number) => {
     writeObjectParty(object, occurrence, index);
@@ -196,7 +208,7 @@ export function createRoadsideObjects(options: {
       log.start(body.id, source.sprite === null ? 'wall' : 'object', force.dampingPower * step);
     if (movable && pushed) {
       log.start(body.id, 'movable', force.dampingPower * step);
-      knock(occurrence, index, movable.mass, movable.launchRadians);
+      knock(occurrence, index, movable);
     }
   };
   return Object.freeze({
@@ -215,7 +227,7 @@ export function createRoadsideObjects(options: {
       );
     },
     objectReach,
-    /** The knocked objects, in the order they were knocked. */
+    /** The knocked objects' pieces, in the order they were knocked. */
     knocked: observations as readonly KnockedObjectObservation[],
     /** Whether the object at `index` of an occurrence still stands (fixed objects always do). */
     standing,

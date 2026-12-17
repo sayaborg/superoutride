@@ -36,6 +36,7 @@ import {
   GIRL_FRAME_COUNT,
   ONE_TO_ONE,
   SOLID,
+  SNOW,
   THROWN,
   WEATHER_ROUTINES,
 } from './turbo-outrun-constants.js';
@@ -49,7 +50,8 @@ export const isDip = (main: Uint8Array, o: StandingObject) => readKind(main, o.i
 /**
  * An object placed on the course: its course position, metres right of P, metres up, its picture, and its body's width
  * by its hit extents (at most its picture's, which the course takes); whether it lies on the ground; its place in the
- * sprite list where it stands (`drawOrder`), and what put it out at once where it may join others (`unit`). A thing of
+ * sprite list where it stands (`drawOrder`), whether a hit throws it (`thrown`), and what put it out at once where it
+ * may join others (`unit`). A thing of
  * several pieces is its joined picture (`image`, `palette`) and its pieces' bodies (`parts`).
  */
 export interface PlacedObject {
@@ -59,6 +61,8 @@ export interface PlacedObject {
   readonly use: PictureUse;
   readonly body: number | null;
   readonly lies?: true;
+  /** Thrown or broken when hit (classes 3 and 11 to 17, standing on the ground): its body is movable. */
+  readonly thrown?: true;
   readonly order: number;
   readonly unit?: string;
   readonly joined?: {
@@ -86,8 +90,10 @@ export interface PlacingReport {
   readonly figures: number;
   readonly girls: number;
   readonly bodies: number;
-  /** Objects of classes 3 and 11 to 17 (thrown or broken when hit), passed through: by class, how many. */
+  /** Objects of classes 3 and 11 to 17 (thrown or broken when hit): by class, how many. */
   readonly breakable: Readonly<Record<string, number>>;
+  /** Of them, those standing on the ground, thrown when hit (the rest are passed over). */
+  readonly thrown: number;
   /** The strips' pieces and the far strips', and the items below the road (never seen). */
   readonly strips: number;
   readonly farStrips: number;
@@ -127,7 +133,8 @@ export function turboOutrunPlacements(
     farStrips = 0,
     below = 0,
     girls = 0,
-    bodies = 0;
+    bodies = 0,
+    thrownCount = 0;
   const units = (u: number) => u * UNIT_METRES;
   const { clock } = inputs;
   const holdingLead = standsFrom(main, ONE_TO_ONE, clock);
@@ -192,7 +199,11 @@ export function turboOutrunPlacements(
     const anchor = lies ? ON_ROAD_ANCHOR : STANDING_ANCHOR;
     // A body where the original's hit pushes the car aside and the object is on the ground (its y 0), as wide as its hit
     // extents (a pixel 2 units, half scale 1).
-    const hits = kind.collision <= SOLID && o.item.y === 0 && kind.hit[1] > kind.hit[0];
+    const onGround = o.item.y === 0 && kind.hit[1] > kind.hit[0];
+    const hits = kind.collision <= SOLID && onGround;
+    // What the original throws or breaks when hit, standing on the ground, is thrown whole (Stage MO); what lies on the
+    // road (puddles) and the snow are passed over, without a body.
+    const thrown = THROWN.includes(kind.collision) && kind.collision !== SNOW && onGround && !lies;
     const aside = ((mirrored ? -1 : 1) * (kind.hit[0] + kind.hit[1]) * pixel) / 2;
     const use: PictureUse = {
       sizes,
@@ -205,9 +216,10 @@ export function turboOutrunPlacements(
       aside,
       lies,
     };
-    const body = hits ? units((kind.hit[1] - kind.hit[0]) * pixel) : null;
-    if (body !== null) bodies++;
+    const body = hits || thrown ? units((kind.hit[1] - kind.hit[0]) * pixel) : null;
+    if (hits) bodies++;
     if (THROWN.includes(kind.collision)) breakable[kind.collision] = (breakable[kind.collision] ?? 0) + 1;
+    if (thrown) thrownCount++;
     placed.push({
       g,
       x: units(x + aside),
@@ -215,9 +227,10 @@ export function turboOutrunPlacements(
       use,
       body,
       ...(lies ? { lies: true as const } : {}),
+      ...(thrown ? { thrown: true as const } : {}),
       order: drawOrder(o),
-      // What lies, and what moves (the girls and their signs, the walkers), joins nothing.
-      ...(lies || holding || FRAME_LISTS.has(kind.routine) ? {} : { unit: o.unit }),
+      // What lies, and what moves (the girls and their signs, the walkers, what a hit throws), joins nothing.
+      ...(lies || holding || thrown || FRAME_LISTS.has(kind.routine) ? {} : { unit: o.unit }),
     });
   }
 
@@ -260,6 +273,7 @@ export function turboOutrunPlacements(
       girls,
       bodies,
       breakable,
+      thrown: thrownCount,
       strips,
       farStrips,
       lying: placed.reduce<Record<string, number>>((counts, o) => {

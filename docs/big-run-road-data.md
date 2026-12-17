@@ -249,8 +249,16 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   29, 32, 34 and 36). One whose states only slow the car (closing its throttle: 9, 12, 19 to 21, 30, 31 and 33) or
   shake it at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has no
   body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0; the conversion keeps each
-  descriptor's states (`bigRunHits`, `hitEffects`) for the stage that makes objects knocked, broken or slowing (K,
-  2026-11-09). A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
+  descriptor's states (`bigRunHits`, `hitEffects`) for the stage that makes objects slowing (K, 2026-11-09). One that
+  breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable body on its lateral instead, as wide as
+  its box across (its picture's where its box is 0 wide), of the originals' mass and elevation (`THROWN`, [Shared
+  constants](original-road-data.md#shared-constants)), whatever its states: a hit breaks it into the six pieces its
+  program throws (`bigRunPieces`, M 0xAE3A to 0xAEE6: `moveq #5`; piece k drawn once it lies by the table at 0x113B4's
+  k-th word, bytes into the descriptors at 0x129798, at its own size, in its object's palette entry, its pen 0 a shadow,
+  M 0x11336 to 0x1137C), each piece's picture named by its object's board (`-piece1` to `-piece6`), so that it takes its
+  board's palettes. The program throws piece k ahead at 4k units a frame (M 0x1120E), each across and up by the clock's
+  row of the table at 0xAEEA (M 0xAEB2 to 0xAEE2), falling 2 units a frame each frame and bouncing at half its speed
+  (M 0x112E2 to 0x1130C); here the pieces share the hit's push, piece k with (k + 1)/6 of it (Stage MO). A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
   board's, `unitMetres` times its descriptor's zoom across ÷ 128): from its picture's left edge (its right edge's,
   mirrored) by the box's first word, its width the box's second. None has a body where its box is 0 wide, where its box
   down does not reach the car's point (its picture's top row 12 screen pixels down, a screen pixel 2 units at the car's

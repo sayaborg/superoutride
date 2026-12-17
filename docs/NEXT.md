@@ -90,8 +90,7 @@ Each line is one area as it stands, with the document that owns it.
   original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
-  walls are looks alone), a grid longer than 16 slots (`startGridSlots` 32), movable objects (and
-  their knocked pictures) stay
+  walls are looks alone) and a grid longer than 16 slots (`startGridSlots` 32) stay
   in the engine ([Content and gameplay](content-and-gameplay.md), [Stage RM](#stage-rm--branch-tsukuba-and-the-walls)).
   So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
@@ -391,6 +390,26 @@ later, through the same event entry and color.
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
 COCONUT BEACH's end; wall scrapes; the flames at the rev limit and throttle off; flames and sparks on night stages.
+
+## Stage MO — What moves beside the road: points or vehicles
+
+K's decisions (2026-12-17): what moves beside the road, in every original, is of two kinds alone. A vehicle (a car
+parked, a taxi crossing) meets vehicles as a vehicle does; everything else is a point: what a hit throws whole, what a
+hit breaks into pieces, and what moves by itself (balloons, ostriches, dust, people running), each one flight
+([Flight](puffs.md#flight)) that a hit or a vehicle coming near starts. CISCO HEAT's cable car stands, as its original's
+does. The rules are not to grow.
+
+- MO-1, done: a movable body's `knocked` is its pieces (one thrown whole, more broken; piece k of n with (k + 1)/n of
+  the push), course format version 65. CHASE H.Q.'s dustbins and their like, TURBO OUTRUN's standing objects of
+  classes 3, 11 and 13 to 17 (its snow, class 12, and what lies on the road are passed over) and BIG RUN's objects
+  that break (+6 0x4C to 0x77 but 0x5C and 0x60, its six pieces' pictures read from the ROM) are movable, of the
+  originals' one mass and elevation (`THROWN`).
+- MO-2: what a vehicle coming near starts and what moves from the start (BIG RUN's +6 0x3C to 0x4B, 0x5C and 0x60;
+  CISCO HEAT's balloons and the kinds that wait for the car to meet their record: the toll booths' roofs, 0x72, 0x6C,
+  0x6E, 0x1D), reset each lap.
+- MO-3: CISCO HEAT's taxi and the cars parked, as vehicles; how parked cars are placed is not designed.
+
+For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences.
 
 ## Stage TW — Tunnels through windows
 
@@ -2503,11 +2522,9 @@ RACING HERO is not made (K, 2026-10-22). Their time limits come from reference d
 
 Left by the stages that raised them, beside what follows:
 
-- Every original, K's plan (2026-12-03): the objects that fly or break when hit, TURBO OUTRUN's (its collision
-  classes 3 and 11 to 17) and CHASE H.Q.'s dustbins and their like among them, are made together with the sprites'
-  extraction looked at again; until then they stand with no body. Shadows become one there: the originals' own (those
-  in a picture and the shadow pictures an original draws apart) go, every shadow is made by one rule, and a sprite
-  holds its thing alone. After that, every course's fork has a row of barriers across its road not taken's entrance;
+- Every original, K's plan (2026-12-03): shadows become one with the sprites' extraction looked at again: the
+  originals' own (those in a picture and the shadow pictures an original draws apart) go, every shadow is made by one
+  rule, and a sprite holds its thing alone. What flies or breaks when hit is [Stage MO](#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s. After that, every course's fork has a row of barriers across its road not taken's entrance;
   RENDEZVOUS IN OUTRUN's rivals go into the road not taken (RV-3), so how they meet the barriers is K's to decide then.
 - Every original: what a vehicle passing over a lying picture shows, of the same kind as a movable object's knocked
   picture and never a material, is not decided (K, 2026-10-25): OUTRUN's drawings 1 (grass), 3 (sea and lakes) and 13
@@ -2544,8 +2561,7 @@ Left by the stages that raised them, beside what follows:
 - TURBO OUTRUN: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10); then the original's time
   extensions, turbo, tune-ups and traffic tables, the ending's picture as a screen picture, sounds and music, the other cabinets' courses (`toutrun2` among them), and the
   product's pictures drawn again. Until its class is made the finish gates' posts over lanes a and f are shown in
-  drawings; whether a reference run hits them is checked then. Its objects thrown or broken when hit (collision classes
-  3 and 11 to 17) wait with every original's (above). A run through all 16 stages, if made, belongs to the game's own
+  drawings; whether a reference run hits them is checked then. A run through all 16 stages, if made, belongs to the game's own
   series of joined roads, as one course joining the four (K, 2026-10-31). At a leg's start the original adds figures
   beside the 959 by the leg before's result (0xC2B0, 0xC318, by 0x60B72 and 0x60B76); they are not made.
 - ENDURO RACER: its ARCADE TRIBUTE series runs its original for now, without a clock, since no driver avoids the rocks

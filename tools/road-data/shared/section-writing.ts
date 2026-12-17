@@ -20,7 +20,7 @@ import {
 import { createPlanClearance } from '../../../src/course/plan-clearance.js';
 import { FORMAT_STEP_METERS } from '../../../src/course/course-coordinate-domain.js';
 import { stretchColor, type ColorStretch } from './color-stretches.js';
-import { GATE_ROOM, PASSAGE_STEP, WRITTEN_SLACK, END_SNAP } from './shared-constants.js';
+import { GATE_ROOM, PASSAGE_STEP, WRITTEN_SLACK, END_SNAP, THROWN } from './shared-constants.js';
 import type {
   CourseLandmarkDocument,
   CourseLateralLine,
@@ -39,7 +39,9 @@ export const micrometre = (value: number) =>
 /**
  * A sprite element as the originals write one: picture `image` in `palette` at `at`, `lateral` metres right and
  * `groundOffset` up, to the micrometre, its body one part `body` metres across on its lateral, its parts (each its
- * middle `across` metres right of its lateral and its width) or none (null), shown on every route.
+ * middle `across` metres right of its lateral and its width) or none (null), shown on every route. A thing its
+ * original throws or breaks when hit (`knocked`, its pieces' pictures) has a movable body, one part on its lateral, of
+ * the originals' mass and elevation (`THROWN`).
  */
 export const spriteElement = (sprite: {
   readonly image: string;
@@ -48,6 +50,7 @@ export const spriteElement = (sprite: {
   readonly lateral: number;
   readonly groundOffset: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
+  readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
 }): SpriteDocument => ({
   kind: 'sprite',
   image: sprite.image,
@@ -61,7 +64,13 @@ export const spriteElement = (sprite: {
       : (typeof sprite.body === 'number' ? [{ across: 0, width: sprite.body }] : sprite.body).map((part) => ({
           across: micrometre(part.across),
           width: micrometre(part.width),
-          movable: null,
+          movable: sprite.knocked
+            ? {
+                mass: THROWN.massKilograms,
+                launchDegrees: THROWN.launchDegrees,
+                knocked: sprite.knocked.map((piece) => ({ ...piece })),
+              }
+            : null,
         })),
 });
 

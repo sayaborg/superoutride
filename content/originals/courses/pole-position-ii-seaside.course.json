@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 64,
+  "version": 65,
   "name": "SEASIDE",
   "entry": "seaside-1",
   "maxLaps": 4,
