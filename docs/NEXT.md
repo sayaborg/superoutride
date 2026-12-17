@@ -298,8 +298,14 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
 - BX-5, done: each road layer takes its own palette: road 1's (the first road CPU's) from M 0xB924 and road 2's from
   M 0xB8FA, as the main program loads them, which the conversion had the other way round; STARTING RUN's ground
   beyond road 1 is its sand, not black, and its kerbs lie on the sides the original draws them. Conversion version 18.
+- BX-6, done: its road colors change along each stage as the main program lays them
+  ([its colour changes](big-run-road-data.md#its-road-across)): its 19 colour records' sets over entries 31 to 36,
+  STARTING RUN's town's entries 1 to 24 to day from 15,000 and its shimmer over road 1's entry 31, each a step a round
+  at 200 km/h; each stage's entries 31 to 36 loaded whole (14 pens, six entries) where entry 31's 12 pens alone were.
+  Conversion version 21.
 
-What remains is K's DEV check: STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
+What remains is K's DEV check: STARTING RUN's bridge about 2.6 km from its start and SPECIAL STAGE 4's green start
+(BX-6); STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
 of 0x990 from 291,400; the people at STARTING RUN's start and goal, VICTORY RUN's 0x174C and SPECIAL STAGE 3's
 0x17F4 standing on the road at half their former size; the faces' facing; pictures filled where they were clear (STARTING RUN's 0x2118, 0x2370
 and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and goal); no new dark blocks (STARTING RUN's

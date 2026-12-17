@@ -76,6 +76,30 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   once the position `$f2a26` reaches it, copies the next 64 bytes of the sets each call over two of the entries 25 to 30
   in turn (M 0xBC66 to 0xBCD6), 48 calls through the 16 sets. SPECIAL STAGES 3 and VICTORY RUN's positions, 500,000,
   are never reached; SPECIAL STAGES 1 and 4's sets are alike.
+- The road's colour changes (Stage BX-6), each tick from the same object (M 0xBA84 to 0xBD48), each a job of longs
+  (M 0x20C0: its destination, its source, its longs less 1) the frame's end copies (M 0x4DC):
+  - Its colour records (M 0xBBDC to 0xBC58): a list a stage (M 0xBA08, taken at M 0x98C2 into `$20(a6)`), 10 bytes a
+    record (+0 its position, +4 a word always 0, +6 its set's address), ended by position 0x00FFFFFF. From the tick
+    `$f2a26` reaches its position, two rows of 14 pens (`moveq #6`) over the next two of entries 31 to 36 (`$26(a6)`,
+    wrapping at 0x9DCA0 to 0x9DBE0, M 0xBA58) in both layers (+0x800), until 0x5E8 bytes (M 0xBA52) are laid: 54
+    rows, nine sets of the six entries, a fade. A stage loads its first record's first set (M 0xB8DE to 0xB97A,
+    STARTING RUN's by its own `lea` at M 0xB93E, the same address) and starts that record at its second (`$24(a6)` 0xA8,
+    M 0x9902). Records: STARTING RUN 3, SPECIAL STAGE 1 4, SPECIAL STAGE 2 5, SPECIAL STAGE 3 1, SPECIAL STAGE 4 5,
+    VICTORY RUN 1 (19).
+  - The town's (M 0xBA84 to 0xBB1E), STARTING RUN's alone (`$f012a` 0): from position 15,000, two rows of 12 pens a
+    tick over entries 1 to 24 in turn, road 2's from 0x73240 and road 1's 0x1440 on, to 0x1200 bytes: eight sets of 24
+    after the set the stage loads (0x73000 and 0x74440), 96 ticks.
+  - STARTING RUN's shimmer (M 0xBCD8 to 0xBD48): from 128,000 its count (`$34(a6)`) climbs a tick to 32 and from
+    155,000 falls a tick to 0, and at each eighth it copies row (count & 0x18) of four rows of 8 pens at M 0xBD4E over
+    road 1's entry 31: rows 1, 2, 3, 0 coming in and 3, 2, 1, 0 going out, row 0 left each way. It runs only on a tick
+    the sky's fade does not lay (M 0xBCD6), and reads `d0` as the position only where no record is laying (else the
+    record's destination, which is past 155,000): STARTING RUN's sky and records lie apart from its stretch.
+  - The sprites' colors turned by the clock (M 0xBB26 to 0xBBD6), every fourth frame (`$f6012`): SPECIAL STAGE 1 from
+    133,088 to 137,088 and 2 from 60,416 to 64,416 over the sprites' entry 45 (0x9EDA0), 4 from 102,096 to 106,096 over
+    entry 55 (0x9EEE0). Not the road's, and not by position.
+  - Measured in MAME (every fourth frame, the palette RAM at 0x9D800 and 0x9E000): every entry 1 to 24 and 31 to 36 of
+    both layers as each change leaves it matches this reading, in all six stages; the town's from 15,169 to 25,858, a
+    tick every second frame.
 
 ## Its objects
 
