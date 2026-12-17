@@ -238203,7 +238203,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
               }
             }
@@ -238277,7 +238277,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
               }
             }
@@ -238405,7 +238405,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
               }
             }
@@ -238470,7 +238470,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
               }
             }
@@ -238580,7 +238580,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
               }
             }
@@ -238654,7 +238654,7 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -24.338028, "across": 0, "up": 0 },
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
                 "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
               }
             }

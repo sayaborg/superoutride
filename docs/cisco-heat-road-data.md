@@ -541,7 +541,9 @@ car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research/cisco-heat.md#its-obj
 balloons, from where the program draws them (20,000 positions ahead, M 0xDE0A), level towards the car at their
 routine's speed, their zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws them their
 own size, 128: 32 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record,
-2 units a tick away from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`).
+2 units a tick away from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`). A
+  speed along is taken at its speed's reading of a position, 16.2 mm, as its car's own, not at its one scale; where they
+  start, at it.
 - **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
   descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
   +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
