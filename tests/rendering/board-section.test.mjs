@@ -3,11 +3,16 @@ import test from 'node:test';
 import { collectVisibleCourseSprites } from '../../src/view/course-sprite.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../../src/view/sprite.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
+import { IndexedPattern } from '../../src/image/indexed-image.js';
 
 // A 16 × 24 texel board with its base point at its bottom middle, in two colors by column, and its shadow.
 const WIDTH = 16,
   HEIGHT = 24;
-const pattern = { indexAt: (i) => 1 + ((i % WIDTH) >> 3) };
+const pattern = new IndexedPattern(
+  WIDTH,
+  HEIGHT,
+  Array.from({ length: WIDTH * HEIGHT }, (_, i) => 1 + ((i % WIDTH) >> 3)),
+);
 const frame = { width: WIDTH, height: HEIGHT, anchorX: (WIDTH - 1) / 2, anchorY: HEIGHT - 1, pattern };
 const asset = Object.freeze({
   name: 'board',

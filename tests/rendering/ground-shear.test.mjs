@@ -7,6 +7,7 @@ import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { drawScaledSprite } from '../../src/view/sprite.js';
 import { createPlacedShadow, placeShadow, shadowRowSpans } from '../../src/view/sprite-shadow.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
+import { IndexedPattern } from '../../src/image/indexed-image.js';
 
 // A level, straight road heading `heading`: station s along it, lateral l to its right.
 const straight = (heading) => ({
@@ -144,7 +145,11 @@ const frame = {
   height: HEIGHT,
   anchorX: (WIDTH - 1) / 2,
   anchorY: HEIGHT / 2,
-  pattern: { indexAt: (i) => 1 + ((i % WIDTH) >> 3) },
+  pattern: new IndexedPattern(
+    WIDTH,
+    HEIGHT,
+    Array.from({ length: WIDTH * HEIGHT }, (_, i) => 1 + ((i % WIDTH) >> 3)),
+  ),
 };
 const asset = Object.freeze({
   name: 'lying',

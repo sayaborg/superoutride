@@ -4,6 +4,9 @@ import { readRgb555 } from './rgb555.js';
 /** Shared sprite/tile source symbols. The owned runtime pattern packs two symbols per byte. */
 export class IndexedPattern {
   readonly #bytes: Uint8Array;
+  // Each row's opaque runs, `[start, end)` pairs of its maximal runs of nonzero symbols, rows' pairs from `#rowRuns`.
+  readonly #runs: Int32Array;
+  readonly #rowRuns: Int32Array;
   readonly width: number;
   readonly height: number;
   readonly byteLength: number;
@@ -30,7 +33,35 @@ export class IndexedPattern {
     }
     this.#bytes = bytes;
     this.byteLength = bytes.byteLength;
+    const runs: number[] = [];
+    this.#rowRuns = new Int32Array(height + 1);
+    for (let y = 0; y < height; y++) {
+      this.#rowRuns[y] = runs.length / 2;
+      for (let x = 0, row = y * width; x < width; x++)
+        if (indices[row + x]) {
+          const start = x;
+          while (x + 1 < width && indices[row + x + 1]) x++;
+          runs.push(start, x + 1);
+        }
+    }
+    this.#rowRuns[height] = runs.length / 2;
+    this.#runs = Int32Array.from(runs);
     Object.freeze(this);
+  }
+
+  /** Row `y`'s opaque runs: those numbered from `firstRun(y)` to the one before `firstRun(y + 1)`. */
+  firstRun(y: number): number {
+    return this.#rowRuns[y]!;
+  }
+
+  /** Opaque run `i`'s first column. */
+  runStart(i: number): number {
+    return this.#runs[2 * i]!;
+  }
+
+  /** Opaque run `i`'s column after its last. */
+  runEnd(i: number): number {
+    return this.#runs[2 * i + 1]!;
   }
 
   /** Trusted raster addresses only; buffers never escape this read-only boundary. */
