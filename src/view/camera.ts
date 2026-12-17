@@ -43,6 +43,19 @@ export function cameraDistance(definition: Pick<CameraDefinition, 'focalLength'>
   return definition.focalLength / PLAYER_DEPTH_PIXELS_PER_METER;
 }
 
+/**
+ * The ground's shear (`PseudoCamera.groundShear`) of a camera standing `cameraDistance` behind its base point on its yaw
+ * ray, turned `theta` from the road's heading there. Its depth is counted along the road, from the station `D_cam`
+ * behind the base point, while it stands `D_cam·cos θ` behind it along the road and `D_cam·sin θ` across: on a level,
+ * straight road, the point of the ground drawn at (X, Y) turned 0 is drawn turned θ at
+ * `X′ − cx = cos θ·(X − cx) + (D_cam / H)·sin θ·(Y − horizon) − f·sin θ`, `Y′ = Y`, with no approximation. A board
+ * takes the cosine and the base point's projection the last term; the middle one is this shear, `(D_cam / H)·sin θ` at
+ * the camera's height `H`.
+ */
+export function groundShear(definition: Pick<CameraDefinition, 'focalLength' | 'height'>, theta: number): number {
+  return (cameraDistance(definition) / definition.height) * Math.sin(theta);
+}
+
 /** The camera's reader: the plan, for the player's base point and the road heading. */
 export interface CameraWorld {
   readonly coordinates: PlanCoordinateReader;
@@ -178,6 +191,8 @@ export function updateCamera(
     focalLength: definition.focalLength,
     centerX: definition.centerX,
     centerY: definition.horizonRow,
+    // One shear for the frame, by the camera's yaw from the road's heading at the base point.
+    groundShear: groundShear(definition, wrapAngle(yaw - planAtCar.heading)),
     heldAtLimit,
   };
 }

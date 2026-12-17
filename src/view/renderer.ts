@@ -330,7 +330,15 @@ export function renderDriving(
     pool = workspace.shadowPool,
     anchor = workspace.shadowAnchor;
   shadows.length = 0;
-  const cast = (asset: SpriteAsset, x: number, z: number, s: number, place: SpriteShadowPlace, widthRatio: number) => {
+  const cast = (
+    asset: SpriteAsset,
+    x: number,
+    z: number,
+    s: number,
+    place: SpriteShadowPlace,
+    widthRatio: number,
+    shear: number,
+  ) => {
     anchor.x = x;
     anchor.y = place.y;
     anchor.z = z;
@@ -348,13 +356,15 @@ export function renderDriving(
         shadow,
         widthRatio,
         place.raise,
+        shear,
       )
     )
       shadows.push(shadow);
   };
   for (const sprite of sprites)
-    if (sprite.shadow) cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow, sprite.widthRatio);
-  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow, 1);
+    if (sprite.shadow)
+      cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow, sprite.widthRatio, sprite.shear);
+  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow, 1, 0);
   // Walls reaching the visible interval; each paints a column after every terrain row at its stations.
   const shownWalls = workspace.walls,
     wallX = workspace.wallX,
@@ -390,11 +400,20 @@ export function renderDriving(
   laidFirst.fill(-1);
   laidSprite.length = laidRow.length = laidNext.length = 0;
 
-  const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
+  const drawSheared = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number, shear: number) => {
+    if (rowStart >= rowEnd) return;
     const { x, y, scale } = sprite.projection;
-    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio);
+    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, shear);
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
+  };
+  // A picture's rows from `rowStart` to the one before `rowEnd`: those lying on the ground, below its anchor's screen
+  // row or all of a picture that lies, take its shear; those standing, on and above that row, none.
+  const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
+    if (sprite.asset.lies) return drawSheared(sprite, rowStart, rowEnd, sprite.shear);
+    const fold = Math.floor(sprite.projection.y) + 1;
+    drawSheared(sprite, rowStart, Math.min(rowEnd, fold), 0);
+    drawSheared(sprite, Math.max(rowStart, fold), rowEnd, sprite.shear);
   };
   // A picture folds at its anchor's screen row: the rows on and above it draw at the anchor's depth. Each row below lies
   // on the ground in front of the anchor as far as that ground faces the camera: from the anchor toward the camera, the

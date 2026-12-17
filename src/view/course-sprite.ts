@@ -48,6 +48,12 @@ export interface VisibleCourseSprite extends CourseSpritePlace {
   projection: PseudoProjection;
   /** The share of its width it is drawn at: a board's `boardWidthRatio`, else 1. */
   widthRatio: number;
+  /**
+   * The shear its lying parts take, columns right per row down: a board's, the camera's `groundShear`, else 0. A board
+   * foreshortened as the ground is, the parts of it lying on the ground (its rows below its base point's, every row of
+   * a picture that all lies, its shadow) are sheared as the ground is; its standing rows are not.
+   */
+  shear: number;
 }
 
 /**
@@ -109,7 +115,8 @@ export function collectVisibleCourseSprites(
     const widthRatio = spriteWidthRatio(sprite, camera, drawing);
     if (!(widthRatio > 0)) continue;
     const projection = pseudoProject({ x: sprite.x, y: sprite.y, z: sprite.z, s: sprite.sRender }, camera);
-    visible.push({ ...sprite, d, projection, widthRatio });
+    const shear = drawing === 'BOARD' && sprite.heading !== undefined ? camera.groundShear : 0;
+    visible.push({ ...sprite, d, projection, widthRatio, shear });
   }
   visible.sort((a, b) => b.d - a.d);
   return visible;
