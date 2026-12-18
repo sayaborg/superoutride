@@ -224,13 +224,15 @@ traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
 
 K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
 (none, across); an original gives where and what falls and its particle's pictures and colors, and the particles move
-by physics, not by the original ([Weather](content-and-gameplay.md#weather)). A stretch of rain is wet (`isWet`); the
+by physics, not by the original ([Weather](content-and-gameplay.md#weather)). K's decision (2026-12-18, Stage WX-2):
+how many particles, how near the car and how fast the wind drives them are TURBO OUTRUN's; only their fall is physics
+([Calibration](calibration.md#weather)). A stretch of rain is wet (`isWet`); the
 grip, sound and puffs of a wet road are the surface materials' review (`WET_ASPHALT` left the materials in Stage MT-2).
 CONTINENTAL CIRCUS's rain, by time and chance, is not carried over. (TURBO OUTRUN conversion version 71; the course
 format's version 64.)
 
 For K to look at in DEV: WASHINGTON D.C.'s rain, PITTSBURGH's snow and blizzard, ATLANTA's sand and DENVER's snow
-([TURBO OUTRUN's weather](turbo-outrun-road-data.md#weather)); how many particles and how fast, all provisional
+([TURBO OUTRUN's weather](turbo-outrun-road-data.md#weather)); the particles as many and as near as the original's
 ([Calibration](calibration.md#weather)); how a stretch looks as the car comes into it and leaves it; whether ATLANTA's particles are sand and PITTSBURGH's
 wind-driven ones snow (the audit's reading of their palettes, in K's table).
 

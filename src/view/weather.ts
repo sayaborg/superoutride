@@ -25,16 +25,16 @@ interface WeatherMotion {
 export const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<WeatherWind, WeatherMotion>>>> =
   Object.freeze({
     rain: Object.freeze({
-      none: Object.freeze({ fallMps: 6.5, acrossMps: 0, perThousandCubicMetres: 2 }),
-      across: Object.freeze({ fallMps: 6.5, acrossMps: 12, perThousandCubicMetres: 2 }),
+      none: Object.freeze({ fallMps: 6.5, acrossMps: 0, perThousandCubicMetres: 11 }),
+      across: Object.freeze({ fallMps: 6.5, acrossMps: 30, perThousandCubicMetres: 11 }),
     }),
     snow: Object.freeze({
-      none: Object.freeze({ fallMps: 1, acrossMps: 0, perThousandCubicMetres: 2 }),
-      across: Object.freeze({ fallMps: 1, acrossMps: 12, perThousandCubicMetres: 3 }),
+      none: Object.freeze({ fallMps: 1, acrossMps: 0, perThousandCubicMetres: 11 }),
+      across: Object.freeze({ fallMps: 1, acrossMps: 30, perThousandCubicMetres: 11 }),
     }),
     sand: Object.freeze({
-      none: Object.freeze({ fallMps: 1, acrossMps: 0, perThousandCubicMetres: 2 }),
-      across: Object.freeze({ fallMps: 1, acrossMps: 12, perThousandCubicMetres: 3 }),
+      none: Object.freeze({ fallMps: 1, acrossMps: 0, perThousandCubicMetres: 11 }),
+      across: Object.freeze({ fallMps: 0, acrossMps: 30, perThousandCubicMetres: 11 }),
     }),
   });
 
@@ -43,10 +43,10 @@ export const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<Wea
  * it across the road, and up from the road; and how long a landing particle shows each of its landing pictures (s).
  */
 export const WEATHER_VOLUME = Object.freeze({
-  ahead: 80,
-  behind: 8,
-  side: 24,
-  height: 16,
+  ahead: 51,
+  behind: 0,
+  side: 10,
+  height: 7.5,
   landingFrameSeconds: 0.05,
 });
 
@@ -162,17 +162,20 @@ export function createWeather() {
               if (hash(i, j, 4 * k + 3) * DENSEST >= stretch.motion.perThousandCubicMetres) continue;
               const { motion, pictures } = stretch;
               const across = (j + hash(i, j, 4 * k + 1)) * CELL_METERS + drift;
-              // Up: falling from the volume's top to the road, then showing its landing pictures in turn, over and over.
+              // Up: falling from the volume's top to the road, then showing its landing pictures in turn, over and over;
+              // one that does not fall is held at its own height in the volume.
               const falling = height / motion.fallMps;
               const cycle = falling + (pictures.length - 1) * landingFrameSeconds;
-              const phase = wrap(hash(i, j, 4 * k + 2) * cycle + time, cycle);
+              const phase = motion.fallMps > 0 ? wrap(hash(i, j, 4 * k + 2) * cycle + time, cycle) : 0;
               const landed = phase >= falling;
               const sprite = pool[used] ?? (pool[used] = createParticle());
               used++;
               scene.world.coordinates.toWorld(along, across, sample);
               sprite.x = sample.x;
               sprite.z = sample.z;
-              sprite.y = scene.world.height.sample(along) + (landed ? 0 : height - motion.fallMps * phase);
+              sprite.y =
+                scene.world.height.sample(along) +
+                (landed ? 0 : motion.fallMps > 0 ? height - motion.fallMps * phase : hash(i, j, 4 * k + 2) * height);
               sprite.sRender = along;
               sprite.asset = landed
                 ? pictures[1 + Math.min(pictures.length - 2, Math.floor((phase - falling) / landingFrameSeconds))]!
