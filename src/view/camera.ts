@@ -178,7 +178,6 @@ export function updateCamera(
     focalLength: definition.focalLength,
     centerX: definition.centerX,
     centerY: definition.horizonRow,
-    lineLateral: vehicle.course.l,
     heldAtLimit,
   };
 }

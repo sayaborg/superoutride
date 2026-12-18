@@ -12,12 +12,6 @@ export interface PseudoCamera {
   focalLength: number;
   centerX: number;
   centerY: number;
-  /**
-   * The lateral of the camera's line: the line along the road, on its ground, that the lying parts of the pictures lie
-   * parallel to (`groundLineShear`). The player's camera's is its base point's lateral; a camera standing on the route
-   * has its own.
-   */
-  lineLateral: number;
 }
 
 interface PseudoAnchor {

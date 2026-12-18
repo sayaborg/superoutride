@@ -141,16 +141,22 @@ const BUMP = [
   [130, 0],
 ];
 
-test('on level ground a picture lays its rows below the anchor on the ground in front of it', async () => {
-  const { lowest, row } = await shown(null, 140);
-  assert.ok(lowest > Math.floor(row(140)) + 5, `${lowest} against the anchor's row ${row(140)}`);
+/** How far the lying picture lies on the road in front of its base point: its 153 rows, 3/40 m each. */
+const LENGTH = (153 * 3) / 40;
+
+test('on level ground a picture lies on the road in front of its base point, as far as its rows reach', async () => {
+  const { lowest, row } = await shown(null, 80);
+  assert.ok(lowest > Math.floor(row(80)) + 5, `${lowest} against the anchor's row ${row(80)}`);
+  assert.ok(lowest <= Math.ceil(row(80 - LENGTH)), `${lowest} against its nearest point's row ${row(80 - LENGTH)}`);
 });
 
-test('a picture beyond a crest lays no row over the nearer slope', async () => {
-  for (const s of [95.5, 96, 96.5, 140]) {
+test('a picture lying wholly beyond a crest is hidden; one lying across it shows on the nearer slope alone', async () => {
+  for (const s of [95 + LENGTH + 0.5, 140]) {
     const { lowest } = await shown(CREST, s);
     assert.equal(lowest, -1, `the picture at ${s} m shows at row ${lowest}`);
   }
+  const { lowest, row } = await shown(CREST, 100);
+  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(100 - LENGTH)), `${lowest} against ${row(100 - LENGTH)}`);
 });
 
 test("beyond a valley a picture's rows lie as far as the far ground is seen, none over the nearer slope", async () => {
@@ -165,7 +171,7 @@ test("beyond a valley a picture's rows lie as far as the far ground is seen, non
   }
 });
 
-test('beyond a low bump whose far side faces away a picture lays no row over the bump', async () => {
+test("beyond a low bump a picture lies over the bump's nearer side where its rows reach", async () => {
   const { lowest, row } = await shown(BUMP, 124);
-  assert.ok(lowest < row(120), `${lowest} against the bump's top ${row(120)}`);
+  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(124 - LENGTH)), `${lowest} against ${row(124 - LENGTH)}`);
 });

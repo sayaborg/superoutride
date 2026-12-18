@@ -22,15 +22,8 @@ import {
 import { drawWallColumn, type RouteWall, type WallWorkspace } from './course-wall.js';
 
 import { deriveVehicleLeanRadians } from './vehicle-visuals.js';
-import {
-  liesOn,
-  placeOnGround,
-  createPlacedShadow,
-  placeShadow,
-  shadowRowSpans,
-  type GroundPlace,
-  type PlacedShadow,
-} from './sprite-shadow.js';
+import { createPlacedShadow, placeShadow, shadowRowSpans, type PlacedShadow } from './sprite-shadow.js';
+import { layOnGround, paintGroundPictures, type GroundFrame } from './ground-pictures.js';
 import { spriteFolds, type SpriteAsset } from '../image/sprite.js';
 import type { BasePoint } from './base-point.js';
 
@@ -132,8 +125,15 @@ export function createRenderWorkspace() {
     /** The frame's placed shadows and their pool. */
     shadows: [] as PlacedShadow[],
     shadowPool: [] as PlacedShadow[],
-    /** The frame's pictures lying on the ground, far to near, and their places and the places' pool. */
-    lying: [] as VisibleCourseSprite[],
+    /**
+     * The frame's frames lying on the road (`layOnGround`): pictures and shadows, each in order of the station where
+     * its lying rows begin, far to near; those on the current ground row, far base points to near; and their pool.
+     */
+    groundPictures: [] as GroundFrame[],
+    groundShadows: [] as GroundFrame[],
+    onPictures: [] as GroundFrame[],
+    onShadows: [] as GroundFrame[],
+    groundPool: [] as GroundFrame[],
     /** The watched picture drawn alone, to find which of its pixels the finished frame still shows. */
     watch: null as SoftwareSurface | null,
     /** The frame's windows within the visible interval, far to near, and each one's depth. */
@@ -142,7 +142,6 @@ export function createRenderWorkspace() {
     /** A window's picture drawn alone, to find its opening. */
     windowMask: null as SoftwareSurface | null,
     windowProjection: { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 },
-    lyingPlaces: [] as GroundPlace[],
     shadowAnchor: { x: 0, y: 0, z: 0, s: 0 },
     shadowProjection: { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 },
     /** Each screen row's terrain rows, far to near: `rowLines` from `rowFirst[y]` to `rowFirst[y + 1]`. */
@@ -192,7 +191,7 @@ function shownPicture(
   if (left > right || top > bottom) return null;
   for (let row = top; row <= bottom; row++)
     mask.pixels.fill(UNWRITTEN, row * target.width + left, row * target.width + right + 1);
-  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, 0, k);
+  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, k);
   for (let row = top; row <= bottom; row++)
     for (let i = row * target.width + left, end = row * target.width + right; i <= end; i++)
       if (mask.pixels[i] !== UNWRITTEN && mask.pixels[i] === target.pixels[i])
@@ -224,7 +223,7 @@ function paintOutsideWindow(
   const open = left <= right && top <= bottom;
   if (open) {
     for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
-    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, 0, k);
+    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, k);
   }
   if (!open) {
     paint(target, 0, target.height, 0, width);
@@ -313,40 +312,41 @@ export function renderDriving(
     }
   };
   const visibleSprites = visible
-    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd, coursePictures, {
-        coordinates: guide.coordinates,
-        height: terrainParameters.height,
-      })
+    ? collectVisibleCourseSprites(worldSprites, renderCamera, visible.dStart, visible.dEnd, coursePictures)
     : [];
-  // A picture that all lies on the ground is drawn into the ground rows it lies on, as a shadow is, in its colors; the
-  // others stand.
-  const lying = workspace.lying,
-    lyingPlaces = workspace.lyingPlaces;
-  lying.length = 0;
-  for (const sprite of visibleSprites)
-    if (sprite.asset.lies) {
-      const place = (lyingPlaces[lying.length] ??= { d: 0, row: 0, dNear: 0, dFar: 0 });
-      placeOnGround(terrain, sprite.d, sprite.projection.y, place, k);
-      lying.push(sprite);
-    }
-  const sprites = lying.length ? visibleSprites.filter((sprite) => !sprite.asset.lies) : visibleSprites;
+  // A picture on the road lays its rows below its base point, an image that all lies and its shadow on the road, drawn
+  // as the ground rows are (`layOnGround`); an image that all lies does not stand.
+  const groundPictures = workspace.groundPictures,
+    groundShadows = workspace.groundShadows;
+  groundPictures.length = groundShadows.length = 0;
+  if (visible) {
+    const near = camera.s + visible.dStart,
+      far = camera.s + visible.dEnd;
+    let used = 0;
+    for (const sprite of worldSprites)
+      used = layOnGround(sprite, groundPictures, groundShadows, workspace.groundPool, used);
+    const within = (frames: GroundFrame[]) => {
+      let kept = 0;
+      for (const frame of frames) if (frame.sFar >= near && frame.sNear <= far) frames[kept++] = frame;
+      frames.length = kept;
+      frames.sort((a, b) => b.sFar - a.sFar);
+    };
+    within(groundPictures);
+    within(groundShadows);
+  }
+  const sprites = visibleSprites.some((sprite) => sprite.asset.lies && sprite.l !== undefined)
+    ? visibleSprites.filter((sprite) => !(sprite.asset.lies && sprite.l !== undefined))
+    : visibleSprites;
   const playerProjection = player && pseudoProject(player.base, camera);
   const relativeYaw = player ? wrapAngle(player.vehicle.yaw - renderCamera.yaw) : NaN;
   const selected = player && selectVehicleSprite(player.set, relativeYaw, deriveVehicleLeanRadians(player.vehicle));
-  // Every drawn picture with a shadow place casts its level's shadow there, drawn into the ground rows it lies on.
+  // Every other drawn picture with a shadow place (a vehicle's, a flying object's) casts its level's shadow beneath it as
+  // placed on screen, drawn into the ground rows it lies on.
   const shadows = workspace.shadows,
     pool = workspace.shadowPool,
     anchor = workspace.shadowAnchor;
   shadows.length = 0;
-  const cast = (
-    asset: SpriteAsset,
-    x: number,
-    z: number,
-    s: number,
-    place: SpriteShadowPlace,
-    widthRatio: number,
-    shear: number,
-  ) => {
+  const cast = (asset: SpriteAsset, x: number, z: number, s: number, place: SpriteShadowPlace) => {
     anchor.x = x;
     anchor.y = place.y;
     anchor.z = z;
@@ -354,26 +354,13 @@ export function renderDriving(
     const projected = pseudoProject(anchor, camera, workspace.shadowProjection);
     const shadow = (pool[shadows.length] ??= createPlacedShadow());
     if (
-      placeShadow(
-        asset,
-        projected.x,
-        projected.y,
-        projected.scale,
-        projected.depth,
-        terrain,
-        shadow,
-        widthRatio,
-        place.raise,
-        shear,
-        k,
-      )
+      placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow, 1, place.raise, k)
     )
       shadows.push(shadow);
   };
   for (const sprite of sprites)
-    if (sprite.shadow)
-      cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow, sprite.widthRatio, sprite.shear);
-  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow, 1, 0);
+    if (sprite.shadow && sprite.l === undefined) cast(sprite.asset, sprite.x, sprite.z, sprite.sRender, sprite.shadow);
+  if (player) cast(selected!.asset, player.base.x, player.base.z, player.base.s, player.shadow);
   // Walls reaching the visible interval; each paints a column after every terrain row at its stations.
   const shownWalls = workspace.walls,
     wallX = workspace.wallX,
@@ -409,28 +396,23 @@ export function renderDriving(
   laidFirst.fill(-1);
   laidSprite.length = laidRow.length = laidNext.length = 0;
 
-  const drawSheared = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number, shear: number) => {
+  // A picture's rows from `rowStart` to the one before `rowEnd`.
+  const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
     if (rowStart >= rowEnd) return;
     const { x, y, scale } = sprite.projection;
-    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, shear, k);
+    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, k);
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
   };
-  // A picture's rows from `rowStart` to the one before `rowEnd`: those lying on the ground, below its anchor's screen
-  // row or all of a picture that lies, take its shear; those standing, on and above that row, none.
-  const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
-    if (sprite.asset.lies) return drawSheared(sprite, rowStart, rowEnd, sprite.shear);
-    const fold = Math.floor(pixelAt(sprite.projection.y, k)) + 1;
-    drawSheared(sprite, rowStart, Math.min(rowEnd, fold), 0);
-    drawSheared(sprite, Math.max(rowStart, fold), rowEnd, sprite.shear);
-  };
-  // A picture folds at its anchor's screen row: the rows on and above it draw at the anchor's depth. Each row below lies
+  // A picture on the road stands on and above its anchor's screen row; its rows below lie on the road (`layOnGround`).
+  // Any other picture folds at its anchor's screen row: the rows on and above it draw at the anchor's depth. Each row below lies
   // on the ground in front of the anchor as far as that ground faces the camera: from the anchor toward the camera, the
   // terrain rows nearer than it are followed in Painter order up to the first facing away, to the picture's bottom row.
   // A row below draws after its screen row's farthest terrain row nearer than the anchor where that is one of them, else
   // at the anchor's depth, so a picture beyond a crest lays no row over the nearer slope. A picture anchored at its full
   // size's bottom edge all stands (`spriteFolds`).
   const drawSprite = (sprite: VisibleCourseSprite, index: number) => {
+    if (sprite.l !== undefined) return drawRows(sprite, 0, Math.floor(pixelAt(sprite.projection.y, k)) + 1);
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
     const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
@@ -472,7 +454,27 @@ export function renderDriving(
   const laterals = workspace.laterals;
   laterals.k = k;
   let lineIndex = 0,
-    spriteIndex = 0;
+    spriteIndex = 0,
+    nextPicture = 0,
+    nextShadow = 0;
+  const onPictures = workspace.onPictures,
+    onShadows = workspace.onShadows;
+  onPictures.length = onShadows.length = 0;
+  // The ground frames reaching a ground row at station `s`: rows come far to near, so each frame joins once its lying
+  // rows begin and leaves once they end.
+  const reach = (frames: readonly GroundFrame[], next: number, on: GroundFrame[], s: number) => {
+    let kept = 0;
+    for (const frame of on) if (frame.sNear <= s) on[kept++] = frame;
+    on.length = kept;
+    let joined = false;
+    for (; next < frames.length && frames[next]!.sFar >= s; next++)
+      if (frames[next]!.sNear <= s) {
+        on.push(frames[next]!);
+        joined = true;
+      }
+    if (joined) on.sort((a, b) => b.s - a.s);
+    return next;
+  };
   mergeTerrainAndSprites(
     terrain,
     sprites,
@@ -482,6 +484,9 @@ export function renderDriving(
       // projected points.
       laterals.minus = line.xGroundL + line.xGroundR;
       laterals.over = line.xGroundR - line.xGroundL;
+      nextPicture = reach(groundPictures, nextPicture, onPictures, line.s);
+      nextShadow = reach(groundShadows, nextShadow, onShadows, line.s);
+      const shade = shadowRowSpans(line, shadows, target.width, workspace.shade, k, onShadows);
       const before = stripStats.outputPixels;
       ground.sampleSpan(
         target.pixels,
@@ -492,12 +497,11 @@ export function renderDriving(
         line.d,
         stripStats,
         // Shadows darken the row's own ground as it is written, before any wall or sprite at its depth.
-        shadowRowSpans(line, shadows, target.width, workspace.shade, k),
+        shade,
       );
       terrainOutputPixels += stripStats.outputPixels - before;
-      // Then the pictures lying on this ground row, far to near, painted into it as its shadows darken it.
-      for (let i = 0; i < lying.length; i++)
-        if (liesOn(lyingPlaces[i]!, line.y, line.d)) drawRows(lying[i]!, line.y, line.y + 1);
+      // Then the pictures lying on this ground row, far base points to near, darkened as its shadows darken it.
+      if (onPictures.length) spriteWrittenPixels += paintGroundPictures(target, line, onPictures, shade, k);
       // At equal depth: ground, then walls, then sprites.
       for (let i = 0; i < shownWalls.length; i++) {
         const wall = shownWalls[i]!;
@@ -533,7 +537,6 @@ export function renderDriving(
         0,
         height,
         1,
-        0,
         k,
       )
     : { outputSamples: 0, writtenPixels: 0 };

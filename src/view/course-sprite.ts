@@ -1,5 +1,5 @@
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import type { ProfilePolylineReader, ProfileReader } from '../course/geometry/profile.js';
+import type { ProfileReader } from '../course/geometry/profile.js';
 import { boardWidthRatio, pseudoDepth, pseudoProject, type PseudoCamera, type PseudoProjection } from './projection.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import type { SpriteAsset } from '../image/sprite.js';
@@ -37,6 +37,12 @@ interface CourseSpritePlace {
    * an explosion's, a knocked object's once it flies) keeps its width.
    */
   heading?: number;
+  /**
+   * A course picture's lateral on its ruler, with its road heading: it lays its rows below its base point, an image that
+   * all lies and its shadow on the road there ([Board shadows](../../docs/architecture.md#board-shadows),
+   * `layOnGround`). A picture without one stands whole, its shadow placed beneath it on screen.
+   */
+  l?: number;
 }
 
 /** A picture to draw. */
@@ -48,13 +54,6 @@ export interface VisibleCourseSprite extends CourseSpritePlace {
   projection: PseudoProjection;
   /** The share of its width it is drawn at: a board's `boardWidthRatio`, else 1. */
   widthRatio: number;
-  /**
-   * The shear its lying parts take, columns right per row down: a board's, the camera's line's at its station
-   * (`groundLineShear`), else 0. A board foreshortened as the ground is, the parts of it lying on the ground (its rows
-   * below its base point's, every row of a picture that all lies, its shadow) lie parallel to that line; its standing
-   * rows do not move.
-   */
-  shear: number;
 }
 
 /**
@@ -94,61 +93,9 @@ export function compileCourseSprite(
     sRender: position.s,
     shadow: { y: ground, raise: source.groundOffset ?? 0 },
     heading: position.heading,
+    l: source.l,
   };
   return { ...place, asset: source.asset };
-}
-
-/** The road a frame draws, as its camera's line reads it: its plan and its drawn height. */
-export interface GroundLineReaders {
-  readonly coordinates: Pick<PlanCoordinateReader, 'toWorld'>;
-  readonly height: Pick<ProfilePolylineReader, 'sample'>;
-}
-
-/**
- * How far a lying part leans, columns per row: as the camera's line does up to `LYING_SHEAR_EXACT`, then ever more
- * slowly toward `LYING_SHEAR_LIMIT`, which a line on the ground running toward the horizon's side on screen (over a
- * crest, or turned from the camera) reaches. The lean changes continuously, and so does its rate.
- */
-export const LYING_SHEAR_EXACT = 4;
-export const LYING_SHEAR_LIMIT = 8;
-/** Half the station interval over which the camera's line's lean is measured, metres. */
-const LINE_STEP = 0.5;
-const linePoint = { x: 0, y: 0, z: 0, s: 0 },
-  lineSample = createPlanCoordinateSample(),
-  heightSample = { y: 0, grade: 0 },
-  near = { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 },
-  far = { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 };
-
-/**
- * The lean on screen of `camera`'s line at station `s`, columns right per row down: the line along the road at the
- * camera's `lineLateral`, on the drawn ground, projected `LINE_STEP` (at most half the depth) before and after `s`: its
- * run across over its run down, held as `LYING_SHEAR_EXACT` says. On a level, straight road it is `(D_cam / H)·sin θ`
- * at every depth for the player's camera, θ its yaw from the road; 0 turned 0, and 0 for a camera standing on the
- * route.
- */
-export function groundLineShear(ground: GroundLineReaders, camera: PseudoCamera, s: number): number {
-  const step = Math.min(LINE_STEP, pseudoDepth(s, camera.s) / 2);
-  const project = (station: number, out: PseudoProjection) => {
-    const at = ground.coordinates.toWorld(station, camera.lineLateral, lineSample);
-    linePoint.x = at.x;
-    linePoint.z = at.z;
-    linePoint.y = ground.height.sample(station, heightSample).y;
-    linePoint.s = station;
-    return pseudoProject(linePoint, camera, out);
-  };
-  project(s - step, near);
-  project(s + step, far);
-  const across = near.x - far.x,
-    down = near.y - far.y;
-  if (across === 0) return 0;
-  const lean = down > 0 ? Math.abs(across) / down : Infinity;
-  const held =
-    lean <= LYING_SHEAR_EXACT
-      ? lean
-      : LYING_SHEAR_EXACT +
-        (LYING_SHEAR_LIMIT - LYING_SHEAR_EXACT) *
-          Math.tanh((lean - LYING_SHEAR_EXACT) / (LYING_SHEAR_LIMIT - LYING_SHEAR_EXACT));
-  return Math.sign(across) * held;
 }
 
 /**
@@ -161,7 +108,6 @@ export function collectVisibleCourseSprites(
   dStart: number,
   dEnd: number,
   drawing: CoursePictureDrawing,
-  ground: GroundLineReaders,
 ): readonly VisibleCourseSprite[] {
   const visible: VisibleCourseSprite[] = [];
   for (const sprite of sprites) {
@@ -170,9 +116,7 @@ export function collectVisibleCourseSprites(
     const widthRatio = spriteWidthRatio(sprite, camera, drawing);
     if (!(widthRatio > 0)) continue;
     const projection = pseudoProject({ x: sprite.x, y: sprite.y, z: sprite.z, s: sprite.sRender }, camera);
-    const shear =
-      drawing === 'BOARD' && sprite.heading !== undefined ? groundLineShear(ground, camera, sprite.sRender) : 0;
-    visible.push({ ...sprite, d, projection, widthRatio, shear });
+    visible.push({ ...sprite, d, projection, widthRatio });
   }
   visible.sort((a, b) => b.d - a.d);
   return visible;

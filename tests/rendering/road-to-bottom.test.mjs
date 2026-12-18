@@ -38,7 +38,6 @@ function rows(grade, height) {
     focalLength: 240,
     centerX: 160,
     centerY: 120,
-    lineLateral: 0,
   };
   const { lines } = generateTerrainLines(plan, camera, {
     extent: { start: -1000, end: 1000 },
