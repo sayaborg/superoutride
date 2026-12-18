@@ -79,7 +79,19 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 30;
+export const CISCO_HEAT_CONVERSION_VERSION = 31;
+
+/** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
+const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
+
+/**
+ * A puddle's material by its palette (Stage TR): STAGE 1's and 4's pale water (p122), STAGE 5's dark olive oil (p103).
+ * The original treats both alike, a scripted push this game does not copy; the oil's slide is its low grip's.
+ */
+const PUDDLE_MATERIALS: ReadonlyMap<string, string> = new Map([
+  ['p122', 'WATER'],
+  ['p103', 'OIL'],
+]);
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -908,6 +920,8 @@ export function ciscoHeatCourses(set: RomSet) {
                 : meets && meets.to > meets.from
                   ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
                   : null,
+              // A puddle (0x55B0, 0x55BC) is water or oil a tire treads (Stage TR).
+              ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(paletteOf(o, stage))! }),
               ...(start && {
                 knocked: [{ airborne: board.name, landed: board.name }],
                 near: {

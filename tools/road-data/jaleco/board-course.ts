@@ -194,6 +194,8 @@ export interface BoardSprite {
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
   readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
   readonly near?: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
+  /** A lying thing a tire treads: its layer's material. */
+  readonly tread?: string;
 }
 
 /** A car that crosses the road by itself at station `s`, from lateral `lateral` to `to`, metres. */
@@ -1420,6 +1422,7 @@ export function layBoardCourse(stage: BoardStage) {
               body: t.body,
               ...(t.knocked ? { knocked: t.knocked } : {}),
               ...(t.near ? { near: t.near } : {}),
+              ...(t.tread ? { tread: t.tread } : {}),
             }),
           ),
         crossings: crossingCars

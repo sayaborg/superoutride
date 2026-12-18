@@ -193,6 +193,8 @@ export function layCourse(options: {
     readonly palette: string;
     /** Its body's width, metres, or its parts (each its middle, metres right of its lateral, and width), or none. */
     readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
+    /** A lying thing a tire treads: its layer's material. */
+    readonly tread?: string;
   }[];
 }): {
   document: CourseDocument;
@@ -403,6 +405,7 @@ export function layCourse(options: {
                 lateral: o.lateral,
                 groundOffset: o.height ?? 0,
                 body: o.body,
+                ...(o.tread !== undefined && { tread: o.tread }),
               }),
             ),
         ),

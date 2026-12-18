@@ -2149,7 +2149,8 @@
           "at": { "joint": "c54", "offset": -4.583333157 },
           "lateral": 0,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -3148,7 +3149,8 @@
           "at": { "joint": "c7", "offset": -4.583333333 },
           "lateral": -3.222892,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",

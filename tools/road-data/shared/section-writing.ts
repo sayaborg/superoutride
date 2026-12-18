@@ -60,6 +60,8 @@ export const spriteElement = (sprite: {
     readonly up: number;
     readonly between?: readonly [number, number];
   };
+  /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/content-and-gameplay.md#treads)). */
+  readonly tread?: string;
 }): SpriteDocument => ({
   kind: 'sprite',
   image: sprite.image,
@@ -92,6 +94,7 @@ export const spriteElement = (sprite: {
               }
             : null,
         })),
+  ...(sprite.tread !== undefined && { tread: { material: sprite.tread } }),
 });
 
 /** A Strip from `start` to `end` between `left` and `right` (null: open), in `color` or `material`. */

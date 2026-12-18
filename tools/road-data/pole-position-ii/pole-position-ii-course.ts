@@ -82,7 +82,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 27;
+export const POLE_POSITION_II_CONVERSION_VERSION = 28;
 
 /**
  * Where the sky faces: the background's column at the screen's middle at GO, its scroll 0 there (the second program's
@@ -362,6 +362,7 @@ export function polePositionIICourses(set: RomSet) {
       image: string;
       palette: string;
       body: readonly { across: number; width: number }[] | null;
+      tread?: string;
     }[] = readObjects(p, c).flatMap((place) =>
       parts.get(place.kind)!.map((part) => {
         const metres = pixelMetres * scales.get(place.kind)!;
@@ -375,6 +376,8 @@ export function polePositionIICourses(set: RomSet) {
           body: part.bodies.length
             ? part.bodies.map((b) => ({ across: (b.column - part.column) * metres, width: b.width }))
             : null,
+          // A puddle is water a tire treads (Stage TR).
+          ...(place.kind === PUDDLE && { tread: 'WATER' }),
         };
       }),
     );

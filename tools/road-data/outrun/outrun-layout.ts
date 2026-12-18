@@ -1224,18 +1224,31 @@ function sectionSkies(frame: SectionFrame) {
 function sectionSprites(frame: SectionFrame) {
   const { section, at } = frame;
   return repeated([
-    ...section.objects.map(({ p, lateral, object: o }) =>
-      spriteElement({
-        image: section.options.pictureName?.(o) ?? o.image,
+    ...section.objects.map(({ p, lateral, object: o }) => {
+      const image = section.options.pictureName?.(o) ?? o.image;
+      return spriteElement({
+        image,
         palette: o.palette,
         at: at(p),
         lateral,
         groundOffset: o.y * UNIT_METRES * PIXEL_ASPECT,
         body: o.parts ?? (o.hit === null ? null : Math.min(o.hit * UNIT_METRES, section.options.colored.get(o.image)!)),
-      }),
-    ),
+        tread: TREADS.get(image.replace(/-mirrored$/, '')),
+      });
+    }),
   ]);
 }
+
+/**
+ * The lying pictures a tire treads, by their ground drawing ([Treads](../../../docs/content-and-gameplay.md#treads)): the
+ * water's waves (3), the sand strip (10), the stones (11) and the road's litter (13).
+ */
+const TREADS: ReadonlyMap<string, string> = new Map([
+  ['outrun-strip-4608', 'WATER'],
+  ['outrun-strip-4588', 'SAND'],
+  ['outrun-strip-45c8', 'DIRT'],
+  ['outrun-001', 'DIRT'],
+]);
 
 /**
  * The stretches of `[from, to]` over which the roads' picture keeps one arrangement: the same roads drawn, and the
