@@ -198,7 +198,17 @@ screen.
 
 The [vehicle mechanics documents](../content/vehicles/) and [vehicle listings](../content/vehicle-listings/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
-of the game-wide defaults ([Vehicle settings](#vehicle-settings)). Production gameplay tuning edits those
+of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT TUNED vehicle is derived from a
+vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984` and `A70_DRIFT_TUNED` from
+`TOYOTA_SUPRA_TURBO_1987`. It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
+`wheelSlip` with its drive side (TCS and MSR) off and ABS on, a drift tire (G=1.25, C=37.5, so its peak is at the slip
+0.1 on unit grip, and SR=0.85, between K's 0.8 and 0.9) and a tuned engine of about twice its base's power and torque.
+The tunes are street builds of the stock engines on more boost (a larger turbocharger, intercooler, metal head gasket,
+larger injectors and an engine computer for them): the VG30ET's stock head holds 350–400 hp
+([z31.com turbo FAQ](https://www.z31.com/faq/turbo.faq.shtml)), so Z31's is 400 hp (C 600 N m at 4,400 rpm, D 547.8
+N m at 5,200); a healthy 7M-GTE so built holds about 450 hp ([drifted.com](https://www.drifted.com/7m-gte/)), so A70's
+is 460 hp (C 650 N m at 4,400, D 584.9 N m at 5,600). A stays its base's (no boost at idle); B moves to 2,800 rpm for
+the larger turbocharger's later boost; E is its base's E/D ratio of D. A test holds each to its base. Production gameplay tuning edits those
 documents directly. [Vehicle physics](vehicle-physics.md) owns document admission and structural/domain validation.
 
 Mass (kg) and CG height (m) describe one running rigid body including a 75 kg occupant and fuel.
