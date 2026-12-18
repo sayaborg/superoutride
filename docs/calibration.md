@@ -489,22 +489,29 @@ about 3 m/s² while they are on it.
 
 The [weather](content-and-gameplay.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME` in
 [weather.ts](../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
-source is physics; every other value is provisional, for K to set in DEV.
+source is physics; how many, how near and how fast across are the original's; the rest is provisional, for K to set in
+DEV.
 
-| Falls | Wind   | Fall (m/s)        | Across (m/s)     | Particles / 1000 m³ | Volume: ahead, behind, each side, up (m) | Landing frame (s)  |
-| ----- | ------ | ----------------- | ---------------- | ------------------- | ---------------------------------------- | ------------------ |
-| rain  | none   | 6.5¹              | 0                | 2 (provisional)     | 80, 8, 24, 16 (provisional)              | 0.05 (provisional) |
-| rain  | across | 6.5¹              | 12 (provisional) | 2 (provisional)     | 80, 8, 24, 16 (provisional)              | 0.05 (provisional) |
-| snow  | none   | 1.0²              | 0                | 2 (provisional)     | 80, 8, 24, 16 (provisional)              | —                  |
-| snow  | across | 1.0²              | 12 (provisional) | 3 (provisional)     | 80, 8, 24, 16 (provisional)              | —                  |
-| sand  | none   | 1.0 (provisional) | 0                | 2 (provisional)     | 80, 8, 24, 16 (provisional)              | —                  |
-| sand  | across | 1.0 (provisional) | 12 (provisional) | 3 (provisional)     | 80, 8, 24, 16 (provisional)              | —                  |
+| Falls | Wind   | Fall (m/s)        | Across (m/s) | Particles / 1000 m³ | Volume: ahead, behind, each side, up (m) | Landing frame (s)  |
+| ----- | ------ | ----------------- | ------------ | ------------------- | ---------------------------------------- | ------------------ |
+| rain  | none   | 6.5¹              | 0            | 11³                 | 51, 0, 10, 7.5³                          | 0.05 (provisional) |
+| rain  | across | 6.5¹              | 30³          | 11³                 | 51, 0, 10, 7.5³                          | 0.05 (provisional) |
+| snow  | none   | 1.0²              | 0            | 11³                 | 51, 0, 10, 7.5³                          | —                  |
+| snow  | across | 1.0²              | 30³          | 11³                 | 51, 0, 10, 7.5³                          | —                  |
+| sand  | none   | 1.0 (provisional) | 0            | 11³                 | 51, 0, 10, 7.5³                          | —                  |
+| sand  | across | 0²                | 30³          | 11³                 | 51, 0, 10, 7.5³                          | —                  |
 
 ¹ The terminal speed of a raindrop 2 mm across in still air, 6.49 m/s (Gunn and Kinzer, "The terminal velocity of fall
 for water droplets in stagnant air", _J. Meteor._ 6, 1949).
 ² Snowflakes, aggregates of dendrites, fall at about 0.8 to 1.5 m/s (Locatelli and Hobbs, "Fall speeds and masses of
-solid precipitation particles", _J. Geophys. Res._ 79, 1974); 1.0 m/s. A grain of blown sand is held up by the wind's
-turbulence rather than falling at its own terminal speed, so its fall is provisional.
+solid precipitation particles", _J. Geophys. Res._ 79, 1974); 1.0 m/s. A grain of sand the wind drives is held up by
+its turbulence rather than falling at its own terminal speed, so it does not fall; sand with no wind, which no course
+has, is provisional.
+³ How many, how near and how fast across are TURBO OUTRUN's (K, 2026-12-18): up to 50 drops at once (the 0x32 at M
+0x6968), about 65 flakes and about 58 wind-driven particles counted in MAME, in about 45 m ahead of the car, ±10 m
+across and 7 m up (rain starts at height 0xDC, about 7.3 m; snow at 300 units, about 7.4 m), about 11 a thousand
+cubic metres; none behind the car; driven across at 0x48 a tick (M 0x6ACA), about 27 to 32 m/s. Ahead is the car's
+45 m and the 6 m from the camera to the car.
 
 A particle is one picture of the original's, a cloud of drops, flakes or grains some metres across, so its density is
 of pictures, not of drops. Rain's landing frames are its splash's, each shown for the landing frame.
