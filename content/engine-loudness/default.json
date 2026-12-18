@@ -23,18 +23,6 @@
       "lufs": -42.805042573173615
     },
     {
-      "vehicleId": "S13_DRIFT_TUNED",
-      "vehicleSha256": "820cede1504f67c64c3464a21dc9c1a9ffa2d3dec06c4e825fcaf0b0298a48d5",
-      "soundSha256": "b7b31bf126ad8c8c8afcfc09aa46968fb34a048f50f8ba454c08bd46e7e721bb",
-      "lufs": -42.77422106233551
-    },
-    {
-      "vehicleId": "AE86_DRIFT_TUNED",
-      "vehicleSha256": "083ca734f5b006f545bd6b26d6c7c9bcea6db18c0ead4569c284219e8590f3a9",
-      "soundSha256": "34929880b9b63a9a36856f4da18c960e22c5f01565f910600aa324c5d7fce5b3",
-      "lufs": -42.08586505861125
-    },
-    {
       "vehicleId": "VFR750R",
       "vehicleSha256": "8a5c7e8d285f37fe52690dae20f43a48f0ec356dac21e50cf289de96d801991e",
       "soundSha256": "1ab106140f1fc83396b77cd1e3474c2bcb6176c15fbceed7e231b38f3fc4d414",
