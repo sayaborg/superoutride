@@ -64,7 +64,6 @@ export function routeCamera(
     focalLength: definition.focalLength,
     centerX: definition.centerX,
     centerY: definition.horizonRow,
-    lineLateral: place.l,
     heldAtLimit: 0,
   });
 }

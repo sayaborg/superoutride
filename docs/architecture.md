@@ -449,7 +449,9 @@ assets](image-assets.md#picture-contract) for what a picture shows from behind).
 pictures have no direction of their own; the terrain's parameters say only that the ruler runs against the road, so a
 row on the boundary of two height intervals belongs to the road's greater station ([point reads](#strip-rendering)).
 The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
-bisecting the step that turns it, the plan's own scan running forward alone. A
+bisecting the step that turns it, the plan's own scan running forward alone. Every rule is read on the reversed ruler:
+a picture's parts on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image and
+shadow mirrored, so the light still comes from the screen's upper left. A
 reversed camera draws no player of its own: every vehicle is drawn as any other. Its scene's loading window keeps the
 drawing depth behind the field (`behind`), so once the road behind exists a camera looking back sees all it draws; it
 stands only while the resident route holds that.
@@ -468,7 +470,8 @@ logical frame, and at `k = 1` every pixel is the one drawn before fineness exist
 - A picture is drawn at the size its scale selects and point-read: each display pixel takes the texel its centre meets,
   no color mixed. Sprites, the background, shadows, puffs and a window's opening alike.
 - The ground, walls, picture placement, the horizon, a picture's fold and the rows a lying picture or shadow lies on
-  are decided per display row; ground rows are generated per display row.
+  are decided per display row; ground rows are generated per display row, and a picture on the road is read at each
+  display pixel's road point.
 - Line thinning counts logical lines: a display row takes the rank of the logical line its centre lies in, so a change
   looks the same at every `k`.
 - Drawing goes by runs: consecutive display pixels that meet one texel, one image row or one Strip are filled with one
@@ -568,9 +571,11 @@ existing image unchanged. No pixel loops over authored Strips.
 
 Every picture is drawn at its base point, its anchor, at the projected scale `f/d` px/m there
 ([picture contract](image-assets.md#picture-contract)). Course anchors use known chainage and render height; vehicles
-and movable objects stand at their base points, from their observed chainage and lateral. Every picture (a vehicle's, a
-course image, a puff) folds at its anchor's screen row (`floor` of its projected y), and no document carries a
-mark for it:
+and movable objects stand at their base points, from their observed chainage and lateral. A picture on the road (a
+course image, a movable object while it stands: every picture with a road heading) stands on and above its anchor's
+screen row, drawn at the anchor's depth, and lays its rows below and every row of an image that all lies on the road
+([Pictures on the road](#pictures-on-the-road)). Every other picture (a vehicle's, a puff, an explosion's, a flying
+object's) folds at its anchor's screen row (`floor` of its projected y), and no document carries a mark for it:
 
 - **Standing rows.** The screen rows whose centres lie on or above the anchor's screen row stand at the anchor's depth:
   they are ordered at that depth, and nearer ground hides them pixel by pixel.
@@ -587,14 +592,15 @@ mark for it:
 
 How much of a picture lies follows from where its anchor is in it alone: anchored at its bottom edge (every course
 image by default) it all stands, at its middle half of it lies. An image that declares it all lies (`lies`) does not
-stand: it is a ground picture, drawn as a shadow is ([Shadows](#shadows)). Pictures at one depth are drawn in their
+stand: it lies on the road ([Pictures on the road](#pictures-on-the-road)). Pictures at one depth are drawn in their
 documents' order, a later one over an earlier. A board's part below the ground (anchored at its bottom,
 a negative `groundOffset`) stands at the anchor's depth like the rest, so the nearer drawn ground hides it and
 transparent ground shows it, as a cliff's face.
 
 A board whose image extends sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) repeats within
 its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: its full
-size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each repetition is drawn as the picture is, row for row, and folds alike.
+size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each
+repetition is drawn as the picture is, row for row, and its lying rows and shadow repeat on the road alike.
 
 Every picture with a road heading is a board in the road's section at its base point's station: a course image,
 standing, lying or both, a window's picture ([Ground and background](#ground-and-background)) and a movable object's
@@ -603,40 +609,41 @@ point `ℓ` metres across it `ℓ cos θ · f/d` pixels from its base point, θ 
 camera's yaw: a board is drawn across at `cos θ · f/d` px/m and down at `f/d` px/m, its base point where it projects,
 and a picture that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera
 looking back reads θ on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read
-once, when the picture is placed. A picture's parts differ only down: its standing and lying rows, its repetitions when
-it extends sideways and its shadow share its width. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn:
-its section has turned from the camera as the road does where it is no longer seen. A picture without a road heading
+once, when the picture is placed. The width ratio is its standing rows' alone: its parts on the road lie at their
+places there. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn standing: its section has turned from the
+camera as the road does where it is no longer seen; its parts on the road are drawn as the road is. A picture without a road heading
 keeps its width: a vehicle's and its shadow, a puff's, an explosion's and its pieces', and a knocked object's once
 it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
 full width instead; a run and the attract demo read it when they are assembled.
 
-A board's lying parts lie parallel to the camera's line (K, 2026-12-17). The frame has two faces, the ground's bands
-and the pictures; a picture's rows below its base point's, an image that all lies and a shadow belong to the picture
-and lie only in how they overlap, hidden by the ground as before. The camera's line is the line along the road, on its
-drawn ground, at the lateral of the player's base point (a camera standing on the route: its own, looking back too;
-`lineLateral`). Every picture that takes the cosine (`boardWidthRatio`) lays its lying parts parallel to that line where
-it stands: each of its rows below its base point's screen row, every row of an image that all lies, and every row of its
-shadow is moved across by the line's lean there times its centre's rows below the anchor, a shadow's measured from the
-ground's row beneath the base point (raised and sunk pictures alike). The lean is measured at the picture's station by
-projecting the line half a metre before and after it (`groundLineShear`): columns across over rows down. Its standing
-rows, on and above the base point's row, are not moved; the repetitions of a picture extending sideways move with it.
-A picture that keeps its width (a vehicle's and its shadow, a puff's, an explosion's, a flying object's) takes none: a
-vehicle's picture is the one seen from the camera, its turn already drawn.
+### Pictures on the road
 
-On a level, straight road the line leans alike at every depth. The player's camera stands `D_cam` behind its base
-point on its yaw ray while its depth is counted along the road, so turned θ from the road it draws the point drawn at
-(X, Y) when turned 0 at
+A picture on the road lays its lying parts on the road as its ground (K, 2026-12-18): its rows below its base point, every
+row of an image that all lies, and its shadow. On the ruler the camera reads the road by (station s, lateral l to the
+right looking toward greater s), a picture at (s₀, l₀) with its base point at texel-centre coordinates (u₀, v₀) of its
+image lays its texel (u, v) on the road point
 
-    X′ − cx = cos θ · (X − cx) + (D_cam / H) · sin θ · (Y − horizon) − f · sin θ,    Y′ = Y
+    (s₀ − 3 (v − v₀) / 40, l₀ + (u − u₀) / 40)
 
-with no approximation, `H` the camera's height: a board takes the first term and its base point's projection the last,
-and the line's lean is the middle one, `(D_cam / H)·sin θ`, so there a lying part goes where the ground beneath it goes.
-Turned 0 on a straight road the line does not lean and every picture is drawn as its original drew it; a camera
-standing on the route sees a straight road's line lean nowhere. Where the road bends or climbs the line leans as it is
-drawn there, so the lying parts follow the road, not the camera. A line running toward the horizon's side on screen (over
-a crest, or turned from the camera) has no finite lean: the lean is taken as measured up to 4 columns a row
-(`LYING_SHEAR_EXACT`) and beyond it eases continuously toward 8 (`LYING_SHEAR_LIMIT`), so it changes with no step from
-picture to picture and frame to frame.
+a texel 1/40 m across and 3/40 m along the road (`GROUND_ROW_METERS_PER_TEXEL`), `D_cam / H` times its height as the
+[Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and 2 m above, drew the ground: at `D_cam`
+from the camera, turned 0 on a level straight road, a lying row is where its picture drew it, and drawn as ground it is
+`6/d` times as long at depth `d`, farther thinner and nearer longer. An image that all lies keeps its base point where
+it is in it, its rows above it lying beyond the base point and those below in front, so at `D_cam` it lies where its
+original drew it. Its shadow lies alike, its frame's ground line (u_g, v_g) at the base point raised by the light
+([Board shadows](#board-shadows)): texel (u, v) on
+
+    (s₀ + raise·A + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e) = 0.4082
+
+the frame's depth, cast a third, at its true length again. Each part lies where it lies on the road whatever the camera's
+yaw, lateral or distance; a camera looking back reads the same rule on its reversed ruler.
+
+The ground rows draw the road's pictures as they write the ground (`layOnGround`, `paintGroundPictures`): each display
+pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
+affine map, so the pictures lie wherever that row's ground does and nearer ground, walls and pictures hide them as they
+hide the ground. A row reads only the frames whose rows reach its station: they join far to near as the rows do. The
+pictures draw after the row's ground, far base points to near, then its walls; a picture's repetitions when it extends
+sideways repeat along the lateral every image width.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
@@ -668,20 +675,20 @@ hold NaN for the player's point and -1 for its variants.
 
 ### Shadows
 
-A shadow is a picture of its own, drawn with the picture it belongs to: the same size, at the same scale. Every
-picture that has one casts it, a vehicle's (the player's included), a movable object's (standing, flying or landed)
-and a fixed object's ([Board shadows](#board-shadows)), with its anchor at the road beneath the picture's base point
-(the profile height at the base point's station), so it is the picture's shadow at every size and turns with the
-vehicle.
+A shadow is a picture of its own, drawn with the picture it belongs to. Every picture that has one casts it, a
+vehicle's (the player's included), a movable object's (standing, flying or landed) and a fixed object's ([Board
+shadows](#board-shadows)), with its anchor at the road beneath the picture's base point (the profile height at the base
+point's station), so it is the picture's shadow at every size and turns with the vehicle. A picture on the road lays its
+shadow on the road ([Pictures on the road](#pictures-on-the-road)), darkening the road and the pictures lying on it
+there.
 
-A shadow and an image that all lies are ground pictures, and one rule lays them. A ground picture lies on the ground
-about its anchor that faces the camera: its rows on and above its anchor's screen row on the farther ground, the
+Any other picture's shadow (a vehicle's, a flying or landed object's) is drawn at its picture's size and scale, and lies
+on the ground about its anchor that faces the camera: its rows on and above its anchor's screen row on the farther ground, the
 terrain rows farther than the anchor followed in Painter order to the first facing away (a crest), and those below on
 the nearer ground, the rows nearer followed to the first facing away. The ground rows draw it as they write the ground,
 before their walls and pictures: a shadow darkens only the road, an image paints its colors; a screen row with no such
 ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
-on the screen, neither shortened by the ground's perspective nor shifted but by its picture's lean ([Sprites and
-Painter](#sprites-and-painter)), so it lies only in how it overlaps. On a row
+on the screen, not shortened by the ground's perspective, so it lies only in how it overlaps. On a row
 it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
 reads its texel ([Sprite read contract](#sprite-read-contract)); an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
 far depths clip it.
@@ -706,9 +713,9 @@ point, cast nothing. The shadow's left column is the picture's, its bottom edge 
 (`lies`) or that is the ground's own shape (`terrain`, a face between two roads) casts none; a window's picture is
 drawn by its window and casts none ([Ground and background](#ground-and-background)).
 
-One shadow serves every placement of its picture. A fixed object raised above the ground (`groundOffset`) draws it
-moved as far as the light moves a point that high; one sunk into the ground draws it moved back and only its rows cast
-from above the ground. A board extending sideways repeats its shadow with it, every image width the way it extends, and
+One shadow serves every placement of its picture, lying on the road ([Pictures on the road](#pictures-on-the-road)). A
+fixed object raised above the ground (`groundOffset`) lays it moved as far as the light moves a point that high; one
+sunk into the ground lays it moved back and only its rows cast from above the ground. A board extending sideways repeats its shadow with it, every image width the way it extends, and
 each repetition's shadow reaches over its neighbour's. A picture drawn flipped (`flip`) casts its shadow as it is
 drawn, so the light comes from the left on either ruler. A picture's own painted shadow is its colors and stays. A
 vehicle's shadow is its picture set's, cast straight down ([Picture contract](image-assets.md#picture-contract)), and

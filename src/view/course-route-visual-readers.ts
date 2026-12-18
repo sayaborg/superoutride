@@ -38,6 +38,7 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
   return {
     ...transformPlanarPoint(transform, sprite),
     y: sprite.y + occurrence.heightOrigin,
+    ...(sprite.l !== undefined && { l: sprite.l - occurrence.lateralOrigin }),
     shadow: sprite.shadow && Object.freeze({ ...sprite.shadow, y: sprite.shadow.y + occurrence.heightOrigin }),
     ...(sprite.heading !== undefined && {
       heading: wrapAngle(sprite.heading + Math.atan2(transform.sine, transform.cosine)),

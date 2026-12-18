@@ -370,6 +370,11 @@ stage of breaking things.
 - BS-g: a raised or sunk picture's shadow keeps its raise on the route (K, 2026-12-18): the route's readers moved the
   shadow's ground by the occurrence's height and dropped its raise, so every raised shadow lay straight beneath its base
   point and every sunk one drew whole. DEV: OUT RUN's desert CHECK, SUPER HANG-ON's START, TOP SPEED's beams.
+- BS-h: a picture's lying parts drawn as the road (K, 2026-12-18): its rows below its base point, an image that all lies
+  and its shadow lie on the road where they lie, a texel 1/40 m across and 3/40 m along it, whatever the camera's yaw,
+  lateral or distance ([Pictures on the road](architecture.md#pictures-on-the-road)); a camera looking back reads the
+  rule on its reversed ruler; vehicles and flying objects as before. BS-e's and BS-f's lean removed. DEV: OUT RUN's
+  COCONUT BEACH and desert, TURBO OUTRUN's water and roads, turned and beside the road.
 
 ## Stage FV — The far view's one rule
 

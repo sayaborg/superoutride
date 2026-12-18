@@ -45,8 +45,8 @@ An image carries no shadow: every image that stands casts the board shadow the g
 to the frame's edge ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. An
 image's mirror image (`-mirrored`) extends the other way. It is for looks alone: an extending image is never a solid
 object's ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
-`lies` is optional and only `true`: all of the image lies on the ground about its anchor, drawn in its colors as a
-shadow is, and none of it stands ([Shadows](architecture.md#shadows)); it is for looks alone, a picture lying on the
+`lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it
+lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)); it is for looks alone, a picture lying on the
 road no material. Neither does it cast a shadow. `terrain` is optional and only `true`: the image is the ground's own
 shape, a face between two roads a conversion raised, not a thing on the ground, and casts no shadow.
 Course sprites select one declared palette by its required name, including an explicit default name.
@@ -515,9 +515,11 @@ the constructs and builds private numeric fields; these are not image assets or 
 
 Every picture is drawn at its base point ([Architecture](architecture.md#sprites-and-painter)): a vehicle's position
 seen from above at its body's underside, an object's placement at its height. Its anchor is that point. Every picture
-folds at its anchor: what lies above stands at the anchor's depth, what lies below lies on the ground nearer than the
-anchor as far as that ground faces the camera (beyond a crest, the nearer slope hides it). A course image carrying
-`lies` all lies on the ground about its anchor, as its shadow would. A course image stands on its bottom edge unless it carries its anchor's height. A course image has its full size alone, 40 texels per metre at the base point. A vehicle's
+folds at its anchor: what lies above stands at the anchor's depth, what lies below lies on the ground in front of the
+anchor. A picture on the road lays it on the road, each texel row 3/40 m along it, as the original's camera, 6 m behind
+and 2 m above, drew the ground ([Pictures on the road](architecture.md#pictures-on-the-road)); any other picture lays it
+on the ground nearer than the anchor as far as that ground faces the camera. A course image carrying `lies` all lies on
+the road about its anchor. A course image stands on its bottom edge unless it carries its anchor's height. A course image has its full size alone, 40 texels per metre at the base point. A vehicle's
 pictures come in sizes; size `k` (`k = 0` full size) is drawn at `40 / 2^k` texels per metre at the base point, and the
 renderer draws the size nearest its scale ([Vehicle picture size selection](architecture.md#vehicle-picture-size-selection)).
 Vehicle pictures and their generator follow this contract; this section is its only statement:

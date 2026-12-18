@@ -57,8 +57,7 @@ export function scaledSpriteBounds(
  * and the frame's left and top edges, `s` logical pixels a texel down and `sx = s × widthRatio` across, a texel's edge
  * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
  * the anchor too, flipped about the anchor when the image flips. A board extending sideways repeats the size the way it
- * extends, to the frame's edge, every image width (`W / 40` m) at `sx`. Each row is drawn moved right by `shear` logical
- * columns per logical row its centre lies below the anchor, `shear × (cy − yAnchor)`.
+ * extends, to the frame's edge, every image width (`W / 40` m) at `sx`.
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -69,7 +68,6 @@ export function drawScaledSprite(
   rowStart = 0,
   rowEnd = target.height,
   widthRatio = 1,
-  shear = 0,
   k = 1,
 ): SpriteDrawStats {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
@@ -78,7 +76,7 @@ export function drawScaledSprite(
     scaleX = scale * widthRatio;
   if (!(scale > 0) || !Number.isFinite(scale) || !(scaleX > 0)) return { outputSamples: 0, writtenPixels: 0 };
 
-  const anchorLeft = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
+  const left = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
   const top = yAnchor - scale * (level.anchorY + 0.5);
   const extend = asset.extend;
   const y0 = Math.max(0, rowStart, Math.floor(pixelAt(top, k) - 0.5) - 1);
@@ -98,7 +96,6 @@ export function drawScaledSprite(
     if (sy < 0 || sy >= level.height) continue;
     const targetRow = y * target.width;
     const patternRow = sy * width;
-    const left = anchorLeft + shear * (cy - yAnchor);
     // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
     const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
     const x1 =
