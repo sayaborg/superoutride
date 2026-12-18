@@ -18738,7 +18738,8 @@
               "at": { "joint": "c3", "offset": -67.690141 },
               "lateral": 1.014085,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18772,7 +18773,8 @@
               "at": { "joint": "c3", "offset": -55.014085 },
               "lateral": -6.490141,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18797,7 +18799,8 @@
               "at": { "joint": "c3", "offset": -42.338029 },
               "lateral": -7.757746,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18840,7 +18843,8 @@
               "at": { "joint": "c3", "offset": -16.985916 },
               "lateral": -3.95493,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18856,7 +18860,8 @@
               "at": { "joint": "s4", "offset": 67.183099 },
               "lateral": -3.95493,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18881,7 +18886,8 @@
               "at": { "joint": "c3", "offset": -4.30986 },
               "lateral": -0.152113,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -18906,7 +18912,8 @@
               "at": { "joint": "s4", "offset": 16.478873 },
               "lateral": -6.591549,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },

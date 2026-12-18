@@ -38,6 +38,7 @@ import {
   SOLID,
   SNOW,
   THROWN,
+  TREAD_CLASSES,
   WEATHER_ROUTINES,
   ROUTINES,
   WALKS,
@@ -76,6 +77,8 @@ export interface PlacedObject {
     readonly between: readonly [number, number];
     readonly picture: PictureUse;
   };
+  /** What lies on the road of a class a tire treads (`TREAD_CLASSES`): its layer's material. */
+  readonly tread?: string;
   readonly order: number;
   readonly unit?: string;
   readonly joined?: {
@@ -267,6 +270,7 @@ export function turboOutrunPlacements(
             },
           }
         : {}),
+      ...(lies && TREAD_CLASSES.has(kind.collision) ? { tread: TREAD_CLASSES.get(kind.collision)! } : {}),
       order: drawOrder(o),
       // What lies, and what moves (the girls and their signs, the walkers, what a hit throws), joins nothing.
       ...(lies || holding || thrown || walk ? {} : { unit: o.unit }),

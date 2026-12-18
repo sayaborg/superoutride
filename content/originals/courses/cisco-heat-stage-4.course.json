@@ -42641,7 +42641,8 @@
           "at": { "joint": "s0", "offset": 72.580282 },
           "lateral": -6.490141,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42695,7 +42696,8 @@
           "at": { "joint": "s0", "offset": 95.777465 },
           "lateral": -7.859155,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42718,7 +42720,8 @@
               "at": { "joint": "s0", "offset": 110.177465 },
               "lateral": -3.95493,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -42747,7 +42750,8 @@
           "at": { "joint": "end", "offset": -109.295775 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42779,7 +42783,8 @@
               "at": { "joint": "end", "offset": -96.619718 },
               "lateral": -7.757746,
               "groundOffset": 0,
-              "body": null
+              "body": null,
+              "tread": { "material": "WATER" }
             }
           ]
         },
@@ -42790,7 +42795,8 @@
           "at": { "joint": "end", "offset": -26.061972 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42799,7 +42805,8 @@
           "at": { "joint": "end", "offset": -96.442254 },
           "lateral": -0.253521,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42853,7 +42860,8 @@
           "at": { "joint": "end", "offset": -64.090141 },
           "lateral": -3.95493,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42871,7 +42879,8 @@
           "at": { "joint": "end", "offset": -51.414085 },
           "lateral": -1.521127,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -42898,7 +42907,8 @@
           "at": { "joint": "end", "offset": -38.738028 },
           "lateral": -2.687324,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -76780,7 +76790,8 @@
           "at": { "joint": "s0", "offset": 22.309859 },
           "lateral": -2.788732,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -76798,7 +76809,8 @@
           "at": { "joint": "s0", "offset": 42.591549 },
           "lateral": -7.757746,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -76825,7 +76837,8 @@
           "at": { "joint": "s0", "offset": 62.873239 },
           "lateral": -2.687324,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "repeat",
@@ -76909,7 +76922,8 @@
           "at": { "joint": "s0", "offset": 83.15493 },
           "lateral": -4.056338,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "repeat",
@@ -76943,7 +76957,8 @@
           "at": { "joint": "s0", "offset": 103.43662 },
           "lateral": -9.025352,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",

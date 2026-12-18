@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "7a5e3f83aaded757d30d2fedf6301d1ae5e7bfad990cbba8d113563d36734271",
+  "courseBuildSha256": "9d4ed9068a923dc5629e8df63711a735b2eb9f7d6a79e7abd0bd720a18325157",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
@@ -9,9 +9,9 @@
       "vehicleSha256": "ad5f260dbcd254c1eb9684496c64f6cf93ed9f1b90d19055d0ec63dfba468e5b",
       "initialSeconds": 73.1564906379044,
       "after": [
-        ["oklahoma-city-CP", [57.28471470170146]],
-        ["denver-CP", [63.12280074170272]],
-        ["grand-canyon-CP", [52.971738175961065]]
+        ["oklahoma-city-CP", [67.62357370903337]],
+        ["denver-CP", [67.67758081172923]],
+        ["grand-canyon-CP", [54.969992629571266]]
       ]
     },
     {
@@ -19,9 +19,9 @@
       "vehicleSha256": "86bd7e3555c9c3b99a2e7c3b97c0b29e4b2b14006ffa4ea207a1b0ee8c434cce",
       "initialSeconds": 81.01867673742397,
       "after": [
-        ["oklahoma-city-CP", [55.71438941602362]],
-        ["denver-CP", [73.06176589543298]],
-        ["grand-canyon-CP", [53.564993417485056]]
+        ["oklahoma-city-CP", [65.80556121628616]],
+        ["denver-CP", [64.3880334722526]],
+        ["grand-canyon-CP", [53.5144003633668]]
       ]
     },
     {
@@ -29,9 +29,9 @@
       "vehicleSha256": "4e7fdad2d9f23ec59736a003ad0d4877150eda6f8f2f2f914f3462f9a7753bd4",
       "initialSeconds": 70.53454003621634,
       "after": [
-        ["oklahoma-city-CP", [56.64383842616735]],
-        ["denver-CP", [67.35992611642645]],
-        ["grand-canyon-CP", [53.84417641702976]]
+        ["oklahoma-city-CP", [66.71848908225441]],
+        ["denver-CP", [67.36096082860104]],
+        ["grand-canyon-CP", [53.86927775577311]]
       ]
     },
     {
@@ -39,9 +39,9 @@
       "vehicleSha256": "f98389eb2abcb7e1cf401869ca3e9975c714731346cd9a2cb4721e1bea339e05",
       "initialSeconds": 72.87156078845916,
       "after": [
-        ["oklahoma-city-CP", [56.967133917326066]],
-        ["denver-CP", [64.11763619414245]],
-        ["grand-canyon-CP", [53.843065577364314]]
+        ["oklahoma-city-CP", [67.46096743996623]],
+        ["denver-CP", [63.928259831878734]],
+        ["grand-canyon-CP", [53.87465595962405]]
       ]
     },
     {
@@ -49,9 +49,9 @@
       "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
       "initialSeconds": 96.33211241780916,
       "after": [
-        ["oklahoma-city-CP", [51.50173243635743]],
-        ["denver-CP", [64.79194128829872]],
-        ["grand-canyon-CP", [48.089444555622435]]
+        ["oklahoma-city-CP", [59.271108550342944]],
+        ["denver-CP", [65.84755305923392]],
+        ["grand-canyon-CP", [48.16926183233184]]
       ]
     }
   ]

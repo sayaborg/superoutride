@@ -295,7 +295,11 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
     ground is never seen and is not placed.
   - A strip the original draws on outward is a board of its nearest size ([Strips](#strips)); the road's surface
     itself is Strips.
-  - A lying picture has no material: the road's Strips alone decide the material (K, 2026-10-25).
+  - A lying picture a tire treads is a tread ([Treads](content-and-gameplay.md#treads), K, 2026-12-18): OUTRUN's
+    water (drawing 3) WATER, its sand strip (10) SAND, its stones (11) and the road's litter (13) DIRT; TURBO OUTRUN's
+    lying classes 6 WATER, 5 SAND, 7 and 12 SNOW, 8, 9 and 10 DIRT; POLE POSITION II's puddles WATER, and CISCO HEAT's
+    (0x55B0, 0x55BC) by their palette: p122's WATER, STAGE 5's p103 OIL. Any other lying picture has no material, and the road's Strips decide it. TOP SPEED's
+    ground strips stand, and BIG RUN has no lying picture, so they have none.
   - Only vehicles have pictures by angle.
 
 ### Shared constants
