@@ -341,7 +341,7 @@ and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and go
 ## Stage BS — Board shadows by one light
 
 K's decisions (2026-12-11 to 2026-12-16): every standing course picture casts a shadow the game makes from it by one
-light, fixed to the screen from the upper left, 60° high (75° until BS-d) and 45° across, parallel with no perspective, the ground's
+light, fixed to the screen from the upper left, 45° high (75° until BS-d, 60° until BS-i) and 45° across, parallel with no perspective, the ground's
 depth at a third ([Board shadows](architecture.md#board-shadows)). One rule for every original and product course, with
 no exception for night, tunnels or a board extending sideways; a picture's own painted shadow stays; a face between two
 roads and a window cast none; a vehicle's shadow stays straight down, and a moving object's stays beneath it until the
@@ -377,6 +377,10 @@ stage of breaking things.
   lateral or distance ([Pictures on the road](architecture.md#pictures-on-the-road)); a camera looking back reads the
   rule on its reversed ruler; vehicles and flying objects as before. BS-e's and BS-f's lean removed. DEV: OUT RUN's
   COCONUT BEACH and desert, TURBO OUTRUN's water and roads, turned and beside the road.
+- BS-i: the light 45° high, 45° across as before (K, 2026-12-19): a point 1 m high casts 0.71 m right and 0.71 m along
+  the road (0.41 m each at 60°), so the shadows lying on the road read thicker. One number changes, the rule stays; a
+  raised picture's shadow moves along the road by `cos(a)·cot(e)`. DEV: OUT RUN's START and desert gate, TURBO
+  OUTRUN's Washington D.C. and Miami, SUPER HANG-ON's START.
 
 ## Stage FV — The far view's one rule
 
@@ -1857,7 +1861,7 @@ mends the course itself in the course editor. K's archive comes to the implement
 - The anchor row is the ground, height 0; what is drawn below it lies on the nearer ground. Trees collide at their
   trunks, not their crowns.
 - A shadow is the picture taken as a zero-thickness board standing vertical at its anchor, cast on flat ground by one
-  game-wide light from the camera's upper left at elevation 60° and azimuth 45°. A picture has a shadow when its
+  game-wide light from the camera's upper left at elevation 45° and azimuth 45°. A picture has a shadow when its
   original has one, unless K changes it. A mirrored picture reflects its picture and shadow together; the shadow's
   reversed side is accepted.
 - Dither is none by default. A picture with alternate palettes gets them made again for its new colors; ENDURO RACER

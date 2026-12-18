@@ -11,7 +11,7 @@ import {
   layOnGround,
   paintGroundPictures,
 } from '../../src/view/ground-pictures.js';
-import { BOARD_SHADOW_SHIFT } from '../../src/image/board-shadow.js';
+import { BOARD_SHADOW_LIGHT, BOARD_SHADOW_SHIFT } from '../../src/image/board-shadow.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
 import { pixelCentre } from '../../src/view/display-scale.js';
 import { IndexedPattern } from '../../src/image/indexed-image.js';
@@ -159,13 +159,16 @@ test('a shadow stays where it lies on the road, moved by the light as far as its
   // The shadow frame's base point on its bottom edge.
   const shadow = frame(block(6, 20), HEIGHT - 0.5);
   for (const raise of [0, 1.5]) {
-    const shift = raise * BOARD_SHADOW_SHIFT.across;
+    // The light's shift from its two angles: across sin(a)·cot(e), along the road cos(a)·cot(e).
+    const [a, e] = [BOARD_SHADOW_LIGHT.azimuth, BOARD_SHADOW_LIGHT.elevation].map((d) => (d * Math.PI) / 180);
+    const across = (raise * Math.sin(a)) / Math.tan(e),
+      along = (raise * Math.cos(a)) / Math.tan(e);
     const sprite = { sRender: S0, l: L0, asset: picture(() => false, shadow), shadow: { y: 0, raise } };
     for (const [s, l, theta] of CAMERAS) {
       const { darkened } = laid(sprite, camera(s, l, theta));
       assert.ok(darkened.length > 0);
       for (const p of darkened)
-        assert.ok(on(p, 6, 20, (WIDTH - 1) / 2, HEIGHT - 0.5, S0 + shift, L0 + shift), `${raise} ${s} ${theta}`);
+        assert.ok(on(p, 6, 20, (WIDTH - 1) / 2, HEIGHT - 0.5, S0 + along, L0 + across), `${raise} ${s} ${theta}`);
     }
   }
 });
@@ -207,4 +210,11 @@ test("at the player's depth, turned 0 on a level straight road, a lying part's r
     // One row's color, or its neighbour's where the two rows' edges round apart.
     assert.ok(a === b || Math.abs(a - b) === 1 || Math.abs(a - b) === 14, `row ${y}: ${a} ${b}`);
   }
+});
+
+test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right and 0.71 m along the road', () => {
+  const c = Math.SQRT1_2;
+  assert.ok(Math.abs(BOARD_SHADOW_SHIFT.across - c) < 1e-12);
+  assert.ok(Math.abs(BOARD_SHADOW_SHIFT.along - c) < 1e-12);
+  assert.ok(Math.abs(BOARD_SHADOW_SHIFT.up - c / 3) < 1e-12);
 });

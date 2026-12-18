@@ -2,18 +2,23 @@ import { IndexedPattern } from './indexed-image.js';
 import type { SpriteFrame } from './sprite.js';
 
 /**
- * The one game-wide light (K, 2026-12-16): fixed to the screen, from the upper left, 60° high and 45° across. Its
- * parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and, the ground's depth drawn
- * at a third (the picture contract's camera, 6 m behind and 2 m above), `h · cos(a) · cot(e) / 3` up.
+ * The one game-wide light (K, 2026-12-19): fixed to the screen, from the upper left, 45° high and 45° across. Its
+ * parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and `h · cos(a) · cot(e)` along
+ * the road away from the camera, drawn, the ground's depth at a third (the picture contract's camera, 6 m behind and 2 m
+ * above), `h · cos(a) · cot(e) / 3` up.
  */
-export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 60, azimuth: 45 });
+export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 45, azimuth: 45 });
 
 const elevation = (BOARD_SHADOW_LIGHT.elevation * Math.PI) / 180,
   azimuth = (BOARD_SHADOW_LIGHT.azimuth * Math.PI) / 180;
 
-/** Where a board's point one unit above the ground falls: `across` units right and `up` units up, as drawn. */
+/**
+ * Where a board's point one unit above the ground falls: `across` units right and `along` units along the road away
+ * from the camera, drawn `up` units up.
+ */
 export const BOARD_SHADOW_SHIFT = Object.freeze({
   across: Math.sin(azimuth) / Math.tan(elevation),
+  along: Math.cos(azimuth) / Math.tan(elevation),
   up: Math.cos(azimuth) / Math.tan(elevation) / 3,
 });
 
