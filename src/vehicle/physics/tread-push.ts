@@ -1,0 +1,51 @@
+import { TREAD_TIRE_WIDTH, treadDepth } from '../../course/surface-material.js';
+import { add3, cross3, dot3, scale3, sub3 } from '../../core/vector3.js';
+import type { ContactObservation } from './vehicle-contact.js';
+import type { BodyKinematics } from './vehicle-state.js';
+
+const vector = () => ({ x: 0, y: 0, z: 0 });
+
+/** Private temporaries; `force` and `moment` are the one wrench `addTreadPush` sums into. */
+export function createTreadPushWorkspace() {
+  return { force: vector(), moment: vector(), arm: vector(), point: vector(), velocity: vector(), a: vector() };
+}
+
+/**
+ * Adds to `workspace`'s `force` and `moment` (about the body's centre) what `contact`'s tires push their treads' layers
+ * aside with ([Treads](../../../docs/content-and-gameplay.md#treads)): a loaded tire on a tread of depth `d` > 0 and
+ * density `ρ` meets `½ ρ v² w d` (`w` TREAD_TIRE_WIDTH) at its place, against its velocity `v` over the ground there, the
+ * part along the ground.
+ */
+export function addTreadPush(
+  contact: ContactObservation,
+  body: BodyKinematics,
+  workspace: ReturnType<typeof createTreadPushWorkspace>,
+): void {
+  if (!contact.forceTransmitting) return;
+  const { force, moment, arm, point, velocity, a } = workspace;
+  const normal = contact.surface.normal;
+  for (const tire of contact.tires) {
+    const tread = tire.tread;
+    if (!tread) continue;
+    const depth = treadDepth(tread.material);
+    const density = tread.material.density ?? 0;
+    if (!(depth > 0 && density > 0)) continue;
+    // The tire's place, beside the contact along the body's right, and its velocity there; the part along the ground.
+    add3(contact.contactPoint, scale3(body.right, tire.lateral, a), point);
+    sub3(point, body.position, arm);
+    add3(body.velocity, cross3(body.omegaWorld, arm, a), velocity);
+    sub3(velocity, scale3(normal, dot3(velocity, normal), a), velocity);
+    const speed = Math.sqrt(dot3(velocity, velocity));
+    if (!(speed > 0)) continue;
+    // −½ ρ |v| v w d: the force's size ½ ρ v² w d against the velocity.
+    const push = scale3(velocity, -0.5 * density * speed * TREAD_TIRE_WIDTH * depth, a);
+    add3(force, push, force);
+    add3(moment, cross3(arm, push, point), moment);
+  }
+}
+
+/** Clears `workspace`'s wrench for the next substep. */
+export function clearTreadPush({ force, moment }: ReturnType<typeof createTreadPushWorkspace>): void {
+  force.x = force.y = force.z = 0;
+  moment.x = moment.y = moment.z = 0;
+}

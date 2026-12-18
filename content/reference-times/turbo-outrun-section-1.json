@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "b1e4bedf6331d1225d37f50f496c4de622f8581a72bbd70a0cb1bfc09bd22cc2",
+  "courseBuildSha256": "f3faa67ad97b7116ffa902d42a07942298dea9b6a69f6cd30a799e8e5997c283",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
-      "vehicleSha256": "2eb7785ab4647e134e61c4018a1aba3386da65351435b0ba03732bb36567815e",
+      "vehicleSha256": "ad5f260dbcd254c1eb9684496c64f6cf93ed9f1b90d19055d0ec63dfba468e5b",
       "initialSeconds": 56.60498658622165,
       "after": [
         ["new-york-CP", [51.96004665213636]],
@@ -16,7 +16,7 @@
     },
     {
       "vehicleId": "GSX1100SZ",
-      "vehicleSha256": "a7ca4b8ec79668dfcf98eab55011dbaa2bf3b18a32c0358c1819c8ffcb5a95fc",
+      "vehicleSha256": "86bd7e3555c9c3b99a2e7c3b97c0b29e4b2b14006ffa4ea207a1b0ee8c434cce",
       "initialSeconds": 56.83507553773805,
       "after": [
         ["new-york-CP", [58.548211961910155]],
@@ -26,7 +26,7 @@
     },
     {
       "vehicleId": "GPZ900R_A1",
-      "vehicleSha256": "f44d5a8acb5b8ab3e63f4246cdb3dcb60345f1eac190bfb9ecd5ed3ae97778ac",
+      "vehicleSha256": "4e7fdad2d9f23ec59736a003ad0d4877150eda6f8f2f2f914f3462f9a7753bd4",
       "initialSeconds": 56.809344199955504,
       "after": [
         ["new-york-CP", [59.7389997862532]],
@@ -36,7 +36,7 @@
     },
     {
       "vehicleId": "GSX_R750_1985",
-      "vehicleSha256": "10590913f4efa2ee201507e16b7da8f7f88dd250113300aa9ae7b054e11cb83f",
+      "vehicleSha256": "f98389eb2abcb7e1cf401869ca3e9975c714731346cd9a2cb4721e1bea339e05",
       "initialSeconds": 57.76843506396172,
       "after": [
         ["new-york-CP", [57.88965318137949]],
@@ -46,12 +46,12 @@
     },
     {
       "vehicleId": "FERRARI_F40_1988",
-      "vehicleSha256": "e1f4b2aa602d5d86a77693efce97dd572948ac6aef638ec9fcb042f589cc78aa",
-      "initialSeconds": 67.47498882071613,
+      "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
+      "initialSeconds": 65.40104240457875,
       "after": [
-        ["new-york-CP", [54.37227825719059]],
-        ["washington-d-c-CP", [51.22572477444963]],
-        ["pittsburgh-CP", [56.80115007475655]]
+        ["new-york-CP", [54.53013205660858]],
+        ["washington-d-c-CP", [51.239466349742926]],
+        ["pittsburgh-CP", [57.029654240031874]]
       ]
     }
   ]

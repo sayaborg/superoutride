@@ -165,6 +165,11 @@ export interface SpriteDocument {
   readonly groundOffset: number;
   /** The placement's solid parts, or null when vehicles pass through it. */
   readonly body: SpriteBodyDocument | null;
+  /**
+   * Optional: a lying picture that is a tread, its layer's material (a surface material's ID), which a tire on it
+   * stands on and pushes aside; absent, no tire treads it.
+   */
+  readonly tread?: { readonly material: string };
 }
 
 /**
@@ -650,7 +655,16 @@ function weather(value: unknown, path: string): WeatherDocument {
   });
 }
 function sprite(value: unknown, path: string): SpriteDocument {
-  const s = readRecord(value, path, ['kind', 'image', 'palette', 'at', 'lateral', 'groundOffset', 'body']);
+  const s = readRecord(value, path, [
+    'kind',
+    'image',
+    'palette',
+    'at',
+    'lateral',
+    'groundOffset',
+    'body',
+    ...(value !== null && typeof value === 'object' && 'tread' in value ? ['tread'] : []),
+  ]);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
   return Object.freeze({
     kind: 'sprite',
@@ -663,7 +677,12 @@ function sprite(value: unknown, path: string): SpriteDocument {
       max: COURSE_DOCUMENT_LIMITS.heightMeters,
     }),
     body: s.body === null ? null : spriteBody(s.body, `${path}/body`),
+    ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
   });
+}
+function spriteTread(value: unknown, path: string): { readonly material: string } {
+  const t = readRecord(value, path, ['material']);
+  return Object.freeze({ material: readString(t.material, `${path}/material`, ID) });
 }
 function spriteBody(value: unknown, path: string): SpriteBodyDocument {
   const parts = readArray(value, path, bodyPart, { min: 1, max: COURSE_DOCUMENT_LIMITS.bodyParts });

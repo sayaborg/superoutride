@@ -39,7 +39,7 @@ function flatWorld() {
     extent: { start: coordinates.domain.start, end, terminal: end },
     coordinates,
     height,
-    surfaces: { sample: () => reference },
+    surfaces: { sample: () => reference, tread: () => null },
   };
 }
 

@@ -23,7 +23,7 @@ import { admitSingleDocument, type DocumentSource } from './document-catalog.js'
 /** The single puff document's identifier: its file name and manifest ID. */
 export const PUFFS_ID = 'default';
 export const PUFFS_FORMAT = 'superoutride.puffs';
-export const PUFFS_VERSION = 4;
+export const PUFFS_VERSION = 5;
 
 /** How every puff of a kind moves, grows and ends ([Puffs](../../docs/puffs.md#flight)). */
 export interface PuffMotion {
@@ -64,6 +64,14 @@ export interface PuffThrowRecord {
   readonly joulesPerPuff: number;
 }
 
+/**
+ * What soft ground throws: its kind, the joules of lost work per puff, and the kilograms per puff of the layer a tire
+ * pushes aside where it lies as a tread.
+ */
+export interface PuffGroundRecord extends PuffThrowRecord {
+  readonly kilogramsPerPuff: number;
+}
+
 /** An event's puff: the kind one event throws. */
 export interface PuffEventRecord {
   readonly kind: string;
@@ -87,7 +95,7 @@ export interface PuffDocument {
   /** The share of the way from the ground's drawn color to white that flying ground takes: [0, 1]. */
   readonly groundTowardWhite: number;
   readonly kinds: Readonly<Record<string, PuffKindRecord>>;
-  readonly surfaces: Readonly<Record<string, PuffThrowRecord | null>>;
+  readonly surfaces: Readonly<Record<string, PuffGroundRecord | null>>;
   readonly sides: Readonly<Record<PuffSide, PuffThrowRecord>>;
   readonly events: Readonly<Record<PuffEvent, PuffEventRecord>>;
 }
@@ -144,10 +152,17 @@ export function checkPuffWork(record: Pick<PuffThrowRecord, 'joulesPerPuff'>): v
     throw new DefinitionDomainError('joulesPerPuff', 'joulesPerPuff must be finite and > 0');
 }
 
+/** The one check of a mass per puff, which admission and DEV share: positive and finite. */
+export function checkPuffMass(record: Pick<PuffGroundRecord, 'kilogramsPerPuff'>): void {
+  const { kilogramsPerPuff } = record;
+  if (!(kilogramsPerPuff > 0 && Number.isFinite(kilogramsPerPuff)))
+    throw new DefinitionDomainError('kilogramsPerPuff', 'kilogramsPerPuff must be finite and > 0');
+}
+
 /**
- * Admit the `superoutride.puffs` version 3 document against the material catalog's IDs: exactly one record per
+ * Admit the `superoutride.puffs` version 5 document against the material catalog's IDs: exactly one record per
  * material; every kind a surface names without a color of its own, and every kind a side or an event names with one.
- * `checkPuffMotion`, `checkPuffLook` and `checkPuffWork` alone validate the values.
+ * `checkPuffMotion`, `checkPuffLook`, `checkPuffWork` and `checkPuffMass` alone validate the values.
  */
 export function compilePuffDocument(
   value: unknown,
@@ -207,9 +222,19 @@ export function compilePuffDocument(
       );
       return result;
     };
-    const surfaces = readDictionary(v.surfaces, '/surfaces', (entry, at) =>
-      entry === null ? null : thrower(entry, at, false),
-    );
+    const surfaces = readDictionary(v.surfaces, '/surfaces', (entry, at): PuffGroundRecord | null => {
+      if (entry === null) return null;
+      const record = readRecord(entry, at, ['kind', 'joulesPerPuff', 'kilogramsPerPuff']);
+      const result = {
+        ...thrower({ kind: record.kind, joulesPerPuff: record.joulesPerPuff }, at, false),
+        kilogramsPerPuff: readNumber(record.kilogramsPerPuff, `${at}/kilogramsPerPuff`),
+      };
+      admitDomain(
+        () => checkPuffMass(result),
+        (field) => relativePointer(field, at),
+      );
+      return result;
+    });
     for (const id of Object.keys(surfaces))
       requireAdmission(materialIds.includes(id), 'unresolved_reference', `/surfaces/${id}`, `Unknown material: ${id}`);
     for (const id of materialIds)

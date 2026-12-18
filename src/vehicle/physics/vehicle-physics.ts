@@ -35,6 +35,7 @@ import {
 } from './vehicle-state.js';
 import { createContactWorkspace, deriveContactObservation, reorientContactObservation } from './vehicle-contact.js';
 import { applySuspensionBumpStops, createBumpStopWorkspace } from './suspension-bump-stop.js';
+import { addTreadPush, clearTreadPush, createTreadPushWorkspace } from './tread-push.js';
 
 /**
  * m/s: smooth the travel-direction steering angle at standstill. A value the author chose, not derived: it decides how
@@ -305,7 +306,7 @@ export function updateVehicle(
     // front wheel (unit grip where there is none), measured from the front reach point's travel direction; the lever
     // turns that direction back by the yaw rate's departure from the steady flat turn the input asks for, a part of the
     // tightest one the vehicle holds within its grip and its rack.
-    const grip = frontBeforeSteer.surface.material?.gripFactor ?? 1;
+    const grip = frontBeforeSteer.surface.material ? frontBeforeSteer.gripFactor : 1;
     // The input asks the front tire for a force at its static load (K, 2026-11-16): the part of its bound it asks
     // there is that force over the bound at the load the tire law reads now, never more than `X`.
     const { staticLoad } = compiledVehicle.frontStation.suspension;
@@ -371,9 +372,9 @@ export function updateVehicle(
           compiledVehicle.frontStation.suspension.staticLoad,
         )
       : 0;
-    frontRequest.gripFactor = front.surface.material?.gripFactor ?? 0;
+    frontRequest.gripFactor = front.gripFactor;
     frontRequest.characteristics = model.tires.front;
-    frontRequest.rollingResistance = front.tireFrameValid ? (front.surface.material?.rollingResistance ?? 0) : 0;
+    frontRequest.rollingResistance = front.tireFrameValid ? front.rollingResistance : 0;
     frontRequest.driveTorque = 0;
     frontRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.frontStation.maxBrakeTorque;
     frontRequest.dt = substep;
@@ -386,9 +387,9 @@ export function updateVehicle(
     rearRequest.normalLoad = rear.tireFrameValid
       ? effectiveTireLoad(model.tireLoadSensitivity, rear.normalLoad, compiledVehicle.rearStation.suspension.staticLoad)
       : 0;
-    rearRequest.gripFactor = rear.surface.material?.gripFactor ?? 0;
+    rearRequest.gripFactor = rear.gripFactor;
     rearRequest.characteristics = model.tires.rear;
-    rearRequest.rollingResistance = rear.tireFrameValid ? (rear.surface.material?.rollingResistance ?? 0) : 0;
+    rearRequest.rollingResistance = rear.tireFrameValid ? rear.rollingResistance : 0;
     rearRequest.driveTorque = 0;
     rearRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.rearStation.maxBrakeTorque;
     rearRequest.dt = substep;
@@ -433,7 +434,14 @@ export function updateVehicle(
     vehicle.frontWheelOmega = frontWheel.omega;
     vehicle.rearWheelOmega = rearWheel.omega;
 
-    const { force: totalForce, moment: totalMoment } = resolved.wrench;
+    const { force: tireForce, moment: tireMoment } = resolved.wrench;
+    // The tires' treads, pushed aside, push back at each tire's place.
+    const push = workspace.treadPush;
+    clearTreadPush(push);
+    addTreadPush(front, body, push);
+    addTreadPush(rear, body, push);
+    const totalForce = add3(tireForce, push.force, push.force),
+      totalMoment = add3(tireMoment, push.moment, push.moment);
 
     vehicle.velocityX += ((totalForce.x + externalForce.x) / compiledVehicle.mass) * substep;
     vehicle.velocityY += ((totalForce.y + externalForce.y) / compiledVehicle.mass) * substep;
@@ -651,6 +659,7 @@ function createStepWorkspace(model: VehicleModel) {
     powertrain: createPowertrainStep(),
     driveTorqueBounds: createDriveTorqueBounds(),
     bumpStop: createBumpStopWorkspace(),
+    treadPush: createTreadPushWorkspace(),
   };
 }
 

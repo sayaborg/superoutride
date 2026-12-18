@@ -37,7 +37,12 @@ export function racingValidationWorld() {
   ]);
   const surface = Object.freeze({ id: 'ASPHALT', gripFactor: 1, rollingResistance: 0.014 });
   const { start, end } = coordinates.domain;
-  return { extent: { start, end, terminal: end }, coordinates, height, surfaces: { sample: () => surface } };
+  return {
+    extent: { start, end, terminal: end },
+    coordinates,
+    height,
+    surfaces: { sample: () => surface, tread: () => null },
+  };
 }
 
 function checkFinite(vehicle: VehicleState, id: string) {

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.puffs",
-  "version": 4,
+  "version": 5,
   "groundTowardWhite": 0.5,
   "kinds": {
     "smoke": {
@@ -59,13 +59,14 @@
   },
   "surfaces": {
     "ASPHALT": null,
-    "PACKED_DIRT": { "kind": "dust", "joulesPerPuff": 1300 },
+    "PACKED_DIRT": { "kind": "dust", "joulesPerPuff": 1300, "kilogramsPerPuff": 4 },
     "KERB": null,
-    "GRASS": { "kind": "dust", "joulesPerPuff": 1900 },
-    "DIRT": { "kind": "dust", "joulesPerPuff": 2300 },
-    "SAND": { "kind": "dust", "joulesPerPuff": 3200 },
-    "WATER": { "kind": "spray", "joulesPerPuff": 1700 },
-    "SNOW": { "kind": "dust", "joulesPerPuff": 700 }
+    "GRASS": { "kind": "dust", "joulesPerPuff": 1900, "kilogramsPerPuff": 4 },
+    "DIRT": { "kind": "dust", "joulesPerPuff": 2300, "kilogramsPerPuff": 4 },
+    "SAND": { "kind": "dust", "joulesPerPuff": 3200, "kilogramsPerPuff": 8 },
+    "WATER": { "kind": "spray", "joulesPerPuff": 1700, "kilogramsPerPuff": 2.5 },
+    "SNOW": { "kind": "dust", "joulesPerPuff": 700, "kilogramsPerPuff": 4 },
+    "OIL": { "kind": "spray", "joulesPerPuff": 1700, "kilogramsPerPuff": 2.5 }
   },
   "sides": {
     "tire": { "kind": "smoke", "joulesPerPuff": 10000 },

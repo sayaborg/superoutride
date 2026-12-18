@@ -11,6 +11,7 @@ import {
 import type { CompiledSection } from './compiler/course-graph.js';
 import { routeS, routeSectionS, type RouteOccurrence, type RouteWindow } from './course-route.js';
 import type { SurfaceMaterial } from './surface-material.js';
+import type { CourseTread } from './course-treads.js';
 
 /** An inverted closed interval represents the empty coordinate domain. */
 const EMPTY_ROUTE_DOMAIN = Object.freeze({ left: Infinity, right: -Infinity });
@@ -285,6 +286,12 @@ export function createCourseRouteReaders(route: RouteWindow) {
       const nativeL = l + occurrence.lateralOrigin;
       if (nativeL < bounds.left || nativeL > bounds.right) return null;
       return occurrence.section.ground.sampleInChart(nativeS, l, occurrence.lateralOrigin);
+    },
+    tread(s: number, l: number): CourseTread | null {
+      const occurrence = lookup(s);
+      if (!occurrence) return null;
+      const nativeS = routeSectionS(occurrence, s);
+      return occurrence.section.ground.treadInChart(nativeS, l, occurrence.lateralOrigin);
     },
   });
   return Object.freeze({

@@ -15,6 +15,13 @@ import { castBoardShadow } from './board-shadow.js';
  */
 export const SPRITE_SOURCE_TEXELS_PER_METER = 40;
 
+/**
+ * The stations a picture's texel row spans on the road, per texel: the frame's depth on the ground, `D_cam / H` times its
+ * height, as its original's camera drew the ground (`D_cam` 6 m behind the player, `H` 2 m high): at `D_cam` from the
+ * camera a lying row is drawn as the original drew it, nearer longer and farther thinner.
+ */
+export const GROUND_ROW_METERS_PER_TEXEL = 3 / SPRITE_SOURCE_TEXELS_PER_METER;
+
 export interface SpritePalette {
   readonly colors: readonly number[];
 }
@@ -216,4 +223,13 @@ export function spriteRepeatPeriodMeters(asset: SpriteAsset): number {
 export function spriteFolds(asset: SpriteAsset): boolean {
   const full = asset.levels[0]!;
   return full.anchorY < full.height - 0.5;
+}
+
+/**
+ * The first of a picture's rows that lie on the ground, to its last: every row of one that all lies, its rows below its
+ * base point of one that folds, none (its height) of one that stands.
+ */
+export function spriteLyingFrom(asset: SpriteAsset): number {
+  const full = asset.levels[0]!;
+  return asset.lies ? 0 : spriteFolds(asset) ? full.anchorY + 0.5 : full.height;
 }

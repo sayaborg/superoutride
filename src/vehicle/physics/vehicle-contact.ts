@@ -2,6 +2,8 @@ import type { PlanCoordinateReader } from '../../course/geometry/plan-coordinate
 import { type Writable } from '../../core/writable.js';
 import type { ProfileReader } from '../../course/geometry/profile.js';
 import type { SurfaceMapReader } from '../../course/vehicle-world.js';
+import type { SurfaceMaterial } from '../../course/surface-material.js';
+import type { CourseTread } from '../../course/course-treads.js';
 import {
   add3,
   cross3,
@@ -50,6 +52,18 @@ export interface ContactObservation {
   readonly tireRight: Vec3;
   readonly longitudinalVelocity: number;
   readonly lateralVelocity: number;
+  /** Its tires, one or, with a track, left and right: each where it stands and what it stands on. */
+  readonly tires: readonly TireGround[];
+  /** The mean of its tires' grip factors and rolling resistances, a tire on no ground counting 0. */
+  readonly gripFactor: number;
+  readonly rollingResistance: number;
+}
+
+/** One tire of a contact: `lateral` metres along the body's right from the contact, its material and its tread. */
+export interface TireGround {
+  readonly lateral: number;
+  readonly material: SurfaceMaterial | null;
+  readonly tread: CourseTread | null;
 }
 
 export function createContactWorkspace(station: CompiledContactStation) {
@@ -81,6 +95,13 @@ export function createContactWorkspace(station: CompiledContactStation) {
       tireRight: vector(),
       longitudinalVelocity: 0,
       lateralVelocity: 0,
+      tires: (station.track > 0 ? [-station.track / 2, station.track / 2] : [0]).map((lateral) => ({
+        lateral,
+        material: null as SurfaceMaterial | null,
+        tread: null as CourseTread | null,
+      })),
+      gripFactor: 0,
+      rollingResistance: 0,
     },
   };
 }
@@ -120,6 +141,11 @@ export function deriveContactObservation(
     out.supportAvailable = out.withinReach = out.forceTransmitting = false;
     out.gap = out.q = out.qDot = out.normalLoad = 0;
     out.effectiveRollingRadius = station.rollingRadius;
+    for (const tire of out.tires) {
+      tire.material = null;
+      tire.tread = null;
+    }
+    out.gripFactor = out.rollingResistance = 0;
     Object.assign(out.contactPoint, reachPoint);
     add3(body.velocity, cross3(body.omegaWorld, freeOffset, a), out.reachVelocity);
     contactTireFrame(body, steerAngle, surface, out.reachVelocity, out, a);
@@ -146,8 +172,38 @@ export function deriveContactObservation(
   out.qDot = qDot;
   out.normalLoad = normalLoad;
   out.effectiveRollingRadius = station.rollingRadius;
+  readTireGround(surfaces, body, coordinate, surface, out);
   contactTireFrame(body, steerAngle, surface, reachVelocity, out, a);
   return out;
+}
+
+/**
+ * Each tire's ground: at its place beside the contact, `lateral` along the body's right, carried to the route's
+ * coordinates through the contact's (s, l) frame, the tread lying there and its material, else the ground's.
+ */
+function readTireGround(
+  surfaces: SurfaceMapReader,
+  body: BodyKinematics,
+  coordinate: { readonly s: number; readonly l: number },
+  surface: SurfaceGeometryObservation,
+  out: ContactWorkspace['value'],
+) {
+  const alongS = dot3(body.right, surface.horizontalTangent) / surface.offsetMetric,
+    alongL = dot3(body.right, surface.right);
+  let grip = 0,
+    rolling = 0;
+  for (const tire of out.tires) {
+    const s = coordinate.s + tire.lateral * alongS,
+      l = coordinate.l + tire.lateral * alongL;
+    const tread = surfaces.tread(s, l);
+    const material = tread ? tread.material : surfaces.sample(s, l);
+    tire.tread = tread;
+    tire.material = material;
+    grip += material?.gripFactor ?? 0;
+    rolling += material?.rollingResistance ?? 0;
+  }
+  out.gripFactor = grip / out.tires.length;
+  out.rollingResistance = rolling / out.tires.length;
 }
 
 /** Output belongs to this contact's consumer. */
