@@ -158,9 +158,11 @@ has one fineness `k` ([Scene fineness](architecture.md#scene-fineness)).
 - HR-1, done: the scene's drawing follows the frame's fineness; `k = 1` draws every pixel as before.
 - HR-2, done: the RESOLUTION setting (`ARCADE`, `DISPLAY`), the canvas at the display's pixels, the scene and logical
   layers composed per display pixel ([Display and scheduling](browser.md#display-and-scheduling)).
+- HR-3, done: RESOLUTION in steps (`320x240`, `640x480`, `960x720`, `1280x960`, `MAX`), each no finer than the display (K,
+  2026-12-18).
 
-What remains is K's DEV check: SETTINGS' RESOLUTION at DISPLAY, the road's edges and stripes finer, the pictures their
-own pixels drawn larger, the HUD as before; and how fast DISPLAY runs on K's devices.
+What remains is K's DEV check: SETTINGS' RESOLUTION above 320x240, the road's edges and stripes finer, the pictures their
+own pixels drawn larger, the HUD as before; and how fast each step runs on K's devices.
 
 ## Stage HP — Drawing by runs
 

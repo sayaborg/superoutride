@@ -11,7 +11,7 @@ import { createCornerButtons } from './corner-buttons.js';
 import { mustGet } from './dom.js';
 import { createTouchIndicators } from './touch-indicators.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
-import type { Resolution, VolumeName } from './player-record.js';
+import { RESOLUTIONS, type Resolution, type VolumeName } from './player-record.js';
 import type { RecordingHandle } from './recording-player.js';
 import type { PlaybackOptions } from '../audio/recording-playback.js';
 import type { SoundBus } from '../audio/sound-graph.js';
@@ -30,7 +30,7 @@ export interface BrowserDevices {
   sceneLayer(): SoftwareSurface;
   readonly inputManager: InputManager;
   /**
-   * Follow the player's RESOLUTION setting, read through `setting` as each frame is presented; until then ARCADE. A
+   * Follow the player's RESOLUTION setting, read through `setting` as each frame is presented; until then 320x240. A
    * change takes effect from the next frame.
    */
   followResolution(setting: () => Resolution): void;
@@ -99,6 +99,14 @@ const MENU_SOUNDS: Readonly<Record<MenuResponse, EffectRecording>> = Object.free
 });
 
 /**
+ * The scene frame's `m` for a RESOLUTION step on a display `width` × `height` device pixels: the step's own, no greater
+ * than the greatest whose 4m × 3m fits the display, never below the logical 80.
+ */
+export function sceneM(resolution: Resolution, width: number, height: number): number {
+  return Math.max(LOGICAL_WIDTH / 4, Math.min(RESOLUTIONS[resolution], Math.floor(Math.min(width / 4, height / 3))));
+}
+
+/**
  * The page's browser devices: display and input, and audio once it joins. They outlive every screen and run and hold no
  * run. They supply the player's input only; the race owns every competitor's mechanics.
  */
@@ -107,17 +115,15 @@ export function createBrowserDevices(): BrowserDevices {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) throw new Error('2D canvas context unavailable');
   const framebuffer = createLogicalFrame();
-  let resolution = (): Resolution => 'ARCADE';
+  let resolution = (): Resolution => '320x240';
   // The display's frame, 4m × 3m pixels: the scene layer, its presentation and the canvas's pixels.
   let scene = createSceneFrame(1),
     frame = createFramePresentation(scene),
     imageData: ImageData;
-  // ARCADE's m is 80; DISPLAY's the greatest whose 4m × 3m fits the canvas as shown in device pixels, never below 80.
   const displayM = () => {
-    if (resolution() === 'ARCADE') return LOGICAL_WIDTH / 4;
     const box = canvas.getBoundingClientRect(),
       ratio = window.devicePixelRatio || 1;
-    return Math.max(LOGICAL_WIDTH / 4, Math.floor(Math.min((box.width * ratio) / 4, (box.height * ratio) / 3)));
+    return sceneM(resolution(), box.width * ratio, box.height * ratio);
   };
   const fit = () => {
     const m = displayM();

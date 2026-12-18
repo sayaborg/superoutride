@@ -5,23 +5,34 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
 
 /** The browser's one versioned player record; see [Browser operation](../../docs/browser.md#player-record). */
 const PLAYER_RECORD_KEY = 'super-outride-player';
-const PLAYER_RECORD_VERSION = 12;
+const PLAYER_RECORD_VERSION = 13;
 /**
- * The version before, whose settings lacked `resolution` (K, 2026-12-17). Its record is read as this version's with
- * that setting at its default; the next save writes this version.
+ * The two versions before, read as this version's; the next save writes this version. Version 12's `resolution` was
+ * `ARCADE` or `DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18); version 11's settings lacked
+ * it, read at its default.
  */
-const PREVIOUS_PLAYER_RECORD_VERSION = 11;
+const PREVIOUS_PLAYER_RECORD_VERSION = 12;
+const OLDER_PLAYER_RECORD_VERSION = 11;
+const PREVIOUS_RESOLUTIONS: Readonly<Record<string, Resolution>> = Object.freeze({ ARCADE: '320x240', DISPLAY: 'MAX' });
 
 export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
 const VEHICLE_FORMS: readonly VehicleForm[] = ['car', 'bike'];
 /**
- * How finely the scene is drawn ([Browser](../../docs/browser.md#display-and-scheduling)): `ARCADE` at the logical
- * 320×240, `DISPLAY` at the display's own pixels.
+ * How finely the scene is drawn ([Browser](../../docs/browser.md#display-and-scheduling)): each step's `m`, the scene
+ * frame being 4m × 3m pixels, no finer than the display shows; `MAX` the display's own pixels.
  */
-export const RESOLUTIONS = ['ARCADE', 'DISPLAY'] as const;
-export type Resolution = (typeof RESOLUTIONS)[number];
+export const RESOLUTIONS = Object.freeze({
+  '320x240': 80,
+  '640x480': 160,
+  '960x720': 240,
+  '1280x960': 320,
+  MAX: Infinity,
+});
+export type Resolution = keyof typeof RESOLUTIONS;
+/** The RESOLUTION steps in the order SETTINGS offers them. */
+export const RESOLUTION_STEPS = Object.keys(RESOLUTIONS) as readonly Resolution[];
 
 /** What the camera follows by vehicle form until the player chooses: a car's heading, a bike's direction of travel. */
 export const DEFAULT_CAMERAS: Readonly<Record<VehicleForm, CameraYawSource>> = Object.freeze({
@@ -97,7 +108,7 @@ const DEFAULT_SETTINGS = freezeSettings({
   steering: DEFAULT_STEERING,
   slowDown: true,
   coursePictures: 'BOARD',
-  resolution: 'ARCADE',
+  resolution: '320x240',
 });
 /** No records: what an older record or CLEAR RECORDS leaves. */
 export const NO_RECORDS = freezeRecords({ timeAttack: {} });
@@ -163,8 +174,8 @@ function readRecord(storage: Storage | null): { settings: PlayerSettings; record
 }
 
 /**
- * The settings and records of a current-version record with exactly the declared shape, or of the previous version's
- * with `resolution` at its default; else null.
+ * The settings and records of a current-version record with exactly the declared shape, or of an earlier version's
+ * read as this version's; else null.
  */
 function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records: PlayerRecords } | null {
   if (!hasExactKeys(value, ['version', 'settings', 'records'])) return null;
@@ -172,8 +183,10 @@ function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records:
     value.version === PLAYER_RECORD_VERSION
       ? admitSettings(value.settings)
       : value.version === PREVIOUS_PLAYER_RECORD_VERSION
-        ? admitSettings(withDefaultResolution(value.settings))
-        : null;
+        ? admitSettings(withRenamedResolution(value.settings))
+        : value.version === OLDER_PLAYER_RECORD_VERSION
+          ? admitSettings(withDefaultResolution(value.settings))
+          : null;
   if (!settings || !hasExactKeys(value.records, ['timeAttack'])) return null;
   return {
     settings,
@@ -183,7 +196,13 @@ function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records:
   };
 }
 
-/** The previous version's settings with `resolution` at its default, or null when they already hold one. */
+/** Version 12's settings with `resolution` renamed to this version's, or null when it is none of version 12's. */
+function withRenamedResolution(settings: unknown): unknown {
+  if (!isObject(settings) || !Object.hasOwn(PREVIOUS_RESOLUTIONS, settings.resolution as string)) return null;
+  return { ...settings, resolution: PREVIOUS_RESOLUTIONS[settings.resolution as string] };
+}
+
+/** Version 11's settings with `resolution` at its default, or null when they already hold one. */
 function withDefaultResolution(settings: unknown): unknown {
   if (!isObject(settings) || Object.hasOwn(settings, 'resolution')) return null;
   return { ...settings, resolution: DEFAULT_SETTINGS.resolution };
@@ -213,7 +232,7 @@ function admitSettings(settings: unknown): PlayerSettings | null {
     return null;
   if (typeof slowDown !== 'boolean') return null;
   if (!COURSE_PICTURE_DRAWINGS.includes(coursePictures as CoursePictureDrawing)) return null;
-  if (!RESOLUTIONS.includes(resolution as Resolution)) return null;
+  if (!RESOLUTION_STEPS.includes(resolution as Resolution)) return null;
   return freezeSettings({
     vehicleColors,
     volumes: volumes as Record<VolumeName, number>,

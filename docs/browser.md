@@ -16,10 +16,11 @@ writes every logical pixel. Presenting writes the canvas's RGBA in one pass: the
 of the black transition through one 32,768-entry table for each brightness, then each pixel the logical layer wrote
 over the display pixels whose centres it holds, at that brightness. PAUSE's and RESULT's half brightness is the
 scene layer's; line thinning, counted in logical lines, takes the lines not yet new from the held frame, which is the
-frame last presented. The canvas is the scene layer's size, with image smoothing disabled. The player's RESOLUTION setting chooses `m`:
-`ARCADE` 80, the canvas 320×240 as before; `DISPLAY` the greatest whose `4m × 3m` fits the canvas as shown times
-`devicePixelRatio`, never below 80, taken anew from the next frame whenever that changes (a turn, full screen, a
-window's size). DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless
+frame last presented. The canvas is the scene layer's size, with image smoothing disabled. The player's RESOLUTION setting chooses `m`
+as `max(80, min(step's m, display's m))`: the steps `320x240` (`m` 80, as before), `640x480` (160), `960x720` (240), `1280x960` (320)
+and `MAX` (no bound), the display's `m` the greatest whose `4m × 3m` fits the canvas as shown times
+`devicePixelRatio`; a step finer than the display draws at the display's. It is taken anew from the next frame
+whenever that changes (a turn, full screen, a window's size). DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless
 previews. All selected course, image, ground and run inputs are ready before driving starts. A
 failed run assembly shows LOAD FAILED in the frame without reloading the page; an incomplete run stays inactive.
 
@@ -476,7 +477,7 @@ yaw](architecture.md#camera-and-fixed-metric)) for runs with a vehicle of that f
 (FRONT or CENTER), CAR STEERING USE and BIKE STEERING USE (100%, 95% and 90%; [steering
 rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW DOWN](#slow-down)), COURSE PICTURES
 (BOARD, the course pictures drawn as boards in the road's section, or NORMAL, every picture at its full width;
-[Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (ARCADE or DISPLAY; [Display and
+[Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX; [Display and
 scheduling](#display-and-scheduling)) and CARD DESIGN ([card styles](#card-styles)), the choices
 wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS' card is to show the keyboard, touch and gamepad controls once its contents are designed.
@@ -963,7 +964,7 @@ through the record.
 | `steering`         | `car` and `bike`, each `{ "reference": "front" or "center", "utilization": 1, 0.95 or 0.9 }`: the player's steering rule for that form; default `center` and 0.95 for both (`DEFAULT_STEERING`) |
 | `slowDown`         | Whether the HUD shows SLOW DOWN; default `true` (ON)                                                                                                                                            |
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
-| `resolution`       | `ARCADE` or `DISPLAY`: how finely the scene is drawn; default `ARCADE`                                                                                                                          |
+| `resolution`       | `320x240`, `640x480`, `960x720`, `1280x960` or `MAX`: how finely the scene is drawn; default `320x240`                                                                                          |
 
 `records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class. A key is the JSON array
 `[series ID, class ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
@@ -992,8 +993,9 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 12 with exactly these keys and value types, and version 11 without `resolution` (K,
-2026-12-17), which is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 13 with exactly these keys and value types, version 12 whose `resolution` was `ARCADE` or
+`DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18), and version 11 without `resolution`, which
+is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the
