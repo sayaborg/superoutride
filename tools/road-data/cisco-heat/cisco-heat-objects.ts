@@ -71,9 +71,18 @@ export function objectScales(main: Uint8Array): readonly number[] {
 }
 
 /**
- * Stage `stage`'s objects (M 0xDAF2: its table of a pointer a stage; M 0xDDFE walks it, drawing those within 20,000
- * positions ahead), 16 bytes each in the order of their positions to one at 0xFFFFFFFF, past 0x40000000 or before the
- * one before: position (+0), descriptor (+4), kind (+6's low byte), lateral (+8), height (+A), flags (+C), each on road
+ * How far ahead of the car its objects are drawn, positions (M 0xDE0A: `addi.l #$4e20, d1`, the car's position plus
+ * it, before which M 0xDDFE draws each record not behind the car).
+ */
+export function drawnAhead(main: Uint8Array): number {
+  const [high, low] = instruction(main, 0xde0a, [0x0681, null, null], "the objects' distance ahead (addi.l)");
+  return high * 0x10000 + low;
+}
+
+/**
+ * Stage `stage`'s objects (M 0xDAF2: its table of a pointer a stage; M 0xDDFE walks it, drawing those `drawnAhead`),
+ * 16 bytes each in the order of their positions to one at 0xFFFFFFFF, past 0x40000000 or before the one before:
+ * position (+0), descriptor (+4), kind (+6's low byte), lateral (+8), height (+A), flags (+C), each on road
  * 1 where its flags' bit 7 is set (M 0xE5B4), on road 2 else; its height below its road where bit 10 is (M 0xE74A); its
  * palette entry its flags' bits 0 to 6 (M 0xE88E), its scale its bits 12 to 14, its pen 0 a shadow where bit 9 is.
  */

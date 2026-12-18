@@ -138,7 +138,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
+Next PR: [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -405,6 +405,20 @@ taken (replacing CHF-7's and BX-4l's levels a plane rests at, 2026-12-16).
 
 What remains is K's DEV check. For K to look at in DEV: CISCO HEAT's STAGE 5 at about 4.1 km and BIG RUN's SPECIAL
 STAGE 1 at about 1.5 km (the city and the hills on the horizon, as the original shows them).
+
+## Stage JX-7 — The JALECO roads past the goal as far as their objects are drawn
+
+K's decision (2026-12-18): what the original draws past the goal from before it stands on its course too, its road laid
+on past the goal as far.
+
+- JX-7, done: each stage's end its goal and the distance its objects are drawn ahead of the car, read from its program
+  (`drawnAhead`: BIG RUN's 9,400 positions, M 0x9ED6; CISCO HEAT's 20,000, M 0xDE0A), replacing the 2,000 positions past
+  the goal and CISCO HEAT's end at the next record ([BIG RUN's road](big-run-road-data.md#its-conversion), [CISCO
+  HEAT's](cisco-heat-road-data.md#its-conversion)). BIG RUN's 454 records and CISCO HEAT's 277 past the old ends are
+  laid by the rules as before. BIG RUN conversion version 27, CISCO HEAT's 30.
+
+What remains is K's DEV check: BIG RUN's SPECIAL STAGE 2 and CISCO HEAT's STAGE 3 looking ahead from 300 m and 100 m
+before the goal.
 
 ## Stage FS — The shadows at the pictures' feet
 

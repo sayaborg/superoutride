@@ -1,7 +1,7 @@
 /**
  * CISCO HEAT's conversion ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-conversion)): its five
- * courses, each its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`),
- * its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
+ * courses, each its stage from its start to as far past its goal as its objects are drawn, laid as the board's
+ * (`jaleco/board-course`), its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
@@ -79,7 +79,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 29;
+export const CISCO_HEAT_CONVERSION_VERSION = 30;
 
 /**
  * How far a record may depart from its table's next heading and position: K's limits (2026-11-09, 2026-11-11); its
@@ -438,7 +438,7 @@ export function ciscoHeatCourses(set: RomSet) {
     `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`;
   // Each stage's objects before its end, and those standing, which its boards draw.
   const objects = Array.from({ length: STAGES }, (_, stage) => {
-    const end = stageEnd(main, cpus, stage);
+    const end = stageEnd(main, stage);
     const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
     return { all, plain: all.filter((o) => motion(o) === 'standing' || starts(o)) };
   });
@@ -501,7 +501,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const courses = Array.from({ length: STAGES }, (_, stage) => {
     const [id, name] = [idOf(stage), nameOf(stage)];
     const goal = stageGoal(main, stage);
-    const end = stageEnd(main, cpus, stage);
+    const end = stageEnd(main, stage);
     const roads = [
       roadTables(programOf(1), CISCO_HEAT_TABLES, 1, stage, end),
       roadTables(programOf(2), CISCO_HEAT_TABLES, 2, stage, end),
