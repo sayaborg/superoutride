@@ -361,6 +361,7 @@ changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptib
 | SAND        | 0.3         | 0.8          | 0.12 m         | 0.2           | 0.55               | 0.02                    |
 | WATER       | 0.9         | 0.72         | 0.3 m          | 0.12          | 0.5                | 0.6                     |
 | SNOW        | 0.9         | 0.09         | 0.3 m          | 0.12          | 0.5                | 0.25                    |
+| OIL         | 0.9         | 0.18         | 0.3 m          | 0.12          | 0.5                | 0.35                    |
 
 PACKED_DIRT's and DIRT's surface sounds both start from the loose dirt's earlier record, KERB's from the earlier
 SHOULDER's coarse rolling (K, 2026-12-16): starting points for K to set by ear with DEV's SURFACES panel.
@@ -370,6 +371,8 @@ about 1 kHz, by several decibels on wet surfaces (Sandberg and Ejsmont, _Tyre/Ro
 standing layer more, taken as 12 dB over ASPHALT's high band (0.18 × 4); its friction susceptibility, the tendency of
 sliding to excite the tire, scales by its grip factor, 0.6 ([Surface materials](#surface-materials)). The texture under
 the water is ASPHALT's. Both are starting points to set by ear with DEV's SURFACES panel.
+
+OIL's surface sound is ASPHALT's, its friction susceptibility scaled by its grip factor, 0.35, as WATER's is.
 
 SNOW's surface sound is ASPHALT's under a thin layer of snow, which absorbs sound above about 1 kHz (fresh snow is
 porous): the high band halved, 6 dB under ASPHALT's (0.18 / 2), and the friction susceptibility scaled by its grip
@@ -417,6 +420,7 @@ Per surface material and touching side, the lost work per puff:
 | SAND        | dust   | 1300            |
 | WATER       | spray  | 700             |
 | SNOW        | dust   | 300             |
+| OIL         | spray  | 700             |
 | tire (hard) | smoke  | 10000           |
 | body (hard) | spark  | 2000            |
 
@@ -428,6 +432,47 @@ load over 1.3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 
 30 m/s throws about 20 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
 (a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark; a wall's friction at 30 m/s
 and a push of a few kN throws tens a second.
+
+Per surface material, the mass per puff of the layer a tire pushes aside on a tread ([Treads](content-and-gameplay.md#treads)),
+provisional: a rear tire on a tread at 30 m/s pushes aside `ρ w d v` (with the depths below: WATER 75 kg/s, SAND
+240 kg/s, SNOW 112.5 kg/s, DIRT 112.5 kg/s, OIL 13.5 kg/s), so these throw about 30 puffs a second a tire (OIL,
+as thin as it lies, about 5), more than the ground's own
+rolling throws (about 10 a tire), as a tread should (K, 2026-12-18: more than the ground's).
+
+| Ground      | `kilogramsPerPuff` |
+| ----------- | ------------------ |
+| PACKED_DIRT | 4                  |
+| GRASS       | 4                  |
+| DIRT        | 4                  |
+| SAND        | 8                  |
+| WATER       | 2.5                |
+| SNOW        | 4                  |
+| OIL         | 2.5                |
+
+## Treads
+
+A tread's layer ([Treads](content-and-gameplay.md#treads)) has its material's depth (`TREAD_DEPTH` in
+[surface-material.ts](../src/course/surface-material.ts)), one value per material, every one provisional, for K to set
+with DEV's PUFFS group (仮の値、K が DEV で決める); a material not listed lies at depth 0. The width a tire pushes it
+aside over is one value for every tire, `TREAD_TIRE_WIDTH` 0.25 m (the vehicles' data have no tire width), provisional.
+
+| Material | Depth (m) | Density (kg/m³) |
+| -------- | --------- | --------------- |
+| WATER    | 0.01      | 1000            |
+| SAND     | 0.02      | 1600            |
+| SNOW     | 0.05      | 300             |
+| DIRT     | 0.01      | 1500            |
+| OIL      | 0.002     | 900             |
+| GRASS    | 0         | —               |
+
+The densities are the materials' (`density` in the [material catalog](../content/materials/surface.json)): water's by
+definition; sand's, dry sand's bulk density, about 1,400–1,700 kg/m³ in soil mechanics' tables; dirt's, loose dry
+earth's in the same tables, about 1,300–1,700; snow's, the middle of settled snow's 200–400 (W. S. B. Paterson, _The
+Physics of Glaciers_, Table 2.1: settled snow 200–300, wind-packed 350–400); oil's, a light mineral oil's, about 850–900.
+OIL is a tread's material only, no ground's: its grip, 0.35, is oiled pavement's as it is commonly given (0.25–0.35 to
+dry pavement's 0.8–1.0), provisional, and its rolling resistance pavement's (CISCO HEAT STAGE 5's oil, Stage TR). One tire in 1 cm of water at 30 m/s meets
+`½ × 1000 × 30² × 0.25 × 0.01` ≈ 1.1 kN and pushes aside 75 kg a second; a car's four tires there slow its 1.5 t by
+about 3 m/s² while they are on it.
 
 ## Weather
 
@@ -468,6 +513,9 @@ law's friction) and rolling resistance coefficient.
 | SAND        | 0.33        | 0.11               |
 | WATER       | 0.6         | 0.06               |
 | SNOW        | 0.25        | 0.025              |
+| OIL         | 0.35        | 0.014              |
+
+Materials a tire pushes aside where they lie as a tread also have a density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
 loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](original-road-data.md#kerbs)): a

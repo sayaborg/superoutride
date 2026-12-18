@@ -105,14 +105,22 @@ motion continue under the ordinary unsupported mechanics. Within the admitted co
 compilation guarantees J>0, so contact sampling needs no second metric-domain check.
 
 The free suspension reach offset is `forward*axleOffset-up*freeReach`, with velocity
-`v+omega cross offset`. A material (no material is `null`: no support, grip factor zero and rolling
-resistance zero) and an upright body permit unilateral contact:
+`v+omega cross offset`. A material at the contact (no material is `null`: no support) and an upright body permit
+unilateral contact:
 
 ```text
 q = max(-gap,0)
 qDot = -reachVelocity dot surfaceNormal
 N = max(0,springRate*q+damping*qDot)
 ```
+
+Each tire of a contact reads the ground it stands on: a station with a track (`frontTrack`, `rearTrack`) has a left
+and a right tire at its contact plus and minus half the track along the body's right, carried into the route's (s, l)
+through the contact's frame (`s + t·(right·tangent)/J`, `l + t·(right·surfaceRight)`); one without has one tire at
+the contact. A tire stands on the tread lying there, else the ground's material ([Treads](content-and-gameplay.md#treads)).
+The station's tire law reads the mean of its tires' grip factors and rolling resistances, a tire on no material
+counting zero. A loaded station's tires on a tread push its layer aside: each meets `½ ρ v² w d` against its place's
+velocity over the ground, the part along the ground, applied at its place with the tire forces.
 
 ### Suspension
 
@@ -617,8 +625,8 @@ S(f)     = P*theta(f)          P = grip*3*muFront/c
 ```
 
 `theta(1) = 1`, so at full input and `X = 1` the slip `S` is the front tire's peak `P`, with `muFront` its grip. `grip`
-is the gripFactor of the material sampled under the front wheel's reach point, airborne or not, and 1 where there is
-none (outside the coordinate domain or on no material), so the angle changes only where the material changes and not at
+is the front tires' mean gripFactor, airborne or not, and 1 where the contact has no material (outside the coordinate
+domain or on no material), so the angle changes only where the material changes and not at
 landing. With the steering actuator `u` in `[-1,1]`, the body's yaw rate `r`, rack bound `M` in `(0, pi/2)`, the
 steering low-speed regularization `steeringV0`, gravity `g`, the wheelbase `frontAxle + rearAxle` and the lever `lever`:
 
@@ -718,9 +726,10 @@ observations.
 ## Material, vehicle and driving documents
 
 This section owns the Surface Material format. `content/materials/surface.json` stores the single
-`superoutride.surface-materials` version 3 document: `format`, `version` and an ordered,
-nonempty `materials` array. Each material has exactly a filename-safe `id`
-(unique in the document), a nonnegative finite `gripFactor` and a nonnegative finite `rollingResistance`.
+`superoutride.surface-materials` version 4 document: `format`, `version` and an ordered,
+nonempty `materials` array. Each material has a filename-safe `id`
+(unique in the document), a nonnegative finite `gripFactor` and a nonnegative finite `rollingResistance`, and, for a
+material a tire pushes aside where it lies as a tread, a positive `density` (kg/m³, [Treads](content-and-gameplay.md#treads)).
 The material catalog is the only set of material IDs, and the set is open: IDs are content data, not a
 TypeScript enum, and adding one needs no course or physics code change; the
 [surface-sound document](tire-audio.md#surface-sounds) must also have the ID. No physics code or tool requires a particular ID.
@@ -789,8 +798,8 @@ nothing in the race reads `overallLength`, which stays the vehicle's recorded si
 A body that does not contain both contact stations points to `overallLength`. The compiled vehicle publishes the three
 dimensions and its derived `reach` and `footprint`.
 `frontTrack` and `rearTrack` are the distances in metres between the left and right tire centres at the front and rear
-axles, finite and in [0, `overallWidth`]; a single-track vehicle's are 0. Physics does not read them; the compiled vehicle
-publishes them.
+axles, finite and in [0, `overallWidth`]; a single-track vehicle's are 0. Physics reads them as where each tire stands
+(each station's `track`); the compiled vehicle publishes them.
 
 The driving document has `format`, `version` and the current `DrivingDefinition`
 fields: `maxRoadWheelSteerDegrees`,

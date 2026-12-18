@@ -6,13 +6,13 @@ takes (a puff's and a knocked object's), the puffs' colors and pictures, and the
 
 ## Puff document
 
-`content/puffs/default.json` is the one `superoutride.puffs` version 4 document (manifest kind `puffs`, ID `default`):
+`content/puffs/default.json` is the one `superoutride.puffs` version 5 document (manifest kind `puffs`, ID `default`):
 
 ```text
 {format, version, groundTowardWhite,
  kinds:    {<kind>: {releaseDegrees, responseSeconds, riseMps, startDiameterMeters, growthMps, lifeSeconds,
                      particles, dotTexels, color?}, ...},
- surfaces: {<material ID>: null | {kind, joulesPerPuff}, ...},
+ surfaces: {<material ID>: null | {kind, joulesPerPuff, kilogramsPerPuff}, ...},
  sides:    {tire: {kind, joulesPerPuff}, body: {kind, joulesPerPuff}},
  events:   {exhaust: {kind}}}
 ```
@@ -25,12 +25,14 @@ the ground throws has none and takes the ground's ([Color](#color)).
 
 Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
 one surface record and no other material has one: null for hard ground, which nothing of flies, or, for soft ground, the
-`kind` it throws and `joulesPerPuff`, the lost work per puff. Hard today: `ASPHALT` and `KERB`; soft: `GRASS`, `DIRT`,
-`PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` spray. `sides` says what each touching side throws where the
+`kind` it throws, `joulesPerPuff`, the lost work per puff, and `kilogramsPerPuff`, the mass per puff of its layer a tire
+pushes aside where it lies as a tread ([Treads](content-and-gameplay.md#treads)). Hard today: `ASPHALT` and `KERB`; soft: `GRASS`, `DIRT`,
+`PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side throws where the
 ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
 each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
 has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)). One
-function checks it, one a kind's six motion values, one its `particles` and `dotTexels` and one a work per puff;
+function checks it, one a kind's six motion values, one its `particles` and `dotTexels`, one a work per puff and one a
+mass per puff;
 admission and DEV use them. An unknown kind or material is an `unresolved_reference`. The build delivers the document
 as authored, and the game loads it and bakes every kind's pictures from it once, at startup ([Pictures](#pictures)).
 
@@ -43,19 +45,19 @@ throw nothing and carry nothing.
 
 **What flies.** What flies is the rubbed face's (K, 2026-12-16). On hard ground the touching side wears: a tire throws
 smoke, the body sparks, the `sides` records. On soft ground the ground flies, whatever touches it: its own surface
-record. The ground is read at the contact's point on the Route (`locateLocal`, then the Route's material there); a point
-with no material throws nothing. A wall has no material and is hard: the body rubbing it always wears and throws sparks,
+record. The ground is read at the contact's point on the Route (`locateLocal`, then the tread lying there, else the
+Route's material there); a point with no material throws nothing. A wall has no material and is hard: the body rubbing it always wears and throws sparks,
 whatever ground lies below.
 
 **From lost work.** Every fixed step (`SIM_DT`) each throwing vehicle adds each rubbing contact's lost work over the
 step, read from what the physics and the race already observe, over the work per puff of what flies there, to that
 contact's carried fraction, and throws one puff each time the fraction reaches 1. The contacts:
 
-| Contact                          | Lost work over the step                                                                                                                                                       | Where the puff leaves, and how fast                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| The rear tire and the ground     | `slidingPower * SIM_DT` ([Observations](vehicle-physics.md#observations)); on soft ground also the rolling resistance's, `rollingResistance * load * \|wheelSpeed\| * SIM_DT` | Its patch, as below                                                                                     |
-| The bottomed body and the ground | The kinetic energy the suspension bump stops took, either axle (`rubs.bottom`)                                                                                                | The body's rear end, in its middle, at the road's height, as below                                      |
-| The body and a wall              | The friction work of the solid walls that push it (`rubs.wall`, [Barrier lines](content-and-gameplay.md#barrier-lines))                                                       | The body's rear end, at its corner on the wall's side (`rubs.wallSide`), at the road's height, as below |
+| Contact                          | Lost work over the step                                                                                                                                                                       | Where the puff leaves, and how fast                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A rear tire and the ground       | Its share of `slidingPower * SIM_DT` ([Observations](vehicle-physics.md#observations)); on soft ground also of the rolling resistance's, `rollingResistance * load * \|wheelSpeed\| * SIM_DT` | Its patch, as below                                                                                     |
+| The bottomed body and the ground | The kinetic energy the suspension bump stops took, either axle (`rubs.bottom`)                                                                                                                | The body's rear end, in its middle, at the road's height, as below                                      |
+| The body and a wall              | The friction work of the solid walls that push it (`rubs.wall`, [Barrier lines](content-and-gameplay.md#barrier-lines))                                                                       | The body's rear end, at its corner on the wall's side (`rubs.wallSide`), at the road's height, as below |
 
 The body rubs a solid wall alone (K, 2026-12-16): a wall is a thing in the course, while a course limit, a Route end or
 a seam's step is a line of its rules and throws nothing. What the body throws leaves with the body's velocity over the
@@ -66,9 +68,12 @@ ground throws nothing for rolling: the work does not break it up. The body's rea
 takes its overhangs as equal: `(frontAxle - rearAxle)/2 - overallLength/2` along the body from its centre, and its
 corner `overallWidth/2` to the side. Nothing draws randomness.
 
-**The rear tire's patch.** The patch lies `rearAxle` behind the body's centre and half the rear track to one side,
-turned by the body's yaw; it alternates sides puff by puff, starting on the right. A two-wheeler's track is 0, so the
-same rule throws from the middle. A puff leaves where the tread has turned `releaseDegrees` (φ) of its kind past the
+**The rear tires' patches.** Each rear tire reads its own ground ([Vehicle physics](vehicle-physics.md)): its patch
+lies `rearAxle` behind the body's centre and half the rear track to its side, turned by the body's yaw, and it carries
+its own fraction, its share of the rear's work (a half with a track). A two-wheeler's track is 0: its one tire throws
+from the middle with the whole work. On a tread of soft ground a tire also adds the mass it pushes aside over the step,
+`ρ w d v SIM_DT` ([Treads](content-and-gameplay.md#treads), `v` the rear tire's speed over the ground), over the
+surface's `kilogramsPerPuff`, to its fraction. A puff leaves where the tread has turned `releaseDegrees` (φ) of its kind past the
 patch: `-sign(wheelSpeed) * r * sin φ` along the body and `r * (1 - cos φ)` above the road's height there, `r` the rear
 wheel's rolling radius. In the wheel's frame (forward, right, up) it leaves at
 
@@ -131,7 +136,8 @@ meets it standing again.
 ## Color
 
 What flies takes the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
-leaves taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter
+leaves, or a tread's where one lies (its picture's linear-light mean color, [Treads](content-and-gameplay.md#treads)),
+taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter
 light and look paler than the ground they leave, so dust over grass stays seen. Each RGB555 channel `c` (0–31) becomes
 `round(c + (31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in
 there, read as the ground sampler reads its Strips at the camera's own depth, so a ground darkening far away gives its
@@ -161,7 +167,8 @@ step and draw them in the frames they render, checking the limit and that a repl
 ## DEV
 
 With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: how far
-flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind and work per puff, a side's kind
+flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind, work per puff and mass per puff and its treads' depth (the physics'
+`TREAD_DEPTH`, which DEV alone replaces), a side's kind
 and work per puff and the exhaust's kind, under the same checks as admission. A changed kind's pictures are baked anew from it. A puff keeps its kind's values as they
 were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
 

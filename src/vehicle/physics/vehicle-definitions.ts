@@ -52,7 +52,7 @@ export interface VehicleDefinition {
   readonly overallHeight: number;
   /**
    * The distances between the left and right tire centres at the front and rear axles in metres, 0 for a single-track
-   * vehicle. Physics does not read them.
+   * vehicle: where each tire reads the ground it stands on.
    */
   readonly frontTrack: number;
   readonly rearTrack: number;
@@ -246,6 +246,7 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
   const frontStation: CompiledContactStation = Object.freeze({
     id: 'FRONT',
     forwardOffset: definition.frontAxle,
+    track: definition.frontTrack,
     freeReachDown: definition.desiredCgHeight + frontSuspension.qStatic,
     rollingRadius: definition.frontWheelRadius,
     wheelInertia: definition.frontWheelInertia,
@@ -255,6 +256,7 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
   const rearStation: CompiledContactStation = Object.freeze({
     id: 'REAR',
     forwardOffset: -definition.rearAxle,
+    track: definition.rearTrack,
     freeReachDown: definition.desiredCgHeight + rearSuspension.qStatic,
     rollingRadius: definition.rearWheelRadius,
     wheelInertia: definition.rearWheelInertia,

@@ -136,7 +136,8 @@ resolve authored references.
 ### Sprites and environment
 
 Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite is
-`{kind:"sprite",image,palette,at,lateral,groundOffset,body}`.
+`{kind:"sprite",image,palette,at,lateral,groundOffset,body}`, with an optional `tread` (absent: no tire treads it,
+[Treads](#treads)).
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image. To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
@@ -388,6 +389,28 @@ a knocked piece; started level, it is carried at its speeds at its height over t
 ([Points](puffs.md#points)). The race keeps a started object by its occurrence, not its Section: once that occurrence
 leaves the resident Route the object is gone, and the next occurrence of its Section meets it standing. The race
 publishes it with the knocked pieces.
+
+### Treads
+
+A tread is a thing lying on the ground that a tire treads: a puddle, a drift of sand or snow, a patch of stones or mud
+(K, 2026-12-18). It stays a thing, a lying picture, never baked into the ground's Strips. A sprite's optional `tread` is
+`{material}`, a surface material's ID (`unresolved_reference` at `/tread/material` when the catalog has none);
+absent, the placement is no tread. A tread's picture lies: one with no lying row (neither `lies` nor folding) is
+`invalid_placement` at `/tread`, as is one whose lying rows are all transparent. Its shape is its picture's opaque lying
+texels as they lie on the ground, texel (u, v) at station `top − v × GROUND_ROW_METERS_PER_TEXEL` and lateral
+`left + u / 40`, as the picture is drawn ([Board shadows](browser.md)). Compilation publishes each Section's treads with
+its ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on
+a tread are its material's, and each tread's color, the linear-light mean of its lying texels in its placement's
+palette, which is what it throws ([Puffs](puffs.md#color)).
+
+A tread lies in a layer of its material's depth `d` (`TREAD_DEPTH`, one value per material, provisional,
+[Calibration values](calibration.md#treads)); its material's `density` `ρ` (kg/m³) is required where `d` > 0
+(`invalid_placement` at `/tread/material`). A loaded tire on it pushes the layer aside over the width `w`
+(`TREAD_TIRE_WIDTH`): at the tire's place it meets the force `½ ρ v² w d` against its velocity `v` over the ground, the
+part along the ground, and throws the mass `ρ w d v` a second ([Puffs](puffs.md#throwing)). Nothing else changes: no
+shaking and no steering taken away, and the slowing is that force's alone. Each tire reads its own ground: a vehicle
+with a track reads its left and right tires at its axle's middle plus and minus half the track
+([Vehicle physics](vehicle-physics.md)).
 
 ### Crossing cars
 

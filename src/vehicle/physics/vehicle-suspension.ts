@@ -15,6 +15,8 @@ export interface CompiledSuspensionStation {
 export interface CompiledContactStation {
   readonly id: VehicleContactId;
   readonly forwardOffset: number;
+  /** The distance between its left and right tire centres, metres: 0 for one tire. */
+  readonly track: number;
   /** CG-to-free-reach distance along body down at maximum suspension extension. */
   readonly freeReachDown: number;
   readonly rollingRadius: number;

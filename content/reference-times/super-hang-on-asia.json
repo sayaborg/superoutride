@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "48bbca916ffcbe6086496fa1bc44e607471a7b31f7407bdc1f7e510a787d321f",
+  "courseBuildSha256": "bd88d45ca7eacd15e5812b22bbc63d78fb84c05199f2f7785cf28fa49f8e6541",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
-      "vehicleSha256": "f7a4fcbafd8d9a2f40f1859f8a0ea34c778341764fdd81034778c527795fa82f",
+      "vehicleSha256": "c902489f1c88ae61bf868f912ca78c0f5882f60db61414a8d9342df25fadfd6c",
       "initialSeconds": 74.91900022197794,
       "after": [
         ["asia-CP1", [42.2433139391632]],

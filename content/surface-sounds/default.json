@@ -97,6 +97,18 @@
         "roughness": 0.5,
         "susceptibility": 0.25
       }
+    },
+    "OIL": {
+      "rolling": {
+        "low": 0.9,
+        "high": 0.18,
+        "textureLengthMeters": 0.3,
+        "textureDepth": 0.12
+      },
+      "friction": {
+        "roughness": 0.5,
+        "susceptibility": 0.35
+      }
     }
   }
 }

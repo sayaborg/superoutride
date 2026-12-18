@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "d0a3954067ff688f632f2be03108fc7ecd390da66d89a06ef841bfc9625601bc",
+  "courseBuildSha256": "a463f1f2a608ef498aa09411d05e3e0a0ea6e83c4329db301c660c0be89025ab",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.000562,
   "vehicles": [
     {
       "vehicleId": "XR600R_1985",
-      "vehicleSha256": "f3fbb3577597b33c075b093426012161c4b95f79e8f7ec6812962ecf0e6b2787",
+      "vehicleSha256": "a2ee268563e0ba19da051a007fb58a30f991a3eeac538e9c96e65b6c776956d3",
       "seconds": 480.084,
       "minimumCurvatureSeconds": 486.009
     }

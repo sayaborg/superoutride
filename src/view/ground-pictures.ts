@@ -2,7 +2,8 @@ import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import {
   frameAnchorX,
-  spriteFolds,
+  GROUND_ROW_METERS_PER_TEXEL,
+  spriteLyingFrom,
   SPRITE_SOURCE_TEXELS_PER_METER,
   type SpriteAsset,
   type SpriteExtend,
@@ -12,12 +13,7 @@ import type { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
 
-/**
- * The stations a picture's texel row spans on the road, per texel: the frame's depth on the ground, `D_cam / H` times its
- * height, as its original's camera drew the ground (`D_cam` 6 m behind the player, `H` 2 m high): at `D_cam` from the
- * camera a lying row is drawn as the original drew it, nearer longer and farther thinner.
- */
-export const GROUND_ROW_METERS_PER_TEXEL = 3 / SPRITE_SOURCE_TEXELS_PER_METER;
+export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
 /**
  * A frame lying on the road of a ruler (Board shadows): its texel (u, v), counted from its top-left corner, lies at
@@ -112,8 +108,8 @@ export function layOnGround(
   if (l === undefined) return used;
   const level = asset.levels[0]!;
   const T = SPRITE_SOURCE_TEXELS_PER_METER;
-  if (asset.lies || spriteFolds(asset)) {
-    const from = asset.lies ? 0 : level.anchorY + 0.5;
+  const from = spriteLyingFrom(asset);
+  if (from < level.height) {
     pictures.push(
       fill(
         (pool[used] ??= createGroundFrame()),

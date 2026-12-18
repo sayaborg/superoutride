@@ -1,4 +1,5 @@
 import { compileCourseGround } from '../course-ground.js';
+import { compileCourseTreads } from '../course-treads.js';
 import { createStripBudget } from '../strip-budget.js';
 import { compileCourseStrips } from './course-strip-ground.js';
 import { compileCourseLanes, validateCourseLanes } from './course-lanes.js';
@@ -200,7 +201,7 @@ async function compileSection(
     ...physical,
     ...strips,
     barriers,
-    ground: compileCourseGround(strips.material, `${path}/strips`),
+    ground: compileCourseGround(strips.material, compileCourseTreads(placements, materials), `${path}/strips`),
     objects,
     crossings,
     // Set by `compileAppearance`, once every Section is compiled and before anything reads it.

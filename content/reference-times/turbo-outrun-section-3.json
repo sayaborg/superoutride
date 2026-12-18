@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "b5467b5f3c51d820a2fa3f5abbd32c0b422b7ad0253dee13ff8c7baf796c99fd",
+  "courseBuildSha256": "d83fa231dcc3a635ba4d6667fc701ae9325876d34f34539b7c9820dbb90b0c14",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "VFR750R",
-      "vehicleSha256": "2eb7785ab4647e134e61c4018a1aba3386da65351435b0ba03732bb36567815e",
+      "vehicleSha256": "ad5f260dbcd254c1eb9684496c64f6cf93ed9f1b90d19055d0ec63dfba468e5b",
       "initialSeconds": 61.7950630869575,
       "after": [
         ["miami-CP", [55.542256198415274]],
@@ -16,7 +16,7 @@
     },
     {
       "vehicleId": "GSX1100SZ",
-      "vehicleSha256": "a7ca4b8ec79668dfcf98eab55011dbaa2bf3b18a32c0358c1819c8ffcb5a95fc",
+      "vehicleSha256": "86bd7e3555c9c3b99a2e7c3b97c0b29e4b2b14006ffa4ea207a1b0ee8c434cce",
       "initialSeconds": 61.614126055792084,
       "after": [
         ["miami-CP", [55.681791484433035]],
@@ -26,7 +26,7 @@
     },
     {
       "vehicleId": "GPZ900R_A1",
-      "vehicleSha256": "f44d5a8acb5b8ab3e63f4246cdb3dcb60345f1eac190bfb9ecd5ed3ae97778ac",
+      "vehicleSha256": "4e7fdad2d9f23ec59736a003ad0d4877150eda6f8f2f2f914f3462f9a7753bd4",
       "initialSeconds": 61.952687863389656,
       "after": [
         ["miami-CP", [56.105612613694234]],
@@ -36,7 +36,7 @@
     },
     {
       "vehicleId": "GSX_R750_1985",
-      "vehicleSha256": "10590913f4efa2ee201507e16b7da8f7f88dd250113300aa9ae7b054e11cb83f",
+      "vehicleSha256": "f98389eb2abcb7e1cf401869ca3e9975c714731346cd9a2cb4721e1bea339e05",
       "initialSeconds": 61.940812925758294,
       "after": [
         ["miami-CP", [56.265423299377744]],
@@ -46,12 +46,12 @@
     },
     {
       "vehicleId": "FERRARI_F40_1988",
-      "vehicleSha256": "e1f4b2aa602d5d86a77693efce97dd572948ac6aef638ec9fcb042f589cc78aa",
-      "initialSeconds": 60.20515540542113,
+      "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
+      "initialSeconds": 60.20771512265742,
       "after": [
-        ["miami-CP", [51.08628009670796]],
-        ["new-orleans-CP", [56.82530122254552]],
-        ["san-antonio-CP", [58.6501110511129]]
+        ["miami-CP", [51.108853997547115]],
+        ["new-orleans-CP", [60.650199979976676]],
+        ["san-antonio-CP", [58.82960550822909]]
       ]
     }
   ]
