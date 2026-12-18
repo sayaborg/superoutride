@@ -367,6 +367,9 @@ stage of breaking things.
   through the player's base point, its lean measured at the picture's station ([Sprites and
   Painter](architecture.md#sprites-and-painter)), so they follow the road round bends and over hills; on a straight,
   level road as BS-e. DEV: a curve lined with pictures in each original, turned 0° and 30°.
+- BS-g: a raised or sunk picture's shadow keeps its raise on the route (K, 2026-12-18): the route's readers moved the
+  shadow's ground by the occurrence's height and dropped its raise, so every raised shadow lay straight beneath its base
+  point and every sunk one drew whole. DEV: OUT RUN's desert CHECK, SUPER HANG-ON's START, TOP SPEED's beams.
 
 ## Stage FV — The far view's one rule
 
