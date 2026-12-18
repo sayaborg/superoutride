@@ -2,7 +2,7 @@ import type { Card } from './card-rows.js';
 import type { CardStyle } from './card-styles.js';
 import {
   NO_RECORDS,
-  RESOLUTIONS,
+  RESOLUTION_STEPS,
   STEERING_UTILIZATIONS,
   VOLUME_NAMES,
   type PlayerRecord,
@@ -60,7 +60,7 @@ function stepVolume(value: number, by: -1 | 1): number {
  * record keeps: MASTER, MUSIC and EFFECTS volumes in steps of five, stopping at 0 and 100 and applied at once through
  * `setVolume`; CAR CAMERA and BIKE CAMERA (FACING or MOVING); CAR STEERING and BIKE STEERING (FRONT or CENTER); CAR
  * STEERING USE and BIKE STEERING USE (100%, 95% or 90%); SLOW DOWN (ON or OFF); COURSE PICTURES (BOARD or NORMAL);
- * RESOLUTION (ARCADE or DISPLAY), the choices wrapping; CARD DESIGN, the
+ * RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX), the choices wrapping; CARD DESIGN, the
  * cards' style while their design is tried (K, 2026-11-12), which lasts for the page and no record keeps; then CONTROLS
  * and CLEAR RECORDS, whose CONFIRM opens their own rows. CONFIRM on a value does nothing. While the MUSIC card is in focus,
  * `audition` plays a track.
@@ -138,7 +138,7 @@ export function settingCards(
     value(
       'RESOLUTION',
       () => player.settings.resolution,
-      (by) => player.updateSettings({ resolution: stepChoice(RESOLUTIONS, player.settings.resolution, by) }),
+      (by) => player.updateSettings({ resolution: stepChoice(RESOLUTION_STEPS, player.settings.resolution, by) }),
     ),
     value('CARD DESIGN', () => cardStyle.current().name, cardStyle.step),
     { name: 'CONTROLS', confirm: () => (open.controls(), 'confirm' as const) },
