@@ -633,7 +633,7 @@ it is in it, its rows above it lying beyond the base point and those below in fr
 original drew it. Its shadow lies alike, its frame's ground line (u_g, v_g) at the base point raised by the light
 ([Board shadows](#board-shadows)): texel (u, v) on
 
-    (s₀ + raise·A + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e) = 0.4082
+    (s₀ + raise·B + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e),  B = cos(a)·cot(e)
 
 the frame's depth, cast a third, at its true length again. Each part lies where it lies on the road whatever the camera's
 yaw, lateral or distance; a camera looking back reads the same rule on its reversed ruler.
@@ -701,11 +701,12 @@ of several roads every road shares the Section's route coordinates, so a shadow 
 
 ### Board shadows
 
-Every course image that stands casts its board shadow (K, 2026-12-16): one game-wide light, fixed to the screen, from
-the upper left, elevation 60° and horizontal azimuth 45°, casting parallel light with no perspective. A point of the
-board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e) / 3` up, the third the
-ground's depth drawn shortened as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and
-2 m above, sees it: 0.4082 h right and 0.1361 h up. The game casts it from the picture once, where the image is
+Every course image that stands casts its board shadow (K, 2026-12-16; 45° high, K, 2026-12-19): one game-wide light,
+fixed to the screen, from the upper left, elevation 45° and horizontal azimuth 45°, casting parallel light with no
+perspective. A point of the board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e)`
+along the road away from the camera, 0.7071 h each; its frame is cast with the ground's depth at a third, `h cos(a)
+cot(e) / 3` up, as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and 2 m above, drew
+the ground, and lies on the road at its true length ([Pictures on the road](#pictures-on-the-road)). The game casts it from the picture once, where the image is
 admitted (`castBoardShadow`, `src/image/board-shadow.ts`, which owns the light, `BOARD_SHADOW_LIGHT`): every opaque
 texel above the ground line through the base point moves by its height there, and every texel the moved area touches
 is opaque, so no thin thing loses its shadow; rows at or below the ground line, the part lying in front of the base

@@ -97,9 +97,9 @@ function fill(
  * of it taken already; returns how many are taken. A picture on the road lays its rows below its base point,
  * every row of an image that all lies, and its shadow. A picture's texel (u, v) below its base point (u₀, v₀) lies at
  * station `s₀ − (v − v₀) × GROUND_ROW_METERS_PER_TEXEL` and lateral `l₀ + (u − u₀) / 40`; its shadow's texel at
- * `s₀ + raise·A + (v_g − v) × GROUND_ROW_METERS_PER_TEXEL` and `l₀ + raise·A + (u − u_g) / 40`, `A` the light's shift
- * across (`BOARD_SHADOW_SHIFT`), `(u_g, v_g)` the shadow's base point on its ground line; a sunk picture's shadow only
- * its rows cast from above the ground.
+ * `s₀ + raise·B + (v_g − v) × GROUND_ROW_METERS_PER_TEXEL` and `l₀ + raise·A + (u − u_g) / 40`, `A` and `B` the light's
+ * shift across and along the road (`BOARD_SHADOW_SHIFT`), `(u_g, v_g)` the shadow's base point on its ground line; a
+ * sunk picture's shadow only its rows cast from above the ground.
  */
 export function layOnGround(
   sprite: GroundPlaced,
@@ -132,9 +132,11 @@ export function layOnGround(
   const frame = level.shadow;
   if (sprite.shadow && frame) {
     const raise = sprite.shadow.raise ?? 0,
-      shift = raise * BOARD_SHADOW_SHIFT.across;
+      across = raise * BOARD_SHADOW_SHIFT.across,
+      along = raise * BOARD_SHADOW_SHIFT.along;
+    // A sunk picture's frame rows over its last `−along` metres of road are cast from below the ground: none is drawn.
     const rows =
-      raise < 0 ? Math.max(0, Math.ceil(frame.height + raise * BOARD_SHADOW_SHIFT.up * T - 1e-9)) : frame.height;
+      raise < 0 ? Math.max(0, Math.ceil(frame.height + along / GROUND_ROW_METERS_PER_TEXEL - 1e-9)) : frame.height;
     shadows.push(
       fill(
         (pool[used] ??= createGroundFrame()),
@@ -142,8 +144,8 @@ export function layOnGround(
         null,
         asset,
         s,
-        s + shift + (frame.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL,
-        l + shift - (frame.anchorX + 0.5) / T,
+        s + along + (frame.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL,
+        l + across - (frame.anchorX + 0.5) / T,
         0,
         rows,
       ),
