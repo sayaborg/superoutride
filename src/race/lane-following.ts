@@ -541,6 +541,8 @@ export function createLaneFollowing(
       if (!alongside.has(other)) alongside.set(other, ds > 0);
       if (!alongside.get(other)) continue;
       const from: number = room ?? path(self.s);
+      // Only a vehicle over the width the driver's path takes, half the two widths plus `clearance`, is given room.
+      if (Math.abs(other.l - from) >= clearance(other)) continue;
       room = other.l >= from ? Math.min(from, other.l - clearance(other)) : Math.max(from, other.l + clearance(other));
     }
     for (const other of [...alongside.keys()]) if (!sightings.includes(other)) alongside.delete(other);
