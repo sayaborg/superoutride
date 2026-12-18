@@ -2361,6 +2361,12 @@ protection, TCS and MSR apart from ABS, the shifts' rule and the tires' sliding 
 planned driver's driving style, was closed unmerged; its branch `claude/busy-ritchie-lvtbpo` is brought up to main
 when the AI is made, and DT-8 (where the drift style is used) follows it.
 
+DT-9b's vehicles ([Calibration](calibration.md#vehicle-values) owns their values): `Z31_DRIFT_TUNED` and
+`A70_DRIFT_TUNED`, in the selection's places 6 and 7 that S13 and AE86 had, are their bases with the drift tire, TCS
+and MSR off and ABS on, and twice the power and torque (K, 2026-12-18). K tries them in FREE PLAY and tunes G, C, SR
+and the grip balance in DEV. The drift tire is the same on both axles (grip balance 0); K's "前後 1–1.5" is read as
+the grip of both, and a front 1.0 and rear 1.5 would be G 1.25 with the grip balance 0.2.
+
 A series, scoring and series rules for the camera or steering are not made in this stage (the Steering row of [Pending
 product decisions](#pending-product-decisions)).
 

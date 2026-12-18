@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+const read = async (folder, id) =>
+  JSON.parse(await readFile(new URL(`../../content/${folder}/${id}.json`, import.meta.url), 'utf8'));
+
+// A DRIFT TUNED vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
+// its tire, wheel slip protection and engine's torque are the tune's alone.
+const DERIVED = { Z31_DRIFT_TUNED: 'NISSAN_300ZX_TURBO_1984', A70_DRIFT_TUNED: 'TOYOTA_SUPRA_TURBO_1987' };
+
+for (const [id, base] of Object.entries(DERIVED)) {
+  test(`${id} differs from ${base} in its tune alone`, async () => {
+    const { tire, wheelSlip, powertrain, ...body } = await read('vehicles', id);
+    const { powertrain: basePowertrain, ...baseBody } = await read('vehicles', base);
+    assert.deepEqual(body, baseBody);
+    assert.deepEqual({ ...powertrain, torqueCurve: [] }, { ...basePowertrain, torqueCurve: [] });
+    assert.deepEqual(wheelSlip, { drive: false, brake: true });
+    assert.ok(tire.slidingRatio < 1);
+    const [listing, baseListing] = [await read('vehicle-listings', id), await read('vehicle-listings', base)];
+    assert.deepEqual(listing.visuals, baseListing.visuals);
+    assert.equal(listing.sound, baseListing.sound);
+  });
+}
