@@ -31,14 +31,14 @@ export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[]
 
 /**
  * A course picture's place in its occurrence's world: its point and its road heading turned with the Section, its
- * heights and its shadow's raised by the occurrence's height origin.
+ * heights and its shadow's ground raised by the occurrence's height origin, its shadow's own raise kept.
  */
 function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
   const transform = occurrence.worldFromSection;
   return {
     ...transformPlanarPoint(transform, sprite),
     y: sprite.y + occurrence.heightOrigin,
-    shadow: sprite.shadow && Object.freeze({ y: sprite.shadow.y + occurrence.heightOrigin }),
+    shadow: sprite.shadow && Object.freeze({ ...sprite.shadow, y: sprite.shadow.y + occurrence.heightOrigin }),
     ...(sprite.heading !== undefined && {
       heading: wrapAngle(sprite.heading + Math.atan2(transform.sine, transform.cosine)),
     }),
