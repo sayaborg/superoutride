@@ -5,9 +5,10 @@
  */
 import { instruction, word } from '../cpu/program-words.js';
 import type { ArcRoad } from '../jaleco/road-heights.js';
-import { roadTables, type RoadProfileRecord } from '../jaleco/road-tables.js';
+import type { RoadProfileRecord } from '../jaleco/road-tables.js';
 import { SCREEN_ROWS } from './cisco-heat-camera.js';
-import { CISCO_HEAT_TABLES, stageGoal } from './cisco-heat-road.js';
+import { drawnAhead } from './cisco-heat-objects.js';
+import { stageGoal } from './cisco-heat-road.js';
 
 /** The screen row its nearest road row lies on: its last. */
 const NEAREST_ROW = SCREEN_ROWS - 1;
@@ -72,18 +73,10 @@ export function rowsAt(screen: CiscoHeatScreen, road: ArcRoad, p: number, level:
   });
 }
 
-/** How far a stage's road runs past its goal at most, positions: the camera's distance behind the car, as the finish needs. */
-const RUN_OUT = 2000;
-
 /**
- * A stage's end: its goal, and on to the first record of either road past it (`cpus`, its road CPUs' programs), at most
- * `RUN_OUT` positions.
+ * A stage's end: its goal, and on past it as far as its objects are drawn ahead of the car (`drawnAhead`), so that
+ * what the original shows past the goal from before it is laid (K, 2026-12-18).
  */
-export function stageEnd(main: Uint8Array, cpus: readonly [Uint8Array, Uint8Array], stage: number): number {
-  const goal = stageGoal(main, stage);
-  const after = ([1, 2] as const).flatMap((road) => {
-    const t = roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, goal + RUN_OUT);
-    return [...t.plan, ...t.profile].map((r) => r.start).filter((s) => s > goal);
-  });
-  return Math.min(goal + RUN_OUT, ...after);
+export function stageEnd(main: Uint8Array, stage: number): number {
+  return stageGoal(main, stage) + drawnAhead(main);
 }

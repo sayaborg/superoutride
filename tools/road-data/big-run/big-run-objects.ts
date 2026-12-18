@@ -177,6 +177,15 @@ const ROAD_1 = 0x80;
 const COLOR = 0x3f;
 
 /**
+ * How far ahead of the car its objects are drawn, positions (M 0x9ED6: `addi.l #$24b8, d1`, the car's position plus
+ * it, before which M 0x9ECA draws each record not behind the car).
+ */
+export function drawnAhead(main: Uint8Array): number {
+  const [high, low] = instruction(main, 0x9ed6, [0x0681, null, null], "the objects' distance ahead (addi.l)");
+  return high * 0x10000 + low;
+}
+
+/**
  * Stage `stage`'s objects (M 0x9874: its table of a pointer a stage), 16 bytes each in the order of their positions to
  * one at 0xFFFFFFFF or before the one before: position (+0), descriptor (+4), kind (+6), lateral (+8), height (+A),
  * flags (+C), each on road 1 where its flags' bit 7 is set (M 0xB096), on road 2 else, its palette entry its flags'

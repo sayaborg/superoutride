@@ -324,7 +324,9 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
 Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-course`) are its stages,
 `cisco-heat-stage-1` to `-5` (K, 2026-11-09):
 
-- **Its road.** From its start to its goal and on to the first record of either road past it, at most 2,000 positions:
+- **Its road.** From its start to its goal and on past it as far as the original draws its objects ahead of the car,
+  20,000 positions (M 0xDE0A, `drawnAhead`), so that what it shows past the goal from before it stands (K, 2026-12-18),
+  each road's last record laid on to its end:
   road 2's plan as P and road 1 beside it ([its plan](#its-plan)), no arc nor turn of it tighter than the course reaches
   on its inside there: both sides' limits (21 m), or its limit beyond road 1's centre where road 1 lies on that side, so
   that no limit folds past a turn's centre; its 10° to 20° jumps turn over 3.6 to 7.3 m where road 1 lies with P, and

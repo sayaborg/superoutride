@@ -292,7 +292,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
         if (only !== null && stage !== only) continue;
         const ats = drawn.filter((d) => d.stage === stage);
         if (drawn.length && !ats.length) continue;
-        const end = stageEnd(main, cpus, stage);
+        const end = stageEnd(main, stage);
         const tables = ([1, 2] as const).map((road) =>
           roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, end + sight),
         );

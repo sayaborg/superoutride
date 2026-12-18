@@ -1,6 +1,6 @@
 /**
  * BIG RUN's conversion ([BIG RUN road data](../../../docs/big-run-road-data.md#its-conversion)): its six courses, each
- * its stage from its start to the first record past its goal, laid as the board's (`jaleco/board-course`), its heights,
+ * its stage from its start to as far past its goal as its objects are drawn, laid as the board's (`jaleco/board-course`), its heights,
  * pictures, colors, materials, skies and objects as its programs give them.
  */
 import { instruction, word } from '../cpu/program-words.js';
@@ -24,6 +24,7 @@ import {
   bigRunPieces,
   bigRunStarts,
   bigRunObjects,
+  drawnAhead,
   hitEffects,
   NOT_MET_ON_ROAD_2,
   objectZoom,
@@ -74,7 +75,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 26;
+export const BIG_RUN_CONVERSION_VERSION = 27;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -167,8 +168,6 @@ function focalRows(road1: Uint8Array) {
   return (z * s) / (0x4000 - s);
 }
 
-/** A course's road past its goal, positions: the camera's distance behind the car, as the finish needs (K, 2026-12-17). */
-const RUN_OUT = 2000;
 /** The material beneath a clear run, which shows no ground: the desert's. */
 const CLEAR_GROUND: Material = 'SAND';
 /** The ramp's sets: the first, and the last its change fades to. */
@@ -212,10 +211,12 @@ export function bigRunCourses(set: RomSet) {
   const town = paintedRuns(lineRuns(rom, nearestLine(programOf(2), 2, 0, 0, true)));
   const picture = roadPictureOf(town);
   const lanes = lanesOverTwoRoads(picture);
-  // Each stage's end, past its goal by RUN_OUT, and its tables to it, each road's last record there laid on to it.
+  // Each stage's end, past its goal as far as its objects are drawn ahead of the car, so that what the original shows
+  // past the goal from before it is laid (K, 2026-12-18); and its tables to it, each road's last record laid on to it.
+  const ahead = drawnAhead(main);
   const stages = Array.from({ length: STAGES }, (_, stage) => {
     const goal = stageGoal(main, stage);
-    const end = goal + RUN_OUT;
+    const end = goal + ahead;
     return {
       stage,
       goal,
