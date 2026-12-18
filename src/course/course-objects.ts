@@ -22,6 +22,8 @@ export interface CourseObject {
       readonly speedS: number;
       readonly speedL: number;
       readonly speedY: number;
+      /** A walking point's turning laterals, metres right of where it stood; null for one that walks on. */
+      readonly between: readonly [from: number, to: number] | null;
     } | null;
   } | null;
 }

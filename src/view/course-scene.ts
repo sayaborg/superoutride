@@ -17,7 +17,7 @@ import type { KnockedObjectObservation } from '../race/object-contacts.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import { basePoint, type BaseBody, type BasePoint } from './base-point.js';
 import type { CourseWindow } from './background-transition.js';
-import { reverseCourseView, type CourseView } from './reversed-view.js';
+import { mirrored, reverseCourseView, type CourseView } from './reversed-view.js';
 import { createStripRenderMetrics, pointLaterals } from './strip-ground-sampler.js';
 
 /** No ground color: a value above RGB555's 15 bits. */
@@ -192,7 +192,8 @@ export function createCourseScene(
           });
         };
         if (k.state === 'airborne') {
-          if (runtime.window.at(k.s)) show(k.s, k.l, pictures.airborne);
+          // A walking point moving right is drawn mirrored.
+          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored ? mirrored(pictures.airborne) : pictures.airborne);
           continue;
         }
         // A landed object lies at its place in every resident occurrence of its Section.

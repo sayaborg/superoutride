@@ -40,7 +40,7 @@ import {
   THROWN,
   WEATHER_ROUTINES,
   ROUTINES,
-  WALKER,
+  WALKS,
 } from './turbo-outrun-constants.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { readKind, readSizeList } from './turbo-outrun-sprites.js';
@@ -66,10 +66,16 @@ export interface PlacedObject {
   /** Thrown or broken when hit (classes 3 and 11 to 17, standing on the ground): its body is movable. */
   readonly thrown?: true;
   /**
-   * A walker (Stage MO-4): it sets off right, at `across` m/s, as a vehicle comes `meters` before it, how far ahead of
-   * the car it came out; it stands at its walk's left end, its picture mirrored as the original's walking right.
+   * What walks across (Stage MO-4): it sets off at `across` m/s (right positive) as a vehicle comes `meters` before it,
+   * how far ahead of the car it came out, turning back `between` metres right of where it stood; it walks as
+   * `picture`, unmirrored, and stands mirrored where it sets off right.
    */
-  readonly walks?: { readonly meters: number; readonly across: number };
+  readonly walks?: {
+    readonly meters: number;
+    readonly across: number;
+    readonly between: readonly [number, number];
+    readonly picture: PictureUse;
+  };
   readonly order: number;
   readonly unit?: string;
   readonly joined?: {
@@ -101,8 +107,8 @@ export interface PlacingReport {
   readonly breakable: Readonly<Record<string, number>>;
   /** Of them, those standing on the ground, thrown when hit (the rest are passed over). */
   readonly thrown: number;
-  /** The walkers, each crossing once (Stage MO-4). */
-  readonly walkers: number;
+  /** What walks across, turning back at its ends (Stage MO-4), by routine. */
+  readonly walkers: Readonly<Record<string, number>>;
   /** The strips' pieces and the far strips', and the items below the road (never seen). */
   readonly strips: number;
   readonly farStrips: number;
@@ -143,17 +149,16 @@ export function turboOutrunPlacements(
     below = 0,
     girls = 0,
     bodies = 0,
-    thrownCount = 0,
-    walkers = 0;
+    thrownCount = 0;
+  const walkers: Record<string, number> = {};
   const units = (u: number) => u * UNIT_METRES;
   const { clock } = inputs;
   const holdingLead = standsFrom(main, ONE_TO_ONE, clock);
-  // The walkers' routines both run the walk read from the program decrypted locally (`WALKER`).
-  for (const routine of WALKER.routines)
-    if (long(main, ROUTINES + routine) !== WALKER.code)
-      throw romDiffers(`Routine 0x${routine.toString(16)} is not the walkers' at 0x${WALKER.code.toString(16)}`);
-  // A walker's speed across, m/s, and its course positions' metres.
-  const walkSpeed = units(WALKER.step) * ticks(clock);
+  // Each walking routine runs the walk read from the program decrypted locally (`WALKS`).
+  for (const walk of WALKS)
+    for (const routine of walk.routines)
+      if (long(main, ROUTINES + routine) !== walk.code)
+        throw romDiffers(`Routine 0x${routine.toString(16)} is not the walk at 0x${walk.code.toString(16)}`);
   const metresAPosition = positionMetres(clock);
   // A girl shows her frames' last, the pose she ends on and holds: the READY board held up.
   const ready = long(main, GIRL_FRAMES + 8 * (GIRL_FRAME_COUNT - 1));
@@ -173,9 +178,11 @@ export function turboOutrunPlacements(
     }
     const half = (kind.flags & 1) !== 0;
     const pixel = half ? 1 : 2;
-    // A walker walks right from its walk's left end, mirrored as the original draws it walking right.
-    const walker = (WALKER.routines as readonly number[]).includes(kind.routine);
-    const mirrored = walker || (o.item.flags & 1) !== 0;
+    // What walks sets off right from P's left, or right where it walks right first, from where it stands; its routine
+    // mirrors it while it moves right, whatever its item's flags.
+    const walk = WALKS.find((w) => w.routines.includes(kind.routine));
+    const right = walk && (!walk.towardsP || o.item.x < 0);
+    const mirrored = walk ? right! : (o.item.flags & 1) !== 0;
     const sizes =
       kind.routine === GIRL
         ? ready
@@ -214,9 +221,7 @@ export function turboOutrunPlacements(
     const w = width.at(g);
     const apart = width.at(inputs.start(o.from.stage) + o.from.position) > rightFromLeftWidth;
     const fromP = !(o.item.flags & 2) && o.item.b7 !== 0;
-    const x =
-      (holding ? 32 * o.item.x : 16 * o.item.x + (fromP ? 0 : o.item.x < 0 || apart ? -w : w)) -
-      (walker ? WALKER.edge : 0);
+    const x = holding ? 32 * o.item.x : 16 * o.item.x + (fromP ? 0 : o.item.x < 0 || apart ? -w : w);
     const anchor = lies ? ON_ROAD_ANCHOR : STANDING_ANCHOR;
     // A body where the original's hit pushes the car aside and the object is on the ground (its y 0), as wide as its hit
     // extents (a pixel 2 units, half scale 1).
@@ -241,7 +246,7 @@ export function turboOutrunPlacements(
     if (hits) bodies++;
     if (THROWN.includes(kind.collision)) breakable[kind.collision] = (breakable[kind.collision] ?? 0) + 1;
     if (thrown) thrownCount++;
-    if (walker) walkers++;
+    if (walk) walkers[kind.routine.toString(16)] = (walkers[kind.routine.toString(16)] ?? 0) + 1;
     placed.push({
       g,
       x: units(x + aside),
@@ -250,18 +255,21 @@ export function turboOutrunPlacements(
       body,
       ...(lies ? { lies: true as const } : {}),
       ...(thrown ? { thrown: true as const } : {}),
-      // A walker sets off as the car comes as near as it came out ahead of the car.
-      ...(walker
+      // What walks sets off as the car comes as near as it came out ahead of the car, and turns back where its x ($22,
+      // its item's x × 16) is past its edge either side.
+      ...(walk
         ? {
             walks: {
               meters: (g - inputs.start(o.from.stage) - o.from.position) * metresAPosition,
-              across: walkSpeed,
+              across: (right ? 1 : -1) * units(walk.step) * ticks(clock),
+              between: [units(-walk.edge - 16 * o.item.x), units(walk.edge - 16 * o.item.x)] as const,
+              picture: { ...use, mirrored: false, aside: ((kind.hit[0] + kind.hit[1]) * pixel) / 2 },
             },
           }
         : {}),
       order: drawOrder(o),
       // What lies, and what moves (the girls and their signs, the walkers, what a hit throws), joins nothing.
-      ...(lies || holding || thrown || FRAME_LISTS.has(kind.routine) ? {} : { unit: o.unit }),
+      ...(lies || holding || thrown || walk ? {} : { unit: o.unit }),
     });
   }
 

@@ -162,7 +162,10 @@ knocked: [{airborne, landed}, …]}` for a movable one ([Roadside objects](#road
 `objectMassKilograms`), `launchDegrees` the elevation a hit throws it at (0 or more, under 90; one
 `invalid_numeric_domain` outside), `near` null or `{meters, along, across, up}`: a vehicle that comes `meters` (0 to
 `objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right positive) and `up`
-(0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
+(0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and, where it walks across, `between`
+`[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to` at least 0, apart;
+`up` 0 and `across` not 0, `invalid_value` otherwise; course format version 68; the field is absent where it walks
+on, and a crossing car's `near` has none, `unsupported_feature`), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
 the object thrown whole, more the object broken, each piece's `airborne` and `landed` the sprite images it shows while
 flying and once landed, drawn in the placement's palette (they may name one image twice). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at

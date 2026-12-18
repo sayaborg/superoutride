@@ -283,13 +283,17 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   are not read from the decrypted program: those objects stand on their bottom edge (`STANDING_ANCHOR`), as before
   (K, 2026-12-11). What lies and what stands meet
   the ground by [the sprites' rules](original-road-data.md#pictures-from-the-extract) (K, 2026-10-26).
-- **Walkers.** Routines 0x34 and 0x38 both run 0x61BC (the routines' table at 0x9304, read from the ROMs; the routine,
-  encrypted, read from the program decrypted locally): from the tick after it comes out the walker adds 7 road units a
-  tick to its x and turns back past ±0x190, mirrored while it walks right, at its item's y (no routine sets its
-  height). The 19 walk on the CHECK POINT gates' tops (MAME shows them on the boards' top edge), 6.65 m up. Each
-  crosses once (K, 2026-12-18; Stage MO-4): it stands at its walk's left end, its item's x less 0x190, mirrored, and
-  sets off right at 7 units a tick (5.21 m/s) as a vehicle comes as far before it as it came out ahead of the car
-  (line 1, 83.0 m), a movable body of its picture's colored columns at its height, which no vehicle reaches.
+- **What walks.** Routines 0x34 and 0x38 (the walkers) run 0x61BC and 0x54 runs 0x6240 (the routines' table at
+  0x9304, read from the ROMs; the routines, encrypted, read from the program decrypted locally, `WALKS`): each adds its
+  step a tick to its x ($22, its item's x × 16 from P) and turns back past ±0x190, mirrored while it moves right
+  whatever its item's flags, at its item's y (neither sets a height). The walkers step 7, right first; 0x54 steps 16
+  to 23, drawn at random as it comes out, towards P first, here 19.5, the middle (K, 2026-12-18). The 19 walkers walk
+  on the CHECK POINT gates' tops (MAME shows them on the boards' top edge), 6.65 m up; 0x54's 22, all in CHICAGO, are
+  the cars on its bridges (0x105, 0x106) and the small yellow discs with them (0x156, 0x157), 3.2 to 4.5 m up, which stand
+  apart from the bridges' things. Each walks `between` its ends (Stage MO-4; K, 2026-12-18: "turn back at the ends, as
+  the original"): it stands where its item is, mirrored where it sets off right, and sets off at its step (5.21 m/s
+  and 14.52 m/s) as a vehicle comes as far before it as it came out ahead of the car (line 1, 83.0 m), a movable body of
+  its picture's colored columns at its height, which no vehicle reaches.
 - **Lying on the ground.** What routines 0x08, 0x4C and 0x50 draw on the road lies on it about their anchor, its top
   edge (K, 2026-10-26), whatever its collision class: its shape is decided by the drawing routine, its hit by the ROM
   class (K, 2026-12-11). The puddles (0x274DA, 892), the patches (0x27872, 1,133), the pebbles (0x27840, 474) and the
@@ -505,7 +509,7 @@ data](original-road-data.md#shared-constants)'s.
 | `STRIP_ANCHORS`                                                              | by routine                           | each strip routine's anchor as it sets it, encrypted (0x6716, 0x6840, 0x685C, 0x6D82)                                                                                                                      |
 | `ON_ROAD`, `ON_ROAD_ROUTINES`, `ON_ROAD_ANCHOR`, `STANDING_ANCHOR`           | 0x08, 0x4C, 0x50; 4; 8               | the routines drawing on the road and their top edge's anchor, encrypted (0x6572, 0x62A4, 0x63A8; K, 2026-10-25), what stands on its bottom edge (K, 2026-10-26)                                            |
 | `FRAME_LISTS`                                                                | 0x34, 0x38: 0x8A0E                   | the routines whose picture is a frame list's first                                                                                                                                                         |
-| `ROUTINES`, `WALKER`                                                         | 0x9304; 0x61BC, 7, 0x190             | the object routines' table; the walkers' routine (0x34, 0x38), its step a tick and its turning edge, encrypted (0x61DA, 0x6210; Stage MO-4)                                                                |
+| `ROUTINES`, `WALKS`                                                          | 0x9304; 0x61BC, 0x6240               | the object routines' table; what walks (0x34 and 0x38, 0x54), its step a tick and its turning edge, encrypted (0x61DA, 0x6210; 0x6246, 0x6278; Stage MO-4)                                                 |
 | `WEATHER_ROUTINES`, `RAIN`, `RAIN_FRAMES`, `RAIN_FRAME_COUNT`, `WEATHER_GAP` | 0x58, 0x5C, 0x60; 0x92E4, 4; 100 m   | what falls ([Weather](#weather)): snow, what the wind drives, rain, encrypted (M 0x6C12, 0x6AAA, 0x6968); rain's splash; the gap that parts two stretches, K's (2026-12-16)                                |
 | `GIRL`, `SIGN`, `GIRL_FRAMES`, `GIRL_FRAME_COUNT`, `ONE_TO_ONE`              | 0x64; 0x68; 0x8FCE, 16; line 254     | STAGE UP!'s and GOAL!'s girl and sign, drawn 1:1 from line 254                                                                                                                                             |
 | `SOLID`, `THROWN`, `SNOW`                                                    | classes 0 and 1; 3 and 11–17; 12     | the collision classes whose objects on the ground have a body, those thrown or broken (a movable body), and the snow among them, passed over (handlers at 0x728C, 0x7348)                                  |

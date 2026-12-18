@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 67,
+  "version": 68,
   "name": "TURBO OUTRUN SEC.1",
   "entry": "new-york",
   "maxLaps": 1,
@@ -34527,7 +34527,7 @@
           "image": "toutrun-25e46-u1000-mirrored",
           "palette": "p271",
           "at": { "joint": "end", "offset": -36 },
-          "lateral": -9.931034,
+          "lateral": 0,
           "groundOffset": 6.650246,
           "body": [
             {
@@ -34536,8 +34536,14 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 83.031414, "along": 0, "across": 5.213793, "up": 0 },
-                "knocked": [{ "airborne": "toutrun-25e46-u1000-mirrored", "landed": "toutrun-25e46-u1000-mirrored" }]
+                "near": {
+                  "meters": 83.031414,
+                  "along": 0,
+                  "across": 5.213793,
+                  "up": 0,
+                  "between": [-9.931034, 9.931034]
+                },
+                "knocked": [{ "airborne": "toutrun-25e46-u1000", "landed": "toutrun-25e46-u1000" }]
               }
             }
           ]
@@ -58074,7 +58080,7 @@
           "image": "toutrun-25e46-u1000-mirrored",
           "palette": "p271",
           "at": { "joint": "end", "offset": -36 },
-          "lateral": -9.931034,
+          "lateral": 0,
           "groundOffset": 6.650246,
           "body": [
             {
@@ -58083,8 +58089,14 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 82.982032, "along": 0, "across": 5.213793, "up": 0 },
-                "knocked": [{ "airborne": "toutrun-25e46-u1000-mirrored", "landed": "toutrun-25e46-u1000-mirrored" }]
+                "near": {
+                  "meters": 82.982032,
+                  "along": 0,
+                  "across": 5.213793,
+                  "up": 0,
+                  "between": [-9.931034, 9.931034]
+                },
+                "knocked": [{ "airborne": "toutrun-25e46-u1000", "landed": "toutrun-25e46-u1000" }]
               }
             }
           ]
@@ -84187,7 +84199,7 @@
           "image": "toutrun-25e46-u1000-mirrored",
           "palette": "p271",
           "at": { "joint": "end", "offset": -36 },
-          "lateral": -9.931034,
+          "lateral": 0,
           "groundOffset": 6.650246,
           "body": [
             {
@@ -84196,8 +84208,14 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 82.982032, "along": 0, "across": 5.213793, "up": 0 },
-                "knocked": [{ "airborne": "toutrun-25e46-u1000-mirrored", "landed": "toutrun-25e46-u1000-mirrored" }]
+                "near": {
+                  "meters": 82.982032,
+                  "along": 0,
+                  "across": 5.213793,
+                  "up": 0,
+                  "between": [-9.931034, 9.931034]
+                },
+                "knocked": [{ "airborne": "toutrun-25e46-u1000", "landed": "toutrun-25e46-u1000" }]
               }
             }
           ]
@@ -116146,7 +116164,7 @@
           "image": "toutrun-25e46-u1000-mirrored",
           "palette": "p271",
           "at": { "joint": "s39", "offset": 48.936316 },
-          "lateral": -9.931034,
+          "lateral": 0,
           "groundOffset": 6.650246,
           "body": [
             {
@@ -116155,8 +116173,14 @@
               "movable": {
                 "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 82.982032, "along": 0, "across": 5.213793, "up": 0 },
-                "knocked": [{ "airborne": "toutrun-25e46-u1000-mirrored", "landed": "toutrun-25e46-u1000-mirrored" }]
+                "near": {
+                  "meters": 82.982032,
+                  "along": 0,
+                  "across": 5.213793,
+                  "up": 0,
+                  "between": [-9.931034, 9.931034]
+                },
+                "knocked": [{ "airborne": "toutrun-25e46-u1000", "landed": "toutrun-25e46-u1000" }]
               }
             }
           ]

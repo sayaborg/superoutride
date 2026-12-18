@@ -71,7 +71,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 67,
+    version: 68,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -761,6 +761,39 @@ test('a movable object started by a vehicle coming near moves level at its speed
   for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
   assert.equal(knocked.length, 1);
   assert.ok(knocked[0].s > next.start, 'started again in the next lap');
+});
+
+test('a walking point turns back at each end of its walk, mirrored while it moves right', async () => {
+  const near = { meters: 30, along: 0, across: 4, up: 0, between: [-2, 1] };
+  const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('b'), movable: { near } }]) });
+  const body = race.player.body;
+  place(scene, body, sector2(scene, OBJECT_AT - 60), lane('a'), { speed: 20 });
+  const { knocked } = race.observe();
+  for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
+  const [point] = knocked;
+  // Started in a step, it moved one step's worth in it.
+  const from = point.l - near.across * SIM_DT;
+  assert.equal(point.mirrored, true);
+  // Right 1 m, back left 3 m to its far end, then right again: always within its walk, at its speed.
+  const seen = { right: 0, left: 0, low: Infinity, high: -Infinity };
+  let last = point.l,
+    facing = point.mirrored;
+  for (let step = 0; step < 180; step++) {
+    race.advance(idle);
+    const moved = point.l - last,
+      turned = point.mirrored !== facing;
+    last = point.l;
+    facing = point.mirrored;
+    seen[moved > 0 ? 'right' : 'left']++;
+    // A whole step at its speed but where it turns back, its overshoot reflected.
+    const whole = Math.abs(Math.abs(moved) - near.across * SIM_DT) < 1e-9;
+    assert.ok(whole || Math.abs(moved) < near.across * SIM_DT, 'its speed holds');
+    if (whole && !turned) assert.equal(point.mirrored, moved > 0, `mirrored while it moves right, step ${step}`);
+    seen.low = Math.min(seen.low, point.l - from);
+    seen.high = Math.max(seen.high, point.l - from);
+  }
+  assert.ok(seen.right > 0 && seen.left > 0);
+  assert.ok(seen.low >= -2 - 1e-9 && seen.low < -1.9 && seen.high <= 1 + 1e-9 && seen.high > 0.9, JSON.stringify(seen));
 });
 
 test('a crossing car stands until a vehicle comes near, crosses at its speed and is gone past its end; it pushes as a vehicle', async () => {
