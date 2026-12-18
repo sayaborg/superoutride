@@ -2352,22 +2352,17 @@ Its work:
 
 CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1).
 
-## Stage DT — DRIFT TUNED trial vehicles
+## Stage DT — DRIFT TUNED vehicles and the drifting AI
 
-On hold (K, 2026-10-27), and it may be stopped. What is on main stays: each vehicle's tire and wheel slip protection,
-TCS and MSR apart from ABS, the shifts' rule, the tires' sliding ratio, and S13's and AE86's DRIFT TUNED. DT-7 does not
-go to main: its PR is closed unmerged, and its branch `claude/busy-ritchie-lvtbpo` is kept, to be brought up to main if
-the stage resumes. DT-3 and DT-8 (where the drift style is used) wait with it. If K stops the stage, one PR deletes what
-only drifting uses (S13's and AE86's DRIFT TUNED and their tires, DT-3's plan), not the physics and rules every vehicle
-has.
+Resumed (K, 2026-12-18) to make the drifting AI. Its vehicles come first: S13's and AE86's DRIFT TUNED are removed
+(DT-9a), with the FC3S DRIFT TUNED's plan (DT-3), and two are derived from vehicles in the catalog, the 300ZX Turbo of
+1984 (Z31) and the Supra Turbo of 1987 (A70) (DT-9b). What every vehicle has stays: each vehicle's tire and wheel slip
+protection, TCS and MSR apart from ABS, the shifts' rule and the tires' sliding ratio. DT-7, the drifting AI as a
+planned driver's driving style, was closed unmerged; its branch `claude/busy-ritchie-lvtbpo` is brought up to main
+when the AI is made, and DT-8 (where the drift style is used) follows it.
 
-Stage DT lets K try on devices whether a DRIFT SERIES ("いかす走り屋チーム天国") can work: S13 and AE86 DRIFT TUNED
-are driven in FREE PLAY; FC3S DRIFT TUNED (DT-3) waits with the stage. A series, scoring and series rules for the camera
-or steering are not made in this stage (the Steering row of [Pending product decisions](#pending-product-decisions)).
-
-K decided it runs in parallel with the road data stages, in its own sessions and branches. DT touches vehicles and
-physics, which they do not, so it shares only NEXT and the other shared documents with them: when main moves, the branch is brought up to
-it and validated again before main is fast-forwarded.
+A series, scoring and series rules for the camera or steering are not made in this stage (the Steering row of [Pending
+product decisions](#pending-product-decisions)).
 
 K's decisions for the stage:
 
@@ -2379,17 +2374,12 @@ K's decisions for the stage:
 - Wheel slip protection has two sides, each its own switch: the drive side, TCS and MSR (both bound the engine's
   effective opening), and the brake side, ABS (it bounds the pedal brake). A drift series too keeps ABS and drops TCS
   (DT-6b, in place of one switch for all three).
-- Drifting needs a tire of its own: S13 grip 0.8 and AE86 0.7, both reaching their peak at the slip 0.1 (stiffness 24
-  and 21 since Stage TR's brush) with the sliding ratio 0.85 (DT-6; DT-2 started both at 1.1 with no fall), which K
-  tunes in DEV; FC3S's is decided with DT-3.
-- `AE86_DRIFT_TUNED` (Corolla Levin 3-door GT-APEX, early, May 1983 – May 1985, 4A-GEU, 5MT), `S13_DRIFT_TUNED`
-  (Silvia K's, early, May 1988 – January 1991, CA18DET, 5MT) and `FC3S_DRIFT_TUNED` (Savanna RX-7 GT-X, early,
-  October 1985 – April 1989, 13B turbo, 5MT).
-
+- Drifting needs a tire of its own, its force falling past the peak (a sliding ratio below 1), which K tunes in DEV.
 - Planned drivers always drive with wheel slip protection on both sides (TCS, MSR and ABS act on the engine's
   effective opening and the pedal brake alone, so they are an input-side aid like the steering rule); a vehicle's
-  `wheelSlip` holds while the player's input reaches it (DT-2b). Physics is the same for the player and the AI. The
-  drifting AI is made now, before any series, as a planned driver's driving style (DT-7).
+  `wheelSlip` holds while the player's input reaches it (DT-2b). Physics is the same for the player and the AI.
+- A drifting driver will need to hold its gear, so that the gearbox does not shift up on its own (K, 2026-12-18); it
+  is designed with the drifting AI.
 - A handbrake may come later: a brake on the rear wheels alone that ABS does not limit, so it locks them, with its key
   and SETTINGS, the HUD's input display, and planned drivers able to use it (a way to start a drift). It is not made
   in this stage, and driving input and brake handling stay open to it.
@@ -2402,24 +2392,6 @@ K's decisions for the stage:
 - Planned drivers sometimes spin the DRIFT TUNED cars despite wheel slip protection, which K accepts until the drifting
   AI, designed to catch a slide past a falling tire's peak: a planned driver catches none, and with the drift tire
   braking at the limit in a corner takes a wheel past it (K's choice of the DT-6 report's options; DT-6).
-
-S13_DRIFT_TUNED and AE86_DRIFT_TUNED are in the catalog (DT-2) with the drift tire, TCS and MSR off and ABS on. K
-tries them in FREE PLAY with no rivals on TSUKUBA with the MOVING camera and FRONT steering, S13 first, tuning G, C
-and SR in DEV and adopting the exported mechanics document. Until their own pictures and exhausts are made, they
-borrow:
-
-- Pictures: GOLF GTI 16V's set. Their own come from GLB models by the [model solid](image-assets.md#model-solids)
-  path, with their own exhausts at the same time. The color
-  names stand for the real paints, the borrowed pictures' colors do not match them: S13 CRANBERRY RED, WARM WHITE,
-  BLUISH SILVER and LIME GREEN (the two-tones named without "two-tone"); AE86 HIGH FLASH, HIGH TECH, HIGH METAL and
-  PENDING. AE86's fourth color awaits K: the early GT-APEX may have had only the three two-tones.
-- Engine sounds: S13 its own `S13_DRIFT_TUNED`, the DELTA HF INTEGRALE's as written for it (inline four,
-  turbocharged; named for S13 in TF-3a, as the DELTA HF INTEGRALE goes), AE86 GOLF GTI 16V's (inline four, 16 valves)
-  ([exhausts](calibration.md#exhaust-topologies)).
-- DT-3: FC3S DRIFT TUNED. Its 13B is written as RX-7 TURBO II's (K, 2026-11-20): `cycle` 2 (the 2-stroke volume
-  rule), one exhaust per rotor per revolution in the engine sound and ENGINE shown as `R2T`; no engine kind is added and
-  no ROTARY label is made. K decides whether its pictures are shared with OUTRUNNERS' RX-7 (FC3S), whose 1989 candidate
-  would be the late model; its colors are decided then.
 
 ## Card UI
 
@@ -2803,7 +2775,7 @@ and switching is a cut.
 | Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                                                                                                            |
 | Interaction      | Whether a slight front-face overlap with a solid object deflects the vehicle instead of stopping it (real devices)                                                                                                                                                                                                                                                                       |
 | Interaction      | How far a vehicle rebounds from a solid object (about 7 m/s back from 40 m/s today; real devices)                                                                                                                                                                                                                                                                                        |
-| Interaction      | Whether a vehicle stopped against a wall or course limit recovers as one held by a fixed object does: a spun S13 DRIFT TUNED came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                                               |
+| Interaction      | Whether a vehicle stopped against a wall or course limit recovers as one held by a fixed object does: a spun DRIFT TUNED car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                        |
 | Grade separation | Occurrence/neighborhood/height selection of surfaces, landmarks and contacts at nearby overpasses                                                                                                                                                                                                                                                                                        |
 | Front end        | Stage FE "Decisions for K" ([below](#stage-fe-decisions-for-k))                                                                                                                                                                                                                                                                                                                          |
 | HUD              | Whether the steering picture's ratio to the front wheel's angle is per vehicle (one per form today)                                                                                                                                                                                                                                                                                      |
