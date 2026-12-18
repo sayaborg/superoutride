@@ -7,7 +7,7 @@ import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js
 import type { ProfileReader } from '../course/geometry/profile.js';
 import { createSpritePalette, type SpriteAsset } from '../image/sprite.js';
 import { SIM_DT } from '../race/fixed-step.js';
-import type { CameraState } from './camera.js';
+import { cameraDistance, type CameraState } from './camera.js';
 import type { CourseSprite } from './course-sprite.js';
 import { cameraRulerStation } from './reversed-view.js';
 
@@ -39,12 +39,12 @@ export const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<Wea
   });
 
 /**
- * The volume about the camera that particles fill (metres): ahead of it and behind it along the road, to each side of
- * it across the road, and up from the road; and how long a landing particle shows each of its landing pictures (s).
+ * The volume that particles fill (metres): ahead of the player along the road, from the player's place (the camera's
+ * distance ahead of it), none behind it nor between it and the camera; to each side across the road, about the camera;
+ * and up from the road; and how long a landing particle shows each of its landing pictures (s).
  */
 export const WEATHER_VOLUME = Object.freeze({
-  ahead: 51,
-  behind: 0,
+  ahead: 45,
   side: 10,
   height: 7.5,
   landingFrameSeconds: 0.05,
@@ -135,9 +135,10 @@ export function createWeather() {
     /** Every particle `camera` sees this frame, in the air or landing, casting no shadow; reused frame to frame. */
     sprites(camera: CameraState, scene: WeatherScene): readonly CourseSprite[] {
       sprites.length = 0;
-      const { ahead, behind, side, height, landingFrameSeconds } = WEATHER_VOLUME;
+      const { ahead, side, height, landingFrameSeconds } = WEATHER_VOLUME;
       const s = cameraRulerStation(camera, camera.s);
-      const [from, to] = camera.reversed ? [s - ahead, s + behind] : [s - behind, s + ahead];
+      const player = camera.reversed ? s - cameraDistance(camera) : s + cameraDistance(camera);
+      const [from, to] = camera.reversed ? [player - ahead, player] : [player, player + ahead];
       readStretches(scene.runtime.window.occurrences, from, to);
       if (stretches.length === 0) return sprites;
       point.x = camera.x;
@@ -162,6 +163,7 @@ export function createWeather() {
               if (hash(i, j, 4 * k + 3) * DENSEST >= stretch.motion.perThousandCubicMetres) continue;
               const { motion, pictures } = stretch;
               const across = (j + hash(i, j, 4 * k + 1)) * CELL_METERS + drift;
+              if (across < l - side || across >= l + side) continue;
               // Up: falling from the volume's top to the road, then showing its landing pictures in turn, over and over;
               // one that does not fall is held at its own height in the volume.
               const falling = height / motion.fallMps;
