@@ -492,14 +492,14 @@ The [weather](content-and-gameplay.md#weather)'s particles move by these values 
 source is physics; how many, how near and how fast across are the original's; the rest is provisional, for K to set in
 DEV.
 
-| Falls | Wind   | Fall (m/s)        | Across (m/s) | Particles / 1000 m³ | Volume: ahead of the player, each side, up (m) | Landing frame (s)  |
-| ----- | ------ | ----------------- | ------------ | ------------------- | ---------------------------------------------- | ------------------ |
-| rain  | none   | 6.5¹              | 0            | 11³                 | 45, 10, 7.5³                                   | 0.05 (provisional) |
-| rain  | across | 6.5¹              | 30³          | 11³                 | 45, 10, 7.5³                                   | 0.05 (provisional) |
-| snow  | none   | 1.0²              | 0            | 11³                 | 45, 10, 7.5³                                   | —                  |
-| snow  | across | 1.0²              | 30³          | 11³                 | 45, 10, 7.5³                                   | —                  |
-| sand  | none   | 1.0 (provisional) | 0            | 11³                 | 45, 10, 7.5³                                   | —                  |
-| sand  | across | 0²                | 30³          | 11³                 | 45, 10, 7.5³                                   | —                  |
+| Falls | Wind   | Fall (m/s)        | Across (m/s) | Particles / 1000 m³ | Volume: beyond the player, each side, up (m) | Landing frame (s)  |
+| ----- | ------ | ----------------- | ------------ | ------------------- | -------------------------------------------- | ------------------ |
+| rain  | none   | 6.5¹              | 0            | 11³                 | 45, 10, 7.5³                                 | 0.05 (provisional) |
+| rain  | across | 6.5¹              | 30³          | 11³                 | 45, 10, 7.5³                                 | 0.05 (provisional) |
+| snow  | none   | 1.0²              | 0            | 11³                 | 45, 10, 7.5³                                 | —                  |
+| snow  | across | 1.0²              | 30³          | 11³                 | 45, 10, 7.5³                                 | —                  |
+| sand  | none   | 1.0 (provisional) | 0            | 11³                 | 45, 10, 7.5³                                 | —                  |
+| sand  | across | 0²                | 30³          | 11³                 | 45, 10, 7.5³                                 | —                  |
 
 ¹ The terminal speed of a raindrop 2 mm across in still air, 6.49 m/s (Gunn and Kinzer, "The terminal velocity of fall
 for water droplets in stagnant air", _J. Meteor._ 6, 1949).
@@ -510,9 +510,9 @@ has, is provisional.
 ³ How many, how near and how fast across are TURBO OUTRUN's (K, 2026-12-18): up to 50 drops at once (the 0x32 at M
 0x6968), about 65 flakes and about 58 wind-driven particles counted in MAME, in about 45 m ahead of the car, ±10 m
 across and 7 m up (rain starts at height 0xDC, about 7.3 m; snow at 300 units, about 7.4 m), about 11 a thousand
-cubic metres; none behind the car nor between it and the camera; driven across at 0x48 a tick (M 0x6ACA), about 27 to
-32 m/s. Ahead is counted from the player's place, the camera's distance ahead of the camera
-([`cameraDistance`](../src/view/camera.ts)).
+cubic metres; none behind the car; driven across at 0x48 a tick (M 0x6ACA), about 27 to
+32 m/s. The volume runs from the camera to 45 m beyond the player's place, the camera's distance ahead of the camera
+([`cameraDistance`](../src/view/camera.ts)): weather does not stop between the camera and the car (K, 2026-12-18).
 
 A particle is one picture of the original's, a cloud of drops, flakes or grains some metres across, so its density is
 of pictures, not of drops. Rain's landing frames are its splash's, each shown for the landing frame.
