@@ -208,7 +208,7 @@ rejects a stretch that does not end after it starts, or that lies outside the Se
 it (`invalid_weather`).
 
 A stretch's particles are not objects: they have no body, no place in `sprites`, and nothing in a course places them.
-The observer draws them about its camera (`createWeather`): a volume ahead of the player (from its place, none between it and the camera), to each side and up
+The observer draws them about its camera (`createWeather`): a volume from the camera to beyond the player (between the camera and the car too), to each side and up
 is filled with particles, each fixed in the world but for its fall and the wind (the wind drives the whole field of
 them, so that a particle comes and goes only at the volume's sides), and those lying in a stretch are drawn
 in its pictures and by its motion, so that a stretch's particles come and go as the volume enters and leaves it, and

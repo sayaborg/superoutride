@@ -39,9 +39,9 @@ export const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<Wea
   });
 
 /**
- * The volume that particles fill (metres): ahead of the player along the road, from the player's place (the camera's
- * distance ahead of it), none behind it nor between it and the camera; to each side across the road, about the camera;
- * and up from the road; and how long a landing particle shows each of its landing pictures (s).
+ * The volume that particles fill (metres): along the road from the camera to `ahead` beyond the player's place (the
+ * camera's distance ahead of it), weather falling between the camera and the car as everywhere; to each side across the
+ * road, about the camera; and up from the road; and how long a landing particle shows each of its landing pictures (s).
  */
 export const WEATHER_VOLUME = Object.freeze({
   ahead: 45,
@@ -138,7 +138,7 @@ export function createWeather() {
       const { ahead, side, height, landingFrameSeconds } = WEATHER_VOLUME;
       const s = cameraRulerStation(camera, camera.s);
       const player = camera.reversed ? s - cameraDistance(camera) : s + cameraDistance(camera);
-      const [from, to] = camera.reversed ? [player - ahead, player] : [player, player + ahead];
+      const [from, to] = camera.reversed ? [player - ahead, s] : [s, player + ahead];
       readStretches(scene.runtime.window.occurrences, from, to);
       if (stretches.length === 0) return sprites;
       point.x = camera.x;
