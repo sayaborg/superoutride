@@ -41,6 +41,8 @@ export interface KnockedObjectObservation {
   readonly l: number;
   readonly y: number;
   readonly at: { readonly section: CompiledSection; readonly s: number; readonly l: number } | null;
+  /** A walking point moving right, drawn mirrored. */
+  readonly mirrored: boolean;
 }
 
 interface KnockedObject {
@@ -59,6 +61,9 @@ interface KnockedObject {
   at: { section: CompiledSection; s: number; l: number } | null;
   /** A point started level: its height over the road, which it keeps; null for one in flight. */
   carried: number | null;
+  /** A walking point's turning laterals on the Route; null for any other. */
+  between: readonly [from: number, to: number] | null;
+  mirrored: boolean;
   /** A started object's key, by its occurrence: it stands again in the next one; null for one knocked. */
   started: string | null;
 }
@@ -222,6 +227,8 @@ export function createRoadsideObjects(options: {
       at: null,
       carried: near.speedY > 0 ? null : y - ground(object.s),
       started: key,
+      between: near.between && [object.l + near.between[0], object.l + near.between[1]],
+      mirrored: near.between !== null && near.speedL > 0,
     });
   };
   const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
@@ -253,6 +260,8 @@ export function createRoadsideObjects(options: {
         at: null,
         carried: null,
         started: null,
+        between: null,
+        mirrored: false,
       });
     }
   };
@@ -335,6 +344,13 @@ export function createRoadsideObjects(options: {
         if (record.carried !== null) {
           record.s += record.speedS * step;
           record.l += record.speedL * step;
+          // A walking point turns back where it passes an end, at its speed, mirrored while it moves right.
+          const ends = record.between;
+          if (ends && (record.l > ends[1] || record.l < ends[0])) {
+            record.l = 2 * (record.l > ends[1] ? ends[1] : ends[0]) - record.l;
+            record.speedL = -record.speedL;
+            record.mirrored = record.speedL > 0;
+          }
           record.y = ground(record.s) + record.carried;
           continue;
         }

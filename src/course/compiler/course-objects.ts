@@ -131,6 +131,7 @@ export function compileCourseSpriteObjects(
                       speedS: part.movable.near.along,
                       speedL: part.movable.near.across,
                       speedY: part.movable.near.up,
+                      between: part.movable.near.between ?? null,
                     })
                   : null,
               })

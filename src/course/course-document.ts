@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 67;
+export const COURSE_DOCUMENT_VERSION = 68;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -199,12 +199,15 @@ export interface MovableBodyDocument {
  * A movable body's start by itself: when a vehicle comes `meters` or less before it along the Route, it sets off at
  * the speeds `along` the road, `across` it (in the lateral's direction) and `up`, m/s. Started upward, it flies
  * under gravity and lands; started level, it keeps its height over the road ([Points](../../docs/puffs.md#points)).
+ * A level one moving across may walk `between` two laterals, metres right of where it stood (`from` at most 0, `to`
+ * at least 0): it turns back at each, mirrored while it moves right; the field is absent where it walks on.
  */
 export interface NearStartDocument {
   readonly meters: number;
   readonly along: number;
   readonly across: number;
   readonly up: number;
+  readonly between?: readonly [from: number, to: number];
 }
 
 /**
@@ -724,6 +727,8 @@ function crossing(value: unknown, path: string): CrossingDocument {
     to: readNumber(v.to, `${path}/to`, lateralLimit),
     near: nearStart(v.near, `${path}/near`),
   });
+  if (out.near.between)
+    throw new CourseInputError('unsupported_feature', `${path}/near/between`, 'A crossing car crosses once');
   // It drives on the road, towards `to`.
   if (out.near.up !== 0)
     throw new CourseInputError('invalid_numeric_domain', `${path}/near/up`, 'A crossing car drives on the road');
@@ -732,14 +737,32 @@ function crossing(value: unknown, path: string): CrossingDocument {
   return out;
 }
 function nearStart(value: unknown, path: string): NearStartDocument {
-  const n = readRecord(value, path, ['meters', 'along', 'across', 'up']);
+  const walks = value !== null && typeof value === 'object' && Object.hasOwn(value, 'between');
+  const n = readRecord(value, path, ['meters', 'along', 'across', 'up', ...(walks ? ['between'] : [])]);
   const speed = { min: -COURSE_DOCUMENT_LIMITS.objectSpeedMps, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps };
-  return Object.freeze({
+  const out = {
     meters: readNumber(n.meters, `${path}/meters`, { min: 0, max: COURSE_DOCUMENT_LIMITS.objectNearMeters }),
     along: readNumber(n.along, `${path}/along`, speed),
     across: readNumber(n.across, `${path}/across`, speed),
     up: readNumber(n.up, `${path}/up`, { min: 0, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps }),
-  });
+  };
+  if (!walks) return Object.freeze(out);
+  // A level point walking across, turning back at `from` and `to`, metres right of where it stood.
+  const bound = COURSE_DOCUMENT_LIMITS.lateralMeters;
+  const [from, to] = readArray(
+    n.between,
+    `${path}/between`,
+    (item, at) => readNumber(item, at, { min: -bound, max: bound }),
+    {
+      min: 2,
+      max: 2,
+    },
+  ) as [number, number];
+  if (from > 0 || to < 0 || from === to)
+    throw new CourseInputError('invalid_value', `${path}/between`, 'A walk runs from at most 0 to at least 0, apart');
+  if (out.up !== 0 || out.across === 0)
+    throw new CourseInputError('invalid_value', `${path}/across`, 'A walking point moves level and across');
+  return Object.freeze({ ...out, between: Object.freeze([from, to] as const) });
 }
 function wallStrip(value: unknown, path: string): WallStripDocument {
   const v = readRecord(value, path, ['kind', 'color', 'knots']);

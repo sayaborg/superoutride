@@ -275,6 +275,8 @@ export function turboOutrunCourses(set: RomSet) {
   });
   const uses = laid.flatMap(({ placed, weather }) => [
     ...placed.filter((o) => !o.joined).map((o) => o.use),
+    // What walks walks as its picture unmirrored.
+    ...placed.flatMap((o) => (o.walks ? [o.walks.picture] : [])),
     ...weather.flatMap((w) => w.uses),
   ]);
   const nameOf = pictureNames(uses);
@@ -705,11 +707,14 @@ function sectionSprites(context: SectionContext, frame: SectionFrame) {
               : o.body === null
                 ? null
                 : Math.min(o.body, context.colored.get(context.nameOf(o.use))!),
-          // What a hit throws flies whole; a walker sets off as the car comes near.
-          ...(o.thrown || o.walks
-            ? { knocked: [{ airborne: context.nameOf(o.use), landed: context.nameOf(o.use) }] }
+          // What a hit throws flies whole; what walks sets off as the car comes near, walking as its picture.
+          ...(o.thrown ? { knocked: [{ airborne: context.nameOf(o.use), landed: context.nameOf(o.use) }] } : {}),
+          ...(o.walks
+            ? {
+                knocked: [{ airborne: context.nameOf(o.walks.picture), landed: context.nameOf(o.walks.picture) }],
+                near: { meters: o.walks.meters, along: 0, across: o.walks.across, up: 0, between: o.walks.between },
+              }
             : {}),
-          ...(o.walks ? { near: { meters: o.walks.meters, along: 0, across: o.walks.across, up: 0 } } : {}),
         }),
       ),
   );

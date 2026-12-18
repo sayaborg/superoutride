@@ -467,10 +467,13 @@ does. The rules are not to grow.
   ([Crossing cars](content-and-gameplay.md#crossing-cars)): it stands until a vehicle comes near, crosses at its speed
   and is gone past its end, meeting vehicles as a vehicle does. CISCO HEAT's taxis (0x5A and 0x5B, three) are K's 1975
   Nova in GM's Bright Yellow (K, 2026-12-17). Racing lines do not avoid them.
-- MO-4, done: TURBO OUTRUN's walkers (routines 0x34 and 0x38, 19) cross once, as BIG RUN's dust does (K,
-  2026-12-18): each from its walk's left end, right at its routine's 7 units a tick, as a vehicle comes as near as it
-  came out ([TURBO OUTRUN's objects](turbo-outrun-road-data.md#turbo-outruns-objects)); they walk on the CHECK POINT gates'
-  tops.
+- MO-4, done: a level point may walk `between` two laterals, turning back at each and mirrored while it moves right
+  (course format version 68; K, 2026-12-18: "turn back at the ends, as the original"). TURBO OUTRUN's walkers
+  (routines 0x34 and 0x38, 19, on the CHECK POINT gates' tops) walk from where they stand, right first, at 7 units a
+  tick; CHICAGO's routine 0x54 (22: its bridges' cars and the small yellow discs with them) towards P at 19.5 units a tick,
+  the middle of its random 16 to 23, standing apart from the bridges they were baked into. Each turns back at ±0x190
+  units from P and sets off as a vehicle comes as near as it came out ([TURBO OUTRUN's
+  objects](turbo-outrun-road-data.md#turbo-outruns-objects)).
 - The cars parked are left for CISCO HEAT's series (K, 2026-12-17); how they are placed is not designed.
 
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's

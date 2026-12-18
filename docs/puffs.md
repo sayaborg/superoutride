@@ -122,7 +122,9 @@ A roadside object that moves is a point of this one flight, and holds only what 
 point given its share of the push, or a vehicle coming within its `near` distance before it sets it off whole at its
 own speeds along, across and up. A point started upward flies under gravity and lands, as a knocked one; one started
 level (`up` 0: a balloon, an animal or a person running, dust) is carried: it moves at its speeds and keeps its height
-over the road, never landing, which is the one place the pull is 0. A knocked point stays knocked for the run; a started
+over the road, never landing, which is the one place the pull is 0. A carried point moving across may walk `between`
+two laterals (TURBO OUTRUN's walkers and CHICAGO's bridges, Stage MO-4): past either it turns back, the overshoot
+reflected and its speed across reversed, and while it moves right it is drawn mirrored, as its original draws it. A knocked point stays knocked for the run; a started
 one is gone once its occurrence leaves the resident Route, and the Route's next occurrence of its Section (a lap on)
 meets it standing again.
 
