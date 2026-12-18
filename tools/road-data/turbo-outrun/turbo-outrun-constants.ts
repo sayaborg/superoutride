@@ -102,6 +102,15 @@ export const FRAME_LISTS: ReadonlyMap<number, number> = new Map([
   [0x34, 0x8a0e],
   [0x38, 0x8a0e],
 ]);
+/** The object routines' table: a long a routine, at the routine's number (the main program's `jmp` through it). */
+export const ROUTINES = 0x9304;
+/**
+ * The walkers' routine (0x34 and 0x38 both run 0x61BC), read from the program decrypted locally: from the tick after it
+ * comes out it adds `step` road units a tick to its x ($22, `move.w #7, $30(a5)` at 0x61DA, `add.w d1, $22(a5)` at
+ * 0x6228), turning back where its x is past `edge` either side (`cmpi.w #$190` and `#$FE70` at 0x6210 and 0x621A);
+ * mirrored while it walks right (`bset #0` at 0x6232). It sets no height: it walks at its item's y (Stage MO-4).
+ */
+export const WALKER = { routines: [0x34, 0x38], code: 0x61bc, step: 7, edge: 0x190 } as const;
 /**
  * The routines of what falls ([Weather](../../../docs/turbo-outrun-road-data.md#weather)), each a stage's stretch of
  * weather where its items come to the car, not an object: 0x58 snow, 0x5C what the wind drives across the road (snow or
