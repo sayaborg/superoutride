@@ -700,8 +700,10 @@ a vehicle's in its body's frame in the world; any other's in the frame of the ca
 seen from above (`bodyShadow`), a grid 1/40 m square that the game makes once from its set's upright picture from
 straight behind, the shadow its size 0 has, laid on the ground where that picture camera saw it (its `q = f·H/D_0` = 80
 rows keeping its far end within 0.15 m); every opaque texel makes every cell its quadrilateral on the ground touches
-opaque. Its sizes' and directions' shadows are not drawn. A frame in the world lies on each ground row where that row's
-ground does: the row's point at lateral `l` lies at `P(l) = C + l·N` in the world's plan (`C` and `C ± N` its points at
+opaque. Its sizes' and directions' shadows are not drawn. A frame in the world lies on its owner's own road, the
+ground rows whose stations lie within its reach of its base point's (the farthest of its corners from its base point),
+so a road crossing beneath, 50 m along the ruler at least ([Plan authority](#plan-authority)), takes none; on each such
+row it lies where that row's ground does: the row's point at lateral `l` lies at `P(l) = C + l·N` in the world's plan (`C` and `C ± N` its points at
 lateral 0 and ±1), linear across the row, and turned into the owner's frame, `a = t·(P − P₀)` forward and
 `b = n·(P − P₀)` right of its base point `P₀`, it meets its texel `(u₀ + 0.5 + 40·b, v₀ + 0.5 − a / along)`. So a
 vehicle's shadow lies at its true length and turn on a slope, over a crest and seen by a camera looking back, and in the
