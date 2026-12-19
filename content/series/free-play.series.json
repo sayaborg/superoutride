@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "free-play",
   "title": "FREE PLAY",
   "description": "Any course, any machine: alone, through traffic, against a full grid of your own machine, or chasing one down.",
@@ -14,7 +14,7 @@
     {
       "id": "solo",
       "title": "SOLO",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [
@@ -37,7 +37,7 @@
     {
       "id": "traffic",
       "title": "TRAFFIC",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [
@@ -72,7 +72,7 @@
     {
       "id": "race",
       "title": "RACE",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [
@@ -215,7 +215,7 @@
     {
       "id": "race-traffic",
       "title": "RACE + TRAFFIC",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [
@@ -370,7 +370,7 @@
     {
       "id": "chase",
       "title": "CHASE",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [
@@ -403,7 +403,7 @@
     {
       "id": "chase-traffic",
       "title": "CHASE + TRAFFIC",
-      "course": null,
+      "courses": null,
       "laps": 3,
       "vehicles": null,
       "entries": [

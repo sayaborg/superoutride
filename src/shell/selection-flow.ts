@@ -1,5 +1,12 @@
 import type { CourseIndex, CourseIndexEntry } from '../content/course-index.js';
-import { standsOnGrid, type CompiledSeries, type SeriesCatalog, type SeriesClass } from '../content/series-catalog.js';
+import {
+  classCourse,
+  runsAnyCourse,
+  standsOnGrid,
+  type CompiledSeries,
+  type SeriesCatalog,
+  type SeriesClass,
+} from '../content/series-catalog.js';
 import type { FrontEndSelection, SelectableSeries } from '../content/front-end-selection.js';
 import { runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -78,8 +85,8 @@ export interface SelectionDevices {
 /**
  * The selection from TITLE to a run request ([product](../../docs/product.md#6-flow-and-screens)), its rows of cards on
  * one screen, one path from PRESS START (K, 2026-11-19): SELECT SERIES, whose last card is FREE PLAY, then in the
- * series' world SELECT CLASS (its classes' cards), SELECT COURSE (the class's course, to confirm, or for a class of any
- * course every offered course, apart from any series) and SELECT VEHICLE (the class's vehicles, or every vehicle that
+ * series' world SELECT CLASS (its classes' cards), SELECT COURSE (the class's courses, a class of one course its course
+ * to confirm, or for a class of any course every offered course, apart from any series) and SELECT VEHICLE (the class's vehicles, or every vehicle that
  * stands on a grid). PAUSE opens SETTINGS, one list card, from any row, standing in that row's world, and BACK or PAUSE
  * returns to the row it was opened from. Every row is shown, even with one card, and BACK returns to the row before.
  * SELECT VEHICLE's CONFIRM requests the class's RACE, which plays its course's first race track, if it has one (K,
@@ -91,18 +98,22 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   // The courses a class of any course offers, in the course index's order: those the offered series' classes run, and
   // with DEV every course. They stand as courses, apart from any series (K, 2026-11-11 and 2026-11-19).
   const run = new Set(
-    catalog.series.series.filter((s) => !s.dev).flatMap((s) => s.classes.flatMap((c) => c.course ?? [])),
+    catalog.series.series
+      .filter((s) => !s.dev)
+      .flatMap((s) => s.classes.flatMap((c) => c.courses.flatMap((road) => road.course ?? []))),
   );
   const offered = courses.filter((c) => dev || run.has(c.id)).map((c) => c.id);
   const courseOf = (id: string): CourseIndexEntry => courses.find((c) => c.id === id)!;
-  // A series offers a class of its own course, or one of any course while a course is offered.
+  // A series offers a class of its own courses, or one of any course while a course is offered.
   const offers = (s: SelectableSeries) =>
-    s.series !== null && s.series.classes.some((c) => c.course !== null || offered.length > 0);
+    s.series !== null && s.series.classes.some((c) => !runsAnyCourse(c) || offered.length > 0);
+  // The courses SELECT COURSE shows for a class: its own, or every course offered.
+  const coursesOf = (c: SeriesClass) => (runsAnyCourse(c) ? offered : c.courses.map((road) => road.course!));
 
   const latest = (key: string): string | undefined => player.settings.latestSelections[key];
   const remember = (key: string, value: string) =>
     player.updateSettings({ latestSelections: { ...player.settings.latestSelections, [key]: value } });
-  // The current selection: the course is chosen for a class of any course alone.
+  // The current selection.
   let pressed = false,
     seriesChoice: CompiledSeries | null = null,
     classChoice: SeriesClass | null = null,
@@ -203,14 +214,14 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       initial: at(chosen.classes, (c) => c.id === (classChoice?.id ?? latest('class'))),
       cards: chosen.classes.map((c): Card => ({
         name: c.title,
-        dim: c.course === null && offered.length === 0,
+        dim: runsAnyCourse(c) && offered.length === 0,
         page: () =>
           pageOf(`class/${chosen.id}/${c.id}`, (style) =>
-            classPage(c, c.course === null ? null : courseOf(c.course), vehicleOf, style),
+            classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, style),
           ),
         confirm: () => {
-          // Another class offers its own vehicles.
-          if (c !== classChoice) vehicleId = null;
+          // Another class offers its own courses and vehicles.
+          if (c !== classChoice) [courseId, vehicleId] = [null, null];
           classChoice = c;
           remember('class', c.id);
           go(courseRow(), 'thin');
@@ -220,10 +231,10 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       back: () => (go(seriesRow(), 'zoom-out'), 'back'),
     });
   };
-  // SELECT COURSE: the class's course alone, to confirm; for a class of any course, every course offered.
+  // SELECT COURSE: the class's courses, one alone to confirm; for a class of any course, every course offered.
   const courseRow = (): CardRow => {
     const runClass = classChoice!;
-    const shown = runClass.course === null ? offered : [runClass.course];
+    const shown = coursesOf(runClass);
     return row({
       kind: 'cards',
       world: worldOf(runClass.series),
@@ -233,10 +244,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
         name: courseOf(id).name,
         page: () => coursePageOf(id),
         confirm: () => {
-          if (runClass.course === null) {
-            courseId = id;
-            remember('course', id);
-          }
+          courseId = id;
+          remember('course', id);
           go(vehicleRow(), 'thin');
           return 'confirm';
         },
@@ -249,10 +258,11 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   // choose the color, except where the class fixes it.
   const vehicleRow = (): CardRow => {
     const runClass = classChoice!;
-    const course = runClass.course ?? courseId!;
+    const course = courseId!;
+    const onCourse = { ...classCourse(runClass, course), fixedColors: runClass.fixedColors };
     const candidates = runClass.vehicles ? runClass.vehicles.map(vehicleOf) : vehicles.filter(standsOnGrid);
     const colorOf = (v: CompiledVehicleDefinition) =>
-      runPlayerColor(runClass, v, colors.get(v.compiledVehicle.id) ?? recordedColor(player, v));
+      runPlayerColor(onCourse, v, colors.get(v.compiledVehicle.id) ?? recordedColor(player, v));
     return row({
       kind: 'cards',
       world: worldOf(runClass.series),
@@ -291,18 +301,17 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   };
   const wrap = <T>(choices: readonly T[], value: T, by: -1 | 1) =>
     choices[(choices.indexOf(value) + by + choices.length) % choices.length]!;
-  // The class's RACE that SELECT VEHICLE requests, naming the course of a class of any course.
+  // The class's RACE on the chosen course that SELECT VEHICLE requests.
   const request = (id: string, color: string | null): RunRequest => {
     const runClass = classChoice!;
-    const course = runClass.course ?? courseId!;
     return Object.freeze({
       seriesId: runClass.series.id,
       classId: runClass.id,
+      courseId: courseId!,
       session: 'RACE',
       vehicleId: id,
       color,
-      track: raceTrack(course),
-      ...(runClass.course === null ? { courseId: course } : {}),
+      track: raceTrack(courseId!),
     });
   };
   // A run plays its course's first race track, or none.
@@ -398,10 +407,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
     classChoice = catalog.series.seriesClass(run.seriesId, run.classId);
     seriesChoice = classChoice?.series ?? null;
     if (!classChoice || !selectable.some((s) => s.series === seriesChoice)) return false;
-    if (classChoice.course === null) {
-      if (!offered.includes(run.courseId!)) return false;
-      courseId = run.courseId!;
-    }
+    if (!coursesOf(classChoice).includes(run.courseId)) return false;
+    courseId = run.courseId;
     // A series' world plays its title track from its start.
     music.fadeOut(0);
     music.play(trackOf(seriesChoice!));
@@ -421,12 +428,12 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       enter(vehicleRow());
     },
     /**
-     * The row `run` was selected from (K, 2026-11-19): SELECT CLASS, or SELECT COURSE for a class of any course
-     * (FREE PLAY's); TITLE when its rows are not offered.
+     * The row `run` was selected from (K, 2026-11-19): SELECT COURSE for a class of a choice of courses, else SELECT
+     * CLASS; TITLE when its rows are not offered.
      */
     select(run: RunRequest) {
       if (!adopt(run)) return title();
-      enter(classChoice!.course === null ? courseRow() : classRow());
+      enter(coursesOf(classChoice!).length > 1 || runsAnyCourse(classChoice!) ? courseRow() : classRow());
     },
   });
 }

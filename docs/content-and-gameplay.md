@@ -1081,7 +1081,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 27) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 28) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1089,7 +1089,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 26,
+  "version": 28,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1101,7 +1101,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
     {
       "id": "traffic",
       "title": "TRAFFIC",
-      "course": "tsukuba",
+      "courses": [{ "course": "tsukuba" }],
       "laps": 1,
       "vehicles": ["911_TURBO_3_3_1986"],
       "entries": [
@@ -1153,10 +1153,10 @@ visibility, not a rule. `racingLines` says whose racing lines its classes drive 
 time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's courses (an
 original title in the original it is set in, "… in OUTRUN") drives the lines that course's own series time and times
 none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course, borrows. Version
-23 added `racingLines`. `classes` lists at least one class in selection order. A class is one race: its `id`,
-unique within the series, its display name `title` in full (at most a course name's 40 of the text tiles'
-characters, which break at the last space that fits into one or two lines of at most 23: the PRE-RACE card writes it
-from column 17 of the 40), a delivered `course`, its `laps` (1 through 99), its RACE vehicle candidates
+23 added `racingLines`. `classes` lists at least one class in selection order. A class is one set of rules and the
+courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full (at most a course
+name's 40 of the text tiles' characters, which break at the last space that fits into one or two lines of at most 23:
+the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its RACE vehicle candidates
 `vehicles` (at least one, unique and in the catalog, in selection order), `entries`, `playerSlot`, `start`,
 `rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog vehicles; see
 [Traffic](#traffic)), `timeMargin`, the
@@ -1164,7 +1164,7 @@ clock's margin (positive, finite and at most 10), or null for a RACE without a c
 reference run cannot finish, ENDURO RACER's): it needs no reference times, and `fixedColors`, whether the player drives
 in its entry's color rather than its own chosen color. `entries` lists the whole field, 1 through 16 entries, each a
 catalog vehicle, a color its sprite set declares, `stages` (null for the whole run, or `{first, last}` with `last`
-at least `first` and no later than the stage count of a run of the course: its race gates along its route, times the laps
+at least `first` and no later than the stage count of a run of each course it is the field of: its race gates along its route, times the laps
 on a circuit) and one appearance. A grid entry, taking part from STAGE 1, has a grid `slot` index (0 through 15) and
 `appears: null`; grid entries are in grid order with strictly increasing slots. An entry appearing on the road has
 `stages`, `slot: null` and `appears: {section, at, lane, offset}` (K, 2026-12-07; version 25 replaced `ahead:
@@ -1197,7 +1197,16 @@ as it stands on no grid; a course it runs has a grid slot beside the player's. L
 at the goal. Version 21 replaced `start` (`grid` or `chase`, the rival leaving from the slot behind) with `chase`. `rankLimits` maps a race
 gate ID to its rank limit N.
 
-A class may leave its course and vehicle to the player (K, 2026-11-19: FREE PLAY's six classes). `course: null` is any
+`courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19;
+version 28 replaced `course`): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
+the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
+rival), `traffic` (its density, a whole traffic value) and `timeMargin` (its clock, as OUTRUN A's none). A value a
+course leaves out is the class's, and the class gives it unless every course gives its own, in which case it gives
+none; every other rule is the class's alone. A class on its chosen course resolves to the one race a run drives
+(`classOnCourse`). For example, ARCADE TRIBUTE - OUTRUN's one class OUTRUN has the margin 1.35 and OUTRUN A
+`"timeMargin": null`, and each of its six courses its own traffic.
+
+A class may leave its course and vehicle to the player (K, 2026-11-19: FREE PLAY's six classes). `courses: null` is any
 course the front end offers; such a class has no clock (`timeMargin: null`), no `rankLimits` and no `stages`, its laps
 are cut to the course's lap maximum, and a course's grid takes as many of its grid entries as it holds, from the front.
 `vehicles: null` is any catalog vehicle; such a class names no vehicle and fixes no colors: each entry's `vehicle` and
@@ -1227,7 +1236,7 @@ class's vehicle in its four colors in turn, the player last.
 
 GHOST RIDERS IN TURBO OUTRUN (K's GHOST RIDERS in TURBO OUTRUN, a provisional name, 2026-12-01, written in capitals as
 RENDEZVOUS IN OUTRUN's is; `ghost-riders-in-turbo-outrun`) is the game's own series too, not an ARCADE TRIBUTE:
-TURBO OUTRUN's SECTION 1 to 4 (classes SECTION 1 to 4), each run once with TURBO OUTRUN's margin of 1.35, without rank
+TURBO OUTRUN's SECTION 1 to 4 (one class, TURBO OUTRUN, of those four courses), each run once with TURBO OUTRUN's margin of 1.35, without rank
 limits, on TURBO OUTRUN's racing lines (`racingLines: borrowed`; K, 2026-12-02). Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
@@ -1238,8 +1247,8 @@ stands on its own picture, for now TURBO OUTRUN's drawn again under its name, an
 The name, the bikes and their numbers, the density and the classes' titles are for now.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
-is updated. An ARCADE TRIBUTE class is titled with its course's official name (POLE POSITION II FUJI; K, 2026-11-11:
-names are written in full). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
+is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
+courses POLE POSITION II FUJI and the others; K, 2026-11-11: names are written in full; K, 2026-12-19). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
 SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35,
 without rank limits. Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
@@ -1328,8 +1337,8 @@ deVille of 1980. Nothing places a parked car yet, and its rules are not designed
 RENDEZVOUS IN OUTRUN (K's RENDEZVOUS in OUTRUN, a provisional name, 2026-12-01, written in capitals, which the cards'
 small print draws alone) is the game's own series, no ARCADE TRIBUTE: an original
 series set on OUTRUN's roads, where roads fork and join without end, a rival met where two roads join drives with the
-player until a fork parts them, and all of them drive the last stage together. Its six classes, RENDEZVOUS IN OUTRUN A,
-B, C LEFT, C RIGHT, D and E, run [OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on their racing
+player until a fork parts them, and all of them drive the last stage together. Its one class, OUTRUN, runs
+[OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on their racing
 lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
 stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
@@ -1346,7 +1355,7 @@ road not taken and is seen to go off along its picture (K, 2026-12-02); second, 
 on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three come back by the same rule, written as
 three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
 lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
-the player), each appearing as its place first holds it, and they drive to the goal with the GTO. In every class each
+the player), each appearing as its place first holds it, and they drive to the goal with the GTO. On every road each
 rival of stages 1 to 4, named by its vehicle, says a line as it joins (K, 2026-12-07) and, at its stage's fork, one
 where it passes there first and another where the player does (K, 2026-12-08): the Turbo Esprit "Hey there! Mind if I
 tag along?", "This is me. Better luck next time, mate!" and "Fair play, mate. You had me there."; the 911 Turbo "Nice

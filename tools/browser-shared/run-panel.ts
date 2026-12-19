@@ -5,7 +5,7 @@ import { compiledClasses, createGameRunner, runProducts } from './game-run.js';
 /**
  * The one Run of the editing pages, the course editor's and the workbench's: run `course` on this compile in a new tab
  * of the game page (`createGameRunner`, `dev=1`, `workbench=<commit>`): FREE PLAY with a chosen vehicle, and RACE or
- * TIME ATTACK of each class that runs the course (`<series>/<class>`, driving its first vehicle) while the measurements
+ * TIME ATTACK of each class that runs the course (`<series>/<class>` on it, driving its first vehicle) while the measurements
  * are current; while they are stale, FREE PLAY without rivals, traffic or a time limit. Later edits do not reach an
  * open game. The page calls `update` when its course changes.
  */
@@ -35,7 +35,9 @@ export function createRunPanel(context: EditorContext, course: () => string | nu
     );
     const current = runProducts(context.compile());
     // A class's sessions are offered while the measurements are current; FREE PLAY always.
-    const classes = current?.measured ? compiledClasses(current.compiled).filter((c) => c.course === course()) : [];
+    const classes = current?.measured
+      ? compiledClasses(current.compiled).filter((c) => c.courses.includes(course() ?? ''))
+      : [];
     fill(run, [
       ['free-play', 'FREE PLAY'],
       ...classes.flatMap(({ id }) => [
@@ -65,7 +67,7 @@ export function createRunPanel(context: EditorContext, course: () => string | nu
     const place: Record<string, string> =
       session === 'free-play' || !current.measured
         ? { course: id, vehicle: vehicle.value }
-        : { series: seriesId, class: className, session };
+        : { series: seriesId, class: className, course: id, session };
     if (!runGame(place, current.compiled)) note.textContent = 'The browser blocked the new tab: allow pop-ups.';
   });
   return { element, update };

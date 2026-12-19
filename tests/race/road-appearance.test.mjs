@@ -7,7 +7,12 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import { admitSeriesClass, compileSeriesCatalog, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import {
+  admitSeriesClass,
+  classOnCourse,
+  compileSeriesCatalog,
+  loadSeriesCatalog,
+} from '../../src/content/series-catalog.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
@@ -37,10 +42,16 @@ const courseOf = async (id) => {
 };
 const laneOf = (section, id) => section.lanes.elements.find((e) => e.kind === 'lane' && e.lane.id === id).lane;
 
-/** RENDEZVOUS IN OUTRUN's class `road` without traffic or clock, seed 1, started. */
+/** RENDEZVOUS IN OUTRUN's class on OUTRUN's `road`, the player in the TESTAROSSA. */
+const onRoad = async (road) => {
+  const course = await courseOf(`outrun-${road}`);
+  const rendezvous = series.seriesClass('rendezvous-in-outrun', 'outrun');
+  return { course, settings: classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles) };
+};
+
+/** RENDEZVOUS IN OUTRUN on OUTRUN's `road` without traffic or clock, seed 1, started. */
 async function raceOf(road) {
-  const settings = series.seriesClass('rendezvous-in-outrun', road);
-  const course = await courseOf(settings.course);
+  const { settings, course } = await onRoad(road);
   const runClass = requireLoaded(
     admitSeriesClass({ ...settings, traffic: null, timeMargin: null }, course, definitions.vehicles, 'test'),
   );
@@ -65,8 +76,7 @@ function placePlayer({ race, scene }, s, speed) {
 }
 
 test('an entry appearing on the road names a Section its first stage reaches, a lane of it and a point before the gate', async () => {
-  const settings = series.seriesClass('rendezvous-in-outrun', 'a');
-  const course = await courseOf(settings.course);
+  const { settings, course } = await onRoad('a');
   const rival = settings.entries[2];
   const admitted = (entry) =>
     admitSeriesClass(
@@ -92,7 +102,8 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
   const document = JSON.parse(
     readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
   );
-  const courseList = [...new Set(document.classes.map((runClass) => runClass.course))];
+  const [runClass] = document.classes;
+  const courseList = runClass.courses.map((road) => road.course);
   const pictures = await loadScreenPictures(content);
   const music = await loadMusic(content, TEXT_COLUMNS);
   const compiled = (offset) =>
@@ -103,16 +114,21 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
           path: 'trial.series.json',
           value: {
             ...document,
-            classes: document.classes.map((runClass, i) =>
-              i === 0
-                ? {
-                    ...runClass,
-                    entries: runClass.entries.map((e, j) =>
-                      j === 2 ? { ...e, appears: { ...e.appears, offset } } : e,
-                    ),
-                  }
-                : runClass,
-            ),
+            classes: [
+              {
+                ...runClass,
+                courses: runClass.courses.map((road, i) =>
+                  i === 0
+                    ? {
+                        ...road,
+                        entries: road.entries.map((e, j) =>
+                          j === 2 ? { ...e, appears: { ...e.appears, offset } } : e,
+                        ),
+                      }
+                    : road,
+                ),
+              },
+            ],
           },
           sha256: '',
         },
@@ -126,7 +142,7 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
   assert.ok(compiled(-10).ok);
   const result = compiled(0);
   assert.equal(result.ok, false);
-  assert.match(result.diagnostics[0].path, /\/classes\/0\/entries\/2\/appears\/offset$/);
+  assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/appears\/offset$/);
 });
 
 test("stage 1's rival appears once the player passes its point: ahead of the player on its lane, faster by the closing", async () => {

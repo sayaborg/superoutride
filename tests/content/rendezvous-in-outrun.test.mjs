@@ -31,14 +31,11 @@ const laneIds = (section) => section.lanes.filter((lane) => lane.kind === 'lane'
 
 test("RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on their racing lines, and has none of its own", () => {
   assert.equal(series.racingLines, 'borrowed');
-  assert.deepEqual(
-    series.classes.map((runClass) => [runClass.title, runClass.course]),
-    ROADS.map((road) => [`RENDEZVOUS IN OUTRUN ${road.toUpperCase().replace('-', ' ')}`, `outrun-${road}`]),
-  );
-  assert.deepEqual(
-    outrun.classes.map((runClass) => runClass.course),
-    ROADS.map((road) => `outrun-${road}`),
-  );
+  for (const shown of [series, outrun])
+    assert.deepEqual(
+      shown.classes.map((runClass) => [runClass.id, runClass.title, runClass.courses.map((road) => road.course)]),
+      [['outrun', 'OUTRUN', ROADS.map((road) => `outrun-${road}`)]],
+    );
   assert.ok(content.manifest.files.every((file) => !file.id.startsWith('rendezvous-in-outrun-')));
 });
 
@@ -46,19 +43,20 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
   assert.ok(series && !series.title.startsWith('ARCADE TRIBUTE'));
   const rivals = ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'];
   const own = (id) => vehicles.find((v) => v.compiledVehicle.id === id).listing.visuals.palette;
-  series.classes.forEach((runClass, k) => {
-    assert.deepEqual(runClass.vehicles, ['TESTAROSSA']);
-    const [player, ...others] = runClass.entries;
+  const [runClass] = series.classes;
+  assert.deepEqual(runClass.vehicles, ['TESTAROSSA']);
+  runClass.courses.forEach((road, k) => {
+    const [player, ...others] = road.entries;
     assert.deepEqual(
       [player.vehicle, player.color, player.stages, player.slot, player.appears],
       ['TESTAROSSA', 'rosso-corsa', null, 0, null],
     );
-    assert.equal(runClass.timeMargin, outrun.classes[k].timeMargin);
+    assert.equal(road.timeMargin, outrun.classes[0].courses[k].timeMargin);
     // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
     // passes 1130 m into the Section, 116 m before the median closes; stage n's after it where the road comes in at
     // the fork before stage n, on its centre lane, from the fork Section's start; each 50 m ahead of the player, from
     // STAGE n to its fork, the GTO of stage 4 on to the goal.
-    const course = document(runClass.course);
+    const course = document(road.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins.length, 4);
     const centre = (section) => (laneIds(section).includes('h') ? 'h' : 'k');
@@ -93,19 +91,20 @@ test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival 
 });
 
 test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighing 3 and three motorcycles 1", () => {
-  const cars = outrun.classes[0].traffic.find((group) => group.path === 'lane').vehicles;
+  const cars = outrun.classes[0].courses[0].traffic.find((group) => group.path === 'lane').vehicles;
   const bikes = ['PX200E_ARCOBALENO', 'R80_GS_PARIS_DAKAR', 'CB900F_1981'];
-  for (const runClass of series.classes) {
-    assert.equal(runClass.traffic.length, 1);
-    const [group] = runClass.traffic;
-    // Its density is each class's own (Stage LW-2).
+  const { courses } = series.classes[0];
+  for (const road of courses) {
+    assert.equal(road.traffic.length, 1);
+    const [group] = road.traffic;
+    // Its density is each road's own (Stage LW-2).
     assert.deepEqual([group.path, group.speedKilometersPerHour], ['lane', 90]);
     assert.deepEqual(group.vehicles, [...cars, ...bikes]);
     assert.deepEqual(group.weights, [...cars.map(() => 3), ...bikes.map(() => 1)]);
     for (const id of bikes) assert.equal(vehicles.find((v) => v.compiledVehicle.id === id).listing.form, 'bike');
   }
   // Over 24 000 positions each vehicle is drawn about as often as its weight: a car 1/8, a motorcycle 1/24.
-  const [group] = series.classes[0].traffic;
+  const [group] = courses[0].traffic;
   const candidates = group.vehicles.map((vehicle, k) => ({ vehicle, weight: group.weights[k] }));
   const counts = new Map(group.vehicles.map((vehicle) => [vehicle, 0]));
   const draws = 24000;
@@ -119,7 +118,7 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   }
 });
 
-test('every class shows the same messages: each stage 1 to 4 rival, by its name, joins and says at its fork who passed first; at 5 all say one', () => {
+test('every road shows the same messages: each stage 1 to 4 rival, by its name, joins and says at its fork who passed first; at 5 all say one', () => {
   // Its join, and at its fork its line where it passes first and where the player does (K, 2026-12-08).
   const lines = {
     TURBO_ESPRIT_1984: [
@@ -148,11 +147,11 @@ test('every class shows the same messages: each stage 1 to 4 rival, by its name,
     const { manufacturer, model } = vehicleOf(id).listing.metadata;
     return `${manufacturer} ${model}`;
   };
-  for (const runClass of series.classes) {
+  for (const road of series.classes[0].courses) {
     // Each rival of stages 1 to 4 joins and reaches a fork, here both ways, in turn; the three of stage 5 join
     // together and, were they to reach one, say nothing at a fork: the run shows each message for its time, one at a
     // time, in that order.
-    const rivals = runClass.entries.slice(1);
+    const rivals = road.entries.slice(1);
     const entries = rivals.map((entry, i) => ({
       id: `r${i}`,
       messages: runMessages(entry.messages, vehicleOf(entry.vehicle)),
@@ -177,7 +176,7 @@ test('every class shows the same messages: each stage 1 to 4 rival, by its name,
     assert.deepEqual(
       shown.map(({ speaker, text }) => [speaker, text]),
       [...Object.entries(lines).flatMap(([id, said]) => said.map((text) => [nameOf(id), text])), ['ALL', 'Miss us?']],
-      runClass.title,
+      road.course,
     );
     // Each line fits the text layer's line.
     for (const said of Object.values(lines)) for (const text of said) assert.ok(text.length <= TEXT_COLUMNS, text);

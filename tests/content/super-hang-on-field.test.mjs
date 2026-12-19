@@ -33,18 +33,19 @@ test('SUPER HANG-ON is a one-make of the NSR500 of 1984 in its eight liveries, t
     own,
   ];
   assert.deepEqual([...liveries].sort(), [...nsr.spriteSet.colors].sort());
-  assert.equal(series.classes.length, 4);
-  for (const runClass of series.classes) {
-    assert.deepEqual(runClass.vehicles, ['NSR500_1984']);
+  const [runClass] = series.classes;
+  assert.equal(runClass.courses.length, 4);
+  assert.deepEqual(runClass.vehicles, ['NSR500_1984']);
+  assert.equal(runClass.playerSlot, 'last');
+  assert.equal(runClass.fixedColors, true);
+  for (const road of runClass.courses) {
     assert.deepEqual(
-      runClass.entries.map((entry) => [entry.vehicle, entry.color, entry.slot]),
+      road.entries.map((entry) => [entry.vehicle, entry.color, entry.slot]),
       liveries.map((color, slot) => ['NSR500_1984', color, slot]),
     );
-    assert.equal(runClass.playerSlot, 'last');
-    assert.equal(runClass.fixedColors, true);
     // Its traffic is one group of the racing line, the NSR500 alone, drawn in any of the set's colors.
     assert.deepEqual(
-      runClass.traffic.map((group) => [group.path, group.vehicles]),
+      road.traffic.map((group) => [group.path, group.vehicles]),
       [['line', ['NSR500_1984']]],
     );
   }

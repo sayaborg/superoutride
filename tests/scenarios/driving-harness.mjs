@@ -25,7 +25,7 @@ import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { routeSectionS } from '../../src/course/course-route.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { readFileSync } from 'node:fs';
-import { admitSeriesClass, compileSeriesCatalog } from '../../src/content/series-catalog.js';
+import { admitSeriesClass, classOnCourse, compileSeriesCatalog } from '../../src/content/series-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -106,8 +106,12 @@ export function scenarioTests(courses) {
 /** The RACE or TIME ATTACK class a scenario names: `class` of the test series. */
 function scenarioClass(course, { class: classId }) {
   const settings = scenarioSeries.seriesClass('scenario-rules', classId);
-  assert.ok(settings && settings.course === course.id, `No class ${classId} on ${course.id}`);
-  return requireLoaded(admitSeriesClass(settings, course, definitions.vehicles, SCENARIO_SERIES_PATH.pathname));
+  assert.ok(
+    settings && settings.courses.some((road) => road.course === course.id),
+    `No class ${classId} on ${course.id}`,
+  );
+  const onCourse = classOnCourse(settings, course, settings.vehicles[0], definitions.vehicles);
+  return requireLoaded(admitSeriesClass(onCourse, course, definitions.vehicles, SCENARIO_SERIES_PATH.pathname));
 }
 
 // Every numeric leaf in live state, including nested wheel/control telemetry and derived getters.

@@ -115,7 +115,7 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   // A class's card and a course's are silent; a vehicle's, at rest in focus, revs its engine and is heard.
   for (let i = 0; i < 100; i++) screen.tick();
   assert.equal(send('CONFIRM'), 'confirm');
-  assert.deepEqual(names(), [courses.find((c) => c.id === club.classes[0].course).name]);
+  assert.deepEqual(names(), [courses.find((c) => c.id === club.classes[0].courses[0].course).name]);
   assert.equal(screen.row.world, clubPicture);
   for (let i = 0; i < 100; i++) screen.tick();
   assert.ok(!screen.vehicleDriven && log.engines.length === 0);
@@ -147,11 +147,14 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(send('CONFIRM'), 'confirm');
   assert.deepEqual(names(), ['SOLO', 'TRAFFIC', 'RACE', 'RACE + TRAFFIC', 'CHASE', 'CHASE + TRAFFIC']);
   assert.equal(screen.row.world, null);
+  // Every course offered, from the latest course chosen: TSUKUBA, TSUKUBA CLUBMAN's.
   send('CONFIRM');
   assert.deepEqual(
     names(),
     courses.map((c) => c.name),
   );
+  const tsukuba = courses.find((c) => c.id === 'tsukuba');
+  assert.equal(names()[screen.index], tsukuba.name);
   send('CONFIRM');
   // Every vehicle that stands on a grid: the two trucks stand on none.
   assert.equal(screen.row.cards.length, vehicles.filter(standsOnGrid).length);
@@ -160,9 +163,9 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   send('CONFIRM');
   assert.deepEqual(
     [log.runs.at(-1).request.seriesId, log.runs.at(-1).request.classId, log.runs.at(-1).request.courseId],
-    ['free-play', 'solo', courses[0].id],
+    ['free-play', 'solo', tsukuba.id],
   );
-  assert.equal(log.runs.at(-1).request.track, courses[0].raceTracks[0] ?? null);
+  assert.equal(log.runs.at(-1).request.track, tsukuba.raceTracks[0] ?? null);
   for (const name of ['SELECT COURSE', 'SELECT CLASS', 'SELECT SERIES']) assert.equal(send('BACK'), 'back', name);
   assert.equal(screen.index, seriesNames.length - 1);
   // SETTINGS: one list card, which PAUSE opens, standing on what SELECT SERIES stands on; CONTROLS and CLEAR RECORDS
@@ -379,6 +382,7 @@ test('SELECT SERIES plays the series in focus once it rests; the world keeps it,
   flow.select({
     seriesId: club.id,
     classId: club.classes[0].id,
+    courseId: 'tsukuba',
     session: 'RACE',
     vehicleId: 'x',
     color: null,
@@ -412,7 +416,37 @@ test("FREE PLAY's classes run any offered course with any vehicle, which the run
   );
   // The class names no course or vehicle: the run's class on its course takes the player's.
   const chase = freePlay.classes.find((c) => c.id === 'chase');
-  assert.deepEqual([chase.course, chase.vehicles, chase.chase], [null, null, { seconds: 3 }]);
+  assert.deepEqual([chase.courses[0].course, chase.vehicles, chase.chase], [null, null, { seconds: 3 }]);
+});
+
+test("A class's SELECT COURSE offers its courses, requests the one chosen, and starts from it again", () => {
+  const { flow, screen, log, send, names } = selection();
+  const outrun = series.series.find((s) => s.id === 'arcade-tribute-outrun');
+  const [runClass] = outrun.classes;
+  const roads = runClass.courses.map((road) => road.course);
+  send('CONFIRM');
+  const at = delivered.seriesRow(true).findIndex((entry) => entry.series === outrun);
+  for (let i = 0; i < at; i++) send('RIGHT');
+  send('CONFIRM');
+  // One class, OUTRUN, then its six roads in order.
+  assert.deepEqual(names(), ['OUTRUN']);
+  send('CONFIRM');
+  assert.deepEqual(
+    names(),
+    roads.map((id) => courses.find((c) => c.id === id).name),
+  );
+  send('RIGHT');
+  send('RIGHT');
+  send('CONFIRM');
+  send('CONFIRM');
+  const { request } = log.runs.at(-1);
+  assert.deepEqual([request.seriesId, request.classId, request.courseId], [outrun.id, 'outrun', roads[2]]);
+  // RESULT's SELECT returns to SELECT COURSE, on the course chosen.
+  flow.select(request);
+  assert.equal(names()[screen.index], courses.find((c) => c.id === roads[2]).name);
+  // A course the class does not run is no run of its rows: TITLE.
+  flow.select({ ...request, courseId: 'tsukuba' });
+  assert.equal(screen.row.kind, 'title');
 });
 
 test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, and a run outside them leads to TITLE", () => {
@@ -420,6 +454,7 @@ test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, an
   const run = {
     seriesId: club.id,
     classId: club.classes[1].id,
+    courseId: 'tsukuba',
     session: 'RACE',
     vehicleId: club.classes[1].vehicles[0],
     color: null,
@@ -436,7 +471,7 @@ test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, an
   flow.vehicle(run);
   assert.equal(screen.row.cards.length, club.classes[1].vehicles.length);
   send('BACK');
-  assert.deepEqual(names(), [courses.find((c) => c.id === club.classes[1].course).name]);
+  assert.deepEqual(names(), [courses.find((c) => c.id === club.classes[1].courses[0].course).name]);
   send('BACK');
   assert.deepEqual(
     names(),

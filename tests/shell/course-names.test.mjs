@@ -152,7 +152,9 @@ test('a course name as long as the course texts admit fits every screen that sho
           dim: false,
           page: classPage(
             runClass,
-            runClass.course === null ? null : courses.find((c) => c.id === runClass.course),
+            runClass.courses[0].course === null
+              ? null
+              : runClass.courses.map((road) => courses.find((c) => c.id === road.course)),
             vehicleOf,
             style,
           ),
@@ -163,8 +165,9 @@ test('a course name as long as the course texts admit fits every screen that sho
 
   // The PRE-RACE card: the name on its own row, clear of the map's box (x 8–136, y 136–232).
   const [classSeries] = series.series;
-  const request = { seriesId: classSeries.id, classId: classSeries.classes[0].id, session: 'RACE' };
-  const course = await loadDeliveredCourse(content, classSeries.classes[0].course, await loadSurfaceMaterials(content));
+  const courseId = classSeries.classes[0].courses[0].course;
+  const request = { seriesId: classSeries.id, classId: classSeries.classes[0].id, courseId, session: 'RACE' };
+  const course = await loadDeliveredCourse(content, courseId, await loadSurfaceMaterials(content));
   const card = createPreRaceScreen(
     frame,
     text,

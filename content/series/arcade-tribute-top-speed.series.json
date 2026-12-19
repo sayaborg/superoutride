@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-top-speed",
   "title": "ARCADE TRIBUTE - TOP SPEED",
   "description": "TAITO, 1987, called Full Throttle in Japan. A red sports car across America in five stages, roads forking halfway through, and a nitro button for bursts past 400 km/h.",
@@ -12,306 +12,247 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "a",
-      "title": "TOP SPEED A",
-      "course": "top-speed-a",
+      "id": "top-speed",
+      "title": "TOP SPEED",
+      "courses": [
+        {
+          "course": "top-speed-a",
+          "traffic": [
+            {
+              "density": 17.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b",
+          "traffic": [
+            {
+              "density": 17.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c",
+          "traffic": [
+            {
+              "density": 16.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d",
+          "traffic": [
+            {
+              "density": 16.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ],
       "laps": 1,
       "vehicles": [
         "RX_7_TURBO_II_1987"
       ],
       "entries": [
         {
-          "vehicle": "RX_7_TURBO_II_1987",
-          "color": "sunrise-red",
-          "stages": null,
-          "slot": 0,
           "appears": null,
-          "messages": null
+          "color": "sunrise-red",
+          "messages": null,
+          "slot": 0,
+          "stages": null,
+          "vehicle": "RX_7_TURBO_II_1987"
         }
       ],
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 17.8,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_700_1980",
-              "weight": 1
-            },
-            {
-              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.3,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "NISSAN_300ZX_TURBO_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": null,
-      "fixedColors": true
-    },
-    {
-      "id": "b",
-      "title": "TOP SPEED B",
-      "course": "top-speed-b",
-      "laps": 1,
-      "vehicles": [
-        "RX_7_TURBO_II_1987"
-      ],
-      "entries": [
-        {
-          "vehicle": "RX_7_TURBO_II_1987",
-          "color": "sunrise-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 17.8,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_700_1980",
-              "weight": 1
-            },
-            {
-              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.3,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "NISSAN_300ZX_TURBO_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": null,
-      "fixedColors": true
-    },
-    {
-      "id": "c",
-      "title": "TOP SPEED C",
-      "course": "top-speed-c",
-      "laps": 1,
-      "vehicles": [
-        "RX_7_TURBO_II_1987"
-      ],
-      "entries": [
-        {
-          "vehicle": "RX_7_TURBO_II_1987",
-          "color": "sunrise-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 16.6,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_700_1980",
-              "weight": 1
-            },
-            {
-              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 1.5,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "NISSAN_300ZX_TURBO_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": null,
-      "fixedColors": true
-    },
-    {
-      "id": "d",
-      "title": "TOP SPEED D",
-      "course": "top-speed-d",
-      "laps": 1,
-      "vehicles": [
-        "RX_7_TURBO_II_1987"
-      ],
-      "entries": [
-        {
-          "vehicle": "RX_7_TURBO_II_1987",
-          "color": "sunrise-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 16.6,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_ECONOLINE_E_150_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_700_1980",
-              "weight": 1
-            },
-            {
-              "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 1.5,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "NISSAN_300ZX_TURBO_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "TOYOTA_SUPRA_TURBO_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
       "timeMargin": null,
       "fixedColors": true
     }

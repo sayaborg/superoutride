@@ -22,6 +22,7 @@ import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
 import {
+  classCourse,
   classOnCourse,
   loadSeriesClass,
   type CourseClass,
@@ -29,7 +30,7 @@ import {
   type SeriesClass,
 } from '../content/series-catalog.js';
 import type { RunVehicle } from '../content/run-vehicle.js';
-import { classRunCourse, rulesRequest, SESSION_NAMES, type RunRequest } from './run-request.js';
+import { rulesRequest, SESSION_NAMES, type RunRequest } from './run-request.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { createCourseScene } from '../view/course-scene.js';
 import { createRenderMeasurements } from '../view/renderer.js';
@@ -194,10 +195,11 @@ export async function assembleRun(
   watched?: WatchedCourses,
 ): Promise<Run> {
   const { content, materials, series } = page;
-  // A run drives its class on the class's course, or on the course it names for a class of any course.
+  // A run drives its class on the course it names: one of the class's, or any for a class of any course.
   const named = series.seriesClass(request.seriesId, request.classId);
   if (!named) throw new RangeError(`Unknown class ${request.classId} of series ${request.seriesId}`);
-  const courseId = classRunCourse(named, request);
+  const courseId = request.courseId;
+  classCourse(named, courseId);
   const load = () =>
     loadDeliveredCourse(
       content,
@@ -268,6 +270,7 @@ async function assembleCourseRun(
       ? {
           seriesId: runClass!.series.id,
           classId: runClass!.id,
+          courseId: course.id,
           courseSha256: course.identity.buildSha256,
           vehicleSha256: page.vehicleSha256,
           goals: course.gates.intervals.flatMap((interval) => (interval.finish ? [interval.finish.id] : [])),

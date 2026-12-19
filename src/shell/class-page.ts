@@ -1,5 +1,5 @@
 import type { CourseIndexEntry } from '../content/course-index.js';
-import type { SeriesClass, SeriesEntry } from '../content/series-catalog.js';
+import type { ClassCourse, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
 import { classGridSlots, runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -41,22 +41,42 @@ interface GridCar {
 }
 /** The words for what a class leaves to the player: any course or vehicle, and a field of the player's own vehicle. */
 const ANY = 'ANY',
-  YOURS = 'SAME AS YOURS';
+  YOURS = 'SAME AS YOURS',
+  /** What a fact says where the class's courses differ in it. */
+  BY_COURSE = 'BY COURSE';
+
+/** One course of a class as its card shows it: the course (null for any) and its field on the course's grid. */
+interface CardCourse {
+  readonly road: ClassCourse;
+  readonly course: CourseIndexEntry | null;
+  readonly cars: readonly GridCar[];
+  readonly rivals: readonly Rival[];
+}
 
 /**
- * What a class's card says of it (K, 2026-11-19): its series, course, vehicles, laps where its course has them, where
- * the player starts, its rivals, its traffic and its clock; never a record. Its picture is its starting grid.
+ * The facts a card says of every course of a class: each course's, those of one label alike on every course once, and
+ * those that differ in a row of their own saying so.
  */
-function classParts(
-  runClass: SeriesClass,
-  course: CourseIndexEntry | null,
-  cars: readonly GridCar[],
-  rivals: readonly Rival[],
-  vehicles: Vehicles,
-) {
+function alike(each: readonly (readonly PageFact[])[]): PageFact[] {
+  const labels = [...new Set(each.flat().map((fact) => fact.label))];
+  const key = (facts: readonly PageFact[], label: string) =>
+    JSON.stringify(facts.filter((fact) => fact.label === label));
+  return labels.flatMap((label) =>
+    each.every((facts) => key(facts, label) === key(each[0]!, label))
+      ? each[0]!.filter((fact) => fact.label === label)
+      : [{ label, value: BY_COURSE }],
+  );
+}
+
+/**
+ * What a class's card says of it (K, 2026-11-19 and 2026-12-19): its series, courses, vehicles, laps where its courses
+ * have them, where the player starts, its rivals, its traffic and its clock, each where its courses differ saying so;
+ * never a record. Its picture is its first course's starting grid.
+ */
+function classParts(runClass: SeriesClass, courses: readonly CardCourse[], vehicles: Vehicles) {
   const modelOf = (id: string | null) => (id === null ? YOURS : vehicles(id).listing.metadata.model.toUpperCase());
-  // A fact whose value and note fit a row together, else the note says how many models it names.
-  const fact = (label: string, value: string, names: readonly string[] = []): PageFact => {
+  // A fact whose value and note fit a row together, else the note says how many it names.
+  const fact = (label: string, value: string, names: readonly string[] = [], noun = 'MODELS'): PageFact => {
     const distinct = [...new Set(names)],
       listed = distinct.join(', ');
     const note =
@@ -64,39 +84,52 @@ function classParts(
         ? undefined
         : value.length + 1 + listed.length <= PAGE_LIMITS.rowCharacters
           ? listed
-          : `${distinct.length} MODELS`;
+          : `${distinct.length} ${noun}`;
     return note === undefined ? { label, value } : { label, value, note };
   };
-  const field = cars.length,
-    position = [...cars].sort((a, b) => a.slot - b.slot).findIndex((car) => car.player) + 1;
   const candidates = runClass.vehicles?.map(modelOf) ?? [ANY];
-  const traffic = runClass.traffic?.flatMap((group) => group.vehicles.map(modelOf)) ?? [];
-  // On any course a grid may hold fewer of the field: its rivals are at most the class's, its place first or last.
-  const open = course === null;
+  const names = courses.flatMap(({ course }) => course?.name ?? []);
+  const courseFact =
+    names.length === 0
+      ? { label: 'COURSE', value: ANY }
+      : names.length === 1
+        ? { label: 'COURSE', value: names[0]! }
+        : fact('COURSE', String(names.length), names, 'COURSES');
+  // The facts of one course. On any course a grid may hold fewer of the field: its rivals are at most the class's, its
+  // place first or last.
+  const factsOf = ({ road, course, cars, rivals }: CardCourse): PageFact[] => {
+    const open = course === null;
+    const field = cars.length,
+      position = [...cars].sort((a, b) => a.slot - b.slot).findIndex((car) => car.player) + 1;
+    const traffic = road.traffic?.flatMap((group) => group.vehicles.map(modelOf)) ?? [];
+    return [
+      ...(open || course.type === 'CIRCUIT' ? [{ label: 'LAPS', value: String(runClass.laps) }] : []),
+      runClass.chase
+        ? { label: 'START', value: 'CHASE', note: `GO ${runClass.chase.seconds} S AFTER THE RIVAL PASSES` }
+        : field === 1
+          ? { label: 'START', value: 'ALONE' }
+          : open
+            ? { label: 'START', value: position === 1 ? 'FIRST' : 'LAST', note: 'OF THE GRID' }
+            : { label: 'START', value: ordinal(position), note: `OF ${field}` },
+      rivals.length === 0
+        ? { label: 'RIVALS', value: 'NONE' }
+        : fact(
+            'RIVALS',
+            `${open && rivals.length > 1 ? 'UP TO ' : ''}${rivals.length}`,
+            rivals.map((rival) => modelOf(rival.vehicle)),
+          ),
+      road.traffic ? fact('TRAFFIC', 'ON', traffic) : { label: 'TRAFFIC', value: 'OFF' },
+      { label: 'CLOCK', value: road.timeMargin === null ? 'OFF' : 'ON' },
+    ];
+  };
   const facts: PageFact[] = [
-    { label: 'COURSE', value: course?.name ?? ANY },
+    courseFact,
     candidates.length === 1 ? fact('VEHICLE', candidates[0]!) : fact('VEHICLE', String(candidates.length), candidates),
-    ...(open || course.type === 'CIRCUIT' ? [{ label: 'LAPS', value: String(runClass.laps) }] : []),
-    runClass.chase
-      ? { label: 'START', value: 'CHASE', note: `GO ${runClass.chase.seconds} S AFTER THE RIVAL PASSES` }
-      : field === 1
-        ? { label: 'START', value: 'ALONE' }
-        : open
-          ? { label: 'START', value: position === 1 ? 'FIRST' : 'LAST', note: 'OF THE GRID' }
-          : { label: 'START', value: ordinal(position), note: `OF ${field}` },
-    rivals.length === 0
-      ? { label: 'RIVALS', value: 'NONE' }
-      : fact(
-          'RIVALS',
-          `${open && rivals.length > 1 ? 'UP TO ' : ''}${rivals.length}`,
-          rivals.map((rival) => modelOf(rival.vehicle)),
-        ),
-    runClass.traffic ? fact('TRAFFIC', 'ON', traffic) : { label: 'TRAFFIC', value: 'OFF' },
-    { label: 'CLOCK', value: runClass.timeMargin === null ? 'OFF' : 'ON' },
+    ...alike(courses.map(factsOf)),
   ];
   return Object.freeze<PageParts>({
     title: runClass.title,
-    sheet: classSheet(runClass, course, facts, rivals, vehicles),
+    sheet: classSheet(runClass, names, courses, facts, vehicles),
     tag: runClass.series.title,
     factsName: 'CLASS',
     facts,
@@ -111,48 +144,39 @@ function classParts(
 
 /**
  * What SHEET writes of a class (K, 2026-11-20): its series along the title's foot, and its rules in full under its grid:
- * its course, every vehicle, laps, start; its rivals' vehicles each with its entries' colors; each traffic group's
- * density, speed, path and vehicles; the rank to hold at each gate where it has one; and its clock with its margin.
+ * its courses, every vehicle, laps, start; its rivals' vehicles each with its entries' colors; each traffic group's
+ * density, speed, path and vehicles; the rank to hold at each gate where it has one; and its clock with its margin;
+ * each where its courses differ saying so.
  */
 function classSheet(
   runClass: SeriesClass,
-  course: CourseIndexEntry | null,
+  names: readonly string[],
+  courses: readonly CardCourse[],
   facts: readonly PageFact[],
-  rivals: readonly Rival[],
   vehicles: Vehicles,
 ): PageSheet {
-  const open = course === null;
   const modelOf = (id: string | null) => (id === null ? YOURS : vehicles(id).listing.metadata.model.toUpperCase());
-  // Each vehicle once, in the order of its first entry, with its entries' colors, each once with how many share it.
-  const groups = new Map<string | null, string[]>();
-  for (const { vehicle, color } of rivals) {
-    const colors = groups.get(vehicle) ?? [];
-    if (color !== null) colors.push(vehicles(vehicle!).listing.visuals.colorNames[color] ?? color);
-    groups.set(vehicle, colors);
-  }
-  const counted = (names: readonly string[]) =>
-    [...new Set(names)].map((name) => {
-      const count = names.filter((other) => other === name).length;
-      return count > 1 ? `${count} ${name}` : name;
-    });
-  const field = [...groups].map(([vehicle, colors]) =>
-    colors.length === 0 ? modelOf(vehicle) : `${modelOf(vehicle)} (${counted(colors).join(', ')})`,
-  );
-  const traffic = runClass.traffic;
-  const ranks = Object.entries(runClass.rankLimits);
   const fact = (label: string) => facts.find((item) => item.label === label)!;
-  return Object.freeze({
-    line: [{ label: 'SERIES', value: runClass.series.title }],
-    beside: [],
-    table: null,
-    rest: [
-      fact('COURSE'),
-      {
-        label: 'VEHICLE',
-        value: runClass.vehicles === null ? ANY : [...new Set(runClass.vehicles.map(modelOf))].join(', '),
-      },
-      ...facts.filter((item) => item.label === 'LAPS'),
-      fact('START'),
+  // The rows of one course.
+  const rowsOf = ({ road, course, rivals }: CardCourse): PageFact[] => {
+    const open = course === null;
+    // Each vehicle once, in the order of its first entry, with its entries' colors, each once with how many share it.
+    const groups = new Map<string | null, string[]>();
+    for (const { vehicle, color } of rivals) {
+      const colors = groups.get(vehicle) ?? [];
+      if (color !== null) colors.push(vehicles(vehicle!).listing.visuals.colorNames[color] ?? color);
+      groups.set(vehicle, colors);
+    }
+    const counted = (names: readonly string[]) =>
+      [...new Set(names)].map((name) => {
+        const count = names.filter((other) => other === name).length;
+        return count > 1 ? `${count} ${name}` : name;
+      });
+    const field = [...groups].map(([vehicle, colors]) =>
+      colors.length === 0 ? modelOf(vehicle) : `${modelOf(vehicle)} (${counted(colors).join(', ')})`,
+    );
+    const traffic = road.traffic;
+    return [
       rivals.length === 0
         ? { label: 'RIVALS', value: 'NONE' }
         : {
@@ -168,12 +192,32 @@ function classSheet(
               group.path === 'line' ? ' ON THE LINE' : ''
             }: ${[...new Set(group.vehicles.map(modelOf))].join(', ')}`,
           }))),
+      road.timeMargin === null
+        ? { label: 'CLOCK', value: 'OFF' }
+        : { label: 'CLOCK', value: 'ON', note: `MARGIN ${road.timeMargin}` },
+    ];
+  };
+  const ranks = Object.entries(runClass.rankLimits);
+  const rows = alike(courses.map(rowsOf));
+  const row = (label: string) => rows.filter((item) => item.label === label);
+  return Object.freeze({
+    line: [{ label: 'SERIES', value: runClass.series.title }],
+    beside: [],
+    table: null,
+    rest: [
+      names.length > 1 ? { label: 'COURSE', value: names.join(', ') } : fact('COURSE'),
+      {
+        label: 'VEHICLE',
+        value: runClass.vehicles === null ? ANY : [...new Set(runClass.vehicles.map(modelOf))].join(', '),
+      },
+      ...facts.filter((item) => item.label === 'LAPS'),
+      fact('START'),
+      ...row('RIVALS'),
+      ...row('TRAFFIC'),
       ...(ranks.length === 0
         ? []
         : [{ label: 'RANK', value: ranks.map(([gate, rank]) => `TOP ${rank} AT ${gate.toUpperCase()}`).join(', ') }]),
-      runClass.timeMargin === null
-        ? { label: 'CLOCK', value: 'OFF' }
-        : { label: 'CLOCK', value: 'ON', note: `MARGIN ${runClass.timeMargin}` },
+      ...row('CLOCK'),
     ],
   });
 }
@@ -224,46 +268,45 @@ function drawGrid(
 
 /**
  * A class's card (SELECT CLASS) in `style` (K, 2026-11-19): its title, tagged with its series, its facts in rows, and
- * its starting grid. The grid is the class's field as its RACE starts it with the player in the class's first vehicle
- * (`classGridSlots`), each in its entry's color, the player's in the color its run takes unless chosen otherwise;
- * entries appearing on the road are not on it. A class of any vehicle shows its slots alone, and a class of any course
- * (`course` null) its whole field, which a course's grid may cut.
+ * its first course's starting grid. A course's grid is the class's field there as its RACE starts it with the player in
+ * the class's first vehicle (`classGridSlots`), each in its entry's color, the player's in the color its run takes
+ * unless chosen otherwise; entries appearing on the road are not on it. A class of any vehicle shows its slots alone,
+ * and a class of any course (`courses` null) its whole field, which a course's grid may cut.
  */
 export function classPage(
   runClass: SeriesClass,
-  course: CourseIndexEntry | null,
+  courses: readonly CourseIndexEntry[] | null,
   vehicles: Vehicles,
   style: CardStyle,
 ): CardPage {
   const player = runClass.vehicles && vehicles(runClass.vehicles[0]!);
-  const slots = classGridSlots(runClass, player?.compiledVehicle.id ?? null);
-  const cars: readonly GridCar[] = [
-    {
-      slot: slots.player,
-      vehicle: player,
-      color: player && runPlayerColor(runClass, player, null),
-      player: true,
-    },
-    ...slots.others.flatMap(({ entry, slot }) =>
-      slot === null
-        ? []
-        : [
-            {
-              slot,
-              vehicle: entry.vehicle === null ? null : vehicles(entry.vehicle),
-              color: entry.color,
-              player: false,
-            },
-          ],
-    ),
-  ];
-  const parts = classParts(
-    runClass,
-    course,
-    cars,
-    slots.others.map(({ entry }) => entry),
-    vehicles,
-  );
+  const cardCourse = (road: ClassCourse, course: CourseIndexEntry | null): CardCourse => {
+    const slots = classGridSlots({ ...road, playerSlot: runClass.playerSlot }, player?.compiledVehicle.id ?? null);
+    const cars: readonly GridCar[] = [
+      {
+        slot: slots.player,
+        vehicle: player,
+        color: player && runPlayerColor({ ...road, fixedColors: runClass.fixedColors }, player, null),
+        player: true,
+      },
+      ...slots.others.flatMap(({ entry, slot }) =>
+        slot === null
+          ? []
+          : [
+              {
+                slot,
+                vehicle: entry.vehicle === null ? null : vehicles(entry.vehicle),
+                color: entry.color,
+                player: false,
+              },
+            ],
+      ),
+    ];
+    return { road, course, cars, rivals: slots.others.map(({ entry }) => entry) };
+  };
+  const shown = runClass.courses.map((road, i) => cardCourse(road, courses?.[i] ?? null));
+  const { cars } = shown[0]!;
+  const parts = classParts(runClass, shown, vehicles);
   // Each vehicle's images in each color shown, made once.
   const made = new Map<string, VehicleSpriteImages>();
   const images = (car: GridCar) => {

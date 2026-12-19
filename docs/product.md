@@ -41,13 +41,16 @@ mechanics; it is expressed by run rules and rival driving (§3).
 | Level   | Meaning                                                                                                             |
 | ------- | ------------------------------------------------------------------------------------------------------------------- |
 | SERIES  | A named set of classes with its title, image, title track and class order: an ARCADE TRIBUTE or the game's own (§5) |
-| CLASS   | One complete race definition: course, laps, eligible vehicles, field, traffic, clock, time margin and colors        |
+| CLASS   | One set of rules and the courses it runs: laps, eligible vehicles, field, traffic, clock, time margin and colors    |
 | SESSION | How a class is driven: RACE in the menus; TIME ATTACK from a URL until records are taken within RACE                |
-| COURSE  | One road to drive, with its music and jingles (§13); several classes and series may run a course, or none           |
+| COURSE  | One road to drive, with its music and jingles (§13), chosen among its class's; classes may share a course, or none  |
 | VEHICLE | The vehicle the player drives                                                                                       |
 | STAGE   | The route interval between consecutive race gates (checkpoints and the finish)                                      |
 
 A series holds no rule values: every rule belongs to its classes, and classes of one series may repeat the same values.
+A class is rules, not a place (K, 2026-12-19): it runs one course or several, of one original or of several, and SELECT
+COURSE chooses among them. A course of a class gives, for its road alone, only what the road decides: its traffic, its
+field (a stage's own rival) and its clock; every other rule is the class's.
 A series' only other setting is whether it appears without DEV, which is visibility, not a rule. Steering and camera
 belong to the player's SETTINGS alone; a class does not prescribe them.
 
@@ -171,8 +174,9 @@ series is produced. A class names a product course; an original course is in no 
 
 An ARCADE TRIBUTE series plays its reference game as it was: its roads, its vehicles, its field and traffic, its clock
 and its laps, within this game's rules (§1), and nothing its reference game does not have (K, 2026-10-31). Its name is
-ARCADE TRIBUTE, a dash and the reference title, as ARCADE TRIBUTE - OUTRUN. Its classes are the reference game's course
-selection: one class for each course, in the reference game's order (K, 2026-10-31). A series' vehicles and rule values
+ARCADE TRIBUTE, a dash and the reference title, as ARCADE TRIBUTE - OUTRUN. It has one class, named as its courses' names
+begin (OUTRUN, TURBO OUTRUN, …), whose courses are the reference game's course selection in the reference game's order
+(K, 2026-10-31 and 2026-12-19). A series' vehicles and rule values
 are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05). WEC LE MANS 24, left out on 2026-11-08 as the
@@ -182,7 +186,7 @@ made once K's car model exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A ref
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 ([NEXT](NEXT.md#originals-with-a-sprite-road-surface)).
 
-| Series                              | Reference game | MAME parent set | Classes (courses)                                              |
+| Series                              | Reference game | MAME parent set | Courses                                                        |
 | ----------------------------------- | -------------- | --------------- | -------------------------------------------------------------- |
 | ARCADE TRIBUTE - ENDURO RACER       | SEGA, 1986     | `enduror`       | ENDURO RACER                                                   |
 | ARCADE TRIBUTE - SUPER HANG-ON      | SEGA, 1987     | `shangon`       | AFRICA, ASIA, AMERICA, EUROPE                                  |
@@ -198,12 +202,12 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
 
 WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11).
-CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's classes are its four roads, TOP SPEED A to D, each
+CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each
 keeping to its word's side at every fork ([its
 courses](top-speed-road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7 Turbo II of 1987
 alone through the original's traffic, without its nitro ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's
-clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s classes are
+clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s courses are
 one a stage, on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's
 side where the original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km
 beyond its start (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05).
@@ -215,11 +219,11 @@ The game's own series are decided after ARCADE TRIBUTE (K, 2026-11-05; [NEXT](NE
 Until then TSUKUBA CLUBMAN stays as it is. The table's rule columns are class values, written once where every class
 of the series has the same; each class also has its time margin and whether it fixes colors.
 
-| Series                       | Classes and courses                                                    | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic      |
-| ---------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------------ |
-| TSUKUBA CLUBMAN              | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)               | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off          |
-| RENDEZVOUS IN OUTRUN         | A, B, C LEFT, C RIGHT, D, E: each OUTRUN's road of its letter (LINEAR) | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes        |
-| GHOST RIDERS IN TURBO OUTRUN | SECTION 1–4: TURBO OUTRUN's SECTION 1–4                                | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | on          | none        | 16, whole race             | last        | lanes, 20/km |
+| Series                       | Classes and courses                                      | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic      |
+| ---------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------------ |
+| TSUKUBA CLUBMAN              | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT) | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off          |
+| RENDEZVOUS IN OUTRUN         | OUTRUN: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)      | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes        |
+| GHOST RIDERS IN TURBO OUTRUN | TURBO OUTRUN: TURBO OUTRUN SECTION 1–4                   | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | on          | none        | 16, whole race             | last        | lanes, 20/km |
 
 - **TSUKUBA CLUBMAN** is an original series in the manner of a late-1980s club race meeting at Tsukuba. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -235,7 +239,7 @@ of the series has the same; each class also has its time margin and whether it f
   not an ARCADE TRIBUTE: sixteen road motorcycles of the 1980s, four each of four, race through very dense traffic on
   TURBO OUTRUN's four sections, as riders filter between the cars of an open road. Its name is an original title in
   the original it is set in, and it borrows that original's racing lines, which it never moves (K, 2026-12-02). Each
-  class is one section, run once with TURBO OUTRUN's margin of 1.35; the player rides one of the four bikes and starts
+  course is one section, run once with TURBO OUTRUN's margin of 1.35; the player rides one of the four bikes and starts
   last, the other fifteen in front of it. The traffic keeps its lanes alone, TURBO OUTRUN's seven lane vehicles at 39.5
   to 40 a kilometre; nothing drives the racing line, chases the player or boosts. The name, the bikes, their numbers and the
   density are for now; it borrows TURBO OUTRUN's picture and title track.
@@ -289,7 +293,7 @@ leaving a series zooms (K, 2026-11-09). Until the main picture is made, the titl
 it.
 
 Behind the main picture the attract demo runs from TITLE until a run starts (K, 2026-11-08): the RACE sessions of the
-product series' classes, each turn's series other than the one before (K, 2026-12-16) and its class, vehicle, color and
+product series' classes, each turn's series other than the one before (K, 2026-12-16) and its class, course, vehicle, color and
 shots drawn anew (K, 2026-11-14), with no HUD and no
 sound, and no fixed text: its one line, on TITLE alone, is a ticker of the series, the course and the machine (K,
 2026-11-14). A turn shows a real RACE of its class and field, its vehicle driven by the player's run driver, filmed like
@@ -318,21 +322,25 @@ A course's and a vehicle's cards are pages to read, packed with what they are ab
 before; 2026-11-12). A course's card says the course alone, its map, length, heights, corners and description, and a
 vehicle's the vehicle alone: each is the same card in every series and in FREE PLAY, and a series' rules, its laps,
 field, traffic and clock, are the series' to say (K, 2026-11-12; [browser](browser.md#card-rows)). A class's card says
-them: its series, course, vehicles, laps where its course has them, where the player starts, its rivals, its traffic
-and its clock, over a picture of its starting grid, the player's place marked; no card shows a record (K, 2026-11-19).
-In a series, SELECT COURSE shows the class's course alone, to confirm (K, 2026-11-19). The cards' design is
+them: its series, its courses, vehicles, laps where its courses have them, where the player starts, its rivals, its
+traffic and its clock, each that its courses differ in saying BY COURSE, over a picture of its first course's starting
+grid, the player's place marked; no card shows a record (K, 2026-11-19 and 2026-12-19). In a series, SELECT COURSE
+shows the class's courses in its order and the player chooses its road among them, a class of one course showing it
+alone, to confirm (K, 2026-11-19 and 2026-12-19); the choice is remembered as the latest course. The cards' design is
 being chosen among styles built into the game, and the other cards' contents follow it ([NEXT](NEXT.md#card-ui)).
 
 RESULT shows the outcome (GOAL or GAME OVER), rank when two or more competitors are ranked, race time, best lap on
 circuits and new records; a TIME ATTACK on a CIRCUIT shows its completed laps and its best lap, with no outcome line
 and no total time. Its RETRY runs the same race again through the PRE-RACE card, CHANGE VEHICLE returns to SELECT
-VEHICLE, SELECT to the course's row (SELECT CLASS in a series, SELECT COURSE in FREE PLAY) and TITLE to TITLE (K,
-2026-11-09). TIME ATTACK shows the class's record at READY; there is no records menu, and a class's record is shown
+VEHICLE, SELECT to the row the run was chosen on (SELECT COURSE for a class of several courses or of any, else
+SELECT CLASS) and TITLE to TITLE (K,
+2026-11-09). TIME ATTACK shows the class's record on its course at READY; there is no records menu, and a class's record is shown
 only inside that class. While a run loads, the frame shows the PRE-RACE card (class, session, course map, laps, field,
 start slot and, in TIME ATTACK, the record); a failed load shows LOAD FAILED with RETRY and BACK. RESULT and the PAUSE
 menu are drawn over the stopped frame, dimmed to half brightness. A URL that names a class or a course starts that run
-directly, for development and tests: `series` and `class`, with `session=race` or `session=attack` (RACE when absent),
-name a class's run, with `course` for a class of any course, and `course` alone names FREE PLAY's SOLO on it.
+directly, for development and tests: `series`, `class` and `course`, with `session=race` or `session=attack` (RACE when
+absent), name a class's run on one of its courses, `course` left out only for a class of one course, and `course` alone
+names FREE PLAY's SOLO on it.
 
 ## 7. Start and finish
 
@@ -444,7 +452,8 @@ The browser keeps one versioned record of settings and records:
 
 - **Settings:** each vehicle's selected color, the three volumes, the car and bike cameras, the car and bike steering
   and the latest selections.
-- **TIME ATTACK records:** one table per class, keyed by the class and the goal reached (a circuit has one). The value
+- **TIME ATTACK records:** one table per class and course, keyed by the class, the course and the goal reached (a
+  circuit has one). The value
   is the best lap on a CIRCUIT and the completion time otherwise, with the record run's gate times (within the record
   lap on a CIRCUIT) and the vehicle it was set with.
 

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "scenario-rules",
   "title": "SCENARIO RULES",
   "description": "A series of the driving scenarios, not delivered.",
@@ -14,7 +14,11 @@
     {
       "id": "tsukuba",
       "title": "TSUKUBA",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 1,
       "vehicles": ["911_TURBO_3_3_1986"],
       "entries": [
@@ -53,7 +57,11 @@
     {
       "id": "traffic",
       "title": "TRAFFIC",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 1,
       "vehicles": ["911_TURBO_3_3_1986"],
       "entries": [
@@ -92,7 +100,11 @@
     {
       "id": "traffic-groups",
       "title": "TRAFFIC GROUPS",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 1,
       "vehicles": ["911_TURBO_3_3_1986"],
       "entries": [

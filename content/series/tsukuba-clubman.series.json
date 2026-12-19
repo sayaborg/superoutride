@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "tsukuba-clubman",
   "title": "TSUKUBA CLUBMAN",
   "description": "A late-'80s club meeting at Tsukuba, where weekend racers learn their craft: production 750s, a Golf GTI cup and a 911 Turbo cup, five laps each, sixteen on the grid.",
@@ -14,7 +14,11 @@
     {
       "id": "production-750",
       "title": "PRODUCTION 750",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 5,
       "vehicles": [
         "VFR750R"
@@ -159,7 +163,11 @@
     {
       "id": "gti-cup",
       "title": "GTI CUP",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 5,
       "vehicles": [
         "GOLF_GTI_16V"
@@ -304,7 +312,11 @@
     {
       "id": "911-cup",
       "title": "911 CUP",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 5,
       "vehicles": [
         "911_TURBO_3_3_1986"

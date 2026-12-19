@@ -178,7 +178,7 @@ const ownEntry = <E extends SeriesEntry>(runClass: { readonly entries: readonly 
  * else the chosen color, else the vehicle's default color. Selection screens show the same color.
  */
 export function runPlayerColor(
-  runClass: Pick<SeriesClass, 'entries' | 'fixedColors'> | null,
+  runClass: { readonly entries: readonly SeriesEntry[]; readonly fixedColors: boolean } | null,
   vehicle: CompiledVehicleDefinition,
   chosen: string | null,
 ): string {
