@@ -13,7 +13,7 @@ import type { Material } from '../shared/road-surface.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { shadingNames } from '../shared/sprite-rules.js';
-import { VERTICAL_RULES } from '../shared/shared-constants.js';
+import { THROWN, VERTICAL_RULES } from '../shared/shared-constants.js';
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { faceHeight, layBoardCourse, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-course.js';
@@ -75,7 +75,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 27;
+export const BIG_RUN_CONVERSION_VERSION = 28;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -307,10 +307,11 @@ export function bigRunCourses(set: RomSet) {
       shadows: o.shadow,
     };
   };
-  // An object's body (K, 2026-12-12: the original's two tables): a fixed object, where one of its descriptor's states
-  // stops the car (`hitEffects`); one that only slows or shakes it, which the original's car drives through, is passable
-  // and has none (K, 2026-11-13). Its body is its box across at its picture's scale from its picture's left edge, where
-  // the car's point reaches its box down at its height and the program meets it on the road the course takes there.
+  // An object's body (K, 2026-12-12: the original's two tables), where one of its descriptor's states stops the car or
+  // slows it to a stop (`hitEffects`): fixed where one stops it, else one that breaks (`slows`, K 2026-12-19); one that
+  // only shakes it, which the original's car drives through, is passable and has none (K, 2026-11-13). Its body is its
+  // box across at its picture's scale from its picture's left edge, where the car's point reaches its box down at its
+  // height and the program meets it on the road the course takes there.
   type Unmet = 'no-states' | 'passable' | 'no-width' | 'above-car' | 'road-2';
   const bodyOf = (
     o: BigRunObject,
@@ -319,7 +320,7 @@ export function bigRunCourses(set: RomSet) {
   ): { body: { across: number; width: number }[] | null; unmet?: Unmet } => {
     const hit = hitOf(o.descriptor);
     if (!hit || hit.states.every((s) => s === 0)) return { body: null, unmet: 'no-states' };
-    if (!hit.states.some((s) => s && effectOf(s) === 'stop')) return { body: null, unmet: 'passable' };
+    if (!hit.states.some((s) => s && effectOf(s) === 'stop') && !slows(o)) return { body: null, unmet: 'passable' };
     const [left, width] = hit.across;
     if (width === 0) return { body: null, unmet: 'no-width' };
     const d = bigRunDescriptor(main, o.descriptor);
@@ -379,12 +380,37 @@ export function bigRunCourses(set: RomSet) {
         shadows: true,
       };
     });
+  // An object whose states slow the car to a stop but none stops it breaks where the car meets it, as what breaks
+  // does (K, 2026-12-19: the original's car only slows, its picture whole).
+  const slows = (o: BigRunObject) => {
+    const states = hitOf(o.descriptor)?.states ?? [];
+    return (
+      !o.face && states.some((s) => s && effectOf(s) === 'slow') && !states.some((s) => s && effectOf(s) === 'stop')
+    );
+  };
   const breaks = (o: BigRunObject) => !o.face && drawing(o) === 'breaks';
+  // What breaks weighs as its box's face, metres across times up (its picture's where its box is 0 wide or high), at
+  // one density: the one at which what the program breaks weighs, at its faces' median, the originals' mass (`THROWN`).
+  const boxFace = (o: BigRunObject) => {
+    const hit = hitOf(o.descriptor);
+    const [across, down] = [hit?.across[1] ?? 0, hit?.down[1] ?? 0];
+    const width = across > 0 ? across * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
+    const height = down > 0 ? down * spritePixelUnits(main) * scalesOf(o).down * upOf(o) : drawnUnits(o) * upOf(o);
+    return width * height;
+  };
+  const brokenFaces = laid
+    .flat()
+    .filter(breaks)
+    .map(boxFace)
+    .sort((a, b) => a - b);
+  if (!brokenFaces.length) throw new Error('BIG RUN breaks none of its objects to weigh what breaks by');
+  const density = THROWN.massKilograms / brokenFaces[Math.floor(brokenFaces.length / 2)]!;
+  const massOf = (o: BigRunObject) => round1(density * boxFace(o));
   // The boards of what breaks: every object drawing one gives its pieces its palette, as it gives the board.
   const breaking = new Set(
     laid
       .flat()
-      .filter(breaks)
+      .filter((o) => breaks(o) || slows(o))
       .map((o) => boardOf(o).name),
   );
   for (const { stage } of stages) {
@@ -453,6 +479,7 @@ export function bigRunCourses(set: RomSet) {
     const unmet = new Map<string, number>();
     let atOwnHeight = 0,
       broken = 0,
+      slowing = 0,
       started = 0;
     // Its pictures between the roads' heights as placed, hanging and standing, and where one is held at its most.
     const [hanging, standing, capped]: [number[], number[], number[]] = [[], [], []];
@@ -591,6 +618,7 @@ export function bigRunCourses(set: RomSet) {
               groundOffset: lift + rise,
               body: width,
               knocked: thrown.map((piece) => ({ airborne: piece, landed: piece })),
+              mass: massOf(o),
             };
           }
           if (drawing(o) === 'moves') {
@@ -612,6 +640,22 @@ export function bigRunCourses(set: RomSet) {
           }
           const { body, unmet: why } = bodyOf(o, stage, takes!(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
+          if (body && slows(o)) {
+            // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks,
+            // a movable body on its lateral, as wide as its box across, flying as the six pieces what breaks throws.
+            const [{ width }] = body as [{ across: number; width: number }];
+            slowing++;
+            return {
+              s: station(p),
+              image: board.name,
+              palette,
+              lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
+              groundOffset: lift + rise,
+              body: width,
+              knocked: pieceBoards(o).map(({ name: piece }) => ({ airborne: piece, landed: piece })),
+              mass: massOf(o),
+            };
+          }
           return {
             s: station(p),
             image: board.name,
@@ -666,6 +710,7 @@ export function bigRunCourses(set: RomSet) {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
         broken,
+        slowing,
         started,
         unmet: Object.fromEntries([...unmet].sort()),
         atOwnHeight,

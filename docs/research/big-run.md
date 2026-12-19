@@ -255,4 +255,5 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   their six states 0), 3,948 only shake, 3,284 slow, 751 stop at each of their states and 2,379 stop by how and how fast
   they are met. STARTING RUN's column 0x558 (box 3, 72, 0, 156; states 20, 20, 20, 19, 19, 19) slows the car, and
   SPECIAL STAGE 2's rocks 0x1E3C (box 12, 96, 8, 36; the same states), across its road from 229,200 with gaps
-  narrower than the car, slow it as it drives through them.
+  narrower than the car, slow it as it drives through them. None of what slows the car breaks: its picture stays whole
+  and no piece is thrown (here it breaks, K 2026-12-19, [What the car meets](../big-run-road-data.md#its-conversion)).

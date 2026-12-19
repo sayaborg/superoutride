@@ -350,6 +350,10 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
   STARTING RUN's town's entries 1 to 24 to day from 15,000 and its shimmer over road 1's entry 31, each a step a round
   at 200 km/h; each stage's entries 31 to 36 loaded whole (14 pens, six entries) where entry 31's 12 pens alone were.
   Conversion version 21.
+- BX-8, done: an object that slows the car to a stop but does not stop it (its rocks, stone arches and cliffs) breaks
+  where the car meets it as what the program breaks does (K, 2026-12-19); what breaks weighs as its box's face, at the
+  density at which the median of what the program breaks weighs `THROWN`'s 40 kg. Conversion version 28; racing lines
+  solved again.
 
 What remains is K's DEV check: STARTING RUN's bridge about 2.6 km from its start and SPECIAL STAGE 4's green start
 (BX-6); STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
