@@ -34,7 +34,8 @@
     "racing-validation": "node --import tsx tools/build/racing-validation.ts",
     "road-bike-pictures": "node --import tsx tools/build/road-bike-pictures.ts",
     "road-bike-validation": "node --import tsx tools/build/road-bike-validation.ts",
-    "chase-turbo-validation": "node --import tsx tools/build/chase-turbo-validation.ts"
+    "chase-turbo-validation": "node --import tsx tools/build/chase-turbo-validation.ts",
+    "drift-evaluation": "node --import tsx tools/course/drift-evaluation.ts"
   },
   "devDependencies": {
     "@types/node": "24.13.6",
