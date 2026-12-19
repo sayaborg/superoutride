@@ -101,6 +101,7 @@ export function createPresentVehicle(
       speed: 0,
       heading: 0,
       target: 0,
+      path: (s: number) => (present.driving ? present.driving.target(s) : present.sighting.l),
       driver: null,
       standing: false,
     },

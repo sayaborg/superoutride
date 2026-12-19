@@ -163,6 +163,7 @@ export function createCourseRace(options: {
     at: 0,
     length: 0,
     clearing: false,
+    beside: null,
     alongside: new Map(),
   });
   const takeLine = (intent: LaneIntent, s: number, l: number, offset = lineOffset()) => {
@@ -170,7 +171,7 @@ export function createCourseRace(options: {
     intent.lane = LINE;
     intent.at = s;
     intent.offset = () => from;
-    Object.assign(offset, { from, to: from, at: s, length: 0, clearing: false });
+    Object.assign(offset, { from, to: from, at: s, length: 0, clearing: false, beside: null });
     offset.alongside.clear();
     return offset;
   };
