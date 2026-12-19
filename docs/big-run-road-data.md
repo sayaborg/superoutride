@@ -256,13 +256,18 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
 - **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12; [research](research/big-run.md#what-the-car-meets)):
   its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to 0x493C). An object is fixed, with a body, where one
   of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,
-  29, 32, 34 and 36). One whose states only slow the car (closing its throttle: 9, 12, 19 to 21, 30, 31 and 33) or
-  shake it at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has no
-  body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0; the conversion keeps each
-  descriptor's states (`bigRunHits`, `hitEffects`) for the stage that makes objects slowing (K, 2026-11-09). One that
-  breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable body on its lateral instead, as wide as
-  its box across (its picture's where its box is 0 wide), of the originals' mass and elevation (`THROWN`, [Shared
-  constants](original-road-data.md#shared-constants)), whatever its states: a hit breaks it into the six pieces its
+  29, 32, 34 and 36). One whose states slow the car to a stop but none stops it (closing its throttle, its target speed
+  0: 9, 12, 19 to 21, 30, 31 and 33; its rocks, stone arches and cliffs) breaks where the car meets it, as what its
+  program breaks does (K, 2026-12-19): a movable body on its lateral as wide as its box across, thrown as the six pieces below.
+  The original breaks none of them: its car only slows to a stop, the picture whole; a solid body would close SPECIAL
+  STAGE 2's road where its rocks 0x1E3C stand across it with gaps narrower than the car. One whose states only shake
+  the car at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has
+  no body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0 and a picture between the
+  roads that only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable
+  body on its lateral, as wide as its box across (its picture's where its box is 0 wide), whatever its states. What
+  breaks weighs as its box's face (its box across times its box down, metres, its picture's where its box is 0), at
+  the one density at which the median face of what the program breaks weighs the originals' mass (`THROWN`, [Shared
+  constants](original-road-data.md#shared-constants)), thrown at its elevation: a hit breaks it into the six pieces its
   program throws (`bigRunPieces`, M 0xAE3A to 0xAEE6: `moveq #5`; piece k drawn once it lies by the table at 0x113B4's
   k-th word, bytes into the descriptors at 0x129798, at its own size, in its object's palette entry, its pen 0 a shadow,
   M 0x11336 to 0x1137C), each piece's picture named by its object's board (`-piece1` to `-piece6`), so that it takes its
@@ -275,9 +280,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   distance; met below the box's bottom and less than 0x24 screen pixels above its top, at the object's height), or where
   the program does not meet it on the road the course takes: with priority 0x300, or descriptor 0xFA8, while the car is
   on road 2. Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
-  roads (below) is met as its box across says. Bodies: STARTING RUN 276, SPECIAL STAGE 1 253, SPECIAL STAGE 2 163,
-  SPECIAL STAGE 3 221, SPECIAL STAGE 4 746, VICTORY RUN 328; the conversion's report counts the others by why
-  (`objects.unmet`).
+  roads (below) is met as its box across says. Fixed bodies: STARTING RUN 320, SPECIAL STAGE 1 372, SPECIAL STAGE 2
+  230, SPECIAL STAGE 3 229, SPECIAL STAGE 4 789, VICTORY RUN 441; what slows the car and breaks (`objects.slowing`):
+  309, 511, 624, 1,118, 291 and 129; the conversion's report counts the others by why (`objects.unmet`).
 - **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
   STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
   stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen

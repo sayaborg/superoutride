@@ -41,7 +41,7 @@ export const micrometre = (value: number) =>
  * `groundOffset` up, to the micrometre, its body one part `body` metres across on its lateral, its parts (each its
  * middle `across` metres right of its lateral and its width) or none (null), shown on every route. A thing its
  * original throws or breaks when hit (`knocked`, its pieces' pictures) has a movable body, one part on its lateral, of
- * the originals' mass and elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
+ * the originals' mass (or `mass`, kilograms) and elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
  * far, metres, and at what speeds along, across to the right and up, m/s, and where it walks across, `between` the
  * two laterals it turns back at, metres right of where it stood) starts by itself.
  */
@@ -53,6 +53,7 @@ export const spriteElement = (sprite: {
   readonly groundOffset: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
   readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
+  readonly mass?: number;
   readonly near?: {
     readonly meters: number;
     readonly along: number;
@@ -77,7 +78,7 @@ export const spriteElement = (sprite: {
           width: micrometre(part.width),
           movable: sprite.knocked
             ? {
-                mass: THROWN.massKilograms,
+                mass: sprite.mass ?? THROWN.massKilograms,
                 launchDegrees: THROWN.launchDegrees,
                 near: sprite.near
                   ? {
