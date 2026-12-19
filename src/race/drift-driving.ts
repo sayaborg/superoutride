@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 3,
+  version: 4,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -36,6 +36,13 @@ export const DRIFT_DRIVER = Object.freeze({
   /** Seconds of speed plus the metres: how far ahead it reads the plan's least speed. */
   planSeconds: 1.2,
   planMetres: 10,
+  /**
+   * The lateral acceleration a drift is planned at over the tires' sliding force's: it comes into its corner faster
+   * than a steady drift there holds, so the rear steps out on entry and the angle scrubs the speed.
+   */
+  entryOver: 1.15,
+  /** Seconds of speed, at least `lookMetres`: how far ahead a drift reads the corner it opens on. */
+  entrySeconds: 1,
   /** A drift starts within `enterOver` of the speeds at hand, or once already sliding `startAngle`. */
   enterOver: 1.08,
   startAngle: 12 * DEGREE,
@@ -97,7 +104,7 @@ export interface DriftGear {
 
 /**
  * A drift driver's values from its vehicle's model: its rear tire's sliding ratio, which its plan drifts the corners
- * on; the gears a drift runs in, every gear, lowest first (the handbrake starts a drift where the drive alone does not
+ * on; the gears a drift runs in, every gear but the top, lowest first (the handbrake starts a drift where the drive alone does not
  * spin the rear wheels loose); the engine speeds between which its
  * throttle closes, so that the spinning driven wheels keep the engine off the fuel cut, open to the redline and closed
  * where the cut clears; its rear axle's distance behind the centre of mass; and, on unit grip, the least lateral force
@@ -137,7 +144,7 @@ export function compileDriftDriving(model: VehicleModel): DriftDriving {
   );
   return Object.freeze({
     slidingRatio: tires.rear.slidingRatio,
-    gears: Object.freeze(gears),
+    gears: Object.freeze(gears.slice(0, -1)),
     redline: powertrain.redlineRpm,
     closed: powertrain.redlineRpm * model.powertrain.fuelCutClearRedlineRatio,
     rearAxle: compiledVehicle.rearAxle,
@@ -274,6 +281,22 @@ function strongestAhead(plan: DriftPlanRead, reach: number, sign = 0) {
   return best;
 }
 
+/** The drift speed (m/s) of the tightest segment of sign `sign` the plan drifts within `reach` metres; Infinity where none. */
+function tightestDrift(plan: DriftPlanRead, reach: number, sign: number) {
+  let best = 0,
+    drift = Infinity;
+  for (let j = 1; j < plan.count && plan.distances[j - 1]! <= reach; j++) {
+    const i = plan.segmentCells[j]!;
+    const k = plan.curvatures[i]!;
+    if (plan.driftGears[j] === 0 || Math.sign(k) !== sign) continue;
+    if (Math.abs(k) > Math.abs(best)) {
+      best = k;
+      drift = Math.sqrt(plan.cornering.drifts[i]!);
+    }
+  }
+  return drift;
+}
+
 /** The gear the plan drifts the strongest corner of sign `sign` within `reach` metres in; 0 where none. */
 function gearAhead(plan: DriftPlanRead, reach: number, sign: number) {
   let best = 0,
@@ -373,7 +396,9 @@ export function driftDrivingInput(
   const grip = () => {
     // While it grips the steering damps the sideslip's rate.
     input.steering = clamp(input.steering - D.gripDamping * sideslipRate, -1, 1);
-    input.throttle = Math.min(+input.throttle, state.throttleCap);
+    // It lifts while it slides past `startAngle` either way, so a slide it does not drift dies away.
+    const lift = clamp(2 - Math.abs(sideslip) / D.startAngle, 0, 1);
+    input.throttle = Math.min(+input.throttle, state.throttleCap, lift);
     // Before a drifted corner the gear it drifts in, once reached, is held through the braking, below the redline.
     input.holdGear =
       car.powertrain.engineRpm < drift.redline &&
@@ -395,18 +420,20 @@ export function driftDrivingInput(
   // A given-up corner stays given up until it ends.
   if (state.givenUp !== 0 && strongestAhead(plan, reach, state.givenUp) === 0) state.givenUp = 0;
   if (state.side === 0) {
-    // A drift starts in the gear the plan drifts the corner at hand in, once the automatic has selected it, where the
-    // speed reaches the drift's on the curvature at hand, so that the rear tire nears its sliding force, and is no faster
-    // than the least speed ahead; or once the vehicle already slides.
-    const k = strongestAhead(plan, reach);
+    // A drift starts in the gear the plan drifts the corner `entrySeconds` ahead in, once the automatic has selected it,
+    // not while sliding the other way, where the speed reaches the drift's at that corner's tightest, so that the rear
+    // tire nears its sliding force; or once the vehicle already slides its way.
+    const entry = Math.max(D.lookMetres, speed * D.entrySeconds);
+    const k = strongestAhead(plan, entry);
     const side = Math.sign(k);
-    const gear = gearAhead(plan, reach, side);
+    const gear = gearAhead(plan, entry, side);
     if (
       k !== 0 &&
       side !== state.givenUp &&
       car.tires.rear.load > 0 &&
       car.powertrain.gear === gear &&
-      ((speed * D.enterOver >= nearDrift && speed <= leastSpeed * D.enterOver) || side * sideslip > D.startAngle)
+      side * sideslip > -D.startAngle &&
+      (speed * D.enterOver >= tightestDrift(plan, entry, side) || side * sideslip > D.startAngle)
     )
       enter(side, gear);
     else return grip();
@@ -470,12 +497,13 @@ export function driftDrivingInput(
   const unbounded = steady + D.throttleGain * error - D.throttleDamping * towardRate + state.throttleIntegral;
   let throttle = clamp(unbounded, 0, 1);
   let brake = 0;
-  // While the angle builds, within the scrub's speed, the throttle alone acts, full: it spins the rear tire loose.
-  const initiating = !state.leaving && toward < D.startAngle && speed <= target * D.capOver;
+  // While the angle builds, within the scrub's speed or under the handbrake, the throttle alone acts, full.
+  // It opens with the handbrake, the clutch open and the engine revving, however fast it comes in: the braked rear
+  // wheels let the rear step out and scrub the speed, then the clutch's bite and the throttle hold it.
+  const kicking = !state.leaving && toward < D.startAngle;
+  const pull = kicking && state.seconds < D.pullSeconds;
+  const initiating = kicking && (pull || speed <= target * D.capOver);
   if (initiating) throttle = 1;
-  // It opens with the handbrake, the clutch open and the engine revving: the braked rear wheels let the rear step out,
-  // then the clutch's bite and the throttle hold it.
-  const pull = initiating && state.seconds < D.pullSeconds;
   if (!initiating && speed > target * D.capOver) {
     // Too fast for the plan here: scrub with the angle, and brake while the angle allows.
     throttle = Math.min(throttle, D.cappedThrottle);

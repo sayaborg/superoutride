@@ -157,8 +157,9 @@ steering path and reach), hand it the vehicle ahead as an end of its plan, and k
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
-same vehicle state and observations, and with every field added to or removed from the record. It is 3: a gear drifts up to its
-rolling speed at the engine's peak torque, held through the braking before its corner (DT-7's 1 was never merged). No reference run drives the drift style. Its values are author values, each one's meaning written beside
+same vehicle state and observations, and with every field added to or removed from the record. It is 4: a gear but the top drifts
+up to its rolling speed at the engine's peak torque, held through the braking before its corner, and a drift comes in
+hot, `entryOver` over a steady drift's lateral acceleration (DT-7's 1 was never merged). No reference run drives the drift style. Its values are author values, each one's meaning written beside
 it.
 
 `PLANNED_DRIVER.version` identifies the driving rule: the record's values and the law that reads them. It rises by one
