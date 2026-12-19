@@ -155,12 +155,13 @@ export function compileFrontEndSelection(
         '/series',
         `Series ${compiled.id} is not listed`,
       );
+    // A DEV series shows its document's own image, whatever its ID.
     const dev = series.series
-      .filter((s) => s.dev && pictures.get(s.id))
+      .filter((s) => s.dev)
       .map((s) =>
         Object.freeze({
           id: s.id,
-          picture: pictures.get(s.id)!,
+          picture: s.image,
           series: s,
           titleTrack: s.music.title,
           name: s.title,
