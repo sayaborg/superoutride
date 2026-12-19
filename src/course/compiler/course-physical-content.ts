@@ -1,4 +1,4 @@
-import { Profile, ProfilePolyline } from '../geometry/profile.js';
+import { Profile } from '../geometry/profile.js';
 import type { SectionDocument, CoursePosition } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { requireCourse } from '../course-diagnostics.js';
@@ -57,7 +57,6 @@ export function compileCoursePhysicalContent(
       );
   }
   const height = Object.freeze(new Profile(length, nodes));
-  const renderHeight = Object.freeze(new ProfilePolyline(height));
   const weather = compileCourseWeather(source, length, resolve, path);
-  return Object.freeze({ height, renderHeight, weather });
+  return Object.freeze({ height, weather });
 }

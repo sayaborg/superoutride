@@ -30,14 +30,14 @@ const road = {
     },
     forwardEnd: (start, end) => end,
   },
-  height: { sample: (s, out = { y: 0, grade: 0 }) => Object.assign(out, { y: 0, grade: 0 }) },
-};
-road.renderHeight = {
-  vertices: [
-    { s: -1000, y: 0 },
-    { s: 1000, y: 0 },
-  ],
-  sample: road.height.sample,
+  height: {
+    knots: [
+      { s: -1000, y: 0, curveLength: 0 },
+      { s: 1000, y: 0, curveLength: 0 },
+    ],
+    sample: () => 0,
+    sampleDifferential: (s, out = { y: 0, dYdS: 0 }) => Object.assign(out, { y: 0, dYdS: 0 }),
+  },
 };
 // The player's camera behind a body at rest at station `s`, lateral `l`, turned `theta` from the road.
 const camera = (s, l, theta) =>
@@ -63,7 +63,7 @@ const lines = (view) =>
     screenHeight: 240,
     dMin: 1,
     dMax: 200,
-    height: road.renderHeight,
+    height: road.height,
   }).lines;
 
 // A 32 × 60 texel picture anchored in its middle; texels `marked` opaque, the rest transparent.

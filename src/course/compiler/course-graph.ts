@@ -1,6 +1,6 @@
 import type { StripGround } from '../strip-ground.js';
 import type { SectionPlanCoordinateReader } from '../geometry/plan-coordinate.js';
-import type { ProfileReader, ProfilePolylineReader } from '../geometry/profile.js';
+import type { ProfileReader } from '../geometry/profile.js';
 import type { PlanarPose, PlanarTransform } from '../../core/planar-transform.js';
 import type { CourseAppearance } from '../course-appearance.js';
 import type { CompiledPlanSegment } from '../course-geometry.js';
@@ -37,7 +37,6 @@ export interface CompiledSection {
   /** The cross-section's lanes and medians. */
   readonly lanes: CompiledLanes;
   readonly height: ProfileReader;
-  readonly renderHeight: ProfilePolylineReader;
   /** The weather stretches, in order and apart; clear between them. */
   readonly weather: readonly CourseWeather[];
   readonly material: StripMaterial;

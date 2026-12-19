@@ -624,7 +624,7 @@ owns the common table shape and allocation-free binary readers.
 
 Profile Knots resolve on the same ruler, increase strictly and include exactly zero and L.
 `curveLength` is nonnegative in metres; endpoint lengths are zero and adjacent curves do not overlap.
-[Architecture](architecture.md#height-and-projection) defines the analytic profile and the polyline used only for ground-row generation.
+[Architecture](architecture.md#height-and-projection) defines the analytic profile, which the ground rows solve.
 
 Strips reference surface materials by ID. [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)
 owns the Surface Material format and the material catalog, the only set of material IDs.
