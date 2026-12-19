@@ -13,12 +13,9 @@ import { CONDUCT, pathOffsetAt, type LaneIntent } from '../../src/race/lane-foll
  * centre as the race carries a driver's lane along the Route (`createCourseLaneField`'s `carry` and `targetL`: across
  * each seam the lane continues), at each fork taking the first exit as the course map does; where its lane ends ahead
  * (narrower than the car, or a seam it does not continue across) it moves to the lane beside it that continues, as a
- * driver's path offset moves, by a cosine blend; having no driver, and so no lateral limit, over
- * `max(CONDUCT.blendLeast, speed · BLEND_SECONDS)`.
+ * driver's path offset moves, by a cosine blend over `max(CONDUCT.blendLeast, speed · CONDUCT.blendSeconds)`.
  */
 
-/** Seconds of the car's speed a move to another lane blends over, at least `CONDUCT.blendLeast` metres. */
-const BLEND_SECONDS = 1.5;
 /** Metres: the car's width; a lane narrower than it ends for it. */
 export const CAR_WIDTH = 1.8;
 /** Metres along the road over which the car's heading is read from its lateral's change. */
@@ -109,7 +106,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
      * the Route has ended.
      */
     advance(car: Car, distance: number, speed: number): boolean {
-      const length = Math.max(CONDUCT.blendLeast, speed * BLEND_SECONDS);
+      const length = Math.max(CONDUCT.blendLeast, speed * CONDUCT.blendSeconds);
       const next = car.s + distance;
       extend(next + length);
       const terminal = route.terminal;
