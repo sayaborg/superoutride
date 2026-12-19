@@ -2,8 +2,8 @@ import { expandRgb555Pixels, halveRgb555, rgba, rgbaToRgb555 } from '../../src/i
 import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../../src/image/sprite.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame, pixelsPerMeterAtDepth } from '../../src/view/display-scale.js';
-import { drawScaledSprite } from '../../src/view/sprite.js';
-import { createPlacedShadow, placeShadow, shadowRowSpans } from '../../src/view/sprite-shadow.js';
+import { drawScaledSprite, spriteSizeAt } from '../../src/view/sprite.js';
+import { groundShadowSpans, layOnGround, type GroundFrame } from '../../src/view/ground-pictures.js';
 import { make } from '../browser-shared/dom.js';
 
 /** The depths a preview offers, in metres. */
@@ -57,8 +57,8 @@ const SKY = rgbaToRgb555(rgba(28, 42, 54));
 /**
  * A picture standing on flat road at four scales: each in its own logical frame at the depth where the product draws it
  * at `40 / 2^k` pixels per metre (k from 0 to 3), its base point in the middle. The picture is drawn by the product's
- * sprite drawing and its shadow cast as the renderer casts it (`placeShadow` on the flat ground's rows, the rows' spans
- * from `shadowRowSpans` at half brightness).
+ * sprite drawing and its shadow laid on the flat road as the renderer lays it (`layOnGround`, each ground row's spans
+ * from `groundShadowSpans` at half brightness).
  */
 export function createRoadPreview() {
   const frames = [0, 1, 2, 3].map(() => {
@@ -79,7 +79,8 @@ export function createRoadPreview() {
     }),
   );
   const { focalLength, horizonRow, height } = CAMERA_DEFINITION;
-  const shadow = createPlacedShadow();
+  const shadows: GroundFrame[] = [],
+    pool: GroundFrame[] = [];
   const spans: number[] = [];
   // The picture asked for, the one last drawn, and whether the frames are on the screen.
   type Wanted = { readonly asset: CourseImage; readonly palette: string };
@@ -108,16 +109,32 @@ export function createRoadPreview() {
       const ppm = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** k;
       const depth = focalLength / ppm,
         anchorRow = horizonRow + (focalLength * height) / depth;
-      // The flat ground's rows below the horizon, far to near.
+      // The flat ground's rows below the horizon, far to near, with the camera at station 0: each row's station at its
+      // centre and its ground's points one metre each side of the middle.
       const rows = Array.from({ length: surface.height - horizonRow - 1 }, (_, i) => {
-        const y = horizonRow + 1 + i;
-        return { y, d: (focalLength * height) / (y - horizonRow), away: false };
+        const y = horizonRow + 1 + i,
+          d = (focalLength * height) / (y + 0.5 - horizonRow);
+        return {
+          y,
+          s: d,
+          xGroundL: surface.width / 2 - focalLength / d,
+          xGroundR: surface.width / 2 + focalLength / d,
+        };
       });
       surface.clear(SKY);
       for (const row of rows) surface.pixels.fill(ROAD, row.y * surface.width, (row.y + 1) * surface.width);
-      if (placeShadow(colored, surface.width / 2, anchorRow, ppm, depth, rows, shadow))
+      shadows.length = 0;
+      layOnGround(
+        { sRender: depth, asset: colored, shadow: { s: depth, l: 0 } },
+        [],
+        shadows,
+        pool,
+        0,
+        spriteSizeAt(colored, ppm),
+      );
+      if (shadows.length)
         for (const row of rows) {
-          shadowRowSpans(row, [shadow], surface.width, spans);
+          groundShadowSpans(row, shadows, surface.width, spans, 1);
           for (let i = 0; i < spans.length; i += 2)
             for (let x = spans[i]!; x < spans[i + 1]!; x++) {
               const at = row.y * surface.width + x;

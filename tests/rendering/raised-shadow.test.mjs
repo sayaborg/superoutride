@@ -6,7 +6,7 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseRouteVisualReaders } from '../../src/view/course-route-visual-readers.js';
 
-test("a placed picture's shadow keeps its raise on the route: the height its base point stands above its shadow", async () => {
+test("a placed picture's shadow lies at its base point's place on the route, its raise kept", async () => {
   const content = await readDeliveredContent();
   const course = await loadDeliveredCourse(content, 'cisco-heat-stage-1', await loadSurfaceMaterials(content));
   const builder = createCourseRoute(course.entry);
@@ -14,7 +14,8 @@ test("a placed picture's shadow keeps its raise on the route: the height its bas
   const sprites = createCourseRouteVisualReaders(builder.route)
     .read()
     .worldSprites.filter((sprite) => sprite.shadow);
-  for (const { name, y, shadow } of sprites) assert.ok(Math.abs(y - shadow.y - shadow.raise) < 1e-9, name);
+  for (const { name, sRender, l, shadow } of sprites)
+    assert.ok(Math.abs(shadow.s - sRender) < 1e-9 && Math.abs(shadow.l - l) < 1e-9, name);
   // Raised and sunk pictures both, each moved by the light as far as it stands off the ground.
   assert.ok(sprites.some((sprite) => sprite.shadow.raise > 0));
   assert.ok(sprites.some((sprite) => sprite.shadow.raise < 0));

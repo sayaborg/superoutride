@@ -232,6 +232,7 @@ export function reverseCourseView(view: CourseView): CourseView {
       ...sprite,
       sRender: -sprite.sRender,
       ...(sprite.l !== undefined && { l: -sprite.l }),
+      ...(sprite.shadow && { shadow: { ...sprite.shadow, s: -sprite.shadow.s, l: -sprite.shadow.l } }),
       ...(sprite.heading !== undefined && { heading: wrapAngle(sprite.heading + Math.PI) }),
       asset: oriented ? sprite.asset : turned(sprite.asset.lies ? sprite.asset : halfBright(sprite.asset)),
     }),
