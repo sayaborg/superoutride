@@ -227,6 +227,24 @@ export function createLaneFollowing(
   // footprints overlap lengthwise, judged where `other` will be: in the frame moving with it at the two speeds now, the
   // path is level with its footprint where the distance gone times `1 − v_a / v` lies within the footprints' overlap.
   // Beyond the traced distance the path is the lane's centre there.
+  // The distances along the driver `self`'s way over which it is level with `other`, judged in the frame moving with
+  // it at the two speeds now: closing on it, from the distance the gap now closes in to the one it is passed in; no
+  // faster than it, from now while already level until it has fallen back past it (Infinity at equal speeds). Null
+  // when it is never level.
+  const level = (self: VehicleSighting, other: VehicleSighting): readonly [number, number] | null => {
+    const halfLengths = (self.length + other.length) / 2;
+    const onset = other.s - self.s - halfLengths;
+    const v = self.speed,
+      va = Math.max(0, other.speed);
+    if (va === 0 || va < v) {
+      const k = va === 0 ? 1 : v / (v - va);
+      return [onset * k, (onset + 2 * halfLengths) * k];
+    }
+    if (onset >= 0) return null;
+    return [0, va > v ? Math.max(0, (onset * v) / (v - va)) : Infinity];
+  };
+  // Whether `traced` keeps nearer than half the two widths to `other` side to side anywhere over the stations where they
+  // are level. Beyond the traced distance the path is the lane's centre there.
   const meets = (
     traced: ReturnType<typeof createSteeringPath>,
     self: VehicleSighting,
@@ -234,28 +252,40 @@ export function createLaneFollowing(
     lane: number,
     other: VehicleSighting,
   ) => {
-    const halfWidths = (self.width + other.width) / 2,
-      halfLengths = (self.length + other.length) / 2;
-    const onset = other.s - self.s - halfLengths;
-    const v = self.speed,
-      va = Math.max(0, other.speed);
-    let near: number, far: number;
-    if (va === 0 || va < v) {
-      // Closing on it: level from the distance the gap now closes in to the one it is passed in.
-      const k = va === 0 ? 1 : v / (v - va);
-      near = onset * k;
-      far = (onset + 2 * halfLengths) * k;
-    } else {
-      // No faster than it: level only while already level, until the driver has fallen back past it.
-      if (onset >= 0) return false;
-      near = 0;
-      far = va > v ? Math.max(0, (onset * v) / (v - va)) : Infinity;
-    }
+    const halfWidths = (self.width + other.width) / 2;
+    const span = level(self, other);
+    if (span === null) return false;
+    const [near, far] = span;
     // Beyond the traced distance, the lane's centre where they are level (now, when that is never reached).
     const beyond = (x: number) => centre(intent, lane, Number.isFinite(x) ? Math.min(self.s + x, window.end) : other.s);
     const a = (steeringPathLateral(traced, near) ?? beyond(near)) - other.l;
     const b = (steeringPathLateral(traced, far) ?? beyond(far)) - other.l;
     return Math.abs(a) < halfWidths || Math.abs(b) < halfWidths || a * b < 0;
+  };
+  /*
+   * Whether the side `beside` of a vehicle keeps its room from that vehicle's path all the while the driver `self` is
+   * level with it, within the road's edge margin `margin` inside `edges` from the line `line`: where the edge holds it
+   * nearer, that side is shut. Over equal speeds the while ends at the driver's steering reach.
+   */
+  const SIDE_SAMPLES = 8;
+  const sideHolds = (
+    self: VehicleSighting,
+    beside: Beside,
+    line: (s: number) => number,
+    edges: (s: number) => { readonly left: number; readonly right: number },
+    margin: number,
+  ) => {
+    const span = level(self, beside.vehicle);
+    if (span === null) return true;
+    const near = Math.max(0, span[0]);
+    const far = Math.max(near, Math.min(span[1], near + termsOf(self).steeringReach(self.speed)));
+    for (let i = 0; i <= SIDE_SAMPLES; i++) {
+      const s = Math.min(self.s + near + ((far - near) * i) / SIDE_SAMPLES, window.end);
+      const l = line(s);
+      const held = heldLateral(l, besideOffset(beside, line, s), edges(s), margin);
+      if (beside.side * (held - beside.vehicle.path(s)) < beside.room - 1e-6) return false;
+    }
+    return true;
   };
   /*
    * The escape gap behind `other` for the driver `self` in `lane`: the least footprint gap from which its steering path
@@ -526,12 +556,15 @@ export function createLaneFollowing(
       a === b || (!!a && !!b && a.vehicle === b.vehicle && a.side === b.side);
     const has = (value: number, onGround: boolean, beside: Beside | null) =>
       weighed.some((a) => (beside || a.beside ? same(a.beside, beside) : a.value === value && a.ground === onGround));
-    // The current path, beside the vehicle it goes beside while that vehicle is still seen.
-    const current = offset.beside && sightings.includes(offset.beside.vehicle) ? offset.beside : null;
+    const margin = self.width / 2 + edgeClearance;
+    // The current path, beside the vehicle it goes beside while that vehicle is still seen and that side holds.
+    const current =
+      offset.beside && sightings.includes(offset.beside.vehicle) && sideHolds(self, offset.beside, line, edges, margin)
+        ? offset.beside
+        : null;
     if (prior === null && !has(offset.to, offset.clearing, current))
       weighed.push(weigh(self, sightings, options, free, offset.to, current, offset.clearing, null));
     const vehicles = prior === null && !!self.driver?.passes;
-    const margin = self.width / 2 + edgeClearance;
     const sided = new Set<VehicleSighting>();
     // The paths weighed grow as they go: each blocks with its own blocker.
     for (let k = 0; k < weighed.length; k++) {
@@ -551,6 +584,7 @@ export function createLaneFollowing(
         const to = line(blocker.s) + value;
         const { left, right } = (blocker.standing ? ground : edges)(blocker.s);
         if (to < left + margin || to > right - margin || taken(self, sightings, lapLength, to)) continue;
+        if (beside && !sideHolds(self, beside, line, edges, margin)) continue;
         weighed.push(weigh(self, sightings, options, free, value, beside, blocker.standing, blocker));
       }
     }
