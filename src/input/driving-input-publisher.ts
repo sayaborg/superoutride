@@ -11,4 +11,7 @@ export interface DrivingInputPublisher {
   releaseSteering(owner: InputOwner): boolean;
   setPedal(owner: InputOwner, pedal: PedalChannel, request: PedalRequest): boolean;
   releasePedal(owner: InputOwner): boolean;
+  /** The handbrake is pulled while any owner holds it. */
+  holdHandbrake(owner: InputOwner): boolean;
+  releaseHandbrake(owner: InputOwner): boolean;
 }

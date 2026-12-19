@@ -674,10 +674,10 @@ for the racing line.
 
 ## Driving input
 
-Left/right arrows steer, Up or Z accelerates, and Down or X brakes. These are the only keyboard
-controls; DEV selections and manual recovery use DEV buttons. A standard-mapping gamepad steers with the
-left stick X axis or the D-pad, accelerates with RT or A and brakes with LT or B; other gamepad mappings are
-ignored.
+Left/right arrows steer, Up or Z accelerates, Down or X brakes, and Space pulls the handbrake. These are the only
+keyboard controls; DEV selections and manual recovery use DEV buttons. A standard-mapping gamepad steers with the
+left stick X axis or the D-pad, accelerates with RT or A, brakes with LT or B and pulls the handbrake with X; other gamepad mappings are
+ignored. Touch has no handbrake.
 
 `InputManager` is the one driving-input authority. It owns the steering and pedal arbiters, suspension,
 the lifecycle resets and the final sample; the window and document it listens to are passed in. Adapters
@@ -686,13 +686,15 @@ publish through it and keep only their local held state.
 Every publisher is an owner: an object whose identity is its reference and which carries its apply method.
 Each driving key is one `RATE_LIMITED` owner; each touch role's pointer is a `DIRECT` owner created on press.
 Each connected gamepad has one owner per control: the stick X axis, RT and LT are `DIRECT`; D-pad left,
-D-pad right, A and B are `RATE_LIMITED`. Owners of one gamepad arbitrate like any others.
+D-pad right, A, B and X are `RATE_LIMITED`. Owners of one gamepad arbitrate like any others.
 An owner publishes with `set` and ends its publication with `release`; an owner that sets zero remains held
 as a neutral authority. Keys set on keydown and release on keyup. The pedal arbiter's winner is the most
 recently activated held owner: a held owner keeps its activation order when it sets again, a new owner takes
 the next order, and releasing the winner reveals the next-most-recent held owner. Steering follows the latest
 owner to set; releasing it returns to neutral and never revives a superseded owner. Boolean pedal requests
-and numeric requests in `[0,1]` have the same canonical meaning.
+and numeric requests in `[0,1]` have the same canonical meaning. The handbrake stands beside the pedals: it is pulled
+while any owner holds it (`holdHandbrake` to `releaseHandbrake`), whatever the pedals' winner, and a reset or
+suspension lets it go. The HUD shows the gear red while the handbrake opens the clutch.
 
 Each fixed step, `sample()` takes the step's gamepad reading and then builds one `DrivingInput` from the
 arbiters: each apply method is the winning owner's, or `RATE_LIMITED` without an owner. The latest final

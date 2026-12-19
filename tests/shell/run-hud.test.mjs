@@ -41,7 +41,7 @@ function facts(race = {}) {
       form: 'car',
       frontSteerAngle: 0,
       tires: { front: tires, rear: tires },
-      control: { steering: 0, throttle: 1, brake: 0, frontBrakeApplied: 1, rearBrakeApplied: 1 },
+      control: { steering: 0, throttle: 1, brake: 0, handbrake: false, frontBrakeApplied: 1, rearBrakeApplied: 1 },
       powertrain: { gear: 3, shiftSeconds: null, effectiveOpening: 1, engineRpm: 5000, fuelCut: false },
     },
     camera: { heldAtLimit: 0 },
@@ -117,4 +117,18 @@ test("a rival's message stands on two centred rows: its speaker in capitals with
   const under = recordingText();
   writeHud({ ...facts(), message: { speaker: 'A', text: 'B' } }, under, true);
   assert.ok(under.lines.every((l) => l.line !== 'A:' && l.line !== 'B'));
+});
+
+test('the gear shows red while the handbrake opens the clutch', () => {
+  const gearPalettes = (handbrake) => {
+    const puts = [];
+    const text = { write() {}, put: (column, row, tile, palette) => puts.push({ column, row, palette }) };
+    const f = facts();
+    writeHud({ ...f, player: { ...f.player, control: { ...f.player.control, handbrake } } }, text, false);
+    return new Set(puts.filter((p) => p.column === 37 && p.row === 26).map((p) => p.palette));
+  };
+  const pulled = gearPalettes(true),
+    free = gearPalettes(false);
+  assert.equal(pulled.size, 1);
+  assert.notDeepEqual(pulled, free);
 });

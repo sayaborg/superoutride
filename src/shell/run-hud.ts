@@ -375,9 +375,9 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
-    // The gear by its name, yellow briefly after a shift.
+    // The gear by its name, yellow briefly after a shift and red while the handbrake opens the clutch.
     when: () => true,
-    write({ race, run, player: { powertrain } }, text) {
+    write({ race, run, player: { powertrain, control } }, text) {
       const shifted =
         powertrain.shiftSeconds !== null && race.simulationSeconds - powertrain.shiftSeconds < HUD_DURATIONS.shift;
       const [column, row] = HUD_LAYOUT.gear;
@@ -386,7 +386,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
         column,
         row,
         gearName(run.gearNames, powertrain.gear),
-        shifted ? TEXT_PALETTES.SEG_YELLOW : TEXT_PALETTES.SEG_VFD,
+        control.handbrake ? TEXT_PALETTES.SEG_RED : shifted ? TEXT_PALETTES.SEG_YELLOW : TEXT_PALETTES.SEG_VFD,
       );
     },
   },

@@ -1,5 +1,6 @@
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { DrivingInputPublisher } from './driving-input-publisher.js';
+import type { InputOwner } from './input-owner.js';
 import { GamepadInput } from './gamepad-input.js';
 import type { GamepadReading } from './gamepads.js';
 import { KeyboardInput } from './keyboard-input.js';
@@ -12,17 +13,19 @@ const NEUTRAL_DRIVING_INPUT: Readonly<DrivingInput> = Object.freeze({
   steering: 0,
   throttle: false,
   brake: false,
+  handbrake: false,
   steeringApplyMethod: 'RATE_LIMITED',
   pedalApplyMethod: 'RATE_LIMITED',
 });
 
 /**
  * The one driving-input authority: it owns the steering and pedal arbiters, suspension, resets and the
- * final sample. Adapters publish through it and keep only their local held state.
+ * final sample, and the handbrake's holders. Adapters publish through it and keep only their local held state.
  */
 export class InputManager {
   private readonly pedals = new PedalInputArbiter();
   private readonly steering = new SteeringInputArbiter();
+  private readonly handbrake = new Set<InputOwner>();
   private readonly touchInput: TouchInput;
   private readonly gamepadInput: GamepadInput;
   private suspended = false;
@@ -34,6 +37,8 @@ export class InputManager {
       releaseSteering: (owner) => this.accept(() => this.steering.release(owner)),
       setPedal: (owner, pedal, request) => this.accept(() => this.pedals.set(owner, pedal, request)),
       releasePedal: (owner) => this.accept(() => this.pedals.release(owner)),
+      holdHandbrake: (owner) => this.accept(() => this.handbrake.add(owner)),
+      releaseHandbrake: (owner) => this.accept(() => this.handbrake.delete(owner)),
     };
     new KeyboardInput(target, publisher);
     this.touchInput = new TouchInput(pointers, publisher, touchArea);
@@ -69,6 +74,7 @@ export class InputManager {
       steering: this.steering.sample(),
       throttle: pedals.throttle,
       brake: pedals.brake,
+      handbrake: this.handbrake.size > 0,
       steeringApplyMethod: this.steering.activeOwner()?.applyMethod ?? 'RATE_LIMITED',
       pedalApplyMethod: this.pedals.activeOwner()?.applyMethod ?? 'RATE_LIMITED',
     });
@@ -85,6 +91,7 @@ export class InputManager {
   reset(): void {
     this.steering.reset();
     this.pedals.reset();
+    this.handbrake.clear();
     this.touchInput.reset();
     this.gamepadInput.reset();
     this.last = NEUTRAL_DRIVING_INPUT;
