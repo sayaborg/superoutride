@@ -248,7 +248,7 @@ for (const id of ['LOTUS_79_SPECIAL', 'MCLAREN_M23_PP_SPEC'])
     }
   });
 
-test('a rival M23 PP SPEC explodes on a wall as the player does', async () => {
+test('a rival M23 ARCADE SPEC explodes on a wall as the player does', async () => {
   const m23 = definitions.vehicles.find((v) => v.compiledVehicle.id === 'MCLAREN_M23_PP_SPEC');
   // The M23 alone in the catalog: the rival is another of its colors.
   const { race, scene } = await run(false, 1, m23, [m23]);

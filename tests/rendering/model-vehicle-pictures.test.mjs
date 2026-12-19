@@ -284,7 +284,7 @@ test('the model recipe refuses a model whose SHA-256 is not its own', async () =
   );
 });
 
-test('the M23 PP SPEC’s saved set: 64 directions and six sizes in five colors, each channel off or on', async () => {
+test('the M23 ARCADE SPEC’s saved set: 64 directions and six sizes in five colors, each channel off or on', async () => {
   const value = JSON.parse(await readFile(new URL(`../../content/sprites/${SET}.json`, import.meta.url), 'utf8'));
   const { set } = readVehicleSpriteSetDocument(value, SET);
   assert.equal(set.yawVariants, 64);

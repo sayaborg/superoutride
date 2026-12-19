@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const read = async (folder, id) =>
   JSON.parse(await readFile(new URL(`../../content/${folder}/${id}.json`, import.meta.url), 'utf8'));
 
-// A DRIFT TUNED vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
+// A DRIFT SPEC vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
 // its tire, wheel slip protection and engine's torque are the tune's alone.
 const DERIVED = {
   FC3S_DRIFT_TUNED: 'RX_7_TURBO_II_1987',

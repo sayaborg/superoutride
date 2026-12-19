@@ -30,10 +30,10 @@
       "officialLabel": "XR600R",
       "shortLabel": "XR600R"
     },
-    "selectedSpecification": ["1985 owner's manual", "PROVISIONAL"],
+    "selectedSpecification": ["PROVISIONAL"],
     "physicsAnchor": {
       "modelYear": "1985",
-      "market": "1985 owner's manual"
+      "market": "Stock"
     }
   }
 }

@@ -790,6 +790,16 @@ admitted sprite set `spriteSet`, the HUD picture `steeringPicture` and the engin
 | `sound`             | Existing sound ID in the admitted engine-sound catalog ([Audio](audio.md#observations-and-engine-sounds))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `metadata`          | Required manufacturer, model, period and mobileLabel strings; engine, 1 to 5 characters of layout and cylinders (`F12`, `V8`); engineKind, `4-stroke`, `2-stroke` or `rotary` (K, 2026-11-20: what the card shows, not the mechanics' `cycle`); identifier (null or officialLabel/shortLabel); selectedSpecification string array; physicsAnchor (modelYear/market). Every metadata string is text the text tiles draw (`TEXT_CHARACTERS`: printable ASCII and the marks); period, market and each specification entry, which [SELECT VEHICLE](browser.md#chassis) wraps by words, have words (broken at spaces and after each slash) of at most 14 characters; manufacturer, a space and model fit 39 characters, and the model year, two spaces and the official label 20, SELECT VEHICLE's lines ([SELECT VEHICLE](browser.md#select-vehicle)) |
 
+A listing's words are English as English-speaking enthusiasts say them (K, 2026-12-19). The name a player sees is
+`manufacturer` and `model`, the maker's own name for the model in its period (`Supra Turbo`, `Sedan deVille`). A
+vehicle that is this project's own specification of a real model, rather than one the maker built, adds one suffix to
+the model, `<purpose> SPEC`: `DRIFT SPEC` for a car tuned for its drift driver, `ARCADE SPEC` for a car set up
+to an arcade original's rules (two gears, exploding on contact). A police car adds `Police Car`. Each specification
+entry is a plain phrase of what the vehicle is (`5MT`, `SHAFT DRIVE`, `EXPLODES ON CONTACT`), never where a value came
+from, and the market is where the vehicle was sold or how it was set up (`USA`, `1976 setup`, `Stock`). A color is its
+period paint name; a color this project made is a plain color word (`RED`), and two colors of one vehicle never share
+a name. Vehicle IDs are not names: they stay as authored, since records and settings keep them.
+
 Vehicle numerical domains and cross-field relationships are those of vehicle, suspension and
 powertrain compilation: positive mass/inertia/geometry, finite nonnegative brakes/drag/damping,
 front drive fraction in [0,1], feasible static suspension compression and ordered gear/torque data.

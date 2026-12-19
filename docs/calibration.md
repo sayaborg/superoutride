@@ -175,7 +175,7 @@ them, since measurements drive one vehicle alone (K, 2026-12-02). Changing `COND
 field, never a racing line or a reference time.
 
 The driving rule is the vehicle's: a vehicle is driven by one driving rule only. Vehicles that a later driving rule
-drives (DRIFT TUNED, for its drift driver) are kept out of every AI-driven measurement, so `PLANNED_DRIVER` remains the
+drives (DRIFT SPEC, for its drift driver) are kept out of every AI-driven measurement, so `PLANNED_DRIVER` remains the
 one driving rule in measured identity (K, 2026-12-02).
 
 The driving rule's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts)) and the rules among vehicles'
@@ -206,7 +206,7 @@ screen.
 
 The [vehicle mechanics documents](../content/vehicles/) and [vehicle listings](../content/vehicle-listings/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
-of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT TUNED vehicle is derived from a
+of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT SPEC vehicle is derived from a
 vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984`, `A70_DRIFT_TUNED` from
 `TOYOTA_SUPRA_TURBO_1987` and `FC3S_DRIFT_TUNED` from `RX_7_TURBO_II_1987` (K, 2026-12-19). It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
 `wheelSlip` with its drive side (TCS and MSR) off and ABS on, a drift tire, the same on both axles as today's competition drift cars run (G=1.1, C=33, so its peak is at the slip 0.1 on unit grip, and SR=0.8; K, 2026-12-19; third gear's thrust, about 9.5 kN on A70, passes the rear's peak of about 8.5 kN, so power holds a slide above 100 km/h), and a tuned engine of about twice its base's power and torque.

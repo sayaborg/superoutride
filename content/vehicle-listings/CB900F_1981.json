@@ -8,10 +8,10 @@
     "palette": "stock",
     "steeringPicture": "top-bridge",
     "colorNames": {
-      "stock": "BLACK",
-      "red": "GAME RED",
-      "blue": "GAME BLUE",
-      "black": "GAME BLACK"
+      "stock": "BLACK/RED",
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
     }
   },
   "sound": "CB900F_1981",

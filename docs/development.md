@@ -1338,7 +1338,7 @@ cannot start never reaches main; a push to main checks the deployed site again.
 `npm run racing-pictures -- <vehicle ID|all> [replace]` bakes the original procedural provisional shapes in
 `tools/graphics/racing-vehicle-shapes.ts` through the shared vehicle picture camera. It refuses to overwrite a saved
 set without `replace`, and writes six complete direction/bank check sheets to `dist/racing-pictures/`.
-The procedural shapes are those of four of the six racing vehicles; the McLaren M23 PP SPEC's pictures are baked from
+The procedural shapes are those of four of the six racing vehicles; the McLaren M23 ARCADE SPEC's pictures are baked from
 a model, as are the NSR500 of 1984's. The six IDs, historic evidence and visual
 limitations are in the [racing vehicle ledger](racing-vehicles.md).
 

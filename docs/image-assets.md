@@ -904,7 +904,7 @@ the base point, half the square's side) is a step cell, and a texel whose role's
 `steps.share` of them is drawn in the shade color. The picture's outline gets no such line: cells outside the vehicle
 count for nothing. The order is the roles, the shade shares, the step lines, the isolated texels, the kept role.
 
-**The McLaren M23 PP SPEC.** Its pictures alone are in eight colors, each channel off or on (K, 2026-11-16): a white
+**The McLaren M23 ARCADE SPEC.** Its pictures alone are in eight colors, each channel off or on (K, 2026-11-16): a white
 body, a second color, a helmet, cyan for its windscreen and its machinery, and black; its four liveries are white with
 blue, red, green and yellow, each helmet another car's second color (K, 2026-11-16):
 

@@ -29,7 +29,7 @@ import { createCourseScene } from '../../src/view/course-scene.js';
 /*
  * DRIFT EVALUATION, an evaluation and not a check (CI does not run it): one vehicle alone on a course's racing line,
  * `--laps` laps of a class's RACE without rivals or traffic, driven as the player by a planned driver of a driving
- * style at a utilization, under that style's steering rule and the vehicle's own wheel slip protection (a DRIFT TUNED
+ * style at a utilization, under that style's steering rule and the vehicle's own wheel slip protection (a DRIFT SPEC
  * vehicle's is the drift style's: ABS without TCS and MSR). It prints the drive's measures as a Markdown row: time,
  * recoveries, spins, the sideslip's most, the distance driven sliding past `DRIFT_ANGLE` and its longest run, and the
  * most the vehicle strayed from its path once on it.

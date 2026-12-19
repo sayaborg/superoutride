@@ -12,7 +12,7 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 
 /**
  * The racing vehicles the [racing vehicle ledger](../../docs/racing-vehicles.md) owns, in its order: those with
- * procedural pictures, the M23 PP SPEC, whose pictures are baked from a model, and the NSR500 of 1984.
+ * procedural pictures, the M23 ARCADE SPEC, whose pictures are baked from a model, and the NSR500 of 1984.
  */
 export const RACING_VEHICLE_IDS = Object.freeze([
   'YZR500_0W98',

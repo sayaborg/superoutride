@@ -13,7 +13,7 @@ import { createSteeringRule, driverSteering } from '../../src/vehicle/steering-r
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 // The handbrake on a flat straight of unit grip: the rear brake's full torque, which ABS does not limit, on the
-// A70 DRIFT TUNED's rear wheels alone, and the clutch open, so the engine revs freely.
+// A70 DRIFT SPEC's rear wheels alone, and the clutch open, so the engine revs freely.
 const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const a70 = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'A70_DRIFT_TUNED');

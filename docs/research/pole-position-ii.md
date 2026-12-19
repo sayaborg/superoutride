@@ -41,7 +41,7 @@ specification: the tables, formats, conversion rules and decisions are that docu
 
 ## Gears, LO and HI
 
-Read for the McLaren M23 PP SPEC's `L` (Stage M23); research only, nothing here is taken into the game. A Python
+Read for the McLaren M23 ARCADE SPEC's `L` (Stage M23); research only, nothing here is taken into the game. A Python
 model of the routines below, at full throttle on a straight road, gave the speeds; they are as good as that model.
 
 - The gears are no speed caps: the first program models a drivetrain each frame. F 0x2704, which the race's states call

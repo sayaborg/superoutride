@@ -10,7 +10,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md), [Run setup](content-and-gameplay.md#run-setup)).
 - The [six racing vehicles](racing-vehicles.md) are catalog vehicles for FREE PLAY with provisional pictures and sound.
   The NSR500 of 1984 is K's SUPER HANG-ON machine ([Stage NSR](#stage-nsr--the-nsr500-of-1984-and-super-hang-ons-one-make)).
-  Lotus 79 SPECIAL and McLaren M23 PP SPEC have two actual forward ratios and opt into contact explosion/recovery; the
+  Lotus 79 ARCADE SPEC and McLaren M23 ARCADE SPEC have two actual forward ratios and opt into contact explosion/recovery; the
   M23's are two of its six, named `L` and `H`, and its pictures, baked from K's model, are in eight colors
   ([Racing vehicles](racing-vehicles.md#mclaren-m23-historical-reference-versus-pp-spec)). The owner's scope is
   vehicle content and this contact response; any other physics addition needs prior confirmation.
@@ -20,7 +20,7 @@ Each line is one area as it stands, with the document that owns it.
   still requires prior confirmation. The Honda XR600R of 1985, beside them in the same ledger, is K's ENDURO RACER
   machine ([Stage XR](#stage-xr--the-xr600r-of-1985-and-enduro-racers-machine)).
 - The [fourteen arcade car selections](chase-turbo-vehicles.md) are provisional FREE PLAY entries, bringing the catalog
-  to 35 vehicles before the M23 PP SPEC, 36 with it, 37 with the NSR500 of 1984, 38 with the XR600R of 1985 and 39 with
+  to 35 vehicles before the M23 ARCADE SPEC, 36 with it, 37 with the NSR500 of 1984, 38 with the XR600R of 1985 and 39 with
   the RX-7 Turbo II of 1987, K's TOP SPEED car, 38 again without the NSR500 of 1987 (Stage MF), 37 without the 911
   TURBO 3.3 of 1989, 38 with the Beetle 1500 of 1968
   ([Stage VW113](#stage-vw113--the-beetle-1500-of-1968-in-out-runs-traffic)), 39 with the F-150 of 1975
@@ -107,7 +107,7 @@ Each line is one area as it stands, with the document that owns it.
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
 - **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M3 of 1987's, the V8 Vantage of 1987's, the M23 PP SPEC's, the NSR500 of 1984's and
+  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M3 of 1987's, the V8 Vantage of 1987's, the M23 ARCADE SPEC's, the NSR500 of 1984's and
   the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
   ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
@@ -1471,7 +1471,7 @@ longer go, but for the F1 cars and the motorcycles.
     no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
     `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and
     `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
-- TF-3a: S13 DRIFT TUNED's engine sound, the DELTA HF INTEGRALE's, which it named, is renamed `S13_DRIFT_TUNED`,
+- TF-3a: S13 DRIFT SPEC's engine sound, the DELTA HF INTEGRALE's, which it named, is renamed `S13_DRIFT_TUNED`,
   unchanged, so that it stays when the DELTA HF INTEGRALE goes; both listings name it until then.
 - TF-3b: the 928 S of 1984 and the DELTA HF INTEGRALE removed, as the Toyota pickup of 1980 in ZT-4 (their
   definitions, the 928 S's sound, listings, sets and loudness entries, the 928 S's place in the ledger's validation,
@@ -1522,9 +1522,9 @@ touches (its brake lights flicker).
   tool keeps only what it measures (each worker compiles its own courses; the plan's writes read plain values), since a
   full measurement exceeded about 13.7 GB; regenerating everything now peaks at 11.7 GB in 18 minutes, the allocator
   keeping what the compiled content freed.
-- The driving rule is the vehicle's (K, 2026-12-02): a DRIFT TUNED vehicle is driven only by the drift driver, every
-  other vehicle only by the planned driver; the player may choose either. A DRIFT TUNED vehicle runs in its drift
-  series and also as one of the traffic of a racing-line series. DRIFT TUNED vehicles are kept out of every AI-driven
+- The driving rule is the vehicle's (K, 2026-12-02): a DRIFT SPEC vehicle is driven only by the drift driver, every
+  other vehicle only by the planned driver; the player may choose either. A DRIFT SPEC vehicle runs in its drift
+  series and also as one of the traffic of a racing-line series. DRIFT SPEC vehicles are kept out of every AI-driven
   measurement (racing line timing, reference runs), so `PLANNED_DRIVER` stays the one driving rule in measured identity.
   The vehicles' mark and the drift driver come in a later stage; the rules among vehicles apply to it unchanged.
 - Left for K after AP-1:
@@ -2414,10 +2414,10 @@ Its work:
 
 CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1).
 
-## Stage DT — DRIFT TUNED vehicles and the drifting AI
+## Stage DT — DRIFT SPEC vehicles and the drifting AI
 
-Resumed (K, 2026-12-18) to make the drifting AI. Its vehicles come first: S13's and AE86's DRIFT TUNED are removed
-(DT-9a), with the FC3S DRIFT TUNED's plan (DT-3), and two are derived from vehicles in the catalog, the 300ZX Turbo of
+Resumed (K, 2026-12-18) to make the drifting AI. Its vehicles come first: S13's and AE86's DRIFT SPEC are removed
+(DT-9a), with the FC3S DRIFT SPEC's plan (DT-3), and two are derived from vehicles in the catalog, the 300ZX Turbo of
 1984 (Z31) and the Supra Turbo of 1987 (A70) (DT-9b). What every vehicle has stays: each vehicle's tire and wheel slip
 protection, TCS and MSR apart from ABS, the shifts' rule and the tires' sliding ratio. DT-7, the drifting AI as a
 planned driver's driving style, was closed unmerged; its branch `claude/busy-ritchie-lvtbpo` is brought up to main
@@ -2438,8 +2438,8 @@ K's decisions for the stage:
 - A vehicle may give its own tire and `wheelSlip` (wheel slip protection); a vehicle that does not uses the driving
   definition's game-wide defaults, which stay there while the game-wide tuning is unfinished. Neither is a difficulty
   or player choice ([Vehicle identity](product.md#vehicle-identity)).
-- A DRIFT TUNED vehicle is a vehicle of its own (another specification of the same model): its pictures are the real
-  car's, its tires and engine need not be. DRIFT TUNED vehicles have TCS and MSR off and ABS on (DT-6b).
+- A DRIFT SPEC vehicle is a vehicle of its own (another specification of the same model): its pictures are the real
+  car's, its tires and engine need not be. DRIFT SPEC vehicles have TCS and MSR off and ABS on (DT-6b).
 - Wheel slip protection has two sides, each its own switch: the drive side, TCS and MSR (both bound the engine's
   effective opening), and the brake side, ABS (it bounds the pedal brake). A drift series too keeps ABS and drops TCS
   (DT-6b, in place of one switch for all three).
@@ -2457,19 +2457,19 @@ K's decisions for the stage:
   text, and the HUD's gear red while it opens the clutch; touch has none.
 - DT-12 brings DT-7's drift style up to main: a planned driver's style, evaluated alone with DRIFT EVALUATION. It drifts
   in every gear, holding it (DT-10), and opens each drift with the handbrake (DT-11). DT-8, where the style drives, is
-  next: DRIFT TUNED vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
+  next: DRIFT SPEC vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
   (K, 2026-12-19); its use is play, a wink, with no score and no reference time (K, 2026-12-19).
-- DT-8a, for evaluating the drift style (K, 2026-12-19): a driver's style is its vehicle's, so every DRIFT TUNED
+- DT-8a, for evaluating the drift style (K, 2026-12-19): a driver's style is its vehicle's, so every DRIFT SPEC
   vehicle a planned driver drives (a rival, traffic, the standard driver) drifts. DRIFT IN TSUKUBA, a DEV series, puts
-  eight DRIFT TUNED cars (FC3S, Z31 and A70) on TSUKUBA's grid for three laps without a clock; it borrows TSUKUBA's
+  eight DRIFT SPEC cars (FC3S, Z31 and A70) on TSUKUBA's grid for three laps without a clock; it borrows TSUKUBA's
   racing line. It is a test bench, not the series DT-8 decides.
 - Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
   slip, so wheels that spin, in a jump too, move no shift and the engine follows them to the fuel cut (DT-4).
 - A tire has a sliding ratio, its force sliding far past the peak over the peak's force, held by the driving
-  definition's tire and by every vehicle's own tire: 1 (the force holds the peak, as today) on all but the DRIFT TUNED
+  definition's tire and by every vehicle's own tire: 1 (the force holds the peak, as today) on all but the DRIFT SPEC
   tires. The wheel solve takes the force's fall past the peak at the substep's starting wheel speed, so it keeps one
   root at any sliding ratio (K's choice of the DT-5 report's options; DT-5).
-- Planned drivers sometimes spin the DRIFT TUNED cars despite wheel slip protection, which K accepts until the drifting
+- Planned drivers sometimes spin the DRIFT SPEC cars despite wheel slip protection, which K accepts until the drifting
   AI, designed to catch a slide past a falling tire's peak: a planned driver catches none, and with the drift tire
   braking at the limit in a corner takes a wheel past it (K's choice of the DT-6 report's options; DT-6).
 
@@ -2826,9 +2826,9 @@ and switching is a cut.
     as 6 dB) and the friction susceptibility × 0.7, the texture unchanged; its puffs spray every 3 m rolling. Until then
     a wet stretch drives as a dry one.
 
-- The McLaren M23 PP SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
+- The McLaren M23 ARCADE SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
   ([Stage TR](#stage-tr--the-brush-tire)); it is every car of ARCADE TRIBUTE - POLE POSITION II (K, 2026-11-16);
-  its name (`M23 PP SPEC` is the auditor's); its own engine sound (it borrows the Lotus's DFV).
+  its own engine sound (it borrows the Lotus's DFV).
 
 - `npm run measure -- generate` runs out of memory in a 16 GB session: each of its workers compiles the whole content
   again (about 6 GB). Not changed in Stage M23.
@@ -2855,7 +2855,7 @@ and switching is a cut.
 | Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                                                                                                            |
 | Interaction      | Whether a slight front-face overlap with a solid object deflects the vehicle instead of stopping it (real devices)                                                                                                                                                                                                                                                                       |
 | Interaction      | How far a vehicle rebounds from a solid object (about 7 m/s back from 40 m/s today; real devices)                                                                                                                                                                                                                                                                                        |
-| Interaction      | Whether a vehicle stopped against a wall or course limit recovers as one held by a fixed object does: a spun DRIFT TUNED car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                        |
+| Interaction      | Whether a vehicle stopped against a wall or course limit recovers as one held by a fixed object does: a spun DRIFT SPEC car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                         |
 | Grade separation | Occurrence/neighborhood/height selection of surfaces, landmarks and contacts at nearby overpasses                                                                                                                                                                                                                                                                                        |
 | Front end        | Stage FE "Decisions for K" ([below](#stage-fe-decisions-for-k))                                                                                                                                                                                                                                                                                                                          |
 | HUD              | Whether the steering picture's ratio to the front wheel's angle is per vehicle (one per form today)                                                                                                                                                                                                                                                                                      |
