@@ -33,6 +33,11 @@ export interface VehicleSpriteSet {
   readonly palettes: Readonly<Record<string, readonly number[]>>;
   readonly brakeLamp: Readonly<{ off: number; on: number }>;
   readonly pictures: readonly (readonly VehiclePicture[])[];
+  /**
+   * The body's shadow seen from above (`bodyShadow`), made once from its upright picture from straight behind: every
+   * picture's shadow, lying in the body's own frame; its sizes' shadows are not drawn.
+   */
+  readonly shadow: SpriteFrame;
 }
 
 /** A set's pictures in one color and lamp state, ready to draw. */
@@ -88,8 +93,8 @@ export function createVehiclePaletteVariant(
       row.map((picture) => {
         let asset = images.get(picture);
         if (!asset) {
-          const levels = picture.sizes.map((size) => Object.freeze({ ...size, paletteRgb555 }));
-          asset = Object.freeze({ name: picture.name, levels: Object.freeze(levels) });
+          const levels = picture.sizes.map((size) => Object.freeze({ ...size, paletteRgb555, shadow: null }));
+          asset = Object.freeze({ name: picture.name, levels: Object.freeze(levels), bodyShadow: set.shadow });
           images.set(picture, asset);
         }
         return asset;

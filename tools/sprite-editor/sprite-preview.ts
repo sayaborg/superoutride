@@ -109,8 +109,8 @@ export function createRoadPreview() {
       const ppm = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** k;
       const depth = focalLength / ppm,
         anchorRow = horizonRow + (focalLength * height) / depth;
-      // The flat ground's rows below the horizon, far to near, with the camera at station 0: each row's station at its
-      // centre and its ground's points one metre each side of the middle.
+      // The flat ground's rows below the horizon, far to near, with the camera at station 0 on a road heading 0: each
+      // row's station at its centre, its ground's points one metre each side of the middle, and where they lie.
       const rows = Array.from({ length: surface.height - horizonRow - 1 }, (_, i) => {
         const y = horizonRow + 1 + i,
           d = (focalLength * height) / (y + 0.5 - horizonRow);
@@ -119,13 +119,17 @@ export function createRoadPreview() {
           s: d,
           xGroundL: surface.width / 2 - focalLength / d,
           xGroundR: surface.width / 2 + focalLength / d,
+          worldX: 0,
+          worldZ: d,
+          acrossX: 1,
+          acrossZ: 0,
         };
       });
       surface.clear(SKY);
       for (const row of rows) surface.pixels.fill(ROAD, row.y * surface.width, (row.y + 1) * surface.width);
       shadows.length = 0;
       layOnGround(
-        { sRender: depth, asset: colored, shadow: { s: depth, l: 0 } },
+        { sRender: depth, x: 0, z: depth, asset: colored, shadow: { s: depth, l: 0 } },
         [],
         shadows,
         pool,

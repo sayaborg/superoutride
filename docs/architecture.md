@@ -633,8 +633,8 @@ where that ground does, farther thinner and nearer longer. An image that all lie
 it, its rows above it lying beyond the base point and those below in front. A course image is size 0, 6 m. A tread's
 shape on the ground is its lying texels laid the same way (`compileCourseTreads`).
 
-A shadow the game casts from a board ([Board shadows](#board-shadows)) is not the picture camera's: it lies on the
-road's own grid, a texel 1/40 m across and 3/40 m along the road (`GROUND_ROW_METERS_PER_TEXEL`, `D_cam / H` times its
+A shadow is not the picture camera's: it is a grid of metres on the ground, in its owner's frame ([Shadows](#shadows)).
+A shadow the game casts from a board with a road heading ([Board shadows](#board-shadows)) lies on the road's own grid, a texel 1/40 m across and 3/40 m along the road (`GROUND_ROW_METERS_PER_TEXEL`, `D_cam / H` times its
 width), linearly, its frame's ground line (u_g, v_g) at the base point raised by the light: texel (u, v) on
 
     (s₀ + raise·B + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e),  B = cos(a)·cot(e)
@@ -689,17 +689,25 @@ hold NaN for the player's point and -1 for its variants.
 
 A shadow is a picture of its own, drawn with the picture it belongs to. Every picture that has one casts it, a
 vehicle's (the player's included), a movable object's (standing, flying or landed) and a fixed object's ([Board
-shadows](#board-shadows)), and every shadow lies on the road (K, 2026-12-19): its frame's base point at its shadow place
-(`SpriteShadowPlace`), the station and lateral of its picture's base point on the ruler the camera reads, and its frame
-laid on the road as [Pictures on the road](#pictures-on-the-road) lays a frame, darkening the road and the pictures
-lying on it there. A vehicle's and a moving or knocked object's light falls straight down, so its shadow lies beneath its
-base point whatever its height, in the air too; a fixed object's is moved by the board light.
+shadows](#board-shadows)), and every shadow lies on the ground (K, 2026-12-19): its frame's base point at its shadow
+place (`SpriteShadowPlace`), its picture's base point, darkening the road and the pictures lying on it there. A
+vehicle's and a moving or knocked object's light falls straight down, so its shadow lies beneath its base point whatever
+its height, in the air too; a fixed object's is moved by the board light.
 
-A shadow lies at the size its picture is drawn at in the frame (`spriteSizeAt` at its base point's depth; the size of a
-picture behind the camera is its full size). A shadow drawn with its picture, a vehicle's, lies where the picture
-camera of that size saw it ([Pictures on the road](#pictures-on-the-road)): at `D_k` from the camera on a level
-straight road every row of it is where its picture puts it, and elsewhere it lies over a crest or a valley as the road
-does. A board's shadow, cast by the game, lies on the road's grid. A course image has its full size alone, `k` = 0.
+A shadow is a grid of metres on the ground, in its owner's frame (K, 2026-12-19, the one rule): a picture with a road
+heading's in the road's section, `(s, l)` on the ruler the camera reads ([Pictures on the road](#pictures-on-the-road));
+a vehicle's in its body's frame in the world; any other's in the frame of the camera it faces. A vehicle's is its body
+seen from above (`bodyShadow`), a grid 1/40 m square that the game makes once from its set's upright picture from
+straight behind, the shadow its size 0 has, laid on the ground where that picture camera saw it (its `q = f·H/D_0` = 80
+rows keeping its far end within 0.15 m); every opaque texel makes every cell its quadrilateral on the ground touches
+opaque. Its sizes' and directions' shadows are not drawn. A frame in the world lies on each ground row where that row's
+ground does: the row's point at lateral `l` lies at `P(l) = C + l·N` in the world's plan (`C` and `C ± N` its points at
+lateral 0 and ±1), linear across the row, and turned into the owner's frame, `a = t·(P − P₀)` forward and
+`b = n·(P − P₀)` right of its base point `P₀`, it meets its texel `(u₀ + 0.5 + 40·b, v₀ + 0.5 − a / along)`. So a
+vehicle's shadow lies at its true length and turn on a slope, over a crest and seen by a camera looking back, and in the
+straightened world it takes the form that world gives its ground, its long axis along the direction its picture is
+chosen by. A board's shadow, cast by the game, lies at the size its picture is drawn at (`spriteSizeAt`; a course
+image has its full size alone, `k` = 0).
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
 operation) as it writes them; transparent ground writes nothing and so stays undarkened.
@@ -730,8 +738,8 @@ each repetition's shadow reaches over its neighbour's. A picture drawn flipped o
 right) casts its shadow as it is drawn, so the light comes from the left. A shadow lies on the same ground whichever way
 the camera looks (K, 2026-12-19): read on the reversed ruler it is the same frame turned half round, moved by the light
 read the other way, so a camera looking back sees the light from its upper right, behind it. A picture's own painted shadow is its colors and stays. A
-vehicle's shadow is its picture set's, cast straight down ([Picture contract](image-assets.md#picture-contract)), and
-a moving or knocked object's lies beneath it, raised by none.
+vehicle's shadow is its body's seen from above, cast straight down ([Shadows](#shadows)), and a moving or knocked
+object's lies beneath it, raised by none, in the frame of the camera it faces.
 
 ### Walls
 

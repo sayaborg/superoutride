@@ -10,6 +10,11 @@ interface TerrainLineGeometry {
   y: number;
   xGroundL: number;
   xGroundR: number;
+  /** Its ground's point at lateral 0 in the world's plan, and the world's step one lateral to the right. */
+  worldX: number;
+  worldZ: number;
+  acrossX: number;
+  acrossZ: number;
 }
 
 interface ForwardVisibleInterval {
@@ -338,6 +343,10 @@ function createTerrainLine(
       y: 0,
       xGroundL: 0,
       xGroundR: 0,
+      worldX: 0,
+      worldZ: 0,
+      acrossX: 0,
+      acrossZ: 0,
       away: false,
     };
     workspace.pool.push(line);
@@ -347,5 +356,9 @@ function createTerrainLine(
   line.y = y;
   line.xGroundL = projectedLeft.x;
   line.xGroundR = projectedRight.x;
+  line.worldX = (workspace.left.x + workspace.right.x) / 2;
+  line.worldZ = (workspace.left.z + workspace.right.z) / 2;
+  line.acrossX = (workspace.right.x - workspace.left.x) / 2;
+  line.acrossZ = (workspace.right.z - workspace.left.z) / 2;
   return line;
 }

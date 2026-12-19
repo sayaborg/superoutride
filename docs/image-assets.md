@@ -540,7 +540,9 @@ Vehicle pictures and their generator follow this contract; this section is its o
   the same camera. It is drawn at the same scale with its anchor at the road beneath the base point, so its anchor is
   the same base point; its frame lies on the picture's texel grid, so the two anchors differ by whole texels. Its
   opaque texels are the shadow; their indices mean nothing else. A shadow keeps at least one opaque texel at every
-  size.
+  size. The game draws one of them: the shadow of size 0 of the upright picture from straight behind, which it lays on
+  the ground once as the body's shadow seen from above, a grid 1/40 m square in the body's frame
+  ([Shadows](architecture.md#shadows)); the other sizes' and directions' shadows are not drawn.
 - **Colors.** One palette serves the whole set, every direction and size: 14 colors (slots 1–14), the brake lamp
   (slot 15) and transparency (0). Every texel names one of those 15 colors; no size mixes colors, and a smaller size is
   drawn with its own texels, not a blend of a larger one's. A color variant is a named palette of slots 1–14 (the body
@@ -560,7 +562,7 @@ rule of a board's, every picture without its own image for each direction, stand
 puff, an explosion, a strip lying on the road), is read flipped and extending sideways the other way (`mirrored`); a
 picture with an image for each direction, a vehicle's, is chosen by the direction rule above, its depth on the reversed
 ruler, so that a vehicle off to one side of a camera looking back shows that side's flank as it truly would, and the
-front of a vehicle is its own picture; a bike's bank and a vehicle's shadow are its yaw image's own. Second, a standing board seen from behind shows its back at half brightness, its palettes
+front of a vehicle is its own picture; a bike's bank is its yaw image's own, and a vehicle's shadow lies in its body's frame. Second, a standing board seen from behind shows its back at half brightness, its palettes
 halved once by the one half-brightness operation of RGB555 (`halfBright`); a picture lying on the ground keeps its
 brightness.
 
@@ -711,7 +713,8 @@ camera pixels per texel side at full size and twice as many at each smaller size
 half of it is covered, and paint, glass or lamp when at least half of its covered part is. If an entire silhouette
 falls below half coverage, its fullest covered texel remains opaque in its ordinary classified palette color;
 ties choose the first texel in row order. This keeps a distant narrow vehicle visible without changing its camera
-or anchor. The shadow is the solid's outline seen from above, on the road, drawn the same way. A picture is drawn in a
+or anchor. The shadow is the solid's outline seen from above, on the road, drawn the same way; the game lays the
+size 0 one from straight behind on the ground as the body's shadow ([Shadows](architecture.md#shadows)). A picture is drawn in a
 frame that holds the solid at any direction, its nearest point the solid's reach nearer than the base point and its
 farthest as much farther: its top is where the solid's top shows highest, at its farthest point when the solid is lower
 than the camera and at its nearest when it is taller, so that no picture is cut; the frame's empty edges are trimmed.
