@@ -20,6 +20,11 @@ export interface VehicleSighting extends RouteFootprint {
   /** The direction it travels in relative to the road (rad, positive toward greater lateral). */
   readonly heading: number;
   readonly target: number;
+  /**
+   * The lateral it heads along at route station s: its driver's path (a traffic driver's lane, a racing line driver's
+   * line plus its offset), or its lateral now while no driver steers it, and a standing object's lateral.
+   */
+  readonly path: (s: number) => number;
   readonly driver: PlannedDriver | null;
   /** Whether it is a standing roadside object: a fixed one, which no vehicle knocks aside. */
   readonly standing: boolean;
@@ -69,9 +74,42 @@ export const CONDUCT = Object.freeze({
 });
 
 /**
+ * A side beside a vehicle: the vehicle, which side of it (-1 toward lesser lateral) and the room the side keeps from
+ * its path, half the two widths plus `clearance`.
+ */
+export interface Beside {
+  readonly vehicle: VehicleSighting;
+  readonly side: -1 | 1;
+  readonly room: number;
+}
+
+// The vehicles whose paths are being read, so that paths beside each other in a ring end.
+const reading: VehicleSighting[] = [];
+
+/**
+ * The offset from the line `line` a side `beside` a vehicle takes at route station s: along that vehicle's path. A path
+ * that leads back, through sides, to a vehicle whose path is being read reads that vehicle at its lateral now.
+ */
+export function besideOffset(beside: Beside, line: (s: number) => number, s: number): number {
+  const { vehicle } = beside;
+  let l = vehicle.l;
+  if (!reading.includes(vehicle)) {
+    reading.push(vehicle);
+    try {
+      l = vehicle.path(s);
+    } finally {
+      reading.pop();
+    }
+  }
+  return l + beside.side * beside.room - line(s);
+}
+
+/**
  * A racing line driver's offset from the line: a cosine blend from `from` at route station `at` to `to` over `length`
- * metres, held within the ground inside the course limits while it goes beside a fixed object (`clearing`), else within
- * the road's edge margin; and for each vehicle alongside, whether the driver gives it room (it came alongside later).
+ * metres, or, while it goes beside a vehicle (`beside`), to that side, which follows the vehicle's path (`to` is then
+ * its value at the vehicle's station when it was chosen); held within the ground inside the course limits while it goes
+ * beside a fixed object (`clearing`), else within the road's edge margin; and for each vehicle alongside, whether the
+ * driver gives it room (it came alongside later).
  */
 export interface PathOffset {
   from: number;
@@ -79,6 +117,7 @@ export interface PathOffset {
   at: number;
   length: number;
   clearing: boolean;
+  beside: Beside | null;
   readonly alongside: Map<VehicleSighting, boolean>;
 }
 
@@ -107,10 +146,15 @@ export function moveLength(driver: PlannedDriver, speed: number, size: number): 
   return Math.max(CONDUCT.blendLeast, v * CONDUCT.blendSeconds, Math.PI * v * Math.sqrt(size / (2 * lateral)));
 }
 
+/** How far a blend has gone at route station `s`, from 0 at its start to 1 at its end, by a cosine. */
+export function blendWeight(offset: Pick<PathOffset, 'at' | 'length'>, s: number): number {
+  const t = offset.length > 0 ? Math.min(1, Math.max(0, (s - offset.at) / offset.length)) : 1;
+  return (1 - Math.cos(Math.PI * t)) / 2;
+}
+
 /** The offset a blend gives at route station `s`. */
 export function pathOffsetAt(offset: Pick<PathOffset, 'from' | 'to' | 'at' | 'length'>, s: number): number {
-  const t = offset.length > 0 ? Math.min(1, Math.max(0, (s - offset.at) / offset.length)) : 1;
-  return offset.from + ((offset.to - offset.from) * (1 - Math.cos(Math.PI * t))) / 2;
+  return offset.from + (offset.to - offset.from) * blendWeight(offset, s);
 }
 
 /** A driver's intent whose lane the driver itself changes. */
@@ -351,21 +395,24 @@ export function createLaneFollowing(
     lane: LINE,
     at: 0,
     value: 0,
+    beside: null as Beside | null,
     line: (() => 0) as (s: number) => number,
     edges: (() => ({ left: 0, right: 0 })) as (s: number) => { readonly left: number; readonly right: number },
     margin: 0,
     offset: (s: number) => {
-      if (candidate.value === 0) return 0;
+      const shift = candidate.beside ? besideOffset(candidate.beside, candidate.line, s) : candidate.value;
+      if (shift === 0) return 0;
       const l = candidate.line(s);
-      return heldLateral(l, candidate.value, candidate.edges(s), candidate.margin) - l;
+      return heldLateral(l, shift, candidate.edges(s), candidate.margin) - l;
     },
   };
   // What a path keeps from a vehicle or object it passes beside: half the two widths plus `clearance`.
   const clearanceOf = (self: VehicleSighting, other: VehicleSighting) =>
     (self.width + other.width) / 2 + CONDUCT.clearance;
-  // The target `offsetTarget` writes: the offset, whether it goes beside a fixed object, and the route station by which
-  // it must be reached (Infinity for none).
-  const target = { value: 0, clearing: false, by: Infinity };
+  // The target `offsetTarget` writes: the offset (at the vehicle's station when beside a vehicle), the side of a vehicle
+  // it goes beside (null for none), whether it goes beside a fixed object, and the route station by which it must be
+  // reached (Infinity for none).
+  const target = { value: 0, beside: null as Beside | null, clearing: false, by: Infinity };
   type Options = {
     readonly line: (s: number) => number;
     readonly path: (s: number) => number;
@@ -408,6 +455,7 @@ export function createLaneFollowing(
    */
   interface Avoidance {
     readonly value: number;
+    readonly beside: Beside | null;
     readonly ground: boolean;
     readonly object: VehicleSighting | null;
     readonly speed: number;
@@ -419,14 +467,17 @@ export function createLaneFollowing(
     options: Options,
     free: number,
     value: number,
+    beside: Beside | null,
     ground: boolean,
     object: VehicleSighting | null,
   ): Avoidance => {
     candidate.value = value;
+    candidate.beside = beside;
     candidate.edges = ground ? options.ground : options.edges;
     const speed = options.speedBehind(ahead(self, candidate, LINE, sightings));
     candidate.edges = options.edges;
-    return { value, ground, object, speed, blocker: speed < free ? aheadSighting : null };
+    candidate.beside = null;
+    return { value, beside, ground, object, speed, blocker: speed < free ? aheadSighting : null };
   };
   /*
    * The offset from the racing line the driver `self`, which drives the line, heads for (`target`). Yielding and giving
@@ -458,20 +509,27 @@ export function createLaneFollowing(
     const { resolution, passingMargin, edgeClearance } = CONDUCT;
     const prior = priorTarget(intent, self, sightings, options);
     const free = speedBehind(null);
-    const original = weigh(self, sightings, options, free, prior ?? 0, false, null);
+    const original = weigh(self, sightings, options, free, prior ?? 0, null, false, null);
     target.by = Infinity;
     // Nothing blocks the original path: the driver takes it once its move to its target is over, or when that target
     // is the original path; until then it weighs as when blocked, so it keeps on to a target as fast.
     const moved = offset.length <= 0 || self.s >= offset.at + offset.length;
-    const toOriginal = !offset.clearing && Math.round(original.value / resolution) * resolution === offset.to;
+    const toOriginal =
+      !offset.clearing && offset.beside === null && Math.round(original.value / resolution) * resolution === offset.to;
     if (original.blocker === null && (moved || toOriginal)) {
-      [target.value, target.clearing] = [original.value, false];
+      [target.value, target.beside, target.clearing] = [original.value, null, false];
       return target;
     }
     const weighed = [original];
-    const has = (value: number, onGround: boolean) => weighed.some((a) => a.value === value && a.ground === onGround);
-    if (prior === null && !has(offset.to, offset.clearing))
-      weighed.push(weigh(self, sightings, options, free, offset.to, offset.clearing, null));
+    // A side of a vehicle is the same path while it is beside the same vehicle on the same side, whatever its value.
+    const same = (a: Beside | null, b: Beside | null) =>
+      a === b || (!!a && !!b && a.vehicle === b.vehicle && a.side === b.side);
+    const has = (value: number, onGround: boolean, beside: Beside | null) =>
+      weighed.some((a) => (beside || a.beside ? same(a.beside, beside) : a.value === value && a.ground === onGround));
+    // The current path, beside the vehicle it goes beside while that vehicle is still seen.
+    const current = offset.beside && sightings.includes(offset.beside.vehicle) ? offset.beside : null;
+    if (prior === null && !has(offset.to, offset.clearing, current))
+      weighed.push(weigh(self, sightings, options, free, offset.to, current, offset.clearing, null));
     const vehicles = prior === null && !!self.driver?.passes;
     const margin = self.width / 2 + edgeClearance;
     const sided = new Set<VehicleSighting>();
@@ -481,18 +539,19 @@ export function createLaneFollowing(
       if (blocker === null || sided.has(blocker) || (!blocker.standing && !vehicles)) continue;
       sided.add(blocker);
       const room = clearanceOf(self, blocker);
-      for (const side of [-1, 1]) {
+      for (const side of [-1, 1] as const) {
         const lateral = blocker.standing
           ? blocker.l + side * room
           : side < 0
             ? Math.min(blocker.l, blocker.target) - room
             : Math.max(blocker.l, blocker.target) + room;
         const value = side * Math.ceil((side * (lateral - line(blocker.s))) / resolution - 1e-9) * resolution;
-        if (has(value, blocker.standing)) continue;
+        const beside: Beside | null = blocker.standing ? null : { vehicle: blocker, side, room };
+        if (has(value, blocker.standing, beside)) continue;
         const to = line(blocker.s) + value;
         const { left, right } = (blocker.standing ? ground : edges)(blocker.s);
         if (to < left + margin || to > right - margin || taken(self, sightings, lapLength, to)) continue;
-        weighed.push(weigh(self, sightings, options, free, value, blocker.standing, blocker));
+        weighed.push(weigh(self, sightings, options, free, value, beside, blocker.standing, blocker));
       }
     }
     // A side a standing object blocks only moves where the driver stops, so it is no choice (its blocker's sides are
@@ -509,6 +568,7 @@ export function createLaneFollowing(
       if (distance < nearest || (distance === nearest && a.value < chosen.value)) [chosen, nearest] = [a, distance];
     }
     target.value = chosen.value;
+    target.beside = chosen.beside;
     target.clearing = chosen.object === null ? (chosen === original ? false : offset.clearing) : chosen.object.standing;
     // Beside a standing object the move ends half the two lengths before it; beside a vehicle it takes its usual length.
     const object = chosen.object;

@@ -33,6 +33,7 @@ const vehicle = (s, l, speed, own = null) => ({
   speed,
   heading: 0,
   target: l,
+  path: () => l,
   driver: own,
   standing: false,
 });
@@ -45,7 +46,7 @@ const vehicle = (s, l, speed, own = null) => ({
 function aim(others, to = 0, edges = { left: -7, right: 7 }, { at = 0, length = 0 } = {}) {
   const following = createLaneFollowing(laneField, { end: Infinity });
   const self = vehicle(0, to, FREE, driver);
-  const offset = { from: to, to, at, length, clearing: false, alongside: new Map() };
+  const offset = { from: to, to, at, length, clearing: false, beside: null, alongside: new Map() };
   const sightings = [self, ...others].sort((a, b) => a.s - b.s);
   const speedBehind = (end) =>
     end === null
@@ -125,7 +126,18 @@ test('a driver moves beside a vehicle over its usual length, and beside a fixed 
   assert.equal(beside.clearing, false);
   // A fixed object 1 m long and wide on the line 60 m ahead: beside it within the ground, the move ending half the two
   // lengths before it.
-  const object = { s: 60, l: 0, length: 1, width: 1, speed: 0, heading: 0, target: 0, driver: null, standing: true };
+  const object = {
+    s: 60,
+    l: 0,
+    length: 1,
+    width: 1,
+    speed: 0,
+    heading: 0,
+    target: 0,
+    path: () => 0,
+    driver: null,
+    standing: true,
+  };
   const clear = aim([object]);
   assert.equal(clear.value, -((2 + 1) / 2 + CONDUCT.clearance));
   assert.equal(clear.by, 60 - (4 + 1) / 2);

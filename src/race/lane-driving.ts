@@ -21,6 +21,8 @@ import {
 import {
   createLaneFollowing,
   CONDUCT,
+  besideOffset,
+  blendWeight,
   heldLateral,
   moveLength,
   pathOffsetAt,
@@ -102,6 +104,7 @@ export function createLaneDriving(options: {
           speed: 0,
           heading: 0,
           target: 0,
+          path: () => 0,
           driver: null,
           standing: true,
         });
@@ -111,9 +114,11 @@ export function createLaneDriving(options: {
         length: number;
         width: number;
         target: number;
+        path: (s: number) => number;
       };
       sighting.s = s;
       sighting.l = sighting.target = l;
+      sighting.path = () => l;
       sighting.length = depth;
       sighting.width = width;
       sightings.push(sighting as VehicleSighting);
@@ -130,6 +135,7 @@ export function createLaneDriving(options: {
     speed: 0,
     heading: 0,
     target: 0,
+    path: (() => 0) as (s: number) => number,
     driver: null as PlannedDriver | null,
     standing: false,
   };
@@ -180,7 +186,12 @@ export function createLaneDriving(options: {
       speedBehind: (end) => speedBefore(driven, plan.free, end),
     });
     const next = Math.round(target.value / resolution) * resolution;
-    if (next !== offset.to || target.clearing !== offset.clearing) {
+    // Beside the same vehicle on the same side the driver keeps its path, which follows that vehicle's.
+    const { beside } = target;
+    const changed = beside
+      ? beside.vehicle !== offset.beside?.vehicle || beside.side !== offset.beside.side
+      : offset.beside !== null || next !== offset.to || target.clearing !== offset.clearing;
+    if (changed) {
       offset.from = intent.offset?.(s) ?? pathOffsetAt(offset, s);
       offset.to = next;
       offset.at = s;
@@ -190,6 +201,7 @@ export function createLaneDriving(options: {
         Math.max(0, target.by - s),
       );
       offset.clearing = target.clearing;
+      offset.beside = beside;
       const blend = Object.freeze({ from: offset.from, to: offset.to, at: offset.at, length: offset.length });
       // The path keeps within the road's edge margin, or within the ground inside the course limits while it clears a
       // fixed object, or no farther out than the line where the line is.
@@ -197,7 +209,9 @@ export function createLaneDriving(options: {
       const edges = target.clearing ? laneField.groundEdges : laneField.roadEdges;
       const margin = driven.sighting.width / 2 + CONDUCT.edgeClearance;
       intent.offset = (station: number) => {
-        const shift = pathOffsetAt(blend, station);
+        const shift = beside
+          ? blend.from + (besideOffset(beside, line, station) - blend.from) * blendWeight(blend, station)
+          : pathOffsetAt(blend, station);
         if (shift === 0) return 0;
         const l = laneField.targetL(station, own);
         return heldLateral(l, shift, edges(station), margin) - l;
@@ -327,6 +341,7 @@ export function createLaneDriving(options: {
         width: model.compiledVehicle.footprint,
         speed: 0,
         target: lane(s),
+        path: lane,
         driver,
       });
       appearing.speed =

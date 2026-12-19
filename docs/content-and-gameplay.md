@@ -1937,12 +1937,17 @@ vehicle or standing object ahead that occupies it or that the driver's steering 
 is judged; the current curve speeds serve); what blocks a path is that vehicle ahead, when it holds the path's speed
 below the plan without a vehicle ahead. While nothing blocks the original path, the driver takes it once its move to its
 target is over, or when its target is the original path; until then, and whenever the original path is blocked, it
-weighs paths at constant offsets: the original path, the current one (the target it heads for, unless yielding or giving
-room applies, whose offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what
-blocks those in turn, each blocker's sides once. A side lies beside its blocker at the blocker's station by half the two
-widths plus `clearance`, outside both the lateral a vehicle is at and the lateral it is heading for, as an offset from
-the line at the resolution rounded outward; paths of the same offset are weighed once. A side is open while it lies
-within its range there, beside a vehicle the road's edge margin and beside a standing object the ground inside the
+weighs paths: the original path, the current one (the target it heads for, unless yielding or giving room applies, whose
+offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what blocks those in turn,
+each blocker's sides once. A side lies beside its blocker at the blocker's station by half the two widths plus
+`clearance`, outside both the lateral a vehicle is at and the lateral it is heading for, as an offset from the line at
+the resolution rounded outward; paths of the same offset are weighed once. A side beside a standing object is that
+constant offset; a side beside a vehicle follows that vehicle's path: its offset at station s is the lateral the vehicle
+heads along there (a traffic driver's lane, a racing line driver's line plus its offset; a vehicle no driver steers, its
+lateral now) plus or minus the same half widths and `clearance`, held within the road's edge margin as every path is,
+and it is weighed and compared by its value at the vehicle's station. The sides of one vehicle on one side are one path:
+the driver going beside it keeps that path, without choosing again, while it weighs that side. A side is open while it
+lies within its range there, beside a vehicle the road's edge margin and beside a standing object the ground inside the
 course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
 wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
 side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A driver that does
