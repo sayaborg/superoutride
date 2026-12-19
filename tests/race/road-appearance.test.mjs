@@ -16,6 +16,7 @@ import {
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
+import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
@@ -62,14 +63,18 @@ async function raceOf(road) {
   race.start();
   // The rivals by their entries, the player's first left out.
   const entries = settings.entries.slice(1);
-  return { settings, course, scene, race, entries, route: scene.runtime.route };
+  // The racing line along the player's road, where the tests place the player.
+  const lanes = createCourseLaneField(scene.runtime.route, setup.racingLines);
+  return { settings, course, scene, race, entries, route: scene.runtime.route, lanes };
 }
 
-/** Places the player at route station `s` on its own path at `speed`, having swept nothing to get there. */
-function placePlayer({ race, scene }, s, speed) {
+/**
+ * Places the player at route station `s` on the racing line of its road at `speed`, having swept nothing to get there:
+ * on the road it chose, whatever path its driver's avoiding would take.
+ */
+function placePlayer({ race, scene, lanes }, s, speed) {
   const { body } = race.player;
-  // Before the run driver first drives it, on the lateral it has.
-  const l = body.driving?.target(s) ?? body.vehicle.course.l;
+  const l = lanes.targetL(s, { lane: LINE, at: 0 });
   placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s, l, turn: 0, speed });
   body.previous.s = s;
   body.previous.l = body.vehicle.course.l;
@@ -260,7 +265,9 @@ test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 
   let joined = false;
   for (let tick = 0; tick < 1200 / SIM_DT && race.outcome.status !== 'GOAL'; tick++) {
     if (race.outcome.status === 'RUNNING') {
-      s = (s ?? race.player.actor.vehicle.course.s) + 60 * SIM_DT;
+      // From where its last step ended, so that every line on the way lies within a step's sweep, however its driver
+      // slowed it in that step.
+      s = race.player.actor.vehicle.course.s;
       placePlayer(run, s, 60);
     }
     race.advance(null);
