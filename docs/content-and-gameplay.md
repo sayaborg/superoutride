@@ -1798,9 +1798,14 @@ A driver's steering path into a lane is where its pursuit steering takes it: tra
 as on a straight road, from its lateral and travel direction, steering for the lane's centre its steering lookahead
 ahead (its response distance at its speed, at least `minimumLookahead`, 8 m; within the resident Route), over four
 lookaheads; the lane's centre beyond. The vehicle ahead in a lane is the nearest vehicle ahead that occupies that lane
-or that the driver's steering path into it meets: comes nearer to it side to side than half the two widths anywhere
-over the stations where their footprints overlap lengthwise. A vehicle a driver is moving away from thus stays ahead of
-it until its path clears that vehicle, and one it can steer clear of no longer holds it back.
+or that the driver's steering path into it meets: comes nearer to it side to side than half the two widths anywhere over
+the stations where their footprints overlap lengthwise. A driver judges another vehicle where that vehicle will be: in
+the frame moving with it, at the two vehicles' speeds now. The steering path, traced in the road's frame at the driver's
+speed `v`, comes level with the other's footprint where the distance it has gone, times `1 − v_a / v` (`v_a` the other's
+route speed, at least 0), reaches the footprint gap now, and stays level until it has passed the other; where the driver
+is no faster than the other, it is level only while it already is, until it has fallen back past the other. A standing
+vehicle or object is judged as now. A vehicle a driver is moving away from thus stays ahead of it until its path clears
+that vehicle, and one it can steer clear of, standing or moving, no longer holds it back.
 Drivers decide in turn, the competitors in competitor order and then the traffic in order of appearance; a driver that
 moves to another lane heads for it in the list at once, so drivers deciding later in the same step see the move, while
 positions and speeds stay as at the step's start.
