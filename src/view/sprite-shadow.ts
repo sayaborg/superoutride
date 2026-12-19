@@ -1,5 +1,4 @@
 import type { SpriteAsset, SpriteExtend, SpriteFrame } from '../image/sprite.js';
-import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { levelScale, spriteSizeAt } from './sprite.js';
 import { pixelAt, pixelCentre } from './display-scale.js';
 import { frameRowSpans, groundShadowSpans, type GroundFrame } from './ground-pictures.js';
@@ -65,17 +64,14 @@ export function liesOn(place: GroundPlace, y: number, d: number): boolean {
 
 /**
  * A shadow placed on screen in one frame, a picture's off the road (a vehicle's, a flying object's): its level's frame,
- * where its texel grid starts on screen and its screen pixels per texel down and across, the rows of it drawn, the way
- * its picture repeats sideways and every how many texels, and the ground it lies on.
+ * where its texel grid starts on screen and its screen pixels per texel, the way its picture repeats sideways and every
+ * how many texels, and the ground it lies on.
  */
 export interface PlacedShadow extends GroundPlace {
   frame: SpriteFrame;
   left: number;
   top: number;
   scale: number;
-  scaleX: number;
-  /** The frame's rows from its top drawn: all but those a picture sunk into the ground casts below it. */
-  rows: number;
   /** The way its picture repeats sideways, its shadow with it, every `period` texels; null for none. */
   extend: SpriteExtend | null;
   period: number;
@@ -87,8 +83,6 @@ export const createPlacedShadow = (): PlacedShadow => ({
   left: 0,
   top: 0,
   scale: 0,
-  scaleX: 0,
-  rows: 0,
   extend: null,
   period: 0,
   d: 0,
@@ -98,10 +92,8 @@ export const createPlacedShadow = (): PlacedShadow => ({
 });
 
 /**
- * Place the shadow of `asset` with its anchor at (`xAnchor`, `yAnchor`) at depth `d`, drawn at `pixelsPerMeter` and its
- * width at `widthRatio` of that as the picture is, lying on the ground of `terrain` about it; false when the selected
- * level has no shadow. A picture raised `raise` metres above the ground moves its shadow as the light moves a point that
- * high (`BOARD_SHADOW_SHIFT`); one sunk into it moves it back and draws only the rows cast from above the ground.
+ * Place the shadow of `asset` with its anchor at (`xAnchor`, `yAnchor`) at depth `d`, drawn at `pixelsPerMeter` as the
+ * picture is, lying on the ground of `terrain` about it; false when the selected level has no shadow.
  */
 export function placeShadow(
   asset: SpriteAsset,
@@ -111,8 +103,6 @@ export function placeShadow(
   d: number,
   terrain: readonly GroundRow[],
   out: PlacedShadow,
-  widthRatio = 1,
-  raise = 0,
   k = 1,
 ): boolean {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
@@ -122,14 +112,8 @@ export function placeShadow(
   const scale = levelScale(pixelsPerMeter, levelIndex);
   out.frame = frame;
   out.scale = scale;
-  out.scaleX = scale * widthRatio;
-  out.left =
-    xAnchor + out.scaleX * (raise * BOARD_SHADOW_SHIFT.across * (pixelsPerMeter / scale) - frame.anchorX - 0.5);
-  out.top = yAnchor - scale * (frame.anchorY + 0.5) - pixelsPerMeter * raise * BOARD_SHADOW_SHIFT.up;
-  out.rows =
-    raise < 0
-      ? Math.max(0, Math.ceil(frame.height + (raise * BOARD_SHADOW_SHIFT.up * pixelsPerMeter) / scale - 1e-9))
-      : frame.height;
+  out.left = xAnchor - scale * (frame.anchorX + 0.5);
+  out.top = yAnchor - scale * (frame.anchorY + 0.5);
   out.extend = asset.extend ?? null;
   out.period = level.width;
   placeOnGround(terrain, d, yAnchor, out, k);
@@ -140,7 +124,7 @@ export function placeShadow(
  * The display pixels of one ground row that shadows darken at fineness `k`, written to `out` as ascending, disjoint
  * `[start, end)` pixel pairs within `[0, width)`: those of the shadows on the road lying there (`groundShadowSpans`), and
  * of the shadows placed on screen that lie on it (`liesOn`), a pixel darkened when the texel its logical centre meets,
- * `((cx − left) / scaleX, (cy − top) / scale)`, is opaque, a texel's edge belonging to the greater texel. A shadow
+ * `((cx − left) / scale, (cy − top) / scale)`, is opaque, a texel's edge belonging to the greater texel. A shadow
  * whose picture repeats sideways repeats with it to the frame's edge, each repetition's shadow reaching its neighbour's.
  */
 export function shadowRowSpans(
@@ -157,8 +141,8 @@ export function shadowRowSpans(
     const shadow = shadows[i]!;
     if (!liesOn(shadow, row.y, row.d)) continue;
     const texelRow = Math.floor((pixelCentre(row.y, k) - shadow.top) / shadow.scale);
-    if (!(texelRow >= 0 && texelRow < shadow.rows)) continue;
-    frameRowSpans(shadow.frame, texelRow, shadow.left, shadow.scaleX, shadow.extend, shadow.period, width, out, k);
+    if (!(texelRow >= 0 && texelRow < shadow.frame.height)) continue;
+    frameRowSpans(shadow.frame, texelRow, shadow.left, shadow.scale, shadow.extend, shadow.period, width, out, k);
   }
   return mergeSpans(out);
 }

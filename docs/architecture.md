@@ -360,7 +360,9 @@ not shifted to the ground-row approximation.
 
 The pseudo projection is the projection contract. It is the product's definition of the view, not an
 approximation of a perspective projection, and Terrain (with the ground rows that Strips color), Sprites and the
-player share it (`pseudoProject`); the background reads the same horizon.
+player share it (`pseudoProject`); the background reads the same horizon. It is the true pinhole projection of the
+straightened world `(s − s_c, x_r, Y + h)`: depth the road's distance from the camera's station, across the true
+distance to the camera's right, up the true height. Everything the frame shows follows that one world.
 
 ```text
 d = s_object-s_camera                    d > 0
@@ -668,7 +670,9 @@ the nearer pictures far to near, then, under the PAUSE menu or RESULT, the whole
 previous frame. Transparent ground, including ground rows outside the Route, writes nothing and keeps the Painter image
 beneath it, such as BG below the horizon. At equal depth terrain draws before walls and walls before sprites. Pictures
 are ordered by their base points' depth and the player is one of them, at `D_cam`: a picture at the player's depth draws
-before it, and a nearer one after it, whole, over the player and over every ground row and wall. Ground and walls never
+before it, and a nearer one after it, its standing rows whole (a picture on the road to its anchor's screen row, its
+rows below lying on the road as every picture on the road lays them; any other picture all its rows), over the player
+and over every ground row and wall. Ground and walls never
 cover the player; a vehicle or object between the camera and the player is drawn over the player, and a ground row
 nearer than the player (a crest between them) does not cover a nearer picture. A frame may be drawn without a player,
 its picture and its shadow, as a run draws it while the player's contact response has stopped it; its measurements then
@@ -706,8 +710,9 @@ Every course image that stands casts its board shadow (K, 2026-12-16; 45° high,
 fixed to the road, from the upper left of a camera looking along it, elevation 45° and horizontal azimuth 45°, casting
 parallel light with no perspective. A point of the board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e)`
 along the road away from the camera, 0.7071 h each; its frame is cast with the ground's depth at a third, `h cos(a)
-cot(e) / 3` up, as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and 2 m above, drew
-the ground, and lies on the road at its true length ([Pictures on the road](#pictures-on-the-road)). The game casts it from the picture once, where the image is
+cot(e) / 3` up, `H / D_cam` of it, as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and
+2 m above (`PICTURE_CAMERA`, `src/image/picture-camera.ts`, from which the game's camera takes its focal length and
+height), drew the ground, and lies on the road at its true length ([Pictures on the road](#pictures-on-the-road)). The game casts it from the picture once, where the image is
 admitted (`castBoardShadow`, `src/image/board-shadow.ts`, which owns the light, `BOARD_SHADOW_LIGHT`): every opaque
 texel above the ground line through the base point moves by its height there, and every texel the moved area touches
 is opaque, so no thin thing loses its shadow; rows at or below the ground line, the part lying in front of the base
@@ -742,8 +747,8 @@ the camera clips as any other. Solid or not makes no difference to drawing, and 
 measured render counts the painted wall pixels.
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
-[puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow; the other vehicles' pictures enter
-as another (`RenderScene.vehicleSprites`), things with depth along the road. Each frame the renderer
+[puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow, and the other vehicles' pictures, which
+the scene adds to the same array, things with depth along the road. Each frame the renderer
 keeps those whose pseudo depth lies in the visible depth interval, projects each through the frame's camera and draws
 them far to near.
 

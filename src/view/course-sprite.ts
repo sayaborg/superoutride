@@ -114,6 +114,8 @@ export function collectVisibleCourseSprites(
     const d = pseudoDepth(sprite.sRender, camera.s);
     if (d < dStart || d > dEnd) continue;
     const widthRatio = spriteWidthRatio(sprite, camera, drawing);
+    // A guard only: the visible interval ends where the road turns 90° from the camera (`forwardEnd`), so a board
+    // within it turns less, its ratio 0 at most at that end, where rounding may take it below.
     if (!(widthRatio > 0)) continue;
     const projection = pseudoProject({ x: sprite.x, y: sprite.y, z: sprite.z, s: sprite.sRender }, camera);
     visible.push({ ...sprite, d, projection, widthRatio });
