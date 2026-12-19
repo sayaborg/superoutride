@@ -7,7 +7,11 @@ const read = async (folder, id) =>
 
 // A DRIFT TUNED vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
 // its tire, wheel slip protection and engine's torque are the tune's alone.
-const DERIVED = { Z31_DRIFT_TUNED: 'NISSAN_300ZX_TURBO_1984', A70_DRIFT_TUNED: 'TOYOTA_SUPRA_TURBO_1987' };
+const DERIVED = {
+  FC3S_DRIFT_TUNED: 'RX_7_TURBO_II_1987',
+  Z31_DRIFT_TUNED: 'NISSAN_300ZX_TURBO_1984',
+  A70_DRIFT_TUNED: 'TOYOTA_SUPRA_TURBO_1987',
+};
 
 for (const [id, base] of Object.entries(DERIVED)) {
   test(`${id} differs from ${base} in its tune alone`, async () => {
