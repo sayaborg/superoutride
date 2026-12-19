@@ -1068,8 +1068,8 @@ than its footprint: a road coming in widens its lanes from nothing), while its p
 footprint or while a driven vehicle behind in its lane, whose
 driver does not pass, could not stop for it (one moving backward can): for that vehicle's route speed `v_b` and its driver's braking `a_b`,
 the gap Δs and the appearing speed `v`,
-`v_b² > v² + 2 × a_b × max(0, Δs − (L₁ + L₂)/2 − stopGap − v_b × responseSeconds − v × followSeconds)`,
-the same constraint the drivers plan with. A vehicle behind whose driver passes (a rival, or the player's
+`v_b²` above the `target²` of the constraint the drivers plan with (below), the appearing vehicle the one ahead at `v`
+with the gap `stopGap + v × followSeconds`, and `a_b` the braking. A vehicle behind whose driver passes (a rival, or the player's
 takeover after GOAL) moves aside or matches the new vehicle's speed, and the player avoids it, so neither holds an
 appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
 player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
@@ -1815,9 +1815,15 @@ It is a constraint of the driver's plan, braked back like a curve speed: with th
 
 ```text
 gap    = max(stopGap + v_a × followSeconds, escape)
-margin = max(0, Δs − (F₁ + F₂)/2 − gap − v × responseSeconds)
-target² ≤ v_a² + 2 × a × margin
+has    = max(0, Δs − (F₁ + F₂)/2 − v × responseSeconds)
+behind = v_a × has / gap   while has < gap, else v_a
+margin = max(0, has − gap)
+target² ≤ behind² + 2 × a × margin
 ```
+
+Nearer than its gap, a driver plans below the leader's speed in proportion to the gap it has (`behind`), so it falls
+back to its gap rather than holding a closer one at the leader's speed (the margin cut at 0 alone, as before Stage
+AP-5e, left such a driver following too close).
 
 The rules among vehicles hand it to the plan as an end (its station, `(F₁ + F₂)/2`, `gap` and `v_a`); the gap is
 theirs, the response distance and the braking the driver's.
