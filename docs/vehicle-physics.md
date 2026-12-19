@@ -375,6 +375,9 @@ A held vehicle does not shift.
 A driver may hold its gear (the driving input's `holdGear`): while it holds, the powertrain neither upshifts nor
 downshifts, so wheels that turn the engine past redline take it to the fuel cut. A drifting driver holds the gear its
 drift runs in (K, 2026-12-19).
+The handbrake (the driving input's `handbrake`) opens the clutch while it is pulled, as a driver's foot does: the
+powertrain runs with zero clutch capacity, as a held vehicle's does, so the engine revs freely with the throttle and the
+clutch bites again on release.
 
 The powertrain publishes its last shift as an observation, `shift`: a sequence numbered from 1, the
 direction `UP` or `DOWN`, and engine RPM before the shift and after the shift's clutch update (the
@@ -554,6 +557,11 @@ station; one opening drives both axles, so a limit on either axle changes drive 
 without force are unbounded. ABS limits each pedal brake against the signed drive torque actually
 delivered; drive within both bounds never limits the pedal brake below its ABS value at zero drive,
 so the bounds stay valid. Low-speed ABS yields to the signed static brake solve.
+
+The handbrake brakes the rear station alone with its brake's full torque (`maxBrakeTorque`), added after ABS and
+outside it, so it can lock the rear wheels where ABS would keep them turning. Nose-down pitch protection scales the
+pedal brake alone. A drifting driver pulls it to start a drift where power alone does not spin the rear wheels loose
+(DT-11).
 
 Pitch protection keeps the body within `pitchLimitDegrees` (15°) of the road, nose up and nose down,
 for both forms. Pitch is the angle of the body's forward axis to the line joining the road points under

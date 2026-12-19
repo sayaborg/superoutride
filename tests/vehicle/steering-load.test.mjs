@@ -32,6 +32,7 @@ function lateralForce(u, load, gripFactor = 1) {
     rollingResistance: 0,
     driveTorque: 0,
     brakeTorque: 0,
+    handbrakeTorque: 0,
     dt: 1 / 720,
   };
   const scratch = createTireForceScratch();
