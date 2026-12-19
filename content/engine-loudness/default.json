@@ -24,13 +24,13 @@
     },
     {
       "vehicleId": "Z31_DRIFT_TUNED",
-      "vehicleSha256": "e813d11c5c968863d142b5ac709f627a3f499f5ac67a3ac7c1ef4c8fb2ef43aa",
+      "vehicleSha256": "fe175b887b53cf31b3564d6195e37081df394e0509858f3aafff17f19f810a2e",
       "soundSha256": "69d22151478683d836aae025befa9c2df68d63cc15b719181649c18453cc3fbb",
       "lufs": -42.02280421861507
     },
     {
       "vehicleId": "A70_DRIFT_TUNED",
-      "vehicleSha256": "d7d295103bbb0d9dcd62713b9fbffa2326f5fd80519349c34d1684c9fdd3b1ae",
+      "vehicleSha256": "0cfbc7b2d943dd4531abd47f156c1ba01b985cd2f2fa7410a440a631212e477b",
       "soundSha256": "66a6e5e6aead08503fcf2cb28268a6ebbf9d08461712ae0b37f2419ca863deb8",
       "lufs": -42.6973829881949
     },

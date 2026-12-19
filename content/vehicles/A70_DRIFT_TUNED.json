@@ -27,7 +27,7 @@
   "rearBrakeTorqueMax": 2125,
   "quadraticDrag": 0.393,
   "wheelSlip": { "drive": false, "brake": true },
-  "tire": { "grip": 1.25, "stiffness": 37.5, "slidingRatio": 0.85 },
+  "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {
     "displacementCc": 2954,
     "cycle": 4,
