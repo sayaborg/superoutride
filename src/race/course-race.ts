@@ -119,8 +119,8 @@ export function createCourseRace(options: {
   const { course, configuration, budgets, entries, rankLimits } = options.setup;
   const { initialSpeed } = configuration;
   const { runtime } = options;
-  // Entries sharing a vehicle share its model, which the run built. Every planned driver steers by
-  // `PLANNED_DRIVER.steering`; the player's own input by its own rule (`playerSteering`), else by the default rule,
+  // Entries sharing a vehicle share its model, which the run built. Every planned driver steers by its style's rule;
+  // the player's own input by its own rule (`playerSteering`), else by the default rule,
   // resolved once on each model's vehicle.
   const defaultSteerings = new Map<VehicleModel, Readonly<DriverSteering>>();
   const modelOf = (vehicle: RunEntry['vehicle']) => {

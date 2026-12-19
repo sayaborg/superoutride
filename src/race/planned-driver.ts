@@ -149,6 +149,14 @@ export interface DriverTerms {
 export type DrivingStyle = 'grip' | 'drift';
 
 /**
+ * The style a vehicle is driven in: `drift` for a DRIFT TUNED vehicle, the one whose tire's force falls past its peak
+ * (a sliding ratio below 1), which a grip driver cannot catch; `grip` for every other. A drift driver drives only DRIFT
+ * TUNED vehicles and a grip driver none (K, 2026-12-02).
+ */
+export const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
+  model.tires.rear.slidingRatio < 1 ? 'drift' : 'grip';
+
+/**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
  * its utilization on level ground of unit grip, which other drivers' judgements read through its terms), whether it
  * passes slower vehicles (`passes`, by its path offsets; a driver that does not only follows them, though it still
@@ -177,7 +185,7 @@ export function compilePlannedDriver(
   utilization: number,
   speedCap: number,
   passes: boolean,
-  style: DrivingStyle = 'grip',
+  style: DrivingStyle = vehicleDrivingStyle(model),
 ): PlannedDriver {
   return Object.freeze({
     model,
@@ -204,7 +212,7 @@ export function createVariablePlannedDriver(
   utilization: number,
   speedCap: number,
   passes: boolean,
-  style: DrivingStyle = 'grip',
+  style: DrivingStyle = vehicleDrivingStyle(model),
 ) {
   const driver = { ...compilePlannedDriver(model, limits, utilization, speedCap, passes, style) };
   return Object.freeze({

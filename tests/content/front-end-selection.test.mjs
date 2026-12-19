@@ -47,13 +47,14 @@ test('the authored selection lists the series', async () => {
     (await readdir(new URL(`../../content/${directory}/`, import.meta.url)))
       .filter((name) => name.endsWith('.json'))
       .map((name) => name.slice(0, -'.json'.length));
-  const imageOf = async (name) =>
-    JSON.parse(await readFile(new URL(`../../content/series/${name}.json`, import.meta.url), 'utf8')).image;
+  const seriesDocument = async (name) =>
+    JSON.parse(await readFile(new URL(`../../content/series/${name}.json`, import.meta.url), 'utf8'));
   const selection = admitted(value, {
     all: await Promise.all(
-      (await authored('series')).map(async (name) =>
-        series(name.slice(0, -'.series'.length), false, (await imageOf(name)) !== null),
-      ),
+      (await authored('series')).map(async (name) => {
+        const { dev, image } = await seriesDocument(name);
+        return series(name.slice(0, -'.series'.length), dev, image !== null);
+      }),
     ),
     pictures: new Map((await authored('screen-pictures')).map((id) => [id, picture()])),
     tracks: (await authored('music')).map(track),
