@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 4,
+  version: 5,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -51,6 +51,10 @@ export const DRIFT_DRIVER = Object.freeze({
   /** A drift whose angle stays below `giveUpAngle` after `giveUpSeconds` is given up until its corner ends. */
   giveUpSeconds: 1.2,
   giveUpAngle: 6 * DEGREE,
+  /** m/s: no drift runs faster (130 km/h). */
+  mostSpeed: 36,
+  /** The steady drift a gear's top speed gives with its driven wheels spinning at its band, on a straight. */
+  bandAngle: 40 * DEGREE,
   /** The asked angle's bounds; it moves at most `mostAngle` in `angleSeconds`. */
   leastAngle: 8 * DEGREE,
   mostAngle: 50 * DEGREE,
@@ -104,7 +108,7 @@ export interface DriftGear {
 
 /**
  * A drift driver's values from its vehicle's model: its rear tire's sliding ratio, which its plan drifts the corners
- * on; the gears a drift runs in, every gear but the top, lowest first (the handbrake starts a drift where the drive alone does not
+ * on; the gears a drift runs in, those whose range `mostSpeed` leaves, lowest first (the handbrake starts a drift where the drive alone does not
  * spin the rear wheels loose); the engine speeds between which its
  * throttle closes, so that the spinning driven wheels keep the engine off the fuel cut, open to the redline and closed
  * where the cut clears; its rear axle's distance behind the centre of mass; and, on unit grip, the least lateral force
@@ -134,17 +138,19 @@ export function compileDriftDriving(model: VehicleModel): DriftDriving {
   // The driven wheels' rolling speed through a gear's ratio at an engine speed (rpm), as the automatic reads it.
   const rolling = (ratio: number, rpm: number) =>
     (rpm * 2 * Math.PI) / 60 / (ratio * powertrain.finalDriveRatio) / rollingOmega;
+  const bandRpm = (powertrain.peakPowerRpm + powertrain.redlineRpm) / 2;
+  const topRpm = bandRpm * Math.cos(DRIFT_DRIVER.bandAngle);
   const gears = powertrain.gearRatios.map((ratio, index) =>
     Object.freeze({
       gear: index + 1,
-      band: rolling(ratio, (powertrain.peakPowerRpm + powertrain.redlineRpm) / 2),
-      low: index === 0 ? 0 : rolling(powertrain.gearRatios[index - 1]!, powertrain.peakTorqueRpm),
-      top: rolling(ratio, powertrain.peakTorqueRpm),
+      band: rolling(ratio, bandRpm),
+      low: index === 0 ? 0 : rolling(powertrain.gearRatios[index - 1]!, topRpm),
+      top: Math.min(rolling(ratio, topRpm), DRIFT_DRIVER.mostSpeed),
     }),
   );
   return Object.freeze({
     slidingRatio: tires.rear.slidingRatio,
-    gears: Object.freeze(gears.slice(0, -1)),
+    gears: Object.freeze(gears.filter((g) => g.low < g.top)),
     redline: powertrain.redlineRpm,
     closed: powertrain.redlineRpm * model.powertrain.fuelCutClearRedlineRatio,
     rearAxle: compiledVehicle.rearAxle,
@@ -543,15 +549,18 @@ export function driftDrivingInput(
     -D.lateralIntegralBound,
     D.lateralIntegralBound,
   );
+  // Past the asked angle the front adds no more than the steady drift's share: the angle, not the front, tightens the line.
+  const steadyShare = drift.slidingRatio / D.steering.utilization;
   const share = clamp(
-    drift.slidingRatio / D.steering.utilization + lateralError + state.lateralIntegral,
+    steadyShare + lateralError + state.lateralIntegral,
     -D.counterShare,
-    1,
+    toward > state.asked ? Math.min(1, steadyShare) : 1,
   );
   // Over-rotation: front force into the turn adds yaw, so it is taken back beyond the asked angle and a slack.
   const over = Math.max(0, toward - state.asked - D.overSlack);
   input.steering = clamp(side * (share - D.steeringDamping * towardRate - D.overGain * over), -1, 1);
-  input.throttle = brake > 0 ? 0 : throttle;
+  // Over-rotated beyond the slack, it lifts.
+  input.throttle = brake > 0 || over > 0 ? 0 : throttle;
   input.brake = brake;
   input.holdGear = true;
   input.handbrake = pull;

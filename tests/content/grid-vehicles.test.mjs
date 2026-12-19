@@ -37,9 +37,9 @@ const compiled = (change) =>
     music,
   );
 
-test('Every vehicle but the two trucks stands on a grid, so FREE PLAY offers all the others', () => {
+test('Every vehicle but the trucks (the Cargo DRIFT SPEC among them) stands on a grid, so FREE PLAY offers all the others', () => {
   const off = vehicles.filter((vehicle) => !standsOnGrid(vehicle)).map((vehicle) => vehicle.compiledVehicle.id);
-  assert.deepEqual(off.sort(), ['FORD_CARGO_CF_6000_1986', 'FORD_F_700_1980']);
+  assert.deepEqual(off.sort(), ['CARGO_DRIFT_TUNED', 'FORD_CARGO_CF_6000_1986', 'FORD_F_700_1980']);
 });
 
 test('A class naming a vehicle that stands on no grid, as its candidate or an entry, is not admitted', () => {

@@ -1845,10 +1845,11 @@ reference time or measured product reads it (K, 2026-12-19). It steers by its ow
 front reference with full input reaching 95 % of the front tire's lateral bound (FRONT, 95 %), so no input aligns the
 front wheels with their own travel and the input is the front tire's share of its bound. It drives with ABS but without
 TCS and MSR (`DRIFT_DRIVER.wheelSlip`), so its driven wheels can spin, and controls their spin itself. Its other values
-follow from its vehicle's model (`compileDriftDriving`): for every gear but the top, which only cruises, the speeds it drifts in (above the lower gear's
-rolling speed at the engine's peak torque, 0 for first gear, up to its own, so that its spinning wheels have the engine
-speed from there to the band) and its band speed, its rolling speed midway
-between the engine's peak power and its redline; the least lateral force a steady drift holds, the rear tire's sliding
+follow from its vehicle's model (`compileDriftDriving`): for every gear, its band speed, its rolling speed midway between the engine's peak power and its redline, and the
+speeds it drifts in: above the lower gear's top (0 for first gear) up to its own top, the speed at which its wheels,
+spinning at the band, hold a steady drift of `bandAngle` (40°) on a straight, so that every engine, a diesel's or a
+racing engine's, has the engine speed to spin its wheels from there to the band; no drift runs faster than `mostSpeed`
+(36 m/s, 130 km/h), and a gear whose range that leaves empty does not drift; the least lateral force a steady drift holds, the rear tire's sliding
 force less the front tire's most countersteer, both at their static loads; and the engine speeds between which its
 throttle closes.
 
@@ -1882,7 +1883,8 @@ once the vehicle already slides its way past `startAngle` (12°); never while it
   The throttle closes from the redline to the speed at which the fuel cut clears.
 - The steering keeps the path: the steady drift's front share, the tire's sliding ratio over the rule's utilization,
   closing the error between the path's lateral acceleration and the measured one through the front tire's authority,
-  with an integral, damping of the angle's rate, at most 0.3 of countersteer, and taking back over-rotation beyond the
+  with an integral, damping of the angle's rate, at most 0.3 of countersteer, past the asked angle no more front share
+  than the steady drift's (the angle, not the front, tightens the line), lifting and taking back over-rotation beyond the
   asked angle and 8°.
 - It leaves when the corner ends ahead or the slowest point ahead lies past it, and grips once the angle is below 8°; it
   swings into a corner the other way close ahead when its speed allows; and it gives up a corner whose angle stays below
@@ -1891,10 +1893,11 @@ once the vehicle already slides its way past `startAngle` (12°); never while it
 Elsewhere it drives the grip input under its own spin control: the throttle's cap falls at 4 per second while the rear
 wheels spin past 0.12 of slip and recovers at 2 per second, the steering damps the sideslip's rate, and the throttle closes as the sideslip goes from `startAngle` to twice it, either way, so a slide it does not drift dies away. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
 
-One lap at utilization 0.75 (2026-12-20): TSUKUBA, A70, Z31 and FC3S DRIFT SPEC, about 270 to 420 m drifted past 15°
-of sideslip, mostly in second gear, at most 54° to 62°, no spin, at most 3 m from the line; OUTRUN TRIAL A, about 230
-to 3,300 m drifted, mostly in third and fourth gear, one spin (Z31, a slide swinging back after a drift at 150 km/h), at
-most 6.5 m from the line. Coming in at the steady drift's speed, TSUKUBA's drifts began 40 to 130 m into their corners
+One lap at utilization 0.75 (2026-12-20), the nine rear-driven DRIFT SPEC vehicles: TSUKUBA, about 140 to 520 m
+drifted past 15° of sideslip, at most 25° to 62°, no spin, at most 3 m from the line; OUTRUN TRIAL A, about 110 to 3,700
+m drifted, no spin, at most 9.2 m from the line. With each gear's drift up to the engine's peak torque, diesels and old
+engines peaking low drifted almost nowhere (240D 71 m at TSUKUBA, 69 m at OUTRUN TRIAL A); with the front free to turn
+in past the asked angle, a drift running wide on OUTRUN TRIAL A turned the front in fully and spun. Coming in at the steady drift's speed, TSUKUBA's drifts began 40 to 130 m into their corners
 and two of seven corners did not drift; slower than it, the rear did not step out at all; drifting in the top gear,
 OUTRUN TRIAL A spun twice in fifth at 170 km/h. While a gear's drift
 ran up to the engine's peak power, TSUKUBA's hairpins drifted in first gear at the top of its engine speeds: the

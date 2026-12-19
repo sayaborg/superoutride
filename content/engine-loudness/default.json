@@ -71,6 +71,42 @@
       "lufs": -39.926766182681305
     },
     {
+      "vehicleId": "BEETLE_DRIFT_TUNED",
+      "vehicleSha256": "28ec5e9dac6a055757758269d37d1793467c42b956f30839b3c3a7412a40e304",
+      "soundSha256": "fa6190fb9fd88d641cc09e4cca0806fa6c6f6b3ab1a50df64c279aa96a18b300",
+      "lufs": -40.705005086001194
+    },
+    {
+      "vehicleId": "C3_DRIFT_TUNED",
+      "vehicleSha256": "6dbbf8899a754bcb0e4e0be49f76ee25e8bed4cc7d9f282301bab1d9bb67931b",
+      "soundSha256": "f819214e4ad8a8f0c0cc0d7bc95dfae36ee9891f8e9217fd8e1d1c702a64bcfe",
+      "lufs": -43.59195786277476
+    },
+    {
+      "vehicleId": "CARGO_DRIFT_TUNED",
+      "vehicleSha256": "47c202a9310b70e037ff224bb663fbecf6aef333cd1846e596a7fd855f92545b",
+      "soundSha256": "846738e12b5aa0fc4dbfcb07a8ff4a63be62ea74e1d3c366eb8ff5b3a2c49b12",
+      "lufs": -45.613924951933456
+    },
+    {
+      "vehicleId": "E30_DRIFT_TUNED",
+      "vehicleSha256": "bbde4e83bf276d18e3722fba17f0fc640602c4756c2a4a47f5ceb052dbba520a",
+      "soundSha256": "24c055e95ddf9452ec4d0de4e48de62b0af2b8c0849132ee7a42348eb021546d",
+      "lufs": -42.153282101057464
+    },
+    {
+      "vehicleId": "SJ410_DRIFT_TUNED",
+      "vehicleSha256": "06e8e8790bfb3e07eb38ec25a1fd7d76332e67b482eb74f328dbea402b7cd2e7",
+      "soundSha256": "fb3ffd8da7bd18dcf85ff37571934576117bc620198af72179c09fd52d551302",
+      "lufs": -46.17797890724063
+    },
+    {
+      "vehicleId": "W123_DRIFT_TUNED",
+      "vehicleSha256": "8aca288293591d63406dd18f267c5ef40f66fbebeb416da5d42b4d91481b90ef",
+      "soundSha256": "11952329299516a79531b7df08d16d9f1762d12c9c65513c69a54030b13fa1a7",
+      "lufs": -44.584516640012055
+    },
+    {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "eff5449ecd01b50c2dd640cb36a200562fb4b2f8aeee4b54822967031be5a668",
       "soundSha256": "01c49d37eed8a37c7fa17e5e1af68539dbf28e53f11acf43436114cc17c23495",
