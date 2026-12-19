@@ -173,7 +173,7 @@ export function createCourseScene(
       const down = knocked.length ? new Set(knocked.map((k) => `${k.section.id} ${k.sprite}`)) : null;
       for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(movable.sprite);
       for (const k of knocked) {
-        const pictures = renderData.knockedPictures(k.section, k.sprite)[k.piece]!;
+        const picture = renderData.piecePictures(k.section, k.sprite)[k.piece]!;
         // A knocked object's picture stands at its square's centre at its own height, its shadow on the road beneath,
         // in the frame of the camera it faces.
         const show = (s: number, l: number, asset: SpriteAsset) => {
@@ -190,14 +190,14 @@ export function createCourseScene(
           });
         };
         if (k.state === 'airborne') {
-          // A walking point moving right is drawn mirrored.
-          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored ? mirrored(pictures.airborne) : pictures.airborne);
+          // A walking point walking back is drawn mirrored.
+          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored ? mirrored(picture) : picture);
           continue;
         }
         // A landed object lies at its place in every resident occurrence of its Section.
         for (const occurrence of runtime.window.occurrences)
           if (occurrence.section === k.at!.section && runtime.window.at(occurrence.start + k.at!.s) === occurrence)
-            show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, pictures.landed);
+            show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, picture);
       }
       for (const sprite of pictures) worldSprites.push(sprite);
       const oriented = worldSprites.length;

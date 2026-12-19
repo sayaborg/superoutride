@@ -25,6 +25,8 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldClass } from './field-class.mjs';
+import { brokenPieces } from '../../src/image/broken-pieces.js';
+import { readCourseImage } from '../../src/image/sprite.js';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -71,7 +73,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 68,
+    version: 69,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -155,17 +157,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
                 {
                   across: 0,
                   width: 1.5,
-                  movable: movable
-                    ? {
-                        mass: 50,
-                        launchDegrees: 30,
-                        near: movable.near ?? null,
-                        knocked: Array.from({ length: typeof movable === 'number' ? movable : 1 }, () => ({
-                          airborne: MOVABLE,
-                          landed: MOVABLE,
-                        })),
-                      }
-                    : null,
+                  movable: movable ? { launchDegrees: 30, near: movable.near ?? null } : null,
                 },
               ],
             }))
@@ -708,22 +700,34 @@ test('a driver does not see a movable object, and sees a fixed one', async () =>
   }
 });
 
-test('a movable object of several pieces is broken by a hit: each piece flies its share of the push and lands', async () => {
-  const pieces = 3;
-  const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('a'), movable: pieces }]) });
+test("a movable object hit flies as its picture's pieces, their momenta summing to the object's, and lands", async () => {
+  const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('a'), movable: true }]) });
   place(scene, race.player.body, sector2(scene, OBJECT_AT - 10), lane('a'), { speed: 20 });
   const { knocked } = race.observe();
   for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
-  // Piece k of n flies from the object's place with (k + 1)/n of the velocity the push gave it.
+  const before = knocked.map(({ s, l, y }) => [s, l, y]);
+  race.advance(idle);
+  const moved = knocked.map(({ s, l, y }, k) => [s - before[k][0], l - before[k][1], y - before[k][2]]);
+  const pieces = brokenPieces(readCourseImage(JSON.parse(new TextDecoder().decode(await movableImage()))));
+  assert.ok(pieces.length > 1, `${pieces.length} pieces`);
   assert.deepEqual(
     knocked.map((piece) => piece.piece),
-    [0, 1, 2],
+    pieces.map((_, k) => k),
   );
-  const before = knocked.map(({ s, l }) => [s, l]);
-  race.advance(idle);
-  const moved = knocked.map(({ s, l }, k) => Math.hypot(s - before[k][0], l - before[k][1]));
-  assert.ok(moved[0] > 0, `the pieces move: ${moved}`);
-  for (let k = 1; k < pieces; k++) assert.ok(Math.abs(moved[k] / moved[0] - (k + 1)) < 1e-6, `piece ${k}: ${moved}`);
+  // Each moves at the object's velocity, along alike, and across and up by one spread times its centre's place from
+  // the object's centre: as the centres, each weighed by its share of the mass, sum to 0, the pieces' momenta sum to
+  // the object's.
+  const mean = [0, 1, 2].map((axis) => pieces.reduce((total, piece, k) => total + piece.share * moved[k][axis], 0));
+  const centres = pieces.map((piece) => [0, piece.centreAcross, piece.centreUp]);
+  const far = centres.reduce((best, c, k) => (Math.abs(c[1]) > Math.abs(centres[best][1]) ? k : best), 0);
+  const spread = (moved[far][1] - mean[1]) / centres[far][1];
+  assert.ok(spread > 0, 'the pieces part');
+  for (const [k, centre] of centres.entries())
+    for (let axis = 0; axis < 3; axis++)
+      assert.ok(
+        Math.abs(moved[k][axis] - mean[axis] - spread * centre[axis]) < 1e-9,
+        `piece ${k}, axis ${axis}: ${moved[k][axis] - mean[axis]} and ${spread * centre[axis]}`,
+      );
   for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
   assert.ok(knocked.every((piece) => piece.state === 'landed' && piece.at !== null));
 });
@@ -763,7 +767,7 @@ test('a movable object started by a vehicle coming near moves level at its speed
   assert.ok(knocked[0].s > next.start, 'started again in the next lap');
 });
 
-test('a walking point turns back at each end of its walk, mirrored while it moves right', async () => {
+test('a walking point turns back at each end of its walk, mirrored while it walks back', async () => {
   const near = { meters: 30, along: 0, across: 4, up: 0, between: [-2, 1] };
   const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('b'), movable: { near } }]) });
   const body = race.player.body;
@@ -773,7 +777,7 @@ test('a walking point turns back at each end of its walk, mirrored while it move
   const [point] = knocked;
   // Started in a step, it moved one step's worth in it.
   const from = point.l - near.across * SIM_DT;
-  assert.equal(point.mirrored, true);
+  assert.equal(point.mirrored, false);
   // Right 1 m, back left 3 m to its far end, then right again: always within its walk, at its speed.
   const seen = { right: 0, left: 0, low: Infinity, high: -Infinity };
   let last = point.l,
@@ -788,7 +792,7 @@ test('a walking point turns back at each end of its walk, mirrored while it move
     // A whole step at its speed but where it turns back, its overshoot reflected.
     const whole = Math.abs(Math.abs(moved) - near.across * SIM_DT) < 1e-9;
     assert.ok(whole || Math.abs(moved) < near.across * SIM_DT, 'its speed holds');
-    if (whole && !turned) assert.equal(point.mirrored, moved > 0, `mirrored while it moves right, step ${step}`);
+    if (whole && !turned) assert.equal(point.mirrored, moved < 0, `mirrored while it walks back, step ${step}`);
     seen.low = Math.min(seen.low, point.l - from);
     seen.high = Math.max(seen.high, point.l - from);
   }

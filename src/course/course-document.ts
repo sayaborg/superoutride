@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 68;
+export const COURSE_DOCUMENT_VERSION = 69;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -188,16 +188,13 @@ export interface SpriteBodyPartDocument {
   readonly movable: MovableBodyDocument | null;
 }
 /**
- * How a movable body moves: its `mass` (kg), the elevation `launchDegrees` (0 or more, under 90) at which a hit throws
- * it, the vehicle coming near that starts it moving by itself (`near`, null: none does), and the pieces it flies as
- * once hit (`knocked`, one or more), each the sprite images it shows while flying and once landed, drawn in the
- * placement's palette: one piece is the object thrown whole, more the object broken. A near start moves its first.
+ * How a movable body moves: the elevation `launchDegrees` (0 or more, under 90) at which a hit throws it, the vehicle
+ * coming near that starts it moving by itself (`near`, null: none does). A hit breaks it into the pieces its own
+ * picture breaks into, one for a small one (Stage MO-5); one started moves whole. Its mass is its body's.
  */
 export interface MovableBodyDocument {
-  readonly mass: number;
   readonly launchDegrees: number;
   readonly near: NearStartDocument | null;
-  readonly knocked: readonly KnockedPieceDocument[];
 }
 
 /**
@@ -227,12 +224,6 @@ export interface CrossingDocument {
   readonly lateral: number;
   readonly to: number;
   readonly near: NearStartDocument;
-}
-
-/** A knocked piece's sprite images: while it flies and once it has landed. */
-export interface KnockedPieceDocument {
-  readonly airborne: string;
-  readonly landed: string;
 }
 
 /**
@@ -712,27 +703,10 @@ function bodyPart(value: unknown, path: string): SpriteBodyPartDocument {
   });
 }
 function movableBody(value: unknown, path: string): MovableBodyDocument {
-  const m = readRecord(value, path, ['mass', 'launchDegrees', 'near', 'knocked']);
+  const m = readRecord(value, path, ['launchDegrees', 'near']);
   return Object.freeze({
-    mass: readNumber(m.mass, `${path}/mass`, {
-      min: 0,
-      max: COURSE_DOCUMENT_LIMITS.objectMassKilograms,
-      exclusiveMin: true,
-    }),
     launchDegrees: readNumber(m.launchDegrees, `${path}/launchDegrees`, { min: 0, max: 90, exclusiveMax: true }),
     near: m.near === null ? null : nearStart(m.near, `${path}/near`),
-    knocked: readArray(
-      m.knocked,
-      `${path}/knocked`,
-      (piece, at) => {
-        const k = readRecord(piece, at, ['airborne', 'landed']);
-        return Object.freeze({
-          airborne: readString(k.airborne, `${at}/airborne`, ID),
-          landed: readString(k.landed, `${at}/landed`, ID),
-        });
-      },
-      { min: 1, max: COURSE_DOCUMENT_LIMITS.objectPieces },
-    ),
   });
 }
 function crossing(value: unknown, path: string): CrossingDocument {
@@ -1022,7 +996,7 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
 
 /**
  * The images a course uses, by name, each once in order of first use: its environments' backgrounds and windows, its
- * sprites' images, a movable body's knocked images included, and its weather's particles' images. They are the files `content/images/<name>.json`.
+ * sprites' images and its weather's particles' images. They are the files `content/images/<name>.json`.
  */
 export function courseImageNames(document: CourseDocument): readonly string[] {
   const names = new Set<string>();
@@ -1031,11 +1005,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       if ('image' in environment.background) names.add(environment.background.image);
       if (environment.window) names.add(environment.window.image);
     });
-    visitElements(section.sprites, (sprite) => {
-      names.add(sprite.image);
-      const movable = sprite.body?.[0]!.movable;
-      for (const piece of movable?.knocked ?? []) names.add(piece.airborne).add(piece.landed);
-    });
+    visitElements(section.sprites, (sprite) => names.add(sprite.image));
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }
   return [...names];

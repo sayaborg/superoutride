@@ -258,22 +258,16 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,
   29, 32, 34 and 36). One whose states slow the car to a stop but none stops it (closing its throttle, its target speed
   0: 9, 12, 19 to 21, 30, 31 and 33; its rocks, stone arches and cliffs) breaks where the car meets it, as what its
-  program breaks does (K, 2026-12-19): a movable body on its lateral as wide as its box across, thrown as the six pieces below.
-  The original breaks none of them: its car only slows to a stop, the picture whole; a solid body would close SPECIAL
-  STAGE 2's road where its rocks 0x1E3C stand across it with gaps narrower than the car. One whose states only shake
-  the car at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has
-  no body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0 and a picture between the
-  roads that only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable
-  body on its lateral, as wide as its box across (its picture's where its box is 0 wide), whatever its states. What
-  breaks weighs as its box's face (its box across times its box down, metres, its picture's where its box is 0), at
-  the one density at which the median face of what the program breaks weighs the originals' mass (`THROWN`, [Shared
-  constants](original-road-data.md#shared-constants)), thrown at its elevation: a hit breaks it into the six pieces its
-  program throws (`bigRunPieces`, M 0xAE3A to 0xAEE6: `moveq #5`; piece k drawn once it lies by the table at 0x113B4's
-  k-th word, bytes into the descriptors at 0x129798, at its own size, in its object's palette entry, its pen 0 a shadow,
-  M 0x11336 to 0x1137C), each piece's picture named by its object's board (`-piece1` to `-piece6`), so that it takes its
-  board's palettes. The program throws piece k ahead at 4k units a frame (M 0x1120E), each across and up by the clock's
-  row of the table at 0xAEEA (M 0xAEB2 to 0xAEE2), falling 2 units a frame each frame and bouncing at half its speed
-  (M 0x112E2 to 0x1130C); here the pieces share the hit's push, piece k with (k + 1)/6 of it (Stage MO). A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
+  program breaks does (K, 2026-12-19): a movable body on its lateral, as wide as its box across. The original breaks
+  none of them: its car only slows to a stop, the picture whole; a solid body would close SPECIAL STAGE 2's road where
+  its rocks 0x1E3C stand across it with gaps narrower than the car. One whose states only shake the car at its speed
+  (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has no body (K,
+  2026-11-13: an object is passable or fixed), as is one whose states are all 0 and a picture between the roads that
+  only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable body on its
+  lateral, as wide as its box across (its picture's where its box is 0 wide), whatever its states. What breaks flies as
+  the pieces of its own picture, as everything broken on every course does ([Roadside
+  objects](content-and-gameplay.md#roadside-objects), Stage MO-5, K 2026-12-19), not as the six pieces its program
+  throws (M 0xAE3A to 0xAEE6), which are not read. A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
   board's, `unitMetres` times its descriptor's zoom across ÷ 128): from its picture's left edge (its right edge's,
   mirrored) by the box's first word, its width the box's second. None has a body where its box is 0 wide, where its box
   down does not reach the car's point (its picture's top row 12 screen pixels down, a screen pixel 2 units at the car's

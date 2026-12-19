@@ -277,7 +277,7 @@ function positionsFrom(value: Json | undefined, pointer: string, id: Json | unde
 
 /**
  * Pictures renamed at every sprite placement (`renames` maps an old image name to its new one): each placement's
- * picture and a movable body's `knocked` pieces' pictures, inside repeats too. Nothing else changes; an edit renaming nothing
+ * picture, inside repeats too. Nothing else changes; an edit renaming nothing
  * is refused.
  */
 export function renameCoursePictures(document: Json, renames: ReadonlyMap<string, string>): CourseEditResult {
@@ -293,32 +293,7 @@ export function renameCoursePictures(document: Json, renames: ReadonlyMap<string
     if (value.kind === 'repeat' && Array.isArray(value.elements))
       return { ...value, elements: value.elements.map((item, i) => element(item, `${pointer}/elements/${i}`)) };
     if (value.kind !== 'sprite') return value;
-    // A movable body is one part.
-    const body = value.body as { [key: string]: Json }[] | null | undefined;
-    const part = body?.[0];
-    const movable = part?.movable as { [key: string]: Json } | null | undefined;
-    const knocked = movable?.knocked as { [key: string]: Json }[] | undefined;
-    return {
-      ...value,
-      image: rename(value.image!, `${pointer}/image`),
-      ...(part && movable && knocked
-        ? {
-            body: [
-              {
-                ...part,
-                movable: {
-                  ...movable,
-                  knocked: knocked.map((piece, k) => ({
-                    ...piece,
-                    airborne: rename(piece.airborne!, `${pointer}/body/0/movable/knocked/${k}/airborne`),
-                    landed: rename(piece.landed!, `${pointer}/body/0/movable/knocked/${k}/landed`),
-                  })),
-                },
-              },
-            ],
-          }
-        : {}),
-    };
+    return { ...value, image: rename(value.image!, `${pointer}/image`) };
   };
   const sections = valueAt(document, '/sections');
   if (!Array.isArray(sections)) return { ok: false, reason: 'The document has no sections' };

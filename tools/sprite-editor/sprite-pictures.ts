@@ -18,7 +18,7 @@ export interface UsedPicture {
   /** The image the entry is named by; `mirrored` adds `<name>-mirrored`. */
   readonly name: string;
   readonly mirrored: boolean;
-  /** The placements naming either image (as their picture or a knocked one). */
+  /** The placements naming either image. */
   readonly placements: number;
   /**
    * The collision widths (m) of the placements showing either image whose body is one part on their lateral, each once,

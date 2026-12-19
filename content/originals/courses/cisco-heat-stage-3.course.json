@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 68,
+  "version": 69,
   "name": "STAGE 3",
   "entry": "cisco-heat-stage-3-1",
   "maxLaps": 1,
@@ -278487,10 +278487,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]
@@ -278561,10 +278559,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]
@@ -278689,10 +278685,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]
@@ -278754,10 +278748,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-288c-15", "landed": "ciscoheat-288c-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]
@@ -279709,10 +279701,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-2874-15", "landed": "ciscoheat-2874-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]
@@ -279792,10 +279782,8 @@
               "across": 0,
               "width": 6.05,
               "movable": {
-                "mass": 40,
                 "launchDegrees": 30,
-                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 },
-                "knocked": [{ "airborne": "ciscoheat-2880-15", "landed": "ciscoheat-2880-15" }]
+                "near": { "meters": 507.042254, "along": -15.555556, "across": 0, "up": 0 }
               }
             }
           ]

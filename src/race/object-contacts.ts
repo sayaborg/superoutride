@@ -41,7 +41,7 @@ export interface KnockedObjectObservation {
   readonly l: number;
   readonly y: number;
   readonly at: { readonly section: CompiledSection; readonly s: number; readonly l: number } | null;
-  /** A walking point moving right, drawn mirrored. */
+  /** A walking point walking back, the way it did not set off, drawn mirrored. */
   readonly mirrored: boolean;
 }
 
@@ -72,6 +72,12 @@ interface KnockedObject {
  * A roadside object's identity: its Section and its index among the Section's objects. Every occurrence of a Section
  * holds the same objects, so a Section met again meets, and shows knocked, the same ones.
  */
+/**
+ * How fast a knocked object's pieces part, as a share of its speed for each of its sizes (the square root of its face)
+ * a piece's centre lies from its centre.
+ */
+export const PIECE_SPREAD = 0.5;
+
 /** A knocked object's air: none catches it, and gravity alone pulls it. */
 const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GRAVITY });
 
@@ -125,8 +131,8 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * would (`createContactFaces`), as a party of its footprint (`objectDepth` along the road, its width across), at rest. A fixed object never moves, so only the
  * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
  * pushed it is knocked: it receives the opposite horizontal force and an upward force of that force times
- * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, piece k of n
- * with (k + 1)/n of that velocity, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
+ * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, each from its
+ * place in it at that velocity, parting from the others (`PIECE_SPREAD`) with their momenta summing to it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
  * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
@@ -228,7 +234,7 @@ export function createRoadsideObjects(options: {
       carried: near.speedY > 0 ? null : y - ground(object.s),
       started: key,
       between: near.between && [object.l + near.between[0], object.l + near.between[1]],
-      mirrored: near.between !== null && near.speedL > 0,
+      mirrored: false,
     });
   };
   const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
@@ -241,10 +247,12 @@ export function createRoadsideObjects(options: {
     const speedL = ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass;
     const speedY = (push * Math.tan(launchRadians) * step) / mass;
     knocked.add(objectKey(occurrence.section, index));
-    // Its pieces fly from its place, piece k of n at (k + 1)/n of that velocity: one piece is the object thrown whole.
+    // Its pieces fly from their places in it, each at that velocity and away from its centre in proportion to its
+    // centre's distance from the object's, so that their momenta sum to the object's (`PIECE_SPREAD`).
     const y = footOf(occurrence, index);
-    for (let k = 0; k < pieces; k++) {
-      const share = (k + 1) / pieces;
+    const spread =
+      (PIECE_SPREAD * Math.hypot(speedS, speedL, speedY)) / Math.sqrt(source.width * (source.top - source.bottom));
+    pieces.forEach((piece, k) => {
       observations.push({
         section: occurrence.section,
         sprite: source.sprite!,
@@ -252,18 +260,18 @@ export function createRoadsideObjects(options: {
         state: 'airborne',
         occurrence,
         s: object.s,
-        l: object.l,
-        y,
-        speedS: speedS * share,
-        speedL: speedL * share,
-        speedY: speedY * share,
+        l: object.l + piece.across,
+        y: y + piece.up,
+        speedS,
+        speedL: speedL + spread * piece.centreAcross,
+        speedY: speedY + spread * piece.centreUp,
         at: null,
         carried: null,
         started: null,
         between: null,
         mirrored: false,
       });
-    }
+    });
   };
   const meet = (body: ContactBody, occurrence: RouteOccurrence, index: number) => {
     writeObjectParty(object, occurrence, index);
@@ -344,12 +352,12 @@ export function createRoadsideObjects(options: {
         if (record.carried !== null) {
           record.s += record.speedS * step;
           record.l += record.speedL * step;
-          // A walking point turns back where it passes an end, at its speed, mirrored while it moves right.
+          // A walking point turns back where it passes an end, at its speed, mirrored while it walks back.
           const ends = record.between;
           if (ends && (record.l > ends[1] || record.l < ends[0])) {
             record.l = 2 * (record.l > ends[1] ? ends[1] : ends[0]) - record.l;
             record.speedL = -record.speedL;
-            record.mirrored = record.speedL > 0;
+            record.mirrored = !record.mirrored;
           }
           record.y = ground(record.s) + record.carried;
           continue;

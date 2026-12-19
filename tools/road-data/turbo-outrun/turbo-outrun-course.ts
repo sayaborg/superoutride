@@ -106,7 +106,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 75;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 76;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -275,8 +275,6 @@ export function turboOutrunCourses(set: RomSet) {
   });
   const uses = laid.flatMap(({ placed, weather }) => [
     ...placed.filter((o) => !o.joined).map((o) => o.use),
-    // What walks walks as its picture unmirrored.
-    ...placed.flatMap((o) => (o.walks ? [o.walks.picture] : [])),
     ...weather.flatMap((w) => w.uses),
   ]);
   const nameOf = pictureNames(uses);
@@ -707,11 +705,12 @@ function sectionSprites(context: SectionContext, frame: SectionFrame) {
               : o.body === null
                 ? null
                 : Math.min(o.body, context.colored.get(context.nameOf(o.use))!),
-          // What a hit throws flies whole; what walks sets off as the car comes near, walking as its picture.
-          ...(o.thrown ? { knocked: [{ airborne: context.nameOf(o.use), landed: context.nameOf(o.use) }] } : {}),
+          // What a hit throws flies whole; what walks sets off as the car comes near, walking as its own picture, mirrored
+          // as it walks back.
+          ...(o.thrown ? { thrown: true as const } : {}),
           ...(o.walks
             ? {
-                knocked: [{ airborne: context.nameOf(o.walks.picture), landed: context.nameOf(o.walks.picture) }],
+                thrown: true as const,
                 near: { meters: o.walks.meters, along: 0, across: o.walks.across, up: 0, between: o.walks.between },
               }
             : {}),

@@ -13,7 +13,7 @@ import type { Material } from '../shared/road-surface.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { shadingNames } from '../shared/sprite-rules.js';
-import { THROWN, VERTICAL_RULES } from '../shared/shared-constants.js';
+import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { faceHeight, layBoardCourse, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-course.js';
@@ -21,7 +21,6 @@ import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
   bigRunDescriptor,
   bigRunHits,
-  bigRunPieces,
   bigRunStarts,
   bigRunObjects,
   drawnAhead,
@@ -75,7 +74,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 28;
+export const BIG_RUN_CONVERSION_VERSION = 29;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -362,24 +361,7 @@ export function bigRunCourses(set: RomSet) {
     const name = `${face}${mirrored}${unshaded(o)}`;
     return { ...sprite, name, yScale: height / rows };
   };
-  // The pieces an object that breaks throws (`bigRunPieces`): each its descriptor's sprite at its own size, its pen 0 a
-  // shadow, drawn in its object's palette entry; named by its object's board, so that they take its palettes' names.
-  const pieces = bigRunPieces(main);
   const starts = bigRunStarts(main);
-  const pieceBoards = (o: BigRunObject) =>
-    pieces.map((offset, k) => {
-      const d = bigRunDescriptor(main, offset);
-      return {
-        name: `${boardOf(o).name}-piece${k + 1}`,
-        tile: d.tile,
-        across: d.across,
-        down: d.down,
-        xScale: 1,
-        yScale: 1,
-        mirrored: false,
-        shadows: true,
-      };
-    });
   // An object whose states slow the car to a stop but none stops it breaks where the car meets it, as what breaks
   // does (K, 2026-12-19: the original's car only slows, its picture whole).
   const slows = (o: BigRunObject) => {
@@ -389,30 +371,6 @@ export function bigRunCourses(set: RomSet) {
     );
   };
   const breaks = (o: BigRunObject) => !o.face && drawing(o) === 'breaks';
-  // What breaks weighs as its box's face, metres across times up (its picture's where its box is 0 wide or high), at
-  // one density: the one at which what the program breaks weighs, at its faces' median, the originals' mass (`THROWN`).
-  const boxFace = (o: BigRunObject) => {
-    const hit = hitOf(o.descriptor);
-    const [across, down] = [hit?.across[1] ?? 0, hit?.down[1] ?? 0];
-    const width = across > 0 ? across * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
-    const height = down > 0 ? down * spritePixelUnits(main) * scalesOf(o).down * upOf(o) : drawnUnits(o) * upOf(o);
-    return width * height;
-  };
-  const brokenFaces = laid
-    .flat()
-    .filter(breaks)
-    .map(boxFace)
-    .sort((a, b) => a - b);
-  if (!brokenFaces.length) throw new Error('BIG RUN breaks none of its objects to weigh what breaks by');
-  const density = THROWN.massKilograms / brokenFaces[Math.floor(brokenFaces.length / 2)]!;
-  const massOf = (o: BigRunObject) => round1(density * boxFace(o));
-  // The boards of what breaks: every object drawing one gives its pieces its palette, as it gives the board.
-  const breaking = new Set(
-    laid
-      .flat()
-      .filter((o) => breaks(o) || slows(o))
-      .map((o) => boardOf(o).name),
-  );
   for (const { stage } of stages) {
     const colors = spritePalette(main, stage);
     for (const o of laid[stage]!) {
@@ -421,8 +379,6 @@ export function bigRunCourses(set: RomSet) {
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
       usesOf(o).add(boardOf(o), stage, o.color, entry);
-      if (breaking.has(boardOf(o).name))
-        for (const piece of pieceBoards(o)) usesOf(o).add(piece, stage, o.color, entry);
     }
   }
   const boards = new Map(
@@ -603,12 +559,9 @@ export function bigRunCourses(set: RomSet) {
           if (Math.abs(rise) > PARTED) atOwnHeight++;
           if (breaks(o)) {
             // What breaks where the car meets it is a movable body on its lateral, as wide as its box across (its
-            // picture's width where it has none), flying as its six pieces in its palette (Stage MO).
+            // picture's width where it has none), breaking into the pieces of its picture (Stage MO-5).
             const box = hitOf(o.descriptor)?.across[1] ?? 0;
             const width = box > 0 ? box * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
-            const thrown = pieceBoards(o).map((piece) => piece.name);
-            if (thrown.some((piece) => usesOf(o).paletteOf(piece, stage, o.color) !== palette))
-              throw contractUnmet(`${name}'s pieces at ${p} take another palette than their object's`);
             broken++;
             return {
               s: station(p),
@@ -617,8 +570,7 @@ export function bigRunCourses(set: RomSet) {
               lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
               groundOffset: lift + rise,
               body: width,
-              knocked: thrown.map((piece) => ({ airborne: piece, landed: piece })),
-              mass: massOf(o),
+              thrown: true as const,
             };
           }
           if (drawing(o) === 'moves') {
@@ -634,7 +586,7 @@ export function bigRunCourses(set: RomSet) {
               lateral: (centre + o.lateral + start.across) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
               groundOffset: lift + rise,
               body: Math.min(widthUnits(o) * acrossOf(o), board.width),
-              knocked: [{ airborne: board.name, landed: board.name }],
+              thrown: true as const,
               near: { meters: start.from * ACROSS, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
             };
           }
@@ -642,7 +594,7 @@ export function bigRunCourses(set: RomSet) {
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           if (body && slows(o)) {
             // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks,
-            // a movable body on its lateral, as wide as its box across, flying as the six pieces what breaks throws.
+            // a movable body on its lateral, as wide as its box across.
             const [{ width }] = body as [{ across: number; width: number }];
             slowing++;
             return {
@@ -652,8 +604,7 @@ export function bigRunCourses(set: RomSet) {
               lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
               groundOffset: lift + rise,
               body: width,
-              knocked: pieceBoards(o).map(({ name: piece }) => ({ airborne: piece, landed: piece })),
-              mass: massOf(o),
+              thrown: true as const,
             };
           }
           return {

@@ -16,6 +16,7 @@ import type { CourseSpritePlacement } from './course-objects.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
+import { brokenPieces } from '../../image/broken-pieces.js';
 import type { CourseWeather } from '../course-weather.js';
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
@@ -185,54 +186,41 @@ export function compileCourseAppearance(
   }
   const sprites = placements.map(({ source: placement, path: at, at: position, l, image: asset }) => {
     const instance = resource(asset, placement.palette, `${at}/palette`);
-    // A movable placement's knocked pieces' pictures share its palette; its standing, flying and landed pictures each cast a
-    // shadow, so each has one.
+    // A movable placement's pieces' pictures share its palette; its standing picture and its pieces' each cast a
+    // shadow, its pieces' as its own does.
     const movable = placement.body?.[0]!.movable ?? null;
-    const shadowed = <Picture extends CourseSpriteImage>(picture: Picture, pictureAt: string) => {
+    if (movable !== null)
       requireCourse(
-        picture.kind === 'sprite' && picture.image.levels[0]!.shadow !== null,
-        pictureAt,
+        asset.image.levels[0]!.shadow !== null,
+        `${at}/image`,
         "A movable object's pictures have shadows",
         'invalid_placement',
       );
-      return picture;
-    };
-    if (movable !== null) shadowed(asset, `${at}/image`);
-    // A knocked picture is the solid object's too, so, like its standing one, it does not extend sideways; it flies,
-    // so it stands on its bottom edge.
-    const knockedPicture = (name: string, pictureAt: string) => {
-      const picture = shadowed(image(name, pictureAt), pictureAt);
+    // A movable object flies as its own picture, or as the pieces it breaks into (`brokenPieces`); it flies, so it
+    // stands on its bottom edge.
+    if (movable !== null)
       requireCourse(
-        picture.image.extend === undefined,
-        pictureAt,
-        'A board extending sideways cannot be solid',
-        'invalid_placement',
-      );
-      requireCourse(
-        picture.image.anchorY === picture.image.height - 0.5,
-        pictureAt,
+        asset.image.anchorY === asset.image.height - 0.5,
+        `${at}/image`,
         'A picture not anchored at its bottom edge stands at height 0',
         'invalid_placement',
       );
-      return resource(picture, placement.palette, `${at}/palette`);
-    };
-    const knocked =
-      movable !== null
-        ? Object.freeze(
-            movable.knocked.map((piece, k) =>
-              Object.freeze({
-                airborne: knockedPicture(piece.airborne, `${at}/body/0/movable/knocked/${k}/airborne`),
-                landed: knockedPicture(piece.landed, `${at}/body/0/movable/knocked/${k}/landed`),
-              }),
-            ),
-          )
-        : null;
+    const pieces =
+      movable === null
+        ? null
+        : movable.near === null
+          ? Object.freeze(
+              brokenPieces(asset.image).map(({ picture }) =>
+                resource({ kind: 'sprite' as const, image: picture }, placement.palette, `${at}/palette`),
+              ),
+            )
+          : Object.freeze([instance]);
     return Object.freeze({
       instance,
       at: position,
       l,
       groundOffset: placement.groundOffset,
-      knocked,
+      pieces,
     });
   });
   // A weather stretch's particle stands in the air, wherever it is: its pictures neither extend sideways nor lie, and

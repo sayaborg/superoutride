@@ -62,13 +62,11 @@ export interface CourseAppearance {
     readonly at: CompiledCoursePosition;
     readonly l: number;
     readonly groundOffset: number;
-    /** A movable placement's knocked pieces' pictures while flying and once landed, in its palette; null for any other. */
-    readonly knocked:
-      | readonly {
-          readonly airborne: CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>;
-          readonly landed: CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>;
-        }[]
-      | null;
+    /**
+     * A movable placement's pieces' pictures, in its palette, flying and landed: its own picture thrown whole, or the
+     * pieces it breaks into; null for any other.
+     */
+    readonly pieces: readonly CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>[] | null;
   }[];
   /** The visible walls, in authored order; invisible walls draw nothing. */
   readonly walls: readonly CourseWallAppearance[];

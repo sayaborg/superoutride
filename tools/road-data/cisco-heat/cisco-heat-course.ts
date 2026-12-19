@@ -79,7 +79,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 32;
+export const CISCO_HEAT_CONVERSION_VERSION = 33;
 
 /** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
@@ -923,7 +923,7 @@ export function ciscoHeatCourses(set: RomSet) {
               // A puddle (0x55B0, 0x55BC) is water or oil a tire treads (Stage TR).
               ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(paletteOf(o, stage))! }),
               ...(start && {
-                knocked: [{ airborne: board.name, landed: board.name }],
+                thrown: true as const,
                 near: {
                   meters: start.from * ACROSS,
                   // A speed along at its speed's reading of a position, as its car's (K, 2026-12-17).

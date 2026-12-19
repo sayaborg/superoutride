@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 68,
+  "version": 69,
   "name": "STAGE 5",
   "entry": "chase-hq-5-1",
   "maxLaps": 1,
@@ -1873,12 +1873,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e3", "landed": "chasehq-5e3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -2073,12 +2068,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e3", "landed": "chasehq-5e3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -2192,12 +2182,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c3", "landed": "chasehq-5c3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -3146,12 +3131,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c3", "landed": "chasehq-5c3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -3328,12 +3308,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c3", "landed": "chasehq-5c3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -3375,12 +3350,7 @@
             {
               "across": 0,
               "width": 1.4,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e3", "landed": "chasehq-5e3" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -33465,12 +33435,7 @@
             {
               "across": 0,
               "width": 4.1,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e6", "landed": "chasehq-5e6" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -33485,12 +33450,7 @@
             {
               "across": 0,
               "width": 4.1,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e6", "landed": "chasehq-5e6" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -51529,12 +51489,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c0", "landed": "chasehq-5c0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -51612,12 +51567,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e0", "landed": "chasehq-5e0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -51677,12 +51627,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e0", "landed": "chasehq-5e0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -51769,12 +51714,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c0", "landed": "chasehq-5c0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -51942,12 +51882,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e0", "landed": "chasehq-5e0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -52007,12 +51942,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5e0", "landed": "chasehq-5e0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -52988,12 +52918,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c0", "landed": "chasehq-5c0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },
@@ -53053,12 +52978,7 @@
             {
               "across": 0,
               "width": 1.55,
-              "movable": {
-                "mass": 40,
-                "launchDegrees": 30,
-                "near": null,
-                "knocked": [{ "airborne": "chasehq-5c0", "landed": "chasehq-5c0" }]
-              }
+              "movable": { "launchDegrees": 30, "near": null }
             }
           ]
         },

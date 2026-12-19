@@ -157,24 +157,35 @@ legs or a row of buildings under one board; an original's thing of several piece
 body's parts are its pieces' bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
 ([Things of several pieces](original-road-data.md#things-of-several-pieces)).
 `across` is the part's middle, metres from the placement's lateral in its
-direction, `width` a positive width in metres, and `movable` null for a fixed part or `{mass, launchDegrees, near,
-knocked: [{airborne, landed}, …]}` for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
-`across` 0 may have (`invalid_placement` at `/body/<i>/movable`): `mass` in kilograms (positive, up to
-`objectMassKilograms`), `launchDegrees` the elevation a hit throws it at (0 or more, under 90; one
-`invalid_numeric_domain` outside), `near` null or `{meters, along, across, up}`: a vehicle that comes `meters` (0 to
-`objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right positive) and `up`
-(0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and, where it walks across, `between`
-`[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to` at least 0, apart;
-`up` 0 and `across` not 0, `invalid_value` otherwise; course format version 68; the field is absent where it walks
-on, and a crossing car's `near` has none, `unsupported_feature`), and `knocked` the pieces a hit makes of it, one to `objectPieces` (8): one piece is
-the object thrown whole, more the object broken, each piece's `airborne` and `landed` the sprite images it shows while
-flying and once landed, drawn in the placement's palette (they may name one image twice). Compilation rejects a part wider than the image's
+direction, `width` a positive width in metres, and `movable` null for a fixed part or `{launchDegrees, near}`
+for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
+`across` 0 may have (`invalid_placement` at `/body/<i>/movable`): `launchDegrees` the elevation a hit throws it at (0 or
+more, under 90; one `invalid_numeric_domain` outside), `near` null or `{meters, along, across, up}`: a vehicle that comes
+`meters` (0 to `objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right
+positive) and `up` (0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and, where it walks
+across, `between` `[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to`
+at least 0, apart; `up` 0 and `across` not 0, `invalid_value` otherwise; the field is absent where it walks on, and a
+crossing car's `near` has none, `unsupported_feature`). A hit breaks every movable object into the pieces of its own
+picture (`brokenPieces`, one for a small one), in every original alike (K, 2026-12-19); one started moves whole (course
+format version 69). A movable object weighs `MOVABLE_DENSITY`, 1.5
+kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
+what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
 `/body/<i>/width` and `/body/<i>/across`) and a body on a board extending sideways
 (`invalid_placement` at `/body`);
-the appearance compiler resolves the knocked images like the placement's own and requires a movable body's image and its
-pieces' airborne and landed images each to cast a shadow (to stand: neither lying nor the ground's shape), and the knocked images not to extend sideways and to stand on their
-bottom edge (`invalid_placement` at the image's pointer); the object casts the shadow
+the appearance compiler requires a movable body's image to cast a shadow (to stand: neither lying nor the ground's
+shape) and to stand on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
+cast the shadow ([Shadows](architecture.md#shadows)).
+
+**Broken pieces** (Stage MO-5, K 2026-12-19: one rule for every course). A picture breaks into `t^½ / 12` pieces of its
+`t` opaque texels, rounded, 1 to 8 and at most `t` (`pieceCount`), cut the same way every time: seeds farthest first
+(the first opaque texel in reading order, then each the texel farthest from those chosen), from which the pieces grow
+over the picture's whole grid, clear texels too, one texel at a time, the smallest by its opaque texels first, each to
+the four neighbours of its oldest texel: each piece is one region and they are about equal, and a part of the picture
+apart from the rest joins the piece that reaches it first. Each piece is its own texels in their
+bounding box, in the picture's palettes, standing on its bottom edge at the middle of its columns and casting its
+shadow as a board does; it flies and lies as that one picture. Its share of the object's mass is its share of the
+texels. The pieces are cut when the course is compiled, not saved.
 ([Shadows](architecture.md#shadows)).
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every
@@ -373,8 +384,10 @@ of Route: those of the resident occurrences whose route stations lie in it, acro
 and contacts all use it. In the step a vehicle pushes a movable object it is knocked: it takes the
 opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
 `tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Its standing picture goes and it
-flies as its pieces from its place, piece k (from 0) of n with (k + 1)/n of that velocity (the pieces of what breaks
-spread along the push as BIG RUN's do, one piece the object whole). Flying, each piece is a point the air never
+flies as its pieces ([Broken pieces](#sprites-and-environment), one a small object whole), each from its place in the picture at that
+velocity plus `PIECE_SPREAD` (0.5) of its speed across and up for each of the object's sizes (the square root of its
+face) its centre lies from the object's centre: the pieces part, their momenta, each its share of the mass, summing to
+the object's. Flying, each piece is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
 one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it.
 In the step its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
@@ -383,8 +396,8 @@ landed) and place: its route position
 and height while flying, and once landed the Section and Section coordinates it lies at.
 
 A movable object with a `near` start is also started: in the step a vehicle comes within `meters` before it along the
-Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its first
-piece, at its speeds along, across and up, and stands no more in that occurrence. Started upward, it flies and lands as
+Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its own
+picture, at its speeds along, across and up (walking, mirrored while it walks back the way it did not set off), and stands no more in that occurrence. Started upward, it flies and lands as
 a knocked piece; started level, it is carried at its speeds at its height over the road and never lands
 ([Points](puffs.md#points)). The race keeps a started object by its occurrence, not its Section: once that occurrence
 leaves the resident Route the object is gone, and the next occurrence of its Section meets it standing. The race
@@ -547,8 +560,6 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Start gate `startGridSlots` (each grid)                                  |                 32 | `RUN_RULE_LIMITS.competitors` × 2: a real circuit's grid may hold more slots than the sixteen a run uses               |
 | `lengthMeters` (chainage, signed offsets and lengths)                    |            42000 m | 21 km × 2                                                                                                              |
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
-| Movable object `objectMassKilograms`                                     |           10000 kg | A 5 t concrete barrier × 2                                                                                             |
-| Movable object `objectPieces`                                            |                  8 | BIG RUN's six pieces of what breaks, rounded up                                                                        |
 | Movable object `objectNearMeters`                                        |             1000 m | CISCO HEAT's balloons' 20,000 positions ahead at 25.4 mm (508 m), × 2, rounded up                                      |
 | Movable object `objectSpeedMps`                                          |            400 m/s | BIG RUN's dust's fastest, 95 units a tick at 34.3 mm, 30 ticks a second (98 m/s), × 4                                  |
 | Sprite body `bodyParts`                                                  |                 16 | The most solid parts one original's object has (two), with room to spare                                               |
@@ -840,8 +851,8 @@ Draft saving is independent of image-byte availability.
 `readCourseDocument` is the only course-document admission. Each caller that admits (delivery, the
 content build, authoring tools) supplies its document path once, and receives a detached, deeply frozen
 `CourseDocument`. `compileCourseDocument` receives that admitted value and does not admit it again.
-Build image compilation delivers, under each name, every sprite master the course names (a placement's image or a
-movable body's knocked image) as saved, and each background as its compact JSON; the delivered course document is the admitted one. Results and input diagnostics follow the shared
+Build image compilation delivers, under each name, every sprite master the course names (its
+placements' images) as saved, and each background as its compact JSON; the delivered course document is the admitted one. Results and input diagnostics follow the shared
 [admission contract](architecture.md#content-admission-toolkit); clients use code and path.
 `invalid_gate` identifies gate-specific rules: gate kind, gate ID uniqueness,
 counts, ordering, lane support, grid and circuit finish conditions.

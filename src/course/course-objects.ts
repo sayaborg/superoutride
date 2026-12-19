@@ -2,9 +2,9 @@
  * A solid object on a Section: at station `s` and lateral `l`, a solid width across the road with no depth along it,
  * from `bottom` to `top` metres of height (infinite for a wall's free end). `sprite` is its placement's index among the
  * Section's expanded sprites (null for a wall end). A movable object has a mass (kg), the elevation a hit throws it
- * at, the number of pieces it flies as and its start by itself (`near`: a vehicle that comes `meters` or less before it
- * sets it off at its speeds along, across and up, m/s); a fixed one (`movable` null) never moves. Vehicles meet it as
- * they meet each other.
+ * at, the pieces it flies as (one: thrown whole) and its start by itself (`near`: a vehicle that comes `meters` or less
+ * before it sets it off at its speeds along, across and up, m/s); a fixed one (`movable` null) never moves. Vehicles
+ * meet it as they meet each other.
  */
 export interface CourseObject {
   readonly s: number;
@@ -16,7 +16,7 @@ export interface CourseObject {
   readonly movable: {
     readonly mass: number;
     readonly launchRadians: number;
-    readonly pieces: number;
+    readonly pieces: readonly CoursePiece[];
     readonly near: {
       readonly meters: number;
       readonly speedS: number;
@@ -26,6 +26,18 @@ export interface CourseObject {
       readonly between: readonly [from: number, to: number] | null;
     } | null;
   } | null;
+}
+
+/**
+ * A piece a movable object flies as: its share of the object's mass, where its picture's base point lies from the
+ * object's (`across` right and `up`, metres) and where its centre lies from the object's (`centreAcross`, `centreUp`).
+ */
+export interface CoursePiece {
+  readonly share: number;
+  readonly across: number;
+  readonly up: number;
+  readonly centreAcross: number;
+  readonly centreUp: number;
 }
 
 /**
