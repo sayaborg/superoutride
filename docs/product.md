@@ -223,12 +223,12 @@ listed), and a series without a picture of its own is DEV's alone. CROSS COUNTRY
 has not taken ([NEXT](NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
 where every class of the series has the same; each class also has its time margin and whether it fixes colors.
 
-| Series       | Classes and courses                                      | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic      |
-| ------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------------ |
-| CLUBMAN      | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT) | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off          |
-| RENDEZVOUS   | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)   | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes        |
-| GHOST RIDERS | SUPERBIKES: TURBO OUTRUN SECTION 1–4                     | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | on          | none        | 16, whole race             | last        | lanes, 40/km |
-| SIDEWAYS     | DRIFT SPEC: TSUKUBA (CIRCUIT) (DEV)                      | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off          |
+| Series       | Classes and courses                                                               | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic      |
+| ------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ------------ |
+| CLUBMAN      | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                          | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off          |
+| RENDEZVOUS   | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                            | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes        |
+| GHOST RIDERS | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5   | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | by road     | none        | 16, whole race             | last        | lanes, 40/km |
+| SIDEWAYS     | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE (DEV) | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off          |
 
 - **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -241,13 +241,14 @@ where every class of the series has the same; each class also has its time margi
   together. It runs OUTRUN's roads; its traffic is OUTRUN's lanes' cars with European motorcycles among them ([its
   series](content-and-gameplay.md#series-documents)). It borrows OUTRUN's picture and title track for now.
 - **GHOST RIDERS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is sixteen road motorcycles of the 1980s,
-  four each of four, racing through very dense traffic, as riders filter between the cars of an open road. It borrows
+  four each of four, racing through very dense traffic on the open roads of TURBO OUTRUN, OUTRUN, TOP SPEED and CHASE
+  H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. It borrows
   its roads' racing lines, which it never moves (K, 2026-12-02). Each course is run once with the clock of its road's
   ARCADE TRIBUTE; the player rides one of the four bikes and starts last, the other fifteen in front of it. The
   traffic keeps its lanes alone, its road's lane vehicles at 40 a kilometre; nothing drives the racing line, chases
   the player or boosts. It borrows TURBO OUTRUN's picture and title track for now.
 - **SIDEWAYS** (K, 2026-12-19) is a field in which every car drifts in earnest: DRIFT SPEC cars on the grid, three laps
-  without a clock, the player among them. It is DEV's until its picture is made and the drift AI is done.
+  without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It is DEV's until its picture is made and the drift AI is done.
 
 ## 6. Flow and screens
 

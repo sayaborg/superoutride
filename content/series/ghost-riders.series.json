@@ -56,13 +56,714 @@
           ]
         },
         {
-          "course": "turbo-outrun-section-2"
+          "course": "turbo-outrun-section-2",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "speedKilometersPerHour": 90,
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
         },
         {
-          "course": "turbo-outrun-section-3"
+          "course": "turbo-outrun-section-3",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "speedKilometersPerHour": 90,
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
         },
         {
-          "course": "turbo-outrun-section-4"
+          "course": "turbo-outrun-section-4",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "speedKilometersPerHour": 90,
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "course": "outrun-a",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "outrun-b",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-left",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-right",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-d",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-e",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-a",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "top-speed-b",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "top-speed-c",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "top-speed-d",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "chase-hq-1",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "chase-hq-2",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "chase-hq-3",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "chase-hq-4",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "chase-hq-5",
+          "traffic": [
+            {
+              "density": 40,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
         }
       ],
       "laps": 1,
@@ -205,43 +906,6 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 40,
-          "path": "lane",
-          "speedKilometersPerHour": 90,
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            }
-          ]
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": false
     }

@@ -32,7 +32,7 @@ const canonical = (value) =>
         )
       : value;
 
-test('every class of its own courses resolves on each of them to the rules it ran before it ran several', () => {
+test('every class of its own courses resolves on each course it ran before to the rules it ran there', () => {
   const resolved = {};
   for (const series of catalog.series)
     for (const runClass of series.classes.filter(isFixedClass))
@@ -49,6 +49,7 @@ test('every class of its own courses resolves on each of them to the rules it ra
           .update(JSON.stringify(canonical(rules)))
           .digest('hex');
       }
+  // The 46 races of before; courses a class has taken since (Stage OS-1b) are new races, not compared.
   assert.equal(Object.keys(before).length, 46);
-  assert.deepEqual(resolved, before);
+  assert.deepEqual(Object.fromEntries(Object.keys(before).map((key) => [key, resolved[key]])), before);
 });
