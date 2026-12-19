@@ -12,6 +12,7 @@ const road = Object.freeze({
       return Object.assign(out, { x: l, z: s, s, l, heading: 0 });
     },
     forwardEnd: (start, end) => end,
+    metricsAt: (s, l, out = {}) => Object.assign(out, { curvature: 0, offsetMetric: 1 }),
   }),
   height: Object.freeze({ sample: () => 0 }),
 });
@@ -27,8 +28,8 @@ const definition = { focalLength: 240, centerX: 160, horizonRow: 120 };
 /** The yaw image a vehicle at (`s`, `l`) heading `yaw` shows `camera`, and the one its true direction from it chooses. */
 const images = (camera, s, l, yaw) => {
   const base = { x: l, y: 0, z: s, s };
-  const vehicle = { x: l, y: 0, z: s, yaw, pitch: 0, lateralAcceleration: 0 };
-  const shown = createDynamicVehicleCourseSprite('V', vehicle, base, { y: 0 }, camera, set).yawIndex;
+  const vehicle = { x: l, y: 0, z: s, yaw, pitch: 0, lateralAcceleration: 0, course: { s, l } };
+  const shown = createDynamicVehicleCourseSprite('V', road.coordinates, vehicle, base, { y: 0 }, camera, set).yawIndex;
   // The body's yaw less the direction from the camera to its base point, in true perspective.
   const truth = selectVehicleSprite(set, wrapAngle(yaw - Math.atan2(base.x - camera.x, base.z - camera.z))).yawIndex;
   return { shown, truth };
