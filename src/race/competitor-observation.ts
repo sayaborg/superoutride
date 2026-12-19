@@ -31,6 +31,8 @@ export interface CompetitorObservation extends VehicleMotionRead, VehicleRenderR
     readonly steering: number;
     readonly throttle: number;
     readonly brake: number;
+    /** Whether the handbrake is pulled, which opens the clutch. */
+    readonly handbrake: boolean;
     readonly frontBrakeApplied: number;
     readonly rearBrakeApplied: number;
   };
@@ -116,7 +118,7 @@ export function createCompetitorObservation(
     brakeLampOn: false,
     speed: 0,
     frontSteerAngle: 0,
-    control: { steering: 0, throttle: 0, brake: 0, frontBrakeApplied: 1, rearBrakeApplied: 1 },
+    control: { steering: 0, throttle: 0, brake: 0, handbrake: false, frontBrakeApplied: 1, rearBrakeApplied: 1 },
     powertrain: {
       gear: 1,
       engineRpm: 0,
@@ -189,6 +191,7 @@ export function writeCompetitorPowertrain(
   out.control.steering = control.steeringActuator;
   out.control.throttle = control.throttleActuator;
   out.control.brake = control.brakeActuator;
+  out.control.handbrake = control.handbrake;
   out.control.frontBrakeApplied = control.frontBrakeApplied;
   out.control.rearBrakeApplied = control.rearBrakeApplied;
   const { powertrain } = vehicle;

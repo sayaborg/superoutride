@@ -27,7 +27,8 @@ const STEERING_USE_LABELS: Readonly<Record<VehicleForm, string>> = {
 export const CONTROLS_TEXT = Object.freeze([
   'KEYBOARD',
   'LEFT/RIGHT STEER  UP OR Z ACCELERATE',
-  'DOWN OR X BRAKE  ESC PAUSE',
+  'DOWN OR X BRAKE  SPACE HANDBRAKE',
+  'ESC PAUSE',
   '',
   'TOUCH',
   'LEFT HALF: SLIDE TO STEER',
@@ -40,7 +41,8 @@ export const CONTROLS_TEXT = Object.freeze([
   '',
   'GAMEPAD',
   'STICK OR D-PAD STEER  RT OR A GAS',
-  'LT OR B BRAKE  START PAUSE',
+  'LT OR B BRAKE  X HANDBRAKE',
+  'START PAUSE',
 ]);
 
 /** The choice `by` steps from `value` among `choices`, wrapping at either end. */

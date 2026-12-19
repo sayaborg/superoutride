@@ -249,6 +249,7 @@ export function updateHeldVehicle(vehicle: HeldVehicleState, model: VehicleModel
   }
   vehicle.control.throttleActuator = vehicle.actuator.throttle;
   vehicle.control.brakeActuator = vehicle.actuator.brake;
+  vehicle.control.handbrake = false;
   vehicle.control.frontBrakeApplied = 1;
   vehicle.control.rearBrakeApplied = 1;
   vehicle.control.driveTorque = 0;
@@ -475,6 +476,7 @@ export function updateVehicle(
       vehicle.control.steeringActuator = vehicle.actuator.steering;
       vehicle.control.throttleActuator = vehicle.actuator.throttle;
       vehicle.control.brakeActuator = vehicle.actuator.brake;
+      vehicle.control.handbrake = handbrake;
       vehicle.control.frontBrakeApplied = appliedShare(resolved.frontInput.brakeTorque, frontRequest.brakeTorque);
       vehicle.control.rearBrakeApplied = appliedShare(resolved.rearInput.brakeTorque, rearRequest.brakeTorque);
       vehicle.control.driveTorque = delivered;

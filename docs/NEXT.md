@@ -2431,7 +2431,8 @@ K's decisions for the stage:
   clutch while pulled. DT-11 makes it in the driving input and the physics, for planned drivers first: at OUT RUN's
   speeds in third gear a 460 hp drift car's drive alone does not spin the rear wheels loose (the load it moves onto the
   rear raises their grip), and a pull of the handbrake starts the drift (2026-12-19). A handbrake that stopped the rear
-  wheels at once spun the drift driver more. Its key, SETTINGS and the HUD's input display follow for the player.
+  wheels at once spun the drift driver more. DT-11b gives it to the player: Space and the gamepad's X, the CONTROLS
+  text, and the HUD's gear red while it opens the clutch; touch has none.
 - DT-12 brings DT-7's drift style up to main: a planned driver's style, evaluated alone with DRIFT EVALUATION. It drifts
   in every gear, holding it (DT-10), and opens each drift with the handbrake (DT-11). DT-8, where the style drives, is
   next: DRIFT TUNED vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN

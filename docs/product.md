@@ -469,14 +469,15 @@ DEV tuning record nothing. There is no name entry, ghost or online ranking.
 
 ## 11. Input and display
 
-- **Keyboard:** Left/Right steer, Up or Z accelerates, Down or X brakes; Escape pauses, and in menus opens SETTINGS.
+- **Keyboard:** Left/Right steer, Up or Z accelerates, Down or X brakes, Space pulls the handbrake; Escape pauses, and in menus opens SETTINGS.
   In menus Left/Right choose a card, Up/Down change a value in it, Z or Enter confirms and X goes back.
 - **Touch:** the touch area is the whole screen in both orientations, the frame and the margins around
   it included. While driving, its left half is analog steering and its right half the pedals. In menus, a flick
   left or right in the left half chooses a card and one up or down changes a value, a tap in the right half
   confirms, and the top-left corner goes back. A pause button sits in the top-right corner, in menus as while
   driving (K, 2026-11-19).
-- **Gamepad:** standard mapping: left stick or D-pad steers, RT or A accelerates, LT or B brakes, Start
+- **Gamepad:** standard mapping: left stick or D-pad steers, RT or A accelerates, LT or B brakes, X pulls the
+  handbrake, Start
   pauses, and in menus opens SETTINGS. In menus the stick or D-pad chooses and changes, RT or A confirms and LT or B
   goes back.
 - Menus are driven as the vehicle is: the steering chooses, the accelerator confirms and the brake goes back; up and

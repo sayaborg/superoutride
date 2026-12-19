@@ -15,9 +15,13 @@ const GAMEPAD_DEADZONE = 0.15;
 type GamepadControl = {
   readonly input: 'axis' | 'trigger' | 'button';
   readonly index: number;
-} & ({ readonly target: 'steering'; readonly sign: -1 | 1 } | { readonly target: PedalChannel });
+} & (
+  | { readonly target: 'steering'; readonly sign: -1 | 1 }
+  | { readonly target: PedalChannel }
+  | { readonly target: 'handbrake' }
+);
 
-/** Standard mapping: left stick X and D-pad steer, RT or A accelerates, LT or B brakes. */
+/** Standard mapping: left stick X and D-pad steer, RT or A accelerates, LT or B brakes, X pulls the handbrake. */
 const STANDARD_CONTROLS: readonly GamepadControl[] = [
   { input: 'axis', index: 0, target: 'steering', sign: 1 },
   { input: 'button', index: 14, target: 'steering', sign: -1 },
@@ -26,6 +30,7 @@ const STANDARD_CONTROLS: readonly GamepadControl[] = [
   { input: 'trigger', index: 7, target: 'throttle' },
   { input: 'button', index: 1, target: 'brake' },
   { input: 'trigger', index: 6, target: 'brake' },
+  { input: 'button', index: 2, target: 'handbrake' },
 ];
 
 interface ControlState {
@@ -100,12 +105,15 @@ export class GamepadInput {
     const accepted =
       control.target === 'steering'
         ? this.publisher.setSteering(state.owner, control.sign * value)
-        : this.publisher.setPedal(state.owner, control.target, control.input === 'button' ? true : value);
+        : control.target === 'handbrake'
+          ? this.publisher.holdHandbrake(state.owner)
+          : this.publisher.setPedal(state.owner, control.target, control.input === 'button' ? true : value);
     if (accepted) state.published = value;
   }
 
   private release(state: ControlState): void {
     if (state.control.target === 'steering') this.publisher.releaseSteering(state.owner);
+    else if (state.control.target === 'handbrake') this.publisher.releaseHandbrake(state.owner);
     else this.publisher.releasePedal(state.owner);
   }
 

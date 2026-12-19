@@ -15,6 +15,8 @@ interface VehicleControlObservation {
   steeringActuator: number;
   throttleActuator: number;
   brakeActuator: number;
+  /** Whether the handbrake is pulled, which opens the clutch. */
+  handbrake: boolean;
   /** The share of each station's requested brake torque that the torque protections apply, in [0, 1]; 1 without a request. */
   frontBrakeApplied: number;
   rearBrakeApplied: number;
@@ -60,6 +62,7 @@ export function createVehicleControlObservation(): VehicleControlObservation {
     steeringActuator: 0,
     throttleActuator: 0,
     brakeActuator: 0,
+    handbrake: false,
     frontBrakeApplied: 1,
     rearBrakeApplied: 1,
     driveTorque: 0,
