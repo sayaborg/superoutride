@@ -2454,6 +2454,10 @@ K's decisions for the stage:
   in every gear, holding it (DT-10), and opens each drift with the handbrake (DT-11). DT-8, where the style drives, is
   next: DRIFT TUNED vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
   (K, 2026-12-19); its use is play, a wink, with no score and no reference time (K, 2026-12-19).
+- DT-8a, for evaluating the drift style (K, 2026-12-19): a driver's style is its vehicle's, so every DRIFT TUNED
+  vehicle a planned driver drives (a rival, traffic, the standard driver) drifts. DRIFT IN TSUKUBA, a DEV series, puts
+  eight DRIFT TUNED cars (FC3S, Z31 and A70) on TSUKUBA's grid for three laps without a clock; it borrows TSUKUBA's
+  racing line. It is a test bench, not the series DT-8 decides.
 - Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
   slip, so wheels that spin, in a jump too, move no shift and the engine follows them to the fuel cut (DT-4).
 - A tire has a sliding ratio, its force sliding far past the peak over the peak's force, held by the driving

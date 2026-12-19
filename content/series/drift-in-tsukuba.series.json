@@ -1,0 +1,98 @@
+{
+  "format": "superoutride.series",
+  "version": 27,
+  "id": "drift-in-tsukuba",
+  "title": "DRIFT IN TSUKUBA",
+  "description": "A trial of the drifting drivers at Tsukuba: DRIFT TUNED cars on the grid, three laps without a clock, for watching how they drift.",
+  "image": "tsukuba-clubman",
+  "music": {
+    "title": "placeholder-one"
+  },
+  "dev": true,
+  "racingLines": "borrowed",
+  "classes": [
+    {
+      "id": "drift",
+      "title": "DRIFT",
+      "course": "tsukuba",
+      "laps": 3,
+      "vehicles": [
+        "FC3S_DRIFT_TUNED",
+        "Z31_DRIFT_TUNED",
+        "A70_DRIFT_TUNED"
+      ],
+      "entries": [
+        {
+          "vehicle": "FC3S_DRIFT_TUNED",
+          "color": "sunrise-red",
+          "stages": null,
+          "slot": 0,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "Z31_DRIFT_TUNED",
+          "color": "regatta-red",
+          "stages": null,
+          "slot": 1,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "A70_DRIFT_TUNED",
+          "color": "red-pearl",
+          "stages": null,
+          "slot": 2,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "FC3S_DRIFT_TUNED",
+          "color": "noble-white",
+          "stages": null,
+          "slot": 3,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "Z31_DRIFT_TUNED",
+          "color": "mint-white",
+          "stages": null,
+          "slot": 4,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "A70_DRIFT_TUNED",
+          "color": "white-pearl",
+          "stages": null,
+          "slot": 5,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "FC3S_DRIFT_TUNED",
+          "color": "brilliant-black",
+          "stages": null,
+          "slot": 6,
+          "appears": null,
+          "messages": null
+        },
+        {
+          "vehicle": "Z31_DRIFT_TUNED",
+          "color": "thunder-black",
+          "stages": null,
+          "slot": 7,
+          "appears": null,
+          "messages": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "traffic": null,
+      "timeMargin": null,
+      "fixedColors": false
+    }
+  ]
+}

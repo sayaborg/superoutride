@@ -1658,9 +1658,10 @@ Every driver — rivals, traffic, reference runs, the attract demo and the playe
 driver (`src/race/planned-driver.ts`): it plans its speed with its vehicle's limits
 ([Vehicle limits and planned control](#vehicle-limits-and-planned-control)) and drives by the planned control. A driver
 is its vehicle's model and limits, a utilization, a speed cap, whether it passes and its driving style, grip or drift;
-the utilization may change from one step to the next. Its builder decides its style, as it decides whether it passes;
-every driver the game builds today has the grip style, and the drift style ([Drift style](#drift-style)) is evaluated
-alone (DRIFT EVALUATION, [Development](development.md#commands)). A grip driver steers by one rule,
+the utilization may change from one step to the next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift
+style ([Drift style](#drift-style)) on a DRIFT TUNED vehicle, the one whose tire's force falls past its peak (a sliding
+ratio below 1), and the grip style on every other, so a drift driver drives only DRIFT TUNED vehicles and a grip driver
+none (K, 2026-12-02). DRIFT EVALUATION ([Development](development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
 `PLANNED_DRIVER.steering`: the centre reference with full input reaching the front tire's whole lateral force bound
 (CENTER, 100 %). It also drives with wheel slip protection on both sides (TCS and MSR, and ABS), whatever its vehicle's
 `wheelSlip`, which holds only while the player's input reaches the vehicle. A steering rule and wheel slip protection are
