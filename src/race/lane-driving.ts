@@ -22,6 +22,7 @@ import {
   createLaneFollowing,
   CONDUCT,
   heldLateral,
+  moveLength,
   pathOffsetAt,
   type LaneIntent,
   type PathOffset,
@@ -168,7 +169,7 @@ export function createLaneDriving(options: {
       following.leader(intent, driven.sighting, sightings),
       true,
     );
-    const { resolution, blendSeconds, blendLeast } = CONDUCT;
+    const { resolution } = CONDUCT;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
       path: driving.target,
@@ -184,7 +185,10 @@ export function createLaneDriving(options: {
       offset.to = next;
       offset.at = s;
       // A clearing offset is reached before the object it clears.
-      offset.length = Math.min(Math.max(blendLeast, driven.sighting.speed * blendSeconds), Math.max(0, target.by - s));
+      offset.length = Math.min(
+        moveLength(driver, driven.sighting.speed, Math.abs(next - offset.from)),
+        Math.max(0, target.by - s),
+      );
       offset.clearing = target.clearing;
       const blend = Object.freeze({ from: offset.from, to: offset.to, at: offset.at, length: offset.length });
       // The path keeps within the road's edge margin, or within the ground inside the course limits while it clears a

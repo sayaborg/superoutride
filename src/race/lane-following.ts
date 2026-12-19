@@ -58,8 +58,7 @@ export const CONDUCT = Object.freeze({
    */
   clearance: 0.5,
   edgeClearance: 0.3,
-  /** A change of offset blends over this many seconds of the driver's speed, at least `blendLeast` metres. */
-  blendSeconds: 1.5,
+  /** Metres: the least length a change of offset blends over (`moveLength`). */
   blendLeast: 30,
   /** Metres: the resolution of the offset a driver heads for, so that a slowly moving target retargets seldom. */
   resolution: 0.25,
@@ -90,6 +89,16 @@ export function heldLateral(
   margin: number,
 ): number {
   return Math.min(Math.max(l, edges.right - margin), Math.max(Math.min(l, edges.left + margin), l + shift));
+}
+
+/**
+ * The length (m) a move of `size` metres side to side blends over, by a driver at `speed` (m/s): long enough that the
+ * cosine blend's own lateral acceleration, `speed² × size × π² / (2 × length²)` at its middle, keeps within the driver's
+ * lateral limit at its utilization on level ground of unit grip with no longitudinal force; at least `blendLeast`.
+ */
+export function moveLength(driver: PlannedDriver, speed: number, size: number): number {
+  const lateral = driver.limits.lateralLimit(driver.utilization, 1, 1, 0);
+  return Math.max(CONDUCT.blendLeast, Math.PI * Math.max(0, speed) * Math.sqrt(size / (2 * lateral)));
 }
 
 /** The offset a blend gives at route station `s`. */
