@@ -1384,7 +1384,8 @@ picture exists; until then it is passed over, and the build reports how many are
 are null for a series with a document, which holds them, and for one without a document yet name what its document
 will hold: a delivered track, its title and its description, as a series document's. SELECT SERIES shows such a
 series' picture and denies its CONFIRM. Every series document but a DEV one is listed, and no DEV one
-is: with `dev=1` every DEV series follows the list, in document order, showing its document's `image`. FREE PLAY lists its courses in the
+is: with `dev=1` every DEV series comes before the list's last card, FREE PLAY's, in document order, showing its document's
+`image`. FREE PLAY lists its courses in the
 [course index's](#course-index) order, apart from any series (K, 2026-11-11). Admission checks the document once,
 against the series, the screen pictures and the tracks, from the build's file or the delivery manifest alike.
 
