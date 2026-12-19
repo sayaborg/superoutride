@@ -2278,8 +2278,8 @@ K decided (2026-11-12):
   straight through in its own picture at its true width, and where their carriageways cross, over one surface, each
   one's paint within its edges, its lane lines and its rails, runs on across the other's, so that seen from above the
   two cross, while each one's edge lines, kerbs and pavements stop at the other's carriageway and stand as the four
-  blocks' corners. The halves the course does not take have no material and reach as far as a road not taken is drawn,
-  and its tables' rows of a street across and of a patterned surface are not drawn there. What the original stands
+  blocks' corners. The halves the course does not take have no material and run on 1 km, in their pictures as far as a
+  road not taken is drawn and plain beyond (CHF-13), and its tables' rows of a street across and of a patterned surface are not drawn there. What the original stands
   across the street ahead stands beyond the course's limit: its arrow board on the street ahead where it first clears
   that limit, and where a row of objects crosses it instead (STAGE 1's wharf, STAGE 4's hedge) the corner is a T, no
   street drawn ahead, the row along the far side of the street taken. Its tables' own jumps, STAGE 1's two of 10° among

@@ -79,7 +79,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 31;
+export const CISCO_HEAT_CONVERSION_VERSION = 32;
 
 /** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
@@ -1003,7 +1003,13 @@ export function ciscoHeatCourses(set: RomSet) {
         const length = (t.to - t.from) * ACROSS;
         return [[corner.at, corner.side, round1(length), round1(length / Math.abs(t.turn))]];
       }),
-      streets: streets.map((t) => [t.corner.at, t.side, round1(station(t.from)), round1(station(t.to))]),
+      streets: streets.map((t) => [
+        t.corner.at,
+        t.side,
+        round1(station(t.from)),
+        round1(station(t.to)),
+        ...(t.plain ? [round1(station(t.plain.from)), round1(station(t.plain.to))] : []),
+      ]),
       // What stands across each such corner's street ahead: how far on its board stands, metres, and its row's objects
       // placed and not.
       across,

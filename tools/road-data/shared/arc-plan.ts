@@ -332,6 +332,11 @@ const ACROSS = 0.5;
  * heads more than 60° from P.
  */
 function across(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
+  return abreast(s, at, pose).lateral;
+}
+
+/** As `across`, with the road's own station `t` there. */
+function abreast(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
   const [ux, uy] = [Math.cos(at.heading), Math.sin(at.heading)];
   let t = s;
   for (let n = 0; n < 8; n++) {
@@ -341,7 +346,7 @@ function across(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
     t -= ((o.x - at.x) * ux + (o.y - at.y) * uy) / cos;
   }
   const o = pose(t);
-  return (o.x - at.x) * uy - (o.y - at.y) * ux;
+  return { t, lateral: (o.x - at.x) * uy - (o.y - at.y) * ux };
 }
 
 /**
@@ -408,7 +413,8 @@ export function secondRoad(
  * on through the point where they meet, the turn's middle abreast of it, the one it leaves (`leaves`) and the one it
  * takes (`takes`). A line `offset` positions right of one is taken at P's station `s` across P as a second road's
  * (positions right of P), and is refused where it heads more than 60° from P; `slant` is how many positions across P
- * a position across the street spans there, the secant of the angle between them.
+ * a position across the street spans there, the secant of the angle between them; `reach` how far along the street from
+ * where they meet its middle line lies abreast of P's station `s`.
  */
 export function crossingStreets(p: readonly ArcRecord[], pPlan: ReturnType<typeof arcPlan>, turn: ArcTurn) {
   const P = new PlanWalk(pPlan.elements, p[0]!.start, poseOf(p[0]!));
@@ -430,6 +436,7 @@ export function crossingStreets(p: readonly ArcRecord[], pPlan: ReturnType<typeo
   const line = (heading: number) => ({
     lateral: (s: number, offset = 0) => across(s, P.pose(s), street(heading, offset)),
     slant: (s: number) => 1 / Math.cos(heading - P.pose(s).heading),
+    reach: (s: number) => Math.abs(abreast(s, P.pose(s), street(heading, 0)).t - middle),
   });
   return { middle, leaves: line(a.heading), takes: line(b.heading) };
 }

@@ -356,10 +356,14 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   street across (kind 22) and of a patterned surface (kind 14) are not drawn there, the course's road in its picture
   before the turn to the corner and in its picture after it from there, and road 1 is not drawn. The halves of the two
   streets the course does not take, the one it leaves on ahead of the corner in its picture before the turn and the one
-  it takes back from it in its picture after, are drawn as far as a road not taken is, from the corner out to 200 m
-  along the course (the screen's farthest) or halfway to the next corner, so that no two corners' halves meet at a
-  station within the format's active strips, as far as each heads within 60° of P, with no
-  material. Within the turn the two streets are drawn alike (K, 2026-11-28), each straight through in its own picture:
+  it takes back from it in its picture after, run straight on from the corner 1 km along themselves, so that seen from
+  above each crossing is two whole streets (K, 2026-12-19: "where 90° became 45°, the plan seen from above should read naturally as a crossing; now it is cut oddly"),
+  as far as each heads within 60° of P and within the course's tables, with no material. Each is drawn in its picture
+  out to 200 m along the course (the screen's farthest) or halfway to the next corner, so that no two corners' pictures
+  meet at a station within the format's active strips, and plain beyond, where the screen never shows it: its sides on
+  each hand and its carriageway between them, each one band of its widest run's most common color. Where two streets
+  cross, they are drawn alike, as at a corner. None comes back within the course's limits within its reach (the
+  conversion holds to it), so none ends at the course's road. Within the turn the two streets are drawn alike (K, 2026-11-28), each straight through in its own picture:
   a picture's runs outside its carriageway and its edges, with its outermost line on each side where it has lines on
   both (its edge lines), are its sides; its other lines (lane lines, rails) its paint within its edges; the rest its
   carriageway's surface. Both streets' sides are drawn first, then both carriageways' surfaces, then both streets'
@@ -388,8 +392,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   picture's middle meets it; each after the corner, as far from the band's far edge and the far edge of the street
   left's carriageway. One block, one mapping, for every object, buildings and small alike: the blocks of 45° open and
   those of 135° close up, as the 45° draws them; one set past the corner on its own street's line stands on that line.
-  It moves those within its street's drawn halves (to 200 m, or halfway to the next corner), so where they end the
-  shift stops (14.6 m at the median). Its arrow boards and a T's row stand as above, and nothing after a T moves.
+  It moves those within its street's halves where they are drawn in their pictures (to 200 m, or halfway to the next
+  corner), so where those end the shift stops (14.6 m at the median). Its arrow boards and a T's row stand as above, and nothing after a T moves.
   2,682 objects are moved: STAGE 1's 242, STAGE 2's 707, STAGE 3's 1,218, STAGE 4's 358 and STAGE 5's 157. Its tables' own jumps, STAGE 1's two of 10° at 147,760 and 155,760 among
   them, are laid as its tables give them. All 29 are laid: STAGE 1's 3, STAGE 2's 8, STAGE 3's 12, STAGE 4's 4 and
   STAGE 5's 2.
