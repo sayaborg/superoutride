@@ -169,7 +169,8 @@ export function compileFrontEndSelection(
         }),
       );
     const shown = Object.freeze(listed),
-      withDev = Object.freeze([...listed, ...dev]);
+      // SELECT SERIES' last card is FREE PLAY's, the list's last (K, 2026-11-19), so DEV series come before it.
+      withDev = Object.freeze([...listed.slice(0, -1), ...dev, ...listed.slice(-1)]);
     return Object.freeze({
       seriesRow: (devShown: boolean) => (devShown ? withDev : shown),
       unpictured,
