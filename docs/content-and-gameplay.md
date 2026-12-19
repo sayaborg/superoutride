@@ -1886,6 +1886,9 @@ once the vehicle already slides its way past `startAngle` (12°); never while it
   with an integral, damping of the angle's rate, at most 0.3 of countersteer, past the asked angle no more front share
   than the steady drift's (the angle, not the front, tightens the line), lifting and taking back over-rotation beyond the
   asked angle and 8°.
+- A vehicle with no drive to the rear holds the angle with the handbrake instead: pulled while the angle falls short of
+  the asked one by more than `handbrakeSlack` (4°), the throttle open while it is pulled and otherwise open below the
+  plan's speed and at 0.3 above it, so the front pulls the car through.
 - It leaves when the corner ends ahead or the slowest point ahead lies past it, and grips once the angle is below 8°; it
   swings into a corner the other way close ahead when its speed allows; and it gives up a corner whose angle stays below
   6° after 1.2 s until that corner ends.
@@ -1895,7 +1898,8 @@ wheels spin past 0.12 of slip and recovers at 2 per second, the steering damps t
 
 One lap at utilization 0.75 (2026-12-20), the nine rear-driven DRIFT SPEC vehicles: TSUKUBA, about 140 to 520 m
 drifted past 15° of sideslip, at most 25° to 62°, no spin, at most 3 m from the line; OUTRUN TRIAL A, about 110 to 3,700
-m drifted, no spin, at most 9.2 m from the line. With each gear's drift up to the engine's peak torque, diesels and old
+m drifted, no spin, at most 9.2 m from the line. The front-driven 850 (75 hp): TSUKUBA 162 m, at most 60°; OUTRUN TRIAL A 2,054 m, no spin, at most
+1.8 m from the line. With each gear's drift up to the engine's peak torque, diesels and old
 engines peaking low drifted almost nowhere (240D 71 m at TSUKUBA, 69 m at OUTRUN TRIAL A); with the front free to turn
 in past the asked angle, a drift running wide on OUTRUN TRIAL A turned the front in fully and spun. Coming in at the steady drift's speed, TSUKUBA's drifts began 40 to 130 m into their corners
 and two of seven corners did not drift; slower than it, the rear did not step out at all; drifting in the top gear,
