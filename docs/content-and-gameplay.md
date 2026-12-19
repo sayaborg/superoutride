@@ -1950,7 +1950,10 @@ the driver going beside it keeps that path, without choosing again, while it wei
 lies within its range there, beside a vehicle the road's edge margin and beside a standing object the ground inside the
 course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
 wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
-side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A driver that does
+side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A side beside a
+vehicle is open, besides, only while it keeps that room from the vehicle's path all the while the driver is level with
+it (the span `meets` reads, up to the driver's steering reach at equal speeds): where the road's edge margin holds it
+nearer, that side is shut, and the driver going beside that vehicle keeps its offset rather than that side. A driver that does
 not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
 vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short
 of that object, whose own sides are weighed in turn; the original and the current path always are choices. Of the
