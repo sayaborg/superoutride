@@ -353,9 +353,7 @@ export function renderDriving(
     anchor.s = s;
     const projected = pseudoProject(anchor, camera, workspace.shadowProjection);
     const shadow = (pool[shadows.length] ??= createPlacedShadow());
-    if (
-      placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow, 1, place.raise, k)
-    )
+    if (placeShadow(asset, projected.x, projected.y, projected.scale, projected.depth, terrain, shadow, k))
       shadows.push(shadow);
   };
   for (const sprite of sprites)
@@ -411,8 +409,11 @@ export function renderDriving(
   // A row below draws after its screen row's farthest terrain row nearer than the anchor where that is one of them, else
   // at the anchor's depth, so a picture beyond a crest lays no row over the nearer slope. A picture anchored at its full
   // size's bottom edge all stands (`spriteFolds`).
+  // A picture on the road stands to its anchor's screen row: the rows below lie (`layOnGround`).
+  const standing = (sprite: VisibleCourseSprite) =>
+    sprite.l !== undefined ? Math.floor(pixelAt(sprite.projection.y, k)) + 1 : height;
   const drawSprite = (sprite: VisibleCourseSprite, index: number) => {
-    if (sprite.l !== undefined) return drawRows(sprite, 0, Math.floor(pixelAt(sprite.projection.y, k)) + 1);
+    if (sprite.l !== undefined) return drawRows(sprite, 0, standing(sprite));
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
     const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
@@ -541,7 +542,7 @@ export function renderDriving(
       )
     : { outputSamples: 0, writtenPixels: 0 };
   for (let i = nearSprites; i < sprites.length; i++) {
-    drawRows(sprites[i]!, 0, height);
+    drawRows(sprites[i]!, 0, standing(sprites[i]!));
     if (i === watchedIndex) shown = watch();
   }
 

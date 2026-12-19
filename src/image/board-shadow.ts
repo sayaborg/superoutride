@@ -1,11 +1,12 @@
 import { IndexedPattern } from './indexed-image.js';
 import type { SpriteFrame } from './sprite.js';
+import { PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
 
 /**
  * The one game-wide light (K, 2026-12-19): fixed to the road, from the upper left of a camera looking along it, 45° high
  * and 45° across. Its parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and `h · cos(a) · cot(e)` along
- * the road away from the camera, drawn, the ground's depth at a third (the picture contract's camera, 6 m behind and 2 m
- * above), `h · cos(a) · cot(e) / 3` up.
+ * the road away from the camera, drawn, the ground's depth as the picture camera draws it
+ * (`PICTURE_GROUND_DEPTH_PER_HEIGHT`), `h · cos(a) · cot(e) / 3` up.
  */
 export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 45, azimuth: 45 });
 
@@ -19,7 +20,7 @@ const elevation = (BOARD_SHADOW_LIGHT.elevation * Math.PI) / 180,
 export const BOARD_SHADOW_SHIFT = Object.freeze({
   across: Math.sin(azimuth) / Math.tan(elevation),
   along: Math.cos(azimuth) / Math.tan(elevation),
-  up: Math.cos(azimuth) / Math.tan(elevation) / 3,
+  up: Math.cos(azimuth) / Math.tan(elevation) / PICTURE_GROUND_DEPTH_PER_HEIGHT,
 });
 
 /**

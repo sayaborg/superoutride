@@ -8,19 +8,20 @@ import {
 } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 import { castBoardShadow } from './board-shadow.js';
+import { PICTURE_CAMERA, PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
 
 /**
  * Texels per metre at an image's base point: a course image's, and a vehicle picture's size `k` at `40 / 2^k`, the
  * scale the picture contract's size `k` is drawn at ([Image assets](../../docs/image-assets.md#picture-contract)).
  */
-export const SPRITE_SOURCE_TEXELS_PER_METER = 40;
+export const SPRITE_SOURCE_TEXELS_PER_METER = PICTURE_CAMERA.focalLength / PICTURE_CAMERA.distance;
 
 /**
  * The stations a picture's texel row spans on the road, per texel: the frame's depth on the ground, `D_cam / H` times its
- * height, as its original's camera drew the ground (`D_cam` 6 m behind the player, `H` 2 m high): at `D_cam` from the
- * camera a lying row is drawn as the original drew it, nearer longer and farther thinner.
+ * height, as the picture camera drew the ground (`PICTURE_GROUND_DEPTH_PER_HEIGHT`): at `D_cam` from the camera a lying
+ * row is drawn as the original drew it, nearer longer and farther thinner.
  */
-export const GROUND_ROW_METERS_PER_TEXEL = 3 / SPRITE_SOURCE_TEXELS_PER_METER;
+export const GROUND_ROW_METERS_PER_TEXEL = PICTURE_GROUND_DEPTH_PER_HEIGHT / SPRITE_SOURCE_TEXELS_PER_METER;
 
 export interface SpritePalette {
   readonly colors: readonly number[];
