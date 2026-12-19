@@ -14,13 +14,14 @@ const content = await readDeliveredContent();
 const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const pictures = await loadScreenPictures(content);
 const music = await loadMusic(content, TEXT_COLUMNS);
-// A trial document: RENDEZVOUS IN OUTRUN's, whose class A has the TESTAROSSA on the grid (entry 0) and rivals
+// A trial document: RENDEZVOUS IN OUTRUN's, whose course OUTRUN A has the TESTAROSSA on the grid (entry 0) and rivals
 // appearing on the road, each with its stages (entry 1, the Turbo Esprit, in STAGE 1).
 const series = JSON.parse(
   readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
 );
-const courses = [...new Set(series.classes.map((runClass) => runClass.course))];
-/** The trial document with entry `index` of class A given `messages`. */
+const [outrun] = series.classes;
+const courses = outrun.courses.map((road) => road.course);
+/** The trial document with entry `index` of OUTRUN A given `messages`. */
 const compiled = (index, messages) =>
   compileSeriesCatalog(
     [
@@ -29,11 +30,16 @@ const compiled = (index, messages) =>
         path: 'trial.series.json',
         value: {
           ...series,
-          classes: series.classes.map((runClass, i) =>
-            i === 0
-              ? { ...runClass, entries: runClass.entries.map((e, j) => (j === index ? { ...e, messages } : e)) }
-              : runClass,
-          ),
+          classes: [
+            {
+              ...outrun,
+              courses: outrun.courses.map((road, i) =>
+                i === 0
+                  ? { ...road, entries: road.entries.map((e, j) => (j === index ? { ...e, messages } : e)) }
+                  : road,
+              ),
+            },
+          ],
         },
         sha256: '',
       },
@@ -46,7 +52,7 @@ const compiled = (index, messages) =>
 const refused = (index, messages, path) => {
   const result = compiled(index, messages);
   assert.equal(result.ok, false, JSON.stringify(messages));
-  assert.match(result.diagnostics[0].path, new RegExp(`/classes/0/entries/${index}/messages${path}$`));
+  assert.match(result.diagnostics[0].path, new RegExp(`/classes/0/courses/0/entries/${index}/messages${path}$`));
 };
 const line = (n) => 'x'.repeat(n);
 
@@ -62,7 +68,7 @@ test('an entry appearing on the road may say a join and, with stages, fork messa
   };
   const result = compiled(1, messages);
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
-  const entry = result.value.seriesClass('rendezvous-in-outrun', 'a').entries[1];
+  const entry = result.value.seriesClass('rendezvous-in-outrun', 'outrun').courses[0].entries[1];
   assert.deepEqual(entry.messages, messages);
   // Either alone, and either fork message alone.
   assert.ok(compiled(1, { join: null, fork: messages.fork }).ok);

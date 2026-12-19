@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-final-lap-2",
   "title": "ARCADE TRIBUTE - FINAL LAP 2",
   "description": "NAMCO, 1990. The sequel to Final Lap: Formula One in Japan, Monaco, Italy and on an American speedway, with up to eight players racing at once on four linked twin cabinets.",
@@ -12,374 +12,147 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "japan",
-      "title": "FINAL LAP 2 JAPAN",
-      "course": "final-lap-2-japan",
+      "id": "final-lap-2",
+      "title": "FINAL LAP 2",
+      "courses": [
+        {
+          "course": "final-lap-2-japan",
+          "traffic": [
+            {
+              "density": 2.1,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "LOTUS_79_SPECIAL",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "final-lap-2-monaco",
+          "traffic": [
+            {
+              "density": 5.9,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "LOTUS_79_SPECIAL",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "final-lap-2-italy",
+          "traffic": [
+            {
+              "density": 7.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "LOTUS_79_SPECIAL",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "final-lap-2-usa",
+          "traffic": [
+            {
+              "density": 6.4,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "LOTUS_79_SPECIAL",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ],
       "laps": 4,
       "vehicles": [
         "MCLAREN_MP4_4"
       ],
       "entries": [
         {
-          "vehicle": "FERRARI_640",
+          "appears": null,
           "color": "race",
-          "stages": null,
+          "messages": null,
           "slot": 0,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "FERRARI_640"
         },
         {
-          "vehicle": "MCLAREN_MP4_4",
+          "appears": null,
           "color": "race",
-          "stages": null,
+          "messages": null,
           "slot": 1,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_MP4_4"
         },
         {
-          "vehicle": "FERRARI_640",
+          "appears": null,
           "color": "race-2",
-          "stages": null,
+          "messages": null,
           "slot": 2,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "FERRARI_640"
         },
         {
-          "vehicle": "MCLAREN_MP4_4",
+          "appears": null,
           "color": "race-2",
-          "stages": null,
+          "messages": null,
           "slot": 3,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_MP4_4"
         },
         {
-          "vehicle": "FERRARI_640",
+          "appears": null,
           "color": "race-3",
-          "stages": null,
+          "messages": null,
           "slot": 4,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "FERRARI_640"
         },
         {
-          "vehicle": "MCLAREN_MP4_4",
+          "appears": null,
           "color": "race-3",
-          "stages": null,
+          "messages": null,
           "slot": 5,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_MP4_4"
         },
         {
-          "vehicle": "FERRARI_640",
+          "appears": null,
           "color": "race-4",
-          "stages": null,
+          "messages": null,
           "slot": 6,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "FERRARI_640"
         },
         {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 7,
           "appears": null,
-          "messages": null
+          "color": "race",
+          "messages": null,
+          "slot": 7,
+          "stages": null,
+          "vehicle": "MCLAREN_MP4_4"
         }
       ],
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 2.1,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "LOTUS_79_SPECIAL",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "monaco",
-      "title": "FINAL LAP 2 MONACO",
-      "course": "final-lap-2-monaco",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_MP4_4"
-      ],
-      "entries": [
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-2",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-2",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-3",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-3",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-4",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 5.9,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "LOTUS_79_SPECIAL",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "italy",
-      "title": "FINAL LAP 2 ITALY",
-      "course": "final-lap-2-italy",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_MP4_4"
-      ],
-      "entries": [
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-2",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-2",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-3",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-3",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-4",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 7.3,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "LOTUS_79_SPECIAL",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "usa",
-      "title": "FINAL LAP 2 USA",
-      "course": "final-lap-2-usa",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_MP4_4"
-      ],
-      "entries": [
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-2",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-2",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-3",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race-3",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_640",
-          "color": "race-4",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_MP4_4",
-          "color": "race",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 6.4,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "LOTUS_79_SPECIAL",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

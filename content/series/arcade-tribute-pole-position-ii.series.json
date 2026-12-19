@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-pole-position-ii",
   "title": "ARCADE TRIBUTE - POLE POSITION II",
   "description": "NAMCO, 1983. The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
@@ -12,374 +12,147 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "fuji",
-      "title": "POLE POSITION II FUJI",
-      "course": "pole-position-ii-fuji",
+      "id": "pole-position-ii",
+      "title": "POLE POSITION II",
+      "courses": [
+        {
+          "course": "pole-position-ii-fuji",
+          "traffic": [
+            {
+              "density": 4.5,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "MCLAREN_M23_PP_SPEC",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "pole-position-ii-test",
+          "traffic": [
+            {
+              "density": 4.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "MCLAREN_M23_PP_SPEC",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "pole-position-ii-suzuka",
+          "traffic": [
+            {
+              "density": 2.4,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "MCLAREN_M23_PP_SPEC",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "pole-position-ii-seaside",
+          "traffic": [
+            {
+              "density": 2.9,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "MCLAREN_M23_PP_SPEC",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ],
       "laps": 4,
       "vehicles": [
         "MCLAREN_M23_PP_SPEC"
       ],
       "entries": [
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-red",
-          "stages": null,
+          "messages": null,
           "slot": 0,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-green",
-          "stages": null,
+          "messages": null,
           "slot": 1,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-yellow",
-          "stages": null,
+          "messages": null,
           "slot": 2,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-blue",
-          "stages": null,
+          "messages": null,
           "slot": 3,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-red",
-          "stages": null,
+          "messages": null,
           "slot": 4,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-green",
-          "stages": null,
+          "messages": null,
           "slot": 5,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
+          "appears": null,
           "color": "white-yellow",
-          "stages": null,
+          "messages": null,
           "slot": 6,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         },
         {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 7,
           "appears": null,
-          "messages": null
+          "color": "white-blue",
+          "messages": null,
+          "slot": 7,
+          "stages": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC"
         }
       ],
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 4.5,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "MCLAREN_M23_PP_SPEC",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "test",
-      "title": "POLE POSITION II TEST",
-      "course": "pole-position-ii-test",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_M23_PP_SPEC"
-      ],
-      "entries": [
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 4.6,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "MCLAREN_M23_PP_SPEC",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "suzuka",
-      "title": "POLE POSITION II SUZUKA",
-      "course": "pole-position-ii-suzuka",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_M23_PP_SPEC"
-      ],
-      "entries": [
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 2.4,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "MCLAREN_M23_PP_SPEC",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "seaside",
-      "title": "POLE POSITION II SEASIDE",
-      "course": "pole-position-ii-seaside",
-      "laps": 4,
-      "vehicles": [
-        "MCLAREN_M23_PP_SPEC"
-      ],
-      "entries": [
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-red",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-green",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-yellow",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "MCLAREN_M23_PP_SPEC",
-          "color": "white-blue",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 2.9,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "MCLAREN_M23_PP_SPEC",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

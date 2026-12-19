@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-enduro-racer",
   "title": "ARCADE TRIBUTE - ENDURO RACER",
   "description": "SEGA, 1986. An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
@@ -14,51 +14,55 @@
     {
       "id": "enduro-racer",
       "title": "ENDURO RACER",
-      "course": "enduro-racer",
+      "courses": [
+        {
+          "course": "enduro-racer"
+        }
+      ],
       "laps": 1,
       "vehicles": [
         "XR600R_1985"
       ],
       "entries": [
         {
-          "vehicle": "XR600R_1985",
+          "appears": null,
           "color": "blue-white",
-          "stages": null,
+          "messages": null,
           "slot": 0,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "XR600R_1985"
         },
         {
-          "vehicle": "XR600R_1985",
+          "appears": null,
           "color": "white-red",
-          "stages": null,
+          "messages": null,
           "slot": 1,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "XR600R_1985"
         },
         {
-          "vehicle": "XR600R_1985",
+          "appears": null,
           "color": "yellow-blue",
-          "stages": null,
+          "messages": null,
           "slot": 2,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "XR600R_1985"
         },
         {
-          "vehicle": "XR600R_1985",
+          "appears": null,
           "color": "black-lime",
-          "stages": null,
+          "messages": null,
           "slot": 3,
-          "appears": null,
-          "messages": null
+          "stages": null,
+          "vehicle": "XR600R_1985"
         },
         {
-          "vehicle": "XR600R_1985",
-          "color": "red-yellow",
-          "stages": null,
-          "slot": 4,
           "appears": null,
-          "messages": null
+          "color": "red-yellow",
+          "messages": null,
+          "slot": 4,
+          "stages": null,
+          "vehicle": "XR600R_1985"
         }
       ],
       "playerSlot": "first",
@@ -68,24 +72,24 @@
         {
           "density": 0.2,
           "path": "lane",
+          "speedKilometersPerHour": 100,
           "vehicles": [
             {
               "vehicle": "JEEP_WRANGLER_1987",
               "weight": 1
             }
-          ],
-          "speedKilometersPerHour": 100
+          ]
         },
         {
           "density": 0.7,
           "path": "line",
+          "speedKilometersPerHour": 100,
           "vehicles": [
             {
               "vehicle": "XR600R_1985",
               "weight": 1
             }
-          ],
-          "speedKilometersPerHour": 100
+          ]
         }
       ],
       "timeMargin": null,

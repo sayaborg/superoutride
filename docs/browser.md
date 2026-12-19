@@ -644,19 +644,20 @@ Run parameters are case-sensitive:
 | `series`  | Series ID; with `class`, names a run of that class                                                                                              |
 | `class`   | Class ID within `series`                                                                                                                        |
 | `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                  |
-| `course`  | Lowercase delivered course ID: a class of any course's; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                           |
+| `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)         |
 | `vehicle` | Exact catalog vehicle ID for a class of any vehicle, such as `TESTAROSSA`, one that stands on a grid; absent, the first such in selection order |
 
 RACE runs the named [class](content-and-gameplay.md#series-documents): the class's first vehicle (or `vehicle` in a
-class of any vehicle), its entries and laps and its course (or `course` in a class of any course), with its clock;
-TIME ATTACK runs the class's first vehicle alone on its course, and a class of any course has none. `series` without
-`class` or the reverse, `course` with a class of its own course or none with a class of any, and an unknown class,
-course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or
+class of any vehicle), its entries and laps on `course`, one of its courses, which may be left out for a class of one
+course, with its clock; TIME ATTACK runs the class's first vehicle alone on that course, and a class of any course has
+none. `series` without `class` or the reverse, a course the class does not run, none for a class of several or of any,
+and an unknown class, course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or
 `traffic` among them, are other URL data and ignored. A class whose course's reference times are missing from delivery
 fails to load.
 
 ```text
 ?series=tsukuba-clubman&class=gti-cup
+?series=arcade-tribute-outrun&class=outrun&course=outrun-c-left
 ?series=tsukuba-clubman&class=911-cup&session=attack
 ?series=free-play&class=race&course=tsukuba&vehicle=TESTAROSSA
 ?course=tsukuba&vehicle=TESTAROSSA
@@ -953,7 +954,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 ## Player record
 
 [`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: a
-localStorage entry `super-outride-player` holding `{ "version": 12, "settings": { … }, "records": { … } }`. The
+localStorage entry `super-outride-player` holding `{ "version": 14, "settings": { … }, "records": { … } }`. The
 composition root opens it once at page load; shell controls read the admitted settings and records and change them only
 through the record.
 
@@ -968,8 +969,8 @@ through the record.
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
 | `resolution`       | `320x240`, `640x480`, `960x720`, `1280x960` or `MAX`: how finely the scene is drawn; default `320x240`                                                                                          |
 
-`records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class. A key is the JSON array
-`[series ID, class ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
+`records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class and course. A key is the
+JSON array `[series ID, class ID, course ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
 JSON array keys cannot collide however IDs are spelled. A record's value is `timeMs` (on a CIRCUIT the fastest lap,
 else the fastest completion time), `splitsMs` (the record run's times at its gates in crossing order: from GO, or on a
 CIRCUIT from the start of the record lap, its last the lap's own time), `vehicleId` (the vehicle it was set with),
@@ -984,7 +985,7 @@ its records read-only down to every record and its splits, loaded or set alike.
 [`src/shell/run-records.ts`](../src/shell/run-records.ts) alone decides what a run compares with and records. Only a
 TIME ATTACK run records (`createRunRecords`); RACE, FREE PLAY, the attract demo and a DEV-tuned rebuilt
 Run record and compare nothing, and a run requested by URL records as one requested from the menus. On a CIRCUIT
-each completed lap is judged against the class's record when it completes: a faster lap is saved at once, with its
+each completed lap is judged against the class's record on its course when it completes: a faster lap is saved at once, with its
 gate times within the lap, and `new-record` sounds then, so ending the run, or leaving it any other way, never loses
 it. On a LINEAR course the run is judged once, at its finish, against the record of its goal, and a
 faster time is saved with its gate times. An equal time keeps the earlier record; a stored record whose identities are
@@ -995,9 +996,10 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 13 with exactly these keys and value types, version 12 whose `resolution` was `ARCADE` or
-`DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18), and version 11 without `resolution`, which
-is read at its default; there are no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 14 with exactly these keys and value types, and the settings of version 13 and of version 12,
+whose `resolution` was `ARCADE` or `DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18); their
+records, keyed without the course (K, 2026-12-19), are dropped, as there is no records menu to keep them for. There are
+no other migration readers. An absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "rendezvous-in-outrun",
   "title": "RENDEZVOUS IN OUTRUN",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -12,1508 +12,1458 @@
   "racingLines": "borrowed",
   "classes": [
     {
-      "id": "a",
-      "title": "RENDEZVOUS IN OUTRUN A",
-      "course": "outrun-a",
+      "id": "outrun",
+      "title": "OUTRUN",
+      "courses": [
+        {
+          "course": "outrun-a",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "gateway-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "desert-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wilderness-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wilderness-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wilderness-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 14.7,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "outrun-b",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "devils-canyon-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "alps-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 15.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-left",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "gateway-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "desert-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "old-capital-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 14.7,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-right",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "devils-canyon-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "cloudy-mountain-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 12.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-d",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-left-2",
+                "at": 0,
+                "lane": "h",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "gateway-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "alps-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "wheat-field-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 14.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-e",
+          "entries": [
+            {
+              "vehicle": "TESTAROSSA",
+              "color": "rosso-corsa",
+              "stages": null,
+              "slot": 0,
+              "appears": null,
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 1,
+                "last": 1
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach",
+                "at": 1130,
+                "lane": "e",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey there! Mind if I tag along?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "This is me. Better luck next time, mate!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Fair play, mate. You had me there."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 1,
+                "last": 2
+              },
+              "slot": null,
+              "appears": {
+                "section": "coconut-beach-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Nice car. Let's see what it can do."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Good drive. Not quite enough, though."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Impressive. Until next time."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 2,
+                "last": 3
+              },
+              "slot": null,
+              "appears": {
+                "section": "devils-canyon-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Ciao, bello! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Arrivederci! Don't miss me too much!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Mamma mia, you're fast! Arrivederci!"
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "FERRARI_GTO_1984",
+              "color": "rosso-corsa",
+              "stages": {
+                "first": 3,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "cloudy-mountain-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Some roads are too good to drive alone."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Same way? Then follow me into the sun."
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Going my way? Lead on, I'm right behind."
+                  }
+                }
+              }
+            },
+            {
+              "vehicle": "COUNTACH_5000_QV_1985",
+              "color": "giallo-fly",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "seaside-town-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 74
+              },
+              "messages": {
+                "join": {
+                  "speaker": "ALL",
+                  "text": "Miss us?"
+                },
+                "fork": null
+              }
+            },
+            {
+              "vehicle": "911_TURBO_3_3_1986",
+              "color": "silver",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "seaside-town-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 62
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "TURBO_ESPRIT_1984",
+              "color": "monaco-white",
+              "stages": {
+                "first": 4,
+                "last": 5
+              },
+              "slot": null,
+              "appears": {
+                "section": "seaside-town-right-2",
+                "at": 0,
+                "lane": "k",
+                "offset": 50
+              },
+              "messages": null
+            }
+          ],
+          "traffic": [
+            {
+              "density": 14.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 3
+                },
+                {
+                  "vehicle": "PX200E_ARCOBALENO",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "R80_GS_PARIS_DAKAR",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CB900F_1981",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ],
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
       ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "gateway-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "desert-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wilderness-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wilderness-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wilderness-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 14.7,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
-      "timeMargin": null,
-      "fixedColors": true
-    },
-    {
-      "id": "b",
-      "title": "RENDEZVOUS IN OUTRUN B",
-      "course": "outrun-b",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "devils-canyon-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "alps-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 15.1,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-left",
-      "title": "RENDEZVOUS IN OUTRUN C LEFT",
-      "course": "outrun-c-left",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "gateway-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "desert-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "old-capital-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 14.7,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-right",
-      "title": "RENDEZVOUS IN OUTRUN C RIGHT",
-      "course": "outrun-c-right",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "devils-canyon-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "cloudy-mountain-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12.2,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "d",
-      "title": "RENDEZVOUS IN OUTRUN D",
-      "course": "outrun-d",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-left-2",
-            "at": 0,
-            "lane": "h",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "gateway-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "alps-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "wheat-field-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 14.2,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "e",
-      "title": "RENDEZVOUS IN OUTRUN E",
-      "course": "outrun-e",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 1,
-            "last": 1
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach",
-            "at": 1130,
-            "lane": "e",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Hey there! Mind if I tag along?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "This is me. Better luck next time, mate!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Fair play, mate. You had me there."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 1,
-            "last": 2
-          },
-          "slot": null,
-          "appears": {
-            "section": "coconut-beach-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Nice car. Let's see what it can do."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Good drive. Not quite enough, though."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Impressive. Until next time."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 2,
-            "last": 3
-          },
-          "slot": null,
-          "appears": {
-            "section": "devils-canyon-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Ciao, bello! Room for one more?"
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Arrivederci! Don't miss me too much!"
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Mamma mia, you're fast! Arrivederci!"
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "FERRARI_GTO_1984",
-          "color": "rosso-corsa",
-          "stages": {
-            "first": 3,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "cloudy-mountain-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": {
-            "join": {
-              "speaker": null,
-              "text": "Some roads are too good to drive alone."
-            },
-            "fork": {
-              "ahead": {
-                "speaker": null,
-                "text": "Same way? Then follow me into the sun."
-              },
-              "behind": {
-                "speaker": null,
-                "text": "Going my way? Lead on, I'm right behind."
-              }
-            }
-          }
-        },
-        {
-          "vehicle": "COUNTACH_5000_QV_1985",
-          "color": "giallo-fly",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "seaside-town-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 74
-          },
-          "messages": {
-            "join": {
-              "speaker": "ALL",
-              "text": "Miss us?"
-            },
-            "fork": null
-          }
-        },
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "seaside-town-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 62
-          },
-          "messages": null
-        },
-        {
-          "vehicle": "TURBO_ESPRIT_1984",
-          "color": "monaco-white",
-          "stages": {
-            "first": 4,
-            "last": 5
-          },
-          "slot": null,
-          "appears": {
-            "section": "seaside-town-right-2",
-            "at": 0,
-            "lane": "k",
-            "offset": 50
-          },
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 14.1,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 3
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 3
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 3
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 3
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 3
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 3
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 3
-            },
-            {
-              "vehicle": "PX200E_ARCOBALENO",
-              "weight": 1
-            },
-            {
-              "vehicle": "R80_GS_PARIS_DAKAR",
-              "weight": 1
-            },
-            {
-              "vehicle": "CB900F_1981",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

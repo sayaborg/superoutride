@@ -46,9 +46,9 @@ test('A class runs no traffic, or one or two traffic groups of different paths i
   for (const traffic of [null, [lane], [line], [lane, line], [line, lane], [lane, shared]]) {
     const result = compiled(traffic);
     assert.ok(result.ok, JSON.stringify(result.diagnostics));
-    const runClass = result.value.seriesClass(series.id, 'traffic-groups');
+    const [road] = result.value.seriesClass(series.id, 'traffic-groups').courses;
     assert.deepEqual(
-      runClass.traffic?.map((group) => [group.path, group.density, group.vehicles]) ?? null,
+      road.traffic?.map((group) => [group.path, group.density, group.vehicles]) ?? null,
       traffic?.map((group) => [group.path, group.density, group.vehicles.map((v) => v.vehicle)]) ?? null,
     );
   }

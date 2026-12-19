@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "drift-in-tsukuba",
   "title": "DRIFT IN TSUKUBA",
   "description": "A trial of the drifting drivers at Tsukuba: DRIFT SPEC cars on the grid, three laps without a clock, for watching how they drift.",
@@ -14,7 +14,11 @@
     {
       "id": "drift",
       "title": "DRIFT",
-      "course": "tsukuba",
+      "courses": [
+        {
+          "course": "tsukuba"
+        }
+      ],
       "laps": 3,
       "vehicles": [
         "FC3S_DRIFT_TUNED",

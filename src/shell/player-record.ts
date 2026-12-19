@@ -5,14 +5,14 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
 
 /** The browser's one versioned player record; see [Browser operation](../../docs/browser.md#player-record). */
 const PLAYER_RECORD_KEY = 'super-outride-player';
-const PLAYER_RECORD_VERSION = 13;
+const PLAYER_RECORD_VERSION = 14;
 /**
- * The two versions before, read as this version's; the next save writes this version. Version 12's `resolution` was
- * `ARCADE` or `DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18); version 11's settings lacked
- * it, read at its default.
+ * The two versions before, their settings read as this version's and their records, keyed by class without its course
+ * (K, 2026-12-19), dropped; the next save writes this version. Version 12's `resolution` was `ARCADE` or `DISPLAY` (K,
+ * 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18).
  */
-const PREVIOUS_PLAYER_RECORD_VERSION = 12;
-const OLDER_PLAYER_RECORD_VERSION = 11;
+const PREVIOUS_PLAYER_RECORD_VERSION = 13;
+const OLDER_PLAYER_RECORD_VERSION = 12;
 const PREVIOUS_RESOLUTIONS: Readonly<Record<string, Resolution>> = Object.freeze({ ARCADE: '320x240', DISPLAY: 'MAX' });
 
 export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
@@ -86,9 +86,12 @@ export interface PlayerRecords {
   readonly timeAttack: Readonly<Record<string, TimeAttackRecord>>;
 }
 
-/** A TIME ATTACK record's key: the series, the class and the goal reached (its FINISH gate ID; a circuit has one). */
-export function timeAttackRecordKey(seriesId: string, classId: string, goal: string): string {
-  return JSON.stringify([seriesId, classId, goal]);
+/**
+ * A TIME ATTACK record's key: the series, the class, the course and the goal reached (its FINISH gate ID; a circuit has
+ * one).
+ */
+export function timeAttackRecordKey(seriesId: string, classId: string, courseId: string, goal: string): string {
+  return JSON.stringify([seriesId, classId, courseId, goal]);
 }
 
 export interface PlayerRecord {
@@ -174,8 +177,8 @@ function readRecord(storage: Storage | null): { settings: PlayerSettings; record
 }
 
 /**
- * The settings and records of a current-version record with exactly the declared shape, or of an earlier version's
- * read as this version's; else null.
+ * The settings and records of a current-version record with exactly the declared shape, or the settings of an earlier
+ * version's read as this version's, without its records; else null.
  */
 function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records: PlayerRecords } | null {
   if (!hasExactKeys(value, ['version', 'settings', 'records'])) return null;
@@ -183,15 +186,16 @@ function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records:
     value.version === PLAYER_RECORD_VERSION
       ? admitSettings(value.settings)
       : value.version === PREVIOUS_PLAYER_RECORD_VERSION
-        ? admitSettings(withRenamedResolution(value.settings))
+        ? admitSettings(value.settings)
         : value.version === OLDER_PLAYER_RECORD_VERSION
-          ? admitSettings(withDefaultResolution(value.settings))
+          ? admitSettings(withRenamedResolution(value.settings))
           : null;
   if (!settings || !hasExactKeys(value.records, ['timeAttack'])) return null;
+  const current = value.version === PLAYER_RECORD_VERSION;
   return {
     settings,
     records: freezeRecords({
-      timeAttack: admitEntries(value.records.timeAttack, isTimeAttackKey, admitTimeAttackRecord),
+      timeAttack: current ? admitEntries(value.records.timeAttack, isTimeAttackKey, admitTimeAttackRecord) : {},
     }),
   };
 }
@@ -200,12 +204,6 @@ function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records:
 function withRenamedResolution(settings: unknown): unknown {
   if (!isObject(settings) || !Object.hasOwn(PREVIOUS_RESOLUTIONS, settings.resolution as string)) return null;
   return { ...settings, resolution: PREVIOUS_RESOLUTIONS[settings.resolution as string] };
-}
-
-/** Version 11's settings with `resolution` at its default, or null when they already hold one. */
-function withDefaultResolution(settings: unknown): unknown {
-  if (!isObject(settings) || Object.hasOwn(settings, 'resolution')) return null;
-  return { ...settings, resolution: DEFAULT_SETTINGS.resolution };
 }
 
 /** Settings of exactly the declared shape, or null. */
@@ -281,9 +279,9 @@ function isTimeAttackKey(key: string): boolean {
   const parts = parseKey(key);
   return (
     parts !== null &&
-    parts.length === 3 &&
+    parts.length === 4 &&
     parts.every((part) => typeof part === 'string') &&
-    timeAttackRecordKey(...(parts as [string, string, string])) === key
+    timeAttackRecordKey(...(parts as [string, string, string, string])) === key
   );
 }
 

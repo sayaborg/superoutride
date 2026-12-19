@@ -69,7 +69,7 @@ export function createDemoRandom(seed: number): () => number {
 /**
  * The attract demo behind the main picture, from TITLE until a run starts (K, 2026-11-08), the one owner of the demo
  * runs and their turns: the product series' RACEs, each turn a series drawn at random other than the one before (K,
- * 2026-12-16), its class (of the series'), vehicle (of the class's) and color drawn plainly. It holds at most two
+ * 2026-12-16), its class (of the series'), course and vehicle (of the class's) and color drawn plainly. It holds at most two
  * reels, the shown series' and the next series', each a watched run in which that vehicle drives by its run driver,
  * and its films ([demo
  * director](./demo-director.ts)): its course's and then its race's (K, 2026-11-12), each stepped in the race's fixed
@@ -94,27 +94,30 @@ export function createAttractDemo(
   sceneLayer: () => SoftwareSurface,
 ): Omit<MainWorld, 'picture'> & { dispose(): void } {
   const draw = (count: number) => Math.floor(random() * count);
-  // The series at `at` with its class, vehicle and color drawn.
+  // The series at `at` with its class, the class's course, vehicle and color drawn.
   const seriesAt = (at: number, chosen: boolean): DemoSeries => {
     const classes = series[at]!,
-      shown = classes[draw(classes.length)]!;
+      shown = classes[draw(classes.length)]!,
+      road = shown.courses[draw(shown.courses.length)]!,
+      courseId = road.course!;
     const vehicle = vehicles.find((v) => v.compiledVehicle.id === shown.vehicles[draw(shown.vehicles.length)])!;
     const colors = spriteSetColors(vehicle.spriteSet);
-    const color = runPlayerColor(shown, vehicle, colors[draw(colors.length)]!);
+    const color = runPlayerColor({ ...road, fixedColors: shown.fixedColors }, vehicle, colors[draw(colors.length)]!);
     const { metadata } = vehicle.listing,
-      course = courses.find((entry) => entry.id === shown.course);
+      course = courses.find((entry) => entry.id === courseId);
     return {
       at,
       request: Object.freeze({
         seriesId: shown.series.id,
         classId: shown.id,
+        courseId,
         session: 'RACE',
         vehicleId: vehicle.compiledVehicle.id,
         color,
         track: null,
       }),
       subjects: {
-        course: subject(course?.name ?? shown.course, course?.description ?? ''),
+        course: subject(course?.name ?? courseId, course?.description ?? ''),
         series: subject(`${shown.series.title} ${shown.title}`, shown.series.description),
         machine: subject(
           `${metadata.manufacturer} ${metadata.model} ${vehicle.listing.visuals.colorNames[color]!}`,
@@ -252,7 +255,7 @@ export function createAttractDemo(
 }
 
 /**
- * The product series whose RACEs the attract demo runs, in SERIES' order, each with its classes of their own course and
+ * The product series whose RACEs the attract demo runs, in SERIES' order, each with its classes of their own courses and
  * vehicles, not FREE PLAY's (K, 2026-11-19); a series with none is not run.
  */
 export function attractSeries(

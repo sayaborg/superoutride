@@ -2,10 +2,11 @@ import type { RaceEvent } from '../race/course-race.js';
 import { timeAttackRecordKey, type PlayerRecord, type PlayerRecords, type TimeAttackRecord } from './player-record.js';
 import { raceMilliseconds } from './race-time.js';
 
-/** The TIME ATTACK class whose records a selection reads: its series and class, its course and its vehicles. */
+/** The TIME ATTACK class whose records a selection reads: its series, class and course, and its vehicles. */
 export interface RecordClass {
   readonly seriesId: string;
   readonly classId: string;
+  readonly courseId: string;
   /** The course's build identity. */
   readonly courseSha256: string;
   /** The current identity of each catalog vehicle (`runVehicleSha256`); a record counts while its vehicle's does. */
@@ -42,7 +43,7 @@ export interface RecordSplit {
 
 /** The class's stored record at `goal` while its course and vehicle identities are current, else null. */
 function currentRecord(records: PlayerRecords, at: RecordClass, goal: string): TimeAttackRecord | null {
-  const stored = records.timeAttack[timeAttackRecordKey(at.seriesId, at.classId, goal)];
+  const stored = records.timeAttack[timeAttackRecordKey(at.seriesId, at.classId, at.courseId, goal)];
   return stored &&
     stored.courseSha256 === at.courseSha256 &&
     stored.vehicleSha256 === at.vehicleSha256.get(stored.vehicleId)
@@ -57,8 +58,8 @@ function currentRecord(records: PlayerRecords, at: RecordClass, goal: string): T
 export function shownRecord(records: PlayerRecords, at: RecordClass): ShownRecord | null {
   let shown: ShownRecord | null = null;
   for (const key of Object.keys(records.timeAttack)) {
-    const [seriesId, classId, goal] = JSON.parse(key) as [string, string, string];
-    if (seriesId !== at.seriesId || classId !== at.classId) continue;
+    const [seriesId, classId, courseId, goal] = JSON.parse(key) as [string, string, string, string];
+    if (seriesId !== at.seriesId || classId !== at.classId || courseId !== at.courseId) continue;
     const stored = currentRecord(records, at, goal);
     if (stored && (shown === null || stored.timeMs < shown.timeMs))
       shown = { timeMs: stored.timeMs, vehicleId: stored.vehicleId };
@@ -87,7 +88,7 @@ export function createRunRecords(player: Pick<PlayerRecord, 'records' | 'updateR
     judgedGoal = goal;
     const stored = currentRecord(player.records, selection, goal);
     if (stored !== null && timeMs >= stored.timeMs) return false;
-    const key = timeAttackRecordKey(selection.seriesId, selection.classId, goal);
+    const key = timeAttackRecordKey(selection.seriesId, selection.classId, selection.courseId, goal);
     const vehicleSha256 = selection.vehicleSha256.get(selection.vehicleId)!;
     const record = {
       timeMs,

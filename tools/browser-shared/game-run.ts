@@ -53,11 +53,15 @@ export function runProducts(
   return null;
 }
 
-/** The compile's classes, as `<series>/<class>` with the course each runs, from its delivered series documents. */
-export function compiledClasses(compiled: CompiledState): { readonly id: string; readonly course: string }[] {
+/** The compile's classes, as `<series>/<class>` with the courses each runs, from its delivered series documents. */
+export function compiledClasses(
+  compiled: CompiledState,
+): { readonly id: string; readonly courses: readonly string[] }[] {
   return compiled.series.flatMap((file) => {
-    const series = JSON.parse(new TextDecoder().decode(file.bytes)) as { classes: { id: string; course: string }[] };
-    return series.classes.map((c) => ({ id: `${file.id}/${c.id}`, course: c.course }));
+    const series = JSON.parse(new TextDecoder().decode(file.bytes)) as {
+      classes: { id: string; courses: { course: string }[] | null }[];
+    };
+    return series.classes.map((c) => ({ id: `${file.id}/${c.id}`, courses: (c.courses ?? []).map((r) => r.course) }));
   });
 }
 

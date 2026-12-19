@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-turbo-outrun",
   "title": "ARCADE TRIBUTE - TURBO OUTRUN",
   "description": "SEGA, 1989. Coast to coast across America, from New York to Los Angeles in sixteen stages, against a rival's white sports car and the police, with a turbo and a tune-up between sections.",
@@ -12,338 +12,255 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "section-1",
-      "title": "TURBO OUTRUN SECTION 1",
-      "course": "turbo-outrun-section-1",
+      "id": "turbo-outrun",
+      "title": "TURBO OUTRUN",
+      "courses": [
+        {
+          "course": "turbo-outrun-section-1",
+          "traffic": [
+            {
+              "density": 13.5,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 5.1,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "CORVETTE_C4_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-2",
+          "traffic": [
+            {
+              "density": 12,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.6,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "CORVETTE_C4_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-3",
+          "traffic": [
+            {
+              "density": 12.9,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 3.1,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "CORVETTE_C4_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-4",
+          "traffic": [
+            {
+              "density": 12.3,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "CORVETTE_C4_1984",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ],
       "laps": 1,
       "vehicles": [
         "FERRARI_F40_1988"
       ],
       "entries": [
         {
-          "vehicle": "PORSCHE_959_1987",
-          "color": "grand-prix-white",
-          "stages": null,
-          "slot": 0,
           "appears": null,
-          "messages": null
+          "color": "grand-prix-white",
+          "messages": null,
+          "slot": 0,
+          "stages": null,
+          "vehicle": "PORSCHE_959_1987"
         },
         {
-          "vehicle": "FERRARI_F40_1988",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 1,
           "appears": null,
-          "messages": null
+          "color": "rosso-corsa",
+          "messages": null,
+          "slot": 1,
+          "stages": null,
+          "vehicle": "FERRARI_F40_1988"
         }
       ],
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 13.5,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 5.1,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "section-2",
-      "title": "TURBO OUTRUN SECTION 2",
-      "course": "turbo-outrun-section-2",
-      "laps": 1,
-      "vehicles": [
-        "FERRARI_F40_1988"
-      ],
-      "entries": [
-        {
-          "vehicle": "PORSCHE_959_1987",
-          "color": "grand-prix-white",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_F40_1988",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.6,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "section-3",
-      "title": "TURBO OUTRUN SECTION 3",
-      "course": "turbo-outrun-section-3",
-      "laps": 1,
-      "vehicles": [
-        "FERRARI_F40_1988"
-      ],
-      "entries": [
-        {
-          "vehicle": "PORSCHE_959_1987",
-          "color": "grand-prix-white",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_F40_1988",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12.9,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 3.1,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "section-4",
-      "title": "TURBO OUTRUN SECTION 4",
-      "course": "turbo-outrun-section-4",
-      "laps": 1,
-      "vehicles": [
-        "FERRARI_F40_1988"
-      ],
-      "entries": [
-        {
-          "vehicle": "PORSCHE_959_1987",
-          "color": "grand-prix-white",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        },
-        {
-          "vehicle": "FERRARI_F40_1988",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12.3,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "CHEVROLET_NOVA_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            },
-            {
-              "vehicle": "JEEP_WRANGLER_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_F_150_1975",
-              "weight": 1
-            },
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.3,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "weight": 1
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

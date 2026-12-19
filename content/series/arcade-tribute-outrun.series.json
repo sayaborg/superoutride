@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 27,
+  "version": 28,
   "id": "arcade-tribute-outrun",
   "title": "ARCADE TRIBUTE - OUTRUN",
   "description": "SEGA, 1986. A red convertible, a passenger at your side and the open road. Fifteen roads fork toward five goals, the big cabinet sways with every turn, and the radio plays three tunes.",
@@ -12,458 +12,358 @@
   "racingLines": "own",
   "classes": [
     {
-      "id": "a",
-      "title": "OUTRUN A",
-      "course": "outrun-a",
+      "id": "outrun",
+      "title": "OUTRUN",
+      "courses": [
+        {
+          "course": "outrun-a",
+          "traffic": [
+            {
+              "density": 11,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 3.7,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "outrun-b",
+          "traffic": [
+            {
+              "density": 11.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 3.7,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-left",
+          "traffic": [
+            {
+              "density": 11,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 3.7,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-right",
+          "traffic": [
+            {
+              "density": 12,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.9,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-d",
+          "traffic": [
+            {
+              "density": 11.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.6,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-e",
+          "traffic": [
+            {
+              "density": 12.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ],
       "laps": 1,
       "vehicles": [
         "TESTAROSSA"
       ],
       "entries": [
         {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
           "appears": null,
-          "messages": null
+          "color": "rosso-corsa",
+          "messages": null,
+          "slot": 0,
+          "stages": null,
+          "vehicle": "TESTAROSSA"
         }
       ],
       "playerSlot": "own",
       "chase": null,
       "rankLimits": {},
-      "traffic": [
-        {
-          "density": 11,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 3.7,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": null,
-      "fixedColors": true
-    },
-    {
-      "id": "b",
-      "title": "OUTRUN B",
-      "course": "outrun-b",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 11.1,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 3.7,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-left",
-      "title": "OUTRUN C LEFT",
-      "course": "outrun-c-left",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 11,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 3.7,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "c-right",
-      "title": "OUTRUN C RIGHT",
-      "course": "outrun-c-right",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.9,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "d",
-      "title": "OUTRUN D",
-      "course": "outrun-d",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 11.8,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 1.6,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": true
-    },
-    {
-      "id": "e",
-      "title": "OUTRUN E",
-      "course": "outrun-e",
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "entries": [
-        {
-          "vehicle": "TESTAROSSA",
-          "color": "rosso-corsa",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
-          "messages": null
-        }
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "rankLimits": {},
-      "traffic": [
-        {
-          "density": 12.6,
-          "path": "lane",
-          "vehicles": [
-            {
-              "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
-              "weight": 1
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "weight": 1
-            },
-            {
-              "vehicle": "FORD_CARGO_CF_6000_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_325I_CONVERTIBLE_1987",
-              "weight": 1
-            },
-            {
-              "vehicle": "SUZUKI_SJ410_PICKUP_1983",
-              "weight": 1
-            },
-            {
-              "vehicle": "MERCEDES_BENZ_240D_1977",
-              "weight": 1
-            },
-            {
-              "vehicle": "MORRIS_850_1960",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 90
-        },
-        {
-          "density": 2.3,
-          "path": "line",
-          "vehicles": [
-            {
-              "vehicle": "911_TURBO_3_3_1986",
-              "weight": 1
-            },
-            {
-              "vehicle": "BMW_M3_1987",
-              "weight": 1
-            }
-          ],
-          "speedKilometersPerHour": 150
-        }
-      ],
       "timeMargin": 1.35,
       "fixedColors": true
     }

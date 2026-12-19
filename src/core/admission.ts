@@ -107,11 +107,16 @@ function isJsonObject(value: unknown): value is Record<string, unknown> {
   );
 }
 
-/** A plain JSON object with exactly these fields. */
-export function readRecord(value: unknown, path: string, fields: readonly string[]): Record<string, unknown> {
+/** A plain JSON object with exactly these fields, and any of the `optional` ones. */
+export function readRecord(
+  value: unknown,
+  path: string,
+  fields: readonly string[],
+  optional: readonly string[] = [],
+): Record<string, unknown> {
   if (!isJsonObject(value)) throw new AdmissionError('invalid_shape', path, 'Expected a JSON object');
   for (const key of Object.keys(value))
-    if (!fields.includes(key))
+    if (!fields.includes(key) && !optional.includes(key))
       throw new AdmissionError('unsupported_feature', `${path}/${pointerToken(key)}`, `Unknown field ${key}`);
   for (const key of fields)
     if (!Object.hasOwn(value, key))

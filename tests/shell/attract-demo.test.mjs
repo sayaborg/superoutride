@@ -9,7 +9,7 @@ const classOf = (id) => ({
   series: { id: `series-${id}`, title: 'SERIES', description: 'THE SERIES' },
   id,
   title: id.toUpperCase(),
-  course: id,
+  courses: [{ course: id, entries: [], traffic: null, timeMargin: null }],
   vehicles: ['V'],
 });
 // Three series of one class each.

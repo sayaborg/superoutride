@@ -510,22 +510,25 @@ async function compile(
       );
       const seriesClasses = catalog.series.flatMap((series) => {
         const source = documents.find((s) => s.id === series.id)!;
-        // A class of its own course and vehicles is admitted here; one of any course or vehicle at each run.
-        return series.classes.filter(isFixedClass).map((settings) => {
-          const course = compiledCourses.find((c) => c.id === settings.course)!;
-          const { vehicles } = definitions.value.definitions;
-          return Object.freeze({
-            course,
-            settings: requireLoaded(
-              admitSeriesClass(
-                classOnCourse(settings, course, settings.vehicles[0]!, vehicles),
-                course,
-                vehicles,
-                source.path,
+        // A class of its own courses and vehicles is admitted here on each of them; one of any course or vehicle at
+        // each run.
+        return series.classes.filter(isFixedClass).flatMap((settings) =>
+          settings.courses.map((road) => {
+            const course = compiledCourses.find((c) => c.id === road.course)!;
+            const { vehicles } = definitions.value.definitions;
+            return Object.freeze({
+              course,
+              settings: requireLoaded(
+                admitSeriesClass(
+                  classOnCourse(settings, course, settings.vehicles[0]!, vehicles),
+                  course,
+                  vehicles,
+                  source.path,
+                ),
               ),
-            ),
-          });
-        });
+            });
+          }),
+        );
       });
       return { catalog, seriesClasses: Object.freeze(seriesClasses), files: delivered('series', documents) };
     },
