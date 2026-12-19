@@ -647,7 +647,7 @@ Below them, a product picture is shown standing on flat road at four scales: eac
 where it is drawn at `40 / 2^k` pixels per metre (k from 0 to 3), drawn in a task of its own once the frames are on the
 screen.
 The picture is drawn by the product's sprite drawing (`drawScaledSprite`), and its shadow is cast by the
-renderer's rules (`placeShadow` on the flat ground's rows, `shadowRowSpans`, half brightness). Beside the road are its
+renderer's rules (`layOnGround` on the flat road at that size, each row's `groundShadowSpans`, half brightness). Beside the road are its
 master in each named palette and, in the Dithers section once it is opened, its source imported with each dither
 (`none`, `ordered`, `diffusion`).
 

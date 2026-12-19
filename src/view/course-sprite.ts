@@ -13,13 +13,14 @@ interface CourseSpriteAuthoring {
 }
 
 /**
- * Where a picture's shadow is anchored: the ground's height beneath its base point, the shadow lying on the ground about
- * it as every ground picture does; and how far a fixed object's base point is raised above that ground (its
- * `groundOffset`, negative sunk into it), by which the light moves its shadow. A moving picture's shadow lies beneath
- * it, raised by none.
+ * Where a picture's shadow lies on the road: its base point's station and lateral on the ruler the picture is read by,
+ * where its shadow's base point lies ([Shadows](../../docs/architecture.md#shadows)); and how far a fixed object's base
+ * point is raised above the ground (its `groundOffset`, negative sunk into it), by which the light moves its shadow. A
+ * moving picture's shadow lies beneath it, raised by none.
  */
 export interface SpriteShadowPlace {
-  readonly y: number;
+  readonly s: number;
+  readonly l: number;
   readonly raise?: number;
 }
 
@@ -38,9 +39,9 @@ interface CourseSpritePlace {
    */
   heading?: number;
   /**
-   * A course picture's lateral on its ruler, with its road heading: it lays its rows below its base point, an image that
-   * all lies and its shadow on the road there ([Board shadows](../../docs/architecture.md#board-shadows),
-   * `layOnGround`). A picture without one stands whole, its shadow placed beneath it on screen.
+   * A course picture's lateral on its ruler, with its road heading: it stands to its base point and lays its rows below
+   * it and an image that all lies on the road there ([Pictures on the road](../../docs/architecture.md#pictures-on-the-road),
+   * `layOnGround`). A picture without one folds at its base point.
    */
   l?: number;
 }
@@ -83,15 +84,14 @@ export function compileCourseSprite(
   const position = guide.coordinates.toWorld(source.s, source.l, createPlanCoordinateSample());
   const ground = height.sample(source.s);
   const y = ground + (source.groundOffset ?? 0);
-  // A fixed object casts its shadow frame at its picture's size, anchored on the road beneath its base point and moved
-  // by the light as far as its base point is raised.
+  // A fixed object lays its shadow on the road at its base point, moved by the light as far as its base point is raised.
   const place = {
     name: source.name,
     x: position.x,
     y,
     z: position.z,
     sRender: position.s,
-    shadow: { y: ground, raise: source.groundOffset ?? 0 },
+    shadow: { s: position.s, l: source.l, raise: source.groundOffset ?? 0 },
     heading: position.heading,
     l: source.l,
   };

@@ -31,7 +31,8 @@ export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[]
 
 /**
  * A course picture's place in its occurrence's world: its point and its road heading turned with the Section, its
- * heights and its shadow's ground raised by the occurrence's height origin, its shadow's own raise kept.
+ * height raised by the occurrence's height origin, and its lateral and its shadow's place on the route's ruler, its
+ * shadow's own raise kept.
  */
 function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
   const transform = occurrence.worldFromSection;
@@ -39,7 +40,13 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
     ...transformPlanarPoint(transform, sprite),
     y: sprite.y + occurrence.heightOrigin,
     ...(sprite.l !== undefined && { l: sprite.l - occurrence.lateralOrigin }),
-    shadow: sprite.shadow && Object.freeze({ ...sprite.shadow, y: sprite.shadow.y + occurrence.heightOrigin }),
+    shadow:
+      sprite.shadow &&
+      Object.freeze({
+        ...sprite.shadow,
+        s: routeS(occurrence, sprite.shadow.s),
+        l: sprite.shadow.l - occurrence.lateralOrigin,
+      }),
     ...(sprite.heading !== undefined && {
       heading: wrapAngle(sprite.heading + Math.atan2(transform.sine, transform.cosine)),
     }),
@@ -133,24 +140,11 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
       walls: Object.freeze(walls),
       windows: Object.freeze(windows),
       worldSprites: Object.freeze(placements.filter((p) => !p.movable).map((p) => p.sprite)),
-      // Movable placements stand until the race knocks them; the scene shows each by its Section and placement index,
-      // with its body's square footprint (route station and lateral, and its width) for its shadow.
+      // Movable placements stand until the race knocks them; the scene shows each by its Section and placement index.
       movableSprites: Object.freeze(
         placements
           .filter((p) => p.movable)
-          .map((p) => {
-            const body = movableBody(p.occurrence.section, p.index);
-            return {
-              section: p.occurrence.section,
-              index: p.index,
-              sprite: p.sprite,
-              footprint: Object.freeze({
-                s: routeS(p.occurrence, body.s),
-                l: body.l - p.occurrence.lateralOrigin,
-                side: body.width,
-              }),
-            };
-          }),
+          .map((p) => ({ section: p.occurrence.section, index: p.index, sprite: p.sprite })),
       ),
       /** A movable placement's pieces' flying and landed pictures, by its Section and placement index. */
       knockedPictures(section: CompiledSection, index: number) {

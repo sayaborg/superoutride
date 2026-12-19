@@ -158,8 +158,8 @@ never hidden, the vehicles' light straight down).
 
 - WR-1, #2426: a nearer picture on the road stands only to its anchor's row; the picture camera's one definition gives the
   ground's 3; the unreachable shadow branches go.
-- WR-2, in review: a vehicle's yaw image is chosen by its body's direction in the straightened world.
-- WR-3: every shadow lies on the road; the shadow placed on screen goes.
+- WR-2, #2427: a vehicle's yaw image is chosen by its body's direction in the straightened world.
+- WR-3, in review: every shadow lies on the road; the shadow placed on screen goes.
 - WR-4: the ground rows solve the authoritative profile; the render polyline goes.
 
 ## Stage HR — The display resolution mode

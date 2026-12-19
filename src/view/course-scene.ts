@@ -53,11 +53,11 @@ export function createCourseScene(
   const renderWorkspace = createRenderWorkspace();
   const worldSprites: CourseSprite[] = [];
   const sample = createPlanCoordinateSample();
-  // The standing movable placements' pictures at their base points, each with its shadow on the road beneath it;
-  // rebuilt with the sprite lists.
+  // The standing movable placements' pictures at their base points, each with its shadow on the road there; rebuilt with
+  // the sprite lists.
   let standingMovables: readonly { readonly key: string; readonly sprite: CourseSprite }[] = [];
   const playerBase: BasePoint = { x: 0, y: 0, z: 0, s: 0 },
-    playerShadow = { y: 0 },
+    playerShadow = { s: 0, l: 0 },
     baseSample = createPlanCoordinateSample();
   let lastRenderData: ReturnType<typeof rendering.read> | null = null;
   let lastSelection: typeof runtime.route.occurrences | null = null;
@@ -162,12 +162,9 @@ export function createCourseScene(
         for (const sprite of renderData.worldSprites) worldSprites.push(sprite);
         staticSpriteCount = worldSprites.length;
         // A movable object's picture stands at its placement, its square's centre.
-        standingMovables = renderData.movableSprites.map(({ section, index, sprite, footprint }) => ({
+        standingMovables = renderData.movableSprites.map(({ section, index, sprite }) => ({
           key: `${section.id} ${index}`,
-          sprite: Object.freeze({
-            ...sprite,
-            shadow: Object.freeze({ ...sprite.shadow, y: readers.height.sample(footprint.s) }),
-          }),
+          sprite,
         }));
         reversedStatic = null;
         lastRenderData = renderData;
@@ -181,7 +178,7 @@ export function createCourseScene(
         // A knocked object's picture stands at its square's centre at its own height, its shadow on the road beneath.
         const show = (s: number, l: number, asset: SpriteAsset) => {
           const position = readers.coordinates.toWorld(s, l, sample);
-          const shadow = { y: readers.height.sample(s) };
+          const shadow = { s, l };
           worldSprites.push({
             name: asset.name,
             x: position.x,
@@ -205,7 +202,10 @@ export function createCourseScene(
       for (const sprite of pictures) worldSprites.push(sprite);
       const oriented = worldSprites.length;
       for (const sprite of vehicles) worldSprites.push(sprite);
-      if (player) playerShadow.y = readers.height.sample(player.vehicle.course.s);
+      if (player) {
+        playerShadow.s = player.vehicle.course.s;
+        playerShadow.l = player.vehicle.course.l;
+      }
       const { view, terrain } = viewFor(camera);
       // A reversed camera reads every picture on its ruler, the vehicles' with their own pictures for each direction.
       if (player && camera.reversed) throw new Error('A reversed camera draws the player as any other vehicle');

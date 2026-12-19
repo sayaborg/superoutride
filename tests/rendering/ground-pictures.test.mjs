@@ -163,7 +163,7 @@ test('a shadow stays where it lies on the road, moved by the light as far as its
     const [a, e] = [BOARD_SHADOW_LIGHT.azimuth, BOARD_SHADOW_LIGHT.elevation].map((d) => (d * Math.PI) / 180);
     const across = (raise * Math.sin(a)) / Math.tan(e),
       along = (raise * Math.cos(a)) / Math.tan(e);
-    const sprite = { sRender: S0, l: L0, asset: picture(() => false, shadow), shadow: { y: 0, raise } };
+    const sprite = { sRender: S0, l: L0, asset: picture(() => false, shadow), shadow: { s: S0, l: L0, raise } };
     for (const [s, l, theta] of CAMERAS) {
       const { darkened } = laid(sprite, camera(s, l, theta));
       assert.ok(darkened.length > 0);
@@ -217,4 +217,41 @@ test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right 
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.across - c) < 1e-12);
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.along - c) < 1e-12);
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.up - c / 3) < 1e-12);
+});
+
+test("a vehicle's shadow lies on the road at its size's own depth: at 6, 12 and 24 m its base row and edges are where its picture puts them", () => {
+  // A 1.6 m by 4 m shadow drawn by the picture camera at each size k: 40 / 2^k texels a metre across, its length seen
+  // from 6·2^k m behind and 2 m above.
+  const levels = [0, 1, 2].map((k) => {
+    const width = 64 / 2 ** k,
+      height = Math.max(1, Math.round(4 * (2 / (6 * 2 ** k)) * (40 / 2 ** k)));
+    const shadow = {
+      width,
+      height,
+      anchorX: (width - 1) / 2,
+      anchorY: height - 0.5,
+      pattern: new IndexedPattern(width, height, new Array(width * height).fill(1)),
+    };
+    return { ...frame(() => false), paletteRgb555: [0, 0x7c00], shadow };
+  });
+  const asset = { name: 'vehicle', levels };
+  for (const k of [0, 1, 2]) {
+    const view = camera(100, 0, 0);
+    const d = 6 * 2 ** k,
+      s0 = view.s + d;
+    const shadows = [];
+    layOnGround({ sRender: s0, asset, shadow: { s: s0, l: 0 } }, [], shadows, [], 0, k);
+    // Where the shadow placed on screen at the picture's size drew its bottom row: its anchor at the road's point.
+    const anchorY = 120 + (240 * 2) / d,
+      bottom = Math.ceil(anchorY - 0.5) - 1;
+    const rows = new Map();
+    for (const line of lines(view)) {
+      const spans = groundShadowSpans(line, shadows, 320, [], 1);
+      if (spans.length) rows.set(line.y, spans);
+    }
+    assert.equal(Math.max(...rows.keys()), bottom, `size ${k}`);
+    const [left, right] = rows.get(bottom);
+    const width = levels[k].shadow.width;
+    assert.ok(Math.abs(left - (160 - width / 2)) <= 1 && Math.abs(right - (160 + width / 2)) <= 1, `size ${k}`);
+  }
 });

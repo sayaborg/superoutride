@@ -16,8 +16,10 @@ import type { SpriteShadowPlace } from './course-sprite.js';
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
 /**
- * A frame lying on the road of a ruler (Board shadows): its texel (u, v), counted from its top-left corner, lies at
- * station `sTop − v × GROUND_ROW_METERS_PER_TEXEL` and lateral `lLeft + u / 40`; rows `[rowFrom, rowTo)` of it lie.
+ * A frame lying on the road of a ruler (Pictures on the road): its texel (u, v), counted from its top-left corner, lies
+ * at station `sTop − v × along` and lateral `lLeft + u / texelsPerMeter`; rows `[rowFrom, rowTo)` of it lie. A frame of
+ * size `k` (`40 / 2^k` texels per metre) lies as the picture camera drew it for that size, 6·2^k m behind and 2 m above
+ * its base point: a texel `2^k / 40` m across and `(6·2^k / 2) · 2^k / 40` m along the road.
  * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It repeats
  * sideways every `period` texels the way `extend` names, its columns mirrored when `flip`.
  */
@@ -27,6 +29,9 @@ export interface GroundFrame {
   flip: boolean;
   extend: SpriteExtend | null;
   period: number;
+  /** Its texels per metre across, `40 / 2^k`, and metres per texel row along the road, `3 · 4^k / 40`. */
+  texelsPerMeter: number;
+  along: number;
   sTop: number;
   lLeft: number;
   rowFrom: number;
@@ -45,6 +50,8 @@ const createGroundFrame = (): GroundFrame => ({
   flip: false,
   extend: null,
   period: 0,
+  texelsPerMeter: 0,
+  along: 0,
   sTop: 0,
   lLeft: 0,
   rowFrom: 0,
@@ -54,7 +61,10 @@ const createGroundFrame = (): GroundFrame => ({
   s: 0,
 });
 
-/** A picture at station `sRender`; on the road, with its lateral `l` there, it lays its lying parts on it. */
+/**
+ * A picture at station `sRender`; on the road, with its lateral `l` there, it lays its rows below its base point on it.
+ * Its shadow, if it casts one, lies at its shadow place.
+ */
 interface GroundPlaced {
   readonly sRender: number;
   readonly l?: number;
@@ -62,41 +72,52 @@ interface GroundPlaced {
   readonly shadow: SpriteShadowPlace | null;
 }
 
+/**
+ * Fill `out` with `frame`, of size `level`, its base point (u₀, v₀) at station `s` and lateral `l`, its rows
+ * `[rowFrom, rowTo)` lying.
+ */
 function fill(
   out: GroundFrame,
   frame: SpriteFrame,
+  level: number,
   palette: readonly number[] | null,
   asset: SpriteAsset,
   s: number,
-  sTop: number,
-  lLeft: number,
+  l: number,
+  u0: number,
+  v0: number,
   rowFrom: number,
   rowTo: number,
 ): GroundFrame {
+  const texelsPerMeter = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level,
+    along = GROUND_ROW_METERS_PER_TEXEL * 4 ** level;
   out.frame = frame;
   out.palette = palette;
   out.flip = palette !== null && asset.flip === true;
   out.extend = asset.extend ?? null;
-  out.period = asset.levels[0]!.width;
-  out.sTop = sTop;
-  out.lLeft = lLeft;
+  out.period = asset.levels[level]!.width;
+  out.texelsPerMeter = texelsPerMeter;
+  out.along = along;
+  out.sTop = s + (v0 + 0.5) * along;
+  out.lLeft = l - (u0 + 0.5) / texelsPerMeter;
   out.rowFrom = rowFrom;
   out.rowTo = rowTo;
-  out.sFar = sTop - rowFrom * GROUND_ROW_METERS_PER_TEXEL;
-  out.sNear = sTop - rowTo * GROUND_ROW_METERS_PER_TEXEL;
+  out.sFar = out.sTop - rowFrom * along;
+  out.sNear = out.sTop - rowTo * along;
   out.s = s;
   return out;
 }
 
 /**
- * The frames `sprite` lays on the road, none for a picture off it, pushed to `pictures` and `shadows` from `pool`, `used`
- * of it taken already; returns how many are taken. A picture on the road lays its rows below its base point,
- * every row of an image that all lies, and its shadow. A picture's texel (u, v) below its base point (u₀, v₀) lies at
- * station `s₀ − (v − v₀) × GROUND_ROW_METERS_PER_TEXEL` and lateral `l₀ + (u − u₀) / 40`; its shadow's texel at
- * `s₀ + raise·B + (v_g − v) × GROUND_ROW_METERS_PER_TEXEL` and `l₀ + raise·A + (u − u_g) / 40`, `A` and `B` the light's
- * shift across and along the road (`BOARD_SHADOW_SHIFT`), `(u_g, v_g)` the shadow's base point on its ground line; a
- * sunk picture's shadow only its rows cast from above the ground. On a `reversed` ruler the shift is `−A` and `−B`, the
- * road's light read the other way, and the picture's shadow is its own turned half round (`turned`).
+ * The frames `sprite` lays on the road, pushed to `pictures` and `shadows` from `pool`, `used` of it taken already;
+ * returns how many are taken. A picture on the road lays its rows below its base point, every row of an image that all
+ * lies, at its full size: its texel (u, v) below its base point (u₀, v₀) at station `s₀ − (v − v₀) × L` and lateral
+ * `l₀ + (u − u₀) × w`. Every picture that casts a shadow lays it, its size `shadowLevel`'s, at its shadow place
+ * (`SpriteShadowPlace`): texel (u, v) at `s₀ + raise·B + (v_g − v) × L` and `l₀ + raise·A + (u − u_g) × w`, `A` and `B`
+ * the light's shift across and along the road (`BOARD_SHADOW_SHIFT`), `(u_g, v_g)` the shadow's base point on its
+ * ground line, `w` and `L` the size's texel across and row along (`GroundFrame`); a sunk picture's shadow only its rows
+ * cast from above the ground. On a `reversed` ruler the shift is `−A` and `−B`, the road's light read the other way, and
+ * a course picture's shadow is its own turned half round (`turned`).
  */
 export function layOnGround(
   sprite: GroundPlaced,
@@ -104,56 +125,56 @@ export function layOnGround(
   shadows: GroundFrame[],
   pool: GroundFrame[],
   used: number,
+  shadowLevel = 0,
   reversed = false,
 ): number {
   const { asset, sRender: s, l } = sprite;
-  if (l === undefined) return used;
-  const level = asset.levels[0]!;
-  const T = SPRITE_SOURCE_TEXELS_PER_METER;
-  const from = spriteLyingFrom(asset);
-  if (from < level.height) {
-    pictures.push(
-      fill(
-        (pool[used] ??= createGroundFrame()),
-        level,
-        level.paletteRgb555,
-        asset,
-        s,
-        s + (level.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL,
-        l - (frameAnchorX(level, asset.flip) + 0.5) / T,
-        from,
-        level.height,
-      ),
-    );
-    used++;
+  if (l !== undefined) {
+    const level = asset.levels[0]!;
+    const from = spriteLyingFrom(asset);
+    if (from < level.height)
+      pictures.push(
+        fill(
+          (pool[used++] ??= createGroundFrame()),
+          level,
+          0,
+          level.paletteRgb555,
+          asset,
+          s,
+          l,
+          frameAnchorX(level, asset.flip),
+          level.anchorY,
+          from,
+          level.height,
+        ),
+      );
   }
-  const frame = level.shadow;
+  const frame = asset.levels[shadowLevel]!.shadow;
   if (sprite.shadow && frame) {
     // The light is the road's: a ruler reading the road the other way reads its shift the other way too.
     const raise = sprite.shadow.raise ?? 0,
       light = reversed ? -raise : raise,
       across = light * BOARD_SHADOW_SHIFT.across,
-      along = light * BOARD_SHADOW_SHIFT.along;
+      along = light * BOARD_SHADOW_SHIFT.along,
+      row = GROUND_ROW_METERS_PER_TEXEL * 4 ** shadowLevel;
     // A sunk picture's frame rows over the last `|along|` metres of road toward its base point are cast from below the
     // ground: none is drawn. They are the frame's bottom rows, or its top rows once turned on the reversed ruler.
-    const kept =
-      raise < 0
-        ? Math.max(0, Math.ceil(frame.height - Math.abs(along) / GROUND_ROW_METERS_PER_TEXEL - 1e-9))
-        : frame.height;
+    const kept = raise < 0 ? Math.max(0, Math.ceil(frame.height - Math.abs(along) / row - 1e-9)) : frame.height;
     shadows.push(
       fill(
-        (pool[used] ??= createGroundFrame()),
+        (pool[used++] ??= createGroundFrame()),
         frame,
+        shadowLevel,
         null,
         asset,
-        s,
-        s + along + (frame.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL,
-        l + across - (frame.anchorX + 0.5) / T,
+        sprite.shadow.s + along,
+        sprite.shadow.l + across,
+        frame.anchorX,
+        frame.anchorY,
         reversed ? frame.height - kept : 0,
         reversed ? frame.height : kept,
       ),
     );
-    used++;
   }
   return used;
 }
@@ -171,19 +192,20 @@ const across = { row: 0, left: 0, scaleX: 0 };
 
 /** Where `ground`'s texels meet `line`'s pixels, in `across`; false where none of its lying rows is there. */
 function meet(ground: GroundFrame, line: GroundLine): boolean {
-  const v = (ground.sTop - line.s) / GROUND_ROW_METERS_PER_TEXEL;
+  const v = (ground.sTop - line.s) / ground.along;
   if (!(v >= ground.rowFrom && v < ground.rowTo)) return false;
   across.row = Math.floor(v);
-  // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`; a texel is 1/40 m.
+  // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`.
   const half = (line.xGroundR - line.xGroundL) / 2;
   across.left = (line.xGroundL + line.xGroundR) / 2 + ground.lLeft * half;
-  across.scaleX = half / SPRITE_SOURCE_TEXELS_PER_METER;
+  across.scaleX = half / ground.texelsPerMeter;
   return true;
 }
 
 /**
- * The display pixels of `line` that the ground shadows `shadows` darken at fineness `k`, appended to `out` as
- * `[start, end)` pixel pairs within `[0, width)`: a pixel is darkened when the texel its logical centre meets is opaque.
+ * The display pixels of `line` that the shadows `shadows` lying on the road darken at fineness `k`, written to `out` as
+ * ascending, disjoint `[start, end)` pixel pairs within `[0, width)`: a pixel is darkened when the texel its logical
+ * centre meets is opaque, a texel's edge belonging to the greater texel. Overlapping shadows darken once.
  */
 export function groundShadowSpans(
   line: GroundLine,
@@ -191,12 +213,39 @@ export function groundShadowSpans(
   width: number,
   out: number[],
   k: number,
-): void {
+): number[] {
+  out.length = 0;
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!meet(shadow, line)) continue;
     frameRowSpans(shadow.frame, across.row, across.left, across.scaleX, shadow.extend, shadow.period, width, out, k);
   }
+  return mergeSpans(out);
+}
+
+/** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */
+function mergeSpans(spans: number[]): number[] {
+  for (let i = 2; i < spans.length; i += 2) {
+    const start = spans[i]!,
+      end = spans[i + 1]!;
+    let j = i;
+    for (; j > 0 && spans[j - 2]! > start; j -= 2) {
+      spans[j] = spans[j - 2]!;
+      spans[j + 1] = spans[j - 1]!;
+    }
+    spans[j] = start;
+    spans[j + 1] = end;
+  }
+  let count = 0;
+  for (let i = 0; i < spans.length; i += 2) {
+    if (count > 0 && spans[i]! <= spans[count - 1]!) spans[count - 1] = Math.max(spans[count - 1]!, spans[i + 1]!);
+    else {
+      spans[count++] = spans[i]!;
+      spans[count++] = spans[i + 1]!;
+    }
+  }
+  spans.length = count;
+  return spans;
 }
 
 /**

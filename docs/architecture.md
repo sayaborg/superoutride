@@ -687,21 +687,19 @@ hold NaN for the player's point and -1 for its variants.
 
 A shadow is a picture of its own, drawn with the picture it belongs to. Every picture that has one casts it, a
 vehicle's (the player's included), a movable object's (standing, flying or landed) and a fixed object's ([Board
-shadows](#board-shadows)), with its anchor at the road beneath the picture's base point (the profile height at the base
-point's station), so it is the picture's shadow at every size and turns with the vehicle. A picture on the road lays its
-shadow on the road ([Pictures on the road](#pictures-on-the-road)), darkening the road and the pictures lying on it
-there.
+shadows](#board-shadows)), and every shadow lies on the road (K, 2026-12-19): its frame's base point at its shadow place
+(`SpriteShadowPlace`), the station and lateral of its picture's base point on the ruler the camera reads, and its frame
+laid on the road as [Pictures on the road](#pictures-on-the-road) lays a frame, darkening the road and the pictures
+lying on it there. A vehicle's and a moving or knocked object's light falls straight down, so its shadow lies beneath its
+base point whatever its height, in the air too; a fixed object's is moved by the board light.
 
-Any other picture's shadow (a vehicle's, a flying or landed object's) is drawn at its picture's size and scale, and lies
-on the ground about its anchor that faces the camera: its rows on and above its anchor's screen row on the farther ground, the
-terrain rows farther than the anchor followed in Painter order to the first facing away (a crest), and those below on
-the nearer ground, the rows nearer followed to the first facing away. The ground rows draw it as they write the ground,
-before their walls and pictures: a shadow darkens only the road, an image paints its colors; a screen row with no such
-ground row draws none of it, and none is drawn on a wall or a picture. It is drawn at its anchor's scale where it falls
-on the screen, not shortened by the ground's perspective, so it lies only in how it overlaps. On a row
-it takes, a pixel of a shadow is darkened when the texel its centre meets is opaque, as a standing picture's pixel
-reads its texel ([Sprite read contract](#sprite-read-contract)); an image's row is drawn as a standing picture's is. Rows and pixels outside the frame and the near and
-far depths clip it.
+A shadow lies at the size its picture is drawn at in the frame (`spriteSizeAt` at its base point's depth; the size of a
+picture behind the camera is its full size), as the [Picture contract](image-assets.md#picture-contract)'s camera drew
+that size, `D_k = 6·2^k` m behind and `H` = 2 m above its base point: a texel of size `k` is `w_k = 2^k / 40` m across
+and `L_k = (D_k / H)·w_k = 3·4^k / 40` m along the road. Its texel (u, v) lies at `(s₀ + (v_g − v)·L_k, l₀ + (u − u_g)·w_k)`,
+`(u_g, v_g)` the frame's base point. At `D_k` from the camera on a level straight road its base row and edges are where
+its picture puts them; nearer it is longer and wider and farther thinner, as the ground is, and it lies over a crest or
+a valley as the road does. A course image has its full size alone, `k` = 0.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
 operation) as it writes them; transparent ground writes nothing and so stays undarkened.

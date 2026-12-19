@@ -37,7 +37,7 @@ const place = (heading, lies) => ({
   y: 0,
   z: 12 * Math.cos(camera.yaw) - 2 * Math.sin(camera.yaw),
   sRender: 12,
-  shadow: { y: 0 },
+  shadow: { s: 12, l: 2 },
   asset: lies ? { ...asset, lies: true } : asset,
   ...(heading !== undefined && { heading }),
 });

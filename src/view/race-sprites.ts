@@ -6,7 +6,6 @@ import type { CameraState } from './camera.js';
 import type { CourseSprite } from './course-sprite.js';
 import { createDynamicVehicleCourseSprite } from './dynamic-vehicle-sprite.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import type { ProfileReader } from '../course/geometry/profile.js';
 import { basePoint, type BasePoint } from './base-point.js';
 
 /** What a drawn vehicle's picture reads of it: a competitor, traffic or a crossing car. */
@@ -52,14 +51,14 @@ export function createRaceSprites(
   const base: BasePoint = { x: 0, y: 0, z: 0, s: 0 },
     sample = createPlanCoordinateSample();
   // Each drawn competitor's shadow place, reused frame to frame.
-  const places: { y: number }[] = [];
+  const places: { s: number; l: number }[] = [];
   // Each competitor's yaw image in the previous frame, held near its sector; only the previous frame's are kept.
   let held = new Map<string, number>(),
     shown = new Map<string, number>();
   return (
     actors: readonly DrawnVehicle[],
     camera: CameraState,
-    world: { readonly coordinates: PlanCoordinateReader; readonly height: ProfileReader },
+    world: { readonly coordinates: PlanCoordinateReader },
   ) => {
     sprites.length = 0;
     [held, shown] = [shown, held];
@@ -68,8 +67,9 @@ export function createRaceSprites(
       if (!shows(actor.contactResponse)) continue;
       const states = statesOf(actor.vehicleId, actor.color);
       basePoint(world.coordinates, actor, base, sample);
-      const place = (places[sprites.length] ??= { y: 0 });
-      place.y = world.height.sample(actor.course.s);
+      const place = (places[sprites.length] ??= { s: 0, l: 0 });
+      place.s = actor.course.s;
+      place.l = actor.course.l;
       const { sprite, yawIndex } = createDynamicVehicleCourseSprite(
         actor.id,
         world.coordinates,
