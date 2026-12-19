@@ -27,7 +27,7 @@
   "rearBrakeTorqueMax": 1875,
   "quadraticDrag": 0.3418,
   "wheelSlip": { "drive": false, "brake": true },
-  "tire": { "grip": 1.25, "stiffness": 37.5, "slidingRatio": 0.85 },
+  "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {
     "displacementCc": 2960,
     "cycle": 4,
@@ -38,10 +38,10 @@
     "gearRatios": [3.35, 2.056, 1.376, 1, 0.779],
     "torqueCurve": [
       { "rpm": 700, "torqueNewtonMeters": 178.506991 },
-      { "rpm": 2800, "torqueNewtonMeters": 330 },
-      { "rpm": 4400, "torqueNewtonMeters": 600 },
-      { "rpm": 5200, "torqueNewtonMeters": 547.8 },
-      { "rpm": 6000, "torqueNewtonMeters": 449 }
+      { "rpm": 2800, "torqueNewtonMeters": 360 },
+      { "rpm": 4400, "torqueNewtonMeters": 680 },
+      { "rpm": 5200, "torqueNewtonMeters": 630 },
+      { "rpm": 6000, "torqueNewtonMeters": 516.6 }
     ]
   }
 }
