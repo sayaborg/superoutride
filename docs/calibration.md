@@ -129,8 +129,9 @@ The full driving source document participates in vehicle identity for reference 
 
 A driver's utilization is the fraction of its tires' friction ellipses it plans to use, with no other factor: it scales
 the lateral and longitudinal semi-axes of every axle alike, and the brake torques, so it acts on cornering, braking and
-acceleration alike; at 1 the plan corners at the limit itself (K, 2026-11-12). It plans speed alone: every planned driver steers by one rule, CENTER at 100 %
-([Drivers](content-and-gameplay.md#drivers)). A vehicle's speed cap
+acceleration alike; at 1 the plan corners at the limit itself (K, 2026-11-12). It plans speed alone: a planned driver steers by its driving style's one rule, a grip driver by CENTER at
+100 % ([Drivers](content-and-gameplay.md#drivers)), and a drift driver plans the corners it drifts on its tires' sliding
+force ([Drift style](content-and-gameplay.md#drift-style)). A vehicle's speed cap
 is its steady speed on a level straight of unit grip without rolling resistance, at full utilization.
 
 The roles' utilizations are the driving definition's `roles` ([Driver roles](content-and-gameplay.md#driver-roles)):
@@ -152,6 +153,13 @@ drives with the others: the gap to the vehicle ahead, avoiding by path offsets, 
 read a driver only through its terms (`DriverTerms`: its lookahead, the speed its plan allows before an end, and its
 steering path and reach), hand it the vehicle ahead as an end of its plan, and keep their values in one record,
 [`CONDUCT`](../src/race/lane-following.ts).
+
+`DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
+([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
+whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
+same vehicle state and observations, and with every field added to or removed from the record. It is 2 (DT-7's 1 was
+never merged). No reference run drives the drift style. Its values are author values, each one's meaning written beside
+it.
 
 `PLANNED_DRIVER.version` identifies the driving rule: the record's values and the law that reads them. It rises by one
 with every change that alters a driver's input for the same vehicle state and the same end, whether the change is to a

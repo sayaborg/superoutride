@@ -2432,6 +2432,10 @@ K's decisions for the stage:
   speeds in third gear a 460 hp drift car's drive alone does not spin the rear wheels loose (the load it moves onto the
   rear raises their grip), and a pull of the handbrake starts the drift (2026-12-19). A handbrake that stopped the rear
   wheels at once spun the drift driver more. Its key, SETTINGS and the HUD's input display follow for the player.
+- DT-12 brings DT-7's drift style up to main: a planned driver's style, evaluated alone with DRIFT EVALUATION. It drifts
+  in every gear, holding it (DT-10), and opens each drift with the handbrake (DT-11). DT-8, where the style drives, is
+  next: DRIFT TUNED vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
+  (K, 2026-12-19); its use is play, a wink, with no score and no reference time (K, 2026-12-19).
 - Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
   slip, so wheels that spin, in a jump too, move no shift and the engine follows them to the fuel cut (DT-4).
 - A tire has a sliding ratio, its force sliding far past the peak over the peak's force, held by the driving

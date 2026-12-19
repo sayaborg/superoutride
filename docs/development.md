@@ -9,6 +9,7 @@ Use Node.js 24. [AGENTS](../AGENTS.md) owns checks and release procedure.
 | `npm ci`                      | Install locked dependencies                                             |
 | `npm run check`               | Lint, format, strict type checks, dependencies, links and sprites       |
 | `npm run check:static`        | `check` without the product type check, which `npm test`'s build does   |
+| `npm run drift-evaluation`    | Drive the drift style alone on a course's line; CI does not run it      |
 | `npm run lint`                | Lint source, tests and tools                                            |
 | `npm run format`              | Format maintained files                                                 |
 | `npm run format:check`        | Check formatting; `content/` JSON has its own layout owner              |

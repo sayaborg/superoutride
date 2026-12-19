@@ -10,6 +10,7 @@ import {
   plannedDrivingInput,
   plannedSpeed,
   replanDue,
+  resetPlannedDriving,
   routeSpeed,
   travelYaw,
   type DriverRoad,
@@ -240,7 +241,11 @@ export function createLaneDriving(options: {
       const driving = driven.driving!;
       const { intent, driver } = driving;
       const s = driven.vehicle.course.s;
-      if (driven.recovered) rejoin(driven);
+      if (driven.recovered) {
+        rejoin(driven);
+        // A vehicle the previous step recovered to another place is driven on from there afresh.
+        resetPlannedDriving(driving.workspace);
+      }
       laneField.carry(intent, s);
       // Between its plans a driver drives its held plan, deciding nothing about other vehicles.
       if (!replanDue(driving.workspace, driving.target, s))
