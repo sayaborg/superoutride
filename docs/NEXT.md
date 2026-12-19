@@ -341,7 +341,7 @@ and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and go
 ## Stage BS — Board shadows by one light
 
 K's decisions (2026-12-11 to 2026-12-16): every standing course picture casts a shadow the game makes from it by one
-light, fixed to the screen from the upper left, 45° high (75° until BS-d, 60° until BS-i) and 45° across, parallel with no perspective, the ground's
+light, fixed to the road from the upper left of a camera looking along it, 45° high (75° until BS-d, 60° until BS-i) and 45° across, parallel with no perspective, the ground's
 depth at a third ([Board shadows](architecture.md#board-shadows)). One rule for every original and product course, with
 no exception for night, tunnels or a board extending sideways; a picture's own painted shadow stays; a face between two
 roads and a window cast none; a vehicle's shadow stays straight down, and a moving object's stays beneath it until the
@@ -381,6 +381,11 @@ stage of breaking things.
   the road (0.41 m each at 60°), so the shadows lying on the road read thicker. One number changes, the rule stays; a
   raised picture's shadow moves along the road by `cos(a)·cot(e)`. DEV: OUT RUN's START and desert gate, TURBO
   OUTRUN's Washington D.C. and Miami, SUPER HANG-ON's START.
+- BS-j: a shadow stays on its ground looking back (K, 2026-12-19): the attract demo's shots looking back showed every
+  shadow on the other side of its picture, the light kept at the screen's upper left. On the reversed ruler a picture's
+  shadow is its own frame turned half round, moved by the light read the other way, so it lies where it lies whichever
+  way the camera looks and the light comes from behind the camera's right ([Board shadows](architecture.md#board-shadows)).
+  Looking ahead nothing changes. DEV: the attract demo's FRONT, FRONT QUARTER and APPROACH shots on OUT RUN.
 
 ## Stage FV — The far view's one rule
 

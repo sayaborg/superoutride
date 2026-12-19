@@ -2,8 +2,8 @@ import { IndexedPattern } from './indexed-image.js';
 import type { SpriteFrame } from './sprite.js';
 
 /**
- * The one game-wide light (K, 2026-12-19): fixed to the screen, from the upper left, 45° high and 45° across. Its
- * parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and `h · cos(a) · cot(e)` along
+ * The one game-wide light (K, 2026-12-19): fixed to the road, from the upper left of a camera looking along it, 45° high
+ * and 45° across. Its parallel light casts a board's point `h` above the ground `h · sin(a) · cot(e)` right and `h · cos(a) · cot(e)` along
  * the road away from the camera, drawn, the ground's depth at a third (the picture contract's camera, 6 m behind and 2 m
  * above), `h · cos(a) · cot(e) / 3` up.
  */
@@ -80,5 +80,22 @@ export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame |
     anchorX: flip ? width - 1 - frame.anchorX : frame.anchorX,
     anchorY: height - 0.5,
     pattern: new IndexedPattern(shadowWidth, height, marks),
+  });
+}
+
+/**
+ * `shadow` turned half round, the same ground read along the reversed ruler ([A camera looking back](../../docs/architecture.md#a-camera-looking-back)): its texel (u, v)
+ * is the turned frame's (width − 1 − u, height − 1 − v), its base point turned with it.
+ */
+export function turnBoardShadow(shadow: SpriteFrame): SpriteFrame {
+  const { width, height, pattern } = shadow;
+  const marks = new Uint8Array(width * height);
+  for (let i = 0, last = marks.length - 1; i <= last; i++) marks[i] = pattern.indexAt(last - i);
+  return Object.freeze({
+    width,
+    height,
+    anchorX: width - 1 - shadow.anchorX,
+    anchorY: height - 1 - shadow.anchorY,
+    pattern: new IndexedPattern(width, height, marks),
   });
 }

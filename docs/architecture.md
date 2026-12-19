@@ -450,8 +450,8 @@ pictures have no direction of their own; the terrain's parameters say only that 
 row on the boundary of two height intervals belongs to the road's greater station ([point reads](#strip-rendering)).
 The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
 bisecting the step that turns it, the plan's own scan running forward alone. Every rule is read on the reversed ruler:
-a picture's parts on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image and
-shadow mirrored, so the light still comes from the screen's upper left. A
+a picture's parts on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image
+mirrored and its shadow turned half round, the same ground ([Board shadows](#board-shadows)). A
 reversed camera draws no player of its own: every vehicle is drawn as any other. Its scene's loading window keeps the
 drawing depth behind the field (`behind`), so once the road behind exists a camera looking back sees all it draws; it
 stands only while the resident route holds that.
@@ -636,7 +636,8 @@ original drew it. Its shadow lies alike, its frame's ground line (u_g, v_g) at t
     (s₀ + raise·B + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e),  B = cos(a)·cot(e)
 
 the frame's depth, cast a third, at its true length again. Each part lies where it lies on the road whatever the camera's
-yaw, lateral or distance; a camera looking back reads the same rule on its reversed ruler.
+yaw, lateral or distance; a camera looking back reads the same rule on its reversed ruler, its shadow the frame turned
+half round at `−A` and `−B`, so the shadow lies on the same ground.
 
 The ground rows draw the road's pictures as they write the ground (`layOnGround`, `paintGroundPictures`): each display
 pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
@@ -702,8 +703,8 @@ of several roads every road shares the Section's route coordinates, so a shadow 
 ### Board shadows
 
 Every course image that stands casts its board shadow (K, 2026-12-16; 45° high, K, 2026-12-19): one game-wide light,
-fixed to the screen, from the upper left, elevation 45° and horizontal azimuth 45°, casting parallel light with no
-perspective. A point of the board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e)`
+fixed to the road, from the upper left of a camera looking along it, elevation 45° and horizontal azimuth 45°, casting
+parallel light with no perspective. A point of the board `h` above its base point's ground falls `h sin(a) cot(e)` right and `h cos(a) cot(e)`
 along the road away from the camera, 0.7071 h each; its frame is cast with the ground's depth at a third, `h cos(a)
 cot(e) / 3` up, as the [Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and 2 m above, drew
 the ground, and lies on the road at its true length ([Pictures on the road](#pictures-on-the-road)). The game casts it from the picture once, where the image is
@@ -717,8 +718,10 @@ drawn by its window and casts none ([Ground and background](#ground-and-backgrou
 One shadow serves every placement of its picture, lying on the road ([Pictures on the road](#pictures-on-the-road)). A
 fixed object raised above the ground (`groundOffset`) lays it moved as far as the light moves a point that high; one
 sunk into the ground lays it moved back and only its rows cast from above the ground. A board extending sideways repeats its shadow with it, every image width the way it extends, and
-each repetition's shadow reaches over its neighbour's. A picture drawn flipped (`flip`) casts its shadow as it is
-drawn, so the light comes from the left on either ruler. A picture's own painted shadow is its colors and stays. A
+each repetition's shadow reaches over its neighbour's. A picture drawn flipped on its own ruler (a walking point moving
+right) casts its shadow as it is drawn, so the light comes from the left. A shadow lies on the same ground whichever way
+the camera looks (K, 2026-12-19): read on the reversed ruler it is the same frame turned half round, moved by the light
+read the other way, so a camera looking back sees the light from its upper right, behind it. A picture's own painted shadow is its colors and stays. A
 vehicle's shadow is its picture set's, cast straight down ([Picture contract](image-assets.md#picture-contract)), and
 a moving or knocked object's lies beneath it, raised by none.
 

@@ -95,7 +95,8 @@ function fill(
  * station `s₀ − (v − v₀) × GROUND_ROW_METERS_PER_TEXEL` and lateral `l₀ + (u − u₀) / 40`; its shadow's texel at
  * `s₀ + raise·B + (v_g − v) × GROUND_ROW_METERS_PER_TEXEL` and `l₀ + raise·A + (u − u_g) / 40`, `A` and `B` the light's
  * shift across and along the road (`BOARD_SHADOW_SHIFT`), `(u_g, v_g)` the shadow's base point on its ground line; a
- * sunk picture's shadow only its rows cast from above the ground.
+ * sunk picture's shadow only its rows cast from above the ground. On a `reversed` ruler the shift is `−A` and `−B`, the
+ * road's light read the other way, and the picture's shadow is its own turned half round (`turned`).
  */
 export function layOnGround(
   sprite: GroundPlaced,
@@ -103,6 +104,7 @@ export function layOnGround(
   shadows: GroundFrame[],
   pool: GroundFrame[],
   used: number,
+  reversed = false,
 ): number {
   const { asset, sRender: s, l } = sprite;
   if (l === undefined) return used;
@@ -127,12 +129,17 @@ export function layOnGround(
   }
   const frame = level.shadow;
   if (sprite.shadow && frame) {
+    // The light is the road's: a ruler reading the road the other way reads its shift the other way too.
     const raise = sprite.shadow.raise ?? 0,
-      across = raise * BOARD_SHADOW_SHIFT.across,
-      along = raise * BOARD_SHADOW_SHIFT.along;
-    // A sunk picture's frame rows over its last `−along` metres of road are cast from below the ground: none is drawn.
-    const rows =
-      raise < 0 ? Math.max(0, Math.ceil(frame.height + along / GROUND_ROW_METERS_PER_TEXEL - 1e-9)) : frame.height;
+      light = reversed ? -raise : raise,
+      across = light * BOARD_SHADOW_SHIFT.across,
+      along = light * BOARD_SHADOW_SHIFT.along;
+    // A sunk picture's frame rows over the last `|along|` metres of road toward its base point are cast from below the
+    // ground: none is drawn. They are the frame's bottom rows, or its top rows once turned on the reversed ruler.
+    const kept =
+      raise < 0
+        ? Math.max(0, Math.ceil(frame.height - Math.abs(along) / GROUND_ROW_METERS_PER_TEXEL - 1e-9))
+        : frame.height;
     shadows.push(
       fill(
         (pool[used] ??= createGroundFrame()),
@@ -142,8 +149,8 @@ export function layOnGround(
         s,
         s + along + (frame.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL,
         l + across - (frame.anchorX + 0.5) / T,
-        0,
-        rows,
+        reversed ? frame.height - kept : 0,
+        reversed ? frame.height : kept,
       ),
     );
     used++;

@@ -3,7 +3,7 @@ import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course
 import type { ProfilePolylineReader, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import type { SpriteAsset, SpriteFrame } from '../image/sprite.js';
-import { castBoardShadow } from '../image/board-shadow.js';
+import { castBoardShadow, turnBoardShadow } from '../image/board-shadow.js';
 import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { RouteWall } from './course-wall.js';
@@ -90,6 +90,7 @@ export function reverseRoad(road: RoadReaders): RoadReaders {
 }
 
 const mirrors = new WeakMap<SpriteAsset, SpriteAsset>(),
+  turns = new WeakMap<SpriteAsset, SpriteAsset>(),
   halves = new WeakMap<SpriteAsset, SpriteAsset>();
 // One made picture for each picture, made on first use.
 const made = (cache: WeakMap<SpriteAsset, SpriteAsset>, asset: SpriteAsset, make: () => SpriteAsset) => {
@@ -98,29 +99,50 @@ const made = (cache: WeakMap<SpriteAsset, SpriteAsset>, asset: SpriteAsset, make
   return picture;
 };
 
-// A shadow's turned counterpart: the shadow its picture casts drawn flipped the other way, cast once for each picture.
-const turnedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>();
+// Each shadow's flipped and turned counterparts, made once for each shadow.
+const flippedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>(),
+  turnedShadows = new WeakMap<SpriteFrame, SpriteFrame>();
+
+/** `asset` flipped left to right, extending sideways the other way, each level's shadow `shadowOf` it. */
+function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][number]) => SpriteFrame | null) {
+  const { flip, extend, ...rest } = asset;
+  const levels = asset.levels.map((level) =>
+    level.shadow ? Object.freeze({ ...level, shadow: shadowOf(level) }) : level,
+  );
+  return {
+    ...rest,
+    levels: Object.freeze(levels),
+    ...(!flip && { flip: true as const }),
+    ...(extend && { extend: extend === 'left' ? ('right' as const) : ('left' as const) }),
+  };
+}
 
 /**
- * A picture read on the reversed ruler: flipped left to right, extending sideways the other way, its shadows cast from
- * it as it is now drawn, so the light still comes from the left.
+ * A picture drawn flipped left to right on its own ruler (a walking point moving right), its shadows cast from it as it
+ * is now drawn, so the light still comes from the left.
  */
 export function mirrored(asset: SpriteAsset): SpriteAsset {
-  return made(mirrors, asset, () => {
-    const { flip, extend, ...rest } = asset;
-    const levels = asset.levels.map((level) => {
-      if (!level.shadow) return level;
-      let shadow = turnedShadows.get(level.shadow);
-      if (shadow === undefined) turnedShadows.set(level.shadow, (shadow = castBoardShadow(level, !flip)));
-      return Object.freeze({ ...level, shadow });
-    });
-    return {
-      ...rest,
-      levels: Object.freeze(levels),
-      ...(!flip && { flip: true as const }),
-      ...(extend && { extend: extend === 'left' ? ('right' as const) : ('left' as const) }),
-    };
-  });
+  return made(mirrors, asset, () =>
+    flipped(asset, (level) => {
+      let shadow = flippedShadows.get(level.shadow!);
+      if (shadow === undefined) flippedShadows.set(level.shadow!, (shadow = castBoardShadow(level, !asset.flip)));
+      return shadow;
+    }),
+  );
+}
+
+/**
+ * A picture read on the reversed ruler: flipped left to right, extending sideways the other way, its shadows the same
+ * ground turned half round (`turnBoardShadow`), so each lies where it lies on the road whichever way the camera looks.
+ */
+export function turned(asset: SpriteAsset): SpriteAsset {
+  return made(turns, asset, () =>
+    flipped(asset, (level) => {
+      let shadow = turnedShadows.get(level.shadow!);
+      if (!shadow) turnedShadows.set(level.shadow!, (shadow = turnBoardShadow(level.shadow!)));
+      return shadow;
+    }),
+  );
 }
 
 /** A picture in its palettes at half brightness, by RGB555's one halving: a standing board's back (K, 2026-11-14). */
@@ -138,7 +160,7 @@ export function halfBright(asset: SpriteAsset): SpriteAsset {
 /**
  * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent, ground and walls follow
  * the road; the sky stands where it stands, its turn the camera's; a picture stands at its reversed station. Every
- * picture without its own image for each direction is read `mirrored`, standing or lying, as the reversed ruler reads
+ * picture without its own image for each direction is read `turned`, standing or lying, as the reversed ruler reads
  * it; a standing one alone, a board seen from behind, is also at `halfBright`. A course picture's road heading is the
  * reversed road's, turned half round. `view` is a forward view.
  */
@@ -211,7 +233,7 @@ export function reverseCourseView(view: CourseView): CourseView {
       sRender: -sprite.sRender,
       ...(sprite.l !== undefined && { l: -sprite.l }),
       ...(sprite.heading !== undefined && { heading: wrapAngle(sprite.heading + Math.PI) }),
-      asset: oriented ? sprite.asset : mirrored(sprite.asset.lies ? sprite.asset : halfBright(sprite.asset)),
+      asset: oriented ? sprite.asset : turned(sprite.asset.lies ? sprite.asset : halfBright(sprite.asset)),
     }),
   });
 }
