@@ -78,7 +78,7 @@ export function createCourseScene(
       screenHeight: LOGICAL_HEIGHT,
       dMin: RENDER_NEAR_DEPTH_METERS,
       dMax: RENDER_FAR_DEPTH_METERS,
-      height: view.renderHeight,
+      height: view.height,
       extent: view.extent,
       reversed,
     },
@@ -87,12 +87,11 @@ export function createCourseScene(
   const viewFor = (camera: CameraState): Viewed => {
     const renderData = rendering.read();
     if (viewsOf !== renderData) {
-      const { coordinates, height, renderHeight } = runtime.readers;
+      const { coordinates, height } = runtime.readers;
       forward = viewed(
         {
           coordinates,
           height,
-          renderHeight,
           extent: runtime.window,
           ground: renderData.ground,
           walls: renderData.walls,

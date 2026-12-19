@@ -37,7 +37,6 @@ export function createCourseRouteReaders(route: RouteWindow) {
     readonly native: ReturnType<CompiledSection['coordinates']['projectionCandidates']>[number];
   }[] = [];
   let heightKnots: readonly { readonly s: number; readonly y: number; readonly curveLength: number }[] = [];
-  let renderVertices: readonly { readonly s: number; readonly y: number }[] = [];
   const sync = () => {
     if (indexed === route.occurrences) return;
     indexed = route.occurrences;
@@ -57,22 +56,6 @@ export function createCourseRouteReaders(route: RouteWindow) {
       ),
     );
     heightKnots = profileKnots.filter((knot, i) => i + 1 === profileKnots.length || knot.s !== profileKnots[i + 1]!.s);
-    const displayVertices = indexed.flatMap((occurrence) => {
-      const end = occurrence.section.coordinates.domain.end;
-      return [
-        0,
-        ...occurrence.section.renderHeight.vertices.map((vertex) => vertex.s).filter((s) => s > 0 && s < end),
-        end,
-      ].map((s) =>
-        Object.freeze({
-          s: routeS(occurrence, s),
-          y: occurrence.section.renderHeight.sample(s).y + occurrence.heightOrigin,
-        }),
-      );
-    });
-    renderVertices = displayVertices.filter(
-      (vertex, i) => i + 1 === displayVertices.length || vertex.s !== displayVertices[i + 1]!.s,
-    );
   };
   const lookup = (s: number) => route.at(s);
   const heading = (occurrence: RouteOccurrence, sectionHeading: number) =>
@@ -259,23 +242,6 @@ export function createCourseRouteReaders(route: RouteWindow) {
       return out;
     },
   });
-  const renderHeight = Object.freeze({
-    get vertices() {
-      sync();
-      return renderVertices;
-    },
-    sample(s: number, out = { y: 0, grade: 0 }) {
-      const occurrence = lookup(s);
-      if (!occurrence) {
-        renderHeight.sample(s < route.start ? route.start : route.end, out);
-        out.grade = 0;
-        return out;
-      }
-      occurrence.section.renderHeight.sample(routeSectionS(occurrence, s), out);
-      out.y += occurrence.heightOrigin;
-      return out;
-    },
-  });
   // The route has no material outside its coordinate domain.
   const material = Object.freeze({
     sample(s: number, l: number): SurfaceMaterial | null {
@@ -298,7 +264,6 @@ export function createCourseRouteReaders(route: RouteWindow) {
     extent: route,
     coordinates,
     height,
-    renderHeight,
     surfaces: material,
     sync,
   });

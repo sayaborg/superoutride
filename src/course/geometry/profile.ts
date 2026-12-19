@@ -14,18 +14,6 @@ export interface ProfileReader {
   sample(s: number): number;
   sampleDifferential(s: number, out?: ProfileSample): ProfileSample;
 }
-export interface ProfilePolylineSample {
-  y: number;
-  grade: number;
-}
-export interface ProfilePolylineReader {
-  readonly vertices: readonly { readonly s: number; readonly y: number }[];
-  sample(s: number, out?: ProfilePolylineSample): ProfilePolylineSample;
-}
-
-/** Maximum station interval inside each vertical parabola, in metres. */
-const PROFILE_CURVE_POLYLINE_STEP_METERS = 2;
-
 /** PVI heights and the grades of their connecting tangents define the authoritative road. */
 export class Profile implements ProfileReader {
   readonly knots: readonly ProfileKnot[];
@@ -66,39 +54,6 @@ export class Profile implements ProfileReader {
       out.y = a.y + grade * (local - a.s);
       out.dYdS = grade;
     }
-    return out;
-  }
-}
-
-/** Display geometry sampled from the Profile; tangencies and zero-length PVIs are exact vertices. */
-export class ProfilePolyline implements ProfilePolylineReader {
-  readonly courseLength: number;
-  readonly vertices: readonly { readonly s: number; readonly y: number }[];
-  constructor(profile: Readonly<Profile>) {
-    this.courseLength = profile.courseLength;
-    const stations = new Set<number>([0, profile.courseLength]);
-    for (const knot of profile.knots) {
-      if (knot.curveLength === 0) {
-        stations.add(knot.s);
-        continue;
-      }
-      const start = knot.s - knot.curveLength / 2;
-      const count = Math.ceil(knot.curveLength / PROFILE_CURVE_POLYLINE_STEP_METERS);
-      for (let j = 0; j <= count; j++)
-        stations.add(j === count ? knot.s + knot.curveLength / 2 : start + (knot.curveLength * j) / count);
-    }
-    this.vertices = Object.freeze(
-      [...stations].sort((a, b) => a - b).map((s) => Object.freeze({ s, y: profile.sample(s) })),
-    );
-  }
-  sample(s: number, out = { y: 0, grade: 0 }): ProfilePolylineSample {
-    const local = stationSequenceChainage(s, this.courseLength);
-    const i = Math.min(this.vertices.length - 2, stationIndexAt(this.vertices, 's', local));
-    const a = this.vertices[i]!,
-      b = this.vertices[i + 1]!;
-    const grade = (b.y - a.y) / (b.s - a.s);
-    out.y = a.y + grade * (local - a.s);
-    out.grade = grade;
     return out;
   }
 }

@@ -92,7 +92,7 @@ occurrence answers for its end station as an endpoint. When a successor is appen
 passes to it; existing stations and poses do not change.
 `routeSectionS` and `routeS` own the chainage conversion; readers select an occurrence by binary
 search, read the Section, subtract the lateral origin and map X/Z and heading into route world space.
-The preparation layer supplies plan, authoritative height, ground-row height polyline, material,
+The preparation layer supplies plan, authoritative height, material,
 Strip, sprites, visual labels and background readers. It indexes visual lists only when route
 occurrences change. All actors, physics, race, rendering and reference driving read these
 single-layer Readers directly and retain their state in route coordinates. The same reader set
@@ -102,15 +102,15 @@ not the whole Route.
 Outside the resident window, the Readers use the following values. Here `P`, `T` and `N` are
 its endpoint position at route l=0, unit tangent and right normal, and `e` is that endpoint's s.
 
-| Reader                     | Outside value                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| Plan                       | `P + (s-e) T + l N`, endpoint heading, curvature 0 and J=1                      |
-| Projection                 | Project onto the endpoint tangent ray; return its s and l with `inDomain:false` |
-| Height and render polyline | Respective endpoint height, derivative/grade 0                                  |
-| Coordinate domain          | Empty closed interval `[+Infinity,-Infinity]`, defined by `EMPTY_ROUTE_DOMAIN`  |
-| Material                   | No material, also outside the lateral coordinate domain                         |
-| Strip and sprites          | No content; Strip pixels are transparent                                        |
-| Environment/background     | Nearest endpoint value                                                          |
+| Reader                 | Outside value                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| Plan                   | `P + (s-e) T + l N`, endpoint heading, curvature 0 and J=1                      |
+| Projection             | Project onto the endpoint tangent ray; return its s and l with `inDomain:false` |
+| Height                 | Endpoint height, derivative 0                                                   |
+| Coordinate domain      | Empty closed interval `[+Infinity,-Infinity]`, defined by `EMPTY_ROUTE_DOMAIN`  |
+| Material               | No material, also outside the lateral coordinate domain                         |
+| Strip and sprites      | No content; Strip pixels are transparent                                        |
+| Environment/background | Nearest endpoint value                                                          |
 
 The tangent rays participate in the same previous-s ±50 m projection window as the resident
 segments. In-domain feet take precedence; otherwise the candidate nearest the previous s wins. Neither a
@@ -293,7 +293,7 @@ heights. An overpass uses separate Sections for its two passages.
 
 Rendering reads the authoritative plan directly. Each ground row maps `l=-1` and `l=+1` through
 its coordinate Reader; these two points define the affine lateral mapping for the entire row.
-Row boundaries contain only vertical-polyline vertices and the visible ends, not plan or environment boundaries.
+Row boundaries contain only the profile's seams and the visible ends, not plan or environment boundaries.
 Visibility ends at the first station where `abs(wrap(heading-cameraYaw)) >= pi/2`.
 On a straight the heading is constant. Within an arc, heading changes linearly with chainage;
 from a forward-facing station `a`, the first limiting station is
@@ -344,19 +344,9 @@ The authoritative parabola is `Y=yᵢ-g₋Lᵢ/2+g₋x+(g₊-g₋)x²/(2Lᵢ)` a
 `Y=yᵢ+gᵢ(s-sᵢ)` and `dY/ds=gᵢ`. A zero-length curve is a grade corner
 at its PVI. Endpoint curves have zero length; adjacent curves do not overlap.
 
-`ProfileReader` supplies authoritative Y and dY/ds to physics, vehicles, camera and course sprites.
-Vehicles retain their physical XZ and render anchor Y; course sprites use the plan mapping and
-`Y(s)+groundOffset`. The physical camera is passed directly to projection.
-`ProfilePolylineReader` is used only to generate ground rows, as an internal height approximation.
-Its vertices include curve tangencies and zero-length PVIs. Each parabola is divided into
-`ceil(L/2 m)` equal intervals (at most 2 m), sampled from the authoritative profile.
-
-For a parabola with grade change `deltaG`, length `L` and polyline interval `h`, the exact
-maximum height difference is `abs(deltaG)*h*h/(8*L)`, attained at each interval midpoint.
-Straight intervals have zero error. Thus the 2 m interval bound gives `abs(deltaG)/(2*L)` metres;
-there is no universal millimetre bound without bounds on grade change and curve length.
-Other objects retain authoritative height and are
-not shifted to the ground-row approximation.
+`ProfileReader` supplies authoritative Y and dY/ds to physics, vehicles, camera, course sprites and the ground rows: the
+profile has one authority. Vehicles retain their physical XZ and render anchor Y; course sprites use the plan mapping
+and `Y(s)+groundOffset`. The physical camera is passed directly to projection.
 
 The pseudo projection is the projection contract. It is the product's definition of the view, not an
 approximation of a perspective projection, and Terrain (with the ground rows that Strips color), Sprites and the
@@ -376,17 +366,21 @@ horizonY = cy-f*sin(phi)
 Depth is chainage difference. `scale = f/d` does not depend on camera pitch `phi` or height; pitch moves the
 horizon by `f*sin(phi)` and scales height differences by `cos(phi)`. Equal depth gives equal scale, and equal
 depth/height gives equal screen Y. Each terrain station projects to one horizontal line with affine horizontal texture mapping.
-Ground rows are generated per visible interval between consecutive polyline vertices and the visible
-ends. Each interval projects with the line of the polyline segment that
-contains it, independent of chainage rounding at its ends, so adjacent projected intervals meet.
+The ground rows solve the authoritative profile. Its pieces meet at its seams, each curve's tangencies and each corner's
+PVI; with the visible ends they bound the intervals. On each, `Y = α + β·d + γ·d²` in the depth `d` (`γ = 0` on a
+tangent), so the row centred at `c` meets it where `F·γ·d² + (F·β + c − horizonY)·d + F·(α − Ycam) = 0`, `F = f·cos(phi)`:
+each root within the interval is a ground row, two over a crest (its near and far side), taken by the roots' product so
+that a slight curve keeps its digits. The rows tried are those between the interval's ends' projections and a crest's
+silhouette, where the road's tangent meets the eye. A row's ground faces away from the camera where the road's tangent
+there, carried to the camera, passes above the eye, `α − γ·d² > Ycam`.
 Forward visibility depends on road heading and camera direction. Terrain draws far to near, allowing
 hills to overdraw earlier rows. An interval's rows are those whose centre lines meet it ([point
 reads](#strip-rendering)); a depth on the boundary of two intervals belongs to the one of the road's greater station,
 the farther for a forward camera and the nearer for one looking back, and an interval thinner than a row may have
 none.
 Ground rows begin at the near depth, 2.5 m, or nearer, where the road there lies above the frame's bottom edge while
-the camera stands above the road: then they begin where the road reaches that edge, found on the polyline's segments
-from the near depth toward the camera (K, 2026-11-27: a level camera low over the road, or looking up a slope, shows
+the camera stands above the road: then they begin where the road reaches that edge, found on the profile's pieces
+from the near depth toward the camera, the same equation solved with `c` the bottom edge (K, 2026-11-27: a level camera low over the road, or looking up a slope, shows
 the road to the frame's foot rather than what lies beyond it). A camera whose road reaches the bottom edge at 2.5 m,
 the player's at its 2 m on a road that does not climb steeply right before it, draws as before.
 

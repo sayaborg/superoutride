@@ -1,6 +1,6 @@
 import { wrapAngle } from '../core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import type { ProfilePolylineReader, ProfileReader } from '../course/geometry/profile.js';
+import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import type { SpriteAsset, SpriteFrame } from '../image/sprite.js';
 import { castBoardShadow, turnBoardShadow } from '../image/board-shadow.js';
@@ -12,12 +12,11 @@ import type { StripGroundReader } from './strip-ground-sampler.js';
 /** The road as a camera stands on it: its plan and its height along one ruler. */
 export interface RoadReaders {
   readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'>;
-  readonly height: Pick<ProfileReader, 'sample'>;
+  readonly height: Pick<ProfileReader, 'knots' | 'sample' | 'sampleDifferential'>;
 }
 
 /** Everything the renderer reads of a course along one ruler, and how a route station and a picture stand on it. */
 export interface CourseView extends RoadReaders {
-  readonly renderHeight: ProfilePolylineReader;
   readonly extent: { readonly start: number; readonly end: number };
   readonly ground: StripGroundReader;
   readonly walls: readonly RouteWall[];
@@ -53,6 +52,8 @@ export function reverseRoad(road: RoadReaders): RoadReaders {
   let reversed = roads.get(road);
   if (reversed) return reversed;
   const point = createPlanCoordinateSample();
+  let knotSource: readonly ProfileKnot[] | null = null,
+    knots: readonly ProfileKnot[] = [];
   const faces = (s: number, yaw: number) =>
     Math.abs(wrapAngle(road.coordinates.toWorld(-s, 0, point).heading + Math.PI - yaw)) < Math.PI / 2;
   reversed = Object.freeze({
@@ -83,7 +84,21 @@ export function reverseRoad(road: RoadReaders): RoadReaders {
         return end;
       },
     } satisfies RoadReaders['coordinates']),
-    height: Object.freeze({ sample: (s: number) => road.height.sample(-s) }),
+    height: Object.freeze({
+      get knots() {
+        if (road.height.knots !== knotSource) {
+          knotSource = road.height.knots;
+          knots = Object.freeze(knotSource.map((knot) => Object.freeze({ ...knot, s: -knot.s })).reverse());
+        }
+        return knots;
+      },
+      sample: (s: number) => road.height.sample(-s),
+      sampleDifferential(s: number, out = { y: 0, dYdS: 0 }) {
+        road.height.sampleDifferential(-s, out);
+        out.dYdS = -out.dYdS;
+        return out;
+      },
+    }),
   });
   roads.set(road, reversed);
   return reversed;
@@ -166,8 +181,6 @@ export function halfBright(asset: SpriteAsset): SpriteAsset {
  */
 export function reverseCourseView(view: CourseView): CourseView {
   const road = reverseRoad(view);
-  let source: ProfilePolylineReader['vertices'] | null = null,
-    vertices: ProfilePolylineReader['vertices'] = [];
   // The road's own laterals, mirrored: negating the divisor negates each exactly, so each point is the road's own.
   const mirroredLaterals = { first: 0, k: 1, times: 0, minus: 0, over: 1 };
   const mirror = (reader: StripGroundReader, lateral: -1 | 1) => {
@@ -186,20 +199,6 @@ export function reverseCourseView(view: CourseView): CourseView {
   };
   return Object.freeze({
     ...road,
-    renderHeight: Object.freeze({
-      get vertices() {
-        if (view.renderHeight.vertices !== source) {
-          source = view.renderHeight.vertices;
-          vertices = Object.freeze(source.map(({ s, y }) => Object.freeze({ s: -s, y })).reverse());
-        }
-        return vertices;
-      },
-      sample(s: number, out = { y: 0, grade: 0 }) {
-        view.renderHeight.sample(-s, out);
-        out.grade = -out.grade;
-        return out;
-      },
-    }),
     extent: Object.freeze({
       get start() {
         return -view.extent.end;

@@ -1,6 +1,5 @@
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import type { ProfilePolylineReader } from '../course/geometry/profile.js';
-import { stationIndexAt } from '../course/geometry/station-sequence.js';
+import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { horizonY, pseudoProject, type PseudoCamera } from './projection.js';
 import { pixelAt, pixelCentre } from './display-scale.js';
 
@@ -64,7 +63,8 @@ export interface TerrainRenderParameters {
   screenHeight: number;
   dMin: number;
   dMax: number;
-  height: ProfilePolylineReader;
+  /** The road's authoritative height on the ruler the camera reads ([Height and projection](../../docs/architecture.md#height-and-projection)). */
+  height: GroundHeight;
   /**
    * Whether the ruler runs against the road (a camera looking back): a depth on the boundary of two intervals then
    * belongs to the nearer, the one of the road's greater station.
@@ -72,13 +72,122 @@ export interface TerrainRenderParameters {
   reversed: boolean;
 }
 
+/**
+ * The road's height as the ground rows read it: the authoritative profile, its knots marking where each of its pieces, a
+ * parabola or a line, begins and ends (a curve's two tangencies, a corner's PVI).
+ */
+export type GroundHeight = Pick<ProfileReader, 'knots' | 'sampleDifferential'>;
+
 interface TerrainLine extends TerrainLineGeometry {
   /**
-   * Whether the row's ground faces away from the camera: its interval's line, carried to the camera, passes above the
-   * eye (`bY < 0`), so it is seen from below and always hidden by nearer ground.
+   * Whether the row's ground faces away from the camera: the road's tangent there, carried to the camera, passes above
+   * the eye, so it is seen from below and always hidden by nearer ground.
    */
   away: boolean;
 }
+
+const seamsOf = new WeakMap<readonly ProfileKnot[], readonly number[]>();
+/** The stations where the profile's pieces meet, ascending: each curve's tangencies and each corner's PVI. */
+function profileSeams(knots: readonly ProfileKnot[]): readonly number[] {
+  let seams = seamsOf.get(knots);
+  if (!seams) {
+    const stations: number[] = [];
+    for (const knot of knots)
+      if (knot.curveLength > 0) stations.push(knot.s - knot.curveLength / 2, knot.s + knot.curveLength / 2);
+      else stations.push(knot.s);
+    seams = Object.freeze(stations.sort((a, b) => a - b));
+    seamsOf.set(knots, seams);
+  }
+  return seams;
+}
+
+/** The number of `seams` at or before station `s`. */
+function seamsTo(seams: readonly number[], s: number): number {
+  let low = 0,
+    high = seams.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (seams[mid]! <= s) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+/**
+ * One piece of the road between two seams, as a camera sees it: its height `Y = α + β·d + γ·d²` at depth `d`, and, with
+ * `F = f·cos(pitch)`, the rows of its points: a point at depth `d` is drawn at `aY − A·d + bY / d`, `A = F·γ`,
+ * `aY = y_H − F·β`, `bY = −F·(α − Y_c)`. A line (`γ = 0`) is drawn at `aY + bY / d`.
+ */
+interface GroundPiece {
+  F: number;
+  alpha: number;
+  beta: number;
+  gamma: number;
+  A: number;
+  aY: number;
+  bY: number;
+}
+
+/**
+ * The piece of `height` over stations `[a, b]`, between two seams, seen from `camera`: its grade is linear there, so two
+ * interior grades give its second coefficient exactly and its middle its height and grade.
+ */
+function readPiece(
+  height: GroundHeight,
+  camera: PseudoCamera,
+  a: number,
+  b: number,
+  sample: { y: number; dYdS: number },
+  out: GroundPiece,
+): GroundPiece {
+  const quarter = (b - a) / 4;
+  const before = height.sampleDifferential(a + quarter, sample).dYdS;
+  const after = height.sampleDifferential(b - quarter, sample).dYdS;
+  const gamma = after === before ? 0 : (after - before) / (2 * (b - a - 2 * quarter));
+  const sMid = (a + b) * 0.5,
+    dMid = sMid - camera.s;
+  const middle = height.sampleDifferential(sMid, sample);
+  const F = camera.focalLength * Math.cos(camera.pitch);
+  out.F = F;
+  out.gamma = gamma;
+  out.beta = middle.dYdS - 2 * gamma * dMid;
+  out.alpha = middle.y - middle.dYdS * dMid + gamma * dMid * dMid;
+  out.A = F * gamma;
+  out.aY = horizonY(camera) - camera.focalLength * out.beta * Math.cos(camera.pitch);
+  out.bY = -camera.focalLength * (out.alpha - camera.y) * Math.cos(camera.pitch);
+  return out;
+}
+
+/**
+ * The depths at which `piece` is drawn on the row centred at `c`, the roots of `A·d² + (c − aY)·d − bY = 0` (a line's
+ * alone `bY / (c − aY)`), in `out`: none, one, or two (a crest's near and far side). The roots are taken by their product,
+ * so a slight curve keeps its near root's digits.
+ */
+function pieceDepths(piece: GroundPiece, c: number, out: number[]): number[] {
+  out.length = 0;
+  const B = c - piece.aY;
+  if (piece.A === 0) {
+    out.push(piece.bY / B);
+    return out;
+  }
+  const disc = B * B + 4 * piece.A * piece.bY;
+  if (!(disc >= 0)) return out;
+  const q = -0.5 * (B + (B < 0 ? -1 : 1) * Math.sqrt(disc));
+  if (q === 0) return out;
+  out.push(-piece.bY / q);
+  if (disc > 0) out.push(q / piece.A);
+  return out;
+}
+
+/**
+ * The `bY` of the road's tangent at depth `d` of `piece`, `−F·(α − γ·d² − Y_c)`: below 0 where that tangent, carried to
+ * the camera, passes above the eye.
+ */
+const tangentRow = (piece: GroundPiece, d: number, camera: PseudoCamera) =>
+  -piece.F * (piece.alpha - piece.gamma * d * d - camera.y);
+
+/** The row at which `piece` draws depth `d`. */
+const pieceRow = (piece: GroundPiece, d: number) => piece.aY - piece.A * d + piece.bY / d;
 
 /** Reused by one renderer; outputs are borrowed until its next render. */
 export function createTerrainWorkspace() {
@@ -90,8 +199,10 @@ export function createTerrainWorkspace() {
     frame: { lines, visible: null as ForwardVisibleInterval | null },
     pool: [] as TerrainLine[],
     boundaries: [] as number[],
+    depths: [] as number[],
+    piece: { F: 0, alpha: 0, beta: 0, gamma: 0, A: 0, aY: 0, bY: 0 } as GroundPiece,
     visible: { dStart: 0, dEnd: 0 },
-    height: { y: 0, grade: 0 },
+    height: { y: 0, dYdS: 0 },
     left: point(),
     right: point(),
     projectedLeft: projection(),
@@ -99,7 +210,6 @@ export function createTerrainWorkspace() {
   };
 }
 type TerrainWorkspace = ReturnType<typeof createTerrainWorkspace>;
-const ascending = (a: number, b: number) => a - b;
 const painterOrder = (a: TerrainLine, b: TerrainLine) => b.d - a.d || a.y - b.y;
 
 /**
@@ -121,56 +231,53 @@ export function generateTerrainLines(
     parameters.extent,
     camera.yaw,
     camera.s,
-    nearDepth(camera, parameters, workspace.height),
+    nearDepth(camera, parameters, workspace),
     parameters.dMax,
     workspace.visible,
   );
   frame.visible = visible;
   if (!visible) return frame;
 
-  const yH = horizonY(camera);
-  const cosPitch = Math.cos(camera.pitch);
-  const f = camera.focalLength;
   const start = camera.s + visible.dStart;
   const end = camera.s + visible.dEnd;
-  // Use boundary stations directly: rounding cannot strand a cursor before a vertex.
-  boundaries.push(start, end);
-  appendVisibleBoundaries(boundaries, parameters.height.vertices, 's', start, end);
-  boundaries.sort(ascending);
-  let count = 0;
-  for (let i = 0; i < boundaries.length; i++)
-    if (count === 0 || boundaries[i]! > boundaries[count - 1]!) boundaries[count++] = boundaries[i]!;
-  boundaries.length = count;
-  const distinct = boundaries;
-  for (let index = 0; index + 1 < distinct.length; index += 1) {
-    const local = distinct[index]!;
-    const intervalEnd = distinct[index + 1]!;
+  // The visible ends and the seams between them bound the pieces.
+  const seams = profileSeams(parameters.height.knots);
+  boundaries.push(start);
+  for (let i = seamsTo(seams, start); i < seams.length && seams[i]! < end; i++) boundaries.push(seams[i]!);
+  boundaries.push(end);
+  const { piece, depths } = workspace;
+  for (let index = 0; index + 1 < boundaries.length; index += 1) {
+    const local = boundaries[index]!;
+    const intervalEnd = boundaries[index + 1]!;
+    if (!(intervalEnd > local)) continue;
     const d0 = local - camera.s;
     const d1 = intervalEnd - camera.s;
-    // Boundaries include polyline vertices, so the interior midpoint selects the containing segment
-    // even when a vertex's Route-to-Section conversion rounds below the vertex.
-    const sMid = (local + intervalEnd) * 0.5;
-    const dMid = sMid - camera.s;
-    const heightLine = parameters.height.sample(sMid, workspace.height);
-    const grade = heightLine.grade;
-    const yIntercept = heightLine.y - grade * dMid;
-    const aY = yH - f * grade * cosPitch;
-    const bY = -f * (yIntercept - camera.y) * cosPitch;
-    // The display rows whose centre line meets the interval: d = bY / (centre - aY) within it, its boundary depth the
-    // road's greater station's. The rows between the ends' projections, and one more each side, are tried.
-    const y0 = aY + bY / d0,
-      y1 = aY + bY / d1;
-    const rowStart = Math.max(0, Math.floor(pixelAt(Math.min(y0, y1), k) - 0.5) - 1);
-    const rowEnd = Math.min(parameters.screenHeight * k - 1, Math.ceil(pixelAt(Math.max(y0, y1), k) - 0.5) + 1);
-    for (let y = rowStart; y <= rowEnd; y += 1) {
-      const d = bY / (pixelCentre(y, k) - aY);
-      if (!(parameters.reversed ? d0 < d && d <= d1 : d0 <= d && d < d1)) continue;
-      const line = createTerrainLine(plan, camera, parameters, d, y, workspace);
-      if (line) {
-        line.away = bY < 0;
-        lines.push(line);
+    readPiece(parameters.height, camera, local, intervalEnd, workspace.height, piece);
+    // The display rows whose centre line meets the piece: at each, its depths within it, a boundary depth the road's
+    // greater station's. The rows between the ends' projections and a crest's silhouette, where the road's tangent meets
+    // the eye, and one more each side, are tried.
+    let low = Math.min(pieceRow(piece, d0), pieceRow(piece, d1)),
+      high = Math.max(pieceRow(piece, d0), pieceRow(piece, d1));
+    if (piece.gamma !== 0) {
+      const silhouette = Math.sqrt((piece.alpha - camera.y) / piece.gamma);
+      if (silhouette > d0 && silhouette < d1) {
+        const row = pieceRow(piece, silhouette);
+        low = Math.min(low, row);
+        high = Math.max(high, row);
       }
     }
+    const rowStart = Math.max(0, Math.floor(pixelAt(low, k) - 0.5) - 1);
+    const rowEnd = Math.min(parameters.screenHeight * k - 1, Math.ceil(pixelAt(high, k) - 0.5) + 1);
+    for (let y = rowStart; y <= rowEnd; y += 1)
+      for (const d of pieceDepths(piece, pixelCentre(y, k), depths)) {
+        if (!(parameters.reversed ? d0 < d && d <= d1 : d0 <= d && d < d1)) continue;
+        const line = createTerrainLine(plan, camera, piece, d, y, workspace);
+        if (line) {
+          // The tangent's height at the camera, `α − γ·d²`, above the eye: the ground faces away.
+          line.away = tangentRow(piece, d, camera) < 0;
+          lines.push(line);
+        }
+      }
   }
 
   // Core Painter order. Hills/dips may produce multiple TerrainLines on the same output row.
@@ -181,32 +288,24 @@ export function generateTerrainLines(
 /**
  * A frame's nearest ground depth (K, 2026-11-27: while the camera stands above the road, the road reaches the frame's
  * bottom edge): `dMin`, or nearer, where the road there lies above that edge, the depth at which the road reaches it.
- * It is found on the drawn height's line segment by segment from `dMin` toward the camera, where a segment's road
- * projects to the row `aY + bY / d`. A camera at or below a segment's line keeps the depth reached so far.
+ * It is found on the profile piece by piece from `dMin` toward the camera, the nearest depth of each at which the piece
+ * meets the bottom edge. A piece whose tangent at the depth reached passes at or above the eye keeps that depth.
  */
-function nearDepth(
-  camera: PseudoCamera,
-  parameters: TerrainRenderParameters,
-  sample: { y: number; grade: number },
-): number {
+function nearDepth(camera: PseudoCamera, parameters: TerrainRenderParameters, workspace: TerrainWorkspace): number {
   const { dMin, screenHeight, height } = parameters;
-  const yH = horizonY(camera),
-    f = camera.focalLength,
-    cosPitch = Math.cos(camera.pitch);
+  const seams = profileSeams(height.knots);
+  const { piece, depths } = workspace;
   let far = dMin;
   for (;;) {
-    // The segment nearer than `far`: from the last vertex before it, or from the camera.
-    const sFar = camera.s + far;
-    let i = stationIndexAt(height.vertices, 's', sFar);
-    if (height.vertices[i]!.s >= sFar && i > 0) i -= 1;
-    const near = Math.max(0, height.vertices[i]!.s - camera.s);
+    // The piece nearer than `far`: from the last seam before it, or from the camera.
+    const i = seamsTo(seams, camera.s + far) - 1;
+    const atFar = i >= 0 && seams[i] === camera.s + far ? i - 1 : i;
+    const near = atFar >= 0 ? Math.max(0, seams[atFar]! - camera.s) : 0;
     if (near >= far) return far;
-    const dMid = (near + far) / 2;
-    const line = height.sample(camera.s + dMid, sample);
-    const aY = yH - f * line.grade * cosPitch;
-    const bY = -f * (line.y - line.grade * dMid - camera.y) * cosPitch;
-    if (!(bY > 0) || aY + bY / far >= screenHeight) return far;
-    const reach = bY / (screenHeight - aY);
+    readPiece(height, camera, camera.s + near, camera.s + far, workspace.height, piece);
+    if (!(tangentRow(piece, far, camera) > 0) || pieceRow(piece, far) >= screenHeight) return far;
+    let reach = -Infinity;
+    for (const d of pieceDepths(piece, screenHeight, depths)) if (d < far && d > reach) reach = d;
     if (reach >= near) return reach;
     far = near;
   }
@@ -215,17 +314,17 @@ function nearDepth(
 function createTerrainLine(
   plan: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld'> },
   camera: PseudoCamera,
-  parameters: TerrainRenderParameters,
+  piece: GroundPiece,
   d: number,
   y: number,
   workspace: TerrainWorkspace,
 ): TerrainLine | null {
   const s = camera.s + d;
-  const renderHeight = parameters.height.sample(s, workspace.height).y;
+  const groundY = piece.alpha + piece.beta * d + piece.gamma * d * d;
   plan.coordinates.toWorld(s, -1, workspace.left);
   plan.coordinates.toWorld(s, 1, workspace.right);
-  workspace.left.y = renderHeight;
-  workspace.right.y = renderHeight;
+  workspace.left.y = groundY;
+  workspace.right.y = groundY;
   const projectedLeft = pseudoProject(workspace.left, camera, workspace.projectedLeft);
   const projectedRight = pseudoProject(workspace.right, camera, workspace.projectedRight);
   const groundSpan = projectedRight.x - projectedLeft.x;
@@ -249,19 +348,4 @@ function createTerrainLine(
   line.xGroundL = projectedLeft.x;
   line.xGroundR = projectedRight.x;
   return line;
-}
-
-/** Binary entry lookup bounds work by visible intervals, not total course length. */
-function appendVisibleBoundaries<T, K extends keyof T>(
-  out: number[],
-  entries: readonly T[],
-  key: K,
-  start: number,
-  end: number,
-): void {
-  for (let i = stationIndexAt(entries, key, start) + 1; i < entries.length; i += 1) {
-    const s = entries[i]![key] as number;
-    if (s >= end) break;
-    out.push(s);
-  }
 }

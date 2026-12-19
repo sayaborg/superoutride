@@ -3,7 +3,7 @@ import test from 'node:test';
 import { generateTerrainLines } from '../../src/view/terrain-line.js';
 import { RENDER_FAR_DEPTH_METERS, RENDER_NEAR_DEPTH_METERS } from '../../src/view/camera.js';
 
-// A straight road along +z rising at `grade` from station 0, its drawn height a two-vertex line.
+// A straight road along +z rising at `grade` from station 0, its height one line between two knots.
 const road = (grade) => ({
   plan: Object.freeze({
     coordinates: Object.freeze({
@@ -14,12 +14,12 @@ const road = (grade) => ({
     }),
   }),
   height: Object.freeze({
-    vertices: Object.freeze([
-      Object.freeze({ s: -1000, y: -1000 * grade }),
-      Object.freeze({ s: 1000, y: 1000 * grade }),
+    knots: Object.freeze([
+      Object.freeze({ s: -1000, y: -1000 * grade, curveLength: 0 }),
+      Object.freeze({ s: 1000, y: 1000 * grade, curveLength: 0 }),
     ]),
-    sample(s, out = { y: 0, grade: 0 }) {
-      return Object.assign(out, { y: s * grade, grade });
+    sampleDifferential(s, out = { y: 0, dYdS: 0 }) {
+      return Object.assign(out, { y: s * grade, dYdS: grade });
     },
   }),
 });

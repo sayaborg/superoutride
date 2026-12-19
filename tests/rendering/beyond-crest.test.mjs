@@ -100,7 +100,7 @@ async function frame(knots, s) {
   const sample = createPlanCoordinateSample();
   const row = (station) => {
     const point = scene.world.coordinates.toWorld(station, 0, sample);
-    const y = scene.world.renderHeight.sample(station).y;
+    const y = scene.world.height.sample(station);
     return pseudoProject({ x: point.x, y, z: point.z, s: station }, camera).y;
   };
   return { target, row };
