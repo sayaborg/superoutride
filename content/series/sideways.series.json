@@ -17,6 +17,18 @@
       "courses": [
         {
           "course": "tsukuba"
+        },
+        {
+          "course": "pole-position-ii-fuji"
+        },
+        {
+          "course": "pole-position-ii-test"
+        },
+        {
+          "course": "pole-position-ii-suzuka"
+        },
+        {
+          "course": "pole-position-ii-seaside"
         }
       ],
       "laps": 3,

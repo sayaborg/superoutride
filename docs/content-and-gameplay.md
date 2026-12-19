@@ -1258,18 +1258,21 @@ GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of
 class's vehicle in its four colors in turn, the player last.
 
 GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
-TURBO OUTRUN's SECTION 1 to 4 (one class, SUPERBIKES, its ID `turbo-outrun`, of those four courses), each run once with TURBO OUTRUN's margin of 1.35, without rank
-limits, on TURBO OUTRUN's racing lines (`racingLines: borrowed`; K, 2026-12-02). Its sixteen entries are road
+one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN SECTION 1 to
+4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once without
+rank limits on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), timed as its road's ARCADE TRIBUTE: a
+margin of 1.35 on TURBO OUTRUN's and OUTRUN B to E, no clock on OUTRUN A, TOP SPEED's and CHASE H.Q.'s. Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
 entries in its sprite set's four colors in order; the player rides any of the four, taking the rearmost entry of its
-bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, TURBO
-OUTRUN's seven lane vehicles of equal weight at 39.5 to 40 a kilometre (Stage LW-2, three sections at the ceiling) and up to 90 km/h; nothing drives the racing line. It
+bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, each road's own: its
+original's ARCADE TRIBUTE lane vehicles, of equal weight, at 40 a kilometre (TURBO OUTRUN SECTION 1 39.5; Stage
+LW-2) and up to 90 km/h; nothing drives the racing line. It
 stands on its own picture, for now TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
 The bikes and their numbers and the density are for now.
 
 SIDEWAYS (`sideways`, DEV) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
-`drift`), runs TSUKUBA, 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
+`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
 and the Supra in turn), the player last. It borrows the racing lines and stands on CLUBMAN's picture until its own.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
