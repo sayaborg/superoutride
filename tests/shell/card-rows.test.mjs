@@ -156,9 +156,9 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   const tsukuba = courses.find((c) => c.id === 'tsukuba');
   assert.equal(names()[screen.index], tsukuba.name);
   send('CONFIRM');
-  // Every vehicle that stands on a grid: the two trucks stand on none.
+  // Every vehicle that stands on a grid: the three trucks stand on none.
   assert.equal(screen.row.cards.length, vehicles.filter(standsOnGrid).length);
-  assert.equal(vehicles.length - screen.row.cards.length, 2);
+  assert.equal(vehicles.length - screen.row.cards.length, 3);
   assert.equal(screen.row.world, null);
   send('CONFIRM');
   assert.deepEqual(
