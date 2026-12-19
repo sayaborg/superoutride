@@ -1962,11 +1962,12 @@ Every target but a standing object's side lies within the road's edge margin: ha
 inside the edges of the road it drives; and the path keeps within it, holding at the margin wherever the line plus the
 offset would leave it (or at the line, where the line itself lies outside the margin). The target is read in steps of
 `resolution` (0.25 m); a new one blends the offset from its value at the driver's station to the target by a cosine over
-`L = max(blendLeast, π v √(Δ / (2 a_lat)))` (`blendLeast` 30 m; Δ the move's size, v the driver's speed, `a_lat` its
-lateral limit at its utilization on level ground of unit grip with no longitudinal force), so that the blend's own
-lateral acceleration, `v² Δ π² / (2 L²)` at its middle, keeps within that limit: the plan, which reads the new path's
-curvature only from the driver's station on, cannot slow before a move begins. The driver's path is then a new
-function, whose curvature the plan reads, so a move never asks for more than the plan allows. Nothing blocks a move. The constants are in `CONDUCT`
+`L = max(blendLeast, v × blendSeconds, π v √(Δ / (2 a_lat)))` (30 m, 1.5 s; Δ the move's size, v the driver's speed,
+`a_lat` its lateral limit at its utilization on level ground of unit grip with no longitudinal force): a small move
+takes the usual length, and a larger one the length over which the blend's own lateral acceleration, `v² Δ π² / (2 L²)`
+at its middle, keeps within that limit, since the plan reads the new path's curvature only from the driver's station on
+and cannot slow before a move begins. The driver's path is then a new function, whose curvature the plan reads, so a
+move never asks for more than the plan allows. Nothing blocks a move. The constants are in `CONDUCT`
 in `src/race/lane-following.ts`. These rules replace lane changes for passing; traffic keeps its lanes and the lane
 rules below.
 
