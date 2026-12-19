@@ -14,7 +14,7 @@ import {
 } from './contact-response.js';
 import { createBodyContacts, createContactFaces } from './body-contacts.js';
 import { createContactLog, type PlayerContacts } from './contact-log.js';
-import { CONDUCT, type LaneIntent, type PathOffset } from './lane-following.js';
+import { moveLength, type LaneIntent, type PathOffset } from './lane-following.js';
 import { createTrafficField, type TrafficMotion } from './traffic.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 import { createLaneDriving } from './lane-driving.js';
@@ -540,14 +540,14 @@ export function createCourseRace(options: {
     return { here, s: next.start, way: { ...picture, start: next.start, origin: next.lateralOrigin, notTaken } };
   };
   // A rival heads for lane `index` of the Section it is in, held to route station `until`, from where it is: its target
-  // blends from its lateral to the lane's centre by a cosine over `blendSeconds` of its speed, at least `blendLeast`
-  // metres, as a path offset does.
+  // blends from its lateral to the lane's centre by a cosine over the length a move of that size takes (`moveLength`),
+  // as a path offset does.
   const keepLane = (c: (typeof competitors)[number], index: number, until: number) => {
     const { s, l } = c.actor.vehicle.course;
     const own: LaneIntent = { lane: index, at: s, width: c.body.driving!.intent.width, until };
     const lane = (station: number) => laneField.targetL(station, own);
     const from = l - lane(s);
-    const length = Math.max(CONDUCT.blendLeast, c.actor.vehicle.speed * CONDUCT.blendSeconds);
+    const length = moveLength(c.body.driving!.driver, c.actor.vehicle.speed, Math.abs(from));
     c.body.driving = {
       ...c.body.driving!,
       intent: own,
