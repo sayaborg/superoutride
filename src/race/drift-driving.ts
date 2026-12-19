@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 2,
+  version: 3,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -78,15 +78,15 @@ export const DRIFT_DRIVER = Object.freeze({
   slipSpeed: 3,
   /** The throttle's least cap. */
   leastCap: 0.05,
-  /** Seconds: away from a drifted corner, grip driving damps the sideslip's rate by this. */
+  /** Seconds: grip driving damps the sideslip's rate by this. */
   gripDamping: 0.2,
 });
 
 /**
  * One gear a drift runs in: its number (from 1), the speed its driven wheels roll at midway between the engine's peak
  * power and its redline, which sets the angle a drift asks (`band`), and the speeds it drifts between (m/s): above
- * `low`, where the automatic slowing down keeps this gear rather than the one below (the lower gear's wheels rolling at
- * the engine's peak power; 0 for first gear), up to `top`, its own wheels rolling at the engine's peak power.
+ * `low`, the lower gear's wheels rolling at the engine's peak torque (0 for first gear), up to `top`, its own wheels
+ * rolling at the engine's peak torque, so that its spinning wheels have the engine speed from there to the band.
  */
 export interface DriftGear {
   readonly gear: number;
@@ -131,8 +131,8 @@ export function compileDriftDriving(model: VehicleModel): DriftDriving {
     Object.freeze({
       gear: index + 1,
       band: rolling(ratio, (powertrain.peakPowerRpm + powertrain.redlineRpm) / 2),
-      low: index === 0 ? 0 : rolling(powertrain.gearRatios[index - 1]!, powertrain.peakPowerRpm),
-      top: rolling(ratio, powertrain.peakPowerRpm),
+      low: index === 0 ? 0 : rolling(powertrain.gearRatios[index - 1]!, powertrain.peakTorqueRpm),
+      top: rolling(ratio, powertrain.peakTorqueRpm),
     }),
   );
   return Object.freeze({
@@ -369,12 +369,15 @@ export function driftDrivingInput(
     );
   const sideslipRate = Number.isNaN(state.sideslip) ? 0 : wrapAngle(sideslip - state.sideslip) / step;
   state.sideslip = sideslip;
+  const approach = speed * D.planSeconds + D.planMetres;
   const grip = () => {
-    // Away from a drifted corner the steering damps the sideslip's rate.
-    const corner = strongestAhead(plan, speed * D.planSeconds + D.planMetres) !== 0;
-    input.steering = clamp(input.steering - (corner ? 0 : D.gripDamping) * sideslipRate, -1, 1);
+    // While it grips the steering damps the sideslip's rate.
+    input.steering = clamp(input.steering - D.gripDamping * sideslipRate, -1, 1);
     input.throttle = Math.min(+input.throttle, state.throttleCap);
-    input.holdGear = false;
+    // Before a drifted corner the gear it drifts in, once reached, is held through the braking, below the redline.
+    input.holdGear =
+      car.powertrain.engineRpm < drift.redline &&
+      car.powertrain.gear === gearAhead(plan, approach, Math.sign(strongestAhead(plan, approach)));
     input.handbrake = false;
   };
   const enter = (side: number, gear: number) => {
