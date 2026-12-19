@@ -163,7 +163,9 @@ never hidden, the vehicles' light straight down).
   an image that all lies, a tread) lies where that camera saw it, a board's shadow on the road's grid; the shadow placed
   on screen goes.
 - WR-4, #2430: the ground rows solve the authoritative profile; the render polyline goes.
-- WR-5a, in review: a standing picture's height is drawn at `f·cos φ / d`, as a wall's and the ground's (K, 2026-12-19).
+- WR-5a, #2436: a standing picture's height is drawn at `f·cos φ / d`, as a wall's and the ground's (K, 2026-12-19).
+- WR-5b, #2437: a shadow is a grid of metres on the ground in its owner's frame; a vehicle's is its body seen from
+  above, made once from its set, lying in its body's frame in the world, and a knocked object's in its camera's.
 
 ## Stage HR — The display resolution mode
 

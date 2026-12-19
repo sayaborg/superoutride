@@ -10,6 +10,7 @@ import {
   throughSteps,
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
+import { bodyShadow } from '../image/body-shadow.js';
 import { IndexedPattern } from '../image/indexed-image.js';
 import type { SpriteFrame } from '../image/sprite.js';
 import type { VehiclePicture, VehiclePictureSize, VehicleSpriteSet } from './vehicle-sprite-set.js';
@@ -196,7 +197,9 @@ function* vehicleSpriteSetSteps(value: unknown, name: string): Generator<void, V
   );
   const unbound = pictures.findIndex((_, index) => !bound.has(index));
   requireAdmission(unbound < 0, 'invalid_value', `/pictures/${unbound}`, 'Every picture fills a cell of the grid');
-  return Object.freeze({ yawVariants, bankVariants, bankDegrees, colors, palettes, brakeLamp, pictures: grid });
+  // The body's shadow seen from above, from the shadow its upright picture from straight behind has at size 0.
+  const shadow = bodyShadow(grid[0]![(bankVariants - 1) >> 1]!.sizes[0]!.shadow);
+  return Object.freeze({ yawVariants, bankVariants, bankDegrees, colors, palettes, brakeLamp, pictures: grid, shadow });
 }
 
 /**

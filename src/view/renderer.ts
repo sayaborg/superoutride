@@ -342,7 +342,7 @@ export function renderDriving(
     }
     if (player)
       used = layOnGround(
-        { sRender: player.base.s, asset: selected!.asset, shadow: player.shadow },
+        { sRender: player.base.s, x: player.base.x, z: player.base.z, asset: selected!.asset, shadow: player.shadow },
         groundPictures,
         groundShadows,
         workspace.groundPool,

@@ -65,6 +65,11 @@ export interface SpriteAsset {
   readonly extend?: SpriteExtend;
   readonly lies?: true;
   readonly flip?: true;
+  /**
+   * A body's shadow seen from above (`bodyShadow`), a vehicle's, which it casts in its sizes' shadows' stead: it lies in
+   * the body's own frame.
+   */
+  readonly bodyShadow?: SpriteFrame;
 }
 
 /** A frame's base point across, in texel-centre coordinates, as `flip` draws it. */
