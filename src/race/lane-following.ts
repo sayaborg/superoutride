@@ -165,7 +165,9 @@ export function createLaneFollowing(
       centre(intent, lane, Math.min(s, window.end)),
     );
   // Whether `traced` keeps nearer than half the two widths to `other` side to side anywhere over the stations where their
-  // footprints overlap lengthwise; beyond the traced distance the path is the lane's centre.
+  // footprints overlap lengthwise, judged where `other` will be: in the frame moving with it at the two speeds now, the
+  // path is level with its footprint where the distance gone times `1 − v_a / v` lies within the footprints' overlap.
+  // Beyond the traced distance the path is the lane's centre.
   const meets = (
     traced: ReturnType<typeof createSteeringPath>,
     self: VehicleSighting,
@@ -176,8 +178,22 @@ export function createLaneFollowing(
     const halfWidths = (self.width + other.width) / 2,
       halfLengths = (self.length + other.length) / 2;
     const onset = other.s - self.s - halfLengths;
-    const a = (steeringPathLateral(traced, onset) ?? centre(intent, lane, other.s)) - other.l;
-    const b = (steeringPathLateral(traced, onset + 2 * halfLengths) ?? centre(intent, lane, other.s)) - other.l;
+    const v = self.speed,
+      va = Math.max(0, other.speed);
+    let near: number, far: number;
+    if (va === 0 || va < v) {
+      // Closing on it: level from the distance the gap now closes in to the one it is passed in.
+      const k = va === 0 ? 1 : v / (v - va);
+      near = onset * k;
+      far = (onset + 2 * halfLengths) * k;
+    } else {
+      // No faster than it: level only while already level, until the driver has fallen back past it.
+      if (onset >= 0) return false;
+      near = 0;
+      far = va > v ? Math.max(0, (onset * v) / (v - va)) : Infinity;
+    }
+    const a = (steeringPathLateral(traced, near) ?? centre(intent, lane, other.s)) - other.l;
+    const b = (steeringPathLateral(traced, far) ?? centre(intent, lane, other.s)) - other.l;
     return Math.abs(a) < halfWidths || Math.abs(b) < halfWidths || a * b < 0;
   };
   /*
