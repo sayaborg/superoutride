@@ -1,7 +1,7 @@
 export { STRIP_ACTIVE_LIMIT } from '../course/strip-ground.js';
 import { createStripRenderMetrics, type StripGroundReader, type StripRenderMetrics } from './strip-ground-sampler.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
+import { pictureHeightRatio, pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
 import { SoftwareSurface, UNWRITTEN } from './software-surface.js';
@@ -175,10 +175,11 @@ function shownPicture(
   target: SoftwareSurface,
   sprite: VisibleCourseSprite,
   mask: SoftwareSurface,
+  heightRatio: number,
   k: number,
 ): ShownPicture | null {
   const { x, y, scale } = sprite.projection;
-  const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
+  const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio, heightRatio);
   const left = Math.max(0, Math.floor(pixelAt(x + bounds.left, k))),
     right = Math.min(target.width - 1, Math.ceil(pixelAt(x + bounds.right, k))),
     top = Math.max(0, Math.floor(pixelAt(y + bounds.top, k))),
@@ -186,7 +187,7 @@ function shownPicture(
   if (left > right || top > bottom) return null;
   for (let row = top; row <= bottom; row++)
     mask.pixels.fill(UNWRITTEN, row * target.width + left, row * target.width + right + 1);
-  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, k);
+  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, heightRatio, k);
   for (let row = top; row <= bottom; row++)
     for (let i = row * target.width + left, end = row * target.width + right; i <= end; i++)
       if (mask.pixels[i] !== UNWRITTEN && mask.pixels[i] === target.pixels[i])
@@ -196,7 +197,7 @@ function shownPicture(
 
 /**
  * Paint with `paint` every pixel of `target`, of fineness `k`, outside the opening of the window picture `asset` at
- * logical `x`, `y`, `scale` and `widthRatio`: its colored texels, as drawn alone into `mask`.
+ * logical `x`, `y`, `scale`, `widthRatio` and `heightRatio`: its colored texels, as drawn alone into `mask`.
  */
 function paintOutsideWindow(
   target: SoftwareSurface,
@@ -206,11 +207,12 @@ function paintOutsideWindow(
   y: number,
   scale: number,
   widthRatio: number,
+  heightRatio: number,
   mask: SoftwareSurface,
   k: number,
 ) {
   const width = target.width;
-  const bounds = scaledSpriteBounds(asset, scale, widthRatio);
+  const bounds = scaledSpriteBounds(asset, scale, widthRatio, heightRatio);
   const left = Math.max(0, Math.floor(pixelAt(x + bounds.left, k))),
     right = Math.min(width - 1, Math.ceil(pixelAt(x + bounds.right, k))),
     top = Math.max(0, Math.floor(pixelAt(y + bounds.top, k))),
@@ -218,7 +220,7 @@ function paintOutsideWindow(
   const open = left <= right && top <= bottom;
   if (open) {
     for (let row = top; row <= bottom; row++) mask.pixels.fill(UNWRITTEN, row * width + left, row * width + right + 1);
-    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, k);
+    drawScaledSprite(mask, asset, x, y, scale, top, bottom + 1, widthRatio, heightRatio, k);
   }
   if (!open) {
     paint(target, 0, target.height, 0, width);
@@ -252,6 +254,8 @@ export function renderDriving(
 ): ShownPicture | null {
   const renderCamera = camera;
   const k = sceneFineness(target);
+  // Every standing picture's height is drawn at f·cos(pitch)/d, as a wall's and the ground's are.
+  const heightRatio = pictureHeightRatio(camera);
   // The terrain's forward visible interval also bounds the course sprites; it is computed once per frame.
   const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, k, workspace.terrain);
   const height = target.height;
@@ -301,6 +305,7 @@ export function renderDriving(
         projection.y,
         projection.scale,
         spriteWidthRatio(picture, renderCamera, coursePictures),
+        heightRatio,
         workspace.windowMask!,
         k,
       );
@@ -395,7 +400,18 @@ export function renderDriving(
   const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
     if (rowStart >= rowEnd) return;
     const { x, y, scale } = sprite.projection;
-    const stats = drawScaledSprite(target, sprite.asset, x, y, scale, rowStart, rowEnd, sprite.widthRatio, k);
+    const stats = drawScaledSprite(
+      target,
+      sprite.asset,
+      x,
+      y,
+      scale,
+      rowStart,
+      rowEnd,
+      sprite.widthRatio,
+      heightRatio,
+      k,
+    );
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
   };
@@ -413,7 +429,7 @@ export function renderDriving(
     if (sprite.l !== undefined) return drawRows(sprite, 0, standing(sprite));
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
-    const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio);
+    const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio, heightRatio);
     const anchorRow = Math.floor(pixelAt(y, k)),
       bottom = Math.min(height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
     // The ground the rows below lie on: the merge has drawn every farther terrain row, so the nearer ones start at
@@ -523,7 +539,7 @@ export function renderDriving(
   const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.name === watched);
   if (watchedIndex >= 0 && (workspace.watch?.width !== target.width || workspace.watch.height !== target.height))
     workspace.watch = new SoftwareSurface(target.width, target.height);
-  const watch = () => shownPicture(target, sprites[watchedIndex]!, workspace.watch!, k);
+  const watch = () => shownPicture(target, sprites[watchedIndex]!, workspace.watch!, heightRatio, k);
   let shown = watchedIndex >= 0 && watchedIndex < nearSprites ? watch() : null;
   const playerStats = selected
     ? drawScaledSprite(
@@ -535,6 +551,7 @@ export function renderDriving(
         0,
         height,
         1,
+        heightRatio,
         k,
       )
     : { outputSamples: 0, writtenPixels: 0 };

@@ -162,7 +162,8 @@ never hidden, the vehicles' light straight down).
 - WR-3, #2428: every shadow lies on the road; what the picture camera drew (a vehicle's shadow, a picture's lying rows,
   an image that all lies, a tread) lies where that camera saw it, a board's shadow on the road's grid; the shadow placed
   on screen goes.
-- WR-4, in review: the ground rows solve the authoritative profile; the render polyline goes.
+- WR-4, #2430: the ground rows solve the authoritative profile; the render polyline goes.
+- WR-5a, in review: a standing picture's height is drawn at `f·cos φ / d`, as a wall's and the ground's (K, 2026-12-19).
 
 ## Stage HR — The display resolution mode
 
