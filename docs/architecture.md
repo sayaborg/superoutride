@@ -652,10 +652,15 @@ Yaw/bank variants are authored images. Rendering uses point reads, binary alpha 
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
 the texel its centre meets ([Sprite read contract](#sprite-read-contract)): a course image has its full size alone, and
 a vehicle picture is drawn at the size its scale picks.
-A vehicle's yaw image is the one for its body yaw relative to the camera yaw less its direction of view: the direction
-from which the camera sees its base point in true perspective, `atan(x / d)` for that point's camera-right distance
-`x` and depth `d`. A vehicle beside the player, facing the same way, thus shows
-the side nearer the centre of the screen. The player, on the camera's axis, takes the relative yaw alone. Each other
+A vehicle's yaw image is the one for its body's direction in the straightened world, less the direction from which the
+camera sees its base point there (`vehicleSpriteYaw`). In that world the body's forward unit vector runs
+`sin(ψ_body − ψ_c)` to the camera's right, exactly, since `x_r` is linear in the world's XZ, and
+`cos(ψ_body − ψ_road) / J` in depth, the stations it gains per metre, `J = 1 − κ·l` at its base point: its direction is
+`atan2(sin(ψ_body − ψ_c), cos(ψ_body − ψ_road) / J)`, the road's heading that of the camera's ruler (turned half round
+on a camera looking back, where `J` is the same). The camera sees the base point from `atan(x / d)`, its camera-right
+distance `x` and depth `d`. On a road the camera follows (`ψ_c = ψ_road`, `l = 0`) this is the body's yaw relative to
+the camera's; a body along the road seen by a camera held 45° from it shows 35.3°, as the road it drives on is drawn. A
+vehicle beside the player, facing the same way, thus shows the side nearer the centre of the screen. The player, on the camera's axis, takes its direction alone. Each other
 vehicle keeps its previous frame's yaw image until that angle passes a quarter step beyond the image's sector, so a
 turning vehicle changes image one step at a time and an angle wavering at a boundary keeps one image.
 

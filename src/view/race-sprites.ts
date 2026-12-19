@@ -72,6 +72,7 @@ export function createRaceSprites(
       place.y = world.height.sample(actor.course.s);
       const { sprite, yawIndex } = createDynamicVehicleCourseSprite(
         actor.id,
+        world.coordinates,
         actor,
         base,
         place,

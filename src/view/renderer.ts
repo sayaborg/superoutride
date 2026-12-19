@@ -1,7 +1,6 @@
 export { STRIP_ACTIVE_LIMIT } from '../course/strip-ground.js';
 import { createStripRenderMetrics, type StripGroundReader, type StripRenderMetrics } from './strip-ground-sampler.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import { wrapAngle } from '../core/math.js';
 import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
@@ -100,6 +99,8 @@ interface RenderPlayer {
   readonly vehicle: VehicleRenderRead;
   /** The player picture's anchor: its base point (`basePoint`). */
   readonly base: BasePoint;
+  /** The angle its yaw image is chosen by (`vehicleSpriteYaw`). */
+  readonly relativeYaw: number;
   /** The player's shadow place. */
   readonly shadow: SpriteShadowPlace;
   readonly set: VehicleSpriteImages;
@@ -338,7 +339,7 @@ export function renderDriving(
     ? visibleSprites.filter((sprite) => !(sprite.asset.lies && sprite.l !== undefined))
     : visibleSprites;
   const playerProjection = player && pseudoProject(player.base, camera);
-  const relativeYaw = player ? wrapAngle(player.vehicle.yaw - renderCamera.yaw) : NaN;
+  const relativeYaw = player ? player.relativeYaw : NaN;
   const selected = player && selectVehicleSprite(player.set, relativeYaw, deriveVehicleLeanRadians(player.vehicle));
   // Every other drawn picture with a shadow place (a vehicle's, a flying object's) casts its level's shadow beneath it as
   // placed on screen, drawn into the ground rows it lies on.

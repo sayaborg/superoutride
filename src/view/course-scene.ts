@@ -1,3 +1,4 @@
+import { vehicleSpriteYaw } from './dynamic-vehicle-sprite.js';
 import { createCourseRouteVisualReaders } from './course-route-visual-readers.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { LOGICAL_HEIGHT } from './display-scale.js';
@@ -232,6 +233,7 @@ export function createCourseScene(
           player: player && {
             vehicle: player.vehicle,
             base: basePoint(readers.coordinates, player.vehicle, playerBase, baseSample),
+            relativeYaw: vehicleSpriteYaw(readers.coordinates, player.vehicle, playerBase, camera),
             shadow: playerShadow,
             set: player.set,
           },
