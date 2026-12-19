@@ -363,8 +363,9 @@ screenY = cy-f*sin(phi)-scale*(Y-Ycam)*cos(phi)
 horizonY = cy-f*sin(phi)
 ```
 
-Depth is chainage difference. `scale = f/d` does not depend on camera pitch `phi` or height; pitch moves the
-horizon by `f*sin(phi)` and scales height differences by `cos(phi)`. Equal depth gives equal scale, and equal
+Depth is chainage difference. `scale = f/d`, the scale across and the one a picture's size is chosen by, does not
+depend on camera pitch `phi` or height; pitch moves the horizon by `f*sin(phi)` and scales height differences by
+`cos(phi)`, a standing picture's height as a wall's and the ground's. Equal depth gives equal scale, and equal
 depth/height gives equal screen Y. Each terrain station projects to one horizontal line with affine horizontal texture mapping.
 The ground rows solve the authoritative profile. Its pieces meet at its seams, each curve's tangencies and each corner's
 PVI; with the visible ends they bound the intervals. On each, `Y = α + β·d + γ·d²` in the depth `d` (`γ = 0` on a
@@ -410,9 +411,10 @@ rivals have no camera. Horizontal centering follows projection: the player's scr
 projection of its base point, its one authority, and the camera on that point's yaw ray puts it at the centre
 column by construction. Camera roll is zero.
 
-The player's depth `D_cam` and the camera pitch relative to the body stay constant, so the player never scales or
-changes pitch on screen. The camera's pitch is the body's: `phi = -theta` for body pitch `theta` (nose-up positive),
-whatever the body's yaw relative to the road. With a level body the horizon is the horizon row `cy` (120) and the
+The player's depth `D_cam` and the camera pitch relative to the body stay constant, so the player's base point's row
+and its width never change on screen; its height is drawn at `cos(phi)`, as every standing picture's. The camera's
+pitch is the body's: `phi = -theta` for body pitch `theta` (nose-up positive), whatever the body's yaw relative to the
+road. With a level body the horizon is the horizon row `cy` (120) and the
 camera stands `h` = 2 m above the player's base point, which therefore lies on row `y_t = cy + f*h/D_cam` (200): the
 row follows from the horizon row and the height, and the player's picture is drawn at 40 px/m there.
 
@@ -566,8 +568,9 @@ existing image unchanged. No pixel loops over authored Strips.
 ## Sprites and Painter
 
 Every picture is drawn at its base point, its anchor, at the projected scale `f/d` px/m there
-([picture contract](image-assets.md#picture-contract)). Course anchors use known chainage and render height; vehicles
-and movable objects stand at their base points, from their observed chainage and lateral. A picture on the road (a
+([picture contract](image-assets.md#picture-contract)); a picture's height is drawn at `f·cos φ / d`, as a wall's and
+the ground's, `φ` the camera's pitch, and its size is chosen by `f/d`. Course anchors use known chainage and render
+height; vehicles and movable objects stand at their base points, from their observed chainage and lateral. A picture on the road (a
 course image, a movable object while it stands: every picture with a road heading) stands on and above its anchor's
 screen row, drawn at the anchor's depth, and lays its rows below and every row of an image that all lies on the road
 ([Pictures on the road](#pictures-on-the-road)). Every other picture (a vehicle's, a puff, an explosion's, a flying
@@ -602,8 +605,8 @@ Every picture with a road heading is a board in the road's section at its base p
 standing, lying or both, a window's picture ([Ground and background](#ground-and-background)) and a movable object's
 while it stands. Every point of that section has one depth, so the projection draws the section as one screen row and a
 point `ℓ` metres across it `ℓ cos θ · f/d` pixels from its base point, θ the road's plan heading there less the
-camera's yaw: a board is drawn across at `cos θ · f/d` px/m and down at `f/d` px/m, its base point where it projects,
-and a picture that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera
+camera's yaw: a board is drawn across at `cos θ · f/d` px/m and down at `cos φ · f/d` px/m, its base point where it
+projects, and a picture that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera
 looking back reads θ on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read
 once, when the picture is placed. The width ratio is its standing rows' alone: its parts on the road lie at their
 places there. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn standing: its section has turned from the
@@ -798,9 +801,9 @@ the one the [vehicle picture size selection](#vehicle-picture-size-selection) pi
 Drawn at `p` px/m at its base point, one texel of size `k` spans `p*2^k/40` screen pixels. The anchor is the picture's
 base point; every row of the picture is drawn, those below the anchor included.
 
-Within the size drawn, nothing reduced beforehand, `sy` screen pixels a texel down and `sx` across (`sx = sy`, but a
-standing board's `sx = sy cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's left and top edges lie at
-`left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and
+Within the size drawn, nothing reduced beforehand, a texel `s` screen pixels at `p`, `sy = s cos φ` down and `sx`
+across (`sx = s`, but a standing board's `sx = s cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's
+left and top edges lie at `left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and
 the pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/sx, (y + 0.5 − top)/sy)`, a texel's edge belonging to the
 greater texel; a flipped image reads that texel's column mirrored, and a board extending sideways reads its point within the
 image width it falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel

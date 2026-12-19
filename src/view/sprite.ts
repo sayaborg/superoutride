@@ -33,18 +33,20 @@ export function levelScale(pixelsPerMeter: number, level: number): number {
 }
 
 /**
- * The edges of an image's picture drawn at `pixelsPerMeter` and `widthRatio` by drawScaledSprite, in pixels from its
- * anchor: the level it draws and that level's texels at its scales.
+ * The edges of an image's picture drawn at `pixelsPerMeter`, `widthRatio` and `heightRatio` by drawScaledSprite, in
+ * pixels from its anchor: the level it draws and that level's texels at its scales.
  */
 export function scaledSpriteBounds(
   asset: SpriteAsset,
   pixelsPerMeter: number,
   widthRatio = 1,
+  heightRatio = 1,
 ): { left: number; top: number; right: number; bottom: number } {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
-  const sy = levelScale(pixelsPerMeter, levelIndex),
-    sx = sy * widthRatio;
+  const scale = levelScale(pixelsPerMeter, levelIndex),
+    sx = scale * widthRatio,
+    sy = scale * heightRatio;
   const left = -sx * (frameAnchorX(level, asset.flip) + 0.5),
     top = -sy * (level.anchorY + 0.5);
   return { left, top, right: left + sx * level.width, bottom: top + sy * level.height };
@@ -52,9 +54,10 @@ export function scaledSpriteBounds(
 
 /**
  * Draw an image's picture with its anchor at logical (`xAnchor`, `yAnchor`) and `pixelsPerMeter` at its base point, its
- * width drawn at `widthRatio` of that, into `target` at fineness `k`: at the size the image's scale picks, each display
- * pixel drawing the texel its centre meets, `((cx − left) / sx, (cy − top) / s)` for its logical centre (`pixelCentre`)
- * and the frame's left and top edges, `s` logical pixels a texel down and `sx = s × widthRatio` across, a texel's edge
+ * width drawn at `widthRatio` of that and its height at `heightRatio`, into `target` at fineness `k`: at the size
+ * `pixelsPerMeter` picks, each display pixel drawing the texel its centre meets, `((cx − left) / sx, (cy − top) / sy)`
+ * for its logical centre (`pixelCentre`) and the frame's left and top edges, the size's texel `s` logical pixels at
+ * `pixelsPerMeter`, `sx = s × widthRatio` across and `sy = s × heightRatio` down, a texel's edge
  * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
  * the anchor too, flipped about the anchor when the image flips. A board extending sideways repeats the size the way it
  * extends, to the frame's edge, every image width (`W / 40` m) at `sx`.
@@ -68,12 +71,14 @@ export function drawScaledSprite(
   rowStart = 0,
   rowEnd = target.height,
   widthRatio = 1,
+  heightRatio = 1,
   k = 1,
 ): SpriteDrawStats {
   const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
   const level = asset.levels[levelIndex]!;
-  const scale = levelScale(pixelsPerMeter, levelIndex),
-    scaleX = scale * widthRatio;
+  const texel = levelScale(pixelsPerMeter, levelIndex),
+    scaleX = texel * widthRatio,
+    scale = texel * heightRatio;
   if (!(scale > 0) || !Number.isFinite(scale) || !(scaleX > 0)) return { outputSamples: 0, writtenPixels: 0 };
 
   const left = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
