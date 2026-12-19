@@ -285,7 +285,8 @@ export function updateVehicle(
     velocityBeforeZ = vehicle.velocityZ;
   const { maxRoadWheelSteer } = model.steering;
   const { lever } = steering;
-  let shiftAvailable = true;
+  // A driver holding its gear moves no shift.
+  let shiftAvailable = input.holdGear !== true;
 
   // The most drive torque any substep delivers, the step's drive observation.
   let delivered = -Infinity;

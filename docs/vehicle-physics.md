@@ -372,6 +372,9 @@ rev freely in the air or lock under the brake therefore move no shift. The vehic
 engine speed by the same rolling speed ([Drivers](content-and-gameplay.md#drivers)).
 One fixed simulation step performs at most one shift across all mechanics substeps; the ratio change is instantaneous and does not interrupt drive.
 A held vehicle does not shift.
+A driver may hold its gear (the driving input's `holdGear`): while it holds, the powertrain neither upshifts nor
+downshifts, so wheels that turn the engine past redline take it to the fuel cut. A drifting driver holds the gear its
+drift runs in (K, 2026-12-19).
 
 The powertrain publishes its last shift as an observation, `shift`: a sequence numbered from 1, the
 direction `UP` or `DOWN`, and engine RPM before the shift and after the shift's clutch update (the

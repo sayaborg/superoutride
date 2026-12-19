@@ -23,6 +23,11 @@ export interface DrivingInput {
    */
   readonly steeringApplyMethod?: DrivingInputApplyMethod;
   readonly pedalApplyMethod?: DrivingInputApplyMethod;
+  /**
+   * The driver holds the selected gear: the automatic neither upshifts nor downshifts while it is true, so the engine
+   * follows the driven wheels to the fuel cut. Absent or false, the automatic shifts by its rule.
+   */
+  readonly holdGear?: boolean;
 }
 
 export function clampSteering(value: number): number {
