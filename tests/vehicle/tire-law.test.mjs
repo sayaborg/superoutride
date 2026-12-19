@@ -35,6 +35,7 @@ function wheel(tire, { vx = 30, vy = 0, gripFactor = 1, load = LOAD, omegaPrevio
     rollingResistance: 0,
     driveTorque: 0,
     brakeTorque: 0,
+    handbrakeTorque: 0,
     dt: 1 / 720,
   };
 }

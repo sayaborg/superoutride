@@ -28,6 +28,11 @@ export interface DrivingInput {
    * follows the driven wheels to the fuel cut. Absent or false, the automatic shifts by its rule.
    */
   readonly holdGear?: boolean;
+  /**
+   * The handbrake: while true, the rear wheels take their brake's full torque, which ABS does not limit, so it can lock
+   * them, and the clutch is open, as a driver's foot opens it, so the engine revs freely. Absent or false, neither.
+   */
+  readonly handbrake?: boolean;
 }
 
 export function clampSteering(value: number): number {

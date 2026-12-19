@@ -222,7 +222,7 @@ export function createProtectedWheelPairWorkspace(front: WheelSolveInput, rear: 
   };
 }
 type PairCandidate = ReturnType<typeof createProtectedWheelPairWorkspace>['first'];
-/** Copies a request with the given drive torque and scaled brake, then applies ABS to the brake. */
+/** Copies a request with the given drive torque and scaled brake, applies ABS to the brake, then adds the handbrake's. */
 function prepareWheel(
   input: WheelSolveInput,
   driveTorque: number,
@@ -244,7 +244,9 @@ function prepareWheel(
   out.driveTorque = driveTorque;
   out.brakeTorque = input.brakeTorque * brakeScale;
   out.dt = input.dt;
+  out.handbrakeTorque = input.handbrakeTorque;
   if (policy.wheelSlip.brake) out.brakeTorque = absBrakeTorque(out, driveTorque, scratch, residual);
+  out.brakeTorque += input.handbrakeTorque;
   return out;
 }
 function evaluatePair(

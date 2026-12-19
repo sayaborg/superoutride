@@ -287,6 +287,7 @@ export function updateVehicle(
   const { lever } = steering;
   // A driver holding its gear moves no shift.
   let shiftAvailable = input.holdGear !== true;
+  const handbrake = input.handbrake === true;
 
   // The most drive torque any substep delivers, the step's drive observation.
   let delivered = -Infinity;
@@ -357,6 +358,8 @@ export function updateVehicle(
         : null,
       substep,
       workspace.powertrain,
+      // The handbrake opens the clutch.
+      handbrake ? 0 : undefined,
     );
     if (vehicle.powertrain.gear !== gearBefore) shiftAvailable = false;
     const frontRequest = workspace.frontRequest;
@@ -378,6 +381,7 @@ export function updateVehicle(
     frontRequest.rollingResistance = front.tireFrameValid ? front.rollingResistance : 0;
     frontRequest.driveTorque = 0;
     frontRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.frontStation.maxBrakeTorque;
+    frontRequest.handbrakeTorque = 0;
     frontRequest.dt = substep;
     const rearRequest = workspace.rearRequest;
     rearRequest.omegaPrevious = vehicle.rearWheelOmega;
@@ -393,6 +397,7 @@ export function updateVehicle(
     rearRequest.rollingResistance = rear.tireFrameValid ? rear.rollingResistance : 0;
     rearRequest.driveTorque = 0;
     rearRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.rearStation.maxBrakeTorque;
+    rearRequest.handbrakeTorque = handbrake ? compiledVehicle.rearStation.maxBrakeTorque : 0;
     rearRequest.dt = substep;
 
     // The tires bound drive torque first; the bounds only limit the effective opening.
@@ -643,6 +648,7 @@ function createStepWorkspace(model: VehicleModel) {
     rollingResistance: 0,
     driveTorque: 0,
     brakeTorque: 0,
+    handbrakeTorque: 0,
     dt: 1,
     characteristics,
   });

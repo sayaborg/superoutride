@@ -2427,9 +2427,11 @@ K's decisions for the stage:
   `wheelSlip` holds while the player's input reaches it (DT-2b). Physics is the same for the player and the AI.
 - A drifting driver will need to hold its gear, so that the gearbox does not shift up on its own (K, 2026-12-18); it
   is designed with the drifting AI.
-- A handbrake may come later: a brake on the rear wheels alone that ABS does not limit, so it locks them, with its key
-  and SETTINGS, the HUD's input display, and planned drivers able to use it (a way to start a drift). It is not made
-  in this stage, and driving input and brake handling stay open to it.
+- The handbrake is the rear brake's full torque on the rear wheels alone, which ABS does not limit; it opens the
+  clutch while pulled. DT-11 makes it in the driving input and the physics, for planned drivers first: at OUT RUN's
+  speeds in third gear a 460 hp drift car's drive alone does not spin the rear wheels loose (the load it moves onto the
+  rear raises their grip), and a pull of the handbrake starts the drift (2026-12-19). A handbrake that stopped the rear
+  wheels at once spun the drift driver more. Its key, SETTINGS and the HUD's input display follow for the player.
 - Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
   slip, so wheels that spin, in a jump too, move no shift and the engine follows them to the fuel cut (DT-4).
 - A tire has a sliding ratio, its force sliding far past the peak over the peak's force, held by the driving

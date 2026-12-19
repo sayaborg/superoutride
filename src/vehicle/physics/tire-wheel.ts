@@ -46,6 +46,8 @@ export interface WheelSolveInput {
   /** Actual torque delivered for this substep, after any external torque protection. */
   readonly driveTorque: number;
   readonly brakeTorque: number;
+  /** The handbrake's torque on this wheel, added after ABS, which does not limit it (N m). */
+  readonly handbrakeTorque: number;
   readonly dt: number;
 }
 export interface WheelSolveResult {
