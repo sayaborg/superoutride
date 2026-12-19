@@ -23,6 +23,12 @@
       "lufs": -42.805042573173615
     },
     {
+      "vehicleId": "FC3S_DRIFT_TUNED",
+      "vehicleSha256": "efb7951a346b26440ce8ce6eac12a4c4760cb75d03dab39bca604e083d46f770",
+      "soundSha256": "1a048d69d04d0d10818a7d36b5eada14a0613feffe13eb7c74258e06f52a9012",
+      "lufs": -38.49775232458958
+    },
+    {
       "vehicleId": "Z31_DRIFT_TUNED",
       "vehicleSha256": "fe175b887b53cf31b3564d6195e37081df394e0509858f3aafff17f19f810a2e",
       "soundSha256": "69d22151478683d836aae025befa9c2df68d63cc15b719181649c18453cc3fbb",

@@ -207,15 +207,18 @@ screen.
 The [vehicle mechanics documents](../content/vehicles/) and [vehicle listings](../content/vehicle-listings/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
 of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT TUNED vehicle is derived from a
-vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984` and `A70_DRIFT_TUNED` from
-`TOYOTA_SUPRA_TURBO_1987`. It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
+vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984`, `A70_DRIFT_TUNED` from
+`TOYOTA_SUPRA_TURBO_1987` and `FC3S_DRIFT_TUNED` from `RX_7_TURBO_II_1987` (K, 2026-12-19). It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
 `wheelSlip` with its drive side (TCS and MSR) off and ABS on, a drift tire, the same on both axles as today's competition drift cars run (G=1.1, C=33, so its peak is at the slip 0.1 on unit grip, and SR=0.8; K, 2026-12-19; third gear's thrust, about 9.5 kN on A70, passes the rear's peak of about 8.5 kN, so power holds a slide above 100 km/h), and a tuned engine of about twice its base's power and torque.
 The tunes are street builds of the stock engines on more boost (a larger turbocharger, intercooler, metal head gasket,
 larger injectors and an engine computer for them): a healthy 7M-GTE so built holds about 450 hp
 ([drifted.com](https://www.drifted.com/7m-gte/)), so A70's is 460 hp (C 650 N m at 4,400, D 584.9 N m at 5,600). Z31's
 matches it (K, 2026-12-19): 460 hp (C 680 N m at 4,400 rpm, D 630 N m at 5,200). The VG30ET's stock head holds 350–400
 hp ([z31.com turbo FAQ](https://www.z31.com/faq/turbo.faq.shtml)), so Z31's build adds head work (ported head, stronger
-valve springs). A stays its base's (no boost at idle); B moves to 2,800 rpm for
+valve springs). FC3S's 13B-T takes the common aftermarket kit, an HKS T04E turbocharger with a front-mount intercooler,
+larger injectors and a fuel cut defender, which tops out around 400 hp
+([Fast Car's FC tuning guide](https://fastcar.co.uk/tuning/mazda-rx-7-fc-tuning-guide/)), so FC3S's is 400 hp at its
+base's D of 6,500 rpm (D 438.2 N m, C 480 N m at 4,300), about 2.2 times its base's 182 hp. A stays its base's (no boost at idle); B moves to 2,800 rpm for
 the larger turbocharger's later boost; E is its base's E/D ratio of D. A test holds each to its base. Production gameplay tuning edits those
 documents directly. [Vehicle physics](vehicle-physics.md) owns document admission and structural/domain validation.
 

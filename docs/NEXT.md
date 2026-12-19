@@ -2422,6 +2422,8 @@ DT-9b's vehicles ([Calibration](calibration.md#vehicle-values) owns their values
 `A70_DRIFT_TUNED`, in the selection's places 6 and 7 that S13 and AE86 had, are their bases with the drift tire, TCS
 and MSR off and ABS on, and about twice the power and torque (K, 2026-12-18), both 460 hp (K, 2026-12-19). K tries them in FREE PLAY and tunes G, C, SR
 and the grip balance in DEV. The drift tire is the same on both axles (grip balance 0): power slides the rear, not a lesser rear tire (K, 2026-12-19).
+DT-9d adds `FC3S_DRIFT_TUNED` (K, 2026-12-19), in the selection's place 5, from the RX-7 Turbo II of 1987: the same
+drift tire and wheel slip protection, and 400 hp from a T04E turbocharger kit on the 13B-T.
 
 A series, scoring and series rules for the camera or steering are not made in this stage (the Steering row of [Pending
 product decisions](#pending-product-decisions)).
