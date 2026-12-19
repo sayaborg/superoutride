@@ -511,8 +511,9 @@ function readCornering(driver: PlannedDriver, planned: number, ws: Workspace, co
       planned,
     );
     cornering.squared[i] = Math.min(driver.speedCap, speed) ** 2;
-    // A drift is planned on the tires' sliding force at the planned utilization: a steady drift's lateral acceleration
-    // is its sliding rear tire's. It holds no slower than its least lateral force allows.
+    // A drift is planned on the tires' sliding force at the planned utilization, a steady drift's lateral acceleration
+    // being its sliding rear tire's, `entryOver` faster: it comes in hot. It holds no slower than its least lateral
+    // force allows.
     if (drift !== null) {
       cornering.drifts[i] =
         Math.min(
@@ -523,7 +524,7 @@ function readCornering(driver: PlannedDriver, planned: number, ws: Workspace, co
             ws.verticals[i]!,
             grip,
             ws.rollings[i]!,
-            planned * drift.slidingRatio,
+            planned * drift.slidingRatio * DRIFT_DRIVER.entryOver,
           ),
         ) ** 2;
       cornering.leastDrifts[i] = leastDriftSpeed(drift, curvature, grip) ** 2;
