@@ -21,13 +21,13 @@
   "sound": "NISSAN_300ZX_TURBO_1984",
   "metadata": {
     "manufacturer": "Nissan",
-    "model": "300ZX Turbo",
+    "model": "300ZX Turbo DRIFT SPEC",
     "period": "1984",
     "mobileLabel": "Z31",
     "engine": "V6T",
     "engineKind": "4-stroke",
     "identifier": { "officialLabel": "Z31", "shortLabel": "Z31" },
-    "selectedSpecification": ["VG30ET 3.0 L", "5MT", "DRIFT TUNED"],
+    "selectedSpecification": ["VG30ET 3.0 L", "5MT"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }
 }

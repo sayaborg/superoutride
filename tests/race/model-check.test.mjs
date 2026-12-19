@@ -130,7 +130,7 @@ for (const [id, entry] of checked) {
 
   test(`${id}: at utilization 1 the plan corners at the model's lateral limit itself`, () => {
     // Most of a 100 m circle, read from its start at the model's cornering speed at full utilization; the grip style's
-    // plan, which a DRIFT TUNED vehicle's own drift style replaces with its drift speed.
+    // plan, which a DRIFT SPEC vehicle's own drift style replaces with its drift speed.
     const world = flatWorld({ kind: 'arc', radius: RADIUS, turn: 1.5 * Math.PI });
     const limit = limits.corneringSpeed(1 / RADIUS, 0, 0, 1, 0, 1);
     const driver = compilePlannedDriver(model, limits, 1, Infinity, true, 'grip');

@@ -123,7 +123,7 @@ Research access date: 2026-10-23 (Asia/Tokyo). These are standard road motorcycl
 
 Honda's manual identifies the SC01 frame and the engine-number location, but the engine stamp prefix is not legible in the consulted photograph. GS110X is retained as the user-specified Suzuki frame series, not relabelled as a verified engine prefix. Neither unknown stamp is invented in runtime metadata.
 
-Both use a fixed comparison load of 75 kg rider, 5 kg clothing/helmet/equipment, and 10 L gasoline at an assumed 0.75 kg/L. Fuel consumption is not simulated. The selected stock palette is accompanied by GAME RED, GAME BLUE and GAME BLACK. Those three are game recolors, without historical paint codes. Honda's alternate NH104MU silver entry is not the selected baseline. Later Katana Bright Silver Metallic 13L evidence is not sufficient to claim that code for the selected 1982 UK vehicle.
+Both use a fixed comparison load of 75 kg rider, 5 kg clothing/helmet/equipment, and 10 L gasoline at an assumed 0.75 kg/L. Fuel consumption is not simulated. The selected stock palette is accompanied by RED, BLUE and BLACK. Those three are game recolors, without historical paint codes. Honda's alternate NH104MU silver entry is not the selected baseline. Later Katana Bright Silver Metallic 13L evidence is not sufficient to claim that code for the selected 1982 UK vehicle.
 
 ### Read sources and their applicability
 

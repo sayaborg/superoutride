@@ -20,13 +20,13 @@
   "sound": "TOYOTA_SUPRA_TURBO_1987",
   "metadata": {
     "manufacturer": "Toyota",
-    "model": "Supra Turbo",
+    "model": "Supra Turbo DRIFT SPEC",
     "period": "1987",
     "mobileLabel": "A70",
     "engine": "I6T",
     "engineKind": "4-stroke",
     "identifier": { "officialLabel": "A70", "shortLabel": "A70" },
-    "selectedSpecification": ["7M-GTE 3.0 L", "5MT", "DRIFT TUNED"],
+    "selectedSpecification": ["7M-GTE 3.0 L", "5MT"],
     "physicsAnchor": { "modelYear": "1987", "market": "US" }
   }
 }

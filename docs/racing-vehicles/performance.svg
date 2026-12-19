@@ -5058,7 +5058,7 @@ z
     <use xlink:href="#DejaVuSans-63" transform="translate(2642.130859 0)"/>
     <use xlink:href="#DejaVuSans-73" transform="translate(2697.111328 0)"/>
    </g>
-   <!-- Lotus 79 SPECIAL: 2 forward gears, 349.780 km/h at 240 s; no downforce / wind / draft -->
+   <!-- Lotus 79 ARCADE SPEC: 2 forward gears, 349.780 km/h at 240 s; no downforce / wind / draft -->
    <g transform="translate(164.232812 29.31499) scale(0.14 -0.14)">
     <use xlink:href="#DejaVuSans-4c"/>
     <use xlink:href="#DejaVuSans-6f" transform="translate(53.962891 0)"/>

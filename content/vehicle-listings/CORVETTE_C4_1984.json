@@ -28,7 +28,7 @@
     "engine": "V8",
     "engineKind": "4-stroke",
     "identifier": { "officialLabel": "C4 / 1YY07", "shortLabel": "C4" },
-    "selectedSpecification": ["L83", "4+3: base 4 + 4th OD"],
+    "selectedSpecification": ["L83", "4+3 manual"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }
 }

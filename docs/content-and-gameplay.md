@@ -1241,9 +1241,9 @@ ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an AR
 is updated. An ARCADE TRIBUTE class is titled with its course's official name (POLE POSITION II FUJI; K, 2026-11-11:
 names are written in full). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
 SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35,
-without rank limits. Its field is the original's eight, every car the McLaren M23 PP SPEC (K, 2026-11-16): seven
+without rank limits. Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
-WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 PP SPECs at 2.4 to 4.6 a kilometre by course (Stage LW-2), driving their lanes at up to 150 km/h and
+WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 2.4 to 4.6 a kilometre by course (Stage LW-2), driving their lanes at up to 150 km/h and
 slowing for the corners as every driver does. Until POLE POSITION II's product courses are made, its classes run the
 original courses ([Words](NEXT.md#words)). Its title track is K's recording. The density and
 the margin are provisional, to be set by driving it.
@@ -1316,7 +1316,7 @@ player in main, and the rules of a chasing car are not designed. The F40's refer
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
 USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
 eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
-traffic LOTUS 79 SPECIALs of `path: line`, at 2.1 to 7.3 a kilometre by course (Stage LW-2) and up to 150 km/h
+traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 7.3 a kilometre by course (Stage LW-2) and up to 150 km/h
 (provisional).
 
 ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
@@ -1660,8 +1660,8 @@ driver (`src/race/planned-driver.ts`): it plans its speed with its vehicle's lim
 ([Vehicle limits and planned control](#vehicle-limits-and-planned-control)) and drives by the planned control. A driver
 is its vehicle's model and limits, a utilization, a speed cap, whether it passes and its driving style, grip or drift;
 the utilization may change from one step to the next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift
-style ([Drift style](#drift-style)) on a DRIFT TUNED vehicle, the one whose tire's force falls past its peak (a sliding
-ratio below 1), and the grip style on every other, so a drift driver drives only DRIFT TUNED vehicles and a grip driver
+style ([Drift style](#drift-style)) on a DRIFT SPEC vehicle, the one whose tire's force falls past its peak (a sliding
+ratio below 1), and the grip style on every other, so a drift driver drives only DRIFT SPEC vehicles and a grip driver
 none (K, 2026-12-02). DRIFT EVALUATION ([Development](development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
 `PLANNED_DRIVER.steering`: the centre reference with full input reaching the front tire's whole lateral force bound
 (CENTER, 100 %). It also drives with wheel slip protection on both sides (TCS and MSR, and ABS), whatever its vehicle's
@@ -1831,7 +1831,7 @@ without a vehicle ahead and meets no other vehicle.
 #### Drift style
 
 A drift driver drifts the corners it can drift and grips elsewhere (`src/race/drift-driving.ts`, its values
-`DRIFT_DRIVER`). It drives only DRIFT TUNED vehicles, and the grip style drives none of them (K, 2026-12-02); no
+`DRIFT_DRIVER`). It drives only DRIFT SPEC vehicles, and the grip style drives none of them (K, 2026-12-02); no
 reference time or measured product reads it (K, 2026-12-19). It steers by its own rule, `DRIFT_DRIVER.steering`: the
 front reference with full input reaching 95 % of the front tire's lateral bound (FRONT, 95 %), so no input aligns the
 front wheels with their own travel and the input is the front tire's share of its bound. It drives with ABS but without
@@ -1879,7 +1879,7 @@ Elsewhere it drives the grip input under its own spin control: the throttle's ca
 wheels spin past 0.12 of slip and recovers at 2 per second, and away from a drifted corner the steering damps the
 sideslip's rate. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
 
-One lap at utilization 0.75 (2026-12-19): TSUKUBA, A70 and Z31 DRIFT TUNED, about 100 m drifted past 15° of sideslip,
+One lap at utilization 0.75 (2026-12-19): TSUKUBA, A70 and Z31 DRIFT SPEC, about 100 m drifted past 15° of sideslip,
 no spin, at most 1.0 m from the line; OUTRUN TRIAL A, about 1,350 to 1,800 m drifted, mostly in third gear around
 110 km/h, no spin, at most 2 m from the line. Before the handbrake the drive alone did not spin the rear wheels loose in
 third gear, the load it moves onto the rear raising their grip, and OUTRUN TRIAL A drifted 386 m (A70). A lap takes about
@@ -2163,7 +2163,7 @@ whose place is occupied, waits: the vehicle does not recover that step, and the 
 A vehicle listing may add `contactResponse: "explode"` (an optional addition to listing version 5). With the field
 absent, contacts keep their existing physical response. Only this authored policy enables the game sequence;
 vehicle identifiers do not choose it. It applies equally to the player, rivals and traffic. Two listings give it, the
-LOTUS 79 SPECIAL's and the McLaren M23 PP SPEC's ([Racing vehicles](racing-vehicles.md)); both have two gears, which
+LOTUS 79 ARCADE SPEC's and the McLaren M23 ARCADE SPEC's ([Racing vehicles](racing-vehicles.md)); both have two gears, which
 the M23's listing names `L` and `H` (`gearNames`,
 [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)), so the HUD shows its gear by that
 letter.

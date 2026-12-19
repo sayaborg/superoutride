@@ -9,9 +9,9 @@
     "steeringPicture": "top-bridge",
     "colorNames": {
       "stock": "SILVER",
-      "red": "GAME RED",
-      "blue": "GAME BLUE",
-      "black": "GAME BLACK"
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
     }
   },
   "sound": "GSX1100SZ",

@@ -12,14 +12,14 @@
   "sound": "LOTUS_79_SPECIAL",
   "metadata": {
     "manufacturer": "Lotus",
-    "model": "79 SPECIAL",
+    "model": "79 ARCADE SPEC",
     "period": "1978",
     "mobileLabel": "Type 79",
     "engine": "V8",
     "engineKind": "4-stroke",
     "identifier": { "officialLabel": "Type 79", "shortLabel": "Type 79" },
-    "selectedSpecification": ["Andretti #5", "Dutch GP base", "PROVISIONAL", "2-SPEED", "CONTACT EXPLOSION"],
-    "physicsAnchor": { "modelYear": "1978", "market": "Dutch GP base" }
+    "selectedSpecification": ["Andretti #5", "Dutch GP setup", "PROVISIONAL", "2-SPEED", "EXPLODES ON CONTACT"],
+    "physicsAnchor": { "modelYear": "1978", "market": "Dutch GP setup" }
   },
   "contactResponse": "explode"
 }

@@ -372,7 +372,7 @@ count. Point 1 was 235 N m at 2,000 rpm and point 2 500 N m at 5,000 rpm, both e
 ### Representation within the current model
 
 - G and the five road gears are six forward gears like any car's; the listing names them `G`, `1` to `5`
-  (`gearNames`), which the HUD's gear digit, the card's GEARS and DRIVETRAIN show, as they show the M23 PP SPEC's `L`
+  (`gearNames`), which the HUD's gear digit, the card's GEARS and DRIVETRAIN show, as they show the M23 ARCADE SPEC's `L`
   and `H`. Launch and the automatic shifts start in G and treat it as any first gear.
 - The torque curve is the steady full-throttle envelope of five points, as every car's. The second turbocharger's
   onset, boost and its lag, PSK's varying split (the front share stays a fixed 0.4) and the ride-height control are

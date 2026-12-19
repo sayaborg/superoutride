@@ -27,7 +27,8 @@
       "shortLabel": "1FK"
     },
     "selectedSpecification": [
-      "5-SPEED SHAFT",
+      "5-SPEED",
+      "SHAFT DRIVE",
       "V-BOOST"
     ],
     "physicsAnchor": {

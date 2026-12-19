@@ -149,7 +149,7 @@ export interface DriverTerms {
 export type DrivingStyle = 'grip' | 'drift';
 
 /**
- * The style a vehicle is driven in: `drift` for a DRIFT TUNED vehicle, the one whose tire's force falls past its peak
+ * The style a vehicle is driven in: `drift` for a DRIFT SPEC vehicle, the one whose tire's force falls past its peak
  * (a sliding ratio below 1), which a grip driver cannot catch; `grip` for every other. A drift driver drives only DRIFT
  * TUNED vehicles and a grip driver none (K, 2026-12-02).
  */
