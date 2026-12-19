@@ -231,9 +231,13 @@ export function layOnGround(
     out.forwardZ = Math.cos(sprite.shadow.yaw);
     out.texelsPerMeter = body ? BODY_SHADOW_TEXELS_PER_METER : SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level;
     out.along = body ? 1 / BODY_SHADOW_TEXELS_PER_METER : GROUND_ROW_METERS_PER_TEXEL * 2 ** level;
-    // It may lie on any ground row: where it meets one, each of its pixels is found in the world.
-    out.sNear = -Infinity;
-    out.sFar = Infinity;
+    // It lies on its own road: the ground rows within its reach of its base point's station, the farthest of its
+    // corners from its base point, and on each, its pixels are found in the world.
+    const across = Math.max(out.u, frame.width - out.u) / out.texelsPerMeter,
+      along = Math.max(out.v, frame.height - out.v) * out.along,
+      reach = Math.hypot(across, along);
+    out.sNear = sprite.shadow.s - reach;
+    out.sFar = sprite.shadow.s + reach;
     shadows.push(out);
     return used + 1;
   }

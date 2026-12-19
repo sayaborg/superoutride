@@ -422,3 +422,43 @@ test("up a slope, over a crest and through a valley, a far body's shadow on the 
     }
   }
 });
+
+test("a body's shadow lies on its own road alone: the road crossing beneath it, 200 m along, takes none", () => {
+  // The road's stations 200 m apart lie at one point of the plan: the lower road passes beneath the upper one there.
+  const toWorld = (s, l, out) => road.coordinates.toWorld(((s % 200) + 200) % 200, l, out);
+  const row = (s) => {
+    const left = toWorld(s, -1, {}),
+      right = toWorld(s, 1, {});
+    return {
+      s,
+      y: 0,
+      xGroundL: 140,
+      xGroundR: 180,
+      worldX: (left.x + right.x) / 2,
+      worldZ: (left.z + right.z) / 2,
+      acrossX: (right.x - left.x) / 2,
+      acrossZ: (right.z - left.z) / 2,
+    };
+  };
+  const set = drawnShadow();
+  const asset = {
+    name: 'body',
+    levels: [{ ...set, paletteRgb555: [0, 1], shadow: null }],
+    bodyShadow: bodyShadow(set),
+  };
+  const s0 = 50,
+    base = toWorld(s0, 0, {});
+  const shadows = [];
+  layOnGround({ sRender: s0, x: base.x, z: base.z, asset, shadow: { s: s0, l: 0, yaw: HEADING } }, [], shadows, [], 0);
+  const [shadow] = shadows;
+  const shaded = (s) =>
+    s >= shadow.sNear && s <= shadow.sFar && groundShadowSpans(row(s), shadows, 320, [], 1).length > 0;
+  let upper = 0,
+    lower = 0;
+  for (let d = -6; d <= 6; d += 0.05) {
+    if (shaded(s0 + d)) upper++;
+    if (shaded(s0 + 200 + d)) lower++;
+  }
+  assert.ok(upper > 0);
+  assert.equal(lower, 0);
+});
