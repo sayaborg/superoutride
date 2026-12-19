@@ -1837,7 +1837,8 @@ front reference with full input reaching 95 % of the front tire's lateral bound 
 front wheels with their own travel and the input is the front tire's share of its bound. It drives with ABS but without
 TCS and MSR (`DRIFT_DRIVER.wheelSlip`), so its driven wheels can spin, and controls their spin itself. Its other values
 follow from its vehicle's model (`compileDriftDriving`): for every gear, the speeds it drifts in (above the lower gear's
-rolling speed at the engine's peak power, 0 for first gear, up to its own) and its band speed, its rolling speed midway
+rolling speed at the engine's peak torque, 0 for first gear, up to its own, so that its spinning wheels have the engine
+speed from there to the band) and its band speed, its rolling speed midway
 between the engine's peak power and its redline; the least lateral force a steady drift holds, the rear tire's sliding
 force less the front tire's most countersteer, both at their static loads; and the engine speeds between which its
 throttle closes.
@@ -1849,7 +1850,9 @@ that a steady drift holds there below the fastest gear's top. The driver drifts 
 within the fastest gear's top, reaches the least speed a steady drift holds at its tightest segment, and whose grade's
 pull at that speed is no more than the drag and rolling resistance, where a drift driving its rear wheels holds its
 speed; the corner it drifts now stays drifted to its end. Over a drifted corner the plan's cornering speed is the drift
-speed, no faster than the corner's slowest drift up to that segment, in the gear the automatic keeps at that speed.
+speed, no faster than the corner's slowest drift up to that segment, in the gear that drifts at that speed: often above the
+gear the automatic keeps there, so it holds that gear, once reached, through the braking before the corner, below the
+redline.
 
 A drift starts where the plan drifts the corner `lookSeconds` (0.35 s, at least 4 m) ahead, once the automatic has
 selected the corner's gear and the speed is within `enterOver` (1.08) of that curvature's drift speed and of the plan's
@@ -1876,12 +1879,14 @@ least speed ahead; or once the vehicle already slides past `startAngle` (12°). 
   6° after 1.2 s until that corner ends.
 
 Elsewhere it drives the grip input under its own spin control: the throttle's cap falls at 4 per second while the rear
-wheels spin past 0.12 of slip and recovers at 2 per second, and away from a drifted corner the steering damps the
-sideslip's rate. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
+wheels spin past 0.12 of slip and recovers at 2 per second, and the steering damps the sideslip's rate. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
 
-One lap at utilization 0.75 (2026-12-19): TSUKUBA, A70 and Z31 DRIFT SPEC, about 100 m drifted past 15° of sideslip,
-no spin, at most 1.0 m from the line; OUTRUN TRIAL A, about 1,350 to 1,800 m drifted, mostly in third gear around
-110 km/h, no spin, at most 2 m from the line. Before the handbrake the drive alone did not spin the rear wheels loose in
+One lap at utilization 0.75 (2026-12-19): TSUKUBA, A70, Z31 and FC3S DRIFT SPEC, about 270 to 320 m drifted past 15°
+of sideslip, mostly in second gear, at most 50° to 57°, no spin, at most 1.2 m from the line; OUTRUN TRIAL A, about 440
+to 1,900 m drifted, mostly in third gear around 110 km/h, no spin, at most 1.3 m from the line. While a gear's drift
+ran up to the engine's peak power, TSUKUBA's hairpins drifted in first gear at the top of its engine speeds: the
+spinning rear wheels met the redline at once, and the angle fell back within a second (about 100 m drifted, at most
+27°). Before the handbrake the drive alone did not spin the rear wheels loose in
 third gear, the load it moves onto the rear raising their grip, and OUTRUN TRIAL A drifted 386 m (A70). A lap takes about
 15 % longer than the grip style's (TSUKUBA 90 s against 77 s, OUTRUN TRIAL A 722 s against 627 s), which K accepts
 (K, 2026-12-19).

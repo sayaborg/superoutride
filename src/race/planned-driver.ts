@@ -559,7 +559,7 @@ function cellAcceleration(limits: VehicleLimits, ws: Workspace, i: number, v: nu
  * least speed a steady drift holds at the corner's tightest, and where the grade's pull at that speed is no more than
  * the drag and rolling resistance, so that a drift driving its rear wheels holds its speed there; the corner it drifts
  * now stays drifted past its slowest drift, which the plan has left behind. Over a drifted corner it plans each
- * segment's drift speed, and no faster than the corner's speed up to its slowest drift, in the gear the automatic keeps
+ * segment's drift speed, and no faster than the corner's speed up to its slowest drift, in the gear that drifts
  * at that speed.
  */
 function readCorners(driver: PlannedDriver, ws: Workspace, cornering: Cornering) {
