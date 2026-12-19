@@ -621,19 +621,24 @@ full width instead; a run and the attract demo read it when they are assembled.
 ### Pictures on the road
 
 A picture on the road lays its lying parts on the road as its ground (K, 2026-12-18): its rows below its base point, every
-row of an image that all lies, and its shadow. On the ruler the camera reads the road by (station s, lateral l to the
-right looking toward greater s), a picture at (s₀, l₀) with its base point at texel-centre coordinates (u₀, v₀) of its
-image lays its texel (u, v) on the road point
+row of an image that all lies, and its shadow. What the [Picture contract](image-assets.md#picture-contract)'s camera
+drew lies where that camera saw it (Stage WR-3, the one rule): the camera of size `k`, `D_k = 6·2^k` m behind and
+`H` = 2 m above the base point at focal length `f` = 240 px (`PICTURE_CAMERA`), drew the road at depth `z` from it
+`f·H/z − f·H/D_k` rows below the base point's row (`pictureRowsAt`). On the ruler the camera reads the road by
+(station s, lateral l to the right looking toward greater s), a picture at (s₀, l₀) with its base point at texel-centre
+coordinates (u₀, v₀) of its image lays its texel (u, v) on the road point
 
-    (s₀ − 3 (v − v₀) / 40, l₀ + (u − u₀) / 40)
+    z(v) = f·H / (f·H/D_k + v − v₀),    (s₀ + z(v) − D_k,  l₀ + (u − u₀)·z(v)/f)
 
-a texel 1/40 m across and 3/40 m along the road (`GROUND_ROW_METERS_PER_TEXEL`), `D_cam / H` times its height as the
-[Picture contract](image-assets.md#picture-contract)'s camera, 6 m behind and 2 m above, drew the ground: at `D_cam`
-from the camera, turned 0 on a level straight road, a lying row is where its picture drew it, and drawn as ground it is
-`6/d` times as long at depth `d`, farther thinner and nearer longer. An image that all lies keeps its base point where
-it is in it, its rows above it lying beyond the base point and those below in front, so at `D_cam` it lies where its
-original drew it. Its shadow lies alike, its frame's ground line (u_g, v_g) at the base point raised by the light
-([Board shadows](#board-shadows)): texel (u, v) on
+a texel `z/f` m across, row by row along the road, and rows at or above that camera's horizon lay nothing. At `D_k` from
+the camera, turned 0 on a level straight road, every lying row is exactly where its picture drew it; elsewhere it lies
+where that ground does, farther thinner and nearer longer. An image that all lies keeps its base point where it is in
+it, its rows above it lying beyond the base point and those below in front. A course image is size 0, 6 m. A tread's
+shape on the ground is its lying texels laid the same way (`compileCourseTreads`).
+
+A shadow the game casts from a board ([Board shadows](#board-shadows)) is not the picture camera's: it lies on the
+road's own grid, a texel 1/40 m across and 3/40 m along the road (`GROUND_ROW_METERS_PER_TEXEL`, `D_cam / H` times its
+width), linearly, its frame's ground line (u_g, v_g) at the base point raised by the light: texel (u, v) on
 
     (s₀ + raise·B + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e),  B = cos(a)·cot(e)
 
@@ -694,12 +699,10 @@ lying on it there. A vehicle's and a moving or knocked object's light falls stra
 base point whatever its height, in the air too; a fixed object's is moved by the board light.
 
 A shadow lies at the size its picture is drawn at in the frame (`spriteSizeAt` at its base point's depth; the size of a
-picture behind the camera is its full size), as the [Picture contract](image-assets.md#picture-contract)'s camera drew
-that size, `D_k = 6·2^k` m behind and `H` = 2 m above its base point: a texel of size `k` is `w_k = 2^k / 40` m across
-and `L_k = (D_k / H)·w_k = 3·4^k / 40` m along the road. Its texel (u, v) lies at `(s₀ + (v_g − v)·L_k, l₀ + (u − u_g)·w_k)`,
-`(u_g, v_g)` the frame's base point. At `D_k` from the camera on a level straight road its base row and edges are where
-its picture puts them; nearer it is longer and wider and farther thinner, as the ground is, and it lies over a crest or
-a valley as the road does. A course image has its full size alone, `k` = 0.
+picture behind the camera is its full size). A shadow drawn with its picture, a vehicle's, lies where the picture
+camera of that size saw it ([Pictures on the road](#pictures-on-the-road)): at `D_k` from the camera on a level
+straight road every row of it is where its picture puts it, and elsewhere it lies over a crest or a valley as the road
+does. A board's shadow, cast by the game, lies on the road's grid. A course image has its full size alone, `k` = 0.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
 operation) as it writes them; transparent ground writes nothing and so stays undarkened.

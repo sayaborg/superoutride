@@ -516,8 +516,8 @@ the constructs and builds private numeric fields; these are not image assets or 
 Every picture is drawn at its base point ([Architecture](architecture.md#sprites-and-painter)): a vehicle's position
 seen from above at its body's underside, an object's placement at its height. Its anchor is that point. Every picture
 folds at its anchor: what lies above stands at the anchor's depth, what lies below lies on the ground in front of the
-anchor. A picture on the road lays it on the road, each texel row 3/40 m along it, as the original's camera, 6 m behind
-and 2 m above, drew the ground ([Pictures on the road](architecture.md#pictures-on-the-road)); any other picture lays it
+anchor. A picture on the road lays it on the road where this contract's camera, 6 m behind and 2 m above for the full
+size, saw it ([Pictures on the road](architecture.md#pictures-on-the-road)); any other picture lays it
 on the ground nearer than the anchor as far as that ground faces the camera. A course image carrying `lies` all lies on
 the road about its anchor. A course image stands on its bottom edge unless it carries its anchor's height. A course image has its full size alone, 40 texels per metre at the base point. A vehicle's
 pictures come in sizes; size `k` (`k = 0` full size) is drawn at `40 / 2^k` texels per metre at the base point, and the

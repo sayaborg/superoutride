@@ -112,15 +112,15 @@ function laid(sprite, view) {
   return { painted, darkened };
 }
 // Whether road point `p` lies on the texels from (u, v), 8 × 24 of them, of a frame whose base point (u₀ + 0.5,
-// v₀ + 0.5), counted from its corner, is at station `s0` and lateral `l0`: a texel 1/40 m across and
-// GROUND_ROW_METERS_PER_TEXEL down the road, rows farther up.
-const on = (p, u, v, u0, v0, s0, l0) => {
-  const across = l0 + (u - u0 - 0.5) / 40,
-    far = s0 - (v - v0 - 0.5) * GROUND_ROW_METERS_PER_TEXEL;
-  const e = 1e-9;
-  return (
-    p.l >= across - e && p.l < across + 8 / 40 + e && p.s <= far + e && p.s > far - 24 * GROUND_ROW_METERS_PER_TEXEL - e
-  );
+// v₀ + 0.5), counted from its corner, is at station `s0` and lateral `l0`: as the picture camera, 6 m behind and 2 m
+// above the base point at 240 px, saw them, or for a shadow the game casts (`cast`) on the road's grid, a texel 1/40 m
+// across and GROUND_ROW_METERS_PER_TEXEL along the road.
+const on = (p, u, v, u0, v0, s0, l0, cast = false) => {
+  const z = cast ? 6 : p.s - s0 + 6;
+  const row = cast ? v0 + 0.5 + (s0 - p.s) / GROUND_ROW_METERS_PER_TEXEL : v0 + 0.5 + 480 / z - 80,
+    column = u0 + 0.5 + ((p.l - l0) * 240) / z;
+  const e = 1e-6;
+  return z > 0 && column >= u - e && column <= u + 8 + e && row >= v - e && row <= v + 24 + e;
 };
 
 const CAMERAS = [];
@@ -153,11 +153,11 @@ test("a picture's rows below its base point and an image that all lies stay wher
   }
 });
 
-test('a shadow stays where it lies on the road, moved by the light as far as its picture is raised', () => {
+test("a shadow the game casts stays where it lies on the road's grid, moved by the light as far as its picture is raised", () => {
   const S0 = 112,
     L0 = -1.5;
   // The shadow frame's base point on its bottom edge.
-  const shadow = frame(block(6, 20), HEIGHT - 0.5);
+  const shadow = { ...frame(block(6, 20), HEIGHT - 0.5), cast: true };
   for (const raise of [0, 1.5]) {
     // The light's shift from its two angles: across sin(a)·cot(e), along the road cos(a)·cot(e).
     const [a, e] = [BOARD_SHADOW_LIGHT.azimuth, BOARD_SHADOW_LIGHT.elevation].map((d) => (d * Math.PI) / 180);
@@ -168,18 +168,19 @@ test('a shadow stays where it lies on the road, moved by the light as far as its
       const { darkened } = laid(sprite, camera(s, l, theta));
       assert.ok(darkened.length > 0);
       for (const p of darkened)
-        assert.ok(on(p, 6, 20, (WIDTH - 1) / 2, HEIGHT - 0.5, S0 + along, L0 + across), `${raise} ${s} ${theta}`);
+        assert.ok(on(p, 6, 20, (WIDTH - 1) / 2, HEIGHT - 0.5, S0 + along, L0 + across, true), `${raise} ${s} ${theta}`);
     }
   }
 });
 
-test("at the player's depth, turned 0 on a level straight road, a lying part's rows are where its picture draws them", () => {
-  // Each row its own color, every texel opaque.
+test("at the picture camera's place, 6 m behind and 2 m above on a level straight road, a lying part's rows are where its picture draws them", () => {
+  // Each row its own color, every texel opaque; its base point off a texel's edge, where the two ways of reckoning a
+  // pixel's texel could round apart.
   const asset = {
     name: 'rows',
     levels: [
       {
-        ...frame(() => true),
+        ...frame(() => true, HEIGHT / 2 - 0.3),
         pattern: new IndexedPattern(
           WIDTH,
           HEIGHT,
@@ -201,15 +202,17 @@ test("at the player's depth, turned 0 on a level straight road, a lying part's r
   const pictures = [];
   layOnGround({ sRender: 100, l: 0, asset, shadow: null }, pictures, [], [], 0);
   for (const line of lines(view)) paintGroundPictures(ground, line, pictures, [], 1);
-  // The first rows below the anchor's, as the picture draws them and as they lie on the road, at its middle column;
-  // farther down the road's rows lengthen the nearer ground, 6/d times.
-  const column = Math.round(anchor.x);
-  for (let y = Math.floor(anchor.y) + 1; y < Math.floor(anchor.y) + 5; y++) {
-    const a = board.pixels[y * 320 + column],
-      b = ground.pixels[y * 320 + column];
-    // One row's color, or its neighbour's where the two rows' edges round apart.
-    assert.ok(a === b || Math.abs(a - b) === 1 || Math.abs(a - b) === 14, `row ${y}: ${a} ${b}`);
+  // Every row below the anchor's, as the picture draws them and as they lie on the road: the picture camera's.
+  let rows = 0;
+  for (let y = Math.floor(anchor.y) + 1; y < 240; y++) {
+    assert.deepEqual(
+      ground.pixels.subarray(y * 320, y * 320 + 320),
+      board.pixels.subarray(y * 320, y * 320 + 320),
+      `row ${y}`,
+    );
+    if (board.pixels.subarray(y * 320, y * 320 + 320).some((p) => p !== 0)) rows++;
   }
+  assert.ok(rows >= 25, `${rows} rows`);
 });
 
 test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right and 0.71 m along the road', () => {
@@ -219,18 +222,25 @@ test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right 
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.up - c / 3) < 1e-12);
 });
 
-test("a vehicle's shadow lies on the road at its size's own depth: at 6, 12 and 24 m its base row and edges are where its picture puts them", () => {
-  // A 1.6 m by 4 m shadow drawn by the picture camera at each size k: 40 / 2^k texels a metre across, its length seen
-  // from 6·2^k m behind and 2 m above.
+test("a shadow the picture camera drew lies where that camera saw it: at 6, 12 and 24 m, its size's own camera, every row is where its picture puts it", () => {
+  // A shadow narrowing to its far end, drawn at each size k, 40 / 2^k texels a metre.
   const levels = [0, 1, 2].map((k) => {
     const width = 64 / 2 ** k,
-      height = Math.max(1, Math.round(4 * (2 / (6 * 2 ** k)) * (40 / 2 ** k)));
+      height = 48 / 2 ** k;
     const shadow = {
       width,
       height,
       anchorX: (width - 1) / 2,
       anchorY: height - 0.5,
-      pattern: new IndexedPattern(width, height, new Array(width * height).fill(1)),
+      pattern: new IndexedPattern(
+        width,
+        height,
+        Array.from({ length: width * height }, (_, i) => {
+          const x = i % width,
+            y = Math.floor(i / width);
+          return Math.abs(x + 0.5 - width / 2) < (width / 2) * (0.4 + (0.6 * y) / height) ? 1 : 0;
+        }),
+      ),
     };
     return { ...frame(() => false), paletteRgb555: [0, 0x7c00], shadow };
   });
@@ -241,17 +251,26 @@ test("a vehicle's shadow lies on the road at its size's own depth: at 6, 12 and 
       s0 = view.s + d;
     const shadows = [];
     layOnGround({ sRender: s0, asset, shadow: { s: s0, l: 0 } }, [], shadows, [], 0, k);
-    // Where the shadow placed on screen at the picture's size drew its bottom row: its anchor at the road's point.
-    const anchorY = 120 + (240 * 2) / d,
-      bottom = Math.ceil(anchorY - 0.5) - 1;
-    const rows = new Map();
+    // The shadow as its picture puts it on screen, standing at its size's scale with its base point at the road's point.
+    const base = road.coordinates.toWorld(s0, 0, {});
+    const anchor = pseudoProject({ x: base.x, y: 0, z: base.z, s: s0 }, view);
+    const standing = new SoftwareSurface(320, 240);
+    standing.clear(0);
+    const shadowAsset = {
+      name: 'shadow',
+      levels: levels.map((level) => ({ ...level.shadow, paletteRgb555: [0, 1], shadow: null })),
+    };
+    drawScaledSprite(standing, shadowAsset, anchor.x, anchor.y, anchor.scale);
+    let rows = 0;
     for (const line of lines(view)) {
       const spans = groundShadowSpans(line, shadows, 320, [], 1);
-      if (spans.length) rows.set(line.y, spans);
+      const drawn = [];
+      for (let x = 0; x < 320; x++)
+        if (standing.pixels[line.y * 320 + x] === 1 && (x === 0 || standing.pixels[line.y * 320 + x - 1] !== 1))
+          drawn.push(x, x + standing.pixels.subarray(line.y * 320 + x).findIndex((p) => p !== 1));
+      assert.deepEqual(spans, drawn, `size ${k}, row ${line.y}`);
+      if (spans.length) rows++;
     }
-    assert.equal(Math.max(...rows.keys()), bottom, `size ${k}`);
-    const [left, right] = rows.get(bottom);
-    const width = levels[k].shadow.width;
-    assert.ok(Math.abs(left - (160 - width / 2)) <= 1 && Math.abs(right - (160 + width / 2)) <= 1, `size ${k}`);
+    assert.equal(rows, levels[k].shadow.height, `size ${k}`);
   }
 });
