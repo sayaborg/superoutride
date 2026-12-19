@@ -6,7 +6,7 @@ Each line is one area as it stands, with the document that owns it.
 
 - **Scene and runs.** One compiled graph scene serves TSUKUBA and the courses raised from the originals' ROMs with RACE,
   TIME ATTACK and FREE PLAY's classes. Without DEV, FREE PLAY offers the courses a series runs (TSUKUBA, and for now the
-  originals of the ARCADE TRIBUTE series delivered and RENDEZVOUS IN OUTRUN's roads); the other originals' courses, in no series, are DEV's
+  originals of the ARCADE TRIBUTE series delivered and RENDEZVOUS's roads); the other originals' courses, in no series, are DEV's
   ([Architecture](architecture.md), [Run setup](content-and-gameplay.md#run-setup)).
 - The [six racing vehicles](racing-vehicles.md) are catalog vehicles for FREE PLAY with provisional pictures and sound.
   The NSR500 of 1984 is K's SUPER HANG-ON machine ([Stage NSR](#stage-nsr--the-nsr500-of-1984-and-super-hang-ons-one-make)).
@@ -77,11 +77,11 @@ Each line is one area as it stands, with the document that owns it.
   in its fourth ([Stage F114](#stage-f114--the-gto-of-1984s-pictures)). The
   1986 Porsche 930 and 1984 Corvette C4 have replaced their 1989 versions; the unidentified box truck remains
   deferred. The ledger owns specification limits and validation.
-- **Product.** TSUKUBA, the first product course, is timed by TSUKUBA CLUBMAN, the first product series, with its
+- **Product.** TSUKUBA, the first product course, is timed by CLUBMAN, the first product series, with its
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
   ([Product courses](content-and-gameplay.md#product-courses),
   [Series documents](content-and-gameplay.md#series-documents)).
-- **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS IN OUTRUN's six, raised from its stages), SUPER
+- **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS's six, raised from its stages), SUPER
   HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s
   five, TOP SPEED's four, CONTINENTAL CIRCUS's eight, BIG RUN's six and CISCO HEAT's five courses are raised from the ROMs by the road
   data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
@@ -140,7 +140,7 @@ Each line is one area as it stands, with the document that owns it.
 
 Next PR: [Stage WR](#stage-wr--everything-by-the-one-straightened-world)'s WR-1 to WR-4 in review; [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check; [Stage TR](#stage-tr--treads-things-lying-on-the-ground-that-a-tire-treads)'s TR-2, then K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
-[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous-in-outrun)'s RV-5 measured again;
+[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
 [Stage 16](#stage-16--produce-product-courses).
@@ -706,7 +706,7 @@ driving and sound are unchanged.
   never on main) with the RX-7's recipe, in SILVER METALLIC, BLACK, GUARDS RED and GRAND PRIX WHITE
   ([Model solids](image-assets.md#model-solids)); the four views are gone, GOLF GTI 16V's four-view set
   byte-identical.
-- To look at in DEV: SELECT VEHICLE's four colors and their names, silver the default; TSUKUBA CLUBMAN's 911 CUP, its
+- To look at in DEV: SELECT VEHICLE's four colors and their names, silver the default; CLUBMAN's 911 CUP, its
   sixteen colors as before and the back of the car ahead; the six windows told from the matt black around them, the
   doors' windows and the mirrors; the back: the wing's black rim, the grey band, the brake lamps and their lighting, the
   bumper guards; the wheels' white rims and black centres; OUT RUN's traffic 911 and the four colors told apart far
@@ -1423,7 +1423,20 @@ solids](image-assets.md#model-solids)).
   opening, the pipes' diameter and every length; the three colors' base colors but the key's red and the colors' names
   (secondary sources).
 
-## Stage RV — RENDEZVOUS IN OUTRUN
+## Stage OS — The game's own series named by their way of playing
+
+K's decisions of 2026-12-19: the game's own series are one series a way of playing, a class is a set of rules, and its
+courses may be roads of several originals ([Product](product.md#the-games-own-series)). OS-1a renamed RENDEZVOUS,
+GHOST RIDERS, CLUBMAN and SIDEWAYS (IDs `rendezvous`, `ghost-riders`, `clubman`, `sideways`; their pictures
+renamed with them, unchanged). What remains:
+
+- OS-1b: GHOST RIDERS on TURBO OUTRUN's, OUTRUN's, TOP SPEED's and CHASE H.Q.'s roads, each with its original's lane
+  vehicles at 40 a kilometre; SIDEWAYS on POLE POSITION II's four circuits after TSUKUBA.
+- OS-1c: SUNDAY DRIVERS (DEV until its picture): OUTRUN's six roads, the player alone in a VOLKSWAGEN BEETLE, a NOVA or
+  an LTD COUNTRY SQUIRE, OUTRUN's lane traffic in DRIFT SPEC, timed as OUTRUN's.
+- Not in this stage: CANNONBALL (its sixteen cars are to be listed), the new series' pictures (K's).
+
+## Stage RV — RENDEZVOUS
 
 K's decisions of 2026-12-01, 2026-12-02 and 2026-12-07: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN
 OUTRUN as shown, in capitals) is an original series on OUTRUN's own roads, no ARCADE TRIBUTE, after the
@@ -1508,7 +1521,7 @@ K's decision of 2026-12-01: TURBO OUTRUN's US sports car driven hard on the raci
 ## Stage AP — Passing and braking in traffic
 
 K's observation of 2026-12-02: with traffic, rivals stay behind a slow vehicle and seldom pass it, cars and bikes
-alike (GHOST RIDERS IN TURBO OUTRUN, RENDEZVOUS IN OUTRUN), and traffic keeps its speed by braking in short, frequent
+alike (GHOST RIDERS, RENDEZVOUS), and traffic keeps its speed by braking in short, frequent
 touches (its brake lights flicker).
 
 - AP (measurement only, never main; branch `codex/ap-overtaking-brake-measure`): GHOST RIDERS `section-1` (16 bikes,
@@ -1630,7 +1643,7 @@ segment digits gain one character, the lower-case `o` (segments c, d, e and g), 
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 
 K's decision of 2026-12-01: an original series, not an ARCADE TRIBUTE, GHOST RIDERS in TURBO OUTRUN (provisional; its
-ID `ghost-riders-in-turbo-outrun`): sixteen road motorcycles race through very dense lane traffic on TURBO OUTRUN's four
+ID `ghost-riders`): sixteen road motorcycles race through very dense lane traffic on TURBO OUTRUN's four
 sections, as riders filter through the cars of an open road. Its name is an original title in the original it is set in.
 TURBO OUTRUN's roads and series are not touched.
 
@@ -1646,7 +1659,7 @@ TURBO OUTRUN's roads and series are not touched.
   documents](content-and-gameplay.md#series-documents), [Racing lines](content-and-gameplay.md#racing-lines)). Every
   series delivered is `own` but FREE PLAY, whose classes of any course timed nothing before either; no racing line,
   reference time or clock changes.
-- GR-2: the series `ghost-riders-in-turbo-outrun`, as [the product](product.md#the-games-own-series) and [its series
+- GR-2: the series `ghost-riders`, as [the product](product.md#the-games-own-series) and [its series
   paragraph](content-and-gameplay.md#series-documents) describe it (K, 2026-12-02: four bikes, four of each, the
   VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
   name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main; its four courses'
@@ -1826,7 +1839,7 @@ The stage's name, `MF`, is the auditor's; K has not decided it. What stays open,
   412 N m, taken for the earlier 930/60), the redline and the tallies' accuracy.
   Its pictures, first a four-view set (MF-6b), are now baked from K's model
   ([Stage P930](#stage-p930--the-911-turbo-33-of-1986s-pictures)); OUT RUN's and TURBO OUTRUN's traffic shows them.
-  MF-6c removed the 1989 car; TSUKUBA CLUBMAN's 911 CUP runs the 1986 car, its racing line and reference time on
+  MF-6c removed the 1989 car; CLUBMAN's 911 CUP runs the 1986 car, its racing line and reference time on
   TSUKUBA measured again. To check in a run: the 911 CUP's four gears, the rivals' pace and the pictures, and OUT RUN's
   traffic 911.
 - MF-7 takes the GTO for the 1984 European car (`FERRARI_GTO_1984`, its debut year; K's choice), its dimensions the
@@ -2146,7 +2159,7 @@ waiting item below.
 None starts before K decides:
 
 1. **Another original's products**, when K starts that original, made as K and the auditor then decide. OUTRUN's
-   six courses hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS IN OUTRUN's six), so
+   six courses hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS's six), so
    how stages are held is decided first; check whether TURBO OUTRUN and the others do the same. An original whose ROM
    extract the editor shows has its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
    An original's things at one distance are drawn in the order its conversion writes them, and the originals change
@@ -2473,7 +2486,7 @@ K's decisions for the stage:
   next: DRIFT SPEC vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
   (K, 2026-12-19); its use is play, a wink, with no score and no reference time (K, 2026-12-19).
 - DT-8a, for evaluating the drift style (K, 2026-12-19): a driver's style is its vehicle's, so every DRIFT SPEC
-  vehicle a planned driver drives (a rival, traffic, the standard driver) drifts. DRIFT IN TSUKUBA, a DEV series, puts
+  vehicle a planned driver drives (a rival, traffic, the standard driver) drifts. SIDEWAYS, a DEV series, puts
   eight DRIFT SPEC cars (FC3S, Z31 and A70) on TSUKUBA's grid for three laps without a clock; it borrows TSUKUBA's
   racing line. It is a test bench, not the series DT-8 decides.
 - Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
@@ -2530,7 +2543,7 @@ Requirements left from the second design audit, by when they are taken up:
 ## Stage 16 — Produce product courses
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
-experience and time margins on real devices. The first product series is TSUKUBA CLUBMAN: the TSUKUBA circuit and its
+experience and time margins on real devices. The first product series is CLUBMAN: the TSUKUBA circuit and its
 three classes ([Series](product.md#5-series)). ARCADE TRIBUTE's ten series follow, one at a time in the order K
 decides, and the game's own series after them (K, 2026-11-05; [Series](product.md#5-series)). The following production
 and authoring goals are collected from the topic specifications; their order within this stage is not yet scheduled.
@@ -2561,7 +2574,7 @@ Stage 14; the 17 effects are K's provisional two-operator FM recordings (Stage F
 replace them under the same names, with no code change ([Audio](audio.md#recordings-and-music-documents)):
 
 - Music (`content/music/`): `placeholder-one.m4a` and `placeholder-two.m4a`, each with its music document; the product
-  tracks bring their own names and documents. TSUKUBA CLUBMAN's title track is `placeholder-one` until K delivers one.
+  tracks bring their own names and documents. CLUBMAN's title track is `placeholder-one` until K delivers one.
   An ARCADE TRIBUTE series' title track is named by its series' ID. Those K has delivered are K's recordings, which
   stand in until the game's internal sound source plays the series' music (K, 2026-11-09); each other series the
   [front end selection](content-and-gameplay.md#front-end-selection-document) lists without a document yet has
@@ -2647,7 +2660,7 @@ Left by the stages that raised them, beside what follows:
 - Every original, K's plan (2026-12-03): shadows become one with the sprites' extraction looked at again: the
   originals' own (those in a picture and the shadow pictures an original draws apart) go, every shadow is made by one
   rule, and a sprite holds its thing alone. What flies or breaks when hit is [Stage MO](#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s. After that, every course's fork has a row of barriers across its road not taken's entrance;
-  RENDEZVOUS IN OUTRUN's rivals go into the road not taken (RV-3), so how they meet the barriers is K's to decide then.
+  RENDEZVOUS's rivals go into the road not taken (RV-3), so how they meet the barriers is K's to decide then.
 - Every original: what a vehicle passing over a lying picture shows, of the same kind as a movable object's knocked
   picture and never a material, is not decided (K, 2026-10-25): OUTRUN's drawings 1 (grass), 3 (sea and lakes) and 13
   (patches) set the road's surface effect for 12 frames while the car is on them, which draws a spray at the car and
@@ -2661,7 +2674,7 @@ Left by the stages that raised them, beside what follows:
   runs recover 0 to 5 times a road (none on A, B and E; measured again for Stage RS on main of 2026-12-03), and
   outrun-a's ends off the pavement past its GOAL, so its class has no clock until the driver is mended; then its
   product courses, its vehicles and the original's traffic. Its six roads run 18 of the map's 20 fork pieces (K,
-  2026-12-02; [its roads](outrun-road-data.md#outruns-roads)), and RENDEZVOUS IN OUTRUN's with them.
+  2026-12-02; [its roads](outrun-road-data.md#outruns-roads)), and RENDEZVOUS's with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture
@@ -2854,10 +2867,10 @@ and switching is a cut.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | References       | Exact editions/layout evidence, tolerances and remaster departures                                                                                                                                                                                                                                                                                                                       |
 | Series values    | Rank limits, ahead distances, pace ratios, laps, grid spacing, colors and margins per class (Stage 16 playtests)                                                                                                                                                                                                                                                                         |
-| Series values    | TSUKUBA CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                                                                                        |
+| Series values    | CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                                                                                                |
 | Rivals           | Whether one-make rivals' pace ratios are shuffled each run (today each slot keeps its own)                                                                                                                                                                                                                                                                                               |
 | Series content   | ARCADE TRIBUTE: each series' vehicles, field, traffic and clock, decided when it is produced, in the order K decides                                                                                                                                                                                                                                                                     |
-| Own series       | Decided after ARCADE TRIBUTE (K, 2026-11-05): SUPER OUTRIDE (to enjoy the roads and the vehicles), CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31), GRAND PRIX (circuit races, TSUKUBA CLUBMAN's kind) and the place of RALLY STAGE, an original game and not a tribute                                                                                                |
+| Own series       | One series a way of playing (K, 2026-12-19; [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing)). Candidates K has not taken: CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31) and RALLY STAGE, an original game and not a tribute                                                                                                                |
 | Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                                                                                                    |
 | Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                                                                                                    |
 | Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                                                                                                            |

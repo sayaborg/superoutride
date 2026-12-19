@@ -60,7 +60,7 @@ remain distinct. Runtime vehicle JSON is the sole numerical authority; the CSV i
 
 Catalog membership makes each bike selectable in FREE PLAY, whose rivals and traffic are then that bike, each with
 its own mechanics, at FREE PLAY's traffic speed; this does not weaken a bike's engine.
-Series eligibility is explicit. GHOST RIDERS IN TURBO OUTRUN runs three of them, the GSX-R750, the GPZ900R and the
+Series eligibility is explicit. GHOST RIDERS runs three of them, the GSX-R750, the GPZ900R and the
 GSX1100SZ, and the VFR750R ([its series](content-and-gameplay.md#series-documents)); the VMAX1200 of 1985 (K,
 2026-12-02: it stops on TURBO OUTRUN's roads without traffic) and the CB900F of 1981 are in no series. A future GP500 series
 or a different traffic speed policy requires its own content decision; neither is connected by this vehicle addition.

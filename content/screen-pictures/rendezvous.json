@@ -1,7 +1,7 @@
 {
   "format": "superoutride.tile-picture",
   "version": 1,
-  "name": "rendezvous-in-outrun",
+  "name": "rendezvous",
   "columns": 40,
   "patterns": [
     {

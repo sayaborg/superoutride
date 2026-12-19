@@ -28,7 +28,7 @@ const series = await loadSeriesCatalog(
   await loadMusic(content, TEXT_COLUMNS),
 );
 const course = await loadDeliveredCourse(content, 'outrun-d', materials);
-const rendezvous = series.seriesClass('rendezvous-in-outrun', 'outrun');
+const rendezvous = series.seriesClass('rendezvous', 'outrun');
 
 test('a vehicle placed off its physics stands on the plan and profile, heading its turn off the plan, at its speed', async () => {
   const settings = classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles);
@@ -50,7 +50,7 @@ test('a vehicle placed off its physics stands on the plan and profile, heading i
 });
 
 test("a rival at its last stage's parting goes on along the road not taken's picture, out of contact, and leaves", async () => {
-  // RENDEZVOUS IN OUTRUN D without traffic, seed 1: the 911 Turbo, stage 2's rival, comes to GATEWAY's fork. A rival
+  // RENDEZVOUS D without traffic, seed 1: the 911 Turbo, stage 2's rival, comes to GATEWAY's fork. A rival
   // goes on along the picture only while the player sees it, so from its appearance until it reaches the picture the
   // test keeps the player 30 m behind it on the player's own path at its speed (as the recovery tests place a vehicle
   // alongside); the run driver drives the player before and after.

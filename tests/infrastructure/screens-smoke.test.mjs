@@ -187,7 +187,7 @@ test('the front end screens render from the delivered content', async () => {
     state,
     {
       tick() {},
-      draw: () => (pictures.get('tsukuba-clubman').draw(frame, 0, 0), { writeHud() {}, present() {} }),
+      draw: () => (pictures.get('clubman').draw(frame, 0, 0), { writeHud() {}, present() {} }),
       result: () => ({
         outcome: 'GOAL',
         standing: { rank: 3, count: 16 },

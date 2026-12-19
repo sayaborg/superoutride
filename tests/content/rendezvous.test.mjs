@@ -22,24 +22,25 @@ const catalog = await loadSeriesCatalog(
   await loadScreenPictures(content),
   await loadMusic(content, TEXT_COLUMNS),
 );
-const series = catalog.series.find((s) => s.id === 'rendezvous-in-outrun');
+const series = catalog.series.find((s) => s.id === 'rendezvous');
 const outrun = catalog.series.find((s) => s.id === 'arcade-tribute-outrun');
 const ROADS = ['a', 'b', 'c-left', 'c-right', 'd', 'e'];
 const document = (id) =>
   JSON.parse(readFileSync(new URL(`../../content/originals/courses/${id}.course.json`, import.meta.url), 'utf8'));
 const laneIds = (section) => section.lanes.filter((lane) => lane.kind === 'lane').map((lane) => lane.id);
 
-test("RENDEZVOUS IN OUTRUN runs OUTRUN's six roads on their racing lines, and has none of its own", () => {
+test("RENDEZVOUS runs OUTRUN's six roads on their racing lines, and has none of its own", () => {
   assert.equal(series.racingLines, 'borrowed');
   for (const shown of [series, outrun])
     assert.deepEqual(
-      shown.classes.map((runClass) => [runClass.id, runClass.title, runClass.courses.map((road) => road.course)]),
-      [['outrun', 'OUTRUN', ROADS.map((road) => `outrun-${road}`)]],
+      shown.classes.map((runClass) => [runClass.id, runClass.courses.map((road) => road.course)]),
+      [['outrun', ROADS.map((road) => `outrun-${road}`)]],
     );
-  assert.ok(content.manifest.files.every((file) => !file.id.startsWith('rendezvous-in-outrun-')));
+  assert.equal(series.classes[0].title, 'SUPERCARS');
+  assert.ok(content.manifest.files.every((file) => !file.id.startsWith('rendezvous-')));
 });
 
-test("RENDEZVOUS IN OUTRUN: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage where its road comes in, and all four at the last", () => {
+test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage where its road comes in, and all four at the last", () => {
   assert.ok(series && !series.title.startsWith('ARCADE TRIBUTE'));
   const rivals = ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'];
   const own = (id) => vehicles.find((v) => v.compiledVehicle.id === id).listing.visuals.palette;

@@ -56,7 +56,7 @@ entries and movable objects have no driving scenario. Each row checks a situatio
 | stopped broadside against a course limit (TSUKUBA) | stood a quarter turn toward the left course limit, its front contact 0.6 m past it | a course limit pushes the player, both contacts stay loaded on ground behind the limit for every step, and it neither recovers nor leaves the domain |
 
 Three rows cover run rules. The RACE rows name their class: of a test-only series document,
-`tests/scenarios/run-rules.series.json` (never delivered, standing on TSUKUBA CLUBMAN's picture), with the build's
+`tests/scenarios/run-rules.series.json` (never delivered, standing on CLUBMAN's picture), with the build's
 delivered reference times. The player drives the class's first vehicle, TESTAROSSA elsewhere. Rows
 that run to their ending add `rules` evidence: outcome, cause, ending time, position, distance past the finish, player
 speed, rival travel after the ending, and appearances and departures. After the ending, race time, progress, events and

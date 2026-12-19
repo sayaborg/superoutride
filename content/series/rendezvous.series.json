@@ -1,10 +1,10 @@
 {
   "format": "superoutride.series",
   "version": 28,
-  "id": "rendezvous-in-outrun",
-  "title": "RENDEZVOUS IN OUTRUN",
+  "id": "rendezvous",
+  "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
-  "image": "rendezvous-in-outrun",
+  "image": "rendezvous",
   "music": {
     "title": "arcade-tribute-outrun"
   },
@@ -13,7 +13,7 @@
   "classes": [
     {
       "id": "outrun",
-      "title": "OUTRUN",
+      "title": "SUPERCARS",
       "courses": [
         {
           "course": "outrun-a",
