@@ -141,12 +141,15 @@ const BUMP = [
   [130, 0],
 ];
 
-/** How far the lying picture lies on the road in front of its base point: its 153 rows, 3/40 m each. */
-const LENGTH = (153 * 3) / 40;
+/**
+ * How far the lying picture lies on the road in front of its base point: its 153 rows where the picture camera, 6 m
+ * behind and 2 m above at 240 px, saw them, the nearest 240·2 / (80 + 153) m from that camera.
+ */
+const LENGTH = 6 - (240 * 2) / (80 + 153);
 
 test('on level ground a picture lies on the road in front of its base point, as far as its rows reach', async () => {
   const { lowest, row } = await shown(null, 80);
-  assert.ok(lowest > Math.floor(row(80)) + 5, `${lowest} against the anchor's row ${row(80)}`);
+  assert.ok(lowest > Math.floor(row(80)) + 2, `${lowest} against the anchor's row ${row(80)}`);
   assert.ok(lowest <= Math.ceil(row(80 - LENGTH)), `${lowest} against its nearest point's row ${row(80 - LENGTH)}`);
 });
 
@@ -155,8 +158,8 @@ test('a picture lying wholly beyond a crest is hidden; one lying across it shows
     const { lowest } = await shown(CREST, s);
     assert.equal(lowest, -1, `the picture at ${s} m shows at row ${lowest}`);
   }
-  const { lowest, row } = await shown(CREST, 100);
-  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(100 - LENGTH)), `${lowest} against ${row(100 - LENGTH)}`);
+  const { lowest, row } = await shown(CREST, 97);
+  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(97 - LENGTH)), `${lowest} against ${row(97 - LENGTH)}`);
 });
 
 test("beyond a valley a picture's rows lie as far as the far ground is seen, none over the nearer slope", async () => {
@@ -172,6 +175,6 @@ test("beyond a valley a picture's rows lie as far as the far ground is seen, non
 });
 
 test("beyond a low bump a picture lies over the bump's nearer side where its rows reach", async () => {
-  const { lowest, row } = await shown(BUMP, 124);
-  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(124 - LENGTH)), `${lowest} against ${row(124 - LENGTH)}`);
+  const { lowest, row } = await shown(BUMP, 122);
+  assert.ok(lowest >= 0 && lowest <= Math.ceil(row(122 - LENGTH)), `${lowest} against ${row(122 - LENGTH)}`);
 });

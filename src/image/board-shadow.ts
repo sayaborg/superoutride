@@ -81,6 +81,7 @@ export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame |
     anchorX: flip ? width - 1 - frame.anchorX : frame.anchorX,
     anchorY: height - 0.5,
     pattern: new IndexedPattern(shadowWidth, height, marks),
+    cast: true,
   });
 }
 
@@ -98,5 +99,6 @@ export function turnBoardShadow(shadow: SpriteFrame): SpriteFrame {
     anchorX: width - 1 - shadow.anchorX,
     anchorY: height - 1 - shadow.anchorY,
     pattern: new IndexedPattern(width, height, marks),
+    cast: true,
   });
 }

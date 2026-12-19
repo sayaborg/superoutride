@@ -17,9 +17,9 @@ import { PICTURE_CAMERA, PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camer
 export const SPRITE_SOURCE_TEXELS_PER_METER = PICTURE_CAMERA.focalLength / PICTURE_CAMERA.distance;
 
 /**
- * The stations a picture's texel row spans on the road, per texel: the frame's depth on the ground, `D_cam / H` times its
- * height, as the picture camera drew the ground (`PICTURE_GROUND_DEPTH_PER_HEIGHT`): at `D_cam` from the camera a lying
- * row is drawn as the original drew it, nearer longer and farther thinner.
+ * The road's grid along, per texel row: a shadow the game casts (`castBoardShadow`) lies on it, `D_cam / H` times a
+ * texel's width (`PICTURE_GROUND_DEPTH_PER_HEIGHT`), the depth the picture camera gives the ground at its base point.
+ * What the picture camera drew lies where it saw it (`pictureRowsAt`).
  */
 export const GROUND_ROW_METERS_PER_TEXEL = PICTURE_GROUND_DEPTH_PER_HEIGHT / SPRITE_SOURCE_TEXELS_PER_METER;
 
@@ -34,6 +34,11 @@ export interface SpriteFrame {
   readonly anchorX: number;
   readonly anchorY: number;
   readonly pattern: IndexedPattern;
+  /**
+   * A shadow the game casts on the road's grid (`castBoardShadow`), a texel 1/40 m across and 3/40 m along the road,
+   * not drawn by the picture camera.
+   */
+  readonly cast?: true;
 }
 
 /**

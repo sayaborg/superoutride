@@ -1,11 +1,6 @@
 import { meanColor } from '../image/image-filter.js';
-import {
-  frameAnchorX,
-  GROUND_ROW_METERS_PER_TEXEL,
-  spriteLyingFrom,
-  SPRITE_SOURCE_TEXELS_PER_METER,
-  type CourseImage,
-} from '../image/sprite.js';
+import { frameAnchorX, spriteLyingFrom, type CourseImage } from '../image/sprite.js';
+import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import type { SpriteDocument } from './course-document.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
 import { TREAD_DEPTH, type SurfaceMaterial, type SurfaceMaterialCatalog } from './surface-material.js';
@@ -29,9 +24,11 @@ interface PlacedTread extends CourseTread {
   /** Its lying rows' nearest and farthest stations. */
   readonly near: number;
   readonly far: number;
-  /** Row 0's station and column 0's native lateral. */
-  readonly top: number;
-  readonly left: number;
+  /** Its base point's station and native lateral, and where it is in its picture, `u₀ + 0.5` and `v₀ + 0.5`. */
+  readonly s: number;
+  readonly l: number;
+  readonly u: number;
+  readonly v: number;
   readonly from: number;
   readonly width: number;
   readonly height: number;
@@ -39,12 +36,15 @@ interface PlacedTread extends CourseTread {
   readonly opaque: (offset: number) => boolean;
 }
 
+/** A course image's picture camera: its full size's, 6 m behind its base point. */
+const D = PICTURE_CAMERA.distance;
+
 const NONE: CourseTreads = Object.freeze({ at: () => null });
 
 /**
  * The Section's treads, from its placements with a `tread`: each the opaque texels of its picture's lying rows as they
- * lie on the ground (texel (u, v) at station `top − v × GROUND_ROW_METERS_PER_TEXEL` and lateral `left + u / 40`, as
- * the picture is drawn), in its material. A tread lies: a picture with no lying row cannot be one, and its material is
+ * lie on the ground, where the picture camera saw them as the picture is drawn ([Pictures on the
+ * road](../../docs/architecture.md#pictures-on-the-road)), in its material. A tread lies: a picture with no lying row cannot be one, and its material is
  * one with a density where its layer has a depth.
  */
 export function compileCourseTreads(
@@ -81,15 +81,17 @@ export function compileCourseTreads(
         if (index) colors.push(palette[index]!);
       }
     requireCourse(colors.length > 0, `${path}/tread`, 'A tread has opaque lying texels', 'invalid_placement');
-    const top = at.s + (level.anchorY + 0.5) * GROUND_ROW_METERS_PER_TEXEL;
+    const v = level.anchorY + 0.5;
     treads.push(
       Object.freeze({
         material,
         color: meanColor(colors),
-        near: top - height * GROUND_ROW_METERS_PER_TEXEL,
-        far: top - from * GROUND_ROW_METERS_PER_TEXEL,
-        top,
-        left: l - (frameAnchorX(level, asset.flip) + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER,
+        near: at.s + pictureDepthAt(height - v, D) - D,
+        far: at.s + pictureDepthAt(from - v, D) - D,
+        s: at.s,
+        l,
+        u: frameAnchorX(level, asset.flip) + 0.5,
+        v,
         from,
         width,
         height,
@@ -115,8 +117,10 @@ export function compileCourseTreads(
       for (let i = lo; i < nears.length && nears[i]! <= s; i++) {
         const t = treads[i]!;
         if (s > t.far) continue;
-        const v = Math.floor((t.top - s) / GROUND_ROW_METERS_PER_TEXEL);
-        const column = Math.floor((l - t.left) * SPRITE_SOURCE_TEXELS_PER_METER);
+        // Its row and column where the picture camera saw the road there.
+        const z = s - t.s + D;
+        const v = Math.floor(t.v + pictureRowsAt(z, D));
+        const column = Math.floor(t.u + (l - t.l) / pictureTexelAcross(z));
         if (v < t.from || v >= t.height || column < 0 || column >= t.width) continue;
         const u = t.flip ? t.width - 1 - column : column;
         if (t.opaque(v * t.width + u)) return t;

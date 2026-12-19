@@ -8,7 +8,7 @@ import { courseFileSha256 } from '../../tools/course/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
-import { GROUND_ROW_METERS_PER_TEXEL } from '../../src/image/sprite.js';
+import { pictureDepthAt } from '../../src/image/picture-camera.js';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const materials = await loadSurfaceMaterials(await readDeliveredContent());
@@ -50,7 +50,9 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
   const { result, section } = await compiled('polepos2-150a', { material: 'WATER' });
   assert.ok(result.ok);
   const compiledSection = result.value.sections.find((s) => s.id === section);
-  const { height } = JSON.parse(await readFile(new URL('images/polepos2-150a.json', content), 'utf8'));
+  const { height, anchorY = height - 0.5 } = JSON.parse(
+    await readFile(new URL('images/polepos2-150a.json', content), 'utf8'),
+  );
   // The placement's station and lateral, as its compiled ground reads them.
   const plain = await compiled('polepos2-150a', null);
   const plainSection = plain.result.value.sections.find((s) => s.id === section);
@@ -66,12 +68,12 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
   assert.equal(compiledSection.ground.sampleInChart(found.s, found.l, 0).id, 'WATER');
   assert.notEqual(plainSection.ground.sampleInChart(found.s, found.l, 0)?.id, 'WATER');
   assert.equal(plainSection.ground.treadInChart(found.s, found.l, 0), null);
-  // It lies no farther along than its picture's rows.
+  // It lies no farther along than its picture's rows, where the picture camera, 6 m behind, saw them.
   let near = found.s;
   while (compiledSection.ground.treadInChart(near - 0.01, found.l, 0)) near -= 0.01;
   let far = found.s;
   while (compiledSection.ground.treadInChart(far + 0.01, found.l, 0)) far += 0.01;
-  assert.ok(far - near <= height * GROUND_ROW_METERS_PER_TEXEL + 0.02);
+  assert.ok(far - near <= pictureDepthAt(-anchorY - 0.5, 6) - pictureDepthAt(height - anchorY - 0.5, 6) + 0.02);
 });
 
 test('a tread lies, and its material is known', async () => {
