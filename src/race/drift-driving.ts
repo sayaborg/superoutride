@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 5,
+  version: 6,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -55,6 +55,8 @@ export const DRIFT_DRIVER = Object.freeze({
   mostSpeed: 36,
   /** The steady drift a gear's top speed gives with its driven wheels spinning at its band, on a straight. */
   bandAngle: 40 * DEGREE,
+  /** With no drive to the rear, the handbrake is pulled while the angle is this far short of the asked one. */
+  handbrakeSlack: 4 * DEGREE,
   /** The asked angle's bounds; it moves at most `mostAngle` in `angleSeconds`. */
   leastAngle: 8 * DEGREE,
   mostAngle: 50 * DEGREE,
@@ -118,6 +120,8 @@ export interface DriftGear {
  */
 export interface DriftDriving {
   readonly slidingRatio: number;
+  /** Whether the engine drives the rear wheels at all. */
+  readonly rearDriven: boolean;
   readonly gears: readonly DriftGear[];
   /** rpm */
   readonly redline: number;
@@ -163,6 +167,7 @@ export function compileDriftDriving(model: VehicleModel): DriftDriving {
           frontStation.suspension.staticLoad,
     ),
     mass: compiledVehicle.mass,
+    rearDriven: compiledVehicle.frontDriveTorqueFraction < 1,
   });
 }
 
@@ -564,4 +569,10 @@ export function driftDrivingInput(
   input.brake = brake;
   input.holdGear = true;
   input.handbrake = pull;
+  if (!drift.rearDriven) {
+    // With no drive to the rear the handbrake holds the angle: pulled while the angle is short of the asked one, the
+    // throttle pulling the front through once released.
+    input.handbrake = !state.leaving && brake === 0 && (pull || error > -D.handbrakeSlack);
+    input.throttle = brake > 0 || input.handbrake ? (input.handbrake ? 1 : 0) : speed < target ? 1 : 0.3;
+  }
 }

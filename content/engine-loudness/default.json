@@ -107,6 +107,12 @@
       "lufs": -44.584516640012055
     },
     {
+      "vehicleId": "MORRIS_DRIFT_TUNED",
+      "vehicleSha256": "6822634e555e2102df3f7c62865e0bce9b88490033c5f78f4e74f1c0ad9022be",
+      "soundSha256": "4218bcf0f746dadefcec7c12e960c8b888df9dfe208f4c5bdf25356c2460c8da",
+      "lufs": -45.31403261666517
+    },
+    {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "eff5449ecd01b50c2dd640cb36a200562fb4b2f8aeee4b54822967031be5a668",
       "soundSha256": "01c49d37eed8a37c7fa17e5e1af68539dbf28e53f11acf43436114cc17c23495",
