@@ -29,8 +29,8 @@ const series = await loadSeriesCatalog(content, vehicles, pictures, music);
 const delivered = await loadFrontEndSelection(content, series, pictures, music);
 const courses = await loadCourseIndex(content);
 const tiles = await loadTextTiles(content);
-const club = series.series.find((s) => s.id === 'tsukuba-clubman');
-// TSUKUBA CLUBMAN's card on SELECT SERIES, after the ARCADE TRIBUTE series, and its picture.
+const club = series.series.find((s) => s.id === 'clubman');
+// CLUBMAN's card on SELECT SERIES, after the ARCADE TRIBUTE series, and its picture.
 const clubAt = delivered.seriesRow(true).findIndex((entry) => entry.series === club);
 const clubPicture = delivered.seriesRow(true)[clubAt].picture;
 // SELECT SERIES' cards: the series, FREE PLAY last; and FREE PLAY's series, whose classes are of any course and vehicle.
@@ -147,7 +147,7 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(send('CONFIRM'), 'confirm');
   assert.deepEqual(names(), ['SOLO', 'TRAFFIC', 'RACE', 'RACE + TRAFFIC', 'CHASE', 'CHASE + TRAFFIC']);
   assert.equal(screen.row.world, null);
-  // Every course offered, from the latest course chosen: TSUKUBA, TSUKUBA CLUBMAN's.
+  // Every course offered, from the latest course chosen: TSUKUBA, CLUBMAN's.
   send('CONFIRM');
   assert.deepEqual(
     names(),

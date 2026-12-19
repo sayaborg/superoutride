@@ -43,14 +43,14 @@ const courseOf = async (id) => {
 };
 const laneOf = (section, id) => section.lanes.elements.find((e) => e.kind === 'lane' && e.lane.id === id).lane;
 
-/** RENDEZVOUS IN OUTRUN's class on OUTRUN's `road`, the player in the TESTAROSSA. */
+/** RENDEZVOUS's class on OUTRUN's `road`, the player in the TESTAROSSA. */
 const onRoad = async (road) => {
   const course = await courseOf(`outrun-${road}`);
-  const rendezvous = series.seriesClass('rendezvous-in-outrun', 'outrun');
+  const rendezvous = series.seriesClass('rendezvous', 'outrun');
   return { course, settings: classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles) };
 };
 
-/** RENDEZVOUS IN OUTRUN on OUTRUN's `road` without traffic or clock, seed 1, started. */
+/** RENDEZVOUS on OUTRUN's `road` without traffic or clock, seed 1, started. */
 async function raceOf(road) {
   const { settings, course } = await onRoad(road);
   const runClass = requireLoaded(
@@ -105,7 +105,7 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
 
 test('an appearance stands off the player, ahead or behind: an offset of 0 is refused', async () => {
   const document = JSON.parse(
-    readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../content/series/rendezvous.series.json', import.meta.url), 'utf8'),
   );
   const [runClass] = document.classes;
   const courseList = runClass.courses.map((road) => road.course);
@@ -151,7 +151,7 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
 });
 
 test("stage 1's rival appears once the player passes its point: ahead of the player on its lane, faster by the closing", async () => {
-  // RENDEZVOUS IN OUTRUN A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
+  // RENDEZVOUS A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
   const run = await raceOf('a');
   const { race, route, entries } = run;
   const [esprit, ...later] = race.rivals;
@@ -200,7 +200,7 @@ function closing(occurrence, laneId) {
 }
 
 for (const road of ROADS)
-  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: every rival appears on its road coming in before it closes, the player at 30 and 60 m/s`, async (t) => {
+  test(`RENDEZVOUS ${road.toUpperCase()}: every rival appears on its road coming in before it closes, the player at 30 and 60 m/s`, async (t) => {
     for (const speed of [30, 60]) {
       const run = await raceOf(road);
       const { race, route, entries } = run;
@@ -252,7 +252,7 @@ for (const road of ROADS)
   });
 
 test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 5 to the goal, where no fork comes", async () => {
-  // RENDEZVOUS IN OUTRUN A, the player at 60 m/s to the goal.
+  // RENDEZVOUS A, the player at 60 m/s to the goal.
   const run = await raceOf('a');
   const { race, entries } = run;
   const index = entries.findIndex((e) => e.vehicle === 'FERRARI_GTO_1984');
@@ -296,7 +296,7 @@ test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 
 });
 
 for (const road of ROADS)
-  test(`RENDEZVOUS IN OUTRUN ${road.toUpperCase()}: each rival of stages 1 to 4 reaches its fork once, ahead where it passes first and behind where the player does`, async () => {
+  test(`RENDEZVOUS ${road.toUpperCase()}: each rival of stages 1 to 4 reaches its fork once, ahead where it passes first and behind where the player does`, async () => {
     for (const ahead of [true, false]) {
       // The player at 60 m/s until a rival of stages 1 to 4 is there, then held 30 m behind it (it passes its fork
       // first) or ahead of it (the player does), closing at most 3 m a step, until its fork.

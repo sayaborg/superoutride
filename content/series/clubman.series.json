@@ -1,10 +1,10 @@
 {
   "format": "superoutride.series",
   "version": 28,
-  "id": "tsukuba-clubman",
-  "title": "TSUKUBA CLUBMAN",
-  "description": "A late-'80s club meeting at Tsukuba, where weekend racers learn their craft: production 750s, a Golf GTI cup and a 911 Turbo cup, five laps each, sixteen on the grid.",
-  "image": "tsukuba-clubman",
+  "id": "clubman",
+  "title": "CLUBMAN",
+  "description": "A late-'80s club meeting, where weekend racers learn their craft: production 750s, a Golf GTI cup and a 911 Turbo cup, five laps each, sixteen on the grid.",
+  "image": "clubman",
   "music": {
     "title": "placeholder-one"
   },

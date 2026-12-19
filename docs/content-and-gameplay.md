@@ -1115,7 +1115,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
-  "image": "tsukuba-clubman",
+  "image": "clubman",
   "music": { "title": "placeholder-two" },
   "dev": true,
   "racingLines": "own",
@@ -1172,8 +1172,8 @@ the main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or n
 track by ID, which plays on its SELECT SERIES card and in its world; a run's race track is its course's
 ([Course sounds](#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it is
 visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its vehicles
-time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's courses (an
-original title in the original it is set in, "… in OUTRUN") drives the lines that course's own series time and times
+time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's courses (the game's own
+series, a way of playing on the originals' roads) drives the lines that course's own series time and times
 none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course, borrows. Version
 23 added `racingLines`. `classes` lists at least one class in selection order. A class is one set of rules and the
 courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full (at most a course
@@ -1250,15 +1250,15 @@ point short of the next race gate, and having its lane, and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
 build admits every class; a Run admits the class it drives.
 
-The delivered series is TSUKUBA CLUBMAN, the first product series; its
+The game's own series are one series a way of playing (K, 2026-12-19; [Product](product.md#the-games-own-series)),
+each named by it, its ID the name in lower case. The first product series is CLUBMAN; its
 document holds its classes, with their fields. It has the title track
-`placeholder-one` until K delivers its own. TSUKUBA CLUBMAN runs TSUKUBA in PRODUCTION 750 (VFR750R),
+`placeholder-one` until K delivers its own. CLUBMAN runs TSUKUBA in PRODUCTION 750 (VFR750R),
 GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of 1.35, without traffic or rank limits: sixteen grid entries of the
 class's vehicle in its four colors in turn, the player last.
 
-GHOST RIDERS IN TURBO OUTRUN (K's GHOST RIDERS in TURBO OUTRUN, a provisional name, 2026-12-01, written in capitals as
-RENDEZVOUS IN OUTRUN's is; `ghost-riders-in-turbo-outrun`) is the game's own series too, not an ARCADE TRIBUTE:
-TURBO OUTRUN's SECTION 1 to 4 (one class, TURBO OUTRUN, of those four courses), each run once with TURBO OUTRUN's margin of 1.35, without rank
+GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
+TURBO OUTRUN's SECTION 1 to 4 (one class, SUPERBIKES, its ID `turbo-outrun`, of those four courses), each run once with TURBO OUTRUN's margin of 1.35, without rank
 limits, on TURBO OUTRUN's racing lines (`racingLines: borrowed`; K, 2026-12-02). Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
@@ -1266,7 +1266,11 @@ entries in its sprite set's four colors in order; the player rides any of the fo
 bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, TURBO
 OUTRUN's seven lane vehicles of equal weight at 39.5 to 40 a kilometre (Stage LW-2, three sections at the ceiling) and up to 90 km/h; nothing drives the racing line. It
 stands on its own picture, for now TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
-The name, the bikes and their numbers, the density and the classes' titles are for now.
+The bikes and their numbers and the density are for now.
+
+SIDEWAYS (`sideways`, DEV) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
+`drift`), runs TSUKUBA, 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
+and the Supra in turn), the player last. It borrows the racing lines and stands on CLUBMAN's picture until its own.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
@@ -1356,10 +1360,9 @@ of one group, on the racing line; no traffic drives the lanes. Cars stand parked
 of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
 deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
 
-RENDEZVOUS IN OUTRUN (K's RENDEZVOUS in OUTRUN, a provisional name, 2026-12-01, written in capitals, which the cards'
-small print draws alone) is the game's own series, no ARCADE TRIBUTE: an original
-series set on OUTRUN's roads, where roads fork and join without end, a rival met where two roads join drives with the
-player until a fork parts them, and all of them drive the last stage together. Its one class, OUTRUN, runs
+RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival
+met where two roads join drives with the player until a fork parts them, and all of them drive the last stage
+together. Its one class, SUPERCARS (ID `outrun`), runs
 [OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on their racing
 lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
@@ -1404,7 +1407,7 @@ FrontEndSelection {
 ```
 
 `series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
-them (K, 2026-11-09): TSUKUBA CLUBMAN, RENDEZVOUS IN OUTRUN, GHOST RIDERS IN TURBO OUTRUN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
+them (K, 2026-11-09): CLUBMAN, RENDEZVOUS, GHOST RIDERS, then FREE PLAY (SIDEWAYS, DEV's, is not listed). The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
 POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), WEC LE MANS 24 (1986, after OUTRUN until
 its month is confirmed), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
@@ -2372,7 +2375,7 @@ last), its first at the car grid's pole. Bike grid slots lie at lane centres, ab
 Its scenery follows K's own onboard recordings, in the state of the front-camera recording: landmark sprites are cut
 from their frames (sources and recipes under `content/sprite-sources/`), the sky is made from two of the front-camera
 recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are walls for looks. No barrier is solid yet: the course limits at
-the verges' outer edges keep vehicles in. TSUKUBA CLUBMAN times it.
+the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 OUTRUN's roads (six, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, each one of the original's
 routes to a goal, named by its goal and, for C's two, the side it begins by, LEFT or RIGHT ([OUTRUN road

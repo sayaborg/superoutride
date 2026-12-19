@@ -1,10 +1,10 @@
 {
   "format": "superoutride.series",
   "version": 28,
-  "id": "ghost-riders-in-turbo-outrun",
-  "title": "GHOST RIDERS IN TURBO OUTRUN",
-  "description": "Sixteen superbikes of the '80s race coast to coast on TURBO OUTRUN's roads, filtering at full speed through the thick traffic of the open highway.",
-  "image": "ghost-riders-in-turbo-outrun",
+  "id": "ghost-riders",
+  "title": "GHOST RIDERS",
+  "description": "Sixteen superbikes of the '80s race through the thick traffic of the open road, filtering at full speed between the cars.",
+  "image": "ghost-riders",
   "music": {
     "title": "arcade-tribute-turbo-outrun"
   },
@@ -13,7 +13,7 @@
   "classes": [
     {
       "id": "turbo-outrun",
-      "title": "TURBO OUTRUN",
+      "title": "SUPERBIKES",
       "courses": [
         {
           "course": "turbo-outrun-section-1",

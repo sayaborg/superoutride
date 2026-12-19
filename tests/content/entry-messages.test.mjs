@@ -14,10 +14,10 @@ const content = await readDeliveredContent();
 const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const pictures = await loadScreenPictures(content);
 const music = await loadMusic(content, TEXT_COLUMNS);
-// A trial document: RENDEZVOUS IN OUTRUN's, whose course OUTRUN A has the TESTAROSSA on the grid (entry 0) and rivals
+// A trial document: RENDEZVOUS's, whose course OUTRUN A has the TESTAROSSA on the grid (entry 0) and rivals
 // appearing on the road, each with its stages (entry 1, the Turbo Esprit, in STAGE 1).
 const series = JSON.parse(
-  readFileSync(new URL('../../content/series/rendezvous-in-outrun.series.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../content/series/rendezvous.series.json', import.meta.url), 'utf8'),
 );
 const [outrun] = series.classes;
 const courses = outrun.courses.map((road) => road.course);
@@ -68,7 +68,7 @@ test('an entry appearing on the road may say a join and, with stages, fork messa
   };
   const result = compiled(1, messages);
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
-  const entry = result.value.seriesClass('rendezvous-in-outrun', 'outrun').courses[0].entries[1];
+  const entry = result.value.seriesClass('rendezvous', 'outrun').courses[0].entries[1];
   assert.deepEqual(entry.messages, messages);
   // Either alone, and either fork message alone.
   assert.ok(compiled(1, { join: null, fork: messages.fork }).ok);

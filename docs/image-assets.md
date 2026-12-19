@@ -2296,7 +2296,7 @@ bottom tile row is left free for LOADING's percentage. LOADING reads it first, w
 the startup's files.
 
 A series image is named by its series' ID, and an ARCADE TRIBUTE series' ID is `arcade-tribute-` and its original's ID,
-as `arcade-tribute-pole-position-ii` (K, 2026-11-09). `rendezvous-in-outrun`'s source is a copy of
+as `arcade-tribute-pole-position-ii` (K, 2026-11-09). `rendezvous`'s source is a copy of
 `arcade-tribute-outrun`'s until its own is made. The main picture, which TITLE and FREE PLAY's rows stand on,
 will be 40×30 tiles too and may be transparent: its source's alpha marks the clear parts through which the attract
 demo shows (K, 2026-11-09); until it is made, the title logo placed in a picture of that size at tile column 2, row 2,
@@ -2325,7 +2325,7 @@ share their pattern and palette, which are saved once.
 | Picture                             | Source            | Recipe           |
 | ----------------------------------- | ----------------- | ---------------- |
 | `title-logo`                        | the logo, cut out | 36×14, `contain` |
-| `tsukuba-clubman`                   | 4:3               | 40×30, `fill`    |
+| `clubman`                           | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-enduro-racer`       | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-super-hang-on`      | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-outrun`             | 4:3               | 40×30, `fill`    |
@@ -2337,6 +2337,6 @@ share their pattern and palette, which are saved once.
 | `arcade-tribute-chase-hq`           | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-big-run`            | 4:3               | 40×30, `fill`    |
 | `arcade-tribute-cisco-heat`         | 4:3               | 40×30, `fill`    |
-| `rendezvous-in-outrun`              | 4:3               | 40×30, `fill`    |
-| `ghost-riders-in-turbo-outrun`      | 4:3               | 40×30, `fill`    |
+| `rendezvous`                        | 4:3               | 40×30, `fill`    |
+| `ghost-riders`                      | 4:3               | 40×30, `fill`    |
 | `controls`                          | 4:3               | 40×30, `fill`    |

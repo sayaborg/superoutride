@@ -656,9 +656,9 @@ and an unknown class, course, vehicle or session are errors. Other parameters, a
 fails to load.
 
 ```text
-?series=tsukuba-clubman&class=gti-cup
+?series=clubman&class=gti-cup
 ?series=arcade-tribute-outrun&class=outrun&course=outrun-c-left
-?series=tsukuba-clubman&class=911-cup&session=attack
+?series=clubman&class=911-cup&session=attack
 ?series=free-play&class=race&course=tsukuba&vehicle=TESTAROSSA
 ?course=tsukuba&vehicle=TESTAROSSA
 ```
