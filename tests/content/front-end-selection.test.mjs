@@ -75,7 +75,6 @@ test('a listed series shows once its picture exists, and the series admit only w
       pictures: new Map([
         ['club', picture()],
         ['tribute', picture()],
-        ['lab', picture()],
       ]),
     },
   );
@@ -97,7 +96,7 @@ test('a listed series shows once its picture exists, and the series admit only w
       ['free', true, null],
     ],
   );
-  // DEV series follow the list with dev=1.
+  // DEV series follow the list with dev=1, each with its document's image, whatever its ID.
   assert.deepEqual(
     selection.seriesRow(true).map((s) => s.id),
     ['club', 'tribute', 'lab'],
