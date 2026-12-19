@@ -91,13 +91,13 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
       native.sprites
         .map((entry, index) => ({ ...entry, index }))
         .filter(({ sprite }) => route.at(routeS(occurrence, sprite.sRender)) === occurrence)
-        .map(({ sprite, knocked, index }) => {
+        .map(({ sprite, pieces, index }) => {
           const place = {
             ...placeInWorld(occurrence, sprite),
             sRender: routeS(occurrence, sprite.sRender),
           };
           const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
-          return { occurrence, sprite: positioned, movable: knocked !== null, index };
+          return { occurrence, sprite: positioned, movable: pieces !== null, index };
         }),
     );
     // The windows of the environments on the Route, each picture at its knot in its occurrence.
@@ -146,9 +146,9 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
           .filter((p) => p.movable)
           .map((p) => ({ section: p.occurrence.section, index: p.index, sprite: p.sprite })),
       ),
-      /** A movable placement's pieces' flying and landed pictures, by its Section and placement index. */
-      knockedPictures(section: CompiledSection, index: number) {
-        return sectionReaders(section).sprites[index]!.knocked!;
+      /** A movable placement's pieces' pictures, flying and landed, by its Section and placement index. */
+      piecePictures(section: CompiledSection, index: number) {
+        return sectionReaders(section).sprites[index]!.pieces!;
       },
       /** The body of the movable placement at `index` of a Section. */
       movableBody,

@@ -68,14 +68,13 @@ export interface PlacedObject {
   readonly thrown?: true;
   /**
    * What walks across (Stage MO-4): it sets off at `across` m/s (right positive) as a vehicle comes `meters` before it,
-   * how far ahead of the car it came out, turning back `between` metres right of where it stood; it walks as
-   * `picture`, unmirrored, and stands mirrored where it sets off right.
+   * how far ahead of the car it came out, turning back `between` metres right of where it stood; it walks as its own
+   * picture, mirrored as it walks back.
    */
   readonly walks?: {
     readonly meters: number;
     readonly across: number;
     readonly between: readonly [number, number];
-    readonly picture: PictureUse;
   };
   /** What lies on the road of a class a tire treads (`TREAD_CLASSES`): its layer's material. */
   readonly tread?: string;
@@ -266,7 +265,6 @@ export function turboOutrunPlacements(
               meters: (g - inputs.start(o.from.stage) - o.from.position) * metresAPosition,
               across: (right ? 1 : -1) * units(walk.step) * ticks(clock),
               between: [units(-walk.edge - 16 * o.item.x), units(walk.edge - 16 * o.item.x)] as const,
-              picture: { ...use, mirrored: false, aside: ((kind.hit[0] + kind.hit[1]) * pixel) / 2 },
             },
           }
         : {}),

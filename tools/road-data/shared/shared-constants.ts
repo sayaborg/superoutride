@@ -77,10 +77,10 @@ export const GRID_FORMS = Object.freeze({ car: { row: 1, spacing: 12 }, bike: { 
 /** A course's compass bearing at its entry, degrees: an original's ROMs hold no compass direction, so its plan's own. */
 export const BEARING = 0;
 /**
- * What an original throws or breaks when hit is a movable body of this mass, thrown at this elevation (Stage MO): the
- * originals' programs move their things by their own frames and steps, not by a mass, so one value serves them all.
+ * What an original throws or breaks when hit is a movable body thrown at this elevation (Stage MO): the originals'
+ * programs move their things by their own frames and steps, so one value serves them all.
  */
-export const THROWN = Object.freeze({ massKilograms: 40, launchDegrees: 30 });
+export const THROWN = Object.freeze({ launchDegrees: 30 });
 
 /**
  * How far a table's run holds its values from its line, in the table's own units (K, 2026-12-02: one rule for every

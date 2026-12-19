@@ -40,8 +40,8 @@ export const micrometre = (value: number) =>
  * A sprite element as the originals write one: picture `image` in `palette` at `at`, `lateral` metres right and
  * `groundOffset` up, to the micrometre, its body one part `body` metres across on its lateral, its parts (each its
  * middle `across` metres right of its lateral and its width) or none (null), shown on every route. A thing its
- * original throws or breaks when hit (`knocked`, its pieces' pictures) has a movable body, one part on its lateral, of
- * the originals' mass (or `mass`, kilograms) and elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
+ * original throws or breaks when hit (`thrown`) has a movable body, one part on its lateral, thrown at the
+ * originals' elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
  * far, metres, and at what speeds along, across to the right and up, m/s, and where it walks across, `between` the
  * two laterals it turns back at, metres right of where it stood) starts by itself.
  */
@@ -52,8 +52,7 @@ export const spriteElement = (sprite: {
   readonly lateral: number;
   readonly groundOffset: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
-  readonly knocked?: readonly { readonly airborne: string; readonly landed: string }[];
-  readonly mass?: number;
+  readonly thrown?: true;
   readonly near?: {
     readonly meters: number;
     readonly along: number;
@@ -76,9 +75,8 @@ export const spriteElement = (sprite: {
       : (typeof sprite.body === 'number' ? [{ across: 0, width: sprite.body }] : sprite.body).map((part) => ({
           across: micrometre(part.across),
           width: micrometre(part.width),
-          movable: sprite.knocked
+          movable: sprite.thrown
             ? {
-                mass: sprite.mass ?? THROWN.massKilograms,
                 launchDegrees: THROWN.launchDegrees,
                 near: sprite.near
                   ? {
@@ -91,7 +89,6 @@ export const spriteElement = (sprite: {
                         : {}),
                     }
                   : null,
-                knocked: sprite.knocked.map((piece) => ({ ...piece })),
               }
             : null,
         })),

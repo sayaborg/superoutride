@@ -309,17 +309,18 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
   | 0      | pushed aside and slowed, overturned as they overlap (0x7348; 0x608CE reaching 0x18 calls 0x1AEC6)                                        | stays                                                   | a body, standing or lying     |
   | 1      | as 0 (0x72E6 to 0x7348)                                                                                                                  | thrown (0x799E)                                         | a body, standing or lying     |
   | 2      | thrown up (0x742A)                                                                                                                       | —                                                       | a dip across the road (below) |
-  | 3      | not pushed: a shake and a sound, the steering lost a while when fast (0x7778)                                                            | thrown                                                  | thrown whole: a movable body  |
+  | 3      | not pushed: a shake and a sound, the steering lost a while when fast (0x7778)                                                            | thrown                                                  | knocked: a movable body       |
   | 4–10   | not pushed: a splash or another effect and a sound, the steering lost a while when fast (0x77E8, 0x77F8); the others skid aside (0x791E) | stays                                                   | an effect or a skid alone     |
-  | 11–17  | not pushed: an effect or a shake and a sound, the steering lost a while when fast (0x74D4 to 0x7708)                                     | thrown, or broken and gone (a puddle splashes and goes) | thrown whole: a movable body  |
+  | 11–17  | not pushed: an effect or a shake and a sound, the steering lost a while when fast (0x74D4 to 0x7708)                                     | thrown, or broken and gone (a puddle splashes and goes) | knocked: a movable body       |
   | 0xFFFF | no hit                                                                                                                                   | —                                                       | —                             |
 
   A body is a class 0 or 1 object's that is on the ground (y 0), standing or lying (the grass and stones' 377 lie with
   theirs), by its hit extents (2 road units a pixel, half
   scale 1; [Chosen lines](original-road-data.md#chosen-lines)). Thrown or
   broken objects (class 3's drums, flags and shrubs, and 11 to 17's fences, snow, stones, shrubs and puddles) that stand
-  on the ground are thrown whole by a hit (Stage MO): a movable body as wide as its hit extents, of the originals'
-  mass and elevation (`THROWN`, [Shared constants](original-road-data.md#shared-constants)), flying as its own picture.
+  on the ground are knocked by a hit (Stage MO): a movable body as wide as its hit extents, thrown at the originals'
+  elevation (`THROWN`, [Shared constants](original-road-data.md#shared-constants)), breaking into the pieces of its own
+  picture as everything knocked on every course does (Stage MO-5).
   Class 12 is the snow, PITTSBURGH's and DENVER's alone (`SNOW`): it is passed over, as what lies on the road is
   (the puddles); thrown objects join no other. The rest pass through.
 

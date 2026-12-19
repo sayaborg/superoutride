@@ -100,7 +100,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 28;
+export const CHASE_HQ_CONVERSION_VERSION = 29;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -260,7 +260,7 @@ export function chaseHqCourses(set: RomSet) {
     // What a hit knocks away is thrown whole: a movable body on its point, as wide as its hit, at most its picture.
     if (!thing.hit?.knocked) return [sprite];
     const width = Math.min(2 * thing.hit.half * metresAcross, board.colored[1] - board.colored[0]);
-    return [{ ...sprite, body: width, knocked: [{ airborne: board.name, landed: board.name }] }];
+    return [{ ...sprite, body: width, thrown: true as const }];
   };
   // Its heights' factor: its lens ratio (K, 2026-12-06).
   const factor = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
@@ -403,7 +403,7 @@ export function chaseHqCourses(set: RomSet) {
       (thing.table ? counted.tableThings : counted.eventThings).push(drawn);
       if (!drawn) return [];
       const lateral = offsetAt(s) + thing.lateral * metresAcross;
-      const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null, knocked: undefined }));
+      const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null, thrown: undefined }));
       const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(s)));
       const half = (thing.hit?.half ?? 0) * metresAcross;
       if (

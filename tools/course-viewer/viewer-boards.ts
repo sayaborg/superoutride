@@ -243,7 +243,7 @@ export function buildBoards(
           : typeof leaf.element.lateral === 'number'
             ? 'absolute'
             : 'reference';
-      const movable = sprite.knocked !== null;
+      const movable = sprite.pieces !== null;
       const s = sprite.at.s,
         l = sprite.l;
       // The base point: the game's own placement of a course picture, carried to the world by the occurrence.

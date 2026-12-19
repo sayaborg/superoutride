@@ -528,6 +528,12 @@ does. The rules are not to grow.
   the middle of its random 16 to 23, standing apart from the bridges they were baked into. Each turns back at ±0x190
   units from P and sets off as a vehicle comes as near as it came out ([TURBO OUTRUN's
   objects](turbo-outrun-road-data.md#turbo-outruns-objects)).
+- MO-5a, done: everything knocked breaks from its own picture on every course (K, 2026-12-19): cut when the course
+  compiles into 1 to 8 pieces by its size (one, whole, for a small one), each piece its share of the mass, parting from
+  the others by its centre's place with their momenta summing to the object's; a movable body's mass its face at one
+  density (`MOVABLE_DENSITY`, 1.5 kg/m²); `movable` is `{launchDegrees, near}`, course format version 69; BIG RUN's six
+  pieces' pictures are gone, and a walker walks as its own picture, mirrored while it walks back.
+- MO-5b: each piece a plate a texel thick, turning as it flies (K, 2026-12-19).
 - The cars parked are left for CISCO HEAT's series (K, 2026-12-17); how they are placed is not designed.
 
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's
