@@ -324,7 +324,7 @@ export function renderDriving(
       far = camera.s + visible.dEnd;
     let used = 0;
     for (const sprite of worldSprites)
-      used = layOnGround(sprite, groundPictures, groundShadows, workspace.groundPool, used);
+      used = layOnGround(sprite, groundPictures, groundShadows, workspace.groundPool, used, terrainParameters.reversed);
     const within = (frames: GroundFrame[]) => {
       let kept = 0;
       for (const frame of frames) if (frame.sFar >= near && frame.sNear <= far) frames[kept++] = frame;
