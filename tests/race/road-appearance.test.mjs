@@ -93,7 +93,7 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
   assert.ok(admitted(rival).ok);
   for (const [appears, stages, path] of [
     [{ ...rival.appears, section: 'nowhere' }, rival.stages, 'section'],
-    [rival.appears, { first: 2, last: 2 }, 'section'],
+    [rival.appears, { first: 2, last: 2, fork: null }, 'section'],
     [{ ...rival.appears, lane: 'k' }, rival.stages, 'lane'],
     [{ ...rival.appears, at: 100000 }, rival.stages, 'at'],
   ]) {
@@ -256,7 +256,7 @@ test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 
   const run = await raceOf('a');
   const { race, entries } = run;
   const index = entries.findIndex((e) => e.vehicle === 'FERRARI_GTO_1984');
-  assert.deepEqual(entries[index].stages, { first: 3, last: 5 });
+  assert.deepEqual(entries[index].stages, { first: 3, last: 5, fork: null });
   const gto = race.rivals[index];
   const presence = [];
   // Every event after the GTO's fork.
@@ -336,11 +336,11 @@ for (const road of ROADS)
         }
         gtoInFive = race.stage === 5 && forks.get(rivals[3]).length > 0;
       }
-      // Each reaches the fork at its stage's end once, as held; stages 1 to 3's leave the run, the GTO drives on.
+      // Each reaches the fork at its stage's end once, as held; stages 1 to 3's leave the run there, the GTO drives on.
       rivals.forEach((rival, i) => {
         assert.deepEqual(
-          forks.get(rival).map((e) => [e.ahead, e.stage]),
-          [[ahead, i + 1]],
+          forks.get(rival).map((e) => [e.ahead, e.stage, e.leaves]),
+          [[ahead, i + 1, i < 3]],
           `${rival.actor.model.compiledVehicle.id} ${ahead ? 'ahead' : 'behind'}`,
         );
       });

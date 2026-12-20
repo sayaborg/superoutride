@@ -56,7 +56,7 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
     // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
     // passes 1130 m into the Section, 116 m before the median closes; stage n's after it where the road comes in at
     // the fork before stage n, on its centre lane, from the fork Section's start; each 50 m ahead of the player, from
-    // STAGE n to its fork, the GTO of stage 4 on to the goal.
+    // STAGE n to its fork, the first of its last stage, the GTO of stage 4 on to the goal.
     const course = document(road.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
     assert.equal(joins.length, 4);
@@ -75,16 +75,16 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
         ...rivals.map((vehicle, n) => [
           vehicle,
           own(vehicle),
-          { first: Math.max(1, n), last: n === 3 ? 5 : n + 1 },
+          { first: Math.max(1, n), last: n === 3 ? 5 : n + 1, fork: n === 3 ? null : 1 },
           null,
-          { ...at(n), offset: 50 },
+          { ...at(n), offset: 50, road: null },
         ]),
         ...queue.map((vehicle, n) => [
           vehicle,
           own(vehicle),
-          { first: 4, last: 5 },
+          { first: 4, last: 5, fork: null },
           null,
-          { ...at(4), offset: 74 - 12 * n },
+          { ...at(4), offset: 74 - 12 * n, road: null },
         ]),
       ],
     );
@@ -120,7 +120,8 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
 });
 
 test('every road shows the same messages: each stage 1 to 4 rival, by its name, joins and says at its fork who passed first; at 5 all say one', () => {
-  // Its join, and at its fork its line where it passes first and where the player does (K, 2026-12-08).
+  // Its join, and at its fork its line where it passes first and where the player does (K, 2026-12-08): the fork it
+  // leaves at, or for the GTO, which leaves at none, each fork it goes on at (K, 2026-12-20).
   const lines = {
     TURBO_ESPRIT_1984: [
       'Hey there! Mind if I tag along?',
@@ -158,11 +159,13 @@ test('every road shows the same messages: each stage 1 to 4 rival, by its name, 
       messages: runMessages(entry.messages, vehicleOf(entry.vehicle)),
     }));
     const ids = rivals.map((_, i) => `r${i}`);
-    const fork = (competitorId, ahead) => ({ competitorId, kind: 'fork', ahead });
+    const fork = (competitorId, ahead, leaves) => ({ competitorId, kind: 'fork', ahead, leaves });
     const events = [
-      ...ids.slice(0, 4).flatMap((id) => [[{ competitorId: id, kind: 'join' }], [fork(id, true)], [fork(id, false)]]),
+      ...ids
+        .slice(0, 4)
+        .flatMap((id, n) => [[{ competitorId: id, kind: 'join' }], [fork(id, true, n < 3)], [fork(id, false, n < 3)]]),
       ids.slice(4).map((id) => ({ competitorId: id, kind: 'join' })),
-      ids.slice(4).flatMap((id) => [fork(id, true), fork(id, false)]),
+      ids.slice(4).flatMap((id) => [fork(id, true, false), fork(id, false, false)]),
     ];
     const shown = [];
     const messages = createRunMessages(entries);
