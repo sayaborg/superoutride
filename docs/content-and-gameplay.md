@@ -2101,8 +2101,8 @@ mechanics, recovery and the same driver as rivals, except that its driver never 
 vehicle it follows at that vehicle's speed; where its lane ends it merges as every driver does) whose role in the run is traffic; no vehicle document marks it.
 Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from its lane's centre
 where it appears, as an appearing rival does, and drives it with its path offset, giving room to a vehicle alongside
-as every driver of the line does, but never passing: behind a slower vehicle on its line it follows at that vehicle's
-speed. Each traffic group has its own positions and draws, and appears, drives and leaves by the same rules. A group is a
+as every driver of the line does, and passes a slower vehicle as a rival does (K, 2026-12-20: SUNDAY DRIVERS' traffic,
+held behind its slowest cars). Each traffic group has its own positions and draws, and appears, drives and leaves by the same rules. A group is a
 flow along the Route at its one traffic speed `v` (m/s), or without one at its vehicles' speed caps' mean by weight
 (so that, faster than the player, it comes from behind): its position k (every integer) stands at
 `σ_k(t) = offset + k × 1000/density + v × t`, t the run's simulation seconds (READY included);

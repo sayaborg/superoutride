@@ -288,14 +288,14 @@ export function resolveRunSetup(
                 ...candidate,
                 colors: spriteSetColors(candidate.vehicle.vehicleDefinition.spriteSet),
                 weight: group.weights[index]!,
-                // Traffic never changes lanes to pass; it follows a slower vehicle in its lane and merges where its
-                // lane ends.
+                // Lane traffic never changes lanes to pass; it follows a slower vehicle in its lane and merges where
+                // its lane ends. Line traffic passes as the rivals do.
                 driver: compilePlannedDriver(
                   model,
                   limits,
                   roles.traffic.utilization,
                   group.speedKilometersPerHour === null ? speedCap : Math.min(trafficSpeed, speedCap),
-                  false,
+                  group.path === 'line',
                 ),
               });
             }),
