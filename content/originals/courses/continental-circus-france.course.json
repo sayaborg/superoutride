@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 70,
+  "version": 71,
   "name": "FRANCE",
   "entry": "continental-circus-france-1",
   "maxLaps": 1,
@@ -7162,6 +7162,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -16085,6 +16086,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

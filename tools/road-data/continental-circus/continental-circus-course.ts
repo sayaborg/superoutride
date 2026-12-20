@@ -76,7 +76,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 22;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 23;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -413,12 +413,43 @@ export function continentalCircusCourses(set: RomSet) {
         };
         return [start, end].map((at) => ({ at, zone, band }));
       });
+    // Its ceilings over the road (K, 2026-12-20): the ceilings after a tunnel's start, to the last of them, are one
+    // surface from that start's station, at their lateral and bottom edge, of the one color they draw; the ceiling at
+    // the tunnel's start is its mouth's face, a band.
+    const under = stations.filter((t) => isOf(THING_TYPE.ceiling)(t) && !isOf(THING_TYPE.tunnelStart)(t));
+    const surfaces = [
+      ...new Set(
+        under.map((t) => {
+          const start = tunnelsAt(THING_TYPE.tunnelStart)
+            .filter((at) => at < t.at)
+            .at(-1);
+          if (start === undefined) throw contractUnmet(`${name}'s ceiling at ${t.at} lies in no tunnel`);
+          return start;
+        }),
+      ),
+    ]
+      .map(
+        (from, k, starts) =>
+          [from, under.filter((t) => t.at > from && (k + 1 === starts.length || t.at < starts[k + 1]!))] as const,
+      )
+      .map(([from, laid]) => {
+        const ceilings = [
+          ...new Set(laid.flatMap((t) => t.addresses.filter((a) => described(a).type === THING_TYPE.ceiling))),
+        ];
+        if (ceilings.length !== 1) throw contractUnmet(`${name}'s tunnel at ${from} lays ${ceilings.length} ceilings`);
+        return { from, to: laid.at(-1)!.at, at: laid.map((t) => t.at), band: bandOf(described(ceilings[0]!)) };
+      });
+    const underSurface = (at: number, d: ContinentalCircusThing) =>
+      d.type === THING_TYPE.ceiling && surfaces.some((u) => u.at.includes(at));
     const screenBands = [
       ...stations.flatMap((t) =>
         t.addresses
           .map(described)
           .filter(
-            (d) => d.type <= THING_TYPE.sideFace && !bridges.some((p) => p.at === t.at && p.band.described.includes(d)),
+            (d) =>
+              d.type <= THING_TYPE.sideFace &&
+              !underSurface(t.at, d) &&
+              !bridges.some((p) => p.at === t.at && p.band.described.includes(d)),
           )
           .map((d) => ({ at: t.at, band: bandOf(d) })),
       ),
@@ -436,6 +467,7 @@ export function continentalCircusCourses(set: RomSet) {
     const laidAt = (at: number) => [
       ...things.filter((t) => t.at === at).flatMap((t) => t.things.flat()),
       ...screenBands.filter((b) => b.at === at).flatMap((b) => b.band.described.map((d) => d.address)),
+      ...surfaces.filter((u) => u.at.includes(at)).map((u) => u.band.described[0]!.address),
     ];
     const account = {
       name,
@@ -464,6 +496,7 @@ export function continentalCircusCourses(set: RomSet) {
       pits,
       things,
       screenBands,
+      surfaces,
       account,
     };
   });
@@ -490,290 +523,333 @@ export function continentalCircusCourses(set: RomSet) {
     ).map((b) => [b.name, b]),
   );
   for (const b of bandBoards.values()) outputs.file(b.image.path, b.image.bytes);
+  // The ceilings' boards, read for their lateral, bottom edge and color alone: no picture of them is laid.
+  const surfaceBoards = new Map(
+    continentalCircusBands(
+      main,
+      sub,
+      sprites,
+      laps.flatMap((l) => l.surfaces.map((u) => u.band)),
+      pixelMetres,
+      lateral,
+    ).map((b) => [b.name, b]),
+  );
   // Road B, the pit lane: its picture, its parts' groups as the main program writes its words, and the two roads' order.
   const pitLane = picture.pitLane;
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
   const levels = pitLaneLevels(main, attributes.openWords);
   const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
   const accountCourses: AccountCourse[] = [];
-  const courses = laps.map(({ id, c, name, lap, laid, station, heights, zones, pits, things, screenBands }) => {
-    const { length } = laid;
-    const mean = length / lap.length;
-    const pieces = curvePlan(laid.intervals);
-    // Its grades' factor: the lens ratio, its eye's rows at a distance over its screen's, a position its lap's mean as
-    // laid (K, 2026-12-06 and 2026-12-08).
-    const factor = lensRatio(mean / unit, SCREEN_ROWS);
-    const road = times(heights, factor);
-    // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
-    // a period takes, the rest the surface's Strips repeated at the period at the lap's mean position, from the race's
-    // first lap's place of its line (K, 2026-11-10).
-    // The road's colors, and the groups of them it reads, for its read account.
-    const roadColors = continentalCircusRoadColors(main, c);
-    const groupsRead = new Set<number>();
-    const colors = (b: number, group: number, pen: number) => {
-      groupsRead.add(group);
-      return roadColors(b, group, pen);
-    };
-    const period = BANK_PERIOD * mean;
-    const zero = -(lap.place % BANK_PERIOD) * mean;
-    const runsOf = (group: number, pen: number) => periodRuns(bank, (b) => colors(b, group, pen));
-    const ground = runsOf(GROUP.edge, 0);
-    // Its ground's material by its open road's two shades (`stageGround`), its zones' grounds the same.
-    const groundIs: Material = stageGround('continental-circus', name, 'left', [
-      ...new Set(ground.map((r) => r.color)),
-    ]);
-    const edge = picture.right.at(-1)!.to;
-    const pieceOf = (from: number, to: number, part: LinePart, pen: number) => {
-      const runs = runsOf(attributes.open[part].group, pen);
-      return { from, to, part, pen, runs, base: mostColor(runs) };
-    };
-    const roadAPieces = piecesAcross(picture);
-    const across = roadAPieces.map((p) => pieceOf(p.from, p.to, p.part, p.pen));
-    // Its edges' bands, outside its lanes, kerbs where their stripes are (`isKerb`), against its surface's colors.
-    const body = across.find((p) => p.part === 'body' && p.pen === picture.bodyPen)!.runs.map((r) => r.color);
-    const materialOf = (p: (typeof across)[number]): Material =>
-      p.part !== 'body' &&
-      isKerb(
-        p.runs.map((r) => r.color),
-        body,
-      )
-        ? 'KERB'
-        : ROAD;
-    const bands: Band[] = across.map((p) => ({ left: p.from, right: p.to, colors: [p.base], material: materialOf(p) }));
-    const groundBase = mostColor(ground);
-    const parts: SurfacePart[] = [
-      ...across.flatMap((p) =>
-        p.runs.filter((r) => r.color !== p.base).map((r) => ({ ...partAt(r, zero, mean), left: p.from, right: p.to })),
-      ),
-      ...ground
-        .filter((r) => r.color !== groundBase)
-        .flatMap((r) => [
-          { ...partAt(r, zero, mean), left: null, right: -edge },
-          { ...partAt(r, zero, mean), left: edge, right: null },
-        ]),
-    ];
-    // Its zones, each a place's colors over its stretch, at once at its ends ([Its zones](../../../docs/continental-circus-road-data.md#its-zones)):
-    // each part its zone's kind gives another word in that word's group by its place, its bands and, beyond an edge,
-    // the ground its pixel 0 gives; beyond an edge whose word draws no ground, BG0's fill's color, the road's colors'
-    // entry, unstriped; a part whose colors are open road's not laid again.
-    const beyondRuns: Run[] = [{ from: 0, length: BANK_PERIOD, color: colors(fill.bank, fill.group, fill.pixel) }];
-    const groundOf = (a: Attribute) => (a.ground ? runsOf(a.group, 0) : beyondRuns);
-    const zoneStrips = zones.flatMap((z) => {
-      const words = attributes.of(z.kind);
-      return [
-        ...across.map((p) => ({ left: p.from, right: p.to, open: p.runs, runs: runsOf(words[p.part].group, p.pen) })),
-        { left: null, right: -edge, open: ground, runs: groundOf(words.left) },
-        { left: edge, right: null, open: ground, runs: groundOf(words.right) },
-      ]
-        .filter((p) => !sameRuns(p.runs, p.open))
-        .flatMap((p) => placeStrips(p.runs, z.from, z.to, zero, mean, p.left, p.right));
-    });
-    // Its pit lanes, each road B beside road A as two roads ([Its pit lanes](../../../docs/continental-circus-road-data.md#its-pit-lanes)):
-    // its centre a Boundary through its knots, and each piece of its picture where it shows over road A in the
-    // TC0150ROD's order (`shownPieces`), cut where the arrangement changes (`arrangements`) and drawn in where it narrows
-    // to nothing (`drawnIntervals`), a place's colors in its word's group by its place, of no material.
-    const roadBPieces = piecesAcross(pitLane);
-    const pictures = [roadPicture(roadAPieces, picture.bodyPen), roadPicture(roadBPieces, pitLane.bodyPen)];
-    const pitLines = pits.map((pit, j) => ({
-      id: `pit-lane-${j + 1}`,
-      knots: pitLaneKnots(pit, station, pitLane.halfMetres, lateral),
-    }));
-    const pitStrips = pitLines.flatMap(({ id: line, knots }) => {
-      const centre = straightThrough(knots);
-      const edgesAt = (s: number) => pictures.map((p, r) => p.map((e) => (r === 0 ? e.at : centre.at(s) + e.at)));
-      const regimes = arrangements(
-        knots[0]![0],
-        knots.at(-1)![0],
-        knots.map(([s]) => s),
-        (s) => edgesAt(s).flat(),
-        (s) => {
-          const shown = shownPieces(edgesAt(s), pictures, levels).filter((p) => p.road === 1);
-          return { key: JSON.stringify(shown), intervals: shown };
-        },
-      );
-      const lateralAt = (e: FeatureEdge, s: number) => (e.road === 0 ? e.at : centre.at(s) + e.at);
-      const written = (e: FeatureEdge): Lateral =>
-        e.road === 0 ? micrometre(e.at) : { boundary: line, offset: micrometre(e.at) };
-      return [...drawnIntervals(regimes, (p) => (s: number) => lateralAt(p.right, s) - lateralAt(p.left, s))].flatMap(
-        ({ interval, from, to }) => {
-          const piece = roadBPieces[interval.piece]!;
-          const group = roadBGroups[piece.part === 'left' ? 0 : piece.part === 'right' ? 1 : 2]!;
-          return placeStrips(
-            runsOf(group, piece.pen),
-            from,
-            to,
-            zero,
-            mean,
-            written(interval.left),
-            written(interval.right),
-          );
-        },
-      );
-    });
-    const surface = [
-      { parts, every: period, count: Math.ceil((length - zero) / period) + 1 },
-      ...zoneStrips,
-      ...pitStrips,
-    ];
-    const sky = `${id}-sky`;
-    const skyLayers = continentalCircusSky(main, tiles, c);
-    skyBands.lay(sky, () => skyLayers, UP);
-    const limits = {
-      left: [
-        [0, -limit],
-        [length, -limit],
-      ] as const,
-      right: [
-        [0, limit],
-        [length, limit],
-      ] as const,
-      ground: groundIs,
-    };
-    const start = station(lap.length - lap.start) - length;
-    // Its things at their stations, each its picture at its point, with its body; its checkpoints the stations of its
-    // descriptions of type 2 (K, 2026-11-10: the original sets its flag as the car comes
-    // within 0x100 positions of it, S 0x2B2A to 0x2B36, 0x2D54).
-    const objects = things.flatMap((t) =>
-      t.things.map((addresses) => {
-        const board = boards.get(keyOf(addresses))!;
-        return {
-          s: station(t.at),
-          lateral: board.lateral,
-          height: board.groundOffset,
-          image: board.name,
-          palette: board.palette,
-          body: board.body,
-        };
-      }),
-    );
-    // Its bands at their stations, each its picture continuing beyond its edges, with its body.
-    const bandsAt = (at: number, name: string) => {
-      const band = bandBoards.get(name)!;
-      return [
-        {
-          s: at,
-          lateral: band.lateral,
-          height: band.groundOffset,
-          image: band.name,
-          palette: band.palette,
-          body: band.body,
-        },
+  const courses = laps.map(
+    ({ id, c, name, lap, laid, station, heights, zones, pits, things, screenBands, surfaces }) => {
+      const { length } = laid;
+      const mean = length / lap.length;
+      const pieces = curvePlan(laid.intervals);
+      // Its grades' factor: the lens ratio, its eye's rows at a distance over its screen's, a position its lap's mean as
+      // laid (K, 2026-12-06 and 2026-12-08).
+      const factor = lensRatio(mean / unit, SCREEN_ROWS);
+      const road = times(heights, factor);
+      // The road across and along it: each band of its picture its bank's color by its place, its base the color most of
+      // a period takes, the rest the surface's Strips repeated at the period at the lap's mean position, from the race's
+      // first lap's place of its line (K, 2026-11-10).
+      // The road's colors, and the groups of them it reads, for its read account.
+      const roadColors = continentalCircusRoadColors(main, c);
+      const groupsRead = new Set<number>();
+      const colors = (b: number, group: number, pen: number) => {
+        groupsRead.add(group);
+        return roadColors(b, group, pen);
+      };
+      const period = BANK_PERIOD * mean;
+      const zero = -(lap.place % BANK_PERIOD) * mean;
+      const runsOf = (group: number, pen: number) => periodRuns(bank, (b) => colors(b, group, pen));
+      const ground = runsOf(GROUP.edge, 0);
+      // Its ground's material by its open road's two shades (`stageGround`), its zones' grounds the same.
+      const groundIs: Material = stageGround('continental-circus', name, 'left', [
+        ...new Set(ground.map((r) => r.color)),
+      ]);
+      const edge = picture.right.at(-1)!.to;
+      const pieceOf = (from: number, to: number, part: LinePart, pen: number) => {
+        const runs = runsOf(attributes.open[part].group, pen);
+        return { from, to, part, pen, runs, base: mostColor(runs) };
+      };
+      const roadAPieces = piecesAcross(picture);
+      const across = roadAPieces.map((p) => pieceOf(p.from, p.to, p.part, p.pen));
+      // Its edges' bands, outside its lanes, kerbs where their stripes are (`isKerb`), against its surface's colors.
+      const body = across.find((p) => p.part === 'body' && p.pen === picture.bodyPen)!.runs.map((r) => r.color);
+      const materialOf = (p: (typeof across)[number]): Material =>
+        p.part !== 'body' &&
+        isKerb(
+          p.runs.map((r) => r.color),
+          body,
+        )
+          ? 'KERB'
+          : ROAD;
+      const bands: Band[] = across.map((p) => ({
+        left: p.from,
+        right: p.to,
+        colors: [p.base],
+        material: materialOf(p),
+      }));
+      const groundBase = mostColor(ground);
+      const parts: SurfacePart[] = [
+        ...across.flatMap((p) =>
+          p.runs
+            .filter((r) => r.color !== p.base)
+            .map((r) => ({ ...partAt(r, zero, mean), left: p.from, right: p.to })),
+        ),
+        ...ground
+          .filter((r) => r.color !== groundBase)
+          .flatMap((r) => [
+            { ...partAt(r, zero, mean), left: null, right: -edge },
+            { ...partAt(r, zero, mean), left: edge, right: null },
+          ]),
       ];
-    };
-    const bandObjects = screenBands.flatMap((b) => bandsAt(station(b.at), b.band.name));
-    const checkpoints = things
-      .filter((t) => t.addresses.some((a) => described(a).type === THING_TYPE.checkpoint))
-      .map((t, k) => ({ id: `${id}-CP${k + 1}`, s: station(t.at) }));
-    const course = layCourse({
-      ...VERTICAL_RULES['continental-circus'],
-      id,
-      name,
-      lap: { pieces, length },
-      crossSection: { bands, edge },
-      surface,
-      laps: LAPS,
-      // Its own car alone, on the road's centre, its start's place on the lap as laid before the line.
-      grid: { places: [{ ahead: start, right: 0 }] },
-      skies: [{ s: 0, image: sky, transition: 0 }],
-      beyond: groundBase,
-      road,
-      interval: period,
-      startLine: [],
-      // The facing layer's column at the camera's centre at the start's heading, the line's.
-      skyYawOrigin: skyYawOrigin(SKY_MIDDLE, SKY_TURN),
-      objects: [...objects, ...bandObjects],
-      checkpoints,
-      limits,
-      lane: halfMetres,
-      leastLaneRadius: laneRadius(halfMetres),
-      lines: pitLines,
-    });
-    outputs.course(id, course.document);
-    // The road's color groups its lines' words take: open road's, its zones' kinds', its pit lanes' and BG0's fill's.
-    const lineWords = [attributes.open, ...zones.map((z) => attributes.of(z.kind))];
-    // A zone's side pieces other than the side face (S 0x2FA6 to 0x3076: a block across the screen from the row of its
-    // start to that of its end) draw the road overhead where the lap crosses itself, which the course lays as its own.
-    const crossed = crossings(pieces, length, PASSAGE_STEP).flat();
-    accountCourses.push({
-      ...laps[c]!.account,
-      zones: laps[c]!.account.zones.map(({ zone, side }) => ({
-        zone,
-        side:
-          side ||
-          (zone.kind !== zoneFace.kind && crossed.some((s) => s >= station(zone.from) && s <= station(zone.to))),
-      })),
-      skyLayers: skyLayers.layers.length,
-      groups: new Set([
-        ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
-        ...(pits.length ? roadBGroups : []),
-        fill.group,
-      ]),
-      groupsRead,
-    });
-    const path = new CoursePath(pieces);
-    const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
-    const asLaid = laidProfile(course.heights);
-    return {
-      course: `courses/${id}.course.json`,
-      name,
-      intervals: laid.intervals.length,
-      pieces: path.elements.length,
-      length: round3(path.length),
-      sections: course.sections,
-      rings: ringsReport(laid.rings),
-      tightestRadius: round1(tightest),
-      positionMetres: Number(mean.toPrecision(5)),
-      // Its grades' factor: the lens ratio at its position's length.
-      factor: round3(factor),
-      stripes: { period: round3(period), parts: parts.length },
-      // Its zones: each its kind, and its stretch's start and length, metres.
-      zones: zones.map((z) => ({
-        kind: `0x${z.kind.toString(16)}`,
-        at: round1(z.from),
-        length: round3(z.to - z.from),
-      })),
-      ground: { colors: [...new Set(ground.map((r) => r.color))], material: groundIs },
-      // Its pit lanes: each its stretch's start and end, metres from the line, and its centre's farthest from P, left.
-      pitLanes: pitLines.map(({ knots }) => ({
-        from: round1(knots[0]![0]),
-        to: round1(knots.at(-1)![0]),
-        farthest: round3(-Math.min(...knots.map(([, x]) => x))),
-      })),
-      // Its things: its descriptions placed, its pictures placed and distinct, those with a body, and its
-      // checkpoints, metres from the line.
-      things: {
-        placements: things.reduce((n, t) => n + t.things.flat().length, 0),
-        pictures: objects.length,
-        distinct: new Set(objects.map((o) => o.image)).size,
-        bodies: objects.filter((o) => o.body).length,
-        checkpoints: checkpoints.map((k) => round1(k.s)),
-      },
-      // Its bands: each its image, station, metres from the line, and whether it has a body.
-      bands: screenBands.map((b) => ({
-        image: b.band.name,
-        at: round1(station(b.at)),
-        body: !!bandBoards.get(b.band.name)!.body,
-      })),
-      startFromLine: round3(-start),
-      gridFromLine: [course.grid[0]!, course.grid.at(-1)!].map((slot) => round3(length - slot.s)),
-      // Its heights as laid, within its vertical curves.
-      heights: {
-        ...heightsReport(asLaid, length),
-        ...curveReport(course.heights),
-        runs: heights.runs,
-        // The most the grade and the height depart from the ROM's, as laid.
-        departs: {
-          grade: round3(heights.departure.grade * factor),
-          height: round3(heights.departure.height * factor),
-        },
-        // Where it crosses itself, its two passages' stations and heights.
-        passages: crossings(pieces, length, PASSAGE_STEP).map((x) => ({
-          at: x.map(round1),
-          heights: x.map((s) => round1(asLaid.height(s))),
+      // Its zones, each a place's colors over its stretch, at once at its ends ([Its zones](../../../docs/continental-circus-road-data.md#its-zones)):
+      // each part its zone's kind gives another word in that word's group by its place, its bands and, beyond an edge,
+      // the ground its pixel 0 gives; beyond an edge whose word draws no ground, BG0's fill's color, the road's colors'
+      // entry, unstriped; a part whose colors are open road's not laid again.
+      const beyondRuns: Run[] = [{ from: 0, length: BANK_PERIOD, color: colors(fill.bank, fill.group, fill.pixel) }];
+      const groundOf = (a: Attribute) => (a.ground ? runsOf(a.group, 0) : beyondRuns);
+      const zoneStrips = zones.flatMap((z) => {
+        const words = attributes.of(z.kind);
+        return [
+          ...across.map((p) => ({ left: p.from, right: p.to, open: p.runs, runs: runsOf(words[p.part].group, p.pen) })),
+          { left: null, right: -edge, open: ground, runs: groundOf(words.left) },
+          { left: edge, right: null, open: ground, runs: groundOf(words.right) },
+        ]
+          .filter((p) => !sameRuns(p.runs, p.open))
+          .flatMap((p) => placeStrips(p.runs, z.from, z.to, zero, mean, p.left, p.right));
+      });
+      // Its pit lanes, each road B beside road A as two roads ([Its pit lanes](../../../docs/continental-circus-road-data.md#its-pit-lanes)):
+      // its centre a Boundary through its knots, and each piece of its picture where it shows over road A in the
+      // TC0150ROD's order (`shownPieces`), cut where the arrangement changes (`arrangements`) and drawn in where it narrows
+      // to nothing (`drawnIntervals`), a place's colors in its word's group by its place, of no material.
+      const roadBPieces = piecesAcross(pitLane);
+      const pictures = [roadPicture(roadAPieces, picture.bodyPen), roadPicture(roadBPieces, pitLane.bodyPen)];
+      const pitLines = pits.map((pit, j) => ({
+        id: `pit-lane-${j + 1}`,
+        knots: pitLaneKnots(pit, station, pitLane.halfMetres, lateral),
+      }));
+      const pitStrips = pitLines.flatMap(({ id: line, knots }) => {
+        const centre = straightThrough(knots);
+        const edgesAt = (s: number) => pictures.map((p, r) => p.map((e) => (r === 0 ? e.at : centre.at(s) + e.at)));
+        const regimes = arrangements(
+          knots[0]![0],
+          knots.at(-1)![0],
+          knots.map(([s]) => s),
+          (s) => edgesAt(s).flat(),
+          (s) => {
+            const shown = shownPieces(edgesAt(s), pictures, levels).filter((p) => p.road === 1);
+            return { key: JSON.stringify(shown), intervals: shown };
+          },
+        );
+        const lateralAt = (e: FeatureEdge, s: number) => (e.road === 0 ? e.at : centre.at(s) + e.at);
+        const written = (e: FeatureEdge): Lateral =>
+          e.road === 0 ? micrometre(e.at) : { boundary: line, offset: micrometre(e.at) };
+        return [...drawnIntervals(regimes, (p) => (s: number) => lateralAt(p.right, s) - lateralAt(p.left, s))].flatMap(
+          ({ interval, from, to }) => {
+            const piece = roadBPieces[interval.piece]!;
+            const group = roadBGroups[piece.part === 'left' ? 0 : piece.part === 'right' ? 1 : 2]!;
+            return placeStrips(
+              runsOf(group, piece.pen),
+              from,
+              to,
+              zero,
+              mean,
+              written(interval.left),
+              written(interval.right),
+            );
+          },
+        );
+      });
+      const surface = [
+        { parts, every: period, count: Math.ceil((length - zero) / period) + 1 },
+        ...zoneStrips,
+        ...pitStrips,
+      ];
+      const sky = `${id}-sky`;
+      const skyLayers = continentalCircusSky(main, tiles, c);
+      skyBands.lay(sky, () => skyLayers, UP);
+      const limits = {
+        left: [
+          [0, -limit],
+          [length, -limit],
+        ] as const,
+        right: [
+          [0, limit],
+          [length, limit],
+        ] as const,
+        ground: groundIs,
+      };
+      const start = station(lap.length - lap.start) - length;
+      // Its things at their stations, each its picture at its point, with its body; its checkpoints the stations of its
+      // descriptions of type 2 (K, 2026-11-10: the original sets its flag as the car comes
+      // within 0x100 positions of it, S 0x2B2A to 0x2B36, 0x2D54).
+      const objects = things.flatMap((t) =>
+        t.things.map((addresses) => {
+          const board = boards.get(keyOf(addresses))!;
+          return {
+            s: station(t.at),
+            lateral: board.lateral,
+            height: board.groundOffset,
+            image: board.name,
+            palette: board.palette,
+            body: board.body,
+          };
+        }),
+      );
+      // Its bands at their stations, each its picture continuing beyond its edges, with its body.
+      const bandsAt = (at: number, name: string) => {
+        const band = bandBoards.get(name)!;
+        return [
+          {
+            s: at,
+            lateral: band.lateral,
+            height: band.groundOffset,
+            image: band.name,
+            palette: band.palette,
+            body: band.body,
+          },
+        ];
+      };
+      const bandObjects = screenBands.flatMap((b) => bandsAt(station(b.at), b.band.name));
+      const ceilings = surfaces.map((u) => {
+        const board = surfaceBoards.get(u.band.name)!;
+        if (board.colors.length !== 1)
+          throw contractUnmet(`${name}'s ceiling ${u.band.name} draws ${board.colors.length} colors`);
+        return {
+          from: station(u.from),
+          to: station(u.to),
+          left: board.lateral,
+          right: null,
+          height: board.groundOffset,
+          color: board.colors[0]!,
+        };
+      });
+      const checkpoints = things
+        .filter((t) => t.addresses.some((a) => described(a).type === THING_TYPE.checkpoint))
+        .map((t, k) => ({ id: `${id}-CP${k + 1}`, s: station(t.at) }));
+      const course = layCourse({
+        ...VERTICAL_RULES['continental-circus'],
+        id,
+        name,
+        lap: { pieces, length },
+        crossSection: { bands, edge },
+        surface,
+        laps: LAPS,
+        // Its own car alone, on the road's centre, its start's place on the lap as laid before the line.
+        grid: { places: [{ ahead: start, right: 0 }] },
+        skies: [{ s: 0, image: sky, transition: 0 }],
+        beyond: groundBase,
+        road,
+        interval: period,
+        startLine: [],
+        // The facing layer's column at the camera's centre at the start's heading, the line's.
+        skyYawOrigin: skyYawOrigin(SKY_MIDDLE, SKY_TURN),
+        objects: [...objects, ...bandObjects],
+        ceilings,
+        checkpoints,
+        limits,
+        lane: halfMetres,
+        leastLaneRadius: laneRadius(halfMetres),
+        lines: pitLines,
+      });
+      outputs.course(id, course.document);
+      // The road's color groups its lines' words take: open road's, its zones' kinds', its pit lanes' and BG0's fill's.
+      const lineWords = [attributes.open, ...zones.map((z) => attributes.of(z.kind))];
+      // A zone's side pieces other than the side face (S 0x2FA6 to 0x3076: a block across the screen from the row of its
+      // start to that of its end) draw the road overhead where the lap crosses itself, which the course lays as its own.
+      const crossed = crossings(pieces, length, PASSAGE_STEP).flat();
+      accountCourses.push({
+        ...laps[c]!.account,
+        zones: laps[c]!.account.zones.map(({ zone, side }) => ({
+          zone,
+          side:
+            side ||
+            (zone.kind !== zoneFace.kind && crossed.some((s) => s >= station(zone.from) && s <= station(zone.to))),
         })),
-      },
-    };
-  });
+        skyLayers: skyLayers.layers.length,
+        groups: new Set([
+          ...lineWords.flatMap((w) => [w.left.group, w.body.group, w.right.group]),
+          ...(pits.length ? roadBGroups : []),
+          fill.group,
+        ]),
+        groupsRead,
+      });
+      const path = new CoursePath(pieces);
+      const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
+      const asLaid = laidProfile(course.heights);
+      return {
+        course: `courses/${id}.course.json`,
+        name,
+        intervals: laid.intervals.length,
+        pieces: path.elements.length,
+        length: round3(path.length),
+        sections: course.sections,
+        rings: ringsReport(laid.rings),
+        tightestRadius: round1(tightest),
+        positionMetres: Number(mean.toPrecision(5)),
+        // Its grades' factor: the lens ratio at its position's length.
+        factor: round3(factor),
+        stripes: { period: round3(period), parts: parts.length },
+        // Its zones: each its kind, and its stretch's start and length, metres.
+        zones: zones.map((z) => ({
+          kind: `0x${z.kind.toString(16)}`,
+          at: round1(z.from),
+          length: round3(z.to - z.from),
+        })),
+        ground: { colors: [...new Set(ground.map((r) => r.color))], material: groundIs },
+        // Its pit lanes: each its stretch's start and end, metres from the line, and its centre's farthest from P, left.
+        pitLanes: pitLines.map(({ knots }) => ({
+          from: round1(knots[0]![0]),
+          to: round1(knots.at(-1)![0]),
+          farthest: round3(-Math.min(...knots.map(([, x]) => x))),
+        })),
+        // Its things: its descriptions placed, its pictures placed and distinct, those with a body, and its
+        // checkpoints, metres from the line.
+        things: {
+          placements: things.reduce((n, t) => n + t.things.flat().length, 0),
+          pictures: objects.length,
+          distinct: new Set(objects.map((o) => o.image)).size,
+          bodies: objects.filter((o) => o.body).length,
+          checkpoints: checkpoints.map((k) => round1(k.s)),
+        },
+        // Its bands: each its image, station, metres from the line, and whether it has a body.
+        bands: screenBands.map((b) => ({
+          image: b.band.name,
+          at: round1(station(b.at)),
+          body: !!bandBoards.get(b.band.name)!.body,
+        })),
+        // Its ceilings: each its board, its stretch, metres from the line, its left edge and height, metres.
+        ceilings: ceilings.map((u, k) => ({
+          board: surfaces[k]!.band.name,
+          from: round1(u.from),
+          to: round1(u.to),
+          left: round3(u.left),
+          height: round3(u.height),
+          color: u.color,
+        })),
+        startFromLine: round3(-start),
+        gridFromLine: [course.grid[0]!, course.grid.at(-1)!].map((slot) => round3(length - slot.s)),
+        // Its heights as laid, within its vertical curves.
+        heights: {
+          ...heightsReport(asLaid, length),
+          ...curveReport(course.heights),
+          runs: heights.runs,
+          // The most the grade and the height depart from the ROM's, as laid.
+          departs: {
+            grade: round3(heights.departure.grade * factor),
+            height: round3(heights.departure.height * factor),
+          },
+          // Where it crosses itself, its two passages' stations and heights.
+          passages: crossings(pieces, length, PASSAGE_STEP).map((x) => ({
+            at: x.map(round1),
+            heights: x.map((s) => round1(asLaid.height(s))),
+          })),
+        },
+      };
+    },
+  );
   skyBands.write(outputs);
   return {
     outputs,

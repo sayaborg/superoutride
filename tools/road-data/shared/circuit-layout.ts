@@ -178,6 +178,19 @@ export function layCourse(options: {
     readonly to: number;
     readonly free: number;
   }[];
+  /**
+   * Ceilings (CONTINENTAL CIRCUS MONACO's tunnel's): each a level surface `height` metres above the road from and to
+   * stations of the lap, from `left` to `right` metres right of P (null open), of one RGB555 color, written in each
+   * Section it reaches, cut at its ends.
+   */
+  readonly ceilings?: readonly {
+    readonly from: number;
+    readonly to: number;
+    readonly left: number | null;
+    readonly right: number | null;
+    readonly height: number;
+    readonly color: number;
+  }[];
   /** The sky's yaw origin at the course's start, degrees. */
   readonly skyYawOrigin: number;
   /**
@@ -392,6 +405,16 @@ export function layCourse(options: {
             end: positionAt(w.to),
             solid: { freeStart: w.free, freeEnd: w.free },
             strips: [],
+          })),
+        ceilings: (options.ceilings ?? [])
+          .filter((c) => c.from < to && c.to > from)
+          .map((c) => ({
+            start: positionAt(Math.max(c.from, from)),
+            end: positionAt(Math.min(c.to, to)),
+            left: c.left === null ? null : micrometre(c.left),
+            right: c.right === null ? null : micrometre(c.right),
+            height: micrometre(c.height),
+            color: c.color,
           })),
         sprites: repeated(
           options.objects

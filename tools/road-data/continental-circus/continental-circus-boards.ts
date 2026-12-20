@@ -284,7 +284,7 @@ export interface BandOf {
  * 128 columns, one image cut from one grid continuing outward by them (`bandBoards`); its base point and body as a thing's
  * (`continentalCircusBoards`), the body on the picture; standing on the ground where its bottom edge meets it,
  * else at that edge's height as the program holds it (`groundOffset`, metres; below the ground where it reaches there,
- * standing at its depth). With its face, its pieces'
+ * standing at its depth), and the colors its pieces draw. With its face, its pieces'
  * colored pixels, its point `x` pixels from its left and the ground `base` rows above its bottom edge, for a passage.
  */
 export function continentalCircusBands(
@@ -343,6 +343,8 @@ export function continentalCircusBands(
         lateral: lateral + shift.lateral,
         body: d.bodyOf(described, lateral, pictureWidth / w / SPRITE_SOURCE_TEXELS_PER_METER),
         groundOffset: bottom === ground ? 0 : (ground - bottom) * pixel * UP + shift.up,
+        // The colors its pieces draw, in its first palette.
+        colors: [...new Set([...joined.picture.pixels].filter((i) => i).map((i) => joined.palettes[0]!.colors[i]!))],
         face: {
           picture: { width: w, height: h, pixels: laid.pens.map((v) => (v ? 1 : 0)) },
           x: point,

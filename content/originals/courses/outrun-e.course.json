@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 70,
+  "version": 71,
   "name": "OUTRUN E",
   "entry": "coconut-beach",
   "maxLaps": 1,
@@ -5270,6 +5270,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -22475,6 +22476,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -28663,6 +28665,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -30058,6 +30061,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -36439,6 +36443,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -58048,6 +58053,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -59298,6 +59304,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -63563,6 +63570,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -71364,6 +71372,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -87009,6 +87018,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -88232,6 +88242,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -90512,6 +90523,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -107325,6 +107337,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -119005,6 +119018,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -120251,6 +120265,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -121874,6 +121889,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -129732,6 +129748,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
