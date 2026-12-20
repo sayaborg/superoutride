@@ -89,26 +89,26 @@ export function createPresentVehicle(
 ): PresentVehicle {
   const contactForce = { x: 0, y: 0, z: 0 };
   // Where the vehicle will be along the road: on its driver's path once it has moved onto it from where it is now, by
-  // the least-time move of its driver (as seen at its sighting's station, for its path then); at its lateral now while
-  // no driver steers it.
-  let ontoPath: unknown = null,
-    ontoAt = NaN,
-    onto: Move = ON_GOAL;
-  const way = (s: number) => {
+  // the least-time move of its driver; at its lateral now while no driver steers it. A function of the vehicle as its
+  // sighting stands (its path, station and lateral), the same function while that stands, so that whoever keeps it keeps
+  // that prediction.
+  let wayPath: unknown = null,
+    wayAt = NaN,
+    wayL = NaN,
+    way: (s: number) => number = () => 0;
+  const predicted = () => {
     const { driving, sighting } = present;
-    if (!driving) return sighting.l;
-    if (ontoPath !== driving.target || ontoAt !== sighting.s) {
-      ontoPath = driving.target;
-      ontoAt = sighting.s;
-      onto = moveOnto(
-        sighting.s,
-        sighting.l,
-        sighting.heading,
-        driving.target,
-        moveLimits(driving.driver, sighting.speed),
-      );
+    const path = driving?.target ?? null;
+    if (path !== wayPath || sighting.s !== wayAt || sighting.l !== wayL) {
+      [wayPath, wayAt, wayL] = [path, sighting.s, sighting.l];
+      const l = sighting.l;
+      if (path === null) way = () => l;
+      else {
+        const onto: Move = moveOnto(sighting.s, l, sighting.heading, path, moveLimits(driving!.driver, sighting.speed));
+        way = onto === ON_GOAL ? path : (s: number) => path(s) + moveDeviation(onto, s);
+      }
     }
-    return driving.target(s) + moveDeviation(onto, s);
+    return way;
   };
   const present: PresentVehicle = {
     id,
@@ -132,7 +132,9 @@ export function createPresentVehicle(
       speed: 0,
       heading: 0,
       target: 0,
-      path: (s: number) => way(s),
+      get path() {
+        return predicted();
+      },
       driver: null,
       standing: false,
     },

@@ -14,7 +14,7 @@ import {
 } from './contact-response.js';
 import { createBodyContacts, createContactFaces } from './body-contacts.js';
 import { createContactLog, type PlayerContacts } from './contact-log.js';
-import { moveLength, type LaneIntent, type PathOffset } from './lane-following.js';
+import { ON_GOAL, moveLimits, moveDeviation, moveOnto, type LaneIntent, type PathOffset } from './lane-following.js';
 import { createTrafficField, type TrafficMotion } from './traffic.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 import { createLaneDriving } from './lane-driving.js';
@@ -158,21 +158,13 @@ export function createCourseRace(options: {
   // A driver takes the racing line at route station s from lateral l, holding l's offset from the line (written to
   // `offset`).
   const lineProbe: LaneIntent = { lane: LINE, at: 0 };
-  const lineOffset = (): PathOffset => ({
-    from: 0,
-    to: 0,
-    at: 0,
-    length: 0,
-    clearing: false,
-    beside: null,
-    alongside: new Map(),
-  });
+  const lineOffset = (): PathOffset => ({ to: 0, beside: null, clearing: false, move: ON_GOAL, alongside: new Map() });
   const takeLine = (intent: LaneIntent, s: number, l: number, offset = lineOffset()) => {
     const from = l - laneField.targetL(s, lineProbe);
     intent.lane = LINE;
     intent.at = s;
     intent.offset = () => from;
-    Object.assign(offset, { from, to: from, at: s, length: 0, clearing: false, beside: null });
+    Object.assign(offset, { to: from, beside: null, clearing: false, move: ON_GOAL });
     offset.alongside.clear();
     return offset;
   };
@@ -622,22 +614,23 @@ export function createCourseRace(options: {
     return { here, s: next.start, way: { ...leaving, start: next.start, origin: next.lateralOrigin }, notTaken };
   };
   // A rival heads for lane `index` of the Section it is in, held to route station `until`, from where it is: its target
-  // blends from its lateral to the lane's centre by a cosine over the length a move of that size takes (`moveLength`),
-  // as a path offset does.
+  // moves onto the lane's centre by the least-time move within its planning lateral acceleration, as a path does.
   const keepLane = (c: (typeof competitors)[number], index: number, until: number) => {
     const { s, l } = c.actor.vehicle.course;
     const own: LaneIntent = { lane: index, at: s, width: c.body.driving!.intent.width, until };
     const lane = (station: number) => laneField.targetL(station, own);
-    const from = l - lane(s);
-    const length = moveLength(c.body.driving!.driver, c.actor.vehicle.speed, Math.abs(from));
+    const move = moveOnto(
+      s,
+      l,
+      c.body.sighting.heading,
+      lane,
+      moveLimits(c.body.driving!.driver, c.actor.vehicle.speed),
+    );
     c.body.driving = {
       ...c.body.driving!,
       intent: own,
       offset: null,
-      target: (station: number) => {
-        const u = Math.min(1, Math.max(0, (station - s) / length));
-        return lane(station) + (from * (1 + Math.cos(Math.PI * u))) / 2;
-      },
+      target: (station: number) => lane(station) + moveDeviation(move, station),
     };
   };
   const leave = () => {

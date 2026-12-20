@@ -29,7 +29,7 @@ import {
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 10,
+  version: 11,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -795,7 +795,7 @@ function plan(
   const { terminalClearance, responseSeconds, lookahead, spacing, reachMargin } = PLANNED_DRIVER;
   const response = speed * responseSeconds;
   const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - response;
-  const ahead = end === null ? 0 : behindSpeed(end, s, response);
+  const ahead = end === null ? 0 : end.speed;
   const stop = end === null ? Infinity : end.s - end.clearance - end.gap - response;
   for (let reach = (speed * speed) / (2 * driver.braking) + reachMargin; ; reach = Math.min(lookahead, 2 * reach)) {
     const ended = readCells(road, s, speed, offset, lane, smooth, ws, domain, reach);
@@ -938,17 +938,7 @@ export function plannedSpeed(
 function endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number {
   const response = speed * PLANNED_DRIVER.responseSeconds;
   const margin = Math.max(0, end.s - s - end.clearance - end.gap - response);
-  return behindSpeed(end, s, response) ** 2 + 2 * driver.braking * margin;
-}
-
-/**
- * The speed a driver keeps behind `end` from station `s`, `response` metres its response distance: the end's speed, or
- * nearer than the end's gap, that speed scaled by the gap it has (its footprint gap less its response distance, at
- * least 0) over the gap it wants, so that it falls back.
- */
-function behindSpeed(end: PlanEnd, s: number, response: number): number {
-  const gap = Math.max(0, end.s - s - end.clearance - response);
-  return end.gap > 0 && gap < end.gap ? (end.speed * gap) / end.gap : end.speed;
+  return end.speed ** 2 + 2 * driver.braking * margin;
 }
 
 /**

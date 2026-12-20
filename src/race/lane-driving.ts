@@ -21,11 +21,8 @@ import {
 import {
   createLaneFollowing,
   CONDUCT,
-  besideOffset,
-  blendWeight,
   heldLateral,
-  moveLength,
-  pathOffsetAt,
+  pathShift,
   type LaneIntent,
   type PathOffset,
   type VehicleSighting,
@@ -155,71 +152,40 @@ export function createLaneDriving(options: {
   const lineIntent: LaneIntent = { lane: LINE, at: 0 };
   const line = (s: number) => laneField.targetL(s, lineIntent);
   /*
-   * A racing line driver's input: its plan along its path, which the vehicle ahead on it constrains, and the offset it
-   * heads for by yielding, giving room and the avoiding rule. A new offset, at the offset resolution, or a change
-   * between the road's edge margin and the ground inside the course limits that holds it, blends from the path's offset
-   * here over the blend length, or the length to the station the rule asks it to be reached by; the driver's path is
-   * then a new function, since the driver caches by path, and its sighting heads for the new path at once.
+   * A racing line driver's input: the path it takes by yielding, giving room and the avoiding rule (`offsetTarget`), and
+   * its plan along that path, which the vehicle ahead on it constrains. The rule weighs each path's speed by the plan's
+   * speed without a vehicle ahead as its previous plan found it (the cap before its first). A path other than the one it
+   * is on becomes its path at once: a new function, since the driver caches by path, toward which its sighting heads.
    */
   const driveLine = (driven: PresentVehicle, offset: PathOffset, domain: DrivingDomain): DrivingInput => {
     const driving = driven.driving!;
-    const { intent, driver } = driving;
-    const s = driven.vehicle.course.s;
-    const plan = planDriving(
-      road,
-      driven.vehicle,
-      driver,
-      driving.target,
-      driving.workspace,
-      domain,
-      following.leader(intent, driven.sighting, sightings),
-      true,
-    );
-    const { resolution } = CONDUCT;
-    const target = following.offsetTarget(intent, driven.sighting, sightings, {
+    const { intent, driver, workspace } = driving;
+    const free = workspace.count === 0 ? driver.speedCap : workspace.plan.free;
+    const { path, end } = following.offsetTarget(intent, driven.sighting, sightings, {
       line,
       path: driving.target,
       edges: (station) => laneField.roadEdges(station),
       ground: (station) => laneField.groundEdges(station),
       offset,
       lapLength,
-      speedBehind: (end) => speedBefore(driven, plan.free, end),
+      speedBehind: (end) => speedBefore(driven, free, end),
     });
-    const next = Math.round(target.value / resolution) * resolution;
-    // Beside the same vehicle on the same side the driver keeps its path, which follows that vehicle's.
-    const { beside } = target;
-    const changed = beside
-      ? beside.vehicle !== offset.beside?.vehicle || beside.side !== offset.beside.side
-      : offset.beside !== null || next !== offset.to || target.clearing !== offset.clearing;
-    if (changed) {
-      offset.from = intent.offset?.(s) ?? pathOffsetAt(offset, s);
-      offset.to = next;
-      offset.at = s;
-      // A clearing offset is reached before the object it clears.
-      offset.length = Math.min(
-        moveLength(driver, driven.sighting.speed, Math.abs(next - offset.from)),
-        Math.max(0, target.by - s),
-      );
-      offset.clearing = target.clearing;
-      offset.beside = beside;
-      const blend = Object.freeze({ from: offset.from, to: offset.to, at: offset.at, length: offset.length });
-      // The path keeps within the road's edge margin, or within the ground inside the course limits while it clears a
-      // fixed object, or no farther out than the line where the line is.
-      const own: LaneIntent = { lane: LINE, at: 0 };
-      const edges = target.clearing ? laneField.groundEdges : laneField.roadEdges;
+    if (path !== offset) {
+      Object.assign(offset, { to: path.to, beside: path.beside, clearing: path.clearing, move: path.move });
+      const taken = Object.freeze({ to: path.to, beside: path.beside, clearing: path.clearing, move: path.move });
+      // The path keeps within the road's edge margin, or within the ground inside the course limits while it goes beside
+      // a standing object, or no farther out than the line where the line is.
+      const edges = taken.clearing ? laneField.groundEdges : laneField.roadEdges;
       const margin = driven.sighting.width / 2 + CONDUCT.edgeClearance;
       intent.offset = (station: number) => {
-        const shift = beside
-          ? blend.from + (besideOffset(beside, line, station) - blend.from) * blendWeight(blend, station)
-          : pathOffsetAt(blend, station);
-        if (shift === 0) return 0;
-        const l = laneField.targetL(station, own);
-        return heldLateral(l, shift, edges(station), margin) - l;
+        const l = line(station);
+        return heldLateral(l, pathShift(taken, line, station), edges(station), margin) - l;
       };
       driving.target = (station: number) => laneField.targetL(station, intent);
       driven.sighting.target = driving.target(driven.sighting.s);
     }
-    return plannedDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace, plan.target);
+    const plan = planDriving(road, driven.vehicle, driver, driving.target, workspace, domain, end, true);
+    return plannedDrivingInput(road, driven.vehicle, driver, driving.target, workspace, plan.target);
   };
   /*
    * A driver whose vehicle the previous step's recovery placed (or a recovery since) drives on from the lane it was
