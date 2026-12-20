@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 6,
+  version: 7,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -52,11 +52,11 @@ export const DRIFT_DRIVER = Object.freeze({
   giveUpSeconds: 1.2,
   giveUpAngle: 6 * DEGREE,
   /** m/s: no drift runs faster (130 km/h). */
-  mostSpeed: 36,
+  mostSpeed: 45,
   /** The steady drift a gear's top speed gives with its driven wheels spinning at its band, on a straight. */
   bandAngle: 40 * DEGREE,
   /** With no drive to the rear, the handbrake is pulled while the angle is this far short of the asked one. */
-  handbrakeSlack: 4 * DEGREE,
+  handbrakeSlack: 12 * DEGREE,
   /** The asked angle's bounds; it moves at most `mostAngle` in `angleSeconds`. */
   leastAngle: 8 * DEGREE,
   mostAngle: 50 * DEGREE,
@@ -410,6 +410,7 @@ export function driftDrivingInput(
     // It lifts while it slides past `startAngle` either way, so a slide it does not drift dies away.
     const lift = clamp(2 - Math.abs(sideslip) / D.startAngle, 0, 1);
     input.throttle = Math.min(+input.throttle, state.throttleCap, lift);
+    input.brake = Math.min(+input.brake, lift);
     // Before a drifted corner the gear it drifts in, once reached, is held through the braking, below the redline.
     input.holdGear =
       car.powertrain.engineRpm < drift.redline &&
