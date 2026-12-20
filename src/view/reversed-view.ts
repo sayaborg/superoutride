@@ -7,6 +7,7 @@ import { castBoardShadow, turnBoardShadow } from '../image/board-shadow.js';
 import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { RouteWall } from './course-wall.js';
+import type { RouteCeiling } from './course-ceiling.js';
 import type { StripGroundReader } from './strip-ground-sampler.js';
 
 /** The road as a camera stands on it: its plan and its height along one ruler. */
@@ -20,6 +21,7 @@ export interface CourseView extends RoadReaders {
   readonly extent: { readonly start: number; readonly end: number };
   readonly ground: StripGroundReader;
   readonly walls: readonly RouteWall[];
+  readonly ceilings: readonly RouteCeiling[];
   /** The windows along the ruler, in order. */
   readonly windows: readonly CourseWindow[];
   skyAt(s: number): RouteSky;
@@ -118,9 +120,12 @@ const made = (cache: WeakMap<SpriteAsset, SpriteAsset>, asset: SpriteAsset, make
 const flippedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>(),
   turnedShadows = new WeakMap<SpriteFrame, SpriteFrame>();
 
-/** `asset` flipped left to right, extending sideways the other way, each level's shadow `shadowOf` it. */
+/**
+ * `asset` flipped left to right, each level's shadow `shadowOf` it; one continuing sideways continues as its own columns
+ * say, so the other way as drawn.
+ */
 function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][number]) => SpriteFrame | null) {
-  const { flip, extend, ...rest } = asset;
+  const { flip, ...rest } = asset;
   const levels = asset.levels.map((level) =>
     level.shadow ? Object.freeze({ ...level, shadow: shadowOf(level) }) : level,
   );
@@ -128,7 +133,6 @@ function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][num
     ...rest,
     levels: Object.freeze(levels),
     ...(!flip && { flip: true as const }),
-    ...(extend && { extend: extend === 'left' ? ('right' as const) : ('left' as const) }),
   };
 }
 
@@ -147,7 +151,7 @@ export function mirrored(asset: SpriteAsset): SpriteAsset {
 }
 
 /**
- * A picture read on the reversed ruler: flipped left to right, extending sideways the other way, its shadows the same
+ * A picture read on the reversed ruler: flipped left to right, continuing sideways the other way, its shadows the same
  * ground turned half round (`turnBoardShadow`), so each lies where it lies on the road whichever way the camera looks.
  */
 export function turned(asset: SpriteAsset): SpriteAsset {
@@ -173,7 +177,7 @@ export function halfBright(asset: SpriteAsset): SpriteAsset {
 }
 
 /**
- * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent, ground and walls follow
+ * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent, ground, walls and ceilings follow
  * the road; the sky stands where it stands, its turn the camera's; a picture stands at its reversed station. Every
  * picture without its own image for each direction is read `turned`, standing or lying, as the reversed ruler reads
  * it; a standing one alone, a board seen from behind, is also at `halfBright`. A course picture's road heading is the
@@ -219,6 +223,18 @@ export function reverseCourseView(view: CourseView): CourseView {
           bottom: wall.bottom,
           top: wall.top,
           color: mirror(wall.color, 1),
+        }),
+      ),
+    ),
+    // A ceiling's footprint is read as the ground is, mirrored.
+    ceilings: Object.freeze(
+      view.ceilings.map((ceiling) =>
+        Object.freeze({
+          start: -ceiling.end,
+          end: -ceiling.start,
+          holds: (s: number) => ceiling.holds(-s),
+          height: ceiling.height,
+          color: mirror(ceiling.color, -1),
         }),
       ),
     ),

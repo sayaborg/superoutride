@@ -1,17 +1,17 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "21218cf3df33f82cdbd5e53f321f4fb52fb80a8deb8f87d1ab28532c2c0e8dd2",
+  "courseBuildSha256": "f839cba417517d7d96fca7061b290f82dd841347ae84b8d2a23d61185efe2950",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
-      "initialSeconds": 96.33211241780916,
+      "initialSeconds": 100.40954784566625,
       "after": [
-        ["oklahoma-city-CP", [57.5970305008384]],
-        ["denver-CP", [65.05262835994498]],
-        ["grand-canyon-CP", [48.06645885790732]]
+        ["oklahoma-city-CP", [57.598156442790895]],
+        ["denver-CP", [67.50336960735075]],
+        ["grand-canyon-CP", [48.044279253901436]]
       ]
     }
   ]

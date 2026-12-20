@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course-image",
-  "version": 9,
+  "version": 10,
   "name": "toutrun-strip-2743a-mirrored",
   "width": 437,
   "height": 64,
@@ -779,5 +779,5 @@
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
   ],
-  "extend": "left"
+  "extend": { "left": 437 }
 }

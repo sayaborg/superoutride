@@ -7,7 +7,7 @@ import { readCourseImage } from '../../src/image/sprite.js';
 // clear.
 const piece = readCourseImage({
   format: 'superoutride.course-image',
-  version: 9,
+  version: 10,
   name: 'fixture',
   width: 3,
   height: 4,

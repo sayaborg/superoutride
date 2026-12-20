@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 71,
   "name": "SPAIN",
   "entry": "continental-circus-spain-1",
   "maxLaps": 1,
@@ -7284,6 +7284,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -16911,6 +16912,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -18794,6 +18796,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",

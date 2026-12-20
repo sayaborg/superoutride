@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 71,
   "name": "TSUKUBA",
   "entry": "sector-1",
   "maxLaps": 30,
@@ -2469,6 +2469,7 @@
           ]
         }
       ],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -5152,6 +5153,7 @@
           ]
         }
       ],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -6805,6 +6807,7 @@
           ]
         }
       ],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

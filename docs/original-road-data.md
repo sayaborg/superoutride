@@ -1155,7 +1155,9 @@ moves its edges so). Each lane's width goes straight from one value to the other
 the edge crosses it, straight between its points ([A lateral changed straight between
 points](#a-lateral-changed-straight-between-points)), and a Section writes each lane's width at its points as well as
 at its own stations (`withLanePoints`). A change the original makes at once (at its forks and merges) is a jump, which
-lies at a Section's cut, each lane's width there starting a new line, or the conversion stops.
+lies at a Section's cut, each lane's width there starting a new line, or the conversion stops. A stretch whose second
+half is its first seen in a mirror (TOP SPEED REJOINED's stages, [TOP SPEED REJOINED](top-speed-road-data.md#top-speed-rejoined))
+holds no change in that half: each edge there stands where it stood as far from the stretch's start.
 
 ### The ground beside the road
 
@@ -1229,7 +1231,7 @@ rows below lying on the nearer ground, but where K's table lays it (`lies`) or s
 (`standsOnBottom`). Its edge nearest the road is the board's base point across. Whether it loops is K's decision by what it shows (K, 2026-10-24), each chapter's table:
 
 - **Looping.** Its unit is the nearest size's colored columns, from its leftmost colored column to its rightmost,
-  repeating away from the road (`extend`: right, or left mirrored) to the frame's edge, the first where its columns
+  its outer columns repeating away from the road (`extend`) to the frame's edge, the first where its columns
   stand in the original's picture.
 - **Not looping.** One wide picture (`wideStrip`) from the strip's edge to the scenery's reach, its nearest size's rows
   high. A farther size k is the nearest shrunk across to its share f (its chapter's), with what lies beyond
@@ -1241,20 +1243,21 @@ rows below lying on the nearer ground, but where K's table lays it (`lies`) or s
   board, whose width the reach decides. Each original's reach is its chapter's.
 - **Bands fixed on the screen** (K, 2026-11-06). Pieces an original draws at a width or a period on the screen whatever
   their distance (the TAITO originals' among them) are boards of this rule too, outside [things of several
-  pieces](#things-of-several-pieces) and with no body, each extended (`extend`), repeating to the frame's edge in its
-  plane as the original's reach the screen's edge. A band across the road stands at its thing's station, floating at the
-  original's height (`groundOffset`) or standing: its picture, the original's pieces drawn once at their full size as a
-  thing's are, its middle the thing's lateral; and beyond each of its edges its band, the columns of its outermost piece
-  or of the piece the original repeats, from its first row holding a pixel to its last, a board extending outward, the
-  left one mirrored, all cut from one texel grid so that their rows agree, a band standing as much higher than the
-  picture as its last row lies above the picture's base (`bandBoards`, as FINAL LAP 2's underpass and its bank are
-  laid). A band the original draws from a lateral outward on one side alone has its band beyond its outer edge alone,
-  that edge's own columns, unmirrored (`sides`; CONTINENTAL CIRCUS's side faces and ceilings), and nothing beyond its
-  inner edge, where the original's columns end; one it draws across the screen both ways (CHASE H.Q.'s banks and
-  middles, TOP SPEED's bands, FINAL LAP 2's bank) has both (K, 2026-12-05). A band fills its plane, so one with a
-  clear texel is refused, but one whose picture's own edges are ragged (`clear`: CHASE H.Q.'s banks of cloud), which keeps them. Letters and tunnel
-  mouths are not repeated: their picture alone is drawn. That the original's bands keep their width and period on the
-  screen however near, where a board shrinks with distance, is a replacement that cannot be avoided, each chapter's.
+  pieces](#things-of-several-pieces) and with no body, each continuing (`extend`), its outermost columns repeating to
+  the frame's edge in its plane as the original's reach the screen's edge. A band across the road stands at its
+  thing's station, floating at the original's height (`groundOffset`) or standing, and is one image (`bandBoards`):
+  the original's pieces drawn once at their full size as a thing's are, its middle the thing's lateral, and beyond each
+  of its edges the columns of its outermost piece or of the piece the original repeats, from its first row holding a
+  pixel to its last (the left one mirrored), all cut from one texel grid so that their rows agree; the image continues
+  outward by those columns on each side (`extend: {left, right}`, K, 2026-12-20). A band the original draws from a
+  lateral outward on one side alone has those columns beyond its outer edge alone, that edge's own, unmirrored, and
+  continues that way alone (`sides`; CONTINENTAL CIRCUS's side faces and ceilings), nothing beyond its inner edge,
+  where the original's columns end; one it draws across the screen both ways (CHASE H.Q.'s banks and middles, TOP
+  SPEED's bands, FINAL LAP 2's bank and underpass) continues both ways (K, 2026-12-05). A band fills its plane, so one
+  with a clear texel in those columns is refused, but one whose picture's own edges are ragged (`clear`: CHASE H.Q.'s
+  banks of cloud), which keeps them. Letters are not repeated: their picture alone is drawn. A tunnel mouth is one face
+  of its own ([tunnels](#tunnels)). That the original's bands keep their width and period on the screen however near,
+  where a board shrinks with distance, is a replacement that cannot be avoided, each chapter's.
 
 ### Chosen lines
 
@@ -1449,10 +1452,16 @@ An original's tunnel is two knots with windows ([Tunnels](content-and-gameplay.m
 mouth and at the far mouth after it, each mouth placed once as the thing it is; a near mouth with no far mouth after it
 stops the conversion (`contractUnmet`).
 
-- **The window.** A mouth's pieces laid as one have an opening: the clear pixels joined to the mouth's point in its row
-  on the ground, side to side and up, that row and those above it (`mouthWindow`). Colored pixels must close it left,
-  right and above, or the conversion stops (`contractUnmet`). The window's picture is the opening cropped, one color
-  not drawn, its base point the mouth's point on the ground, and it stands at the mouth's lateral on the road.
+- **The face** (K, 2026-12-20). A mouth is one image across the road (`faceImage`, `across-face.ts`): its pieces laid
+  as one at their full size, each row of pieces the original draws screen-wide (a ceiling) repeated across all of it,
+  cut to the opening and the outermost piece on each side, continuing both ways by that piece (`extend`; TOP SPEED's
+  type 1 width, CHASE H.Q.'s outer sprite), its top the highest row the original draws, flat. Its outermost columns must
+  be wall from its top to the ground (`contractUnmet`). It is placed once, at the mouth's station and lateral, with no
+  body: a tunnel's walls are its limits from its near mouth's face to its far mouth's, so that the car meets the wall
+  it sees, the limits closing across the road at each face (K, 2026-12-20).
+- **The window** names the face. Its opening is the face's clear texels joined to the face's point in its row on the
+  ground, side to side and up (`faceOpening`, `src/image/opening.ts`, read once when the course loads). Colored texels
+  must close it left, right and above, or the conversion stops (`contractUnmet`) and the course is refused.
 - **The inside's color** is the color the original shows inside in place of its sky, read from its display; one color,
   or the conversion stops (`romDiffers`).
 - **Its sky.** A sky change within a tunnel is no knot: the far mouth's knot takes the sky in force there, with its

@@ -166,6 +166,7 @@ export function layRoad(options: RoadLayout): {
           ...(parts.over ?? []),
         ],
         walls: [],
+        ceilings: [],
         sprites: repeated(parts.sprites ?? []),
         crossings: parts.crossings ?? [],
         environments: parts.environments,

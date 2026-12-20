@@ -55,7 +55,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
-import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqKeptPieces } from './chase-hq-boards.js';
+import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqMouthFaces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
@@ -100,7 +100,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 29;
+export const CHASE_HQ_CONVERSION_VERSION = 31;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -126,22 +126,6 @@ function bodyOf(hit: ChaseHqHit | null, at: number, metres: number, colored: rea
   const parts = hit.middles.flatMap((m) => {
     let [a, b] = [m * metres - width / 2, m * metres + width / 2];
     if (hit.ownSide) [a, b] = at >= 0 ? [Math.max(a, -at), b] : [a, Math.min(b, -at)];
-    return b - a > 1e-6 ? [{ across: (a + b) / 2, width: b - a }] : [];
-  });
-  return parts.length ? parts : null;
-}
-
-/**
- * A kept piece's body, metres right of its middle (`at` right of its thing's point): the parts of its thing's hit
- * (`hit`, laterals `metres` each) that lie within its colored columns (`colored`, from its middle); none where none do.
- */
-function keptBody(hit: ChaseHqHit | null, at: number, metres: number, colored: readonly [number, number]) {
-  if (!hit || hit.knocked) return null;
-  const parts = hit.middles.flatMap((m) => {
-    const [a, b] = [
-      Math.max((m - hit.half) * metres - at, colored[0]),
-      Math.min((m + hit.half) * metres - at, colored[1]),
-    ];
     return b - a > 1e-6 ? [{ across: (a + b) / 2, width: b - a }] : [];
   });
   return parts.length ? parts : null;
@@ -203,8 +187,7 @@ export function chaseHqCourses(set: RomSet) {
     if (fork <= SPAWN_AHEAD) throw contractUnmet(`STAGE ${stage + 1}'s fork lies within the start's records`);
     return others.slice(fork, fork + SPAWN_AHEAD).flatMap((_, j) => spawned(others, fork + j));
   });
-  // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth, larger than a picture may be, its
-  // pieces.
+  // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth its face.
   const sprites = assembleChaseHqSprites(set);
   const pixel = chaseHqPixelLaterals(main) * metresAcross;
   const kindsOf = (across?: 'gate' | 'mouth' | 'bank') =>
@@ -217,13 +200,17 @@ export function chaseHqCourses(set: RomSet) {
     ...chaseHqBands(main, sprites, kindsOf('gate'), pixel),
     ...chaseHqBands(main, sprites, kindsOf('bank'), pixel, true),
   ];
-  const kept = chaseHqKeptPieces(main, sprites, kindsOf('mouth'), pixel);
+  const faces = chaseHqMouthFaces(main, sprites, kindsOf('mouth'), pixel);
   // Its tunnels' inside: its far mouths' palette line's one color.
   const inside = chaseHqInsideColor(
     main,
     kindsOf('mouth').filter((kind) => kind & EXIT_MOUTH),
   );
-  for (const image of [...boards.map((b) => b.image), ...bands.flatMap((b) => b.images), ...kept.images])
+  for (const image of [
+    ...boards.map((b) => b.image),
+    ...bands.map((b) => b.image),
+    ...[...faces.values()].map((f) => f.image),
+  ])
     outputs.file(image.path, image.bytes);
   const boardOf = new Map(boards.map((b) => [b.kind, b]));
   const bandOf = new Map(bands.map((b) => [b.kind, b]));
@@ -233,22 +220,23 @@ export function chaseHqCourses(set: RomSet) {
       const band = bandOf.get(thing.kind)!;
       // A bank floats at its height above the road, its picture's clear rows above that.
       const height = (thing.height ?? 0) * heightMetres(scale);
-      return band.names.map((image, k) => ({
-        image,
-        palette: band.palette,
-        lateral: 0,
-        groundOffset: height + band.groundOffset + (k ? band.rise : 0),
-        body: null,
-      }));
+      return [
+        { image: band.name, palette: band.palette, lateral: 0, groundOffset: height + band.groundOffset, body: null },
+      ];
     }
-    if (thing.across === 'mouth')
-      return kept.kinds.get(thing.kind)!.map((piece) => ({
-        image: piece.name,
-        palette: piece.palette,
-        lateral: piece.across,
-        groundOffset: piece.groundOffset,
-        body: keptBody(thing.hit, piece.across, metresAcross, piece.colored),
-      }));
+    if (thing.across === 'mouth') {
+      const face = faces.get(thing.kind)!;
+      return [
+        {
+          image: face.name,
+          palette: face.palette,
+          lateral: 0,
+          groundOffset: 0,
+          // No body: a tunnel's walls, its limits from face to face, are where the car meets it (K, 2026-12-20).
+          body: null,
+        },
+      ];
+    }
     const board = boardOf.get(thing.kind)!;
     const sprite = {
       image: board.name,
@@ -352,6 +340,27 @@ export function chaseHqCourses(set: RomSet) {
         throw contractUnmet(`A tunnel's near mouth at ${round1(entry.s)} m has no far one`);
       return [{ entry, exit }];
     });
+    // A tunnel's walls are its limits from its near mouth's face to its far mouth's (K, 2026-12-20): the original's
+    // begin at the near mouth's record's start and end at the far mouth's record's end, half a record beyond each face,
+    // where the limits are the outside's instead.
+    const recordIndex = (s: number) =>
+      Math.min(records.length - 1, Math.max(0, Math.floor(at(s) / RECORD_METRES + 1e-9)));
+    const limitsCut = limitCuts(main, scale, records);
+    const walls = tunnels.map(({ entry, exit }) => {
+      const [first, last] = [recordIndex(entry.s), recordIndex(exit.s)];
+      for (const k of [first, last + 1])
+        if (!limitsCut.some((c) => Math.abs(c - k * RECORD_METRES) < 1e-6))
+          throw contractUnmet(`A tunnel's walls do not change the limits at its mouth's record (${round1(entry.s)} m)`);
+      return { first, last, entry: entry.s, exit: exit.s };
+    });
+    const limitsAt = (s: number) => {
+      let k = recordIndex(s);
+      for (const w of walls) {
+        if (k === w.first && s < w.entry - 1e-6) k = w.first - 1;
+        else if (k === w.last && s >= w.exit - 1e-6) k = w.last + 1;
+      }
+      return recordLimits(main, scale, records[k]!);
+    };
     const crossed = crossings(pieces, back + goal, STEP_METRES);
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
     // grade a step, which they are compared with.
@@ -373,7 +382,6 @@ export function chaseHqCourses(set: RomSet) {
     const station = (p: number) => back + p * STEP_METRES;
     // Its lanes, limits and ground.
     const masks = maskChanges(scale, sub, records);
-    const limitsCut = limitCuts(main, scale, records);
     // A record's start on the heights' steps, so that the Sections' cuts are the profile's breaks to the bit.
     const recordStation = (s: number) =>
       station(Math.round(s / RECORD_METRES) * Math.round(RECORD_METRES / STEP_METRES));
@@ -404,7 +412,7 @@ export function chaseHqCourses(set: RomSet) {
       if (!drawn) return [];
       const lateral = offsetAt(s) + thing.lateral * metresAcross;
       const sprites = spritesOf(thing, lateral).map((sprite) => ({ ...sprite, body: null, thrown: undefined }));
-      const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(s)));
+      const [limitLeft, limitRight] = limitsAt(s);
       const half = (thing.hit?.half ?? 0) * metresAcross;
       if (
         thing.hit?.middles.some(
@@ -420,7 +428,15 @@ export function chaseHqCourses(set: RomSet) {
     const standing = [...things, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
     // Its Sections' cuts: where its limits change and where the fork narrows; and in a long passage at a record's start
     // where the sprites since the cut before would pass the Section's `spritePlacements`, expanded.
-    const firstCuts = [...limitsCut.map(recordStation), narrowing];
+    const firstCuts = [
+      ...limitsCut.map(
+        (c) =>
+          walls.find((w) => Math.abs(c - w.first * RECORD_METRES) < 1e-6)?.entry ??
+          walls.find((w) => Math.abs(c - (w.last + 1) * RECORD_METRES) < 1e-6)?.exit ??
+          recordStation(c),
+      ),
+      narrowing,
+    ];
     const spriteCuts: number[] = [];
     let since = 0;
     for (let k = 0; k < records.length; k++) {
@@ -859,7 +875,7 @@ export function chaseHqCourses(set: RomSet) {
       // that from the course's edge band to the road not taken's lanes, sides that never cross where the ground
       // narrows to nothing.
       const material = roadMaterial(other[Math.floor(at(a) / RECORD_METRES + 1e-9)]!);
-      const [limitLeft, limitRight] = recordLimits(main, scale, recordAt(at(a)));
+      const [limitLeft, limitRight] = limitsAt(a);
       const onRight = notTaken.beside === 'right';
       const outward = (f: (s: number) => number) =>
         straightThrough(knots.map((s) => [s, (onRight ? 1 : -1) * f(s)] as const));
@@ -987,7 +1003,7 @@ export function chaseHqCourses(set: RomSet) {
         const notTakenParts = drawn
           ? roadNotTakenParts(twoRoads, present, span.to, frame)
           : { strips: [], over: [], boundaries: [] };
-        const [left, right] = recordLimits(main, scale, recordAt(at(span.from)));
+        const [left, right] = limitsAt(span.from);
         // The ground beyond the road's outermost bands, striped.
         const beyond = [-1, 1].flatMap((sideOf) =>
           parted(
@@ -1013,7 +1029,7 @@ export function chaseHqCourses(set: RomSet) {
           ),
         });
         const windowOf = (mouth: (typeof things)[number]) => ({
-          image: kept.windows.get(mouth.kind)!.name,
+          image: faces.get(mouth.kind)!.name,
           lateral: mouth.lateral,
           groundOffset: 0,
         });
@@ -1189,11 +1205,11 @@ export function chaseHqCourses(set: RomSet) {
         pictures: boards.length,
         mostColors: Math.max(...boards.map((b) => b.distinct)),
         bands: bands.length,
-        keptPieces: kept.images.length - kept.windows.size,
       },
-      // Its tunnels' inside: its color, its palette line and where that is read; and its windows' pictures, pixels.
+      // Its tunnels' inside: its color, its palette line and where that is read; and its mouths' faces, metres wide and
+      // texels high.
       inside: { color: inside.color, line: inside.line, read: `M 0x${inside.address.toString(16).toUpperCase()}` },
-      windows: [...kept.windows].map(([kind, w]) => ({ kind: kind.toString(16), width: w.width, height: w.height })),
+      faces: [...faces].map(([kind, f]) => ({ kind: kind.toString(16), width: round3(f.width), height: f.height })),
       courses,
     },
   };

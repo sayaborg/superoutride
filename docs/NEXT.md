@@ -558,7 +558,8 @@ OUTRUN's walker on NEW YORK's CHECK POINT gate.
 ## Stage TW — Tunnels through windows
 
 Finished. K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen
-from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides or ceilings.
+from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides; a ceiling is
+the ground turned over at its height ([Ceilings](content-and-gameplay.md#ceilings), MONACO's, K 2026-12-20).
 CHASE H.Q.'s and TOP SPEED's tunnels are laid so ([Tunnels](original-road-data.md#tunnels)). CONTINENTAL CIRCUS keeps
 its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things are laid once each at their stations.
 FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its walls' stretch with it. The passages
@@ -1444,8 +1445,8 @@ renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads a
 OS-1c made SUNDAY DRIVERS, and OS-1d took GHOST RIDERS' clock away (K, 2026-12-20). OS-2 made CANNONBALL and offered
 CANNONBALL, SUNDAY DRIVERS and SIDEWAYS without DEV on provisional pictures (K, 2026-12-20). What remains is K's:
 
-- The new series' own pictures: CANNONBALL's, SUNDAY DRIVERS' and SIDEWAYS' are copies of TURBO OUTRUN's, OUTRUN's
-  and CLUBMAN's.
+- The new series' own pictures: CANNONBALL's and SIDEWAYS' are copies of TURBO OUTRUN's and CLUBMAN's (SUNDAY
+  DRIVERS' is K's own, 2026-12-21).
 
 ## Stage RV — RENDEZVOUS
 

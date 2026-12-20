@@ -46,11 +46,11 @@ async function raceOf(road) {
   return { race, scene, lanes, route: scene.runtime.route, entries: settings.entries.slice(1) };
 }
 
-test('SPORTS CARS on A REJOINED: each rival joins, goes on and parts where its entry says, and all three come back', async () => {
+/** Each rival's events, from GO to the GOAL, and where each one meeting the player at a merge first stood. */
+async function runOf(road) {
   // The player at 60 m/s on the racing line, from GO to the GOAL.
-  const { race, scene, lanes, route, entries } = await raceOf('a');
+  const { race, scene, lanes, route, entries } = await raceOf(road);
   const events = race.rivals.map(() => []);
-  // Where each rival coming in along a picture first stood off the road, and where it stood 1 s later.
   const comings = new Map();
   let s = null;
   for (let tick = 0; tick < 1200 / SIM_DT && race.outcome.status !== 'GOAL'; tick++) {
@@ -70,56 +70,55 @@ test('SPORTS CARS on A REJOINED: each rival joins, goes on and parts where its e
     for (const event of race.presenceEvents) {
       const i = race.rivals.findIndex((r) => r.id === event.competitorId);
       events[i].push(event.kind === 'join' ? ['join', race.stage] : ['fork', race.stage, event.leaves]);
-      if (event.kind === 'join' && entries[i].appears.road)
-        comings.set(i, { tick, at: { ...race.rivals[i].actor.vehicle.course } });
+      if (event.kind === 'join')
+        comings.set(i, { ...race.rivals[i].actor.vehicle.course, player: race.player.actor.vehicle.course.s });
     }
-    for (const [i, coming] of comings)
-      if (tick === coming.tick + Math.round(1 / SIM_DT)) coming.after = { ...race.rivals[i].actor.vehicle.course };
   }
   assert.equal(race.outcome.status, 'GOAL');
-  // The Trans Am joins in STAGE 1, goes on at STAGE 2's fork and parts at STAGE 3's first; the C4 joins at STAGE 2's
-  // merge, goes on at STAGE 3's fork and parts at STAGE 4's first; the C3 joins at STAGE 3's merge, goes on at STAGE
-  // 4's first fork and parts at its second; the three come back at STAGE 4's merge and go on at STAGE 5's two forks.
-  assert.deepEqual(events, [
-    [
-      ['join', 1],
-      ['fork', 2, false],
-      ['fork', 3, true],
-    ],
-    [
-      ['join', 2],
-      ['fork', 3, false],
-      ['fork', 4, true],
-    ],
-    [
-      ['join', 3],
-      ['fork', 4, false],
-      ['fork', 4, true],
-    ],
-    ...[0, 1, 2].map(() => [
-      ['join', 4],
-      ['fork', 5, false],
-      ['fork', 5, false],
-    ]),
-  ]);
   assert.deepEqual(
     race.rivals.map((r) => r.present),
     [false, false, false, true, true, true],
   );
-  // Each coming in appears on its road's picture, beyond the road's edge, and a second later drives on the road.
-  assert.equal(comings.size, 5);
-  for (const [i, { at, after }] of comings) {
-    const edges = (station) => {
-      const o = route.at(station);
-      const lanesThere = o.section.lanes.elements.filter((e) => e.kind === 'lane').map((e) => e.lane);
-      const ls = lanesThere.flatMap((lane) =>
-        [lane.left, lane.right].map((b) => courseBoundaryAt(b, station - o.start)),
-      );
-      return [Math.min(...ls) - o.lateralOrigin, Math.max(...ls) - o.lateralOrigin];
-    };
-    const [left, right] = edges(at.s);
-    assert.ok(at.l < left - 5 || at.l > right + 5, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}`);
-    const [left2, right2] = edges(after.s);
-    assert.ok(after.l > left2 && after.l < right2, `${entries[i].vehicle} on the road at ${after.l.toFixed(1)}`);
-  }
-});
+  return { events, comings, route, entries };
+}
+
+// The Trans Am joins in STAGE 1 and parts at STAGE 3's first fork; the C4 joins at STAGE 2's merge and parts at STAGE
+// 4's first fork; the C3 joins at STAGE 3's last merge and parts at STAGE 4's second; at STAGE 4's merges the three come
+// back, the C3 where it left, at the first, and the Trans Am and the C4 at the last, and go on at STAGE 5's two forks.
+// Each goes on at every fork before the one it parts at: STAGE 3 forks once for A and B, twice for C and D.
+const onward = (stage, n) => Array.from({ length: n }, () => ['fork', stage, false]);
+for (const [road, third] of [
+  ['a', 1],
+  ['b', 1],
+  ['c', 2],
+  ['d', 2],
+])
+  test(`SPORTS CARS on ${road.toUpperCase()} REJOINED: each rival joins in a merge's lanes, goes on and parts where its entry says`, async () => {
+    const { events, comings, route, entries } = await runOf(road);
+    assert.deepEqual(events, [
+      [['join', 1], ...onward(2, 1), ['fork', 3, true]],
+      [['join', 2], ...onward(3, third), ['fork', 4, true]],
+      [['join', 3], ...onward(4, 1), ['fork', 4, true]],
+      ...[0, 1, 2].map(() => [['join', 4], ...onward(5, 2)]),
+    ]);
+    // Each appears on its lane of the road, the merge's lane on the side its road came in by.
+    for (const [i, at] of comings) {
+      const o = route.at(at.s);
+      const lane = o.section.lanes.elements.find(
+        (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
+      ).lane;
+      const [left, right] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
+      assert.ok(at.l > left && at.l < right, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}, not in its lane`);
+      if (i === 0) continue;
+      // At a merge, the lane is one the road coming in brings, widening from nothing in its Section: the Section
+      // before has none of its name. It comes in its offset ahead of the player where that lane first holds it, its
+      // width there no more than a car's.
+      const name = entries[i].appears.lane;
+      const occurrence = route.occurrences.find((r) => r.section.id === entries[i].appears.section);
+      const before = route.occurrences[occurrence.ordinal - 1].section.lanes.elements;
+      assert.ok(!before.some((e) => e.kind === 'lane' && e.lane.id === name), `${name} runs before its Section`);
+      assert.ok(Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05);
+      const width = courseBoundaryAt(lane.width, at.s - o.start);
+      assert.ok(width < 2.1, `${entries[i].vehicle} came in where its lane is ${width.toFixed(2)} m wide`);
+    }
+  });

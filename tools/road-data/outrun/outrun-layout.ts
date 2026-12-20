@@ -767,6 +767,7 @@ function sectionDocument(l: Laid, section: SectionInput): SectionDocument {
     boundaries: [...(within?.boundaries ?? []), ...clipped],
     strips,
     walls: [],
+    ceilings: [],
     sprites: sectionSprites(frame),
     crossings: [],
     environments,

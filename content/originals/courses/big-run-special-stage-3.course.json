@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 71,
   "name": "SPECIAL STAGE 3",
   "entry": "big-run-special-stage-3-1",
   "maxLaps": 1,
@@ -2471,6 +2471,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

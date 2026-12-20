@@ -88,7 +88,7 @@ export function namedBoardMaster(
 ): CourseImageDocument {
   return {
     format: 'superoutride.course-image',
-    version: 9,
+    version: 10,
     name,
     width: grid.width,
     height: grid.height,

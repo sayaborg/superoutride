@@ -281,11 +281,10 @@ export interface BandOf {
  * bands](../../../docs/continental-circus-road-data.md#its-bands)), a pixel `pixel` metres across and `UP` times that
  * down, from the main and the sub programs and `sprites`: each of `bands` its descriptions' pieces drawn once at their
  * full size, as a thing's are, and beyond its edges (`sides`) its band, the piece the original repeats, its outermost
- * 128 columns, a board extending outward, all cut from one grid (`bandBoards`); its base point and body as a thing's
+ * 128 columns, one image cut from one grid continuing outward by them (`bandBoards`); its base point and body as a thing's
  * (`continentalCircusBoards`), the body on the picture; standing on the ground where its bottom edge meets it,
  * else at that edge's height as the program holds it (`groundOffset`, metres; below the ground where it reaches there,
- * standing at its depth), the bands `rise` metres higher where their last row lies
- * above it; the band's names the picture's and `-band`, and `-band-mirrored` on both sides. With its face, its pieces'
+ * standing at its depth), and the colors its pieces draw. With its face, its pieces'
  * colored pixels, its point `x` pixels from its left and the ground `base` rows above its bottom edge, for a passage.
  */
 export function continentalCircusBands(
@@ -322,12 +321,8 @@ export function continentalCircusBands(
       );
       const lateral = d.pointOf(described, laid);
       const point = (lateral - laid.left) / pixel;
-      const {
-        picture,
-        bands: beyond,
-        rise,
-      } = bandBoards(
-        { picture: name, band: `${name}-band`, ...(sides === 'both' ? { mirrored: `${name}-band-mirrored` } : {}) },
+      const { image, pictureWidth } = bandBoards(
+        name,
         joined.picture,
         { body: joined.picture.pixels, base: h - 1 },
         [before, before + w],
@@ -336,7 +331,7 @@ export function continentalCircusBands(
         joined.palettes,
         sides,
       );
-      if (picture.width * picture.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
+      if (image.width * image.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
         throw contractUnmet(`${name} is larger than imageMasterTexels`);
       // Its bottom row, and the ground's row, rows from the laid grid's top.
       const bottom = h - 1;
@@ -344,18 +339,18 @@ export function continentalCircusBands(
       const shift = d.shiftOf(described[0]!, lateralMetres);
       return {
         name,
-        names: [picture.name, ...beyond.map((b) => b.name)],
         palette: joined.palettes[0]!.name,
         lateral: lateral + shift.lateral,
-        body: d.bodyOf(described, lateral, picture.width / w / SPRITE_SOURCE_TEXELS_PER_METER),
+        body: d.bodyOf(described, lateral, pictureWidth / w / SPRITE_SOURCE_TEXELS_PER_METER),
         groundOffset: bottom === ground ? 0 : (ground - bottom) * pixel * UP + shift.up,
-        rise,
+        // The colors its pieces draw, in its first palette.
+        colors: [...new Set([...joined.picture.pixels].filter((i) => i).map((i) => joined.palettes[0]!.colors[i]!))],
         face: {
           picture: { width: w, height: h, pixels: laid.pens.map((v) => (v ? 1 : 0)) },
           x: point,
           base: h - 1 - ground,
         },
-        images: [picture, ...beyond].map((master) => courseImageFile(master)),
+        image: courseImageFile(image),
       };
     });
 }

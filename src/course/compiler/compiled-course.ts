@@ -41,6 +41,7 @@ import {
 } from './course-image-source.js';
 import { COURSE_APPEARANCE_RECIPE, compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
 import { compileCourseBoundaries } from './course-lateral.js';
+import { compileCourseCeilings } from './course-ceilings.js';
 import { compileCourseBarriers, compileCourseWalls, compileWallEnds } from './course-walls.js';
 import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './course-objects.js';
 import { compileCourseGates } from './course-rules.js';
@@ -165,6 +166,16 @@ async function compileSection(
     `${path}/walls`,
     slices,
   );
+  const ceilings = await compileCourseCeilings(
+    section.ceilings,
+    length,
+    resolve,
+    lines,
+    materials,
+    stripBudget,
+    `${path}/ceilings`,
+    slices,
+  );
   const barriers = compileCourseBarriers(walls, strips.material, length, path);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, and their identities, objects and appearance share.
@@ -219,6 +230,7 @@ async function compileSection(
       resolve,
       path,
       walls,
+      ceilings,
       placements,
       pairs,
       lines,

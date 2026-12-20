@@ -30,7 +30,7 @@ test("CONTINENTAL CIRCUS's start gantry and its CHECK POINT, its halves meeting 
     assert.ok(images.has(`contcirc-joined-${half}`));
     assert.ok(!images.has(`contcirc-${half}`));
   }
-  assert.equal([...images].filter((name) => name.startsWith('contcirc-joined-')).length, 8 + 2 + 3);
+  assert.equal([...images].filter((name) => name.startsWith('contcirc-joined-')).length, 8 + 2 + 1);
 });
 
 test("CONTINENTAL CIRCUS's things whose cells stand on the ground stand on their lowest colored rows", () => {

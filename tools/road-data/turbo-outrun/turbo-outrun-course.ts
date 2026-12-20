@@ -106,7 +106,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 76;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 77;
 
 /** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -441,6 +441,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
     boundaries: [],
     strips,
     walls: [],
+    ceilings: [],
     sprites: sectionSprites(context, frame),
     crossings: [],
     environments: sectionEnvironments(context, frame),

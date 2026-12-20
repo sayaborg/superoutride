@@ -1228,7 +1228,11 @@ function showInfo(record: BoardRecord, lying: boolean) {
       : record.placed.section.objects.some((object) => object.sprite === record.index)
         ? 'solid fixed object'
         : 'scenery',
-    record.image.extend ? `repeating ${record.image.extend}, ${record.copies.length - 1} repetitions` : '',
+    record.image.extend
+      ? `continuing ${Object.entries(record.image.extend)
+          .map(([side, texels]) => `${side} by ${texels}`)
+          .join(' and ')}, ${record.copies.length - 1} repetitions`
+      : '',
   ];
   const rows: [string, string][] = [
     ['Kind', kind.filter(Boolean).join(', ')],

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 71,
   "name": "JAPAN",
   "entry": "continental-circus-japan-1",
   "maxLaps": 1,
@@ -6929,6 +6929,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -9646,6 +9647,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -9748,38 +9750,6 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 37.002506,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-zone-8007-band",
-              "palette": "p167",
-              "at": { "joint": "s2", "offset": 69.162310356 },
-              "lateral": -4.923413,
-              "groundOffset": 7.013833,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 37.002506,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-zone-8007-band-mirrored",
-              "palette": "p167",
-              "at": { "joint": "s2", "offset": 69.162310356 },
-              "lateral": -4.923413,
-              "groundOffset": 7.013833,
-              "body": null
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "contcirc-joined-31250",
           "palette": "p167",
@@ -9790,24 +9760,6 @@
             { "across": -12.339286, "width": 9.871429, "movable": null },
             { "across": 12.339286, "width": 9.871429, "movable": null }
           ]
-        },
-        {
-          "kind": "sprite",
-          "image": "contcirc-joined-31250-band",
-          "palette": "p167",
-          "at": { "joint": "s2", "offset": 69.162310356 },
-          "lateral": 0.020595,
-          "groundOffset": 0,
-          "body": null
-        },
-        {
-          "kind": "sprite",
-          "image": "contcirc-joined-31250-band-mirrored",
-          "palette": "p167",
-          "at": { "joint": "s2", "offset": 69.162310356 },
-          "lateral": 0.020595,
-          "groundOffset": 0,
-          "body": null
         },
         {
           "kind": "sprite",
@@ -9874,30 +9826,12 @@
         },
         {
           "kind": "sprite",
-          "image": "contcirc-312c8-band",
-          "palette": "p167",
-          "at": { "joint": "s2", "offset": 106.164816356 },
-          "lateral": -7.38512,
-          "groundOffset": -0.042185,
-          "body": null
-        },
-        {
-          "kind": "sprite",
           "image": "contcirc-312fa",
           "palette": "p167",
           "at": { "joint": "s2", "offset": 106.164816356 },
           "lateral": 7.38512,
           "groundOffset": -0.042185,
           "body": [{ "across": 4.925, "width": 9.85, "movable": null }]
-        },
-        {
-          "kind": "sprite",
-          "image": "contcirc-312fa-band",
-          "palette": "p167",
-          "at": { "joint": "s2", "offset": 106.164816356 },
-          "lateral": 7.38512,
-          "groundOffset": -0.042185,
-          "body": null
         },
         {
           "kind": "sprite",
@@ -11435,6 +11369,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -12200,25 +12135,7 @@
         },
         {
           "kind": "sprite",
-          "image": "contcirc-3132c-band",
-          "palette": "p167",
-          "at": { "joint": "c4", "offset": -101.756892886 },
-          "lateral": -7.38512,
-          "groundOffset": -6.828363,
-          "body": null
-        },
-        {
-          "kind": "sprite",
           "image": "contcirc-3135e",
-          "palette": "p167",
-          "at": { "joint": "c4", "offset": -101.756892886 },
-          "lateral": 7.38512,
-          "groundOffset": -6.828363,
-          "body": null
-        },
-        {
-          "kind": "sprite",
-          "image": "contcirc-3135e-band",
           "palette": "p167",
           "at": { "joint": "c4", "offset": -101.756892886 },
           "lateral": 7.38512,

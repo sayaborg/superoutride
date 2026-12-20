@@ -73,7 +73,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 69,
+    version: 71,
     name: 'RING',
     entry: id(0),
     maxLaps: 3,
@@ -144,6 +144,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
               },
             ]
           : [],
+      ceilings: [],
       sprites:
         k === 1
           ? objects.map(({ offset, l, movable }) => ({

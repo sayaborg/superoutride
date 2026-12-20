@@ -29,6 +29,30 @@ const read = readCourseDocumentBytes(
 );
 assert.ok(read.ok);
 
+/**
+ * A tunnel mouth's face, as wide and high as TSUKUBA's DUNLOP arch: a wall one texel thick left, right and above its
+ * opening, which reaches the ground.
+ */
+const FACE = 'test-face',
+  FACE_WIDTH = 1200,
+  FACE_HEIGHT = 458;
+const faceBytes = new TextEncoder().encode(
+  JSON.stringify({
+    format: 'superoutride.course-image',
+    version: 10,
+    name: FACE,
+    width: FACE_WIDTH,
+    height: FACE_HEIGHT,
+    anchorX: FACE_WIDTH / 2 - 0.5,
+    indices: Array.from({ length: FACE_WIDTH * FACE_HEIGHT }, (_, i) => {
+      const [x, y] = [i % FACE_WIDTH, Math.floor(i / FACE_WIDTH)];
+      return x === 0 || x === FACE_WIDTH - 1 || y === 0 ? 1 : 0;
+    }),
+    defaultPalette: 'wall',
+    palettes: { wall: { colors: [0, ...Array(15).fill(0x4210)] } },
+  }),
+);
+
 /** A station of the first Section, measured from its nearest joint as the format has it. */
 const joints = read.value.sections[0].plan.reduce(
   (list, e) => [...list, { id: e.id, s: (list.at(-1)?.s ?? 0) + (list.at(-1)?.length ?? 0), length: e.length }],
@@ -40,15 +64,15 @@ const at = (s) => {
 };
 
 /**
- * TSUKUBA with a tunnel on its first Section, from `entrance` to `exit` metres along it, its windows the arch's
- * picture; or without one. Its sky is one color.
+ * TSUKUBA with a tunnel on its first Section, from `entrance` to `exit` metres along it, its windows the opening of
+ * `FACE` (the face itself not placed); or without one. Its sky is one color.
  */
 async function scene(tunnel) {
   const document = structuredClone(read.value);
   for (const { environments } of document.sections) for (const e of environments) e.background = { color: SKY };
   const section = document.sections[0];
   if (tunnel) {
-    const window = { image: 'dunlop-arch', lateral: 0, groundOffset: 0 };
+    const window = { image: FACE, lateral: 0, groundOffset: 0 };
     section.environments.push(
       { at: at(tunnel.entrance), name: 'IN', background: { color: INSIDE }, window, transition: 0 },
       { at: at(tunnel.exit), name: 'OUT', background: { color: EXIT }, window, transition: 0 },
@@ -56,9 +80,8 @@ async function scene(tunnel) {
   }
   const admitted = readCourseDocument(document);
   assert.ok(admitted.ok, JSON.stringify(admitted.diagnostics));
-  const images = await readCourseImages(
-    courseImageNames(admitted.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, root))),
+  const images = await readCourseImages(courseImageNames(admitted.value), async (name) =>
+    name === `${FACE}.json` ? faceBytes : new Uint8Array(await readFile(new URL(`images/${name}`, root))),
   );
   const prepared = await compileCourseImages(admitted.value, images);
   const compiled = await compileCourseDocument(

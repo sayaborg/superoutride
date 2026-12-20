@@ -131,7 +131,7 @@ export function stripBoard(
       : anchorPoint(use.anchor & 12, grid.width, grid.gridHeight, OUTRUN_SPRITES).y,
   };
   return boardMaster(name, grid, turned(grid.indices, grid.width, use.mirrored), point, palettes, colors, {
-    ...(loops ? { extend: right ? ('left' as const) : ('right' as const) } : {}),
+    ...(loops ? { extend: right ? { left: grid.width } : { right: grid.width } } : {}),
     ...(entry?.lies ? { lies: true as const } : {}),
   });
 }

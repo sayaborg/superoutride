@@ -5,16 +5,16 @@
  * one picture, its colors as [Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)'
  * (`joinedColors`), by chosen lines and the sprites' rules, with no shadow, its base point the thing's point on the
  * ground; a gate's middle that picture and its band across the road ([Strips](../../../docs/original-road-data.md#strips)),
- * and a tunnel's mouth, larger than a picture may be, its pieces each a picture of its own.
+ * and a tunnel's mouth its face across the road.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import { mouthWindow } from '../shared/tunnel-window.js';
+import { faceImage, facePieces } from '../shared/across-face.js';
 import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, type Laid } from '../shared/joined-pictures.js';
-import { boardColors, namedBoardMaster, paletteName, texelsAPixel, TRANSPARENT_PENS } from '../shared/pixel-grid.js';
+import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid } from '../shared/sprite-rules.js';
 import { rgb555Of } from '../taito/palette.js';
 import { BIG_SPRITE, zBigSprite } from '../taito/z-sprites.js';
@@ -29,9 +29,6 @@ const PENS = 16;
 const hex3 = (n: number) => n.toString(16).padStart(3, '0');
 /** A kind's image name: `chasehq-<its kind, three hex digits>`. */
 export const thingName = (kind: number) => `chasehq-${hex3(kind)}`;
-/** A kept piece's image name: `chasehq-sprite-<its sprite, three hex digits>`, then as it is drawn. */
-const pieceName = (p: ChaseHqPiece) =>
-  `chasehq-sprite-${hex3(p.sprite)}${p.flipX ? '-mirrored' : ''}${p.flipY ? '-flipped' : ''}`;
 
 /** The palette's colors as the main program fades them in (M 0x1484: entry e at its table's 2e), by line and pen. */
 function startColors(main: Uint8Array) {
@@ -144,7 +141,7 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
       const point = -laid.left / pixel;
       const anchor = { x: (point * grid.width) / source.width - 0.5, y: grid.anchorY };
       const band = pieces.some((p) => p.fixedAcross) && !pieces.some((p) => p.fixedDown);
-      const extend = point < source.width / 2 ? ('right' as const) : ('left' as const);
+      const extend = point < source.width / 2 ? { right: grid.width } : { left: grid.width };
       const master = namedBoardMaster(name, grid, grid.indices, anchor, joined.palettes, band ? { extend } : {});
       let [from, to] = [Infinity, -Infinity];
       source.pixels.forEach((v, at) => {
@@ -169,10 +166,9 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
 /**
  * Gates' middles as bands across the road ([Strips](../../../docs/original-road-data.md#strips)), by `sprites`, a pixel
  * `pixel` metres across: each kind its picture drawn once, its point the thing's, and beyond its edges its band, the
- * columns of its outermost piece (the last 128 of the picture's), a board extending right and its mirror left, all cut
- * from one grid (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres), the bands `rise`
- * metres higher where their last row lies above it; the band's names the picture's and `-band`, `-band-mirrored`. A
- * bank of cloud (`clear`) is one too, its bands keeping its ragged edges' clear pixels.
+ * columns of its outermost piece (the last 128 of the picture's), right and mirrored left, one image cut from one grid
+ * continuing outward by them (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A bank of
+ * cloud (`clear`) is one too, keeping its ragged edges' clear pixels.
  */
 export function chaseHqBands(
   main: Uint8Array,
@@ -201,8 +197,8 @@ export function chaseHqBands(
       const joined = d.colorsOf({ ...laid, width, pens, owner }, pieces);
       const ground = d.groundRow(laid);
       if (ground < h) throw contractUnmet(`${name}, a band across the road, reaches the ground`);
-      const { picture, bands, rise } = bandBoards(
-        { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
+      const { image } = bandBoards(
+        name,
         joined.picture,
         { body: joined.picture.pixels, base: h - 1 },
         [BIG_SPRITE, BIG_SPRITE + w],
@@ -214,110 +210,38 @@ export function chaseHqBands(
       );
       return {
         kind,
-        names: [picture.name, ...bands.map((b) => b.name)],
+        name,
         palette: joined.palettes[0]!.name,
         groundOffset: (ground - h + 1) * pixel * PIXEL_ASPECT,
-        rise,
-        images: [picture, ...bands].map((master) => courseImageFile(master)),
+        image: courseImageFile(image),
       };
     });
 }
 
 /**
- * Tunnels' mouths, larger than a picture may be, as their pieces ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)), by `sprites`, a pixel `pixel` metres across:
- * each kind's pieces in the order they are drawn, each its sprite's picture as drawn (`chasehq-sprite-<sprite>`, its
- * pens its line's colors, a palette a line), its middle `across` metres right of the thing's point and its base row's
- * bottom `groundOffset` metres up, with its colored columns from its middle; each kind's face, its pieces laid at their
- * full size (its pixels 1 where colored), its point `x` pixels from its left and `base` above its bottom edge; each
- * kind's window, its face's opening (`mouthWindow`) as an image (`chasehq-<kind>-window`); and each sprite's image
- * once.
+ * Tunnels' mouths' faces ([Tunnels](../../../docs/original-road-data.md#tunnels)), by `sprites`, a pixel `pixel` metres
+ * across: each kind's pieces laid as one at their full size, its pieces of a zoom fixed across its walls continued
+ * outward and those of them in its top row its ceiling across all of it (`facePieces`), cut to its posts and arch and
+ * a sprite each side, continuing both ways by that sprite (`faceImage`, `chasehq-<kind>`); its base point the thing's
+ * point on the ground, its window its opening there; with its columns, metres from its point.
  */
-export function chaseHqKeptPieces(main: Uint8Array, sprites: Sprites, kinds: readonly number[], pixel: number) {
+export function chaseHqMouthFaces(main: Uint8Array, sprites: Sprites, kinds: readonly number[], pixel: number) {
   const d = drawing(main, sprites, pixel);
-  const lines = new Map<string, { piece: ChaseHqPiece; lines: Set<number> }>();
-  const placed = new Map(
+  return new Map(
     [...new Set(kinds)].map((kind) => {
-      const pieces = d.things(kind);
-      for (const p of pieces) {
-        const entry = lines.get(pieceName(p)) ?? { piece: p, lines: new Set<number>() };
-        lines.set(pieceName(p), entry.lines.add(p.line) && entry);
-      }
-      return [kind, [...pieces].reverse()] as const;
+      const name = thingName(kind);
+      const own = d.things(kind);
+      const top = Math.min(...own.map((p) => p.y));
+      const { pieces, columns } = facePieces(
+        own,
+        (p) => (!p.fixedAcross ? 'body' : p.y === top ? 'ceiling' : 'filler'),
+        BIG_SPRITE,
+        BIG_SPRITE,
+      );
+      const laid = d.laidOf(name, pieces);
+      const colors = pieces.map((p) => [{ name: paletteName(p.line), colors: d.colors(p.line) }]);
+      const face = faceImage(name, laid, colors, -laid.left / pixel, columns, BIG_SPRITE, pixel, d.texels);
+      return [kind, { ...face, colored: [columns[0] * pixel, columns[1] * pixel] as const }] as const;
     }),
   );
-  const images = new Map(
-    [...lines].map(([name, { piece, lines: used }]) => {
-      const source = { width: BIG_SPRITE, height: BIG_SPRITE, pixels: d.pensOf(piece) };
-      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, BIG_SPRITE - 1);
-      const palettes = [...used]
-        .sort((a, b) => a - b)
-        .map((line) => ({
-          name: paletteName(line),
-          colors: boardColors(d.colors(line).slice(1), TRANSPARENT_PENS.taito),
-        }));
-      const master = namedBoardMaster(name, grid, grid.indices, { x: grid.width / 2 - 0.5, y: grid.anchorY }, palettes);
-      let [from, to] = [Infinity, -Infinity];
-      source.pixels.forEach((v, at) => {
-        if (v) [from, to] = [Math.min(from, at % BIG_SPRITE), Math.max(to, (at % BIG_SPRITE) + 1)];
-      });
-      const across = grid.width / BIG_SPRITE / SPRITE_SOURCE_TEXELS_PER_METER;
-      const half = BIG_SPRITE / 2;
-      return [
-        name,
-        {
-          base: BIG_SPRITE - 1,
-          colored: [(from - half) * across, (to - half) * across] as const,
-          image: courseImageFile(master),
-        },
-      ] as const;
-    }),
-  );
-  const faces = new Map(
-    [...placed.keys()].map((kind) => {
-      const laid = d.laidOf(thingName(kind), d.things(kind));
-      const picture = { width: laid.width, height: laid.height, pixels: laid.owner.map((k) => (k >= 0 ? 1 : 0)) };
-      return [kind, { picture, x: -laid.left / pixel, base: laid.height - 1 - d.groundRow(laid) }] as const;
-    }),
-  );
-  // A window's colors are not drawn: one palette of one color.
-  const windowPalette = { name: 'window', colors: [0, ...Array<number>(PENS - 1).fill(0x7fff)] };
-  const windows = new Map(
-    [...faces].map(([kind, face]) => {
-      const name = `${thingName(kind)}-window`;
-      const { picture: source, x } = mouthWindow(face.picture, face.x, face.base);
-      const grid = partsOnGrid(source, source.pixels, d.texels.across, d.texels.down, source.height - 1);
-      const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
-      const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
-      return [
-        kind,
-        {
-          name,
-          width: source.width,
-          height: source.height,
-          image: courseImageFile(master),
-        },
-      ] as const;
-    }),
-  );
-  return {
-    faces,
-    windows,
-    images: [...images.values(), ...windows.values()].map((i) => i.image),
-    kinds: new Map(
-      [...placed].map(([kind, pieces]) => [
-        kind,
-        pieces.map((p) => {
-          const image = images.get(pieceName(p))!;
-          return {
-            name: pieceName(p),
-            palette: paletteName(p.line),
-            across: (p.x + BIG_SPRITE / 2) * pixel,
-            groundOffset: -(p.y + image.base + 1) * pixel * PIXEL_ASPECT,
-            colored: image.colored,
-          };
-        }),
-      ]),
-    ),
-  };
 }

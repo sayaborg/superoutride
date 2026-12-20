@@ -51,12 +51,18 @@ export interface SpriteLevel extends SpriteFrame {
   readonly shadow: SpriteFrame | null;
 }
 
-/** Which way a board repeats within its plane to the screen's edge. */
-export type SpriteExtend = 'left' | 'right';
+/**
+ * How an image continues sideways within its plane to the frame's edge: on each side it names, its outermost columns,
+ * as many texels of its full size as it names, repeat outward ([Image assets](../../docs/image-assets.md)).
+ */
+export interface SpriteExtend {
+  readonly left?: number;
+  readonly right?: number;
+}
 
 /**
  * An image the renderer draws: its sizes, size `k` at `40 / 2^k` texels per metre (a course image has its full size
- * alone, a vehicle picture every size of its set), for a board extending sideways the way it repeats, whether all of it
+ * alone, a vehicle picture every size of its set), for an image continuing sideways how it continues, whether all of it
  * lies on the ground, and whether it is drawn flipped left to right about its base point, as a late-1980s board's
  * sprite hardware flips one. Its shadows are as it is drawn: a flipped image's are cast from it flipped.
  */
@@ -74,7 +80,7 @@ export const frameAnchorX = (frame: SpriteFrame, flip: boolean | undefined) =>
 
 export interface CourseImageDocument {
   readonly format: 'superoutride.course-image';
-  readonly version: 9;
+  readonly version: 10;
   readonly name: string;
   readonly width: number;
   readonly height: number;
@@ -86,7 +92,7 @@ export interface CourseImageDocument {
   readonly palettes: Readonly<Record<string, SpritePalette>>;
   /** Its full size's row-major indices. */
   readonly indices: readonly number[];
-  /** A board extending sideways: the way it repeats. */
+  /** How it continues sideways, in its own columns. */
   readonly extend?: SpriteExtend;
   /** All of it lies on the ground about its base point, as a shadow does, drawn in its colors. */
   readonly lies?: true;
@@ -135,7 +141,7 @@ export function readCourseImage(value: unknown): CourseImage {
       ...(has(value, 'terrain') ? ['terrain'] : []),
     ],
     'superoutride.course-image',
-    9,
+    10,
   );
   const name = readString(document.name, '/name');
   const { palettes, defaultPalette } = readSpritePalettes(document);
@@ -149,7 +155,7 @@ export function readCourseImage(value: unknown): CourseImage {
     document.anchorY === undefined
       ? height - 0.5
       : readNumber(document.anchorY, '/anchorY', { min: -0.5, max: height - 0.5 });
-  const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') };
+  const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend', width) };
   if (document.lies !== undefined)
     requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
   const lies = document.lies === undefined ? {} : { lies: true as const };
@@ -184,9 +190,16 @@ export function readCourseImage(value: unknown): CourseImage {
   });
 }
 
-function readExtend(value: unknown, path: string): SpriteExtend {
-  requireAdmission(value === 'left' || value === 'right', 'invalid_value', path, 'extend must be "left" or "right"');
-  return value;
+/** An image's `extend` of an image `width` texels wide: one or both sides, each a whole number of its columns. */
+function readExtend(value: unknown, path: string, width: number): SpriteExtend {
+  const record = readRecord(value, path, [], ['left', 'right']);
+  const sides = (['left', 'right'] as const).filter((side) => Object.hasOwn(record, side));
+  requireAdmission(sides.length > 0, 'invalid_value', path, 'extend names left, right or both');
+  return Object.freeze(
+    Object.fromEntries(
+      sides.map((side) => [side, readNumber(record[side], `${path}/${side}`, { min: 1, max: width, integer: true })]),
+    ),
+  );
 }
 
 /** An image's named palettes and the default one, which names one of them. */
@@ -216,12 +229,25 @@ export function createSpriteColors(asset: CourseImage, colors: readonly number[]
 }
 
 /**
- * How far a board extending sideways repeats, in metres: its full size's width at 40 texels per metre, so every
- * repetition is the true form of one plane at one depth.
+ * The column of a picture `width` texels wide that its column `column` (any whole number, left of it negative) reads as
+ * it continues sideways by `extend` (in texels of the size drawn), or −1 where it shows nothing: its own columns as they
+ * are, and beyond a side it continues, its outermost columns there repeated, one plane at one depth.
  */
-export function spriteRepeatPeriodMeters(asset: SpriteAsset): number {
-  return asset.levels[0]!.width / SPRITE_SOURCE_TEXELS_PER_METER;
+export function extendedColumn(column: number, width: number, extend: SpriteExtend): number {
+  if (column >= 0 && column < width) return column;
+  const { left, right } = extend;
+  if (column < 0) return left ? column - Math.floor(column / left) * left : -1;
+  if (!right) return -1;
+  const from = column - (width - right);
+  return width - right + (from - Math.floor(from / right) * right);
 }
+
+/** `extend` as an image drawn flipped left to right continues: its sides swapped. */
+export const flippedExtend = (extend: SpriteExtend): SpriteExtend =>
+  Object.freeze({
+    ...(extend.right !== undefined && { left: extend.right }),
+    ...(extend.left !== undefined && { right: extend.left }),
+  });
 
 /**
  * Whether a picture has rows below its anchor, which lie on the ground in front of it: one anchored at its full size's

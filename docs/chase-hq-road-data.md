@@ -113,8 +113,10 @@ entry's third word.
 Its limits are its main program's: the car held within its record's mask's outermost lanes' centres 0xDE0 laterals out,
 8.84 m beyond the lanes (M 0x8B50), and in a tunnel 0x1E0 out, 0.33 m within them (M 0x9B5A), changing at once at a
 record's start, each change a Section's cut, so that the limits change at a tunnel's ends at once, as the original's do
-(K, 2026-11-08). Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.19 m
-beyond the lanes, is no boundary of materials. The tunnels' mouths are laid, their posts their bodies ([its
+(K, 2026-11-08), but that a tunnel's walls run from its near mouth's face to its far mouth's (K, 2026-12-20): the
+original's begin at the near mouth's record's start and end at the far mouth's record's end, 12.3 m beyond each face,
+where the limits are the outside's instead, so that the car meets the wall it sees. Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.19 m
+beyond the lanes, is no boundary of materials. The tunnels' mouths are laid with no body ([its
 objects](#chase-hqs-objects)); a car entering a tunnel from beyond them is outside its new limits and pushed back onto
 the road: K sees it in DEV.
 
@@ -246,8 +248,8 @@ Each course's things stand where its main program places them (`chase-hq-objects
   stage 5's end: from the stage's start 3,907 to 4,595 m in stage 1, 3,440 to 4,226 m in stage 2, 4,029 to 4,717 m in
   stage 3, 3,513 to 4,300 m in stage 4, and 3,538 to 4,324 m and from 9,459 m on in stage 5. Each bank is laid as a band
   across the road ([Strips](original-road-data.md#strips); K, 2026-11-10) at its record's start, at P, with no body: its
-  picture once and its outermost sprite's columns beyond each edge, keeping its ragged edges (`chasehq-681`, `-band`,
-  `-band-mirrored`), floating 10.27 m up, its height and its picture's 5 clear rows; 28 to 55 a course, 175 in all. A
+  picture once and its outermost sprite's columns beyond each edge, one image continuing both ways by them, keeping
+  its ragged edges (`chasehq-681`), floating 10.27 m up, its height and its picture's 5 clear rows; 28 to 55 a course, 175 in all. A
   board is drawn at its station's own distance, not at a, a replacement that cannot be avoided: far banks lie low over
   the horizon and small where the original's cover the upper screen. By the original's own projection a bank's bottom at
   its own distance lies 6, 9, 17, 32 and 57 rows above the farthest row at 0xC000, 0x8000, 0x4000, 0x2000 and 0x1000
@@ -312,19 +314,19 @@ Each course's things stand where its main program places them (`chase-hq-objects
   course's limits are the tunnel's walls). Else it lays its mouth, 0x1000 positions into the record, centred on its
   outer lanes: kind 0x480, or 0x540 where its parameter's bit 5 is set, plus its parameter's other bits and one for each
   lane beyond three, hit on two posts. The 0x540 mouths' composer (M 0x46438) reads pieces of 14 bytes, their y offsets
-  moved by an unscaled word besides their rows'. A mouth is larger than a picture may be (`imageMasterTexels`), so its
-  pieces stay pieces: each its sprite's picture as drawn
-  (`chasehq-sprite-<sprite>`, a palette a line), in the order the original draws them, its middle where it lies across
-  the mouth, and the parts of the mouth's posts within its colored columns its body; a mouth is not repeated. A gate's
+  moved by an unscaled word besides their rows'. A mouth is one face across the road
+  ([Tunnels](original-road-data.md#tunnels)): its sprites laid as one at their full size in the order the original
+  draws them, its fixed-width sprites in its top row its ceiling across all of it, cut to the opening and its outer
+  sprite each side and continuing both ways by it (`chaseHqMouthFaces`, `chasehq-<kind>`), within a picture's size
+  (`imageMasterTexels`), with no body: its two posts' hits lie beyond the tunnel's walls, which are where a car meets
+  it. A gate's
   record (M 0x9374) lays two middles at P, 0x3DF 0xE80 positions (11.1 m) beyond 0x3DE, each with six posts (its kind
   less 0x40) one position before it, 0x3000 laterals (9.2 m) apart from 0x800, the two 4.59 m beside P hit from their
   own side, the others by nothing. A middle, the concrete across the road, is a band across the road
   ([Strips](original-road-data.md#strips)): its picture once and the columns of its outermost piece beyond each edge
-  (`chasehq-<kind>-band`, `-band-mirrored`), floating where the original draws it, the bands as much higher as their
-  last row lies above the picture's. A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its
+  one image continuing both ways by them (`chasehq-<kind>`), floating where the original draws it. A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its
   near mouth (its kind's bit 3 clear, as the mouths' composers test it, M 0x45206, 0x4678E) and the far mouth after it,
-  each placed once, the tunnel's walls its course limits. A mouth's window is the opening of its pieces laid as one
-  (`chasehq-<kind>-window`); the inside's color is its far mouths' palette line's (M 0x2D6B2, line 127: 15 words, each
+  each placed once, the tunnel's walls its course limits. A mouth's window is its face's opening; the inside's color is its far mouths' palette line's (M 0x2D6B2, line 127: 15 words, each
   0x010C, RGB555 0x3100), which every far mouth's pieces use alone (`chaseHqInsideColor`), the near mouths' lines 129
   and 130. Its tunnels: stage 1 3,466.1 to 3,883.7 m, stage 2 2,655.3 to 3,122.1, stage 3 3,662.6 to 4,006.6, stage 4
   1,795.3 to 2,114.7 and 2,606.1 to 2,900.9, stage 5 2,188.4 to 2,483.3 and 2,753.5 to 2,999.2. A Section holds at most
@@ -360,13 +362,13 @@ Its sky changes, road colors and tunnels are its records' own bytes; it has a ta
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
-(`chase-hq-sky-<set>-<mode>-<scene>`), their 182 things' pictures (`chasehq-<kind>`) and their mouths' 11 windows
-(`chasehq-<kind>-window`) to `content/originals/images/` (`chase-hq-course`; its conversion's version 21).
+(`chase-hq-sky-<set>-<mode>-<scene>`), their things' pictures and their mouths' faces (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`;
+its conversion's version 31).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road
 across](#its-road-across)); its things with no shadow, a body on its side of P where only that side is hit and with no
-depth, its tunnels' mouths' pieces kept pieces, and a Section cut at a record's start where its sprites would pass its limit ([its
+depth, and a Section cut at a record's start where its sprites would pass its limit ([its
 objects](#chase-hqs-objects)). Two readings are closed as estimates, not confirmed, each with the run that would
 confirm it where it is stated ([Its road across](#its-road-across)): its tunnels dark over their records, and its
 lines' colors in banks 3 and 7 set by no program after the palette's start.

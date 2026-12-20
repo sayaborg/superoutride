@@ -1,29 +1,29 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "0f896da567f8dbdf62bd79a24b9ebd5080988663d113188c7a27d7897b5f81a5",
+  "courseBuildSha256": "308d72994126e7569c6841cfe8278afa33ebc9d64269cb235341f28a7c7a98a5",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "db19de98c79096124d79c1bae2f36337c4b92f13f1b0dec476e4acf0c5ce83a7",
-      "initialSeconds": 97.86026313411264,
+      "initialSeconds": 97.67923919424153,
       "after": [
-        ["GATEWAY-CP", [93.55874028322194]],
-        ["ALPS-CP", [89.71745155450105]],
-        ["WHEAT FIELD-CP", [98.98372670607023]],
-        ["AUTOBAHN-CP", [82.96487812823528]]
+        ["GATEWAY-CP", [93.43207460053786]],
+        ["ALPS-CP", [88.7521650262579]],
+        ["WHEAT FIELD-CP", [96.88335681423763]],
+        ["AUTOBAHN-CP", [83.73417543616722]]
       ]
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
-      "initialSeconds": 120.89179187349538,
+      "initialSeconds": 120.8189170608979,
       "after": [
-        ["GATEWAY-CP", [128.7404225468134]],
-        ["ALPS-CP", [106.44745490174913]],
-        ["WHEAT FIELD-CP", [106.03364595723974]],
-        ["AUTOBAHN-CP", [86.30657014888817]]
+        ["GATEWAY-CP", [128.7469486719304]],
+        ["ALPS-CP", [106.42964159886606]],
+        ["WHEAT FIELD-CP", [106.02800162590563]],
+        ["AUTOBAHN-CP", [86.30574265084948]]
       ]
     },
     {
@@ -40,12 +40,12 @@
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
-      "initialSeconds": 135.35100367080605,
+      "initialSeconds": 135.33194204630178,
       "after": [
-        ["GATEWAY-CP", [155.0503237080281]],
-        ["ALPS-CP", [120.04533442544431]],
-        ["WHEAT FIELD-CP", [117.47522959640747]],
-        ["AUTOBAHN-CP", [96.4601932539498]]
+        ["GATEWAY-CP", [155.07574489336452]],
+        ["ALPS-CP", [120.00901857622972]],
+        ["WHEAT FIELD-CP", [117.47422108956772]],
+        ["AUTOBAHN-CP", [96.45746480950015]]
       ]
     }
   ]

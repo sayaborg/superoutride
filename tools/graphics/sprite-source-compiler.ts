@@ -75,7 +75,7 @@ export function normalizeSpriteSource(
   const indices = samples.map(choose);
   return {
     format: 'superoutride.course-image',
-    version: 9,
+    version: 10,
     name,
     width,
     height,

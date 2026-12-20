@@ -35,7 +35,7 @@ CourseDocument {
 }
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
-  boundaries, strips, walls, sprites, crossings, environments, weather, gates
+  boundaries, strips, walls, ceilings, sprites, crossings, environments, weather, gates
 }
 ```
 
@@ -171,8 +171,8 @@ format version 69). A movable object weighs `MOVABLE_DENSITY`, 1.5
 kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
 what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
-`/body/<i>/width` and `/body/<i>/across`) and a body on a board extending sideways
-(`invalid_placement` at `/body`);
+`/body/<i>/width` and `/body/<i>/across`): a board continuing sideways is solid within its own columns alone, its
+continuation for looks;
 the appearance compiler requires a movable body's image to cast a shadow (to stand: neither lying nor the ground's
 shape) and to stand on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
 cast the shadow ([Shadows](architecture.md#shadows)).
@@ -198,9 +198,9 @@ Section `environments` is an array at the same level as `strips` and `sprites`, 
 Section has a compiled appearance. The environment list must begin at s=0.
 An environment element is `{at,name,background,window,transition}` or a `repeat`. Its background is
 `{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, or `{color}`, one RGB555 color
-over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, a sprite
-image standing across the road at its knot ([Tunnels](#tunnels)); one that extends sideways or lies on the ground is
-`invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
+over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, naming a
+face, an image standing across the road at its knot, whose opening it is ([Tunnels](#tunnels)); a face that lies on
+the ground, or whose opening at its base point is not closed left, right and above, is `invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
 one in force, 0 at once ([Image assets](image-assets.md#background-transitions)); an environment with a window
 changes at once (`invalid_appearance`). Sprite, background, window and weather references are a Section's only
 relation to images: an
@@ -254,8 +254,13 @@ apply independently; limits reject rather than truncate.
 
 An environment may have a window (K, 2026-12-04). Seen from before its knot, the environment and all beyond it (its
 background, road and pictures) show only through its window; outside the window shows the background of the
-environment before the knot. A window's picture stands across the road at the knot, at its lateral and height above
-the road, and its colored texels are its opening; its colors are not drawn. It has no body.
+environment before the knot. A window is its face's opening (K, 2026-12-20): its face is one image standing across the
+road at the knot, at its lateral and height above the road, a tunnel's mouth going on without end to both sides
+(`extend`); its opening is the face's clear texels joined to its base point's texel on the ground, side to side and
+up, that row and those above it, which its colored texels must close left, right and above. The opening is read once
+from the face at load (`faceOpening`); the window only decides what shows through it. The face is drawn as a sprite of
+its Section, placed at the knot as any other, with the body its placement gives it. A window's `image` names its face
+(course format version 70).
 
 A tunnel is two environments with windows:
 
@@ -264,7 +269,7 @@ A tunnel is two environments with windows:
 
 From outside, the inside's color and what lies within show through the entrance's opening, and through a short
 tunnel the exit's opening beyond them. From inside, the frame is the inside's color but for what the exit's opening
-shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths, walls and lights are
+shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths' faces, walls and lights are
 ordinary sprites, and Strips color the road; material declarations supply physical support independently, and a
 tunnel's pictures add no wall collision. An environment without a window is selected at the point the camera follows
 and changes over its `transition`, as before ([Architecture](architecture.md#ground-and-background)).
@@ -366,6 +371,17 @@ limit pushes and the ground supports: behind a limit the ground continues
 ([Architecture](architecture.md#material-cross-sections)); inside the limits it is the material table, where
 material-free ground is a hole that a vehicle falls through. A Section with `openLimits`, which earlier versions of the
 format declared, is refused when read (`invalid_value`).
+
+### Ceilings
+
+Section `ceilings` is an array (empty when the Section has none) of `{start, end, left, right, height, color}`: a level
+surface `height` metres (positive) above the road, over Positions `start` to `end` and laterals `left` to `right`, each
+Lateral or null (null open to infinity), of one RGB555 color (K, 2026-12-20: a ceiling is one surface without gaps, the
+ground turned over at its height). Its footprint is a color [Strip](#strips): compiled by the road's Strip compiler as
+one Strip from `start` to `end` between its edges, under the road Strip's rules for its stations and edges
+(`invalid_strip`), and counting against the Section's Strip ceilings. It is looks alone: no material, no body, no
+shadow cast on it or by it, and it changes neither the sky nor a window. Course format version 71.
+[Architecture](architecture.md#ceilings) owns how it is drawn.
 
 ### Roadside objects
 
@@ -560,7 +576,8 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Each Strip array `stripElements`                                         |               2048 | 21 × 30/km × 2, rounded up                                                                                             |
 | Section `walls` / each wall's Strips (`stripElements`)                   |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling          |
 | Section `crossings`                                                      |                 64 | Far more than an original's stage holds (CISCO HEAT's STAGE 3, two)                                                    |
-| Wall Strip heights `wallHeightMeters` (absolute)                         |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
+| Section `ceilings`                                                       |                 64 | Far more than an original's stage holds (CONTINENTAL CIRCUS MONACO, one)                                               |
+| Wall Strip and ceiling heights `wallHeightMeters` (absolute)             |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
 | `repeatCount`                                                            |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                    |
 | `repeatDepth` / `textCodeUnits`                                          |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                           |
 | Section `stripExpansion` (pieces and visited constructs separately)      |             131072 | 21 × 3000/km × 2, rounded up                                                                                           |
@@ -1075,11 +1092,10 @@ it. One going on along a picture, and a CHASE rival until it draws level with th
 A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
-in) is reached in the step in which the player, in the entry's first stage and in its Section, has passed its point,
-`at` metres into the Section, and from then appears in the first step it can: at the player's route station plus its
-`offset`, ahead or behind it, once that place lies within the Section, on its Section's lane (carried across seams as
-a driver's
-lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
+in; K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, where its Section's lane
+first has room for it (`roomy`) `at` metres or more into the Section: in the first step it can once the player is
+its `offset` behind that place, at the player's route station plus its `offset`, ahead or behind it, on that lane
+(carried across seams as a driver's lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
 appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
 ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
@@ -1097,16 +1113,6 @@ takeover after GOAL) moves aside or matches the new vehicle's speed, and the pla
 appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
 player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
 
-A competitor appearing on a road coming in's picture (`road`, K 2026-12-20: TOP SPEED REJOINED's
-[merging roads](top-speed-road-data.md#top-speed-rejoined), drawn beside the road and not driven) is reached as above
-and appears in the first step its place, the player's route station plus its `offset`, lies on the picture: on the
-Section there whose `<road>-*` boundaries are the road's edges, between where all of them begin and where the first
-ends. It comes in along the picture as one leaving goes on along a road not taken's, the mirror of it: from the
-picture's middle where it appears, its lateral off the middle growing evenly to put it on the centre of that Section's
-lane `lane` at the picture's end, at the player's speed then and `APPEARANCE_CLOSING` more, heading along its way
-(`placeVehicle`), out of contact and of every driver's sight. At the picture's end it drives from that lane's centre as
-one appearing on that lane does, entering its physics as a point entering the live window does.
-
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
 share a rank. Rival positions and audio observations already use the same route coordinates as the player. Rankings count the
@@ -1114,7 +1120,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 29) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 30) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1122,7 +1128,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 29,
+  "version": 30,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1201,14 +1207,13 @@ count of a run of each course it is the field of: its race gates along its route
 the fork of its last stage it leaves at, counting from 1, no more than the partings that stage holds on that run, or
 null where it drives through that stage, K 2026-12-20, version 29) and one appearance. A grid entry, taking part from
 STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
-increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset,
-road}` (K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance
-behind the player, with `offset`, and version 29 added `road`): the ID of the Section, the point in it, `at` metres (0
-or more) into it, whose passing by the player in the entry's first stage brings it, the ID of a lane of that Section,
-its distance from the player in metres along the road, ahead positive and behind negative, never 0, and null, or a
-road coming in's picture, the prefix of its boundaries' IDs (`joining-<n>`), which it comes in along, `lane` then
-naming a lane of the picture's Section. The Section begins in that stage on a run of the course, and its point falls
-short of the stage's next race gate; a picture's Section too begins in that stage. Every entry has `messages` (K,
+increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
+(K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance behind the
+player, with `offset`; version 29 added `road`, a road coming in's picture to come in along, and version 30 removed it,
+every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
+it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
+distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
+that stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
 2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`, version 29 added `onward`): null, or what
 the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
 { "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
@@ -1309,7 +1314,7 @@ alone: its one entry names no vehicle, the player's own in its own color, in the
 traffic is OUTRUN's lane cars at 11 to 12.6 a kilometre by road, on the racing line (K, 2026-12-20: the
 traffic may aim at the racing line too, which is simpler than its lanes) at full speed (no traffic speed; K,
 2026-12-20: every one of them flat out, drifting), every vehicle in its DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410,
-W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on a provisional picture, OUTRUN's drawn again under its name, and plays OUTRUN's title track.
+W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
@@ -1407,11 +1412,11 @@ a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO C
 (`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
 the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster
 than the player ([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT BEACH's right road, lane
-e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median closes (1248 m in), and so
+e, 1180 m into the Section, 50 m ahead of the player, 68 m before the median closes (1248 m in), and so
 is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one appears where its stage's road
-comes in, 50 m ahead of the player once it passes the start of the fork Section on the side the road comes in by
-(`*-left-2` or `*-right-2`, 362), on the road coming in's centre lane, h or k, where that lane, widening from nothing,
-first holds it (53 to 55 m into the Section), and is seen ahead of the player joining its road before the roads become
+comes in, 50 m ahead of the player, in the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`,
+362), on the road coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m
+into the Section), and is seen ahead of the player joining its road before the roads become
 one, about 120 m in (K, 2026-12-07). Stages 1 to 3's rivals part at their stage's fork, whichever of it and the player
 passes there first: first, it turns into the road not taken and is seen to go off along its picture (K, 2026-12-02);
 second, it leaves the run there. The GTO drives on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the
@@ -1438,12 +1443,14 @@ Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs the same rule
 POINT, with no clock. The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first slot
 (`own`). TOP SPEED is American, so are its rivals, slowest first: the Firebird Trans Am of 1979 in STARLIGHT BLACK
 appears on lane c 50 m ahead of the player as it reaches TOP SPEED's third Section, early in stage 1, and leaves at
-stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in along the nearest road merging at stage 2's end and
-leaves at stage 4's first fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in along the nearest merging at stage
-3's end and leaves at stage 4's second, its last. Each comes in 50 m ahead of the player to the outer lane on its
-road's side ([Race time and events](#race-time-and-events)). At stage 4's end, where four roads merge, the three come
-back, one along each other road, the Trans Am nearest and 74 m ahead, the C4 62 and the C3 50, and drive stage 5 to
-the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
+stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in at stage 2's merge and leaves at stage 4's first
+fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in at stage 3's last merge and leaves at stage 4's second, its
+last. Each comes in on the road coming in's own lanes (K, 2026-12-21: [each merge its fork in a
+mirror](top-speed-road-data.md#top-speed-rejoined)): on the middle lane of the half that road brings, two from P on
+the side it comes in by, e or b, where that lane, widening from nothing, first holds it, 50 m ahead of the player, so
+it is seen drive in before that lane ends ([Race time and events](#race-time-and-events)); `section` is the Section
+where that lane begins. At stage 4's two merges the three come back: the C3 where it left, at the first, 50 m ahead,
+and the Trans Am and the C4 together at the last, 74 and 62 m ahead; they drive stage 5 to the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
 where the player does: the Trans Am "Nice little import. Think it'll keep up?", "This is my exit. Catch ya down the
 road!" and "Not bad for a rotary. See ya around."; the C4 "Coming through! Mind if I ride along?", "Gotta split. Keep
 it between the lines!" and "Okay, you've got moves. Later!"; the C3 "Room for one more, partner?", "Adios, amigo!

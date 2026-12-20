@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 29,
+  "version": 30,
   "id": "rendezvous",
   "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -37,10 +37,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -73,8 +72,7 @@
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -107,8 +105,7 @@
                 "section": "gateway-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -141,8 +138,7 @@
                 "section": "desert-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -175,8 +171,7 @@
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -200,8 +195,7 @@
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -218,8 +212,7 @@
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -297,10 +290,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -333,8 +325,7 @@
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -367,8 +358,7 @@
                 "section": "devils-canyon-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -401,8 +391,7 @@
                 "section": "alps-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -435,8 +424,7 @@
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -460,8 +448,7 @@
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -478,8 +465,7 @@
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -556,10 +542,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -592,8 +577,7 @@
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -626,8 +610,7 @@
                 "section": "gateway-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -660,8 +643,7 @@
                 "section": "desert-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -694,8 +676,7 @@
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -719,8 +700,7 @@
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -737,8 +717,7 @@
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -815,10 +794,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -851,8 +829,7 @@
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -885,8 +862,7 @@
                 "section": "devils-canyon-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -919,8 +895,7 @@
                 "section": "cloudy-mountain-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -953,8 +928,7 @@
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -978,8 +952,7 @@
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -996,8 +969,7 @@
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -1074,10 +1046,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1110,8 +1081,7 @@
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1144,8 +1114,7 @@
                 "section": "gateway-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1178,8 +1147,7 @@
                 "section": "alps-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1212,8 +1180,7 @@
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -1237,8 +1204,7 @@
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -1255,8 +1221,7 @@
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -1333,10 +1298,9 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1369,8 +1333,7 @@
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1403,8 +1366,7 @@
                 "section": "devils-canyon-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1437,8 +1399,7 @@
                 "section": "cloudy-mountain-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1471,8 +1432,7 @@
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74,
-                "road": null
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -1496,8 +1456,7 @@
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62,
-                "road": null
+                "offset": 62
               },
               "messages": null
             },
@@ -1514,8 +1473,7 @@
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": null
             }
@@ -1618,8 +1576,7 @@
                 "section": "top-speed-a-rejoined-3",
                 "at": 0,
                 "lane": "c",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1649,11 +1606,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-18",
-                "at": 685.552,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-0"
+                "section": "top-speed-a-rejoined-20",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1683,11 +1639,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-34",
-                "at": 685.552,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-1"
+                "section": "top-speed-a-rejoined-41",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1717,11 +1672,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-48",
-                "at": 225.931,
-                "lane": "d",
-                "offset": 74,
-                "road": "joining-3"
+                "section": "top-speed-a-rejoined-59",
+                "at": 0,
+                "lane": "e",
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -1742,11 +1696,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-48",
-                "at": 237.931,
-                "lane": "d",
-                "offset": 62,
-                "road": "joining-4"
+                "section": "top-speed-a-rejoined-59",
+                "at": 0,
+                "lane": "e",
+                "offset": 62
               },
               "messages": null
             },
@@ -1760,11 +1713,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-48",
-                "at": 249.931,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-5"
+                "section": "top-speed-a-rejoined-56",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": null
             }
@@ -1831,8 +1783,7 @@
                 "section": "top-speed-b-rejoined-3",
                 "at": 0,
                 "lane": "c",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1862,11 +1813,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-18",
-                "at": 685.552,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-0"
+                "section": "top-speed-b-rejoined-20",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1896,11 +1846,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-34",
-                "at": 685.552,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-1"
+                "section": "top-speed-b-rejoined-41",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -1930,11 +1879,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-48",
-                "at": 858.119,
-                "lane": "d",
-                "offset": 74,
-                "road": "joining-4"
+                "section": "top-speed-b-rejoined-57",
+                "at": 0,
+                "lane": "e",
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -1955,11 +1903,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-48",
-                "at": 870.119,
-                "lane": "b",
-                "offset": 62,
-                "road": "joining-3"
+                "section": "top-speed-b-rejoined-57",
+                "at": 0,
+                "lane": "e",
+                "offset": 62
               },
               "messages": null
             },
@@ -1973,11 +1920,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-48",
-                "at": 882.119,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-5"
+                "section": "top-speed-b-rejoined-54",
+                "at": 0,
+                "lane": "b",
+                "offset": 50
               },
               "messages": null
             }
@@ -2044,8 +1990,7 @@
                 "section": "top-speed-c-rejoined-3",
                 "at": 0,
                 "lane": "c",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2075,11 +2020,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-16",
-                "at": 685.552,
+                "section": "top-speed-c-rejoined-17",
+                "at": 0,
                 "lane": "b",
-                "offset": 50,
-                "road": "joining-0"
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2109,11 +2053,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-45",
-                "at": 624.125,
-                "lane": "d",
-                "offset": 50,
-                "road": "joining-2"
+                "section": "top-speed-c-rejoined-52",
+                "at": 0,
+                "lane": "b",
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2143,11 +2086,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-57",
-                "at": 661.552,
-                "lane": "d",
-                "offset": 74,
-                "road": "joining-5"
+                "section": "top-speed-c-rejoined-76",
+                "at": 0,
+                "lane": "b",
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -2168,11 +2110,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-57",
-                "at": 673.552,
+                "section": "top-speed-c-rejoined-76",
+                "at": 0,
                 "lane": "b",
-                "offset": 62,
-                "road": "joining-3"
+                "offset": 62
               },
               "messages": null
             },
@@ -2186,11 +2127,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-57",
-                "at": 685.552,
-                "lane": "b",
-                "offset": 50,
-                "road": "joining-4"
+                "section": "top-speed-c-rejoined-70",
+                "at": 0,
+                "lane": "e",
+                "offset": 50
               },
               "messages": null
             }
@@ -2257,8 +2197,7 @@
                 "section": "top-speed-d-rejoined-3",
                 "at": 0,
                 "lane": "c",
-                "offset": 50,
-                "road": null
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2288,11 +2227,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-16",
-                "at": 685.552,
+                "section": "top-speed-d-rejoined-17",
+                "at": 0,
                 "lane": "b",
-                "offset": 50,
-                "road": "joining-0"
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2322,11 +2260,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-44",
-                "at": 685.552,
+                "section": "top-speed-d-rejoined-55",
+                "at": 0,
                 "lane": "b",
-                "offset": 50,
-                "road": "joining-1"
+                "offset": 50
               },
               "messages": {
                 "join": {
@@ -2356,11 +2293,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-59",
-                "at": 661.552,
+                "section": "top-speed-d-rejoined-80",
+                "at": 0,
                 "lane": "b",
-                "offset": 74,
-                "road": "joining-3"
+                "offset": 74
               },
               "messages": {
                 "join": {
@@ -2381,11 +2317,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-59",
-                "at": 673.552,
+                "section": "top-speed-d-rejoined-80",
+                "at": 0,
                 "lane": "b",
-                "offset": 62,
-                "road": "joining-4"
+                "offset": 62
               },
               "messages": null
             },
@@ -2399,11 +2334,10 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-59",
-                "at": 685.552,
+                "section": "top-speed-d-rejoined-74",
+                "at": 0,
                 "lane": "b",
-                "offset": 50,
-                "road": "joining-5"
+                "offset": 50
               },
               "messages": null
             }
