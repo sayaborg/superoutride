@@ -1092,11 +1092,10 @@ it. One going on along a picture, and a CHASE rival until it draws level with th
 A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
-in) is reached in the step in which the player, in the entry's first stage and in its Section, has passed its point,
-`at` metres into the Section, and from then appears in the first step it can: at the player's route station plus its
-`offset`, ahead or behind it, once that place lies within the Section, on its Section's lane (carried across seams as
-a driver's
-lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
+in; K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, where its Section's lane
+first has room for it (`roomy`) `at` metres or more into the Section: in the first step it can once the player is
+its `offset` behind that place, at the player's route station plus its `offset`, ahead or behind it, on that lane
+(carried across seams as a driver's lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
 appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
 ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
@@ -1212,7 +1211,7 @@ increasing slots. An entry appearing on the road has `stages`, `slot: null` and 
 (K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance behind the
 player, with `offset`; version 29 added `road`, a road coming in's picture to come in along, and version 30 removed it,
 every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
-it, whose passing by the player in the entry's first stage brings it, the ID of a lane of that Section, and its
+it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
 distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
 that stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
 2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`, version 29 added `onward`): null, or what
@@ -1413,11 +1412,11 @@ a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO C
 (`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
 the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster
 than the player ([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT BEACH's right road, lane
-e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median closes (1248 m in), and so
+e, 1180 m into the Section, 50 m ahead of the player, 68 m before the median closes (1248 m in), and so
 is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one appears where its stage's road
-comes in, 50 m ahead of the player once it passes the start of the fork Section on the side the road comes in by
-(`*-left-2` or `*-right-2`, 362), on the road coming in's centre lane, h or k, where that lane, widening from nothing,
-first holds it (53 to 55 m into the Section), and is seen ahead of the player joining its road before the roads become
+comes in, 50 m ahead of the player, in the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`,
+362), on the road coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m
+into the Section), and is seen ahead of the player joining its road before the roads become
 one, about 120 m in (K, 2026-12-07). Stages 1 to 3's rivals part at their stage's fork, whichever of it and the player
 passes there first: first, it turns into the road not taken and is seen to go off along its picture (K, 2026-12-02);
 second, it leaves the run there. The GTO drives on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the
@@ -1446,11 +1445,12 @@ POINT, with no clock. The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUN
 appears on lane c 50 m ahead of the player as it reaches TOP SPEED's third Section, early in stage 1, and leaves at
 stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in at stage 2's merge and leaves at stage 4's first
 fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in at stage 3's last merge and leaves at stage 4's second, its
-last. Each comes in 50 m ahead of the player as it reaches the merge, where the road coming in's lanes have become the
-course's own (K, 2026-12-21: [each merge its fork in a mirror](top-speed-road-data.md#top-speed-rejoined)), on the
-lane two from P on the side that road came in by, e or b ([Race time and events](#race-time-and-events)). At stage
-4's two merges the three come back: the C3 where it left, at the first, 50 m ahead, and the Trans Am and the C4
-together at the last, 74 and 62 m ahead; they drive stage 5 to the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
+last. Each comes in on the road coming in's own lanes (K, 2026-12-21: [each merge its fork in a
+mirror](top-speed-road-data.md#top-speed-rejoined)): on the middle lane of the half that road brings, two from P on
+the side it comes in by, e or b, where that lane, widening from nothing, first holds it, 50 m ahead of the player, so
+it is seen drive in before that lane ends ([Race time and events](#race-time-and-events)); `section` is the Section
+where that lane begins. At stage 4's two merges the three come back: the C3 where it left, at the first, 50 m ahead,
+and the Trans Am and the C4 together at the last, 74 and 62 m ahead; they drive stage 5 to the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
 where the player does: the Trans Am "Nice little import. Think it'll keep up?", "This is my exit. Catch ya down the
 road!" and "Not bad for a rotary. See ya around."; the C4 "Coming through! Mind if I ride along?", "Gotta split. Keep
 it between the lines!" and "Okay, you've got moves. Later!"; the C3 "Room for one more, partner?", "Adios, amigo!

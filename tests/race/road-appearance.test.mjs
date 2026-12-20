@@ -150,7 +150,7 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
   assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/appears\/offset$/);
 });
 
-test("stage 1's rival appears once the player passes its point: ahead of the player on its lane, faster by the closing", async () => {
+test("stage 1's rival appears at its point once the player is its offset behind: on its lane, faster by the closing", async () => {
   // RENDEZVOUS A, the run driver driving: the Turbo Esprit, on COCONUT BEACH's right road, lane e.
   const run = await raceOf('a');
   const { race, route, entries } = run;
@@ -162,15 +162,15 @@ test("stage 1's rival appears once the player passes its point: ahead of the pla
     for (const other of later) assert.equal(other.present, false);
     if (esprit.present) break;
     const { s } = race.player.actor.vehicle.course;
-    // Until the player passes the point it is absent.
-    assert.ok(route.at(s).section.id !== appears.section || s - route.at(s).start < appears.at + 1);
+    // Until the player is its offset behind the point it is absent.
+    assert.ok(route.at(s).section.id !== appears.section || s - route.at(s).start < appears.at - appears.offset + 1);
   }
   assert.ok(esprit.present, 'the rival appears');
   const player = race.player.actor.vehicle;
   const { course: place, longitudinalSpeed } = esprit.actor.vehicle;
   const occurrence = route.at(place.s);
   assert.equal(occurrence.section.id, appears.section);
-  assert.ok(player.course.s - occurrence.start >= appears.at);
+  assert.ok(place.s - occurrence.start >= appears.at);
   // As it settles on the road, the right road climbing 6° there: a few centimetres. Its speed along its axis.
   assert.equal(appears.offset, 50);
   assert.ok(Math.abs(place.s - player.course.s - appears.offset) < 0.05);

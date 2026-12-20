@@ -96,7 +96,7 @@ as the grid holds.
 
 **Stage interval and appearance.** An entry takes part in a stage interval. An entry starting at the
 first stage stands in its grid slot. An entry joining later appears on the road behind the player,
-once the player passes its point in its first stage, a little faster than the player. After its
+where its lane first holds it in its first stage, a little faster than the player. After its
 last stage ends for the player, the entry leaves as soon as it is out of view. Whole-race rivals, one
 rival per stage and a final all-rival stage are all entries with different intervals.
 

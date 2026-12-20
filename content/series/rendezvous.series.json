@@ -37,7 +37,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -290,7 +290,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -542,7 +542,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -794,7 +794,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -1046,7 +1046,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -1298,7 +1298,7 @@
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
-                "at": 1130,
+                "at": 1180,
                 "lane": "e",
                 "offset": 50
               },
@@ -1606,7 +1606,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-22",
+                "section": "top-speed-a-rejoined-20",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -1639,7 +1639,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-42",
+                "section": "top-speed-a-rejoined-41",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -1672,7 +1672,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-61",
+                "section": "top-speed-a-rejoined-59",
                 "at": 0,
                 "lane": "e",
                 "offset": 74
@@ -1696,7 +1696,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-61",
+                "section": "top-speed-a-rejoined-59",
                 "at": 0,
                 "lane": "e",
                 "offset": 62
@@ -1713,7 +1713,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-a-rejoined-57",
+                "section": "top-speed-a-rejoined-56",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -1813,7 +1813,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-22",
+                "section": "top-speed-b-rejoined-20",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -1846,7 +1846,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-42",
+                "section": "top-speed-b-rejoined-41",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -1879,7 +1879,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-59",
+                "section": "top-speed-b-rejoined-57",
                 "at": 0,
                 "lane": "e",
                 "offset": 74
@@ -1903,7 +1903,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-59",
+                "section": "top-speed-b-rejoined-57",
                 "at": 0,
                 "lane": "e",
                 "offset": 62
@@ -1920,7 +1920,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-b-rejoined-55",
+                "section": "top-speed-b-rejoined-54",
                 "at": 0,
                 "lane": "b",
                 "offset": 50
@@ -2020,7 +2020,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-19",
+                "section": "top-speed-c-rejoined-17",
                 "at": 0,
                 "lane": "b",
                 "offset": 50
@@ -2053,7 +2053,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-55",
+                "section": "top-speed-c-rejoined-52",
                 "at": 0,
                 "lane": "b",
                 "offset": 50
@@ -2086,7 +2086,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-77",
+                "section": "top-speed-c-rejoined-76",
                 "at": 0,
                 "lane": "b",
                 "offset": 74
@@ -2110,7 +2110,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-77",
+                "section": "top-speed-c-rejoined-76",
                 "at": 0,
                 "lane": "b",
                 "offset": 62
@@ -2127,7 +2127,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-c-rejoined-72",
+                "section": "top-speed-c-rejoined-70",
                 "at": 0,
                 "lane": "e",
                 "offset": 50
@@ -2227,7 +2227,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-19",
+                "section": "top-speed-d-rejoined-17",
                 "at": 0,
                 "lane": "b",
                 "offset": 50
@@ -2260,7 +2260,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-58",
+                "section": "top-speed-d-rejoined-55",
                 "at": 0,
                 "lane": "b",
                 "offset": 50
@@ -2293,7 +2293,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-81",
+                "section": "top-speed-d-rejoined-80",
                 "at": 0,
                 "lane": "b",
                 "offset": 74
@@ -2317,7 +2317,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-81",
+                "section": "top-speed-d-rejoined-80",
                 "at": 0,
                 "lane": "b",
                 "offset": 62
@@ -2334,7 +2334,7 @@
               },
               "slot": null,
               "appears": {
-                "section": "top-speed-d-rejoined-76",
+                "section": "top-speed-d-rejoined-74",
                 "at": 0,
                 "lane": "b",
                 "offset": 50

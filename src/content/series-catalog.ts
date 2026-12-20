@@ -147,13 +147,13 @@ export interface EntryMessage {
 }
 
 /**
- * Where an entry appears on the road (K, 2026-12-07): once the player passes position `at` of Section `section` in the
- * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it.
+ * Where an entry appears on the road (K, 2026-12-07 and 2026-12-21): in its first stage, where Section `section`'s lane
+ * `lane` first holds it `at` metres or more into the Section, once the player is `offset` metres from there.
  */
 export interface RoadAppearance {
   /** The Section's ID. */
   readonly section: string;
-  /** Metres into the Section: the point the player passes. */
+  /** Metres into the Section: the point from which its lane's room is sought. */
   readonly at: number;
   /** The ID of a lane of the Section. */
   readonly lane: string;

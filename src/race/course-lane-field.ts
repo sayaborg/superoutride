@@ -49,6 +49,25 @@ function narrowing(width: CompiledBoundary, from: number, to: number, vehicle: n
   return null;
 }
 
+/**
+ * Where a lane of width `width` first has room for a vehicle `vehicle` wide at or after native station `from` through
+ * `to` (`roomy`). Null where it has none.
+ */
+function opening(width: CompiledBoundary, from: number, to: number, vehicle: number): number | null {
+  let s0 = from,
+    l0 = courseBoundaryAt(width, from);
+  if (roomy(l0, vehicle)) return from;
+  for (const vertex of width.vertices) {
+    if (vertex.at.s <= from) continue;
+    const s1 = Math.min(vertex.at.s, to),
+      l1 = vertex.at.s <= to ? vertex.l : courseBoundaryAt(width, to);
+    if (roomy(l1, vehicle)) return vehicle > l0 ? s0 + ((vehicle - l0) / (l1 - l0)) * (s1 - s0) : s1;
+    if (vertex.at.s >= to) break;
+    [s0, l0] = [vertex.at.s, vertex.l];
+  }
+  return null;
+}
+
 // A Section's lanes, left to right.
 const laneLists = new WeakMap<CompiledSection, readonly CompiledLane[]>();
 function lanesOf(section: CompiledSection): readonly CompiledLane[] {
@@ -219,6 +238,19 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       if (intent.lane === LINE) return true;
       const { occurrence, at } = place(s);
       return roomy(courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.width, at), intent.width);
+    },
+    /**
+     * Where lane `lane` (a lane index) of `occurrence` first has room for a vehicle `vehicle` wide (`roomy`) at or
+     * after route station `from` within the occurrence, as a route station; null where it has none.
+     */
+    opening(occurrence: RouteOccurrence, lane: number, from: number, vehicle = 0): number | null {
+      const at = opening(
+        lanesOf(occurrence.section)[lane]!.width,
+        Math.max(0, routeSectionS(occurrence, from)),
+        occurrence.end - occurrence.start,
+        vehicle,
+      );
+      return at === null ? null : occurrence.start + at;
     },
     /** Rewrite an intent's lane as its lane at route station `s`. */
     carry(intent: { lane: number; at: number }, s: number) {

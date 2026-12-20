@@ -405,13 +405,14 @@ export function createCourseRace(options: {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;
     return s < cameraS || s - cameraS > view.far;
   };
-  // An entry appearing on the road (K, 2026-12-07) is reached when the player passes its point, `at` metres into its
-  // Section, in the entry's first stage: from then it appears `offset` metres from the player, at the player's speed
-  // then and `APPEARANCE_CLOSING` more, its progress counting the gates after that station.
-  // On that Section's lane `lane`, it waits for a later step while that place lies outside the Section, its lane there
-  // has no room for it (`roomy`), its place lies on another vehicle's footprint, or a vehicle behind could not stop for
-  // it; then it drives from its lane's centre (`driveFrom`).
-  const reached = new Map<(typeof rivals)[number], { readonly lane: LaneIntent; readonly end: number }>();
+  // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears in its first stage where its Section's lane
+  // `lane` first has room for it (`opening`), at or after `at` metres into the Section: once the player is `offset`
+  // metres behind that place, it appears `offset` metres from the player, at the player's speed then and
+  // `APPEARANCE_CLOSING` more, its progress counting the gates after that station. On a road coming in, the place is
+  // where the road's lane first holds it. It waits for a later step while its lane there has no room for it, its place
+  // lies on another vehicle's footprint, or a vehicle behind could not stop for it; then it drives from its lane's
+  // centre (`driveFrom`).
+  const reached = new Map<(typeof rivals)[number], { readonly lane: LaneIntent; readonly opening: number }>();
   // The rivals keeping their lanes on a road coming in, each with its racing line driving, held until it joins.
   const joining = new Map<(typeof rivals)[number], VehicleDriving>();
   // The step's joins and parts, in order.
@@ -447,7 +448,6 @@ export function createCourseRace(options: {
   const appear = () => {
     let appeared = false;
     const playerS = player.actor.vehicle.course.s;
-    const here = runtime.route.at(playerS);
     for (let i = 0; i < rivals.length; i += 1) {
       const c = rivals[i]!;
       const entry = rivalEntries[i]!;
@@ -455,18 +455,22 @@ export function createCourseRace(options: {
       if (c.appeared || !appears) continue;
       let place = reached.get(c);
       if (!place) {
-        if (playerGates + 1 !== entry.stages!.first || here?.section.id !== appears.section) continue;
-        if (playerS - here.start < appears.at) continue;
+        if (playerGates + 1 !== entry.stages!.first) continue;
+        const occurrence = runtime.route.occurrences.find((o) => o.section.id === appears.section && o.end > playerS);
+        if (!occurrence) continue;
         // Its lane as an index of the Section's lanes, from the Section's start.
-        const lanes = here.section.lanes.elements.filter((element) => element.kind === 'lane');
-        const index = lanes.findIndex((element) => element.lane.id === appears.lane);
-        place = { lane: { lane: index, at: here.start, width: c.body.driving!.intent.width }, end: here.end };
+        const lanes = occurrence.section.lanes.elements.filter((element) => element.kind === 'lane');
+        const lane = { lane: lanes.findIndex((element) => element.lane.id === appears.lane), at: occurrence.start };
+        const width = c.body.driving!.intent.width;
+        const opening = laneField.opening(occurrence, lane.lane, occurrence.start + appears.at, width);
+        if (opening === null) continue;
+        place = { lane: { ...lane, width }, opening };
         reached.set(c, place);
       }
       const s = playerS + appears.offset;
       const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
       const { lane } = place;
-      if (s < lane.at || s >= place.end || !laneField.roomy(s, lane)) continue;
+      if (s < place.opening || !laneField.roomy(s, lane)) continue;
       const own: LaneIntent = { ...lane };
       laneField.carry(own, s);
       const { driving, keeps } = driveFrom(c, s, own);

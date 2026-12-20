@@ -55,9 +55,9 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
       ['TESTAROSSA', 'rosso-corsa', null, 0, null],
     );
     assert.equal(road.timeMargin, outrun.classes[0].courses[k].timeMargin);
-    // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, once the player
-    // passes 1130 m into the Section, 116 m before the median closes; stage n's after it where the road comes in at
-    // the fork before stage n, on its centre lane, from the fork Section's start; each 50 m ahead of the player, from
+    // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, 1180 m into the
+    // Section, 68 m before the median closes; stage n's after it where the road comes in at the fork before stage n, on
+    // its centre lane, where it first holds it from the fork Section's start; each 50 m ahead of the player, from
     // STAGE n to its fork, the first of its last stage, the GTO of stage 4 on to the goal.
     const course = document(road.course);
     const joins = course.sections.filter((section) => laneIds(section).some((lane) => 'ghijkl'.includes(lane)));
@@ -65,7 +65,7 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
     const centre = (section) => (laneIds(section).includes('h') ? 'h' : 'k');
     const at = (n) =>
       n === 0
-        ? { section: 'coconut-beach', at: 1130, lane: 'e' }
+        ? { section: 'coconut-beach', at: 1180, lane: 'e' }
         : { section: joins[n - 1].id, at: 0, lane: centre(joins[n - 1]) };
     // At stage 5 the other three come back where the road comes in, one behind another on its centre lane at the car
     // grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit, 74 to 50 m ahead of the player;
