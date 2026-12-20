@@ -74,7 +74,7 @@ import {
 import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 29;
+export const BIG_RUN_CONVERSION_VERSION = 30;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -310,12 +310,13 @@ export function bigRunCourses(set: RomSet) {
   // slows it to a stop (`hitEffects`): fixed where one stops it, else one that breaks (`slows`, K 2026-12-19); one that
   // only shakes it, which the original's car drives through, is passable and has none (K, 2026-11-13). Its body is its
   // box across at its picture's scale from its picture's left edge, where the car's point reaches its box down at its
-  // height and the program meets it on the road the course takes there.
+  // height (its picture's raised by `raised` units) and the program meets it on the road the course takes there.
   type Unmet = 'no-states' | 'passable' | 'no-width' | 'above-car' | 'road-2';
   const bodyOf = (
     o: BigRunObject,
     stage: number,
     takes: RoadNumber,
+    raised = 0,
   ): { body: { across: number; width: number }[] | null; unmet?: Unmet } => {
     const hit = hitOf(o.descriptor);
     if (!hit || hit.states.every((s) => s === 0)) return { body: null, unmet: 'no-states' };
@@ -325,7 +326,7 @@ export function bigRunCourses(set: RomSet) {
     const d = bigRunDescriptor(main, o.descriptor);
     const down = spritePixelUnits(main) * scalesOf(o).down;
     const [top, height] = hit.down;
-    const [boxTop, boxBottom] = [o.height - top * down, o.height - (top + height) * down];
+    const [boxTop, boxBottom] = [o.height + raised - top * down, o.height + raised - (top + height) * down];
     // A picture between the roads is drawn down from one road's row to the other's: its box reaches the car's point.
     if (!o.face && !(boxBottom < carPoint.point && carPoint.point < boxTop + carPoint.reach))
       return { body: null, unmet: 'above-car' };
@@ -508,7 +509,7 @@ export function bigRunCourses(set: RomSet) {
       },
       skies: (context) => skiesOf(context, skyBands, skies),
       // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's top edge
-      // over its road, its sprite drawn down from it (its foot its drawn height below), a unit up a screen pixel's
+      // over its road, its sprite drawn down from it (its foot its drawn height below, its colored foot not below its road), a unit up a screen pixel's
       // height over its width of a unit across, as its picture is drawn; at its own road's height, the course's where the
       // course takes it and the other road's where it lies apart from it (K, 2026-12-11), and none past the road not taken.
       sprites: ({ station, shown1, leavesAt, notTakenEnd }) => {
@@ -544,7 +545,6 @@ export function bigRunCourses(set: RomSet) {
           const p = o.position;
           // Its lateral from road 2's centre where it is placed across from it (bit 14 on road 1).
           const centre = o.road === 2 || o.acrossFromOtherRoad ? 0 : shown1.at(p);
-          const lift = (o.height - drawnUnits(o)) * upOf(o);
           if (o.road === 1 && p >= leavesAt && p >= notTakenEnd) {
             unplaced.set(o, 'off-course');
             return null;
@@ -554,6 +554,10 @@ export function bigRunCourses(set: RomSet) {
             unplaced.set(o, 'empty');
             return null;
           }
+          // Its foot its drawn height below its top, but its lowest colored row not below its road: the original's
+          // road hides no part of a picture below its row, which stands whole a little lower (Stage BX-9).
+          const drawnFoot = (o.height - drawnUnits(o)) * upOf(o);
+          const lift = Math.max(drawnFoot, -board.clearBelow);
           const palette = usesOf(o).paletteOf(board.name, stage, o.color);
           const rise = own!.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
@@ -590,7 +594,7 @@ export function bigRunCourses(set: RomSet) {
               near: { meters: start.from * ACROSS, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
             };
           }
-          const { body, unmet: why } = bodyOf(o, stage, takes!(p));
+          const { body, unmet: why } = bodyOf(o, stage, takes!(p), (lift - drawnFoot) / upOf(o));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           if (body && slows(o)) {
             // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks,

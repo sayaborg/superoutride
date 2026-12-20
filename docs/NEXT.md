@@ -357,6 +357,10 @@ VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
   where the car meets it as what the program breaks does (K, 2026-12-19); what breaks weighs as its box's face, at the
   density at which the median of what the program breaks weighs `THROWN`'s 40 kg. Conversion version 28; racing lines
   solved again.
+- BX-9, done: no picture's lowest colored row lies below its own road (K, 2026-12-20: some objects sank into the
+  ground): one whose drawn height takes its foot below it is raised until that row lies on the road, as the original's
+  road hides no part of it there ([Their places](big-run-road-data.md#its-objects)); the faces and the other road's
+  heights are their own rules. Conversion version 30; racing lines solved again.
 
 What remains is K's DEV check: STARTING RUN's bridge about 2.6 km from its start and SPECIAL STAGE 4's green start
 (BX-6); STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row

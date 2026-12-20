@@ -66,7 +66,8 @@ export function boardUses() {
 /**
  * The boards of `uses` from the sprites' tiles `rom`, a sprite's pixel at its own size `unitMetres` metres across, at its
  * use's scale across, and down its scale down's share of that times `aspect` (a screen pixel's height over its width):
- * each its name, colored columns from its left edge (metres), its width and its image, its palettes the use's: pen 15
+ * each its name, colored columns from its left edge (metres), its clear rows' height below its lowest colored row
+ * (metres), its width and its image, its palettes the use's: pen 15
  * transparent (index 0), pens 1 to 14 their own indices, and pen 0 transparent where the use draws it as a shadow,
  * else index 15 in its palette's color 0; one a name. Pictures between two roads are marked `terrain`: the ground's
  * own shape, casting no shadow.
@@ -123,10 +124,15 @@ export function zoomBoards(
     // A sprite drawing nothing but its shadow (pen 0) draws no board.
     if (from === Infinity) return [];
     const across = grid.width / width / SPRITE_SOURCE_TEXELS_PER_METER;
+    // Its clear rows below its lowest colored one.
+    const row = (y: number) => grid.indices.slice(y * grid.width, (y + 1) * grid.width);
+    let clearRows = 0;
+    while (row(grid.height - 1 - clearRows).every((v) => v === 0)) clearRows++;
     return [
       {
         name,
         colored: [from * across, to * across] as const,
+        clearBelow: clearRows / SPRITE_SOURCE_TEXELS_PER_METER,
         width: grid.width / SPRITE_SOURCE_TEXELS_PER_METER,
         image: courseImageFile(master),
       },
