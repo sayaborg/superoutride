@@ -16,7 +16,7 @@ const DEGREE = Math.PI / 180;
  * ([Calibration](../../docs/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 7,
+  version: 8,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.
@@ -52,11 +52,11 @@ export const DRIFT_DRIVER = Object.freeze({
   giveUpSeconds: 1.2,
   giveUpAngle: 6 * DEGREE,
   /** m/s: no drift runs faster (130 km/h). */
-  mostSpeed: 45,
+  mostSpeed: 36,
   /** The steady drift a gear's top speed gives with its driven wheels spinning at its band, on a straight. */
   bandAngle: 40 * DEGREE,
   /** With no drive to the rear, the handbrake is pulled while the angle is this far short of the asked one. */
-  handbrakeSlack: 12 * DEGREE,
+  handbrakeSlack: 4 * DEGREE,
   /** The asked angle's bounds; it moves at most `mostAngle` in `angleSeconds`. */
   leastAngle: 8 * DEGREE,
   mostAngle: 50 * DEGREE,

@@ -23,18 +23,11 @@
   "frontWheelInertia": 2.552,
   "rearWheelInertia": 2.756,
   "frontDriveTorqueFraction": 0,
-  "frontBrakeTorqueMax": 7897.7,
-  "rearBrakeTorqueMax": 4261.4,
+  "frontBrakeTorqueMax": 3475,
+  "rearBrakeTorqueMax": 1875,
   "quadraticDrag": 0.3418,
-  "wheelSlip": {
-    "drive": false,
-    "brake": true
-  },
-  "tire": {
-    "grip": 2.5,
-    "stiffness": 40,
-    "slidingRatio": 0.8
-  },
+  "wheelSlip": { "drive": false, "brake": true },
+  "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {
     "displacementCc": 2960,
     "cycle": 4,
@@ -42,34 +35,13 @@
     "idleRpm": 700,
     "redlineRpm": 6000,
     "finalDriveRatio": 3.545,
-    "gearRatios": [
-      3.35,
-      2.056,
-      1.376,
-      1,
-      0.779
-    ],
+    "gearRatios": [3.35, 2.056, 1.376, 1, 0.779],
     "torqueCurve": [
-      {
-        "rpm": 700,
-        "torqueNewtonMeters": 178.506991
-      },
-      {
-        "rpm": 2800,
-        "torqueNewtonMeters": 818.18
-      },
-      {
-        "rpm": 4400,
-        "torqueNewtonMeters": 1545.45
-      },
-      {
-        "rpm": 5200,
-        "torqueNewtonMeters": 1431.82
-      },
-      {
-        "rpm": 6000,
-        "torqueNewtonMeters": 1174.09
-      }
+      { "rpm": 700, "torqueNewtonMeters": 178.506991 },
+      { "rpm": 2800, "torqueNewtonMeters": 360 },
+      { "rpm": 4400, "torqueNewtonMeters": 680 },
+      { "rpm": 5200, "torqueNewtonMeters": 630 },
+      { "rpm": 6000, "torqueNewtonMeters": 516.6 }
     ]
   }
 }
