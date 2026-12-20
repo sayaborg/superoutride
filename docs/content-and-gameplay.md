@@ -1114,16 +1114,6 @@ takeover after GOAL) moves aside or matches the new vehicle's speed, and the pla
 appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
 player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
 
-A competitor appearing on a road coming in's picture (`road`, K 2026-12-20: TOP SPEED REJOINED's
-[merging roads](top-speed-road-data.md#top-speed-rejoined), drawn beside the road and not driven) is reached as above
-and appears in the first step its place, the player's route station plus its `offset`, lies on the picture: on the
-Section there whose `<road>-*` boundaries are the road's edges, between where all of them begin and where the first
-ends. It comes in along the picture as one leaving goes on along a road not taken's, the mirror of it: from the
-picture's middle where it appears, its lateral off the middle growing evenly to put it on the centre of that Section's
-lane `lane` at the picture's end, at the player's speed then and `APPEARANCE_CLOSING` more, heading along its way
-(`placeVehicle`), out of contact and of every driver's sight. At the picture's end it drives from that lane's centre as
-one appearing on that lane does, entering its physics as a point entering the live window does.
-
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
 share a rank. Rival positions and audio observations already use the same route coordinates as the player. Rankings count the
@@ -1131,7 +1121,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 29) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 30) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1139,7 +1129,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 29,
+  "version": 30,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1218,14 +1208,13 @@ count of a run of each course it is the field of: its race gates along its route
 the fork of its last stage it leaves at, counting from 1, no more than the partings that stage holds on that run, or
 null where it drives through that stage, K 2026-12-20, version 29) and one appearance. A grid entry, taking part from
 STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
-increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset,
-road}` (K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance
-behind the player, with `offset`, and version 29 added `road`): the ID of the Section, the point in it, `at` metres (0
-or more) into it, whose passing by the player in the entry's first stage brings it, the ID of a lane of that Section,
-its distance from the player in metres along the road, ahead positive and behind negative, never 0, and null, or a
-road coming in's picture, the prefix of its boundaries' IDs (`joining-<n>`), which it comes in along, `lane` then
-naming a lane of the picture's Section. The Section begins in that stage on a run of the course, and its point falls
-short of the stage's next race gate; a picture's Section too begins in that stage. Every entry has `messages` (K,
+increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
+(K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance behind the
+player, with `offset`; version 29 added `road`, a road coming in's picture to come in along, and version 30 removed it,
+every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
+it, whose passing by the player in the entry's first stage brings it, the ID of a lane of that Section, and its
+distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
+that stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
 2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`, version 29 added `onward`): null, or what
 the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
 { "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
@@ -1455,12 +1444,13 @@ Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs the same rule
 POINT, with no clock. The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first slot
 (`own`). TOP SPEED is American, so are its rivals, slowest first: the Firebird Trans Am of 1979 in STARLIGHT BLACK
 appears on lane c 50 m ahead of the player as it reaches TOP SPEED's third Section, early in stage 1, and leaves at
-stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in along the nearest road merging at stage 2's end and
-leaves at stage 4's first fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in along the nearest merging at stage
-3's end and leaves at stage 4's second, its last. Each comes in 50 m ahead of the player to the outer lane on its
-road's side ([Race time and events](#race-time-and-events)). At stage 4's end, where four roads merge, the three come
-back, one along each other road, the Trans Am nearest and 74 m ahead, the C4 62 and the C3 50, and drive stage 5 to
-the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
+stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in at stage 2's merge and leaves at stage 4's first
+fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in at stage 3's last merge and leaves at stage 4's second, its
+last. Each comes in 50 m ahead of the player as it reaches the merge, where the road coming in's lanes have become the
+course's own (K, 2026-12-21: [each merge its fork in a mirror](top-speed-road-data.md#top-speed-rejoined)), on the
+lane two from P on the side that road came in by, e or b ([Race time and events](#race-time-and-events)). At stage
+4's two merges the three come back: the C3 where it left, at the first, 50 m ahead, and the Trans Am and the C4
+together at the last, 74 and 62 m ahead; they drive stage 5 to the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
 where the player does: the Trans Am "Nice little import. Think it'll keep up?", "This is my exit. Catch ya down the
 road!" and "Not bad for a rotary. See ya around."; the C4 "Coming through! Mind if I ride along?", "Gotta split. Keep
 it between the lines!" and "Okay, you've got moves. Later!"; the C3 "Room for one more, partner?", "Adios, amigo!

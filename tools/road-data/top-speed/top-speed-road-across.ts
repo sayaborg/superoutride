@@ -7,7 +7,7 @@
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
-import type { MaskChange, MaskLanes } from '../shared/lane-mask.js';
+import type { MaskChange, MaskLanes, MirroredStretch } from '../shared/lane-mask.js';
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Material } from '../shared/road-surface.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
@@ -15,7 +15,7 @@ import { rgb555Of } from '../taito/palette.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
 import { colorSet } from './top-speed-backgrounds.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
-import { POSITION_METRES, SECTIONS, stagePaths, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
+import { POSITION_METRES, SECTIONS, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);
@@ -90,16 +90,28 @@ export function maskLanes(sub: Uint8Array): MaskLanes {
 
 /**
  * The changes to the mask along a course's records `records` from its start: each record whose mask differs from the
- * one before, from its start, each side's edge taking its section's change a lane.
+ * one before, from its start, each side's edge taking its section's change a lane; but within the records that mirror
+ * others (`mirroredMasks`), the stretches of the stages they end, whose second halves are their first seen in a mirror.
  */
 export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly CourseRecord[]) {
   const lane = laneChange(main);
   const changes: MaskChange[] = [];
-  records.forEach(({ record, section }, i) => {
-    if (i > 0 && record.mask !== records[i - 1]!.record.mask)
+  const mirrored: MirroredStretch[] = [];
+  records.forEach(({ record, section, stage }, i) => {
+    const before = records[i - 1]?.record;
+    if (record.mirrors !== undefined && before?.mirrors === undefined) {
+      const from = records.findIndex((r) => r.stage === stage);
+      const until = records.findIndex((r, j) => j > i && r.record.mirrors === undefined);
+      mirrored.push({
+        from: from * RECORD_METRES,
+        to: (2 * i - from) * RECORD_METRES,
+        until: (until < 0 ? records.length : until) * RECORD_METRES,
+      });
+    }
+    if (before && record.mask !== before.mask && !(record.mirrors !== undefined && before.mirrors !== undefined))
       changes.push({ mask: record.mask, at: i * RECORD_METRES, length: lane(section) });
   });
-  return { lanes: maskLanes(sub), first: records[0]!.record.mask, changes };
+  return { lanes: maskLanes(sub), first: records[0]!.record.mask, changes, mirrored };
 }
 
 /**
@@ -325,89 +337,20 @@ export function roadsNotTaken(
   return out;
 }
 
-/** A road merging: another road beside the course's over its steps up to record `to`, its stage's end. */
-export interface RoadMerging {
+/** A road merging (TOP SPEED REJOINED's): a road not taken seen in a mirror, beside the course's up to record `to`. */
+export interface RoadMerging extends Omit<RoadNotTaken, 'from' | 'stage' | 'section'> {
   readonly to: number;
-  /** The side of the course's road it comes in on, and its lanes, out from its inner side. */
-  readonly beside: 'left' | 'right';
-  readonly lanes: number;
-  /** Its steps, each `step` metres, and its inner side's lateral, metres right of the course's P, `k` steps on. */
-  readonly steps: number;
-  readonly step: number;
-  readonly offset: (k: number) => number;
 }
 
 /**
- * Each road merging into a course of sections `sections` (`courseSections`, of TOP SPEED REJOINED's stages `stages`):
- * at each stage's end but the first's, each other path of the stage (`stagePaths`) as the mirror of a road not taken
- * (`roadsNotTaken`), over the slide's 0x2800 positions up to the stage's end, on the side of its place among the
- * paths, those before the course's left, the nearest first outward. Its lanes are its goal section's last record's
- * mask's; its inner side lies `edgeMetres` beyond the course's outermost lane on its side at the stage's end, and beyond
- * the roads nearer the course's (each its lanes and its edge), its line where the other's lies from the course's
- * looking back from the stage's end, the two ending on one heading, plus the slide, the camera's distance from the
- * stage's end over 32 pixels on every line.
+ * Each road merging into a course whose stages, `stageRecords` records each, take their masks in a mirror
+ * (`mirroredMasks`): each of its roads not taken `notTaken` seen in that mirror, so that a road comes in from the side
+ * the course did not take at the fork it mirrors (K, 2026-12-21). It ends where its fork's branch starts, mirrored, on
+ * the same side and of the same lanes, its P where the road not taken's lies as far from its fork, its slide ending as
+ * that one's starts.
  */
-export function roadsMerging(
-  main: Uint8Array,
-  stages: readonly TopSpeedStage[],
-  sections: readonly {
-    readonly stage: number;
-    readonly section: number;
-    readonly records: readonly TopSpeedRecord[];
-  }[],
-  pixelMetres: number,
-  stepPositions: number,
-  edgeMetres: number,
-): RoadMerging[] {
-  const [length] = instruction(main, 0x5f62, [0x0cb9, 0x0000, null, 0x0040, 0x105e], "the slide's positions (cmpi.l)");
-  const steps = length / stepPositions;
-  const step = stepPositions * POSITION_METRES;
-  const lanesOf = (mask: number) => BITS.filter((bit) => (mask >> bit) & 1).length;
-  // A goal section's line looking back from its end.
-  const back = (records: readonly TopSpeedRecord[]) =>
-    lineOf(
-      coursePieces(main, records)
-        .reverse()
-        .map((p) => ({ length: p.length, turn: -p.turn })),
-    );
-  const out: RoadMerging[] = [];
-  let record = 0;
-  sections.forEach((s) => {
-    record += s.records.length;
-    if (s.section !== GOAL) return;
-    const paths = stagePaths(stages[s.stage]!);
-    const run = sections.filter((x) => x.stage === s.stage && x.section !== GOAL).map((x) => x.section);
-    const own = paths.findIndex((p) => p.join() === run.join());
-    if (own < 0) throw romDiffers(`Stage ${s.stage + 1}'s road is none of its paths`);
-    const last = s.records.at(-1)!.mask;
-    const present = BITS.flatMap((bit, k) => ((last >> bit) & 1 ? [k] : []));
-    const edge = { left: (CENTRE - present[0]!) * LANE_METRES, right: (present.at(-1)! + 1 - CENTRE) * LANE_METRES };
-    const course = back(s.records);
-    for (const beside of ['left', 'right'] as const) {
-      const sign = beside === 'right' ? 1 : -1;
-      const others = beside === 'left' ? paths.slice(0, own).reverse() : paths.slice(own + 1);
-      let inner = edge[beside] + edgeMetres;
-      for (const path of others) {
-        const goal = stages[s.stage]!.goals.get(path.at(-1)!)!;
-        const them = back(goal);
-        const lanes = lanesOf(goal.at(-1)!.mask);
-        const at = inner;
-        out.push({
-          to: record,
-          beside,
-          lanes,
-          steps,
-          step,
-          offset: (k) => {
-            const j = steps - Math.min(Math.max(k, 0), steps);
-            // Looking back, its right is the course's left.
-            const apart = -rightOf(course(j * step), them(j * step));
-            return sign * at + apart + ((sign * (j * stepPositions)) / 32) * pixelMetres;
-          },
-        });
-        inner += lanes * LANE_METRES + edgeMetres;
-      }
-    }
+export const roadsMerging = (notTaken: readonly RoadNotTaken[], stageRecords: number): RoadMerging[] =>
+  notTaken.map(({ from, stage: _, section: __, ...n }) => {
+    const start = Math.floor((from - 1) / stageRecords) * stageRecords;
+    return { ...n, to: 2 * start + stageRecords - from, offset: (k) => n.offset(n.steps - k) };
   });
-  return out;
-}

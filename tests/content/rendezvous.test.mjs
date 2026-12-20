@@ -79,14 +79,14 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
           own(vehicle),
           { first: Math.max(1, n), last: n === 3 ? 5 : n + 1, fork: n === 3 ? null : 1 },
           null,
-          { ...at(n), offset: 50, road: null },
+          { ...at(n), offset: 50 },
         ]),
         ...queue.map((vehicle, n) => [
           vehicle,
           own(vehicle),
           { first: 4, last: 5, fork: null },
           null,
-          { ...at(4), offset: 74 - 12 * n, road: null },
+          { ...at(4), offset: 74 - 12 * n },
         ]),
       ],
     );
@@ -200,20 +200,25 @@ test('SPORTS CARS: the RX-7 on TOP SPEED REJOINED, no clock, three American riva
   for (const road of sports.courses) {
     const [player, ...rivals] = road.entries;
     assert.deepEqual([player.vehicle, player.color, player.slot], ['RX_7_TURBO_II_1987', 'sunrise-red', 0]);
-    // Slowest first, each from its stage to the fork it leaves at; all three again from STAGE 4's merge to the GOAL.
+    // Slowest first, each from its stage to the fork it leaves at; all three again from STAGE 4's merges to the GOAL,
+    // each 50 m ahead of the player as it reaches a merge, from the lane two from P on the side its road came in by, the
+    // Trans Am and the C4 at the last one by the car grid's 12 m.
+    const appearing = (e) => [e.appears.at, e.appears.offset, 'be'.includes(e.appears.lane)];
     assert.deepEqual(
-      rivals.map((e) => [e.vehicle, e.color, e.stages, e.appears.road !== null]),
+      rivals.map((e) => [e.vehicle, e.color, e.stages, appearing(e)]),
       [
-        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 1, last: 3, fork: 1 }, false],
-        ['CORVETTE_C4_1984', 'white', { first: 2, last: 4, fork: 1 }, true],
-        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 3, last: 4, fork: 2 }, true],
-        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 4, last: 5, fork: null }, true],
-        ['CORVETTE_C4_1984', 'white', { first: 4, last: 5, fork: null }, true],
-        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 4, last: 5, fork: null }, true],
+        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 1, last: 3, fork: 1 }, [0, 50, false]],
+        ['CORVETTE_C4_1984', 'white', { first: 2, last: 4, fork: 1 }, [0, 50, true]],
+        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 3, last: 4, fork: 2 }, [0, 50, true]],
+        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 4, last: 5, fork: null }, [0, 74, true]],
+        ['CORVETTE_C4_1984', 'white', { first: 4, last: 5, fork: null }, [0, 62, true]],
+        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 4, last: 5, fork: null }, [0, 50, true]],
       ],
     );
-    // The gathering comes in on the three other roads.
-    assert.equal(new Set(rivals.slice(3).map((e) => e.appears.road)).size, 3);
+    // The gathering comes back at STAGE 4's two merges: the C3 at the first, the other two together at the last.
+    const [transAm, c4, c3] = rivals.slice(3).map((e) => e.appears.section);
+    assert.equal(transAm, c4);
+    assert.notEqual(c3, c4);
     // Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group alone.
     assert.deepEqual(
       road.traffic.map((group) => group.path),

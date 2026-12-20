@@ -101,6 +101,8 @@ export interface TopSpeedRecord {
   readonly left: number;
   readonly right: number;
   readonly parameter: number;
+  /** REJOINED's (`mirroredMasks`): the section of the record whose mask it takes, its stage's first half's. */
+  readonly mirrors?: number;
 }
 
 const signed = (b: number) => (b << 24) >> 24;
@@ -220,5 +222,42 @@ export function courseSections(stages: readonly TopSpeedStage[], forks: string) 
       ...path.map((section) => ({ stage: s, section, records: stage.sections[section]!.records })),
       { stage: s, section: GOAL, records: goal },
     ];
+  });
+}
+
+/**
+ * TOP SPEED REJOINED's merges, each its fork seen in a mirror (K, 2026-12-21): in each stage of sections `sections`
+ * (`courseSections`) that forks, each record of its second half takes the mask of the record as far from the stage's
+ * end as it lies from the stage's start, and names that record's section (`mirrors`), so that its lanes close up as
+ * they opened: the roads that split last merge first, each merge's road the fork's six-lane road, each half where the
+ * fork had it, narrowing back as the road before it widened. Its curves, heights and things are its own; and its
+ * last stage's last records, from its last change of mask on, keep theirs: its END as the original has it, leading on
+ * to the road past its goal.
+ */
+export function mirroredMasks<
+  S extends { readonly stage: number; readonly section: number; readonly records: readonly TopSpeedRecord[] },
+>(sections: readonly S[]): S[] {
+  return sections.map((s) => {
+    const stage = sections.filter((x) => x.stage === s.stage);
+    const records = stage.flatMap((x) => x.records.map((record) => ({ record, section: x.section })));
+    const half = records.length / 2;
+    const forks = records.flatMap((r, i) => (r.record.join === 3 ? [i] : []));
+    if (!forks.length) return s;
+    if (forks.some((i) => i + 1 > half))
+      throw romDiffers(`Stage ${s.stage + 1}'s road forks in its second half, which mirrors its first`);
+    const first = stage.slice(0, stage.indexOf(s)).reduce((n, x) => n + x.records.length, 0);
+    const last = s.stage === sections.at(-1)!.stage;
+    const end = last
+      ? records.reduce((at, r, i) => (i > 0 && r.record.mask !== records[i - 1]!.record.mask ? i : at), -1)
+      : -1;
+    return {
+      ...s,
+      records: s.records.map((record, k) => {
+        const i = first + k;
+        if (i < half || (end >= half && i >= end)) return record;
+        const mirror = records[records.length - 1 - i]!;
+        return { ...record, mask: mirror.record.mask, mirrors: mirror.section };
+      }),
+    };
   });
 }
