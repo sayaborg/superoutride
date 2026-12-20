@@ -345,14 +345,19 @@ notes](research/big-run.md#its-objects)).
   240 less the road's row at its distance and (+A plus `$f604a`) times the road's pixels a unit (M 0xB1A4 to 0xB200): so
   +A is the height of its picture's top edge over its road, its foot its drawn height below, 16 × its tiles down × 1.992
   units × its scale down ÷ 128 at its zoom. `$f6048` and `$f604a` sway the pictures each frame (M 0xAC48 to 0xB06A)
-  and are not taken into their places. Each course's objects' bottoms lie at a median of −0.11 to −0.03 m from the
-  road; those more than 1 m above it (58, 33, 69, 281, 1,126 and 114, course by course) are the upper parts of objects
+  and are not taken into their places. Each course's objects' bottoms lie at a median of 0 m from the road; those more
+  than 1 m above it (145, 138, 144, 285, 1,160 and 271, course by course) are the upper parts of objects
   drawn in pieces, as the original draws them, a tree's crowns over its trunk, a building's upper floors, a cliff's
-  ledge; those more than 1 m below it (26 in STARTING RUN, 85 in SPECIAL STAGE 1) the other road's objects at its own
-  heights. A picture's +A is mostly a few units less than its drawn height, its foot up to 0.45 m below the road's
-  row; lower lie SPECIAL STAGE 1's 26 walls 0x564 across from road 2 (1.23 m), VICTORY RUN's 19 0x1C5C and SPECIAL
-  STAGE 1's 0x1464 and 0x1470 (0.52 to 0.55 m), and the 100 of the 123 records of bits 12 and 13 10 without bit 15, at
-  their descriptor's size, +A about three quarters of it (0x1F08, 0x1F14, 0x1CC8 and the vehicles 0x1164 and 0x1170,
-  0.43 to 0.69 m below).
+  ledge; those more than 1 m below it (31 in STARTING RUN, 173 in SPECIAL STAGE 1, 9 in SPECIAL STAGE 4) the other
+  road's objects at its own heights. A picture's +A is mostly a few units less than its drawn height, so its bottom edge lies below the road's
+  row on the screen (up to 0.45 m; SPECIAL STAGE 1's 26 walls 0x564 across from road 2 1.23 m, VICTORY RUN's 19 0x1C5C
+  and SPECIAL STAGE 1's 0x1464 and 0x1470 0.52 to 0.55 m, and the 100 of the 123 records of bits 12 and 13 10 without
+  bit 15, at their descriptor's size, +A about three quarters of it, 0x1F08, 0x1F14, 0x1CC8 and the vehicles 0x1164
+  and 0x1170, 0.43 to 0.69 m). The original's road hides no part of a picture there (MAME, 2026-12-20: STARTING RUN's
+  cameraman 0x1CC8 stands whole to his shoes): its pictures stand whole a little lower on the screen. Nothing below the
+  road is drawn here, so each picture's foot is where its drawn height puts it but its lowest colored row is never
+  below its own road (Stage BX-9): one whose bottom would sink is raised until that row lies on the road, its box
+  with it; one above the road (a tree's crown, an upper floor, a ledge) keeps its place. The pictures between the
+  roads and the other road's height where an object stands at it are their own rules.
 - **Their colors** are the sprites' palette as the stage loads it: its first 24 entries at boot (M 0x179C), then its
   stage's list from entry 25 (M 0xB884: an entry's words' offset, signed, into the table at M 0xB894 each).

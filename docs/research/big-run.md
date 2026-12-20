@@ -211,6 +211,11 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   `$f0416` is 0x25, else 0x300. Road 1's objects across from road 2 take 0x200 or 0x100 by which side of ±0xC0 the car
   is and the object's side, from 0x24DD8 on in stage 0. `objectPriority` reads each object's choice as a tree of these
   tests.
+- **A picture's foot below the road's row.** A picture's y is its top edge, +A plus `$f604a` (0 for kind 0, M 0xAC48)
+  units over the road's row (M 0xB1A4 to 0xB200), so one whose +A is less than its drawn height reaches below the row.
+  MAME (2026-12-20, STARTING RUN about 1,500, PROMs zero-filled) shows that part over the road: the cameraman 0x1CC8
+  (record 1,550, lateral 140) stands whole to his shoes. CISCO HEAT differs: it draws an object behind the road where
+  the road covers it (M 0xE7CE).
 - **Priority and the layers.** By MAME's description of BIG RUN's screen, the layers are drawn road rows of priority 7
   to 4 (road 1's after road 2's), sprites of priority 4 to 7, planes 0 and 1, road rows of priority 3 to 0 with the
   sprites between, and plane 2 last; a sprite's priority p is drawn after the road rows of priority p − 1. So 0x100 lies
