@@ -1429,7 +1429,7 @@ K's decisions of 2026-12-19: the game's own series are one series a way of playi
 courses may be roads of several originals ([Product](product.md#the-games-own-series)). OS-1a renamed RENDEZVOUS,
 GHOST RIDERS, CLUBMAN and SIDEWAYS (IDs `rendezvous`, `ghost-riders`, `clubman`, `sideways`; their pictures
 renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads and SIDEWAYS on POLE POSITION II's, and
-OS-1c made SUNDAY DRIVERS (DEV until its picture). What remains is K's:
+OS-1c made SUNDAY DRIVERS (DEV until its picture), and OS-1d took GHOST RIDERS' clock away (K, 2026-12-20). What remains is K's:
 
 - CANNONBALL (its sixteen cars are to be listed), the new series' pictures (K's).
 
@@ -1582,8 +1582,8 @@ touches (its brake lights flicker).
     line runs close beside objects off the road. K decides it in the next step.
   - On RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slides off the line into the wall (on main a rival
     recovers there twice), perhaps from the grades (estimate). It is looked at again after GG-4.
-  - GHOST RIDERS' clock margin (GR-4) and RENDEZVOUS' running out of time (RV-5) are looked at again, now that AP-2 is
-    in main (since 2026-12-02; K, 2026-12-16).
+  - RENDEZVOUS' running out of time (RV-5) is looked at again, now that AP-2 is in main (since 2026-12-02; K,
+    2026-12-16). GHOST RIDERS has no clock (K, 2026-12-20).
 
 ## Stage C4M — The Corvette C4 of 1984 from K's model
 
@@ -1659,8 +1659,7 @@ TURBO OUTRUN's roads and series are not touched.
 - GR-2: the series `ghost-riders`, as [the product](product.md#the-games-own-series) and [its series
   paragraph](content-and-gameplay.md#series-documents) describe it (K, 2026-12-02: four bikes, four of each, the
   VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
-  name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main; its four courses'
-  reference times add the four bikes' runs on those lines.
+  name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main.
 - Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 39.5 to 40 a kilometre and the
   classes' titles; Stage LW removed the traffic limit 32):
   - Load: sixteen bikes and 20 a kilometre take 11 to 13 ms an update on average and 21 to 23 ms at worst on the
@@ -1669,10 +1668,6 @@ TURBO OUTRUN's roads and series are not touched.
     4,966 m, SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
   - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most
     10.1 m (51 and 8.1 m in GR-2's runs).
-  - The clock: its budgets are the bikes' reference runs alone, without traffic, with TURBO OUTRUN's margin of 1.35.
-    Through 20 a kilometre the player's run driver reaches SECTION 2's GOAL with 24 to 62 s left but runs out of time
-    on SECTION 1, 3 and 4, 2.4 to 5.5 km in (seeds 0, 7, 3141592653 and 12345). Without the clock the field of
-    sixteen reaches every GOAL. K sets the margin or the density by driving.
 
 ## Stage F120 — The F40 of 1988
 

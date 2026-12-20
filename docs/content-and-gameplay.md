@@ -1262,8 +1262,8 @@ class's vehicle in its four colors in turn, the player last.
 GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
 one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN SECTION 1 to
 4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once without
-rank limits on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), timed as its road's ARCADE TRIBUTE: a
-margin of 1.35 on TURBO OUTRUN's and OUTRUN B to E, no clock on OUTRUN A, TOP SPEED's and CHASE H.Q.'s. Its sixteen entries are road
+rank limits on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), without a clock (K, 2026-12-20: places alone, as CANNONBALL;
+`timeMargin: null`), so its bikes have no reference times. Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
 entries in its sprite set's four colors in order; the player rides any of the four, taking the rearmost entry of its

@@ -49,7 +49,8 @@ test('every class of its own courses resolves on each course it ran before to th
           .update(JSON.stringify(canonical(rules)))
           .digest('hex');
       }
-  // The 46 races of before; courses a class has taken since (Stage OS-1b) are new races, not compared.
+  // The 46 races of before; courses a class has taken since (Stage OS-1b) are new races, not compared. GHOST RIDERS'
+  // four are recorded without a clock since Stage OS-1d (K, 2026-12-20).
   assert.equal(Object.keys(before).length, 46);
   assert.deepEqual(Object.fromEntries(Object.keys(before).map((key) => [key, resolved[key]])), before);
 });

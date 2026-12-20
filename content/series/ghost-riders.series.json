@@ -213,8 +213,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "outrun-b",
@@ -454,8 +453,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "top-speed-b",
@@ -495,8 +493,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "top-speed-c",
@@ -536,8 +533,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "top-speed-d",
@@ -577,8 +573,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "chase-hq-1",
@@ -614,8 +609,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "chase-hq-2",
@@ -651,8 +645,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "chase-hq-3",
@@ -688,8 +681,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "chase-hq-4",
@@ -725,8 +717,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "chase-hq-5",
@@ -762,8 +753,7 @@
               ],
               "speedKilometersPerHour": 90
             }
-          ],
-          "timeMargin": null
+          ]
         }
       ],
       "laps": 1,
@@ -906,7 +896,7 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "timeMargin": 1.35,
+      "timeMargin": null,
       "fixedColors": false
     }
   ]
