@@ -128,14 +128,17 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   roads](original-road-data.md#two-roads), `roadsNotTaken`): its lanes on its side by its first record's mask, out from
   its own P, its body, lines and edge as the course's, at its P the fork picture's band ([Its
   forks](#top-speeds-courses)), striped as the course's, drawn over it, of no material, as the original slows a car by
-  its lateral alone. Its P lies where the other branch's line lies from the course's, the two leaving the fork's end on
-  one heading, each turned by its own records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance
-  since the branch's start over 32 pixels on every line (M 0x5F46 to 0x5F8A) up to 0x2800 positions (M 0x5F62), a pixel
-  taken at the nearest line, 24.3 mm, 7.8 m in all (the original slides it the same pixels on every line, more laterals
-  the farther the line): 18.0 to 20.4 m out at its end. The course's own lanes on the side not taken narrow a lane over
-  28.4 m from the branch's start, as every change of its lanes does, where the original's half there is the road not
-  taken: a replacement that cannot be avoided, as the format's Link joins roads of the same lanes alone (K, 2026-11-08).
-  The things of the branch not taken stand beside it ([Beside a road not taken](#its-things)).
+  its lateral alone, its P and its outer side its Section's `leaving-*` Boundaries, the Section beginning with it. A
+  `parting` stands at that Section's start with the side the course's road takes, which the HUD shows and where a rival
+  leaves by the road not taken ([Race time and events](content-and-gameplay.md#race-time-and-events)). Its P lies where
+  the other branch's line lies from the course's, the two leaving the fork's end on one heading, each turned by its own
+  records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance since the branch's start over 32
+  pixels on every line (M 0x5F46 to 0x5F8A) up to 0x2800 positions (M 0x5F62), a pixel taken at the nearest line, 24.3
+  mm, 7.8 m in all (the original slides it the same pixels on every line, more laterals the farther the line): 18.0 to
+  20.4 m out at its end. The course's own lanes on the side not taken narrow a lane over 28.4 m from the branch's start,
+  as every change of its lanes does, where the original's half there is the road not taken: a replacement that cannot be
+  avoided, as the format's Link joins roads of the same lanes alone (K, 2026-11-08). The things of the branch not taken
+  stand beside it ([Beside a road not taken](#its-things)).
 - **Its tunnels.** A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its near mouth (its
   record's parameter below 0x48, its walls its second half) and the far mouth after it (0x48 to 0x4F, its walls its
   first half), each a left and a right thing placed once ([Where it stands](#its-things)). A mouth's window is the
@@ -181,16 +184,17 @@ to D are ([TOP SPEED's courses](#top-speeds-courses)), with two changes; A to D 
   middle roads (14 has the sharpest bend, 12 water and a tunnel). Each such section goes on to its other next alone and
   its fork's record joins nothing: no fork picture, no road not taken and none of its things. C now runs stage 5's
   section 12 (a node of one way takes no letter of the word).
-- **Roads merging** (`roadsMerging`): at each stage's end but the first's, the stage's other paths (`stagePaths`)
-  come in beside the course's road as the mirror of a road not taken ([Its roads not taken](#top-speeds-courses)):
-  over the slide's 30.7 m up to the stage's end (the next stage's CHECK POINT, or the GOAL), each slid outward by the
-  camera's distance from that end over 32 pixels on every line, 7.8 m at its start, its line where its goal section's
-  lies from the course's looking back from the end, and drawn as a road not taken is, ending at the end. A path before
-  the course's comes in on the left, one after it on the right, the nearest first, each further out beyond the one
-  before (its lanes, the goal section's last record's three, and its edge). The first lies against the course's own
-  edge: the goal sections end in three lanes across P (mask 0x38, the fifth stage's 0x1C), so the course's road keeps
-  its lanes and is not widened. Stages 2 to 5 merge two, three, four and four roads. The course's own things stand as
-  its records place them, a few on a merging road (the report's `merging`).
+- **Roads merging** (`roadsMerging`): at each stage's end but the first's, the stage's other paths (`stagePaths`) come
+  in beside the course's road as the mirror of a road not taken ([Its roads not taken](#top-speeds-courses)): over the
+  slide's 30.7 m up to the stage's end (the next stage's CHECK POINT, or the GOAL), each slid outward by the camera's
+  distance from that end over 32 pixels on every line, 7.8 m at its start, its line where its goal section's lies from
+  the course's looking back from the end, and drawn as a road not taken is, ending at the end, its edges its Section's
+  `joining-*` Boundaries, the Section beginning where it begins. A path before the course's comes in on the left, one
+  after it on the right, the nearest first, each further out beyond the one before (its lanes, the goal section's last
+  record's three, and its edge). The first lies against the course's own edge: the goal sections end in three lanes
+  across P (mask 0x38, the fifth stage's 0x1C), so the course's road keeps its lanes and is not widened. Stages 2 to 5
+  merge two, three, four and four roads. The course's own things stand as its records place them, a few on a merging
+  road (the report's `merging`).
 
 ## Its plan
 

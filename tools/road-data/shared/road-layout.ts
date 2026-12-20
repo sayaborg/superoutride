@@ -7,6 +7,7 @@
 import type {
   BoundaryDocument,
   CourseDocument,
+  CourseGateDocument,
   CourseLateralLine,
   CoursePosition,
   CrossingDocument,
@@ -68,6 +69,8 @@ export interface SectionParts {
   readonly sprites?: readonly SpriteDocument[];
   /** Its cars that cross the road by themselves. */
   readonly crossings?: readonly CrossingDocument[];
+  /** Where its roads part, and the side its road takes there. */
+  readonly partings?: readonly Extract<CourseGateDocument, { kind: 'parting' }>[];
 }
 
 /** A road's course: its options, each Section's parts by `section`. */
@@ -170,6 +173,7 @@ export function layRoad(options: RoadLayout): {
         gates: [
           ...(first ? [startGate(positionAt, options.grids)] : []),
           ...sectionGates(stations, from, options.checkpoints, finish),
+          ...(parts.partings ?? []),
         ],
       };
     });
