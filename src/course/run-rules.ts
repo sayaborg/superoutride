@@ -40,8 +40,8 @@ export const TRAFFIC_PATHS = Object.freeze(['lane', 'line'] as const);
 /**
  * One group of a run's traffic: positions along the Route at `density` vehicles per kilometre, each a vehicle drawn
  * from `vehicles` (vehicle IDs) in proportion to its integer weight in `weights` (one each, in the same order), driving
- * its `path` at the group's one traffic speed `speedKilometersPerHour`. A run's traffic is one or two groups, at most
- * one of each path (`TRAFFIC_PATHS`).
+ * its `path` at the group's one traffic speed `speedKilometersPerHour`, or null for none: each vehicle at its own top
+ * speed. A run's traffic is one or two groups, at most one of each path (`TRAFFIC_PATHS`).
  */
 export interface TrafficSettings {
   readonly density: number;
@@ -49,5 +49,5 @@ export interface TrafficSettings {
   readonly path: (typeof TRAFFIC_PATHS)[number];
   readonly vehicles: readonly string[];
   readonly weights: readonly number[];
-  readonly speedKilometersPerHour: number;
+  readonly speedKilometersPerHour: number | null;
 }

@@ -21,7 +21,7 @@ const catalog = await loadSeriesCatalog(
 const course = await loadDeliveredCourse(content, 'outrun-b', await loadSurfaceMaterials(content));
 const runClass = catalog.seriesClass('sunday-drivers', 'family-cars');
 
-test("SUNDAY DRIVERS: the player alone in whichever of its three cars, among OUTRUN's lane traffic in DRIFT SPEC", () => {
+test("SUNDAY DRIVERS: the player alone in whichever of its three cars, among OUTRUN's lane traffic in DRIFT SPEC at full speed", () => {
   assert.deepEqual(runClass.vehicles, [
     'VOLKSWAGEN_BEETLE_1500_1968',
     'CHEVROLET_NOVA_1975',
@@ -35,8 +35,12 @@ test("SUNDAY DRIVERS: the player alone in whichever of its three cars, among OUT
     );
     assert.equal(race.timeMargin, 1.35);
     assert.deepEqual(
-      race.traffic.map((group) => [group.path, group.vehicles.every((id) => id.endsWith('_DRIFT_TUNED'))]),
-      [['lane', true]],
+      race.traffic.map((group) => [
+        group.path,
+        group.speedKilometersPerHour,
+        group.vehicles.every((id) => id.endsWith('_DRIFT_TUNED')),
+      ]),
+      [['lane', null, true]],
     );
   }
 });

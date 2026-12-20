@@ -752,11 +752,15 @@ function readTrafficGroup(
     vehicles,
     weights: Object.freeze(candidates.map((candidate) => candidate.weight)),
     path: readEnum(record.path, TRAFFIC_PATHS, `${path}/path`),
-    speedKilometersPerHour: readNumber(record.speedKilometersPerHour, `${path}/speedKilometersPerHour`, {
-      min: 0,
-      exclusiveMin: true,
-      max: MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR,
-    }),
+    // Null: no traffic speed, each vehicle at its own top speed.
+    speedKilometersPerHour:
+      record.speedKilometersPerHour === null
+        ? null
+        : readNumber(record.speedKilometersPerHour, `${path}/speedKilometersPerHour`, {
+            min: 0,
+            exclusiveMin: true,
+            max: MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR,
+          }),
   });
 }
 
