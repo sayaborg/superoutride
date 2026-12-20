@@ -1,0 +1,283 @@
+{
+  "format": "superoutride.series",
+  "version": 28,
+  "id": "sunday-drivers",
+  "title": "SUNDAY DRIVERS",
+  "description": "A Sunday drive in an everyday car, at an everyday pace, and every car on the road around you drifting in earnest, corner after corner. Nobody says why.",
+  "image": "arcade-tribute-outrun",
+  "music": {
+    "title": "arcade-tribute-outrun"
+  },
+  "dev": true,
+  "racingLines": "borrowed",
+  "classes": [
+    {
+      "id": "family-cars",
+      "title": "FAMILY CARS",
+      "courses": [
+        {
+          "course": "outrun-a",
+          "traffic": [
+            {
+              "density": 11,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "outrun-b",
+          "traffic": [
+            {
+              "density": 11.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-left",
+          "traffic": [
+            {
+              "density": 11,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-right",
+          "traffic": [
+            {
+              "density": 12,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-d",
+          "traffic": [
+            {
+              "density": 11.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-e",
+          "traffic": [
+            {
+              "density": 12.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "BEETLE_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "C3_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CARGO_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "E30_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SJ410_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "W123_DRIFT_TUNED",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_DRIFT_TUNED",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ],
+      "laps": 1,
+      "vehicles": [
+        "VOLKSWAGEN_BEETLE_1500_1968",
+        "CHEVROLET_NOVA_1975",
+        "FORD_LTD_COUNTRY_SQUIRE_1979"
+      ],
+      "entries": [
+        {
+          "vehicle": null,
+          "color": null,
+          "stages": null,
+          "slot": 0,
+          "appears": null,
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "rankLimits": {},
+      "timeMargin": 1.35,
+      "fixedColors": false
+    }
+  ]
+}
