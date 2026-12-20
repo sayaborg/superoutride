@@ -79,6 +79,18 @@ export function createRoadPreview() {
     }),
   );
   const { focalLength, horizonRow, height } = CAMERA_DEFINITION;
+  // The camera at station 0, `height` above the flat road heading 0, looking along it.
+  const camera = {
+    x: 0,
+    y: height,
+    z: 0,
+    yaw: 0,
+    pitch: 0,
+    s: 0,
+    focalLength,
+    centerX: frames[0]!.surface.width / 2,
+    centerY: horizonRow,
+  };
   const shadows: GroundFrame[] = [],
     pool: GroundFrame[] = [];
   const spans: number[] = [];
@@ -119,21 +131,19 @@ export function createRoadPreview() {
           s: d,
           xGroundL: surface.width / 2 - focalLength / d,
           xGroundR: surface.width / 2 + focalLength / d,
-          worldX: 0,
-          worldZ: d,
-          acrossX: 1,
-          acrossZ: 0,
         };
       });
       surface.clear(SKY);
       for (const row of rows) surface.pixels.fill(ROAD, row.y * surface.width, (row.y + 1) * surface.width);
       shadows.length = 0;
       layOnGround(
-        { sRender: depth, x: 0, z: depth, asset: colored, shadow: { s: depth, l: 0 } },
+        { sRender: depth, x: 0, y: 0, z: depth, asset: colored, shadow: { s: depth, l: 0, raise: 0 } },
         [],
         shadows,
         pool,
         0,
+        camera,
+        1,
         spriteSizeAt(colored, ppm),
       );
       if (shadows.length)

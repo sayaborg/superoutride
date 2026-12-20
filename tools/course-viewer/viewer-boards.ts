@@ -358,7 +358,7 @@ export function buildBoards(
       if (frame.shadow && native.shadow) {
         const shadow = frame.shadow;
         const shadowTable = placeFrame(shadow);
-        const beneath = [base[0]!, base[1]! - (native.shadow.raise ?? 0), base[2]!];
+        const beneath = [base[0]!, base[1]! - native.shadow.raise, base[2]!];
         const at = (u: number, v: number) => {
           const across = (u - shadow.anchorX - 0.5) / TEXELS,
             ahead = (shadow.anchorY + 0.5 - v) / TEXELS;

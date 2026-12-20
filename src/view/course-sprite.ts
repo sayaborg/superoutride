@@ -14,16 +14,15 @@ interface CourseSpriteAuthoring {
 
 /**
  * Where a picture's shadow lies on the road: its base point's station and lateral on the ruler the picture is read by,
- * where its shadow's base point lies ([Shadows](../../docs/architecture.md#shadows)); and how far a fixed object's base
- * point is raised above the ground (its `groundOffset`, negative sunk into it), by which the light moves its shadow. A
- * moving picture's shadow lies beneath it, raised by none, in its own frame in the world, turned by `yaw`: a vehicle's
- * its body's, any other's the camera's it faces. A shadow without `yaw` lies in the road's section, `(s, l)`.
+ * where its shadow's base point lies ([Shadows](../../docs/architecture.md#shadows)), and how far the picture's base
+ * point is raised above the ground there (`raise`, negative sunk into it): a fixed object's `groundOffset`, a flying
+ * object's height, a vehicle's underside's. A shadow lies on the ground whatever `raise`: the road's light moves a cast
+ * shadow by it, and a shadow drawn with its picture lies beneath its base point.
  */
 export interface SpriteShadowPlace {
   readonly s: number;
   readonly l: number;
-  readonly raise?: number;
-  readonly yaw?: number;
+  readonly raise: number;
 }
 
 interface CourseSpritePlace {

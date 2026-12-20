@@ -10,10 +10,11 @@ import {
   type SpriteFrame,
 } from '../image/sprite.js';
 import { pictureCameraDistance, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
-import { BODY_SHADOW_TEXELS_PER_METER } from '../image/body-shadow.js';
 import type { SoftwareSurface } from './software-surface.js';
-import { pixelAt, pixelCentre, pixelFrom, pixelsBefore } from './display-scale.js';
+import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
+import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
+import { levelScale } from './sprite.js';
 
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
@@ -29,9 +30,9 @@ export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
  * A shadow the game casts (`SpriteFrame.cast`, `distance` 0) lies on the road's own grid: its texel row `v` at station
  * `sTop − v × along`, a texel `1 / texelsPerMeter` across, `lLeft` its left edge.
  *
- * A shadow in its own frame (`world`) lies on the ground in the world's plan, its base point at (`x`, `z`) and its rows
- * from its front, `(forwardX, forwardZ)`, to its rear: a ground point `a` m forward of its base point and `b` m right
- * meets its texel `(u₀ + 0.5 + b × texelsPerMeter, v₀ + 0.5 − a / along)`.
+ * A shadow drawn with its picture (`screen`) lies on the screen as its picture stands: its texel row `v` on the display
+ * rows from `top + v × scaleY`, its columns from `left`, `scaleX` a texel; it darkens only the ground rows of its own
+ * road within its reach, `[sNear, sFar]`.
  *
  * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It repeats
  * sideways every `period` texels the way `extend` names, its columns mirrored when `flip`.
@@ -44,12 +45,12 @@ export interface GroundFrame {
   period: number;
   /** The picture camera's distance behind the base point, 0 for a frame on the road's grid. */
   distance: number;
-  /** A shadow in its own frame in the world: its base point there and its front's direction. */
-  world: boolean;
-  x: number;
-  z: number;
-  forwardX: number;
-  forwardZ: number;
+  /** A shadow drawn with its picture: its frame's left and top edges on the screen and a texel's pixels across and down. */
+  screen: boolean;
+  left: number;
+  top: number;
+  scaleX: number;
+  scaleY: number;
   /** The base point across and down, `u₀ + 0.5` and `v₀ + 0.5`, and its lateral. */
   u: number;
   v: number;
@@ -76,11 +77,11 @@ const createGroundFrame = (): GroundFrame => ({
   extend: null,
   period: 0,
   distance: 0,
-  world: false,
-  x: 0,
-  z: 0,
-  forwardX: 0,
-  forwardZ: 0,
+  screen: false,
+  left: 0,
+  top: 0,
+  scaleX: 0,
+  scaleY: 0,
   u: 0,
   v: 0,
   l: 0,
@@ -95,14 +96,18 @@ const createGroundFrame = (): GroundFrame => ({
   s: 0,
 });
 
+/** The ground beneath a picture's base point, projected; reused. */
+const beneath = { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 };
+
 /**
  * A picture at station `sRender`; on the road, with its lateral `l` there, it lays its rows below its base point on it.
  * Its shadow, if it casts one, lies at its shadow place.
  */
 interface GroundPlaced {
   readonly sRender: number;
-  /** Its base point in the world's plan. */
+  /** Its base point in the world. */
   readonly x: number;
+  readonly y: number;
   readonly z: number;
   readonly l?: number;
   readonly asset: SpriteAsset;
@@ -139,7 +144,7 @@ function fill(
   out.rowFrom = rowFrom;
   out.rowTo = rowTo;
   out.s = s;
-  out.world = false;
+  out.screen = false;
   if (frame.cast) {
     // The road's grid, coarser by 2^k at size k.
     const along = GROUND_ROW_METERS_PER_TEXEL * 2 ** level;
@@ -163,14 +168,19 @@ function fill(
 /**
  * The frames `sprite` lays on the road, pushed to `pictures` and `shadows` from `pool`, `used` of it taken already;
  * returns how many are taken. A picture on the road lays its rows below its base point, every row of an image that all
- * lies, at its full size, where the picture camera saw them (`GroundFrame`). Every picture that casts a shadow lays it
- * at its shadow place (`SpriteShadowPlace`), a grid of metres on the ground in the frame it lies in: a vehicle's body
- * shadow (`bodyShadow`) in its body's frame, any other shadow its size `shadowLevel`'s (`castBoardShadow`) in its
- * place's frame, the camera's for a picture with a `yaw`, else the road's section, there moved by the light, its base
- * point at `s₀ + raise·B` and `l₀ + raise·A`, `A` and `B` the light's shift across and along the road
- * (`BOARD_SHADOW_SHIFT`); a sunk picture's shadow only its rows cast from above the ground. On a `reversed` ruler the
- * shift is `−A` and `−B`, the road's light read the other way, and a course picture's shadow is its own turned half
- * round (`turned`).
+ * lies, at its full size, where the picture camera saw them (`GroundFrame`). Every picture that casts a shadow lays its
+ * size `shadowLevel`'s at its shadow place (`SpriteShadowPlace`), the way its shadow was made
+ * ([Shadows](../../docs/architecture.md#shadows)):
+ *
+ * - A shadow drawn with its picture (a vehicle's, not `cast`), lit from straight above, lies as its picture stands seen
+ *   by `camera`: at its picture's size and scale, its height drawn at `heightRatio`, its base point where the ground
+ *   beneath its picture's base point, `raise` below it, is seen; it darkens the ground rows of its own road within its
+ *   reach of its base point's station.
+ * - A shadow the game cast from its picture (`castBoardShadow`) lies on the road's grid, moved by the road's light, its
+ *   base point at `s₀ + raise·B` and `l₀ + raise·A`, `A` and `B` the light's shift across and along the road
+ *   (`BOARD_SHADOW_SHIFT`); a sunk picture's shadow only its rows cast from above the ground. On a `reversed` ruler the
+ *   shift is `−A` and `−B`, the road's light read the other way, and a course picture's shadow is its own turned half
+ *   round (`turned`).
  */
 export function layOnGround(
   sprite: GroundPlaced,
@@ -178,6 +188,8 @@ export function layOnGround(
   shadows: GroundFrame[],
   pool: GroundFrame[],
   used: number,
+  camera: PseudoCamera,
+  heightRatio: number,
   shadowLevel = 0,
   reversed = false,
 ): number {
@@ -205,45 +217,31 @@ export function layOnGround(
       used++;
     }
   }
-  const body = asset.bodyShadow;
-  const frame = body ?? asset.levels[shadowLevel]!.shadow;
-  if (sprite.shadow?.yaw !== undefined && frame) {
-    // In its own frame in the world, beneath its base point: no light moves it.
-    const level = body ? 0 : shadowLevel,
-      out = (pool[used] ??= createGroundFrame());
-    fill(
-      out,
-      frame,
-      level,
-      null,
-      asset,
-      sprite.shadow.s,
-      sprite.shadow.l,
-      frame.anchorX,
-      frame.anchorY,
-      0,
-      frame.height,
-    );
-    out.world = true;
-    out.x = sprite.x;
-    out.z = sprite.z;
-    out.forwardX = Math.sin(sprite.shadow.yaw);
-    out.forwardZ = Math.cos(sprite.shadow.yaw);
-    out.texelsPerMeter = body ? BODY_SHADOW_TEXELS_PER_METER : SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level;
-    out.along = body ? 1 / BODY_SHADOW_TEXELS_PER_METER : GROUND_ROW_METERS_PER_TEXEL * 2 ** level;
-    // It lies on its own road: the ground rows within its reach of its base point's station, the farthest of its
-    // corners from its base point, and on each, its pixels are found in the world.
-    const across = Math.max(out.u, frame.width - out.u) / out.texelsPerMeter,
-      along = Math.max(out.v, frame.height - out.v) * out.along,
-      reach = Math.hypot(across, along);
-    out.sNear = sprite.shadow.s - reach;
-    out.sFar = sprite.shadow.s + reach;
+  const frame = asset.levels[shadowLevel]!.shadow;
+  if (sprite.shadow && frame && !frame.cast) {
+    // Where its picture stands, a shadow drawn with it, seen beneath its base point: none behind the camera.
+    const place = sprite.shadow;
+    if (!(pseudoDepth(place.s, camera.s) > 0)) return used;
+    const out = (pool[used] ??= createGroundFrame());
+    fill(out, frame, shadowLevel, null, asset, place.s, place.l, frame.anchorX, frame.anchorY, 0, frame.height);
+    const at = pseudoProject({ x: sprite.x, y: sprite.y - place.raise, z: sprite.z, s: place.s }, camera, beneath);
+    out.screen = true;
+    out.scaleX = levelScale(at.scale, shadowLevel);
+    out.scaleY = out.scaleX * heightRatio;
+    out.left = at.x - out.u * out.scaleX;
+    out.top = at.y - out.v * out.scaleY;
+    // Its reach: the farthest ground the picture camera drew it on from its base point, its rows' along and its widest
+    // row's across.
+    const across = Math.max(out.u, frame.width - out.u) * pictureTexelAcross(out.sFar - place.s + out.distance),
+      reach = Math.hypot(Math.max(out.sFar - place.s, place.s - out.sNear), across);
+    out.sNear = place.s - reach;
+    out.sFar = place.s + reach;
     shadows.push(out);
     return used + 1;
   }
   if (sprite.shadow && frame) {
     // The light is the road's: a ruler reading the road the other way reads its shift the other way too.
-    const raise = sprite.shadow.raise ?? 0,
+    const raise = sprite.shadow.raise,
       light = reversed ? -raise : raise,
       across = light * BOARD_SHADOW_SHIFT.across,
       along = light * BOARD_SHADOW_SHIFT.along,
@@ -280,18 +278,21 @@ interface GroundLine {
   readonly y: number;
   readonly xGroundL: number;
   readonly xGroundR: number;
-  /** Its ground's point at lateral 0 in the world's plan, and the world's step one lateral to the right. */
-  readonly worldX: number;
-  readonly worldZ: number;
-  readonly acrossX: number;
-  readonly acrossZ: number;
 }
 
 /** One ground frame's texel row on one ground row: where its texel grid starts on screen and its pixels per texel. */
 const across = { row: 0, left: 0, scaleX: 0 };
 
-/** Where `ground`'s texels meet `line`'s pixels, in `across`; false where none of its lying rows is there. */
-function meet(ground: GroundFrame, line: GroundLine): boolean {
+/** Where `ground`'s texels meet `line`'s pixels at fineness `k`, in `across`; false where none of its rows is there. */
+function meet(ground: GroundFrame, line: GroundLine, k: number): boolean {
+  if (ground.screen) {
+    const v = (pixelCentre(line.y, k) - ground.top) / ground.scaleY;
+    if (!(v >= 0 && v < ground.frame.height)) return false;
+    across.row = Math.floor(v);
+    across.left = ground.left;
+    across.scaleX = ground.scaleX;
+    return true;
+  }
   // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`.
   const half = (line.xGroundR - line.xGroundL) / 2,
     centre = (line.xGroundL + line.xGroundR) / 2;
@@ -330,104 +331,10 @@ export function groundShadowSpans(
   out.length = 0;
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
-    if (shadow.world) {
-      worldRowSpans(shadow, line, width, out, k);
-      continue;
-    }
-    if (!meet(shadow, line)) continue;
+    if (!meet(shadow, line, k)) continue;
     frameRowSpans(shadow.frame, across.row, across.left, across.scaleX, shadow.extend, shadow.period, width, out, k);
   }
   return mergeSpans(out);
-}
-
-/**
- * The pixels of `line` at fineness `k` whose logical centres meet an opaque texel of `shadow`, a shadow in its own frame
- * in the world, appended to `out` as `[start, end)` pairs within `[0, width)`. The row's ground point at lateral `l` lies
- * at `world + l × across`, its laterals affine across the row, so a pixel's texel column and row are each affine in
- * its logical centre: the pixels within the frame are found from them, and each reads its own texel.
- */
-function worldRowSpans(shadow: GroundFrame, line: GroundLine, width: number, out: number[], k: number): void {
-  const { frame, forwardX: fx, forwardZ: fz, texelsPerMeter, along } = shadow;
-  // The lateral at logical x, `(2x − (xL + xR)) / (xR − xL)`: its value at 0 and step per logical pixel.
-  const over = line.xGroundR - line.xGroundL,
-    l0 = -(line.xGroundL + line.xGroundR) / over,
-    dl = 2 / over;
-  // Forward and right of the base point at lateral l, `a = a0 + l·da`, `b = b0 + l·db`: right is (fz, −fx).
-  const dx = line.worldX - shadow.x,
-    dz = line.worldZ - shadow.z;
-  const a0 = dx * fx + dz * fz,
-    da = line.acrossX * fx + line.acrossZ * fz,
-    b0 = dx * fz - dz * fx,
-    db = line.acrossX * fz - line.acrossZ * fx;
-  // Texel column and row at logical x: `c = c0 + c1·x`, `r = r0 + r1·x`.
-  const g = grid;
-  g.c0 = shadow.u + (b0 + l0 * db) * texelsPerMeter;
-  g.c1 = dl * db * texelsPerMeter;
-  g.r0 = shadow.v - (a0 + l0 * da) / along;
-  g.r1 = (-dl * da) / along;
-  g.width = frame.width;
-  g.height = frame.height;
-  g.k = k;
-  // The logical span within the frame: the column and the row each within [0, size).
-  g.from = 0;
-  g.to = width / k;
-  within(g.c0, g.c1, frame.width);
-  within(g.r0, g.r1, frame.height);
-  if (!(g.to > g.from)) return;
-  const x0 = Math.max(0, pixelsBefore(g.from, k) - 1),
-    x1 = Math.min(width, pixelsBefore(g.to, k) + 1);
-  const pattern = frame.pattern;
-  let start = -1;
-  for (let x = x0; x < x1;) {
-    // The run of pixels meeting the texel `x` meets, read once: up to the first pixel where its column or row changes,
-    // found where they cross their edges and settled by each pixel's own texel.
-    const texel = texelAt(x);
-    const centre = pixelCentre(x, k),
-      column = Math.floor(g.c0 + g.c1 * centre),
-      row = Math.floor(g.r0 + g.r1 * centre);
-    let next = Math.min(
-      toward(g.c1 > 0 ? column + 1 : column, g.c0, g.c1, x, x1),
-      toward(g.r1 > 0 ? row + 1 : row, g.r0, g.r1, x, x1),
-    );
-    while (next > x + 1 && texelAt(next - 1) !== texel) next--;
-    while (next < x1 && texelAt(next) === texel) next++;
-    if (texel >= 0 && pattern.indexAt(texel) !== 0) {
-      if (start < 0) start = x;
-    } else if (start >= 0) {
-      out.push(start, x);
-      start = -1;
-    }
-    x = next;
-  }
-  if (start >= 0) out.push(start, x1);
-}
-
-/** A row's affine reading of a shadow in the world (`worldRowSpans`), reused. */
-const grid = { c0: 0, c1: 0, r0: 0, r1: 0, width: 0, height: 0, k: 1, from: 0, to: 0 };
-
-/** Narrow `grid`'s logical span to where `v0 + v1 · x` lies within `[0, size)`. */
-function within(v0: number, v1: number, size: number): void {
-  if (v1 === 0) {
-    if (!(v0 >= 0 && v0 < size)) grid.to = grid.from;
-    return;
-  }
-  const p = -v0 / v1,
-    q = (size - v0) / v1;
-  grid.from = Math.max(grid.from, Math.min(p, q));
-  grid.to = Math.min(grid.to, Math.max(p, q));
-}
-
-/** The texel display pixel `x` meets on `grid`, `column + row × width`, its centre's; -1 outside the frame. */
-function texelAt(x: number): number {
-  const centre = pixelCentre(x, grid.k);
-  const column = Math.floor(grid.c0 + grid.c1 * centre),
-    row = Math.floor(grid.r0 + grid.r1 * centre);
-  return column >= 0 && column < grid.width && row >= 0 && row < grid.height ? row * grid.width + column : -1;
-}
-
-/** The display pixel near where `v0 + v1 · x` reaches `edge`, after `x` and up to `end`. */
-function toward(edge: number, v0: number, v1: number, x: number, end: number): number {
-  return v1 === 0 ? end : Math.min(end, Math.max(x + 1, pixelsBefore((edge - v0) / v1, grid.k)));
 }
 
 /** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */
@@ -528,7 +435,7 @@ export function paintGroundPictures(
     pixels = target.pixels;
   for (let i = 0; i < pictures.length; i++) {
     const picture = pictures[i]!;
-    if (!meet(picture, line)) continue;
+    if (!meet(picture, line, k)) continue;
     const { frame, flip, extend, period } = picture;
     const palette = picture.palette!,
       { row, left, scaleX } = across,

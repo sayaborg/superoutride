@@ -43,7 +43,8 @@ export interface SpriteFrame {
 
 /**
  * One size of a drawn image, size `k` at `40 / 2^k` texels per metre at its base point: its picture in resolved colors
- * and its shadow, a frame drawn at the same scale with its anchor at the base point's ground (null for none).
+ * and its shadow (null for none), made with the picture: a board's cast by the game from it (`cast`), a vehicle's drawn
+ * with it from its model, on the picture's texel grid with its anchor at the base point's ground.
  */
 export interface SpriteLevel extends SpriteFrame {
   readonly paletteRgb555: readonly number[];
@@ -65,11 +66,6 @@ export interface SpriteAsset {
   readonly extend?: SpriteExtend;
   readonly lies?: true;
   readonly flip?: true;
-  /**
-   * A body's shadow seen from above (`bodyShadow`), a vehicle's, which it casts in its sizes' shadows' stead: it lies in
-   * the body's own frame.
-   */
-  readonly bodyShadow?: SpriteFrame;
 }
 
 /** A frame's base point across, in texel-centre coordinates, as `flip` draws it. */
