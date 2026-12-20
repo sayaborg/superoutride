@@ -17,6 +17,7 @@ import type { CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
 import { brokenPieces } from '../../image/broken-pieces.js';
+import { piecePlates } from '../../image/piece-plates.js';
 import type { CourseWeather } from '../course-weather.js';
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
@@ -196,8 +197,8 @@ export function compileCourseAppearance(
         "A movable object's pictures have shadows",
         'invalid_placement',
       );
-    // A movable object flies as its own picture, or as the pieces it breaks into (`brokenPieces`); it flies, so it
-    // stands on its bottom edge.
+    // A movable object flies as its own picture, or as the pieces it breaks into (`brokenPieces`), each a plate seen
+    // at its steps (`piecePlates`); it flies, so it stands on its bottom edge.
     if (movable !== null)
       requireCourse(
         asset.image.anchorY === asset.image.height - 0.5,
@@ -211,10 +212,14 @@ export function compileCourseAppearance(
         : movable.near === null
           ? Object.freeze(
               brokenPieces(asset.image).map(({ picture }) =>
-                resource({ kind: 'sprite' as const, image: picture }, placement.palette, `${at}/palette`),
+                Object.freeze(
+                  piecePlates(picture).map((image) =>
+                    resource({ kind: 'sprite' as const, image }, placement.palette, `${at}/palette`),
+                  ),
+                ),
               ),
             )
-          : Object.freeze([instance]);
+          : Object.freeze([Object.freeze([instance])]);
     return Object.freeze({
       instance,
       at: position,

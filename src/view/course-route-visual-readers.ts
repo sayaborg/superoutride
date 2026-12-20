@@ -146,7 +146,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
           .filter((p) => p.movable)
           .map((p) => ({ section: p.occurrence.section, index: p.index, sprite: p.sprite })),
       ),
-      /** A movable placement's pieces' pictures, flying and landed, by its Section and placement index. */
+      /** A movable placement's pieces' pictures, flying and landed, each by its plate steps, by its Section and placement index. */
       piecePictures(section: CompiledSection, index: number) {
         return sectionReaders(section).sprites[index]!.pieces!;
       },

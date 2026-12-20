@@ -186,6 +186,12 @@ apart from the rest joins the piece that reaches it first. Each piece is its own
 bounding box, in the picture's palettes, standing on its bottom edge at the middle of its columns and casting its
 shadow as a board does; it flies and lies as that one picture. Its share of the object's mass is its share of the
 texels. The pieces are cut when the course is compiled, not saved.
+
+**Plates** (Stage MO-5b, K 2026-12-19). Each piece is a plate a texel thick: its face its picture, its edge the darkest
+colour it uses, its back its face upside down (`piecePlates`). It is seen at `PLATE_STEPS` (8) angles from face to back,
+step k at k / 7 of a half turn θ: its face `|cos θ|` as high, each row the nearest of its own (no colours mixed), over
+its edge a texel high where `|sin θ|` is a half or more, its back where `cos θ` is below 0. Each step stands on its
+bottom edge and casts its shadow as a board does; none turns in the screen. The steps are baked once for each piece.
 ([Shadows](architecture.md#shadows)).
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every
@@ -390,10 +396,15 @@ face) its centre lies from the object's centre: the pieces part, their momenta, 
 the object's. Flying, each piece is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
 one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it.
-In the step its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or off any material included. The
-race publishes each knocked object's pieces, each with its Section, placement index, piece index, state (flying or
-landed) and place: its route position
-and height while flying, and once landed the Section and Section coordinates it lies at.
+Each broken piece turns as it flies, about the level axis across the push: the push's moment about its centre over
+its moment of inertia, `ω = 12 · centreUp · v / L²` for its level speed v and its height L (a plate's `m L² / 12`), so
+a piece above the object's centre turns forward over its top and one below it back. In the step its height reaches
+the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or
+off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The race publishes each
+knocked object's pieces, each with its Section, placement index, piece index, state (flying or landed), turn (null for
+an object started, whole) and place: its route position and height while flying, and once landed the Section and
+Section coordinates it lies at. The view draws a plate at the step nearest its turn less the camera's elevation over
+it: lying, the camera's elevation picks how flat it is seen.
 
 A movable object with a `near` start is also started: in the step a vehicle comes within `meters` before it along the
 Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its own

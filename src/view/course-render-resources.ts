@@ -45,7 +45,13 @@ export function createCourseRenderResources() {
         p.sprites.map((placement) =>
           Object.freeze({
             l: placement.l,
-            pieces: placement.pieces && Object.freeze(placement.pieces.map(instanceImage)),
+            pieces:
+              placement.pieces &&
+              Object.freeze(
+                placement.pieces.map((steps: readonly CourseSpriteResource[]) =>
+                  Object.freeze(steps.map(instanceImage)),
+                ),
+              ),
             sprite: Object.freeze(
               compileCourseSprite(geometry, height, {
                 name: placement.instance.asset.image.name,

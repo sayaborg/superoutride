@@ -10,7 +10,6 @@ import { CAMERA_DEFINITION } from './camera-definition.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import { createRenderWorkspace, renderDriving, type RenderMeasurements, type ShownPicture } from './renderer.js';
 import type { CoursePictureDrawing, CourseSprite } from './course-sprite.js';
-import type { SpriteAsset } from '../image/sprite.js';
 import type { VehicleSpriteImages } from '../vehicle/vehicle-sprite-set.js';
 import { createCourseWorld } from '../race/course-world.js';
 import type { CourseLoadingWindow } from '../race/loading-coverage.js';
@@ -18,6 +17,7 @@ import type { KnockedObjectObservation } from '../race/object-contacts.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import { basePoint, type BaseBody, type BasePoint } from './base-point.js';
 import type { CourseWindow } from './background-transition.js';
+import { plateStep } from '../image/piece-plates.js';
 import { mirrored, reverseCourseView, type CourseView } from './reversed-view.js';
 import { createStripRenderMetrics, pointLaterals } from './strip-ground-sampler.js';
 
@@ -173,12 +173,15 @@ export function createCourseScene(
       const down = knocked.length ? new Set(knocked.map((k) => `${k.section.id} ${k.sprite}`)) : null;
       for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(movable.sprite);
       for (const k of knocked) {
-        const picture = renderData.piecePictures(k.section, k.sprite)[k.piece]!;
+        const steps = renderData.piecePictures(k.section, k.sprite)[k.piece]!;
         // A knocked object's picture stands at its square's centre at its own height, its shadow on the road beneath,
-        // in the frame of the camera it faces.
-        const show = (s: number, l: number, asset: SpriteAsset) => {
+        // in the frame of the camera it faces. A broken piece is a plate, seen at the step nearest its angle to the
+        // camera's line of sight: its turn less the camera's elevation over it.
+        const show = (s: number, l: number, flip: boolean) => {
           const position = readers.coordinates.toWorld(s, l, sample);
-          const shadow = { s, l, yaw: camera.yaw };
+          const elevation = Math.atan2(camera.y - k.y, Math.hypot(position.x - camera.x, position.z - camera.z));
+          const picture = k.turn === null ? steps[0]! : steps[plateStep(k.turn - elevation)]!;
+          const asset = flip ? mirrored(picture) : picture;
           worldSprites.push({
             name: asset.name,
             x: position.x,
@@ -186,18 +189,18 @@ export function createCourseScene(
             z: position.z,
             sRender: s,
             asset,
-            shadow,
+            shadow: { s, l, yaw: camera.yaw },
           });
         };
         if (k.state === 'airborne') {
           // A walking point walking back is drawn mirrored.
-          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored ? mirrored(picture) : picture);
+          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored);
           continue;
         }
         // A landed object lies at its place in every resident occurrence of its Section.
         for (const occurrence of runtime.window.occurrences)
           if (occurrence.section === k.at!.section && runtime.window.at(occurrence.start + k.at!.s) === occurrence)
-            show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, picture);
+            show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, false);
       }
       for (const sprite of pictures) worldSprites.push(sprite);
       const oriented = worldSprites.length;

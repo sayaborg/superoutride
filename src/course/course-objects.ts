@@ -38,6 +38,8 @@ export interface CoursePiece {
   readonly up: number;
   readonly centreAcross: number;
   readonly centreUp: number;
+  /** A broken piece's height, metres, the length it turns about (Stage MO-5b); 0 for an object thrown whole. */
+  readonly height: number;
 }
 
 /**
