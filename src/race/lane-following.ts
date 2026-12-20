@@ -65,7 +65,8 @@ export const CONDUCT = Object.freeze({
 });
 
 /**
- * A side beside a vehicle: the vehicle, its path as predicted when the side was taken (`VehicleSighting.path`), which
+ * A side beside a vehicle: the vehicle, where it is predicted to be (`VehicleSighting.path`) when the driver is at each
+ * route station, as taken: each at its speed when the side was taken; which
  * side of it (-1 toward lesser lateral) and the room the side keeps from that path, half the two widths plus
  * `clearance`.
  */
@@ -140,38 +141,40 @@ export function moveDeviation(move: Move, s: number): number {
 }
 
 /**
- * The limits of the moves of `driver` at `speed` (m/s). `bound`: its planning lateral acceleration, its limit at its
- * utilization on level ground of unit grip with no longitudinal force, over its speed squared; and at most the tightest
- * curvature its steering path takes, twice over its steering lookahead (a pursuit's arc to a target abeam), which binds
- * at low speed. `least`: the least length of a move, the time its path-following law takes to come onto a path, twice
- * over that law's natural frequency (`PLANNED_DRIVER.pathFrequency`), at its speed, so that its following keeps up.
+ * The limits of the moves of `driver` at `speed` (m/s): its planning lateral acceleration (its limit at its utilization
+ * on level ground of unit grip with no longitudinal force); the tightest curvature its steering path takes, a pursuit's
+ * arc to a target abeam, twice over its steering lookahead at that speed; and that speed.
  */
 export interface MoveLimits {
-  readonly bound: number;
-  readonly least: number;
+  readonly acceleration: number;
+  readonly curvature: number;
+  readonly speed: number;
 }
 export function moveLimits(driver: PlannedDriver, speed: number): MoveLimits {
   const v = Math.max(0, speed);
   return {
-    bound: Math.min(driver.limits.lateralLimit(driver.utilization, 1, 1, 0) / (v * v), 2 / steeringLookahead(v)),
-    least: (2 * v) / PLANNED_DRIVER.pathFrequency,
+    acceleration: driver.limits.lateralLimit(driver.utilization, 1, 1, 0),
+    curvature: 2 / steeringLookahead(v),
+    speed: v,
   };
 }
 
 /**
- * The least-time move onto the lateral `goal` gives along the road from route station `s` and lateral `l`, travelling
- * at `heading` (rad) to the road, within `limits`: a move shorter than their least has its bound lowered until it is as
- * long. The goal's slope is read over the plan's cell spacing.
+ * The move a driver follows onto the lateral `goal` gives along the road from route station `s` and lateral `l`,
+ * travelling at `heading` (rad) to the road, within `limits`: the shortest whose lateral acceleration its tyres give
+ * and its path-following law reaches, on a curvature its steering takes. The law, of natural frequency ω (`PLANNED_DRIVER.pathFrequency`), reaches over a
+ * deviation D the acceleration ω²D; D is the deviation and what its slope adds in the law's time 1/ω. Without slope the
+ * move then takes twice 1/ω: its length is the least a following keeps up with. The same move predicts where every other
+ * driven vehicle goes. The goal's slope is read over the plan's cell spacing.
  */
 export function moveOnto(s: number, l: number, heading: number, goal: (s: number) => number, limits: MoveLimits): Move {
   const here = goal(s);
   const deviation = l - here;
   const slope = Math.tan(heading) - (goal(s + PLANNED_DRIVER.spacing) - here) / PLANNED_DRIVER.spacing;
-  let move = leastTimeMove(s, deviation, slope, limits.bound);
-  // A move's length goes as its bound's inverse square root, exactly so without slope: twice brings it to the least.
-  for (let i = 0; i < 2 && move.length > 0 && move.length < limits.least; i++)
-    move = leastTimeMove(s, deviation, slope, move.bound * (move.length / limits.least) ** 2);
-  return move;
+  const { acceleration, curvature, speed: v } = limits;
+  const reach = Math.abs(deviation) + (Math.abs(slope) * v) / PLANNED_DRIVER.pathFrequency;
+  const followed = Math.min(acceleration, PLANNED_DRIVER.pathFrequency ** 2 * reach) / (v * v);
+  return leastTimeMove(s, deviation, slope, Math.min(curvature, followed));
 }
 
 /**
@@ -476,17 +479,14 @@ export function createLaneFollowing(
    * will be (`separation`): the nearest vehicle ahead on it, the first ahead whose footprint it would come within half
    * the two widths of while it is no nearer behind than its following gap (stop gap plus following time of that
    * vehicle's speed), which it follows; and the first whose room it would not keep: one ahead before that, beside which
-   * it would pass nearer than half the two widths plus `clearance` (a standing object: half the two widths); or one alongside or behind within the following time
-   * of that vehicle's speed, which it would come nearer than that, and nearer than it is now, judged at that vehicle's
-   * lateral now (the one that came later gives room: a driver does not move across a vehicle alongside or closing from
-   * behind, which keeps clear of it in turn). Beyond its steering reach ahead a
+   * it would pass nearer than half the two widths plus `clearance` (for a standing object the room the racing line was
+   * solved with, its body clearance); or one alongside (their lengths overlap), which it would come nearer than that,
+   * and nearer than it is now, judged at that vehicle's lateral now (who gives room is the alongside rule's, in
+   * `priorTarget`; a vehicle behind and not alongside is not read). Beyond its steering reach ahead a
    * vehicle is read only where the driver comes up to it, as the vehicle ahead or none; beyond its lookahead, not at
    * all.
    */
   const room = { end: null as VehicleSighting | null, shut: null as VehicleSighting | null };
-  // What a driver keeps beyond half the two widths from a vehicle it passes: `clearance`; from a standing object,
-  // nothing, since the racing line itself passes the roadside as near as the course has it.
-  const passing = (other: VehicleSighting) => (other.standing ? 0 : CONDUCT.clearance);
   const held = {
     s: 0,
     l: 0,
@@ -521,20 +521,20 @@ export function createLaneFollowing(
           continue;
         }
         if (separation(self, lateral, other, along, along + gap) < halfWidths) room.end = other;
-        else if (room.shut === null && separation(self, lateral, other, -along, along) < halfWidths + passing(other))
+        else if (
+          room.shut === null &&
+          separation(self, lateral, other, -along, along) < halfWidths + (other.standing ? 0 : CONDUCT.clearance)
+        )
           room.shut = other;
-      } else if (room.shut === null && d > -(along + gap - stopGap)) {
-        // It gives room as it comes: the driver's own way is judged against its lateral now.
+      } else if (room.shut === null && d > -along) {
+        // Alongside, it keeps its lateral now: who gives room is the alongside rule's (`priorTarget`).
         held.s = other.s;
         held.l = other.l;
         held.speed = other.speed;
         held.length = other.length;
         held.width = other.width;
         const now = Math.abs(other.l - self.l);
-        if (
-          separation(self, lateral, held, -(along + gap - stopGap), along) <
-          Math.min(halfWidths + CONDUCT.clearance, now) - 1e-6
-        )
+        if (separation(self, lateral, held, -along, along) < Math.min(halfWidths + CONDUCT.clearance, now) - 1e-6)
           room.shut = other;
       }
     }
@@ -590,6 +590,17 @@ export function createLaneFollowing(
             a.beside.vehicle.s === b.beside.vehicle.s &&
             a.beside.vehicle.l === b.beside.vehicle.l)));
   /*
+   * Where the vehicle `other` will be when the driver `self` is at route station s, each at its speed now: its predicted
+   * path at the station it has come to by then. A side of it keeps its room at every moment, not where the vehicle was.
+   */
+  const besideInTime = (self: VehicleSighting, other: VehicleSighting) => {
+    const path = other.path,
+      from = self.s,
+      at = other.s,
+      rate = Math.max(0, other.speed) / Math.max(self.speed, PLANNED_DRIVER.minimumSteeringSpeed);
+    return (s: number) => path(at + rate * (s - from));
+  };
+  /*
    * The path the driver `self`, which drives the racing line, takes (`Stage AV`, [drivers](../../docs/content-and-gameplay.md#drivers)):
    * of the paths it weighs, the fastest that keeps its room from every vehicle, where each will be. Yielding and giving
    * room (`priorTarget`) give the original path's goal; without them it is the line. The paths weighed are the path it
@@ -641,19 +652,26 @@ export function createLaneFollowing(
       if (blocker === null || sided.has(blocker) || (!blocker.standing && !vehicles)) continue;
       sided.add(blocker);
       const vehicle = blocker.standing ? Object.freeze({ ...blocker, path: () => blocker.l }) : blocker;
+      const path = besideInTime(self, vehicle);
       for (const side of [-1, 1] as const) {
         const goal = {
           to: 0,
-          beside: Object.freeze({ vehicle, path: vehicle.path, side, room: clearanceOf(self, blocker) }),
+          beside: Object.freeze({ vehicle, path, side, room: clearanceOf(self, blocker) }),
           clearing: blocker.standing,
         };
         if (!has(goal)) weighed.push(candidate(goal));
       }
     }
-    // The fastest open path, and among those within a plan step of it the nearest the path it is on where it settles.
+    // The path it is on is kept while it is open and no open path is a plan step faster; else the fastest open path,
+    // and among those within a plan step of it the nearest the path it is on where it settles.
     let fastest = -Infinity;
     for (const w of weighed) if (w.open) fastest = Math.max(fastest, w.speed);
     let chosen = onCurrent ? weighed[0]! : null;
+    if (chosen?.open && fastest < chosen.speed + tie) {
+      choice.path = chosen.offset;
+      choice.end = chosen.end && endBehind(self, intent, LINE, chosen.end);
+      return choice;
+    }
     let nearest = Infinity,
       lateral = Infinity;
     for (const w of weighed) {
