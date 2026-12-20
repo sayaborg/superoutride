@@ -73,6 +73,7 @@ export function compileCourseAppearance(
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
   walls: readonly CompiledWall[],
+  ceilings: CourseAppearance['ceilings'],
   placements: readonly CourseSpritePlacement[],
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
@@ -266,6 +267,7 @@ export function compileCourseAppearance(
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
     walls: Object.freeze(visible.map(compileWallAppearance)),
+    ceilings,
     weather: Object.freeze(particles),
   });
 }

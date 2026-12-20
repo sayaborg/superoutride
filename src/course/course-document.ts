@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 70;
+export const COURSE_DOCUMENT_VERSION = 71;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -260,6 +260,19 @@ export interface SolidWallDocument {
   readonly freeEnd: number | null;
 }
 
+/**
+ * A ceiling: a level surface `height` metres above the road over Positions `start` to `end` and laterals `left` to
+ * `right` (null open to infinity, as a Strip's edges), one RGB555 color. Looks alone: no material, no body, no shadow.
+ */
+export interface CeilingDocument {
+  readonly start: CoursePosition;
+  readonly end: CoursePosition;
+  readonly left: Lateral | null;
+  readonly right: Lateral | null;
+  readonly height: number;
+  readonly color: number;
+}
+
 export interface SectionDocument {
   readonly id: string;
   /** The centreline from the Section's origin, facing +Z. */
@@ -273,6 +286,8 @@ export interface SectionDocument {
   readonly boundaries: readonly BoundaryDocument[];
   readonly strips: readonly StripElementDocument[];
   readonly walls: readonly WallDocument[];
+  /** The Section's ceilings ([Ceilings](../../docs/content-and-gameplay.md#ceilings)). */
+  readonly ceilings: readonly CeilingDocument[];
   readonly sprites: readonly RepeatElement<SpriteDocument>[];
   /** The vehicles that cross the Section's road by themselves ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)). */
   readonly crossings: readonly CrossingDocument[];
@@ -799,6 +814,21 @@ function wall(value: unknown, path: string): WallDocument {
     strips,
   });
 }
+function ceiling(value: unknown, path: string): CeilingDocument {
+  const v = readRecord(value, path, ['start', 'end', 'left', 'right', 'height', 'color']);
+  return Object.freeze({
+    start: position(v.start, `${path}/start`),
+    end: position(v.end, `${path}/end`),
+    left: v.left === null ? null : lateral(v.left, `${path}/left`),
+    right: v.right === null ? null : lateral(v.right, `${path}/right`),
+    height: readNumber(v.height, `${path}/height`, {
+      min: 0,
+      max: COURSE_DOCUMENT_LIMITS.wallHeightMeters,
+      exclusiveMin: true,
+    }),
+    color: readRgb555(v.color, `${path}/color`),
+  });
+}
 function solidWall(value: unknown, path: string): SolidWallDocument {
   const v = readRecord(value, path, ['freeStart', 'freeEnd']);
   const thickness = (end: unknown, at: string) =>
@@ -830,6 +860,7 @@ function section(value: unknown, path: string): SectionDocument {
     'boundaries',
     'strips',
     'walls',
+    'ceilings',
     'sprites',
     'crossings',
     'environments',
@@ -868,6 +899,7 @@ function section(value: unknown, path: string): SectionDocument {
       max: COURSE_DOCUMENT_LIMITS.stripElements,
     }),
     walls: readArray(v.walls, `${path}/walls`, wall, { max: COURSE_DOCUMENT_LIMITS.walls }),
+    ceilings: readArray(v.ceilings, `${path}/ceilings`, ceiling, { max: COURSE_DOCUMENT_LIMITS.ceilings }),
     sprites: readArray(
       v.sprites,
       `${path}/sprites`,

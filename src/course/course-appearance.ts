@@ -31,6 +31,17 @@ export interface CourseWallAppearance {
   readonly color: StripGround;
 }
 
+/**
+ * A ceiling over Section stations `[start, end)`: its footprint as a color Strip ground at Section stations and laterals,
+ * drawn `height` metres above the road ([Ceilings](../../docs/architecture.md#ceilings)).
+ */
+export interface CourseCeilingAppearance {
+  readonly start: number;
+  readonly end: number;
+  readonly height: number;
+  readonly color: StripGround;
+}
+
 /** An environment's background: a sky picture, or one color over the whole frame. */
 export type CourseBackground =
   | {
@@ -71,6 +82,8 @@ export interface CourseAppearance {
   }[];
   /** The visible walls, in authored order; invisible walls draw nothing. */
   readonly walls: readonly CourseWallAppearance[];
+  /** The ceilings, in authored order. */
+  readonly ceilings: readonly CourseCeilingAppearance[];
   /**
    * Each weather stretch's particle ([Weather](../../docs/content-and-gameplay.md#weather)): its pictures in its palette,
    * the first as it falls and any after it in turn as it lands.

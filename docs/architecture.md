@@ -763,6 +763,19 @@ pixel reads the point its centre meets on the column, the row's station and the 
 the camera clips as any other. Solid or not makes no difference to drawing, and an invisible wall draws nothing. A
 measured render counts the painted wall pixels.
 
+### Ceilings
+
+A [ceiling](content-and-gameplay.md#ceilings) is drawn as the ground is, turned over at its height, inside the terrain
+order with no separate pass: right after each terrain row whose station lies on it, `[start, end)` along the road, and
+after that row's walls, its row lies `height × f·cos(pitch)/d` above the row's centre line, the ground at that height
+over the row's point. The display rows whose centres lie from there to the ceiling row of the previous, farther terrain
+row on the same ceiling this frame each read its footprint's Strip at the row's station through the row's own affine
+lateral mapping, as the ground's pixels do ([point reads](#strip-rendering)), so its edges are projected as a Strip's and
+consecutive rows join into one surface; a ceiling's first row is one y and fills none. Transparent footprint writes
+nothing. A picture nearer than a ceiling row draws over it and one beyond is hidden where it covers it, as for the
+ground. It is seen from below alone: a row whose ceiling lies at or above the horizon's row is not drawn. A camera
+looking back reads its footprint mirrored, as the ground's.
+
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
 [puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow, and the other vehicles' pictures, which
 the scene adds to the same array, things with depth along the road. Each frame the renderer

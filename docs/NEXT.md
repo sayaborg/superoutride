@@ -553,7 +553,8 @@ OUTRUN's walker on NEW YORK's CHECK POINT gate.
 ## Stage TW — Tunnels through windows
 
 Finished. K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen
-from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides or ceilings.
+from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides; a ceiling is
+the ground turned over at its height ([Ceilings](content-and-gameplay.md#ceilings), MONACO's, K 2026-12-20).
 CHASE H.Q.'s and TOP SPEED's tunnels are laid so ([Tunnels](original-road-data.md#tunnels)). CONTINENTAL CIRCUS keeps
 its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things are laid once each at their stations.
 FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its walls' stretch with it. The passages

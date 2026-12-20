@@ -621,6 +621,7 @@ function sectionDocument(
     ],
     strips,
     walls: [],
+    ceilings: [],
     sprites: repeated(
       [...context.objects]
         .sort(

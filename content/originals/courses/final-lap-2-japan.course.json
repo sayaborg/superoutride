@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 70,
+  "version": 71,
   "name": "JAPAN",
   "entry": "japan-1",
   "maxLaps": 4,
@@ -28328,6 +28328,7 @@
           "strips": []
         }
       ],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -34265,6 +34266,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -44961,6 +44963,7 @@
         }
       ],
       "walls": [],
+      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

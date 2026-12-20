@@ -35,7 +35,7 @@ CourseDocument {
 }
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
-  boundaries, strips, walls, sprites, crossings, environments, weather, gates
+  boundaries, strips, walls, ceilings, sprites, crossings, environments, weather, gates
 }
 ```
 
@@ -372,6 +372,17 @@ limit pushes and the ground supports: behind a limit the ground continues
 material-free ground is a hole that a vehicle falls through. A Section with `openLimits`, which earlier versions of the
 format declared, is refused when read (`invalid_value`).
 
+### Ceilings
+
+Section `ceilings` is an array (empty when the Section has none) of `{start, end, left, right, height, color}`: a level
+surface `height` metres (positive) above the road, over Positions `start` to `end` and laterals `left` to `right`, each
+Lateral or null (null open to infinity), of one RGB555 color (K, 2026-12-20: a ceiling is one surface without gaps, the
+ground turned over at its height). Its footprint is a color [Strip](#strips): compiled by the road's Strip compiler as
+one Strip from `start` to `end` between its edges, under the road Strip's rules for its stations and edges
+(`invalid_strip`), and counting against the Section's Strip ceilings. It is looks alone: no material, no body, no
+shadow cast on it or by it, and it changes neither the sky nor a window. Course format version 71.
+[Architecture](architecture.md#ceilings) owns how it is drawn.
+
 ### Roadside objects
 
 Compilation publishes each Section's solid objects, a physical product apart from appearance, in station order: each
@@ -565,7 +576,8 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Each Strip array `stripElements`                                         |               2048 | 21 × 30/km × 2, rounded up                                                                                             |
 | Section `walls` / each wall's Strips (`stripElements`)                   |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling          |
 | Section `crossings`                                                      |                 64 | Far more than an original's stage holds (CISCO HEAT's STAGE 3, two)                                                    |
-| Wall Strip heights `wallHeightMeters` (absolute)                         |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
+| Section `ceilings`                                                       |                 64 | Far more than an original's stage holds (CONTINENTAL CIRCUS MONACO, one)                                               |
+| Wall Strip and ceiling heights `wallHeightMeters` (absolute)             |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
 | `repeatCount`                                                            |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                    |
 | `repeatDepth` / `textCodeUnits`                                          |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                           |
 | Section `stripExpansion` (pieces and visited constructs separately)      |             131072 | 21 × 3000/km × 2, rounded up                                                                                           |

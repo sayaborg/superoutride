@@ -1,7 +1,7 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "60832bf58dc087f6e4ce31b3b8afa9236068255543963d0f8250e3a685e53616",
+  "courseBuildSha256": "1b52da4ffa1d5249c242a3caa6d600217cd9b98e3c47431d392e86ace819a403",
   "procedureSha256": "ca1cc5626f53fa2472f737b43250a116eb4595c4c8dde0da0a493f79d24ccf9c",
   "spacing": 5,
   "lengthWeight": 0.0001,
