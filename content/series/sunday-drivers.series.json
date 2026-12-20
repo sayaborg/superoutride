@@ -20,7 +20,7 @@
           "traffic": [
             {
               "density": 11,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
@@ -61,7 +61,7 @@
           "traffic": [
             {
               "density": 11.1,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
@@ -101,7 +101,7 @@
           "traffic": [
             {
               "density": 11,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
@@ -141,7 +141,7 @@
           "traffic": [
             {
               "density": 12,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
@@ -181,7 +181,7 @@
           "traffic": [
             {
               "density": 11.8,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
@@ -221,7 +221,7 @@
           "traffic": [
             {
               "density": 12.6,
-              "path": "lane",
+              "path": "line",
               "vehicles": [
                 {
                   "vehicle": "BEETLE_DRIFT_TUNED",
