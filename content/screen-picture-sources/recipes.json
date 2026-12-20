@@ -18,6 +18,9 @@
     "arcade-tribute-cisco-heat": { "columns": 40, "rows": 30, "fit": "fill" },
     "rendezvous": { "columns": 40, "rows": 30, "fit": "fill" },
     "ghost-riders": { "columns": 40, "rows": 30, "fit": "fill" },
+    "cannonball": { "columns": 40, "rows": 30, "fit": "fill" },
+    "sunday-drivers": { "columns": 40, "rows": 30, "fit": "fill" },
+    "sideways": { "columns": 40, "rows": 30, "fit": "fill" },
     "controls": { "columns": 40, "rows": 30, "fit": "fill" }
   }
 }

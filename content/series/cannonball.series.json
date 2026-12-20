@@ -1,0 +1,495 @@
+{
+  "format": "superoutride.series",
+  "version": 28,
+  "id": "cannonball",
+  "title": "CANNONBALL",
+  "description": "Sixteen sports cars of the '80s, one of each, flat out across the open road through everyday traffic. No clock: only the order at the finish counts.",
+  "image": "cannonball",
+  "music": {
+    "title": "arcade-tribute-turbo-outrun"
+  },
+  "dev": false,
+  "racingLines": "borrowed",
+  "classes": [
+    {
+      "id": "sports-cars",
+      "title": "SPORTS CARS",
+      "courses": [
+        {
+          "course": "turbo-outrun-section-1",
+          "traffic": [
+            {
+              "density": 13.5,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-2",
+          "traffic": [
+            {
+              "density": 12,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-3",
+          "traffic": [
+            {
+              "density": 12.9,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "turbo-outrun-section-4",
+          "traffic": [
+            {
+              "density": 12.3,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-a",
+          "traffic": [
+            {
+              "density": 17.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b",
+          "traffic": [
+            {
+              "density": 17.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c",
+          "traffic": [
+            {
+              "density": 16.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d",
+          "traffic": [
+            {
+              "density": 16.6,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ],
+      "laps": 1,
+      "vehicles": [
+        "PONTIAC_FIREBIRD_TRANS_AM_1979",
+        "RX_7_TURBO_II_1987",
+        "CORVETTE_C4_1984",
+        "NISSAN_300ZX_TURBO_1984",
+        "TOYOTA_SUPRA_TURBO_1987",
+        "CORVETTE_C3_1970",
+        "BMW_M3_1987",
+        "TURBO_ESPRIT_1984",
+        "PORSCHE_928_S4_1987",
+        "911_TURBO_3_3_1986",
+        "ASTON_MARTIN_V8_VANTAGE_1987",
+        "TESTAROSSA",
+        "PORSCHE_959_1987",
+        "COUNTACH_5000_QV_1985",
+        "FERRARI_GTO_1984",
+        "FERRARI_F40_1988"
+      ],
+      "entries": [
+        {
+          "appears": null,
+          "color": "starlight-black",
+          "messages": null,
+          "slot": 0,
+          "stages": null,
+          "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979"
+        },
+        {
+          "appears": null,
+          "color": "sunrise-red",
+          "messages": null,
+          "slot": 1,
+          "stages": null,
+          "vehicle": "RX_7_TURBO_II_1987"
+        },
+        {
+          "appears": null,
+          "color": "red",
+          "messages": null,
+          "slot": 2,
+          "stages": null,
+          "vehicle": "CORVETTE_C4_1984"
+        },
+        {
+          "appears": null,
+          "color": "regatta-red",
+          "messages": null,
+          "slot": 3,
+          "stages": null,
+          "vehicle": "NISSAN_300ZX_TURBO_1984"
+        },
+        {
+          "appears": null,
+          "color": "red-pearl",
+          "messages": null,
+          "slot": 4,
+          "stages": null,
+          "vehicle": "TOYOTA_SUPRA_TURBO_1987"
+        },
+        {
+          "appears": null,
+          "color": "monza-red",
+          "messages": null,
+          "slot": 5,
+          "stages": null,
+          "vehicle": "CORVETTE_C3_1970"
+        },
+        {
+          "appears": null,
+          "color": "henna-red",
+          "messages": null,
+          "slot": 6,
+          "stages": null,
+          "vehicle": "BMW_M3_1987"
+        },
+        {
+          "appears": null,
+          "color": "monaco-white",
+          "messages": null,
+          "slot": 7,
+          "stages": null,
+          "vehicle": "TURBO_ESPRIT_1984"
+        },
+        {
+          "appears": null,
+          "color": "black",
+          "messages": null,
+          "slot": 8,
+          "stages": null,
+          "vehicle": "PORSCHE_928_S4_1987"
+        },
+        {
+          "appears": null,
+          "color": "silver",
+          "messages": null,
+          "slot": 9,
+          "stages": null,
+          "vehicle": "911_TURBO_3_3_1986"
+        },
+        {
+          "appears": null,
+          "color": "suffolk-red",
+          "messages": null,
+          "slot": 10,
+          "stages": null,
+          "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987"
+        },
+        {
+          "appears": null,
+          "color": "rosso-corsa",
+          "messages": null,
+          "slot": 11,
+          "stages": null,
+          "vehicle": "TESTAROSSA"
+        },
+        {
+          "appears": null,
+          "color": "grand-prix-white",
+          "messages": null,
+          "slot": 12,
+          "stages": null,
+          "vehicle": "PORSCHE_959_1987"
+        },
+        {
+          "appears": null,
+          "color": "giallo-fly",
+          "messages": null,
+          "slot": 13,
+          "stages": null,
+          "vehicle": "COUNTACH_5000_QV_1985"
+        },
+        {
+          "appears": null,
+          "color": "rosso-corsa",
+          "messages": null,
+          "slot": 14,
+          "stages": null,
+          "vehicle": "FERRARI_GTO_1984"
+        },
+        {
+          "appears": null,
+          "color": "rosso-corsa",
+          "messages": null,
+          "slot": 15,
+          "stages": null,
+          "vehicle": "FERRARI_F40_1988"
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "rankLimits": {},
+      "timeMargin": null,
+      "fixedColors": false
+    }
+  ]
+}

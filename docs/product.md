@@ -218,18 +218,20 @@ BIG RUN's are its six stages ([its conversion](big-run-road-data.md#its-conversi
 The game's own series are one series a way of playing (K, 2026-12-19): the series is the way of playing and is named
 by it, a class is a set of rules, and its courses may be roads of several originals, the course's name saying whose.
 Most have one class, whose SELECT CLASS card introduces its rules. The six ways of playing are RENDEZVOUS, GHOST
-RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL is not made yet (its sixteen cars are to be
-listed), and a series without a picture of its own is DEV's alone. CROSS COUNTRY and RALLY STAGE remain candidates K
+RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL, SUNDAY DRIVERS and SIDEWAYS stand on
+provisional pictures, copies of another series' (K, 2026-12-20: "タイトル画は適当でとりあえず実装して。プレイしないと確認できない"),
+until K draws their own. CROSS COUNTRY and RALLY STAGE remain candidates K
 has not taken ([NEXT](NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
 where every class of the series has the same; each class also has its time margin and whether it fixes colors.
 
-| Series         | Classes and courses                                                               | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic                       |
-| -------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ----------------------------- |
-| CLUBMAN        | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                          | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off                           |
-| RENDEZVOUS     | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                            | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes                         |
-| GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5   | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 40/km                  |
-| SIDEWAYS       | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE (DEV) | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off                           |
-| SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (DEV)                             | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lines, DRIFT SPEC, full speed |
+| Series         | Classes and courses                                                             | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic                       |
+| -------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ----------------------------- |
+| RENDEZVOUS     | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                          | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes                         |
+| GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5 | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 40/km                  |
+| CANNONBALL     | SPORTS CARS: TURBO OUTRUN SECTION 1–4, TOP SPEED A–D                            | sixteen sports cars of the 1980s, one of each                                             | off         | none        | 16, whole race             | last        | lanes                         |
+| SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E                                 | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lines, DRIFT SPEC, full speed |
+| SIDEWAYS       | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE     | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off                           |
+| CLUBMAN        | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                        | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off                           |
 
 - **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -248,11 +250,18 @@ where every class of the series has the same; each class also has its time margi
   their places alone, as CANNONBALL's field does (K, 2026-12-20); the player rides one of the four bikes and starts last, the other fifteen in front of it. The
   traffic keeps its lanes alone, its road's lane vehicles at 40 a kilometre; nothing drives the racing line, chases
   the player or boosts. It borrows TURBO OUTRUN's picture and title track for now.
+- **CANNONBALL** (K, 2026-12-02/03 and 2026-12-19) is a race across the open road of sixteen sports cars of the 1980s,
+  one of each: the 911 TURBO, CORVETTE C3 and C4, COUNTACH 5000 QV, F40, GTO, TESTAROSSA, FIREBIRD TRANS AM, 928 S4,
+  959, RX-7 TURBO II, SUPRA TURBO, 300ZX TURBO, TURBO ESPRIT, M3 and V8 VANTAGE. The player drives any of the sixteen
+  and the other fifteen are its rivals; the grid stands by power to weight, the lowest in front, and the player starts
+  last. It runs TURBO OUTRUN's four sections and TOP SPEED's four roads, each with its road's lane traffic, once each
+  without a clock, for the places alone. It stands on a copy of TURBO OUTRUN's picture and plays its title track for
+  now.
 - **SIDEWAYS** (K, 2026-12-19) is a field in which every car drifts in earnest: DRIFT SPEC cars on the grid, three laps
-  without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It is DEV's until its picture is made and the drift AI is done.
+  without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It stands on a copy of CLUBMAN's picture for now.
 - **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast, alone on OUTRUN's roads, while
   every car of the traffic around it drifts in earnest, a mystery nobody explains. Its traffic is OUTRUN's lane cars
-  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It is DEV's until its picture is made.
+  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It stands on a copy of OUTRUN's picture for now.
 
 ## 6. Flow and screens
 

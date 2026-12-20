@@ -1380,8 +1380,8 @@ K's decisions of 2026-12-02 and 2026-12-03: CANNONBALL in TOP SPEED's sixteen ca
 coupe, and the Aston Martin V8 Vantage of 1987, the X-Pack, in the XJ-S's place; OUTRUN's traffic on the racing line
 takes the M3 beside the 911 Turbo 3.3 of 1986. The M3 is the European car (the S14B23 without a catalytic converter,
 200 PS, the Getrag 265 five-speed, the 3.25 final), `BMW_M3_1987`; the V8 Vantage the X-Pack (410 bhp, the ZF
-five-speed, the 3.54 final, 255/50VR16), `ASTON_MARTIN_V8_VANTAGE_1987`. CANNONBALL in TOP SPEED is not in main and is
-not made in this stage; the V8 Vantage joins no series yet ([Arcade car
+five-speed, the 3.54 final, 255/50VR16), `ASTON_MARTIN_V8_VANTAGE_1987`. CANNONBALL was not made in this stage
+(Stage OS-2 made it, the V8 Vantage among its sixteen) ([Arcade car
 selections](chase-turbo-vehicles.md#bmw-m3-of-1987-sources-versus-authored), [Model
 solids](image-assets.md#model-solids)).
 
@@ -1429,9 +1429,11 @@ K's decisions of 2026-12-19: the game's own series are one series a way of playi
 courses may be roads of several originals ([Product](product.md#the-games-own-series)). OS-1a renamed RENDEZVOUS,
 GHOST RIDERS, CLUBMAN and SIDEWAYS (IDs `rendezvous`, `ghost-riders`, `clubman`, `sideways`; their pictures
 renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads and SIDEWAYS on POLE POSITION II's, and
-OS-1c made SUNDAY DRIVERS (DEV until its picture), and OS-1d took GHOST RIDERS' clock away (K, 2026-12-20). What remains is K's:
+OS-1c made SUNDAY DRIVERS, and OS-1d took GHOST RIDERS' clock away (K, 2026-12-20). OS-2 made CANNONBALL and offered
+CANNONBALL, SUNDAY DRIVERS and SIDEWAYS without DEV on provisional pictures (K, 2026-12-20). What remains is K's:
 
-- CANNONBALL (its sixteen cars are to be listed), the new series' pictures (K's).
+- The new series' own pictures: CANNONBALL's, SUNDAY DRIVERS' and SIDEWAYS' are copies of TURBO OUTRUN's, OUTRUN's
+  and CLUBMAN's.
 
 ## Stage RV — RENDEZVOUS
 

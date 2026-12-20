@@ -4,11 +4,11 @@
   "id": "sunday-drivers",
   "title": "SUNDAY DRIVERS",
   "description": "A Sunday drive in an everyday car, at an everyday pace, and every car on the road around you drifting in earnest, corner after corner. Nobody says why.",
-  "image": "arcade-tribute-outrun",
+  "image": "sunday-drivers",
   "music": {
     "title": "arcade-tribute-outrun"
   },
-  "dev": true,
+  "dev": false,
   "racingLines": "borrowed",
   "classes": [
     {
