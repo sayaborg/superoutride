@@ -1,17 +1,17 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "1418f2d119026d97bc4150be025bdb6fd66425ad377c2a8325ab14610f2e2956",
+  "courseBuildSha256": "ca58cdf8198f954b97c759e53d34203359cb53543b48fa68e06f4b00faf7431c",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
-      "initialSeconds": 77.11141784798906,
+      "initialSeconds": 76.91028092638943,
       "after": [
-        ["chicago-CP", [57.08855176105584]],
-        ["st-louis-CP", [72.04284698693425]],
-        ["memphis-CP", [66.04563958077892]]
+        ["chicago-CP", [57.14600841780624]],
+        ["st-louis-CP", [63.16009921540683]],
+        ["memphis-CP", [65.12783713781718]]
       ]
     }
   ]

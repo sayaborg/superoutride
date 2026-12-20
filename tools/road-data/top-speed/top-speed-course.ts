@@ -76,11 +76,11 @@ import {
 } from './top-speed-road-picture.js';
 import { assembleTopSpeedMain, assembleTopSpeedSub, assembleTopSpeedTiles } from './top-speed-rom.js';
 import {
-  mouthWindowName,
+  mouthFaceName,
   topSpeedBands,
   topSpeedBoards,
   topSpeedFlatBoards,
-  topSpeedMouthWindows,
+  topSpeedMouthFaces,
   waterColors,
   type MouthPair,
 } from './top-speed-boards.js';
@@ -107,7 +107,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 34;
+export const TOP_SPEED_CONVERSION_VERSION = 35;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -374,9 +374,12 @@ export function topSpeedCourses(set: RomSet) {
       })),
     };
   };
+  // A tunnel's mouths are its face's pieces alone ([Tunnels](../../../docs/original-road-data.md#tunnels)).
+  if (standingBeside.flat(2).some((t) => t.mouth))
+    throw contractUnmet("A tunnel's mouth stands beside a road not taken");
   const shownOf = (pick: (types: readonly number[]) => boolean) => [
     ...new Set(
-      [...placed.flat(), ...standingBeside.flat(2)]
+      [...placed.flat().filter((t) => !t.mouth), ...standingBeside.flat(2)]
         .map((t) => t.shown)
         .filter((i) => pick(topSpeedThing(sub, i).pieces.map((p) => p.type))),
     ),
@@ -399,7 +402,7 @@ export function topSpeedCourses(set: RomSet) {
       pixel,
     ).map((b) => [b.index, b]),
   );
-  for (const b of bands.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
+  for (const b of bands.values()) outputs.file(b.image.path, b.image.bytes);
   // Its cloud banks: each descriptor's four pieces of a fixed width a band across the road, its picture's ragged edges
   // kept, held over the road where the original holds its bottom as it first draws it at its full size.
   const bankBands = new Map(
@@ -416,11 +419,10 @@ export function topSpeedCourses(set: RomSet) {
       { ...b, held: topHeldHeight(main, sub, topSpeedThing(sub, b.index).curve, STANDING_CURVE) * pixel },
     ]),
   );
-  for (const b of bankBands.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
+  for (const b of bankBands.values()) outputs.file(b.image.path, b.image.bytes);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
-  // Its tunnels' mouths ([Tunnels](../../../docs/original-road-data.md#tunnels)): each record's left and right mouth
-  // placed together, their window the opening between them, as far apart as they stand; its tunnels' inside, its sky's
-  // color set 0.
+  // Its tunnels' mouths ([Tunnels](../../../docs/original-road-data.md#tunnels)): each record's left and right mouth one
+  // face, as far apart as they stand, its window its opening between them; its tunnels' inside, its sky's color set 0.
   const pixels = pixelLaterals(sub, STANDING_CURVE);
   const mouthsOf = placed.map((things) =>
     things.flatMap((left) => {
@@ -431,16 +433,16 @@ export function topSpeedCourses(set: RomSet) {
       return [{ record: left.record, ahead: left.ahead, lateral: (left.lateral + right.lateral) / 2, pair }];
     }),
   );
-  const windows = new Map(
-    topSpeedMouthWindows(
+  const faces = new Map(
+    topSpeedMouthFaces(
       main,
       sub,
       sprites,
-      [...new Map(mouthsOf.flat().map((m) => [mouthWindowName(m.pair), m.pair])).values()],
+      [...new Map(mouthsOf.flat().map((m) => [mouthFaceName(m.pair), m.pair])).values()],
       pixel,
-    ).map((w) => [w.name, w]),
+    ).map((f) => [f.name, f]),
   );
-  for (const w of windows.values()) outputs.file(w.image.path, w.image.bytes);
+  for (const f of faces.values()) outputs.file(f.image.path, f.image.bytes);
   const inside = topSpeedInsideColor(main);
   const walledBy = tunnelWalls(sub);
   const skies = new Set<string>();
@@ -575,24 +577,32 @@ export function topSpeedCourses(set: RomSet) {
         ? [{ image: board.name, palette: board.palette, lateral: 0, groundOffset: 0, body: body(board.colored) }]
         : [];
       const across = band
-        ? band.names.map((image, k) => ({
-            image,
-            palette: band.palette,
-            lateral: 0,
-            groundOffset: band.groundOffset + (k ? band.rise : 0),
-            body: null,
-          }))
+        ? [{ image: band.name, palette: band.palette, lateral: 0, groundOffset: band.groundOffset, body: null }]
         : [];
       return [...picture, ...across];
     };
-    const ownThings = placed[course]!.map((t) => {
-      const lateral = (t.lateral - P) * metresAcross;
-      return {
-        s: back + t.record * RECORD_METRES + t.ahead * POSITION_METRES,
-        lateral,
-        sprites: spritesOf(t.shown, (colored) => bodyOf(t.hit, lateral, metresAcross, colored, t.posts)),
-      };
-    });
+    const ownThings = [
+      ...placed[course]!.flatMap((t) => {
+        if (t.mouth) return [];
+        const lateral = (t.lateral - P) * metresAcross;
+        return [
+          {
+            s: back + t.record * RECORD_METRES + t.ahead * POSITION_METRES,
+            lateral,
+            sprites: spritesOf(t.shown, (colored) => bodyOf(t.hit, lateral, metresAcross, colored, t.posts)),
+          },
+        ];
+      }),
+      // Its tunnels' mouths, each its face at the middle between its two things, with no body.
+      ...mouthsOf[course]!.map((m) => {
+        const face = faces.get(mouthFaceName(m.pair))!;
+        return {
+          s: back + m.record * RECORD_METRES + m.ahead * POSITION_METRES,
+          lateral: (m.lateral - P) * metresAcross,
+          sprites: [{ image: face.name, palette: face.palette, lateral: 0, groundOffset: 0, body: null }],
+        };
+      }),
+    ].sort((a, b) => a.s - b.s);
     // Its ground patches, each where its record puts it out.
     const patchThings = spawned[course]!.map(picturedOf).flatMap((p) =>
       isFlat(p) ? [{ s: back + p.record * RECORD_METRES + p.ahead * POSITION_METRES, ...patchOf(p) }] : [],
@@ -605,13 +615,15 @@ export function topSpeedCourses(set: RomSet) {
             {
               s: back + p.record * RECORD_METRES + p.ahead * POSITION_METRES,
               lateral: (p.lateral - P) * metresAcross,
-              sprites: band.names.map((image, k) => ({
-                image,
-                palette: band.palette,
-                lateral: 0,
-                groundOffset: band.held + band.groundOffset + (k ? band.rise : 0),
-                body: null,
-              })),
+              sprites: [
+                {
+                  image: band.name,
+                  palette: band.palette,
+                  lateral: 0,
+                  groundOffset: band.held + band.groundOffset,
+                  body: null,
+                },
+              ],
             },
           ]
         : [];
@@ -781,7 +793,7 @@ export function topSpeedCourses(set: RomSet) {
       ...m,
       s: back + m.record * RECORD_METRES + m.ahead * POSITION_METRES,
       exit: walledBy(records[m.record]!.record)?.[0] === 0,
-      window: windows.get(mouthWindowName(m.pair))!,
+      face: faces.get(mouthFaceName(m.pair))!,
     }));
     const tunnelled = mouths.flatMap((entry, i) => {
       if (entry.exit) return [];
@@ -1154,7 +1166,7 @@ export function topSpeedCourses(set: RomSet) {
           ),
         });
         const windowOf = (mouth: (typeof mouths)[number]) => ({
-          image: mouth.window.name,
+          image: mouth.face.name,
           lateral: (mouth.lateral - P) * metresAcross,
           groundOffset: 0,
         });
@@ -1323,8 +1335,8 @@ export function topSpeedCourses(set: RomSet) {
       })),
       heights: { factor: round3(factor), departs: round3(departs), ...curveReport(laid.heights) },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
-      // Its tunnels, metres: each near mouth's and far mouth's knot, and their windows.
-      windows: tunnelled.map((t) => [round1(t.entry.s), round1(t.exit.s), t.entry.window.name, t.exit.window.name]),
+      // Its tunnels, metres: each near mouth's and far mouth's knot, and their faces.
+      windows: tunnelled.map((t) => [round1(t.entry.s), round1(t.exit.s), t.entry.face.name, t.exit.face.name]),
       ground: groundSides.left.map(([s, m]) => [round1(s), m]),
     };
   });
@@ -1378,9 +1390,10 @@ export function topSpeedCourses(set: RomSet) {
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
       skyStacked: skyBands.stacked,
-      // Its tunnels' inside: its color, its word and where its first is read; and its windows' pictures, pixels.
+      // Its tunnels' inside: its color, its word and where its first is read; and its mouths' faces, metres wide and
+      // texels high.
       inside: { color: inside.color, word: inside.word, read: `M 0x${inside.address.toString(16).toUpperCase()}` },
-      windows: [...windows.values()].map((w) => ({ name: w.name, width: w.width, height: w.height })),
+      faces: [...faces.values()].map((f) => ({ name: f.name, width: round3(f.width), height: f.height })),
       courses,
     },
   };

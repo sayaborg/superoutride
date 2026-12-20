@@ -830,8 +830,8 @@ one flat board that does not bend:
   point, for a floating picture too, its frame flat on the
   lying plane; the ground within its outline is drawn at half brightness, as the
   game draws it, once however many shadows overlap.
-- **Boards repeating sideways** (`extend`) repeat within their plane toward the side the game repeats them, every
-  `W / 40` m, and stop at the edge of the ground drawn at their station (the outer edge of its opaque colors, or the
+- **Boards continuing sideways** (`extend`) continue within their plane toward each side they name, their outermost
+  columns repeating, and stop at the edge of the ground drawn at their station (the outer edge of its opaque colors, or the
   display width where that cuts it). The picture itself is always drawn; each repetition folds as above.
 - **Ground.** The resolved Strips are drawn as they are, as cross sections along s; transparent ones are not drawn.
   The ground within the course limits is always drawn, and beyond them out to the display width, which the page sets.

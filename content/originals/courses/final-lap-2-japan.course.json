@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 70,
   "name": "JAPAN",
   "entry": "japan-1",
   "maxLaps": 4,
@@ -28530,24 +28530,6 @@
         {
           "kind": "sprite",
           "image": "finalap2-joined-1cee",
-          "palette": "p000",
-          "at": { "joint": "c69", "offset": -8.575845503 },
-          "lateral": 4.051087,
-          "groundOffset": 0,
-          "body": null
-        },
-        {
-          "kind": "sprite",
-          "image": "finalap2-1cee",
-          "palette": "p000",
-          "at": { "joint": "c69", "offset": -8.575845503 },
-          "lateral": 4.051087,
-          "groundOffset": 0,
-          "body": null
-        },
-        {
-          "kind": "sprite",
-          "image": "finalap2-1cee-mirrored",
           "palette": "p000",
           "at": { "joint": "c69", "offset": -8.575845503 },
           "lateral": 4.051087,

@@ -14,13 +14,13 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 
 ```text
 {
-  format: "superoutride.course-image", version: 9, name,
+  format: "superoutride.course-image", version: 10, name,
   width: W, height: H, anchorX, anchorY?,
   defaultPalette: "original",
   palettes: {original: {colors: [RGB555 integers]},
              alternate: {colors: [RGB555 integers]}},
   indices: [row-major indices],
-  extend?: "left" | "right",
+  extend?: {left?: N, right?: N},
   lies?: true,
   terrain?: true
 }
@@ -41,10 +41,12 @@ before drawing.
 
 An image carries no shadow: every image that stands casts the board shadow the game makes from its picture
 ([Board shadows](architecture.md#board-shadows)).
-`extend` is optional: it makes the image a board extending sideways, which repeats within its plane the way it names
-to the frame's edge ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. An
-image's mirror image (`-mirrored`) extends the other way. It is for looks alone: an extending image is never a solid
-object's ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
+`extend` is optional: it makes the image continue sideways (K, 2026-12-20). On each side it names, `left`, `right` or
+both, its outermost columns there, as many texels as it names (1 to `W`), repeat outward within its plane to the
+frame's edge, whether or not its own columns lie on the frame ([Architecture](architecture.md#sprites-and-painter));
+an image without it is drawn once. A band beyond a picture is its picture continuing by the band's columns (a board
+repeating whole names its width). The continuation is for looks alone: a solid image's body lies within its own
+columns ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
 `lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it
 lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)); it is for looks alone, a picture lying on the
 road no material. Neither does it cast a shadow. `terrain` is optional and only `true`: the image is the ground's own
@@ -558,7 +560,7 @@ A picture may be drawn flipped left to right about its anchor (`flip`), as a lat
 one; its shadow is cast from it as it is drawn. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
 reads the road on a reversed ruler, and two separate properties follow. First, as that ruler's consequence and no
 rule of a board's, every picture without its own image for each direction, standing or lying (a course image, a tire
-puff, an explosion, a strip lying on the road), is read flipped and extending sideways the other way (`mirrored`); a
+puff, an explosion, a strip lying on the road), is read flipped and so continuing sideways the other way (`mirrored`); a
 picture with an image for each direction, a vehicle's, is chosen by the direction rule above, its depth on the reversed
 ruler, so that a vehicle off to one side of a camera looking back shows that side's flank as it truly would, and the
 front of a vehicle is its own picture; a bike's bank is its yaw image's own, and so is a vehicle's shadow. Second, a standing board seen from behind shows its back at half brightness, its palettes

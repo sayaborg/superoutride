@@ -7,7 +7,7 @@ import { readCourseImage, SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image
 const picture = (width, height, opaque, slot = () => 1) =>
   readCourseImage({
     format: 'superoutride.course-image',
-    version: 9,
+    version: 10,
     name: 'fixture',
     width,
     height,

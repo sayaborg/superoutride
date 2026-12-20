@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 69,
+  "version": 70,
   "name": "MONACO",
   "entry": "continental-circus-monaco-1",
   "maxLaps": 1,
@@ -3057,15 +3057,6 @@
         },
         {
           "kind": "sprite",
-          "image": "contcirc-29c1e-band",
-          "palette": "p166",
-          "at": { "joint": "c20", "offset": 73.075324757 },
-          "lateral": -9.846826,
-          "groundOffset": 5.265278,
-          "body": null
-        },
-        {
-          "kind": "sprite",
           "image": "contcirc-29bfc",
           "palette": "p166",
           "at": { "joint": "c20", "offset": 73.075324757 },
@@ -3083,15 +3074,6 @@
           "body": [{ "across": 4.925, "width": 9.85, "movable": null }]
         },
         {
-          "kind": "sprite",
-          "image": "contcirc-29c44-band",
-          "palette": "p166",
-          "at": { "joint": "c20", "offset": 73.075324757 },
-          "lateral": 7.38512,
-          "groundOffset": 0,
-          "body": null
-        },
-        {
           "kind": "repeat",
           "every": 23.126566,
           "count": 6,
@@ -3179,102 +3161,6 @@
             {
               "kind": "sprite",
               "image": "contcirc-29c98",
-              "palette": "p166",
-              "at": { "joint": "end", "offset": -176.270690693 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126566,
-          "count": 6,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "c20", "offset": 97.126954757 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126567,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "c20", "offset": 235.886353757 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126567,
-          "count": 6,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "c20", "offset": 328.392619757 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126566,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "end", "offset": -361.283222693 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126567,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
-              "palette": "p166",
-              "at": { "joint": "end", "offset": -268.776956693 },
-              "lateral": -9.846826,
-              "groundOffset": 5.265278,
-              "body": null
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 23.126567,
-          "count": 6,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "contcirc-29c98-band",
               "palette": "p166",
               "at": { "joint": "end", "offset": -176.270690693 },
               "lateral": -9.846826,
@@ -3824,15 +3710,6 @@
         {
           "kind": "sprite",
           "image": "contcirc-zone-8003",
-          "palette": "p167",
-          "at": { "joint": "end", "offset": -65.267795693 },
-          "lateral": 7.38512,
-          "groundOffset": 0,
-          "body": null
-        },
-        {
-          "kind": "sprite",
-          "image": "contcirc-zone-8003-band",
           "palette": "p167",
           "at": { "joint": "end", "offset": -65.267795693 },
           "lateral": 7.38512,

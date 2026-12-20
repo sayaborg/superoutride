@@ -36,16 +36,12 @@ export const objectName = (kind: number) => `finalap2-${String(kind).padStart(3,
 const channels = (c: number): Color => [(c >> 10) & 31, (c >> 5) & 31, c & 31];
 
 /**
- * The underpass's images: its sprites over its bank one thing of several pieces, named by its first drawn piece, the
- * bank the slave's 0x1CEE lays; the bank's band beyond its edges, by the same routine, its left one mirrored.
+ * The underpass's image: its sprites over its bank one thing of several pieces, named by its first drawn piece, the
+ * bank the slave's 0x1CEE lays.
  */
-export const UNDERPASS_NAMES = {
-  joined: 'finalap2-joined-1cee',
-  band: 'finalap2-1cee',
-  mirrored: 'finalap2-1cee-mirrored',
-} as const;
+export const UNDERPASS_NAME = 'finalap2-joined-1cee';
 
-/** How far the underpass's band boards reach beside its sprites, pixels: a tile's columns times 16. */
+/** How far the underpass's bank's band continues beside its sprites, a step, pixels: a tile's columns times 16. */
 const BAND_BESIDE = 16 * 8;
 
 /**
@@ -135,12 +131,11 @@ export function finalLap2Boards(p: FinalLap2, kinds: readonly number[], pixel: n
 }
 
 /**
- * Course `c`'s underpass's boards (`UNDERPASS_NAMES`), a source pixel `pixel` metres across: its sprites as 0x299A
- * lays them over its bank (`underpassGround`) one picture, and the bank's band beyond the sprites' edges a board
- * extending sideways each way, the left one mirrored, all three laid on one texel grid by chosen lines and cut apart
- * at the sprites' edges, so that their rows agree and the bands' columns meet the picture's edges. Each band's anchor is
- * the picture's base point, outside the band (`anchorX`), and its bottom row the picture's. With the picture's colored
- * width and reach (metres), its colors, and its bank's heights.
+ * Course `c`'s underpass's face (`UNDERPASS_NAME`), a source pixel `pixel` metres across: its sprites as 0x299A lays
+ * them over its bank (`underpassGround`) one picture, continuing both ways (`extend`) by the bank's band beyond the
+ * sprites' edges, a step of it each side, the left one mirrored, laid on one texel grid by chosen lines
+ * (`bandBoards`), its base point the sprites'. With the sprites' colored width and reach (metres), its colors, and its
+ * bank's heights.
  */
 export function underpassBoards(p: FinalLap2, c: number, pixel: number) {
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
@@ -148,13 +143,13 @@ export function underpassBoards(p: FinalLap2, c: number, pixel: number) {
   const width = SPRITE_SIZE * layout.tiles[0]!.length;
   const height = SPRITE_SIZE * layout.tiles.length;
   const { rgb, bank } = underpassGround(p, c, width, height, BAND_BESIDE);
-  const { source, colors, distinct, replaced } = objectPicture(p, layout, UNDERPASS_NAMES.joined, {
+  const { source, colors, distinct, replaced } = objectPicture(p, layout, UNDERPASS_NAME, {
     rgb,
     beside: BAND_BESIDE,
   });
   const parts = { body: source.pixels, base: source.height - 1 - layout.y };
-  const { picture: master, bands } = bandBoards(
-    { picture: UNDERPASS_NAMES.joined, band: UNDERPASS_NAMES.band, mirrored: UNDERPASS_NAMES.mirrored },
+  const { image: master, pictureWidth } = bandBoards(
+    UNDERPASS_NAME,
     source,
     parts,
     [BAND_BESIDE, BAND_BESIDE + width],
@@ -168,18 +163,13 @@ export function underpassBoards(p: FinalLap2, c: number, pixel: number) {
     pixels: source.pixels.filter((_, i) => i % source.width >= BAND_BESIDE && i % source.width < BAND_BESIDE + width),
   };
   return {
-    name: UNDERPASS_NAMES.joined,
+    name: UNDERPASS_NAME,
     colored: coloredColumns(sprites.pixels, width) * pixel,
     reach: reach(sprites, layout.x, pixel),
-    width: master.width / SPRITE_SOURCE_TEXELS_PER_METER,
+    width: pictureWidth / SPRITE_SOURCE_TEXELS_PER_METER,
     distinct,
     replaced,
     image: courseImageFile(master),
-    bands: bands.map((b) => ({
-      name: b.name,
-      width: b.width / SPRITE_SOURCE_TEXELS_PER_METER,
-      image: courseImageFile(b),
-    })),
     layout,
     bank: { band: bank.bandHeight, window: bank.windowHeight + 8 },
     /** The picture's pixels and base point, for the passage's steps. */

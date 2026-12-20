@@ -58,7 +58,7 @@ import { joinedChanges } from '../shared/color-stretches.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 30;
+export const FINAL_LAP_2_CONVERSION_VERSION = 31;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -338,8 +338,7 @@ export function finalLap2Courses(set: RomSet) {
   if (underpassCourses.length > 1) throw contractUnmet('More than one course has an underpass, its pictures one');
   const underpassBoard =
     underpassCourses.length > 0 ? underpassBoards(p, underpassCourses[0]!, pixel.object) : undefined;
-  if (underpassBoard)
-    for (const { image } of [underpassBoard, ...underpassBoard.bands]) outputs.file(image.path, image.bytes);
+  if (underpassBoard) outputs.file(underpassBoard.image.path, underpassBoard.image.bytes);
   const reachUnits = underpassReach(p);
   const carLimits = limitsReader(p);
   const opening = underpassOpening(p) * lateral;
@@ -423,15 +422,9 @@ export function finalLap2Courses(set: RomSet) {
           body: half === null ? null : Math.min(2 * half * lateral, board.colored),
         };
       }),
-      ...placed.flatMap(({ o, s }) =>
-        [underpassBoard!, ...underpassBoard!.bands].map((board) => ({
-          s,
-          lateral: o.x * lateral,
-          image: board.name,
-          palette: paletteName(0),
-          body: null,
-        })),
-      ),
+      ...placed.flatMap(({ o, s }) => [
+        { s, lateral: o.x * lateral, image: underpassBoard!.name, palette: paletteName(0), body: null },
+      ]),
     ];
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
     const front = finalLap2Front(p, c);
@@ -601,7 +594,6 @@ export function finalLap2Courses(set: RomSet) {
         walls: walls.map((w) => ({ face: round3(w.face), outer: round3(w.outer), width: round3(w.width) })),
         // Its bank's band and window, pixels high, and its band's boards.
         bank: underpassBoard.bank,
-        bands: underpassBoard.bands.map((b) => ({ name: b.name, width: round3(b.width) })),
       },
       boards: boards.map((b) => ({
         name: b.name,

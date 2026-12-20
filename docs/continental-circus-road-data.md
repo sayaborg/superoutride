@@ -451,14 +451,14 @@ outward, all on one grid (`continentalCircusBands`, `bandBoards`), its base poin
 things](#its-things)), at its station on the lap as laid. A board stands where its bottom edge meets the ground,
 else lies at that edge's height as the program holds it, below the ground where it reaches there, its part below standing
 at its depth so that the nearer road hides it, as the original draws the road over a side face of flag bit 15 (S
-0x6D6A). Its images are `contcirc-<address>`, `-band` and, for a band on both sides, `-band-mirrored`.
+0x6D6A). Each is one image, `contcirc-<address>`, continuing outward on its sides.
 
 - **Side faces** (type 0, S 0x6CE0: three columns 0x80 pixels apart on the screen, at their full width and their height
   scaled, from their lateral outward, on the left 0x180 further left) are looping strips as they are (K, 2026-11-06):
   its picture its three columns from its lateral outward, its band beyond its outer edge alone, its outer column
   unmirrored. A side face hits as a thing (S 0x2B4A), so its picture has its body, its hit within its colored columns
-  ([Chosen lines](original-road-data.md#chosen-lines)), where its car can reach it (the rule's bands have no body, and a
-  board extending sideways may carry none).
+  ([Chosen lines](original-road-data.md#chosen-lines)), where its car can reach it, within its own columns (its band
+  beyond them, its continuation, has none).
 - **A zone's side face.** For a zone of the kind its `cmpi.w` names, 0x8003 (S 0x2F28), the zone task (S 0x2E3C) draws a
   side face (S 0x6CE0) of its own sprite, palette line, lateral and height (S 0x2F3E to 0x2F78), with no flags and no
   hit, at the distance of its zone's end from the car, held at most a record's reach, and 0x3E8 positions nearer where
@@ -547,7 +547,7 @@ starts and ends) and its zones' side pieces. It has no sky changes: each course'
 `continental-circus-course` writes the eight courses to `content/originals/courses/` (`continental-circus-brazil` to
 `continental-circus-japan`) and their skies (`continental-circus-<course>-sky`) to
 `content/originals/images/`, with its things' pictures (`contcirc-<address>`, `contcirc-joined-<address>`) and its
-bands' (`-band`, `-band-mirrored`, `contcirc-zone-8003`) (its conversion's version 8).
+bands' (`contcirc-zone-8003` among them) (its conversion's version 22).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its stripes' phase the race's first lap's ([Its courses
 laid](#its-courses-laid)); the rain's and the lightning's colors not drawn, on its road ([Its road's

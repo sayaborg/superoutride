@@ -1,29 +1,29 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "b047d4e5a99a26daf53b9195063fc7bbc5d8c6f284480c9c627e023190c4ae13",
+  "courseBuildSha256": "9e2d2f6af79c36e912dd042aa18f8afe0762466efb5cad1bdc185657296c3d88",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "db19de98c79096124d79c1bae2f36337c4b92f13f1b0dec476e4acf0c5ce83a7",
-      "initialSeconds": 98.1349981556446,
+      "initialSeconds": 97.93786649584355,
       "after": [
-        ["DEVIL'S CANYON-CP", [92.79223795556699]],
-        ["CLOUDY MOUNTAIN-CP", [105.7889207456198]],
-        ["SEASIDE TOWN-CP", [88.27179704992443]],
-        ["LAKESIDE-CP", [67.50045721885095]]
+        ["DEVIL'S CANYON-CP", [92.31249630629704]],
+        ["CLOUDY MOUNTAIN-CP", [104.56475681571865]],
+        ["SEASIDE TOWN-CP", [88.30728755672573]],
+        ["LAKESIDE-CP", [67.47302738616048]]
       ]
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
-      "initialSeconds": 121.01276652147006,
+      "initialSeconds": 120.94028241393755,
       "after": [
-        ["DEVIL'S CANYON-CP", [102.96191583939115]],
-        ["CLOUDY MOUNTAIN-CP", [124.03629470740145]],
-        ["SEASIDE TOWN-CP", [104.21652602392675]],
-        ["LAKESIDE-CP", [85.43458854522953]]
+        ["DEVIL'S CANYON-CP", [102.99742212502437]],
+        ["CLOUDY MOUNTAIN-CP", [123.0923973171779]],
+        ["SEASIDE TOWN-CP", [104.00596313753937]],
+        ["LAKESIDE-CP", [85.41003017721533]]
       ]
     },
     {
@@ -40,12 +40,12 @@
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
-      "initialSeconds": 135.79706633405343,
+      "initialSeconds": 135.74905536103148,
       "after": [
-        ["DEVIL'S CANYON-CP", [115.82661241667032]],
-        ["CLOUDY MOUNTAIN-CP", [133.17088912247357]],
-        ["SEASIDE TOWN-CP", [116.44116702252921]],
-        ["LAKESIDE-CP", [95.0537535511695]]
+        ["DEVIL'S CANYON-CP", [115.82454278378975]],
+        ["CLOUDY MOUNTAIN-CP", [133.17094395213553]],
+        ["SEASIDE TOWN-CP", [116.44119295612046]],
+        ["LAKESIDE-CP", [95.01868297227259]]
       ]
     }
   ]

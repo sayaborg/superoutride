@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course-image",
-  "version": 9,
+  "version": 10,
   "name": "topspeed-160-right-water",
   "width": 121,
   "height": 121,
@@ -389,5 +389,5 @@
     1, 1, 1, 4, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 1, 1, 2, 2,
     2, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
   ],
-  "extend": "right"
+  "extend": { "right": 121 }
 }

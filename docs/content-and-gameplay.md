@@ -171,8 +171,8 @@ format version 69). A movable object weighs `MOVABLE_DENSITY`, 1.5
 kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
 what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
-`/body/<i>/width` and `/body/<i>/across`) and a body on a board extending sideways
-(`invalid_placement` at `/body`);
+`/body/<i>/width` and `/body/<i>/across`): a board continuing sideways is solid within its own columns alone, its
+continuation for looks;
 the appearance compiler requires a movable body's image to cast a shadow (to stand: neither lying nor the ground's
 shape) and to stand on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
 cast the shadow ([Shadows](architecture.md#shadows)).
@@ -198,9 +198,9 @@ Section `environments` is an array at the same level as `strips` and `sprites`, 
 Section has a compiled appearance. The environment list must begin at s=0.
 An environment element is `{at,name,background,window,transition}` or a `repeat`. Its background is
 `{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, or `{color}`, one RGB555 color
-over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, a sprite
-image standing across the road at its knot ([Tunnels](#tunnels)); one that extends sideways or lies on the ground is
-`invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
+over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, naming a
+face, an image standing across the road at its knot, whose opening it is ([Tunnels](#tunnels)); a face that lies on
+the ground, or whose opening at its base point is not closed left, right and above, is `invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
 one in force, 0 at once ([Image assets](image-assets.md#background-transitions)); an environment with a window
 changes at once (`invalid_appearance`). Sprite, background, window and weather references are a Section's only
 relation to images: an
@@ -254,8 +254,13 @@ apply independently; limits reject rather than truncate.
 
 An environment may have a window (K, 2026-12-04). Seen from before its knot, the environment and all beyond it (its
 background, road and pictures) show only through its window; outside the window shows the background of the
-environment before the knot. A window's picture stands across the road at the knot, at its lateral and height above
-the road, and its colored texels are its opening; its colors are not drawn. It has no body.
+environment before the knot. A window is its face's opening (K, 2026-12-20): its face is one image standing across the
+road at the knot, at its lateral and height above the road, a tunnel's mouth going on without end to both sides
+(`extend`); its opening is the face's clear texels joined to its base point's texel on the ground, side to side and
+up, that row and those above it, which its colored texels must close left, right and above. The opening is read once
+from the face at load (`faceOpening`); the window only decides what shows through it. The face is drawn as a sprite of
+its Section, placed at the knot as any other, with the body its placement gives it. A window's `image` names its face
+(course format version 70).
 
 A tunnel is two environments with windows:
 
@@ -264,7 +269,7 @@ A tunnel is two environments with windows:
 
 From outside, the inside's color and what lies within show through the entrance's opening, and through a short
 tunnel the exit's opening beyond them. From inside, the frame is the inside's color but for what the exit's opening
-shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths, walls and lights are
+shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths' faces, walls and lights are
 ordinary sprites, and Strips color the road; material declarations supply physical support independently, and a
 tunnel's pictures add no wall collision. An environment without a window is selected at the point the camera follows
 and changes over its `transition`, as before ([Architecture](architecture.md#ground-and-background)).

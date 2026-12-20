@@ -1,6 +1,6 @@
 import type { CompiledCoursePosition } from './course-geometry.js';
 import type { TilePicture } from '../image/tile-picture.js';
-import type { CourseImage } from '../image/sprite.js';
+import type { CourseImage, SpriteAsset } from '../image/sprite.js';
 import type { CompiledBoundary } from './course-boundaries.js';
 import type { StripGround } from './strip-ground.js';
 import type { CourseWeather } from './course-weather.js';
@@ -46,11 +46,11 @@ export interface CourseAppearance {
     readonly name: string;
     readonly background: CourseBackground;
     /**
-     * Its window at its knot ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): its picture, whose colored
-     * texels are the opening, at its lateral and height above the road; null for none.
+     * Its window at its knot ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): its face's opening as a picture
+     * (`openingPicture`), whose colored texels are the opening, at its lateral and height above the road; null for none.
      */
     readonly window: {
-      readonly instance: CourseSpriteResource;
+      readonly opening: SpriteAsset;
       readonly l: number;
       readonly groundOffset: number;
     } | null;

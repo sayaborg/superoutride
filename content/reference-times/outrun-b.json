@@ -1,29 +1,29 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "1740c7bf1dd8e8beecc07e9960b49d215e65ab4e0ef5da1e6de9325b8ee9a3bb",
+  "courseBuildSha256": "8d1af8de4cf6ff4ae691d115456a412f4f23abbe883a6651d173d0ac648fd9cf",
   "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "db19de98c79096124d79c1bae2f36337c4b92f13f1b0dec476e4acf0c5ce83a7",
-      "initialSeconds": 98.01236797161164,
+      "initialSeconds": 97.76966955326573,
       "after": [
-        ["DEVIL'S CANYON-CP", [93.09489384594244]],
-        ["ALPS-CP", [89.67456842814866]],
-        ["OLD CAPITAL-CP", [89.57580773343011]],
-        ["DEATH VALLEY-CP", [76.30378811933531]]
+        ["DEVIL'S CANYON-CP", [101.07620375637798]],
+        ["ALPS-CP", [88.82204385436273]],
+        ["OLD CAPITAL-CP", [89.67010904748133]],
+        ["DEATH VALLEY-CP", [77.36114781051617]]
       ]
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
-      "initialSeconds": 121.01503890191725,
+      "initialSeconds": 120.92508113588299,
       "after": [
-        ["DEVIL'S CANYON-CP", [103.05761880093843]],
-        ["ALPS-CP", [106.408243523191]],
-        ["OLD CAPITAL-CP", [104.65602955298408]],
-        ["DEATH VALLEY-CP", [83.07149181584998]]
+        ["DEVIL'S CANYON-CP", [103.0655953480041]],
+        ["ALPS-CP", [106.441439536876]],
+        ["OLD CAPITAL-CP", [104.65618345772782]],
+        ["DEATH VALLEY-CP", [83.07029347507427]]
       ]
     },
     {
@@ -40,12 +40,12 @@
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
-      "initialSeconds": 135.45493186633573,
+      "initialSeconds": 135.4278057141069,
       "after": [
-        ["DEVIL'S CANYON-CP", [115.88902437380526]],
-        ["ALPS-CP", [119.90425716807619]],
-        ["OLD CAPITAL-CP", [117.84324148490577]],
-        ["DEATH VALLEY-CP", [93.5690492698779]]
+        ["DEVIL'S CANYON-CP", [115.88379764047488]],
+        ["ALPS-CP", [119.93739954852776]],
+        ["OLD CAPITAL-CP", [117.84078864044022]],
+        ["DEATH VALLEY-CP", [93.56696360944937]]
       ]
     }
   ]

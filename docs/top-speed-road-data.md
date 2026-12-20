@@ -142,9 +142,12 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   things of the branch not taken stand beside it ([Beside a road not taken](#its-things)).
 - **Its tunnels.** A tunnel is two knots with windows ([Tunnels](original-road-data.md#tunnels)): its near mouth (its
   record's parameter below 0x48, its walls its second half) and the far mouth after it (0x48 to 0x4F, its walls its
-  first half), each a left and a right thing placed once ([Where it stands](#its-things)). A mouth's window is the
-  opening of its left and right descriptors' pieces laid as one, the right's point as many pixels right of the left's
-  as they stand apart (`topSpeedMouthWindows`, `topspeed-<left>-<right>-<pixels apart>-window`), at the middle between
+  first half), each a left and a right thing placed once ([Where it stands](#its-things)). Its mouth is one face
+  across the road ([Tunnels](original-road-data.md#tunnels)): its left and right descriptors' pieces laid as one, the
+  right's point as many pixels right of the left's as they stand apart, its fixed-width pieces (type 1) its walls
+  continued outward and its pieces across the view (type 5) its ceiling across all of it, cut to the opening and one
+  type 1 width each side and continuing both ways by it (`topSpeedMouthFaces`, `topspeed-<left>-<right>-<pixels
+apart>`), placed once at the middle between
   them. The inside's color is the sky's color set 0, to which the sub program's flags turn the sky's lines in a tunnel
   (M 0x85F8 to 0x864A): every pen of its band lines black, 0 (M 0xB9BC0, `topSpeedInsideColor`). Course A's tunnels lie
   at 8,650.6 to 8,773.5 m, 9,068.3 to 9,314.1, 9,780.9 to 10,124.9, 15,972.7 to 16,071.0, 17,348.7 to 17,447.0 and
@@ -354,7 +357,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     rows alone shrinking, its bottom row on the ground. Each is its picture (K, 2026-12-11): its descriptor's pieces
     laid at their full size as one picture (`topSpeedFlatBoards`, `topspeed-<index>-right` or `-left`), a piece
     3.0 m wide (the flat things' full size), standing on its bottom edge at its inner edge, its point, with no body,
-    and repeating outward as a board extending sideways (`extend`: right of P right, left of P left), placed where its
+    and continuing outward by its outermost piece (`extend`: right of P right, left of P left), placed where its
     record puts it out. Near, it is as wide as the original's; far, it reaches on outward where the original's
     picture ends at its 128 pixels: a replacement that cannot be avoided, as a picture of this game narrows with its
     distance. The ground beneath it keeps its color and the ground's material: a picture lays none of its own
@@ -383,8 +386,9 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   fixed width (type 1: its wall continued outward, a negative offset its pixels and any other its step of 0, 0x80,
   0x100 or 0x180 pixels, S 0x16A30 to 0x16A44) are drawn once in its picture at their full size, as a tunnel's mouth is
   ([Strips](original-road-data.md#strips)); its pieces across the view (type 5, at screen columns 0, 112 and 240: a
-  tunnel's ceiling above its right mouth) are a band across the road at its lateral, floating at their height, its
-  last piece's columns extended outward each way (`topSpeedBands`, `topspeed-<index>-across`). A descriptor with no
+  tunnel's ceiling above its right mouth, which is its mouth's face's) are a band across the road at its lateral,
+  floating at their height, continuing outward each way by its last piece's columns (`topSpeedBands`,
+  `topspeed-<index>-across`). A descriptor with no
   piece places no picture: a gate's right half, which holds its right post's hit alone ([Its hit](#its-things)). The
   GOAL gate stands where the original stands it (K, 2026-11-10): 0x1000 positions (12.3 m) past the goal, on the
   first record [past it](#top-speeds-courses), its point 5.40 m left of P, its picture reaching from 7.51 m left of P
@@ -479,8 +483,8 @@ Its sky changes and tunnels are its records' own bytes; it has a table of every 
 `top-speed-course` writes the eight courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d` and
 their REJOINED, [TOP SPEED REJOINED](#top-speed-rejoined)), their
 27 skies (`top-speed-sky-<horizon>-<clouds>-<set>`), their things' pictures and bands (`topspeed-<index>`,
-`topspeed-<index>-across`) and their mouths' 10 windows to `content/originals/images/` (`top-speed-course`; its
-conversion's version 23).
+`topspeed-<index>-across`) and their mouths' faces to `content/originals/images/` (`top-speed-course`; its
+conversion's version 35).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m
 (0x260) into its first section ([The start](#its-course-tables)); its plan by the turn the instructions give, its
