@@ -45,7 +45,7 @@ export interface KnockedObjectObservation {
   readonly mirrored: boolean;
   /**
    * A broken piece's turn, radians, from facing the way it was pushed from (its face upright) about the level axis
-   * across the push: forward over its top; π / 2 lying face up once landed; null for a point thrown whole.
+   * across the push: forward over its top; π / 2 lying face up once landed; null for an object started, whole.
    */
   readonly turn: number | null;
 }
@@ -80,11 +80,8 @@ interface KnockedObject {
  * A roadside object's identity: its Section and its index among the Section's objects. Every occurrence of a Section
  * holds the same objects, so a Section met again meets, and shows knocked, the same ones.
  */
-/**
- * How fast a knocked object's pieces part, as a share of its speed for each of its sizes (the square root of its face)
- * a piece's centre lies from its centre.
- */
-export const PIECE_SPREAD = 0.5;
+/** How high over its foot a vehicle hits a movable object, metres: a bumper's height. */
+export const HIT_HEIGHT = 0.5;
 
 /** A knocked object's air: none catches it, and gravity alone pulls it. */
 const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GRAVITY });
@@ -140,7 +137,7 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
  * pushed it is knocked: it receives the opposite horizontal force and an upward force of that force times
  * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, each from its
- * place in it at that velocity, parting from the others (`PIECE_SPREAD`) with their momenta summing to it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
+ * place in it, the object turning as one body hit `HIT_HEIGHT` over its foot and each piece moving with it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
  * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
@@ -257,14 +254,16 @@ export function createRoadsideObjects(options: {
     const speedL = ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass;
     const speedY = (push * Math.tan(launchRadians) * step) / mass;
     knocked.add(objectKey(occurrence.section, index));
-    // Its pieces fly from their places in it, each at that velocity and away from its centre in proportion to its
-    // centre's distance from the object's, so that their momenta sum to the object's (`PIECE_SPREAD`).
+    // Hit `HIT_HEIGHT` over its foot, the object turns as one body about the level axis across the push: the push's
+    // moment about its centre over its moment of inertia, a plate's `m H² / 12` for its height H, forward over its top
+    // where it is hit above its centre. Its pieces fly from their places in it at its velocity and its turn's at their
+    // centres, ω × r, so that their momenta, each its share of the mass, sum to the object's (its centre's is 0).
     const y = footOf(occurrence, index);
-    const spread =
-      (PIECE_SPREAD * Math.hypot(speedS, speedL, speedY)) / Math.sqrt(source.width * (source.top - source.bottom));
-    // Each broken piece turns as a plate about the level axis across the push: the push's moment about its centre
-    // over its moment of inertia, `m L² / 12` for its length L, so a piece above the object's centre turns forward.
     const level = Math.hypot(speedS, speedL);
+    const height = source.top - source.bottom;
+    const spin = level > 0 ? (12 * (HIT_HEIGHT - movable.centreHeight) * level) / (height * height) : 0;
+    const [alongS, alongL] = level > 0 ? [speedS / level, speedL / level] : [0, 0];
+    const plate = movable.near === null;
     pieces.forEach((piece, k) => {
       observations.push({
         section: occurrence.section,
@@ -275,16 +274,16 @@ export function createRoadsideObjects(options: {
         s: object.s,
         l: object.l + piece.across,
         y: y + piece.up,
-        speedS,
-        speedL: speedL + spread * piece.centreAcross,
-        speedY: speedY + spread * piece.centreUp,
+        speedS: speedS + spin * alongS * piece.centreUp,
+        speedL: speedL + spin * alongL * piece.centreUp,
+        speedY: speedY - spin * alongL * piece.centreAcross,
         at: null,
         carried: null,
         started: null,
         between: null,
         mirrored: false,
-        turn: piece.height > 0 ? 0 : null,
-        spin: piece.height > 0 ? (12 * piece.centreUp * level) / (piece.height * piece.height) : 0,
+        turn: plate ? 0 : null,
+        spin: plate ? spin : 0,
       });
     });
   };

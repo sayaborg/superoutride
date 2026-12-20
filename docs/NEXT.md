@@ -534,8 +534,9 @@ does. The rules are not to grow.
   density (`MOVABLE_DENSITY`, 1.5 kg/m²); `movable` is `{launchDegrees, near}`, course format version 69; BIG RUN's six
   pieces' pictures are gone, and a walker walks as its own picture, mirrored while it walks back.
 - MO-5b, done: each piece a plate a texel thick (its edge its darkest colour, its back its face upside down), seen at 8
-  baked steps from face to back, turning forward over its top as it flies by its centre's place (`12 · centreUp · v /
-L²`), lying face up once landed; the view picks the step by its turn less the camera's elevation (K, 2026-12-19).
+  baked steps from face to back; the object turns as one body hit a bumper's height (0.5 m) over its foot (`12 · (0.5 −
+c) · v / H²`), each piece moving with it (`PIECE_SPREAD` is gone), lying face up once landed; the view picks the
+  step by its turn less the camera's elevation (K, 2026-12-19).
 - The cars parked are left for CISCO HEAT's series (K, 2026-12-17); how they are placed is not designed.
 
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's

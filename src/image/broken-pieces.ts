@@ -25,7 +25,7 @@ export const pieceCount = (texels: number) =>
  * One piece: its picture (its own texels in its bounding box, in the picture's palettes, standing on its bottom edge
  * at the middle of its columns, casting its shadow as a board does), its share of the picture's opaque texels, where
  * its base point lies from the picture's (`across` right and `up`, metres) and where its centre (its texels' mean)
- * lies from the picture's centre (`centreAcross`, `centreUp`, metres), and its height (metres).
+ * lies from the picture's centre (`centreAcross`, `centreUp`, metres).
  */
 export interface BrokenPiece {
   readonly picture: CourseImage;
@@ -34,11 +34,27 @@ export interface BrokenPiece {
   readonly up: number;
   readonly centreAcross: number;
   readonly centreUp: number;
-  /** Its picture's height, metres: the plate's length about the axis it turns on. */
-  readonly height: number;
 }
 
 const cut = new WeakMap<CourseImage, readonly BrokenPiece[]>();
+
+const centres = new WeakMap<CourseImage, number>();
+
+/** How high the centre of `image` (its opaque texels' mean) lies over its base point, metres. */
+export function centreHeight(image: CourseImage): number {
+  let up = centres.get(image);
+  if (up === undefined) {
+    const { pattern } = image.levels[0]!;
+    let [sum, count] = [0, 0];
+    for (let y = 0; y < image.height; y++)
+      for (let i = pattern.firstRun(y); i < pattern.firstRun(y + 1); i++) {
+        const n = pattern.runEnd(i) - pattern.runStart(i);
+        [sum, count] = [sum + n * y, count + n];
+      }
+    centres.set(image, (up = count ? (image.anchorY - sum / count) / SPRITE_SOURCE_TEXELS_PER_METER : 0));
+  }
+  return up;
+}
 
 /** The pieces `image` breaks into, cut once for each image. */
 export function brokenPieces(image: CourseImage): readonly BrokenPiece[] {
@@ -151,7 +167,6 @@ function cutPieces(image: CourseImage): readonly BrokenPiece[] {
         up: (base.anchorY - (top + h - 0.5)) * metre,
         centreAcross: (sumX / mine.length - meanX) * metre,
         centreUp: (meanY - sumY / mine.length) * metre,
-        height: h * metre,
       });
     }),
   );
