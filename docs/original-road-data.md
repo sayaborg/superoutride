@@ -1155,7 +1155,9 @@ moves its edges so). Each lane's width goes straight from one value to the other
 the edge crosses it, straight between its points ([A lateral changed straight between
 points](#a-lateral-changed-straight-between-points)), and a Section writes each lane's width at its points as well as
 at its own stations (`withLanePoints`). A change the original makes at once (at its forks and merges) is a jump, which
-lies at a Section's cut, each lane's width there starting a new line, or the conversion stops.
+lies at a Section's cut, each lane's width there starting a new line, or the conversion stops. A stretch whose second
+half is its first seen in a mirror (TOP SPEED REJOINED's stages, [TOP SPEED REJOINED](top-speed-road-data.md#top-speed-rejoined))
+holds no change in that half: each edge there stands where it stood as far from the stretch's start.
 
 ### The ground beside the road
 

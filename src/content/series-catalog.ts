@@ -70,7 +70,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 29;
+export const SERIES_DOCUMENT_VERSION = 30;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -148,21 +148,17 @@ export interface EntryMessage {
 
 /**
  * Where an entry appears on the road (K, 2026-12-07): once the player passes position `at` of Section `section` in the
- * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it; or,
- * with a `road` (K, 2026-12-20), on that road coming in's picture, which it comes in along to lane `lane` of the
- * picture's Section.
+ * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it.
  */
 export interface RoadAppearance {
   /** The Section's ID. */
   readonly section: string;
   /** Metres into the Section: the point the player passes. */
   readonly at: number;
-  /** The ID of a lane of the Section, or of the road's picture's Section. */
+  /** The ID of a lane of the Section. */
   readonly lane: string;
   /** Metres from the player along the road, ahead positive and behind negative; never 0. */
   readonly offset: number;
-  /** A road coming in's picture, the prefix of its boundaries' IDs (`joining-<n>`); null for none. */
-  readonly road: string | null;
 }
 
 /**
@@ -663,7 +659,7 @@ function readEntries(
         `${at}/stages`,
         'An entry appearing on the road names its stages',
       );
-      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset', 'road']);
+      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
       const offset = readNumber(appears.offset, `${at}/appears/offset`);
       requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
       return Object.freeze({
@@ -676,7 +672,6 @@ function readEntries(
           at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
           lane: readString(appears.lane, `${at}/appears/lane`),
           offset,
-          road: appears.road === null ? null : readString(appears.road, `${at}/appears/road`),
         }),
         messages,
       });
@@ -980,12 +975,11 @@ export function admitSeriesClass(
       );
     });
     // An entry appearing on the road appears in a Section the run reaches in the entry's first stage, on a lane of that
-    // Section, its point short of the stage's next race gate; one on a road coming in, on a lane of its picture's
-    // Section, which the run reaches in that stage.
+    // Section, its point short of the stage's next race gate.
     settings.entries.forEach((entry, i) => {
       if (!entry.appears) return;
       const at = `${field}/entries/${i}/appears`;
-      const { section, lane, road } = entry.appears;
+      const { section, lane } = entry.appears;
       const place = places.find((p) => p.section.id === section);
       requireAdmission(
         place !== undefined,
@@ -1005,21 +999,11 @@ export function admitSeriesClass(
         `${at}/at`,
         `${section} of ${course.id} begins ${place!.room.toFixed(2)} m before its next race gate`,
       );
-      const there =
-        road === null
-          ? place!
-          : places.find((p) => p.section.boundaries.some((boundary) => boundary.id.startsWith(`${road}-`)));
       requireAdmission(
-        there !== undefined && there.stage === entry.stages!.first,
-        'unresolved_reference',
-        `${at}/road`,
-        `No run of ${course.id} reaches the road ${road} in STAGE ${entry.stages!.first}`,
-      );
-      requireAdmission(
-        there!.section.lanes.elements.some((element) => element.kind === 'lane' && element.lane.id === lane),
+        place!.section.lanes.elements.some((element) => element.kind === 'lane' && element.lane.id === lane),
         'unresolved_reference',
         `${at}/lane`,
-        `${there!.section.id} of ${course.id} has no lane ${lane}`,
+        `${section} of ${course.id} has no lane ${lane}`,
       );
     });
     for (const [gate, limit] of Object.entries(settings.rankLimits)) {

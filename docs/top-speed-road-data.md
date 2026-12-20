@@ -188,17 +188,23 @@ to D are ([TOP SPEED's courses](#top-speeds-courses)), with two changes; A to D 
   middle roads (14 has the sharpest bend, 12 water and a tunnel). Each such section goes on to its other next alone and
   its fork's record joins nothing: no fork picture, no road not taken and none of its things. C now runs stage 5's
   section 12 (a node of one way takes no letter of the word).
-- **Roads merging** (`roadsMerging`): at each stage's end but the first's, the stage's other paths (`stagePaths`) come
-  in beside the course's road as the mirror of a road not taken ([Its roads not taken](#top-speeds-courses)): over the
-  slide's 30.7 m up to the stage's end (the next stage's CHECK POINT, or the GOAL), each slid outward by the camera's
-  distance from that end over 32 pixels on every line, 7.8 m at its start, its line where its goal section's lies from
-  the course's looking back from the end, and drawn as a road not taken is, ending at the end, its edges its Section's
-  `joining-*` Boundaries, the Section beginning where it begins. A path before the course's comes in on the left, one
-  after it on the right, the nearest first, each further out beyond the one before (its lanes, the goal section's last
-  record's three, and its edge). The first lies against the course's own edge: the goal sections end in three lanes
-  across P (mask 0x38, the fifth stage's 0x1C), so the course's road keeps its lanes and is not widened. Stages 2 to 5
-  merge two, three, four and four roads. The course's own things stand as its records place them, a few on a merging
-  road (the report's `merging`).
+- **Each merge its fork in a mirror** (`mirroredMasks`, `roadsMerging`, K 2026-12-21): in each stage that forks, the
+  second half's records take the first half's masks in reverse order, the record as far from the stage's end as it
+  lies from its start, so that the lanes close up as they opened. The roads that split last merge first: in stages 4
+  and 5 A with B and C with D at the start of the stage's last section before its goal section, then the two at the
+  goal section's start; in stage 3 C with D, then with A and B's road; in stage 2 the one merge. Each merge is its fork
+  read backwards, all from the ROM's fork and nothing placed by hand: the other road comes in on the side the course
+  did not take at the fork, its road not taken seen in the mirror (its P sliding in over the slide's 30.7 m, from 7.8 m
+  out, onto the course's P, drawn as a road not taken is, its edges the `joining-*` Boundaries, the Section beginning
+  where it begins); its lanes become the course's own, the fork's road (0x7E, or stage 4's second fork's 0x3C, two
+  lanes a side), each half where the fork had it; and the road narrows back as the road before the fork widened, to
+  the stage's first mask. The drawn edges are the first half's seen in the mirror, a change still moving where the next
+  began included, so a change ends where its record starts (`laneWidths`' mirrored stretches); the limits change at once
+  at the records' starts, mirrored. The fork's picture, the gap between the halves over its last four records and the
+  course's half's band at P, is drawn mirrored too. The last stage's last four records keep their own masks: its END as
+  the original has it (0x3C to 0x1C), leading on to the road past the goal. Curves, heights and things are the course's
+  own; things placed beside the mask's outermost lanes stand beside the mirrored lanes, and one each on C and D stands
+  on a merging road (the report's `merging`).
 
 ## Its plan
 

@@ -93,11 +93,23 @@ function edgeAt(edge: Edge, s: number): number {
 }
 
 /**
+ * A stretch of road, stations `from` to `to`, whose second half is its first seen in a mirror, up to station `until`
+ * (`to` where it reaches its end).
+ */
+export interface MirroredStretch {
+  readonly from: number;
+  readonly to: number;
+  readonly until: number;
+}
+
+/**
  * Each lane's width along the road, mask `first` from station `start`, then each change in `changes` in order: each
  * side's edge moving from where it stands at the change's stretch's start to the change's mask's lanes, by the
  * original's shape over the stretch (its length a lane's where `perLane`, a newer change taking over one still moving),
- * a change of no length a jump. Each lane's width goes straight as the edge crosses it, straight between its points; a
- * jump lies at one of `cuts` (Sections' cuts), where the lane's next piece starts, or the conversion stops.
+ * a change of no length a jump; and over the second half of each stretch of `mirrored` up to its `until`, which no
+ * change lies within, each edge where it stood as far from the stretch's start. Each lane's width goes straight as the edge crosses it,
+ * straight between its points; a jump lies at one of `cuts` (Sections' cuts), where the lane's next piece starts, or
+ * the conversion stops.
  */
 export function laneWidths(
   lanes: MaskLanes,
@@ -105,12 +117,39 @@ export function laneWidths(
   first: number,
   changes: readonly MaskChange[],
   cuts: readonly number[],
+  mirrored: readonly MirroredStretch[] = [],
 ) {
   const [left, right] = sidesOf(lanes, first);
   const edges: [Edge, Edge] = [[[start, left]], [[start, right]]];
   const stretch = (change: MaskChange, lanesMoved: number) =>
     lanes.perLane ? change.length * lanesMoved : change.length;
+  const middle = (m: MirroredStretch) => (m.from + m.to) / 2;
+  for (const m of mirrored)
+    if (changes.some((c) => c.at > middle(m) && c.at < m.until))
+      throw contractUnmet(`A mask's change lies within the mirrored half from ${middle(m)} m to ${m.until} m`);
+  // Each mirrored stretch's second half, once its first is laid: each edge cut at the middle, then its points from the
+  // stretch's start to the middle seen in the mirror.
+  const pending = [...mirrored].sort((a, b) => a.from - b.from);
+  const mirror = (before: number) => {
+    while (pending.length && pending[0]!.until <= before) {
+      const m = pending.shift()!;
+      const mid = middle(m);
+      for (const edge of edges) {
+        const atMiddle = edgeAt(edge, mid);
+        const firstHalf = edge.filter(([s]) => s >= m.from && s < mid);
+        const atUntil = edgeAt(edge, m.from + m.to - m.until);
+        while (edge.length > 1 && edge.at(-1)![0] > mid) edge.pop();
+        if (edge.at(-1)![0] < mid) edge.push([mid, atMiddle]);
+        for (const [s, e] of [...firstHalf].reverse()) {
+          const seen = m.from + m.to - s;
+          if (seen > mid && seen < m.until) edge.push([seen, e]);
+        }
+        if (edge.at(-1)![0] < m.until) edge.push([m.until, atUntil]);
+      }
+    }
+  };
   for (const change of changes) {
+    mirror(change.at);
     const next = sidesOf(lanes, change.mask);
     edges.forEach((edge, side) => {
       const [last] = edge.at(-1)!;
@@ -130,6 +169,7 @@ export function laneWidths(
         for (const [t, f] of lanes.shape.slice(1)) edge.push([from + length * t, stands + (next[side]! - stands) * f]);
     });
   }
+  mirror(Infinity);
   return lanes.names.map((lane, k) => {
     const [side, i] = k < lanes.centre ? [0, lanes.centre - 1 - k] : [1, k - lanes.centre];
     const width = (e: number) => lanes.width * Math.min(1, Math.max(0, e - i));
