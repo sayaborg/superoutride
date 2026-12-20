@@ -87,8 +87,9 @@ export function compileCourseSpritePlacements(
  * The Section's solid sprites as objects, one per part of each placement's body: its middle `across` beside the
  * placement's lateral and its width, within the image's columns and no wider than its world width, from the road height
  * plus `groundOffset` up the image's world height, and, for a movable part, its mass, launch elevation and start; a placement's
- * parts in their order. The image's size is read here once; a state-selected sign cannot be solid, nor a board extending
- * sideways, which is for looks alone. Each object keeps its placement's index, the sprite identity.
+ * parts in their order. The image's size is read here once; a state-selected sign cannot be solid, and an image
+ * continuing sideways is solid within its own columns alone, its continuation for looks. Each object keeps its
+ * placement's index, the sprite identity.
  */
 export function compileCourseSpriteObjects(
   placements: readonly CourseSpritePlacement[],
@@ -98,12 +99,6 @@ export function compileCourseSpriteObjects(
   placements.forEach(({ source, path, at, l, image }, sprite) => {
     const body = source.body;
     if (body === null) return;
-    requireCourse(
-      image.image.extend === undefined,
-      `${path}/body`,
-      'A board extending sideways cannot be solid',
-      'invalid_placement',
-    );
     // The image's columns, metres from the placement's lateral.
     const left = -(image.image.anchorX + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER;
     const right = left + image.image.worldWidthMeters;

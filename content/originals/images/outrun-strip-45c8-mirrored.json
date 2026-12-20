@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course-image",
-  "version": 9,
+  "version": 10,
   "name": "outrun-strip-45c8-mirrored",
   "width": 491,
   "height": 33,
@@ -430,6 +430,6 @@
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 8, 8, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4,
     4, 4, 4, 3, 3, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0
   ],
-  "extend": "left",
+  "extend": { "left": 491 },
   "lies": true
 }

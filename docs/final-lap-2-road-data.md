@@ -401,13 +401,12 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
   0xB2C beside the sign green (color 0xC), the bank's green one of them; 21.1 m wide.
 
   **Its band.** Beyond the sprites' edges the band, all of face 2's columns, reaches the screen's edges: a band fixed on
-  the screen ([Strips](original-road-data.md#strips); K, 2026-11-06), boards extending sideways (`extend`) with no body,
-  `finalap2-1cee` right and `finalap2-1cee-mirrored` left, each 16 of its tile's columns (128 pixels, 5.29 m), laid on
-  one texel grid with the picture and cut from it at the sprites' edges, so that their rows agree and each meets its
-  edge: each stands where the picture does (its station and lateral, its base point the picture's, outside the band),
-  its bottom row the picture's.
+  the screen ([Strips](original-road-data.md#strips); K, 2026-11-06). The underpass is one face across the road (K,
+  2026-12-20): `finalap2-joined-1cee` holds 16 of the tile's columns (128 pixels, 5.29 m) beyond each of the sprites'
+  edges, the left mirrored, laid on one texel grid with the sprites so that their rows agree, and continues both ways by
+  them (`extend`), with no window of its own.
 
-  **Its place.** The picture and its band's two boards are laid once, at its table's place, as everything its ROMs
+  **Its place.** The face is laid once, at its table's place, as everything its ROMs
   place, and its walls' stretch the metres its 0x190 units span either side of it (K, 2026-12-16; it was moved to where
   the lap on its model passed under itself, K, 2026-12-04). Each wall is an invisible solid wall (`walls` of
   `layCourse`) along its part's inner face, the opening's edge, over that stretch (K, 2026-12-05): the original hits the

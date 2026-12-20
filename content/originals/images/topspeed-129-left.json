@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course-image",
-  "version": 9,
+  "version": 10,
   "name": "topspeed-129-left",
   "width": 121,
   "height": 30,
@@ -107,5 +107,5 @@
     0, 3, 3, 3, 0, 0, 3, 3, 3, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 3, 0, 3, 0, 3, 3, 3, 3, 3, 0, 3, 3, 3,
     0, 3, 0
   ],
-  "extend": "left"
+  "extend": { "left": 121 }
 }

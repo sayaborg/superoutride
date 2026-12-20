@@ -1,6 +1,8 @@
 import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import {
+  extendedColumn,
+  flippedExtend,
   frameAnchorX,
   GROUND_ROW_METERS_PER_TEXEL,
   spriteLyingFrom,
@@ -34,15 +36,16 @@ export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
  * rows from `top + v × scaleY`, its columns from `left`, `scaleX` a texel; it darkens only the ground rows of its own
  * road within its reach, `[sNear, sFar]`.
  *
- * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It repeats
- * sideways every `period` texels the way `extend` names, its columns mirrored when `flip`.
+ * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It continues
+ * sideways as its picture, `pictureWidth` texels wide, does as drawn (`extend`, its sides as drawn), its columns mirrored
+ * when `flip`.
  */
 export interface GroundFrame {
   frame: SpriteFrame;
   palette: readonly number[] | null;
   flip: boolean;
   extend: SpriteExtend | null;
-  period: number;
+  pictureWidth: number;
   /** The picture camera's distance behind the base point, 0 for a frame on the road's grid. */
   distance: number;
   /** A shadow drawn with its picture: its frame's left and top edges on the screen and a texel's pixels across and down. */
@@ -75,7 +78,7 @@ const createGroundFrame = (): GroundFrame => ({
   palette: null,
   flip: false,
   extend: null,
-  period: 0,
+  pictureWidth: 0,
   distance: 0,
   screen: false,
   left: 0,
@@ -136,8 +139,8 @@ function fill(
   out.frame = frame;
   out.palette = palette;
   out.flip = palette !== null && asset.flip === true;
-  out.extend = asset.extend ?? null;
-  out.period = asset.levels[level]!.width;
+  out.extend = asset.extend ? (asset.flip ? flippedExtend(asset.extend) : asset.extend) : null;
+  out.pictureWidth = asset.levels[level]!.width;
   out.u = u;
   out.v = v;
   out.l = l;
@@ -332,7 +335,17 @@ export function groundShadowSpans(
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!meet(shadow, line, k)) continue;
-    frameRowSpans(shadow.frame, across.row, across.left, across.scaleX, shadow.extend, shadow.period, width, out, k);
+    frameRowSpans(
+      shadow.frame,
+      across.row,
+      across.left,
+      across.scaleX,
+      shadow.extend,
+      shadow.pictureWidth,
+      width,
+      out,
+      k,
+    );
   }
   return mergeSpans(out);
 }
@@ -364,9 +377,12 @@ function mergeSpans(spans: number[]): number[] {
 
 /**
  * The pixels of one texel row `row` of `frame`, its grid starting at logical `left` at `scaleX` pixels a texel, that meet
- * an opaque texel, appended to `out` as `[start, end)` pairs within `[0, width)`. A frame repeating sideways repeats to
- * the frame's edge: a pixel meets an opaque texel when any repetition's does, so a wider frame (a shadow) reaches its
- * neighbour's.
+ * an opaque texel, appended to `out` as `[start, end)` pairs within `[0, width)`. A frame continuing sideways as its
+ * picture, `pictureWidth` texels wide and its left column the frame's, does (`extend`, its sides as drawn) reaches the
+ * frame's edge: its picture's outermost columns on a side repeat outward, and a pixel meets an opaque texel when the
+ * frame's own does or any repetition's of those columns' part of it (on the left the frame's first `left` columns and
+ * as many more as it is wider than its picture, on the right its columns from the picture's last `right` on), so a wider
+ * frame (a shadow) reaches its neighbour's.
  */
 export function frameRowSpans(
   frame: SpriteFrame,
@@ -374,13 +390,13 @@ export function frameRowSpans(
   left: number,
   scaleX: number,
   extend: SpriteExtend | null,
-  period: number,
+  pictureWidth: number,
   width: number,
   out: number[],
   k: number,
 ): void {
-  const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
-    x1 = extend === 'right' ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
+  const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
+    x1 = extend?.right ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
   if (x0 > x1) return;
   if (extend === null) {
     const pattern = frame.pattern;
@@ -391,8 +407,11 @@ export function frameRowSpans(
     }
     return;
   }
-  // Repeating sideways: pixel by pixel, a run of pixels meeting one texel reading it once.
-  const base = row * frame.width;
+  // Continuing sideways: pixel by pixel, a run of pixels meeting one texel reading it once.
+  const base = row * frame.width,
+    spread = frame.width - pictureWidth;
+  const opaqueAt = (column: number) =>
+    column >= 0 && column < frame.width && frame.pattern.indexAt(base + column) !== 0;
   let start = -1,
     read = NaN,
     opaque = false;
@@ -400,12 +419,21 @@ export function frameRowSpans(
     const texel = Math.floor((pixelCentre(x, k) - left) / scaleX);
     if (texel !== read) {
       read = texel;
-      opaque = false;
-      // The repetitions `k` periods along the way it repeats (k ≥ 0 right, k ≤ 0 left) whose frame holds the texel.
-      const wrapped = texel - Math.floor(texel / period) * period;
-      let column = extend === 'right' ? wrapped : Math.max(texel, wrapped);
-      for (; !opaque && column < frame.width && (extend === 'left' || column <= texel); column += period)
-        opaque = frame.pattern.indexAt(base + column) !== 0;
+      opaque = opaqueAt(texel);
+      // The repetitions `j` units outward whose part of the frame holds the texel.
+      const { left: l, right: r } = extend;
+      if (l)
+        for (let j = Math.max(1, Math.ceil(-texel / l)), c = texel + j * l; !opaque && c < l + spread; c += l)
+          opaque = opaqueAt(c);
+      if (r) {
+        const from = pictureWidth - r;
+        for (
+          let j = Math.max(1, Math.ceil((texel - frame.width + 1) / r)), c = texel - j * r;
+          !opaque && c >= from;
+          c -= r
+        )
+          opaque = opaqueAt(c);
+      }
     }
     if (opaque) {
       if (start < 0) start = x;
@@ -436,7 +464,7 @@ export function paintGroundPictures(
   for (let i = 0; i < pictures.length; i++) {
     const picture = pictures[i]!;
     if (!meet(picture, line, k)) continue;
-    const { frame, flip, extend, period } = picture;
+    const { frame, flip, extend } = picture;
     const palette = picture.palette!,
       { row, left, scaleX } = across,
       pattern = frame.pattern,
@@ -448,14 +476,12 @@ export function paintGroundPictures(
       pixels[offset + x] = band < shade.length && shade[band]! <= x ? halveRgb555(color) : color;
       written++;
     };
-    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
-      x1 = extend === 'right' ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
+    const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
+      x1 = extend?.right ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
     if (extend) {
       for (let x = x0; x <= x1; x++) {
-        let u = (pixelCentre(x, k) - left) / scaleX;
-        if ((extend === 'right' && u >= period) || (extend === 'left' && u < 0)) u -= Math.floor(u / period) * period;
-        const column = Math.floor(u);
-        if (column < 0 || column >= frame.width) continue;
+        const column = extendedColumn(Math.floor((pixelCentre(x, k) - left) / scaleX), frame.width, extend);
+        if (column < 0) continue;
         const index = pattern.indexAt(base + (flip ? frame.width - 1 - column : column));
         if (index !== 0) put(x, palette[index]!);
       }

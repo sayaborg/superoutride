@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course-image",
-  "version": 9,
+  "version": 10,
   "name": "toutrun-strip-2603a",
   "width": 969,
   "height": 132,
@@ -3784,5 +3784,5 @@
     14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
   ],
-  "extend": "right"
+  "extend": { "right": 969 }
 }

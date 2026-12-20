@@ -1,7 +1,6 @@
 import {
   createSpritePalette,
   spriteFolds,
-  spriteRepeatPeriodMeters,
   SPRITE_SOURCE_TEXELS_PER_METER,
   type SpriteFrame,
   type CourseImage,
@@ -54,8 +53,8 @@ export interface BoardRecord {
   readonly base: readonly number[];
   readonly movable: boolean;
   readonly form: BoardForm | null;
-  /** The repetitions of a band, the picture itself first: each its lateral offset and the master width it shows. */
-  readonly copies: readonly { readonly offset: number; readonly width: number }[];
+  /** The picture and its continuation's repetitions, the picture first: each its lateral offset and the columns it shows. */
+  readonly copies: readonly { readonly offset: number; readonly u0: number; readonly u1: number }[];
   /** Each drawn quad: four corners (12 values), its master texels (8 values) and whether it lies. */
   readonly quads: { readonly corners: number[]; readonly texels: number[]; readonly lying: boolean }[];
 }
@@ -293,25 +292,30 @@ export function buildBoards(
           );
         quads.push({ corners: corners.flat(), texels, lying });
       };
-      // A band's repetitions: from the picture toward the side it names, to the drawn ground's edge at its station.
-      const copies = [{ offset: 0, width: frame.width }];
-      if (image.extend) {
-        const side = image.extend === 'right' ? 1 : -1;
-        const period = spriteRepeatPeriodMeters(image);
+      // Its continuation's repetitions: on each side it continues, its outermost columns there repeated outward, to the
+      // drawn ground's edge at its station, a partial one keeping its part nearer the picture.
+      const copies = [{ offset: 0, u0: 0, u1: frame.width }];
+      for (const side of [-1, 1] as const) {
+        const unit = side > 0 ? image.extend?.right : image.extend?.left;
+        if (!unit) continue;
+        const period = unit / TEXELS;
         const edge = groundEdge(placed, s, displayWidth, side, slab);
         const near = side > 0 ? (frame.width - frame.anchorX - 0.5) / TEXELS : (frame.anchorX + 0.5) / TEXELS;
         for (let k = 1; k < 100000; k++) {
           const start = l + side * (near + (k - 1) * period);
           const room = (edge - start) * side;
           if (room <= 0) break;
-          copies.push({ offset: side * k * period, width: Math.min(frame.width, room * TEXELS) });
+          const shown = Math.min(unit, room * TEXELS);
+          copies.push(
+            side > 0
+              ? { offset: k * period, u0: frame.width - unit, u1: frame.width - unit + shown }
+              : { offset: -k * period, u0: unit - shown, u1: unit },
+          );
           if (room < period) break;
         }
       }
       copies.forEach((copy, k) => {
-        // A left band's partial copy keeps its right part, nearer the picture.
-        const u0 = image.extend === 'left' && k ? frame.width - copy.width : 0,
-          u1 = image.extend === 'left' || !k ? frame.width : copy.width;
+        const { u0, u1 } = copy;
         const standing = movable ? meshes.movableStanding : k ? meshes.bandStanding : meshes.standing,
           lying = movable ? meshes.movableLying : k ? meshes.bandLying : meshes.lying;
         // The rows on and above the anchor stand, unless all of it lies.

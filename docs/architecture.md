@@ -495,9 +495,9 @@ color fills every line it is drawn on.
 An environment's window ([Tunnels](content-and-gameplay.md#tunnels)) changes this for a forward camera that sees it:
 the windows of the knots beyond the point the camera follows, within the drawing depth. The frame begins with the
 farthest such window's background and draws far to near as ever. At each window's depth, after the terrain rows
-beyond it and before the pictures at its knot, its picture is drawn alone, projected as a picture at its knot, and
-every pixel outside its colored texels is painted again with the background before its knot: the nearest window's,
-the frame's own sky. A window's environment shows its background as it is, without a change. A camera looking back
+beyond it and before the pictures at its knot, its opening, read once from its face at load (`openingPicture`), is drawn
+alone, projected as a picture at its knot, and every pixel outside it is painted again with the background before its
+knot: the nearest window's, the frame's own sky. The face itself is a picture at the knot, drawn as any other. A window's environment shows its background as it is, without a change. A camera looking back
 sees through no window.
 [Image assets](image-assets.md#infinite-tiled-background) owns its format and angular mapping.
 Physical support is independent of all ground colors.
@@ -598,10 +598,12 @@ documents' order, a later one over an earlier. A board's part below the ground (
 a negative `groundOffset`) stands at the anchor's depth like the rest, so the nearer drawn ground hides it and
 transparent ground shows it, as a cliff's face.
 
-A board whose image extends sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) repeats within
-its plane, at its anchor's depth, from the picture toward the frame's edge the image names, left or right: its full
-size, repeated every image width, `W/40` m, never shrunk, so it is the true form of one plane at one depth. Each
-repetition is drawn as the picture is, row for row, and its lying rows and shadow repeat on the road alike.
+A board whose image continues sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) goes on
+within its plane, at its anchor's depth, on each side the image names to the frame's edge, whether or not its own
+columns lie on the frame: its outermost columns on that side, as many as it names, repeated outward at its full size,
+never shrunk, so it is the true form of one plane at one depth (`extendedColumn`). A flipped image continues as its own
+columns say, so its sides swap as drawn. Each repetition is drawn as the picture is, row for row, and its lying rows and
+shadow repeat on the road alike.
 
 Every picture with a road heading is a board in the road's section at its base point's station: a course image,
 standing, lying or both, a window's picture ([Ground and background](#ground-and-background)) and a movable object's
@@ -648,8 +650,8 @@ The ground rows draw the road's pictures as they write the ground (`layOnGround`
 pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
 affine map, so the pictures lie wherever that row's ground does and nearer ground, walls and pictures hide them as they
 hide the ground. A row reads only the frames whose rows reach its station: they join far to near as the rows do. The
-pictures draw after the row's ground, far base points to near, then its walls; a picture's repetitions when it extends
-sideways repeat along the lateral every image width.
+pictures draw after the row's ground, far base points to near, then its walls; a picture continuing sideways repeats
+its outermost columns along the lateral as it continues.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
@@ -729,13 +731,15 @@ admitted (`castBoardShadow`, `src/image/board-shadow.ts`, which owns the light, 
 texel above the ground line through the base point moves by its height there, and every texel the moved area touches
 is opaque, so no thin thing loses its shadow; rows at or below the ground line, the part lying in front of the base
 point, cast nothing. The shadow's left column is the picture's, its bottom edge the ground line. An image that all lies
-(`lies`) or that is the ground's own shape (`terrain`, a face between two roads) casts none; a window's picture is
-drawn by its window and casts none ([Ground and background](#ground-and-background)).
+(`lies`) or that is the ground's own shape (`terrain`, a face between two roads) casts none; a window's opening is no
+picture and casts none ([Ground and background](#ground-and-background)).
 
 One shadow serves every placement of its picture, lying on the road ([Pictures on the road](#pictures-on-the-road)). A
 fixed object raised above the ground (`groundOffset`) lays it moved as far as the light moves a point that high; one
-sunk into the ground lays it moved back and only its rows cast from above the ground. A board extending sideways repeats its shadow with it, every image width the way it extends, and
-each repetition's shadow reaches over its neighbour's. A picture drawn flipped on its own ruler (a walking point moving
+sunk into the ground lays it moved back and only its rows cast from above the ground. A board continuing sideways
+repeats its shadow with it: the part of its shadow cast from the outermost columns it repeats on a side (on the left its
+first columns there and as many more as the shadow is wider than its picture, on the right its columns from the
+picture's last ones there on) repeats as they do, each repetition's reaching over its neighbour's. A picture drawn flipped on its own ruler (a walking point moving
 right) casts its shadow as it is drawn, so the light comes from the left. A shadow lies on the same ground whichever way
 the camera looks (K, 2026-12-19): read on the reversed ruler it is the same frame turned half round, moved by the light
 read the other way, so a camera looking back sees the light from its upper right, behind it. A picture's own painted
@@ -815,8 +819,8 @@ Within the size drawn, nothing reduced beforehand, a texel `s` screen pixels at 
 across (`sx = s`, but a standing board's `sx = s cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's
 left and top edges lie at `left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and
 the pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/sx, (y + 0.5 − top)/sy)`, a texel's edge belonging to the
-greater texel; a flipped image reads that texel's column mirrored, and a board extending sideways reads its point within the
-image width it falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
+greater texel; a flipped image reads that texel's column mirrored, and a board continuing sideways reads, beyond a side
+it continues, the column of its outermost ones there that its point falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
 narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.
 

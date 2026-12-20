@@ -13,9 +13,9 @@ import { bandBoards } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces } from '../shared/joined-pictures.js';
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid } from '../shared/sprite-rules.js';
-import { mouthWindow } from '../shared/tunnel-window.js';
+import { faceImage, facePieces } from '../shared/across-face.js';
 import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMap } from './top-speed-sprites.js';
-import { SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
+import { FIXED_WIDTH, SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** Its screen's pixels are square (320 × 240 on a 4:3 screen), and a sprite's zoom one on both axes. */
@@ -164,7 +164,7 @@ export function topSpeedFlatBoards(
           grid.indices,
           anchor,
           joined.palettes,
-          extend ? { extend: side > 0 ? 'right' : 'left' } : {},
+          extend ? { extend: side > 0 ? { right: grid.width } : { left: grid.width } } : {},
         );
         return { name, palette: joined.palettes[0]!.name, image: courseImageFile(master) };
       };
@@ -204,71 +204,70 @@ export interface MouthPair {
   readonly apart: number;
 }
 
-/** A mouth pair's window's name: `topspeed-<left>-<right>-<apart>-window`. */
-export const mouthWindowName = (pair: MouthPair) =>
-  `${thingName(pair.left)}-${String(pair.right).padStart(3, '0')}-${Math.round(pair.apart)}-window`;
+/** A mouth pair's face's name: `topspeed-<left>-<right>-<apart>`. */
+export const mouthFaceName = (pair: MouthPair) =>
+  `${thingName(pair.left)}-${String(pair.right).padStart(3, '0')}-${Math.round(pair.apart)}`;
 
 /**
- * Each tunnel mouth's window ([Tunnels](../../../docs/content-and-gameplay.md#tunnels)), a pixel `pixel` metres across
- * and down: its left and right descriptors' pieces laid as one, the right one's point `apart` pixels right of the
- * left's, as they stand beside the road; its opening the clear pixels about the middle between their points on the
- * ground (`mouthWindow`); its colors not drawn, one palette of one color; its base point that middle on the ground.
+ * Each tunnel mouth's face ([Tunnels](../../../docs/original-road-data.md#tunnels)), a pixel `pixel` metres across and
+ * down: its left and right descriptors' pieces laid as one, the right one's point `apart` pixels right of the left's,
+ * as they stand beside the road, their pieces of a fixed width its walls continued outward and its pieces across the
+ * view its ceiling across all of it (`facePieces`), cut to its body and a piece of a fixed width each side, continuing
+ * both ways by that piece (`faceImage`); its base point the middle between their points on the ground, its window its
+ * opening there.
  */
-export function topSpeedMouthWindows(
+export function topSpeedMouthFaces(
   main: Uint8Array,
   sub: Uint8Array,
   gfx: Uint8Array,
   pairs: readonly MouthPair[],
   pixel: number,
 ) {
+  const palettes = thingPalettes(main);
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
-  const windowPalette = { name: 'window', colors: [0, ...Array<number>(15).fill(0x7fff)] };
   return pairs.map((pair) => {
-    const name = mouthWindowName(pair);
-    const pieces = [
+    const name = mouthFaceName(pair);
+    const own = [
       { index: pair.left, x: 0 },
       { index: pair.right, x: pair.apart },
     ].flatMap(({ index, x }) => {
       const thing = topSpeedThing(sub, index);
       const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      return thing.pieces
-        .filter((p) => p.type !== SCREEN_WIDE)
-        .map((p) => {
-          const pens = topSpeedBigSprite(gfx, map, p.sprite);
-          return {
-            unit: name,
-            s: 0,
-            pixels: {
-              width: BIG_SPRITE,
-              height: BIG_SPRITE,
-              pixels: Uint8Array.from({ length: pens.length }, (_, at) => {
-                const [px, py] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
-                return pens[(p.flipY ? BIG_SPRITE - 1 - py : py) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - px : px)]!;
-              }),
-            },
-            pixel,
-            aspect: PIXEL_ASPECT,
-            left: (p.x + x) * pixel,
-            bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-            floats: false,
-            joins: true,
-            order: 0,
-          };
-        });
+      return thing.pieces.map((p) => ({ ...p, x: p.x + x, map }));
     });
-    const laid = croppedPieces(layPieces(pieces.map((p, k) => ({ ...p, order: pieces.length - 1 - k }))));
-    const face = {
-      width: laid.width,
-      height: laid.height,
-      pixels: laid.owner.map((k) => (k >= 0 ? 1 : 0)),
-    };
-    const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
+    const { pieces, columns } = facePieces(
+      own,
+      (p) => (p.type === SCREEN_WIDE ? 'ceiling' : p.type === FIXED_WIDTH ? 'filler' : 'body'),
+      BIG_SPRITE,
+      BIG_SPRITE,
+    );
+    const laid = layPieces(
+      pieces.map((p, k) => ({
+        unit: name,
+        s: 0,
+        pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, p.map, p) },
+        pixel,
+        aspect: PIXEL_ASPECT,
+        left: p.x * pixel,
+        bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
+        floats: false,
+        joins: true,
+        order: pieces.length - 1 - k,
+      })),
+    );
+    const colors = pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]);
     const middle = -laid.left / pixel + pair.apart / 2;
-    const { picture: source, x } = mouthWindow(face, middle, laid.height - 1 - ground);
-    const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
-    const anchor = { x: (x * grid.width) / source.width - 0.5, y: grid.anchorY };
-    const master = namedBoardMaster(name, grid, grid.indices, anchor, [windowPalette]);
-    return { ...pair, name, width: source.width, height: source.height, image: courseImageFile(master) };
+    const face = faceImage(
+      name,
+      laid,
+      colors,
+      middle,
+      [columns[0] - pair.apart / 2, columns[1] - pair.apart / 2],
+      BIG_SPRITE,
+      pixel,
+      texels,
+    );
+    return { ...pair, ...face };
   });
 }
 
@@ -276,9 +275,8 @@ export function topSpeedMouthWindows(
  * The descriptors' pieces across the view (`across`: by default their type 5, at screen columns) as bands across the road
  * ([Strips](../../../docs/original-road-data.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
  * pieces drawn once at their full size, laid by their screen columns, its middle the thing's lateral, and beyond its
- * edges its band, the columns of its last piece, a board extending right and its mirror left, all cut from one grid
- * (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres), the bands `rise` metres higher
- * where their last row lies above it; the names the picture's and `-band`, `-band-mirrored`. A band whose picture's
+ * edges the columns of its last piece, right and mirrored left, one image cut from one grid continuing outward by them
+ * (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A band whose picture's
  * own edges are ragged (`clear`: a cloud bank's) keeps its clear texels.
  */
 export function topSpeedBands(
@@ -336,8 +334,8 @@ export function topSpeedBands(
       const h = laid.height;
       const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
       const edges = [BIG_SPRITE, width - BIG_SPRITE] as const;
-      const { picture, bands, rise } = bandBoards(
-        { picture: name, band: `${name}-band`, mirrored: `${name}-band-mirrored` },
+      const { image } = bandBoards(
+        name,
         joined.picture,
         { body: joined.picture.pixels, base: h - 1 },
         edges,
@@ -349,11 +347,10 @@ export function topSpeedBands(
       );
       return {
         index,
-        names: [picture.name, ...bands.map((b) => b.name)],
+        name,
         palette: joined.palettes[0]!.name,
         groundOffset: (ground - h + 1) * pixel * PIXEL_ASPECT,
-        rise,
-        images: [picture, ...bands].map((master) => courseImageFile(master)),
+        image: courseImageFile(image),
       };
     });
 }

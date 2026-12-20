@@ -118,9 +118,12 @@ const made = (cache: WeakMap<SpriteAsset, SpriteAsset>, asset: SpriteAsset, make
 const flippedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>(),
   turnedShadows = new WeakMap<SpriteFrame, SpriteFrame>();
 
-/** `asset` flipped left to right, extending sideways the other way, each level's shadow `shadowOf` it. */
+/**
+ * `asset` flipped left to right, each level's shadow `shadowOf` it; one continuing sideways continues as its own columns
+ * say, so the other way as drawn.
+ */
 function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][number]) => SpriteFrame | null) {
-  const { flip, extend, ...rest } = asset;
+  const { flip, ...rest } = asset;
   const levels = asset.levels.map((level) =>
     level.shadow ? Object.freeze({ ...level, shadow: shadowOf(level) }) : level,
   );
@@ -128,7 +131,6 @@ function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][num
     ...rest,
     levels: Object.freeze(levels),
     ...(!flip && { flip: true as const }),
-    ...(extend && { extend: extend === 'left' ? ('right' as const) : ('left' as const) }),
   };
 }
 
@@ -147,7 +149,7 @@ export function mirrored(asset: SpriteAsset): SpriteAsset {
 }
 
 /**
- * A picture read on the reversed ruler: flipped left to right, extending sideways the other way, its shadows the same
+ * A picture read on the reversed ruler: flipped left to right, continuing sideways the other way, its shadows the same
  * ground turned half round (`turnBoardShadow`), so each lies where it lies on the road whichever way the camera looks.
  */
 export function turned(asset: SpriteAsset): SpriteAsset {

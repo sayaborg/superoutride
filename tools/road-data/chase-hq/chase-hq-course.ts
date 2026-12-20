@@ -55,7 +55,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
-import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqKeptPieces } from './chase-hq-boards.js';
+import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqMouthFaces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
@@ -100,7 +100,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 29;
+export const CHASE_HQ_CONVERSION_VERSION = 30;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -132,16 +132,13 @@ function bodyOf(hit: ChaseHqHit | null, at: number, metres: number, colored: rea
 }
 
 /**
- * A kept piece's body, metres right of its middle (`at` right of its thing's point): the parts of its thing's hit
- * (`hit`, laterals `metres` each) that lie within its colored columns (`colored`, from its middle); none where none do.
+ * A mouth's face's body, metres right of its thing's point: the parts of its thing's hit (`hit`, laterals `metres`
+ * each), its posts, that lie within its columns (`columns`, from its point); none where none do.
  */
-function keptBody(hit: ChaseHqHit | null, at: number, metres: number, colored: readonly [number, number]) {
+function faceBody(hit: ChaseHqHit | null, metres: number, columns: readonly [number, number]) {
   if (!hit || hit.knocked) return null;
   const parts = hit.middles.flatMap((m) => {
-    const [a, b] = [
-      Math.max((m - hit.half) * metres - at, colored[0]),
-      Math.min((m + hit.half) * metres - at, colored[1]),
-    ];
+    const [a, b] = [Math.max((m - hit.half) * metres, columns[0]), Math.min((m + hit.half) * metres, columns[1])];
     return b - a > 1e-6 ? [{ across: (a + b) / 2, width: b - a }] : [];
   });
   return parts.length ? parts : null;
@@ -203,8 +200,7 @@ export function chaseHqCourses(set: RomSet) {
     if (fork <= SPAWN_AHEAD) throw contractUnmet(`STAGE ${stage + 1}'s fork lies within the start's records`);
     return others.slice(fork, fork + SPAWN_AHEAD).flatMap((_, j) => spawned(others, fork + j));
   });
-  // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth, larger than a picture may be, its
-  // pieces.
+  // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth its face.
   const sprites = assembleChaseHqSprites(set);
   const pixel = chaseHqPixelLaterals(main) * metresAcross;
   const kindsOf = (across?: 'gate' | 'mouth' | 'bank') =>
@@ -217,13 +213,17 @@ export function chaseHqCourses(set: RomSet) {
     ...chaseHqBands(main, sprites, kindsOf('gate'), pixel),
     ...chaseHqBands(main, sprites, kindsOf('bank'), pixel, true),
   ];
-  const kept = chaseHqKeptPieces(main, sprites, kindsOf('mouth'), pixel);
+  const faces = chaseHqMouthFaces(main, sprites, kindsOf('mouth'), pixel);
   // Its tunnels' inside: its far mouths' palette line's one color.
   const inside = chaseHqInsideColor(
     main,
     kindsOf('mouth').filter((kind) => kind & EXIT_MOUTH),
   );
-  for (const image of [...boards.map((b) => b.image), ...bands.flatMap((b) => b.images), ...kept.images])
+  for (const image of [
+    ...boards.map((b) => b.image),
+    ...bands.map((b) => b.image),
+    ...[...faces.values()].map((f) => f.image),
+  ])
     outputs.file(image.path, image.bytes);
   const boardOf = new Map(boards.map((b) => [b.kind, b]));
   const bandOf = new Map(bands.map((b) => [b.kind, b]));
@@ -233,22 +233,22 @@ export function chaseHqCourses(set: RomSet) {
       const band = bandOf.get(thing.kind)!;
       // A bank floats at its height above the road, its picture's clear rows above that.
       const height = (thing.height ?? 0) * heightMetres(scale);
-      return band.names.map((image, k) => ({
-        image,
-        palette: band.palette,
-        lateral: 0,
-        groundOffset: height + band.groundOffset + (k ? band.rise : 0),
-        body: null,
-      }));
+      return [
+        { image: band.name, palette: band.palette, lateral: 0, groundOffset: height + band.groundOffset, body: null },
+      ];
     }
-    if (thing.across === 'mouth')
-      return kept.kinds.get(thing.kind)!.map((piece) => ({
-        image: piece.name,
-        palette: piece.palette,
-        lateral: piece.across,
-        groundOffset: piece.groundOffset,
-        body: keptBody(thing.hit, piece.across, metresAcross, piece.colored),
-      }));
+    if (thing.across === 'mouth') {
+      const face = faces.get(thing.kind)!;
+      return [
+        {
+          image: face.name,
+          palette: face.palette,
+          lateral: 0,
+          groundOffset: 0,
+          body: faceBody(thing.hit, metresAcross, face.colored),
+        },
+      ];
+    }
     const board = boardOf.get(thing.kind)!;
     const sprite = {
       image: board.name,
@@ -1013,7 +1013,7 @@ export function chaseHqCourses(set: RomSet) {
           ),
         });
         const windowOf = (mouth: (typeof things)[number]) => ({
-          image: kept.windows.get(mouth.kind)!.name,
+          image: faces.get(mouth.kind)!.name,
           lateral: mouth.lateral,
           groundOffset: 0,
         });
@@ -1189,11 +1189,11 @@ export function chaseHqCourses(set: RomSet) {
         pictures: boards.length,
         mostColors: Math.max(...boards.map((b) => b.distinct)),
         bands: bands.length,
-        keptPieces: kept.images.length - kept.windows.size,
       },
-      // Its tunnels' inside: its color, its palette line and where that is read; and its windows' pictures, pixels.
+      // Its tunnels' inside: its color, its palette line and where that is read; and its mouths' faces, metres wide and
+      // texels high.
       inside: { color: inside.color, line: inside.line, read: `M 0x${inside.address.toString(16).toUpperCase()}` },
-      windows: [...kept.windows].map(([kind, w]) => ({ kind: kind.toString(16), width: w.width, height: w.height })),
+      faces: [...faces].map(([kind, f]) => ({ kind: kind.toString(16), width: round3(f.width), height: f.height })),
       courses,
     },
   };

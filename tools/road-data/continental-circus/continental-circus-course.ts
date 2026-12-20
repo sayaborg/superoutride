@@ -76,7 +76,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 21;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 22;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -489,7 +489,7 @@ export function continentalCircusCourses(set: RomSet) {
       lateral,
     ).map((b) => [b.name, b]),
   );
-  for (const b of bandBoards.values()) for (const image of b.images) outputs.file(image.path, image.bytes);
+  for (const b of bandBoards.values()) outputs.file(b.image.path, b.image.bytes);
   // Road B, the pit lane: its picture, its parts' groups as the main program writes its words, and the two roads' order.
   const pitLane = picture.pitLane;
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
@@ -646,17 +646,19 @@ export function continentalCircusCourses(set: RomSet) {
         };
       }),
     );
-    // Its bands at their stations, each its picture, with its body, and its bands beyond its edges.
+    // Its bands at their stations, each its picture continuing beyond its edges, with its body.
     const bandsAt = (at: number, name: string) => {
       const band = bandBoards.get(name)!;
-      return band.names.map((image, k) => ({
-        s: at,
-        lateral: band.lateral,
-        height: band.groundOffset + (k ? band.rise : 0),
-        image,
-        palette: band.palette,
-        body: k === 0 ? band.body : null,
-      }));
+      return [
+        {
+          s: at,
+          lateral: band.lateral,
+          height: band.groundOffset,
+          image: band.name,
+          palette: band.palette,
+          body: band.body,
+        },
+      ];
     };
     const bandObjects = screenBands.flatMap((b) => bandsAt(station(b.at), b.band.name));
     const checkpoints = things

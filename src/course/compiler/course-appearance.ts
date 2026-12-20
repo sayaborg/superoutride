@@ -19,6 +19,11 @@ import { resolveCourseLateral } from './course-lateral.js';
 import { brokenPieces } from '../../image/broken-pieces.js';
 import { piecePlates } from '../../image/piece-plates.js';
 import type { CourseWeather } from '../course-weather.js';
+import { faceOpening, openingPicture } from '../../image/opening.js';
+import type { CourseImage, SpriteAsset } from '../../image/sprite.js';
+
+/** Each face's opening as a picture, read once for every window that names it; null where it has none. */
+const openings = new WeakMap<CourseImage, SpriteAsset | null>();
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
@@ -140,20 +145,27 @@ export function compileCourseAppearance(
           yawOriginRadians: (b.yawOrigin * Math.PI) / 180,
         });
       }
-      // A window's picture stands across the road; only which texels are colored counts, so its palette is its default.
+      // A window is its face's opening, read once for each face: the face stands across the road, which no lying
+      // picture does, and colored texels close its opening left, right and above.
       const position = shiftedCoursePosition(resolve, offset, length)(environment.at, `${at}/at`);
       const w = environment.window;
       let window: CourseAppearance['environments'][number]['window'] = null;
       if (w) {
-        const picture = image(w.image, `${at}/window/image`);
+        const face = image(w.image, `${at}/window/image`).image;
+        requireCourse(!face.lies, `${at}/window/image`, "A window's face stands across the road", 'invalid_appearance');
+        let opening = openings.get(face);
+        if (opening === undefined) {
+          const open = faceOpening(face);
+          openings.set(face, (opening = open && openingPicture(face, open)));
+        }
         requireCourse(
-          picture.image.extend === undefined && !picture.image.lies,
+          opening !== null,
           `${at}/window/image`,
-          'A window stands across the road, neither extending sideways nor lying on the ground',
+          "A window's face has an opening at its base point, closed left, right and above",
           'invalid_appearance',
         );
         window = Object.freeze({
-          instance: resource(picture, picture.image.defaultPalette, `${at}/window/image`),
+          opening,
           l: resolveCourseLateral(w.lateral, position.s, lines, `${at}/window/lateral`),
           groundOffset: w.groundOffset,
         });

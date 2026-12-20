@@ -1,11 +1,6 @@
 import { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
-import {
-  frameAnchorX,
-  spriteRepeatPeriodMeters,
-  SPRITE_SOURCE_TEXELS_PER_METER,
-  type SpriteAsset,
-} from '../image/sprite.js';
+import { extendedColumn, frameAnchorX, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
 import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
@@ -59,8 +54,9 @@ export function scaledSpriteBounds(
  * for its logical centre (`pixelCentre`) and the frame's left and top edges, the size's texel `s` logical pixels at
  * `pixelsPerMeter`, `sx = s × widthRatio` across and `sy = s × heightRatio` down, a texel's edge
  * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
- * the anchor too, flipped about the anchor when the image flips. A board extending sideways repeats the size the way it
- * extends, to the frame's edge, every image width (`W / 40` m) at `sx`.
+ * the anchor too, flipped about the anchor when the image flips. An image continuing sideways (`extend`, a course image
+ * drawn at its one size) continues on each side it names to the frame's edge, whether or not its own columns lie on
+ * the frame: a column beyond reads its outermost columns there (`extendedColumn`), mirrored with it when it flips.
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -86,8 +82,9 @@ export function drawScaledSprite(
   const extend = asset.extend;
   const y0 = Math.max(0, rowStart, Math.floor(pixelAt(top, k) - 0.5) - 1);
   const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
-  // The repetition's period in the size's texels.
-  const period = (spriteRepeatPeriodMeters(asset) * SPRITE_SOURCE_TEXELS_PER_METER) / 2 ** levelIndex;
+  // Which drawn sides continue: a flipped image's sides swapped.
+  const drawnLeft = extend && (asset.flip ? extend.right : extend.left),
+    drawnRight = extend && (asset.flip ? extend.left : extend.right);
 
   let outputSamples = 0;
   let writtenPixels = 0;
@@ -102,20 +99,18 @@ export function drawScaledSprite(
     const targetRow = y * target.width;
     const patternRow = sy * width;
     // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
-    const x0 = extend === 'left' ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
-    const x1 =
-      extend === 'right'
-        ? target.width - 1
-        : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * width, k)) + 1);
+    const x0 = drawnLeft ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
+    const x1 = drawnRight
+      ? target.width - 1
+      : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * width, k)) + 1);
     if (extend) {
-      // A board repeating sideways: pixel by pixel, each meeting its texel in its repetition.
+      // An image continuing sideways: pixel by pixel, each meeting its column as it continues.
       for (let x = x0; x <= x1; x += 1) {
-        let u = (pixelCentre(x, k) - left) / scaleX;
-        if ((extend === 'right' && u >= period) || (extend === 'left' && u < 0)) u -= Math.floor(u / period) * period;
-        const sx = Math.floor(u);
-        if (sx < 0 || sx >= width) continue;
+        const drawn = Math.floor((pixelCentre(x, k) - left) / scaleX);
+        const sx = extendedColumn(asset.flip ? width - 1 - drawn : drawn, width, extend);
+        if (sx < 0) continue;
         outputSamples += 1;
-        const index = pattern.indexAt(patternRow + (asset.flip ? width - 1 - sx : sx));
+        const index = pattern.indexAt(patternRow + sx);
         if (index === SPRITE_TRANSPARENT_INDEX) continue;
         pixels[targetRow + x] = palette[index]!;
         writtenPixels += 1;
