@@ -1,10 +1,10 @@
 import { scenarioTests } from './driving-harness.mjs';
-import { createTrafficFlow, trafficGroupSeed } from '../../src/race/traffic.js';
+import { trafficGroupSeed, trafficOffset } from '../../src/race/traffic.js';
 
-// The first seed whose two traffic groups, 100 m apart each, have their positions within 1 cm of each other's: as both
-// flow at one speed, every position of the second group falls where one of the first appears, in the same step.
+// The first seed whose two traffic groups, 100 m apart each, have their offsets within 1 cm of each other's: when the
+// run begins, every place of the second group falls where one of the first appears, in the same step.
 const coincidentSeed = (() => {
-  const offset = (seed) => createTrafficFlow({ spacing: 100, speed: 0 }, seed).station(0, 0);
+  const offset = (seed) => trafficOffset(100, seed);
   for (let seed = 0; ; seed++)
     if (Math.abs(offset(trafficGroupSeed(seed, 0)) - offset(trafficGroupSeed(seed, 1))) < 0.01) return seed;
 })();
@@ -52,7 +52,7 @@ scenarioTests({
       expect: { traffic: true },
     },
     // RACE with two traffic groups on TSUKUBA, cars in their lanes and cars on the racing line, at 10 a kilometre each,
-    // flowing at one speed in a seed whose groups' positions coincide: both groups appear, each its own vehicles on its
+    // in a seed whose groups' places coincide when the run begins: both groups appear, each its own vehicles on its
     // own path, and no car appears on another's place, though the two groups' reach it in one step.
     {
       name: 'RACE with two traffic groups at the same places',

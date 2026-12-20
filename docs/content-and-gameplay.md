@@ -2146,36 +2146,35 @@ vehicle it follows at that vehicle's speed; where its lane ends it merges as eve
 Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from its lane's centre
 where it appears, as an appearing rival does, and drives it with its path offset, giving room to a vehicle alongside
 as every driver of the line does, but never passing: behind a slower vehicle on its line it follows at that vehicle's
-speed. Each traffic group has its own positions and draws, and appears, drives and leaves by the same rules. A group is a
-flow along the Route at its one traffic speed `v` (m/s), or without one at its vehicles' speed caps' mean by weight
-(so that, faster than the player, it comes from behind): its position k (every integer) stands at
-`σ_k(t) = offset + k × 1000/density + v × t`, t the run's simulation seconds (READY included);
-the offset in [0, spacing), and each position's vehicle, color and lane (a lane there for its vehicle of the road it
-drives at that station: the centre lane's), derive from the group's seed and k through 32-bit integer avalanche steps
-(`mix`: `Math.imul`, shifts and xor, so every runtime computes the same draws): the vehicle's draw falls in [0, the sum
-of
-the weights), each candidate taking as many values as its weight in order, so a vehicle comes in proportion to its
-weight (FREE PLAY's candidates weigh 1 each, the draw then the candidate's index). The first group's seed is the run
-seed, the second's a mix of it (`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are
-`TRAFFIC_0001`, `TRAFFIC_0002`, … by k = 0, 1, … and `TRAFFIC_-0001`, … by k = −1, …, the second's `TRAFFIC_2_0001`, ….
+speed. Each traffic group has its own places and draws, and appears, drives and leaves by the same rules. A group
+is a ring in the live window (K, 2026-12-20: the same density of traffic around the player whatever it drives): when
+the run begins its places stand `1000/density` metres apart from `offset` past the window's rear end to its front end,
+the offset in [0, spacing) drawn from the group's seed (`trafficOffset`), and the group keeps that many places for the
+whole run. Each appearance is a new position k = 0, 1, … of the group, in the order its places appear or wait; its
+vehicle, color and lane (a lane there for its vehicle of the road it drives at that station: the centre lane's) derive
+from the group's seed and k through 32-bit integer avalanche steps (`mix`: `Math.imul`, shifts and xor, so every
+runtime computes the same draws): the vehicle's draw falls in [0, the sum of the weights), each candidate taking as
+many values as its weight in order, so a vehicle comes in proportion to its weight (FREE PLAY's candidates weigh 1
+each, the draw then the candidate's index). The first group's seed is the run seed, the second's a mix of it
+(`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are `TRAFFIC_0001`,
+`TRAFFIC_0002`, … by k = 0, 1, …, the second's `TRAFFIC_2_0001`, ….
 
 The live window (Stage LW) is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station
-either way; it holds everything a view shows ([Course loading](architecture.md#course-loading)). A flow exists as
-vehicles only inside it: the window shows the flow and nothing else. In each step in which positions cross into the
-window, at its front end or its rear end alike, of either group in Route order, a traffic vehicle appears at each
-position's `σ_k`, at its lane's centre and its driver's planned speed behind the vehicle ahead in that lane, the same
-appearance as a later stage's entry. Positions in the window when the run starts never appear: they did not cross in.
-A position passes unused this time, to be tried again when it next crosses in, while its vehicle is present, when the
-resident Route does not reach it, when its road there has one lane there for it (traffic appears only on roads of two
-or more lanes there for it), when its place overlaps another vehicle's footprint ([Body contact](#body-contact)), a
-vehicle present or one that appeared at an earlier position in the same step, or when a vehicle behind in its lane
-whose driver never changes lanes to pass, another traffic vehicle in practice, could not stop for it (the appearance
-rule above). A traffic vehicle leaves once its own route station is outside the window; its position may appear again
-when it next crosses in. Traffic slower than the player so appears at the window's front end and leaves at its rear
-end; faster traffic, or any traffic passing a stopped player, appears at the rear end and leaves at the front end, and
-rivals behind the player meet it as those ahead do. No count bounds the traffic present: a group's vehicles in the
-window are its density times the window's length (GHOST RIDERS' 40 a kilometre, 24), and the traffic in view is as
-dense as its positions.
+either way; it holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as
+vehicles only inside it. When the run begins, each place appears at its station; then a traffic vehicle leaves once its
+own route station is outside the window, and its place waits to appear as a new position at the window's other end:
+at the front end once its vehicle was left behind, at the rear end once it went ahead. A waiting place tries every
+step, every group's in Route order, at its lane's centre and its driver's planned speed behind the vehicle ahead in
+that lane, the same appearance as a later stage's entry; one the run began with that could not appear at its station
+waits at the front end. A place waits on when the resident Route does not reach its station, when its road there has
+one lane there for it (traffic appears only on roads of two or more lanes there for it), when its place overlaps
+another vehicle's footprint ([Body contact](#body-contact)), a vehicle present or one that appeared before it in the
+same step, or when a vehicle behind in its lane whose driver never changes lanes to pass, another traffic vehicle in
+practice, could not stop for it (the appearance rule above). Traffic slower than the player so comes again and again
+from the front end and leaves at the rear end; faster traffic, or any traffic passing a stopped player, comes from
+the rear end and leaves at the front end, and rivals behind the player meet it as those ahead do. A group's places are
+its density times the window's length (GHOST RIDERS' 40 a kilometre, 24), however fast the player drives, and no other
+count bounds the traffic present.
 The race publishes traffic observations in their own list. Records do not depend on traffic settings.
 
 ## Body contact
