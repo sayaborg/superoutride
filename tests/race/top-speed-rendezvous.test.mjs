@@ -70,7 +70,8 @@ async function runOf(road) {
     for (const event of race.presenceEvents) {
       const i = race.rivals.findIndex((r) => r.id === event.competitorId);
       events[i].push(event.kind === 'join' ? ['join', race.stage] : ['fork', race.stage, event.leaves]);
-      if (event.kind === 'join') comings.set(i, { ...race.rivals[i].actor.vehicle.course });
+      if (event.kind === 'join')
+        comings.set(i, { ...race.rivals[i].actor.vehicle.course, player: race.player.actor.vehicle.course.s });
     }
   }
   assert.equal(race.outcome.status, 'GOAL');
@@ -108,5 +109,16 @@ for (const [road, third] of [
       ).lane;
       const [left, right] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
       assert.ok(at.l > left && at.l < right, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}, not in its lane`);
+      if (i === 0) continue;
+      // At a merge, the lane is one the road coming in brings, widening from nothing in its Section: the Section
+      // before has none of its name. It comes in its offset ahead of the player where that lane first holds it, its
+      // width there no more than a car's.
+      const name = entries[i].appears.lane;
+      const occurrence = route.occurrences.find((r) => r.section.id === entries[i].appears.section);
+      const before = route.occurrences[occurrence.ordinal - 1].section.lanes.elements;
+      assert.ok(!before.some((e) => e.kind === 'lane' && e.lane.id === name), `${name} runs before its Section`);
+      assert.ok(Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05);
+      const width = courseBoundaryAt(lane.width, at.s - o.start);
+      assert.ok(width < 2.1, `${entries[i].vehicle} came in where its lane is ${width.toFixed(2)} m wide`);
     }
   });
