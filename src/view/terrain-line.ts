@@ -1,7 +1,7 @@
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { horizonY, pseudoProject, type PseudoCamera } from './projection.js';
-import { pixelAt, pixelCentre } from './display-scale.js';
+import { pixelAt, pixelCentre, pixelsBefore } from './display-scale.js';
 
 interface TerrainLineGeometry {
   d: number;
@@ -272,7 +272,7 @@ export function generateTerrainLines(
       }
     }
     const rowStart = Math.max(0, Math.floor(pixelAt(low, k) - 0.5) - 1);
-    const rowEnd = Math.min(parameters.screenHeight * k - 1, Math.ceil(pixelAt(high, k) - 0.5) + 1);
+    const rowEnd = Math.min(parameters.screenHeight * k - 1, pixelsBefore(high, k) + 1);
     for (let y = rowStart; y <= rowEnd; y += 1)
       for (const d of pieceDepths(piece, pixelCentre(y, k), depths)) {
         if (!(parameters.reversed ? d0 < d && d <= d1 : d0 <= d && d < d1)) continue;

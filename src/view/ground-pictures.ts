@@ -12,7 +12,7 @@ import {
 import { pictureCameraDistance, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import { BODY_SHADOW_TEXELS_PER_METER } from '../image/body-shadow.js';
 import type { SoftwareSurface } from './software-surface.js';
-import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
+import { pixelAt, pixelCentre, pixelFrom, pixelsBefore } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
 
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
@@ -374,8 +374,8 @@ function worldRowSpans(shadow: GroundFrame, line: GroundLine, width: number, out
   within(g.c0, g.c1, frame.width);
   within(g.r0, g.r1, frame.height);
   if (!(g.to > g.from)) return;
-  const x0 = Math.max(0, Math.ceil(pixelAt(g.from, k) - 0.5) - 1),
-    x1 = Math.min(width, Math.ceil(pixelAt(g.to, k) - 0.5) + 1);
+  const x0 = Math.max(0, pixelsBefore(g.from, k) - 1),
+    x1 = Math.min(width, pixelsBefore(g.to, k) + 1);
   const pattern = frame.pattern;
   let start = -1;
   for (let x = x0; x < x1;) {
@@ -427,7 +427,7 @@ function texelAt(x: number): number {
 
 /** The display pixel near where `v0 + v1 · x` reaches `edge`, after `x` and up to `end`. */
 function toward(edge: number, v0: number, v1: number, x: number, end: number): number {
-  return v1 === 0 ? end : Math.min(end, Math.max(x + 1, Math.ceil(pixelAt((edge - v0) / v1, grid.k) - 0.5)));
+  return v1 === 0 ? end : Math.min(end, Math.max(x + 1, pixelsBefore((edge - v0) / v1, grid.k)));
 }
 
 /** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */

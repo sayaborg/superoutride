@@ -571,12 +571,14 @@ Every picture is drawn at its base point, its anchor, at the projected scale `f/
 ([picture contract](image-assets.md#picture-contract)); a picture's height is drawn at `f·cos φ / d`, as a wall's and
 the ground's, `φ` the camera's pitch, and its size is chosen by `f/d`. Course anchors use known chainage and render
 height; vehicles and movable objects stand at their base points, from their observed chainage and lateral. A picture on the road (a
-course image, a movable object while it stands: every picture with a road heading) stands on and above its anchor's
-screen row, drawn at the anchor's depth, and lays its rows below and every row of an image that all lies on the road
+course image, a movable object while it stands: every picture with a road heading) stands on its standing rows, drawn at
+the anchor's depth, and lays its rows below and every row of an image that all lies on the road
 ([Pictures on the road](#pictures-on-the-road)). Every other picture (a vehicle's, a puff, an explosion's, a flying
-object's) folds at its anchor's screen row (`floor` of its projected y), and no document carries a mark for it:
+object's) folds at its anchor, and no document carries a mark for it. A screen row is measured at its centre, as a
+ground row is, so the rows whose centres lie above the anchor's projected y stand and the rest lie: a row whose centre
+is at or below the anchor shows ground nearer than the anchor (or the anchor's own), never the anchor's depth.
 
-- **Standing rows.** The screen rows whose centres lie on or above the anchor's screen row stand at the anchor's depth:
+- **Standing rows.** The screen rows whose centres lie above the anchor stand at the anchor's depth:
   they are ordered at that depth, and nearer ground hides them pixel by pixel.
 - **Lying rows.** Each row below lies on the ground in front of the anchor, as far as that ground faces the camera:
   from the anchor toward the camera, the terrain rows nearer than it are followed in Painter order up to the first
@@ -677,7 +679,7 @@ the nearer pictures far to near, then, under the PAUSE menu or RESULT, the whole
 previous frame. Transparent ground, including ground rows outside the Route, writes nothing and keeps the Painter image
 beneath it, such as BG below the horizon. At equal depth terrain draws before walls and walls before sprites. Pictures
 are ordered by their base points' depth and the player is one of them, at `D_cam`: a picture at the player's depth draws
-before it, and a nearer one after it, its standing rows whole (a picture on the road to its anchor's screen row, its
+before it, and a nearer one after it, its standing rows whole (a picture on the road its standing rows, its
 rows below lying on the road as every picture on the road lays them; any other picture all its rows), over the player
 and over every ground row and wall. Ground and walls never
 cover the player; a vehicle or object between the camera and the player is drawn over the player, and a ground row
