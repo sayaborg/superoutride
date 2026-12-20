@@ -28527,13 +28527,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-12",
@@ -45906,13 +45900,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-22",
@@ -54564,13 +54552,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-32",
@@ -73706,13 +73688,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-49",
@@ -80264,13 +80240,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-53",
@@ -100030,13 +100000,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-63",
@@ -105592,13 +105556,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-67",
@@ -112632,13 +112590,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-c-74",

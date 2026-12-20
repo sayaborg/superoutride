@@ -28929,13 +28929,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-12",
@@ -47549,13 +47543,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-24",
@@ -66320,13 +66308,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-38",
@@ -71794,13 +71776,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-41",
@@ -78565,13 +78541,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-45",
@@ -91714,13 +91684,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-55",
@@ -101079,13 +101043,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "right"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-b-62",

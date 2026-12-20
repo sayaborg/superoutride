@@ -28929,13 +28929,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-12",
@@ -47549,13 +47543,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-24",
@@ -66320,13 +66308,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-38",
@@ -71783,13 +71765,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-41",
@@ -78150,13 +78126,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-45",
@@ -92673,13 +92643,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-54",
@@ -103024,13 +102988,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ]
+      "gates": []
     },
     {
       "id": "top-speed-a-61",

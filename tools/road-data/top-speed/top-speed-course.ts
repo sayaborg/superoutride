@@ -1213,8 +1213,9 @@ export function topSpeedCourses(set: RomSet) {
               t.sprites.map((sprite) => spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral })),
             ),
           boundaries: notTakenParts.flatMap((n) => n.boundaries),
-          // Where a road not taken begins its roads part, its road taking the other side.
-          partings: notTaken
+          // REJOINED's partings (A to D keep their HUD as it was, K 2026-12-20): where a road not taken begins its
+          // roads part, its road taking the other side.
+          partings: (route.merges ? notTaken : [])
             .filter((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)
             .map((n) => ({
               kind: 'parting' as const,
