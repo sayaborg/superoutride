@@ -1,7 +1,7 @@
 import type { PseudoCamera } from './projection.js';
 import { UNWRITTEN, type SoftwareSurface } from './software-surface.js';
 import type { StripGroundReader, StripRenderMetrics } from './strip-ground-sampler.js';
-import { pixelAt, pixelCentre } from './display-scale.js';
+import { pixelAt, pixelCentre, pixelsBefore } from './display-scale.js';
 
 /**
  * A visible wall on the Route: its route stations, those it `holds` (`[start, end)` along the road), its lateral on the
@@ -57,8 +57,8 @@ export function drawWallColumn(
   const ground = pixelCentre(row.y, k);
   const from = Number.isNaN(previousX) ? x : previousX;
   // The columns whose centres lie in [lesser x, greater x).
-  const x0 = Math.max(0, Math.ceil(pixelAt(Math.min(from, x), k) - 0.5)),
-    x1 = Math.min(target.width - 1, Math.ceil(pixelAt(Math.max(from, x), k) - 0.5) - 1);
+  const x0 = Math.max(0, pixelsBefore(Math.min(from, x), k)),
+    x1 = Math.min(target.width - 1, pixelsBefore(Math.max(from, x), k) - 1);
   // The rows whose centres may meet the wall's heights, one more each side; its Strips decide each.
   const above = pixelAt(ground - wall.top * scale, k) - 0.5,
     below = pixelAt(ground - wall.bottom * scale, k) - 0.5;

@@ -5,7 +5,7 @@ import { pictureHeightRatio, pseudoDepth, pseudoProject, type PseudoCamera } fro
 import { skyPainter, type CourseWindow, type RouteSky, type SkyPainter } from './background-transition.js';
 import { mergeTerrainAndSprites } from './painter-merge.js';
 import { SoftwareSurface, UNWRITTEN } from './software-surface.js';
-import { pixelAt, sceneFineness } from './display-scale.js';
+import { pixelAt, pixelsBefore, sceneFineness } from './display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds, spriteSizeAt } from './sprite.js';
 import type { VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import { generateTerrainLines, createTerrainWorkspace, type TerrainRenderParameters } from './terrain-line.js';
@@ -415,22 +415,22 @@ export function renderDriving(
     spriteOutputSamples += stats.outputSamples;
     spriteWrittenPixels += stats.writtenPixels;
   };
-  // A picture on the road stands on and above its anchor's screen row; its rows below lie on the road (`layOnGround`).
-  // Any other picture folds at its anchor's screen row: the rows on and above it draw at the anchor's depth. Each row below lies
+  // A screen row stands where its centre lies above a picture's anchor, as the ground's rows are measured at their centres:
+  // the rows before `pixelsBefore` its projected y. A picture on the road stands on those rows; the rows below lie on
+  // the road (`layOnGround`). Any other picture folds there: its standing rows draw at the anchor's depth. Each row below lies
   // on the ground in front of the anchor as far as that ground faces the camera: from the anchor toward the camera, the
   // terrain rows nearer than it are followed in Painter order up to the first facing away, to the picture's bottom row.
   // A row below draws after its screen row's farthest terrain row nearer than the anchor where that is one of them, else
   // at the anchor's depth, so a picture beyond a crest lays no row over the nearer slope. A picture anchored at its full
   // size's bottom edge all stands (`spriteFolds`).
-  // A picture on the road stands to its anchor's screen row: the rows below lie (`layOnGround`).
   const standing = (sprite: VisibleCourseSprite) =>
-    sprite.l !== undefined ? Math.floor(pixelAt(sprite.projection.y, k)) + 1 : height;
+    sprite.l !== undefined ? pixelsBefore(sprite.projection.y, k) : height;
   const drawSprite = (sprite: VisibleCourseSprite, index: number) => {
     if (sprite.l !== undefined) return drawRows(sprite, 0, standing(sprite));
     if (!spriteFolds(sprite.asset)) return drawRows(sprite, 0, height);
     const { y, scale } = sprite.projection;
     const bounds = scaledSpriteBounds(sprite.asset, scale, sprite.widthRatio, heightRatio);
-    const anchorRow = Math.floor(pixelAt(y, k)),
+    const lyingFrom = pixelsBefore(y, k),
       bottom = Math.min(height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
     // The ground the rows below lie on: the merge has drawn every farther terrain row, so the nearer ones start at
     // `lineIndex`; followed to the first facing away, or to the picture's bottom row.
@@ -442,7 +442,7 @@ export function renderDriving(
       if (line.y >= bottom) break;
     }
     let runStart = 0;
-    for (let row = Math.max(0, anchorRow + 1); row <= bottom; row++) {
+    for (let row = Math.max(0, lyingFrom); row <= bottom; row++) {
       let line = -1;
       for (let i = rowFirst[row]!; i < rowFirst[row + 1]!; i++)
         if (terrain[rowLines[i]!]!.d < sprite.d) {
