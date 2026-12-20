@@ -107,7 +107,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 33;
+export const TOP_SPEED_CONVERSION_VERSION = 34;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -643,7 +643,16 @@ export function topSpeedCourses(set: RomSet) {
     // profile's breaks to the bit.
     const onStep = (s: number) => station(Math.round(s / STEP_METRES));
     const masks = maskChanges(main, sub, records);
-    const cuts = [...new Set(limitCuts(stretches).map(onStep))].sort((a, b) => a - b);
+    // A Section begins where each road not taken and each road merging begins, so that its picture begins with it.
+    const cuts = [
+      ...new Set(
+        [
+          ...limitCuts(stretches),
+          ...notTaken.map((n) => n.from * RECORD_METRES),
+          ...merging.map((n) => n.to * RECORD_METRES - n.steps * n.step),
+        ].map(onStep),
+      ),
+    ].sort((a, b) => a - b);
     const lanes = laneWidths(
       masks.lanes,
       0,
@@ -1059,13 +1068,13 @@ export function topSpeedCourses(set: RomSet) {
           ...notTaken.map((n, j) => ({
             n,
             from: back + n.from * RECORD_METRES,
-            id: `not-taken-${j}`,
+            id: `leaving-${j}`,
             flats: besideFlats[j]!,
           })),
           ...merging.map((n, j) => ({
             n,
             from: back + n.to * RECORD_METRES - n.steps * n.step,
-            id: `merging-${j}`,
+            id: `joining-${j}`,
             flats: [],
           })),
         ];
@@ -1204,6 +1213,14 @@ export function topSpeedCourses(set: RomSet) {
               t.sprites.map((sprite) => spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral })),
             ),
           boundaries: notTakenParts.flatMap((n) => n.boundaries),
+          // Where a road not taken begins its roads part, its road taking the other side.
+          partings: notTaken
+            .filter((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)
+            .map((n) => ({
+              kind: 'parting' as const,
+              at: positionAt(span.from),
+              side: n.beside === 'right' ? ('left' as const) : ('right' as const),
+            })),
           outermost: [
             {
               band: outerBand(l - edge, l - innerOut),
