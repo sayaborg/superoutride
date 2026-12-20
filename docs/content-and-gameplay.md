@@ -1432,6 +1432,23 @@ as ALL: "Miss us?". Its traffic is one group, in the lanes, at 12.2 to 15.1 a ki
 Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one vehicle in eight a motorcycle; none
 drives the racing line. Its picture and title track are OUTRUN's for now.
 
+Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs the same rule on
+[TOP SPEED A to D REJOINED](top-speed-road-data.md#top-speed-rejoined), whose roads merge again before each CHECK
+POINT, with no clock. The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first slot
+(`own`). TOP SPEED is American, so are its rivals, slowest first: the Firebird Trans Am of 1979 in STARLIGHT BLACK
+appears on lane c 50 m ahead of the player as it reaches TOP SPEED's third Section, early in stage 1, and leaves at
+stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in along the nearest road merging at stage 2's end and
+leaves at stage 4's first fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in along the nearest merging at stage
+3's end and leaves at stage 4's second, its last. Each comes in 50 m ahead of the player to the outer lane on its
+road's side ([Race time and events](#race-time-and-events)). At stage 4's end, where four roads merge, the three come
+back, one along each other road, the Trans Am nearest and 74 m ahead, the C4 62 and the C3 50, and drive stage 5 to
+the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
+where the player does: the Trans Am "Nice little import. Think it'll keep up?", "This is my exit. Catch ya down the
+road!" and "Not bad for a rotary. See ya around."; the C4 "Coming through! Mind if I ride along?", "Gotta split. Keep
+it between the lines!" and "Okay, you've got moves. Later!"; the C3 "Room for one more, partner?", "Adios, amigo!
+Don't wait up!" and "Easy there, cowboy. Till next time.". At the gathering the Trans Am's entry alone says one, as
+ALL: "Look who's back!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group on the same road.
+
 ## Front end selection document
 
 `content/front-end/selection.json` is the one `superoutride.front-end-selection` version 3 document (manifest kind

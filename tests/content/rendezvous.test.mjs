@@ -29,13 +29,15 @@ const document = (id) =>
   JSON.parse(readFileSync(new URL(`../../content/originals/courses/${id}.course.json`, import.meta.url), 'utf8'));
 const laneIds = (section) => section.lanes.filter((lane) => lane.kind === 'lane').map((lane) => lane.id);
 
-test("RENDEZVOUS runs OUTRUN's six roads on their racing lines, and has none of its own", () => {
+test("RENDEZVOUS runs OUTRUN's six roads and TOP SPEED's four REJOINED on their racing lines, and has none of its own", () => {
   assert.equal(series.racingLines, 'borrowed');
-  for (const shown of [series, outrun])
-    assert.deepEqual(
-      shown.classes.map((runClass) => [runClass.id, runClass.courses.map((road) => road.course)]),
-      [['outrun', ROADS.map((road) => `outrun-${road}`)]],
-    );
+  const outrunRoads = ['outrun', ROADS.map((road) => `outrun-${road}`)];
+  const shown = (s) => s.classes.map((runClass) => [runClass.id, runClass.courses.map((road) => road.course)]);
+  assert.deepEqual(shown(outrun), [outrunRoads]);
+  assert.deepEqual(shown(series), [
+    outrunRoads,
+    ['top-speed', ['a', 'b', 'c', 'd'].map((c) => `top-speed-${c}-rejoined`)],
+  ]);
   assert.equal(series.classes[0].title, 'SUPERCARS');
   assert.ok(content.manifest.files.every((file) => !file.id.startsWith('rendezvous-')));
 });
@@ -184,5 +186,38 @@ test('every road shows the same messages: each stage 1 to 4 rival, by its name, 
     );
     // Each line fits the text layer's line.
     for (const said of Object.values(lines)) for (const text of said) assert.ok(text.length <= TEXT_COLUMNS, text);
+  }
+});
+
+test('SPORTS CARS: the RX-7 on TOP SPEED REJOINED, no clock, three American rivals meeting at merges and parting at forks', () => {
+  const sports = series.classes.find((c) => c.id === 'top-speed');
+  assert.equal(sports.title, 'SPORTS CARS');
+  assert.deepEqual(sports.vehicles, ['RX_7_TURBO_II_1987']);
+  assert.deepEqual(
+    sports.courses.map((road) => road.course),
+    ['a', 'b', 'c', 'd'].map((c) => `top-speed-${c}-rejoined`),
+  );
+  for (const road of sports.courses) {
+    const [player, ...rivals] = road.entries;
+    assert.deepEqual([player.vehicle, player.color, player.slot], ['RX_7_TURBO_II_1987', 'sunrise-red', 0]);
+    // Slowest first, each from its stage to the fork it leaves at; all three again from STAGE 4's merge to the GOAL.
+    assert.deepEqual(
+      rivals.map((e) => [e.vehicle, e.color, e.stages, e.appears.road !== null]),
+      [
+        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 1, last: 3, fork: 1 }, false],
+        ['CORVETTE_C4_1984', 'white', { first: 2, last: 4, fork: 1 }, true],
+        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 3, last: 4, fork: 2 }, true],
+        ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black', { first: 4, last: 5, fork: null }, true],
+        ['CORVETTE_C4_1984', 'white', { first: 4, last: 5, fork: null }, true],
+        ['CORVETTE_C3_1970', 'daytona-yellow', { first: 4, last: 5, fork: null }, true],
+      ],
+    );
+    // The gathering comes in on the three other roads.
+    assert.equal(new Set(rivals.slice(3).map((e) => e.appears.road)).size, 3);
+    // Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group alone.
+    assert.deepEqual(
+      road.traffic.map((group) => group.path),
+      ['lane'],
+    );
   }
 });
