@@ -72,7 +72,7 @@
     },
     {
       "vehicleId": "BEETLE_DRIFT_TUNED",
-      "vehicleSha256": "28ec5e9dac6a055757758269d37d1793467c42b956f30839b3c3a7412a40e304",
+      "vehicleSha256": "89c80a8edf25c632cfd5a7e152bec8d8e4b3a23992d0ab9d47c075292e06fbab",
       "soundSha256": "fa6190fb9fd88d641cc09e4cca0806fa6c6f6b3ab1a50df64c279aa96a18b300",
       "lufs": -40.705005086001194
     },
@@ -84,7 +84,7 @@
     },
     {
       "vehicleId": "CARGO_DRIFT_TUNED",
-      "vehicleSha256": "47c202a9310b70e037ff224bb663fbecf6aef333cd1846e596a7fd855f92545b",
+      "vehicleSha256": "1d2397b653dde7e984d03c1483429e29748bfb6373a698bbc0a9a7ead9b9215c",
       "soundSha256": "846738e12b5aa0fc4dbfcb07a8ff4a63be62ea74e1d3c366eb8ff5b3a2c49b12",
       "lufs": -45.613924951933456
     },
@@ -96,7 +96,7 @@
     },
     {
       "vehicleId": "SJ410_DRIFT_TUNED",
-      "vehicleSha256": "06e8e8790bfb3e07eb38ec25a1fd7d76332e67b482eb74f328dbea402b7cd2e7",
+      "vehicleSha256": "0402a3dfcb0ca86600ad259bdc8cdf4fce8abedad57c849f4be6deb14e7fb619",
       "soundSha256": "fb3ffd8da7bd18dcf85ff37571934576117bc620198af72179c09fd52d551302",
       "lufs": -46.17797890724063
     },

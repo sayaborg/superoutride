@@ -24,7 +24,7 @@
   "rearWheelInertia": 2.595,
   "frontDriveTorqueFraction": 0,
   "frontBrakeTorqueMax": 2075,
-  "rearBrakeTorqueMax": 1125,
+  "rearBrakeTorqueMax": 1700,
   "quadraticDrag": 0.5292,
   "wheelSlip": {
     "drive": false,
