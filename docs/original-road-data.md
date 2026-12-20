@@ -1454,8 +1454,9 @@ stops the conversion (`contractUnmet`).
   as one at their full size, each row of pieces the original draws screen-wide (a ceiling) repeated across all of it,
   cut to the opening and the outermost piece on each side, continuing both ways by that piece (`extend`; TOP SPEED's
   type 1 width, CHASE H.Q.'s outer sprite), its top the highest row the original draws, flat. Its outermost columns must
-  be wall from its top to the ground (`contractUnmet`). It is placed once, at the mouth's station and lateral, its
-  bodies the original's hits.
+  be wall from its top to the ground (`contractUnmet`). It is placed once, at the mouth's station and lateral, with no
+  body: a tunnel's walls are its limits from its near mouth's face to its far mouth's, so that the car meets the wall
+  it sees, the limits closing across the road at each face (K, 2026-12-20).
 - **The window** names the face. Its opening is the face's clear texels joined to the face's point in its row on the
   ground, side to side and up (`faceOpening`, `src/image/opening.ts`, read once when the course loads). Colored texels
   must close it left, right and above, or the conversion stops (`contractUnmet`) and the course is refused.

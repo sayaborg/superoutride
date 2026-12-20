@@ -113,8 +113,10 @@ entry's third word.
 Its limits are its main program's: the car held within its record's mask's outermost lanes' centres 0xDE0 laterals out,
 8.84 m beyond the lanes (M 0x8B50), and in a tunnel 0x1E0 out, 0.33 m within them (M 0x9B5A), changing at once at a
 record's start, each change a Section's cut, so that the limits change at a tunnel's ends at once, as the original's do
-(K, 2026-11-08). Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.19 m
-beyond the lanes, is no boundary of materials. The tunnels' mouths are laid, their posts their faces' bodies ([its
+(K, 2026-11-08), but that a tunnel's walls run from its near mouth's face to its far mouth's (K, 2026-12-20): the
+original's begin at the near mouth's record's start and end at the far mouth's record's end, 12.3 m beyond each face,
+where the limits are the outside's instead, so that the car meets the wall it sees. Where the original starts to slow the car, 0x3E0 beyond the outermost lanes' centres (M 0x85F4), 1.19 m
+beyond the lanes, is no boundary of materials. The tunnels' mouths are laid with no body ([its
 objects](#chase-hqs-objects)); a car entering a tunnel from beyond them is outside its new limits and pushed back onto
 the road: K sees it in DEV.
 
@@ -316,7 +318,8 @@ Each course's things stand where its main program places them (`chase-hq-objects
   ([Tunnels](original-road-data.md#tunnels)): its sprites laid as one at their full size in the order the original
   draws them, its fixed-width sprites in its top row its ceiling across all of it, cut to the opening and its outer
   sprite each side and continuing both ways by it (`chaseHqMouthFaces`, `chasehq-<kind>`), within a picture's size
-  (`imageMasterTexels`); its body the parts of its two posts within its colored columns. A gate's
+  (`imageMasterTexels`), with no body: its two posts' hits lie beyond the tunnel's walls, which are where a car meets
+  it. A gate's
   record (M 0x9374) lays two middles at P, 0x3DF 0xE80 positions (11.1 m) beyond 0x3DE, each with six posts (its kind
   less 0x40) one position before it, 0x3000 laterals (9.2 m) apart from 0x800, the two 4.59 m beside P hit from their
   own side, the others by nothing. A middle, the concrete across the road, is a band across the road
@@ -360,7 +363,7 @@ Its sky changes, road colors and tunnels are its records' own bytes; it has a ta
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
 (`chase-hq-sky-<set>-<mode>-<scene>`), their things' pictures and their mouths' faces (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`;
-its conversion's version 30).
+its conversion's version 31).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road
