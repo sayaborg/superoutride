@@ -1913,7 +1913,7 @@ follow from its vehicle's model (`compileDriftDriving`): for every gear, its ban
 speeds it drifts in: above the lower gear's top (0 for first gear) up to its own top, the speed at which its wheels,
 spinning at the band, hold a steady drift of `bandAngle` (40°) on a straight, so that every engine, a diesel's or a
 racing engine's, has the engine speed to spin its wheels from there to the band; no drift runs faster than `mostSpeed`
-(45 m/s, 162 km/h), and a gear whose range that leaves empty does not drift; the least lateral force a steady drift holds, the rear tire's sliding
+(36 m/s, 130 km/h), and a gear whose range that leaves empty does not drift; the least lateral force a steady drift holds, the rear tire's sliding
 force less the front tire's most countersteer, both at their static loads; and the engine speeds between which its
 throttle closes.
 
@@ -1951,22 +1951,18 @@ once the vehicle already slides its way past `startAngle` (12°); never while it
   than the steady drift's (the angle, not the front, tightens the line), lifting and taking back over-rotation beyond the
   asked angle and 8°.
 - A vehicle with no drive to the rear holds the angle with the handbrake instead: pulled while the angle falls short of
-  the asked one by more than `handbrakeSlack` (12°), the throttle open while it is pulled and otherwise open below the
+  the asked one by more than `handbrakeSlack` (4°), the throttle open while it is pulled and otherwise open below the
   plan's speed and at 0.3 above it, so the front pulls the car through.
 - It leaves when the corner ends ahead or the slowest point ahead lies past it, and grips once the angle is below 8°; it
   swings into a corner the other way close ahead when its speed allows; and it gives up a corner whose angle stays below
   6° after 1.2 s until that corner ends.
 
 Elsewhere it drives the grip input under its own spin control: the throttle's cap falls at 4 per second while the rear
-wheels spin past 0.12 of slip and recovers at 2 per second, the steering damps the sideslip's rate, and the throttle and the brake close as the sideslip goes from `startAngle` to twice it, either way, so a slide it does not drift dies away (a hard stop from 230 km/h on the game's grip otherwise swung the rear out). Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
+wheels spin past 0.12 of slip and recovers at 2 per second, the steering damps the sideslip's rate, and the throttle and the brake close as the sideslip goes from `startAngle` to twice it, either way, so a slide it does not drift dies away. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
 
-One lap at utilization 0.75 on the game's grip (2026-12-20, version 7), the ten DRIFT SPEC vehicles: TSUKUBA, 12 to 208
-m drifted past 15° of sideslip, at most 17° to 64°, no spin, at most 6.4 m from the line, 58 to 80 s; OUTRUN TRIAL A, 56
-to 1,493 m drifted, 0 to 4 spins, 503 to 538 s for the seven with a 220 km/h final drive (Nova, the player's fastest
-there, 592 s; Beetle 590 s, the 850 723 s, the Cargo 768 s). On G=1.1 TSUKUBA drifted 140 to 520 m; the
-higher grip needs more speed to slide, and its corners give less. Before the brake lifted with the throttle, hard
-braking from 230 km/h stepped the rear out (A70 12 spins); before ABS released an unloaded wheel, landings over the
-crests did (7). On G=1.1 (version 6), the nine rear-driven DRIFT SPEC vehicles: TSUKUBA, about 140 to 520 m
+One lap at utilization 0.75 (2026-12-20, version 8), the ten DRIFT SPEC vehicles: TSUKUBA, 137 to 515 m and 7 to 27 s
+drifted past 15° of sideslip, no spin, 84 to 108 s; OUTRUN TRIAL A, 103 to 3,675 m drifted, one spin (C3), 681 to 914 s
+(Nova, on the game's grip, 592 s). At version 6, the nine rear-driven DRIFT SPEC vehicles: TSUKUBA, about 140 to 520 m
 drifted past 15° of sideslip, at most 25° to 62°, no spin, at most 3 m from the line; OUTRUN TRIAL A, about 110 to 3,700
 m drifted, no spin, at most 9.2 m from the line. The front-driven 850 (75 hp): TSUKUBA 162 m, at most 60°; OUTRUN TRIAL A 2,054 m, no spin, at most
 1.8 m from the line. With each gear's drift up to the engine's peak torque, diesels and old

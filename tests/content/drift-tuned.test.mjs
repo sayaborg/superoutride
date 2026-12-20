@@ -6,8 +6,7 @@ const read = async (folder, id) =>
   JSON.parse(await readFile(new URL(`../../content/${folder}/${id}.json`, import.meta.url), 'utf8'));
 
 // A DRIFT SPEC vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
-// its tire, wheel slip protection, engine's torque, brakes and final drive are the tune's alone. The tire is the game's
-// with the drift slide (K, 2026-12-20), and the brakes keep their base's front-to-rear share.
+// its tire, wheel slip protection and engine's torque are the tune's alone.
 const DERIVED = {
   FC3S_DRIFT_TUNED: 'RX_7_TURBO_II_1987',
   Z31_DRIFT_TUNED: 'NISSAN_300ZX_TURBO_1984',
@@ -23,19 +22,12 @@ const DERIVED = {
 
 for (const [id, base] of Object.entries(DERIVED)) {
   test(`${id} differs from ${base} in its tune alone`, async () => {
-    const { tire, wheelSlip, powertrain, frontBrakeTorqueMax, rearBrakeTorqueMax, ...body } = await read(
-      'vehicles',
-      id,
-    );
+    const { tire, wheelSlip, powertrain, ...body } = await read('vehicles', id);
     const { powertrain: basePowertrain, ...baseBody } = await read('vehicles', base);
-    const { frontBrakeTorqueMax: baseFront, rearBrakeTorqueMax: baseRear, ...baseRest } = baseBody;
-    assert.deepEqual(body, baseRest);
-    const tuned = { ...powertrain, torqueCurve: [], finalDriveRatio: 0 };
-    assert.deepEqual(tuned, { ...basePowertrain, torqueCurve: [], finalDriveRatio: 0 });
+    assert.deepEqual(body, baseBody);
+    assert.deepEqual({ ...powertrain, torqueCurve: [] }, { ...basePowertrain, torqueCurve: [] });
     assert.deepEqual(wheelSlip, { drive: false, brake: true });
-    assert.deepEqual(tire, { grip: 2.5, stiffness: 40, slidingRatio: 0.8 });
-    const share = (front, rear) => front / (front + rear);
-    assert.ok(Math.abs(share(frontBrakeTorqueMax, rearBrakeTorqueMax) - share(baseFront, baseRear)) < 1e-3);
+    assert.ok(tire.slidingRatio < 1);
     const [listing, baseListing] = [await read('vehicle-listings', id), await read('vehicle-listings', base)];
     assert.deepEqual(listing.visuals, baseListing.visuals);
     assert.equal(listing.sound, baseListing.sound);
