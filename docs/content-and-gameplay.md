@@ -1282,7 +1282,8 @@ traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), r
 E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock), without
 rank limits. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
 alone: its one entry names no vehicle, the player's own in its own color, in the grid's first slot (`own`). Its
-traffic is OUTRUN's lane traffic, each road's density (11 to 12.6 a kilometre) at up to 90 km/h, every vehicle in its
+traffic is OUTRUN's lane traffic, each road's density (11 to 12.6 a kilometre) at full speed (no traffic speed; K,
+2026-12-20: every one of them flat out, drifting, keeping its lane), every vehicle in its
 DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410, W123 and MORRIS DRIFT SPEC), which drift as their drivers drive their
 lanes; OUTRUN's racing-line traffic is left out. It stands on OUTRUN's picture and plays its title track until its own.
 
@@ -1467,11 +1468,12 @@ series admission checks: a density in vehicles per kilometre in (0, 40] (`RUN_RU
 vehicles drive (`lane`, a lane's centre, or `line`, the racing line), at least one vehicle `{vehicle, weight}` with
 unique vehicle IDs, each weight an integer from 1 to 100 (`RUN_RULE_LIMITS.trafficWeight`, K, 2026-11-10: a class sets
 how often each traffic vehicle comes), and the group's one
-traffic speed in km/h in (0, 864] (`MAXIMUM_VEHICLE_SPEED` in km/h). A vehicle may be a candidate of both groups. Run
+traffic speed in km/h in (0, 864] (`MAXIMUM_VEHICLE_SPEED` in km/h), or null for none, each vehicle driving to its own
+top speed (K, 2026-12-20: SUNDAY DRIVERS' traffic at full speed). A vehicle may be a candidate of both groups. Run
 resolution converts each group's speed to m/s once
 (÷ `KILOMETERS_PER_HOUR_PER_METER_PER_SECOND`, 3.6), resolves each traffic vehicle's run vehicle and compiles its driver
 once per group: the traffic role's utilization with that speed as its speed cap ([Driver roles](#driver-roles)), so a vehicle
-whose own speed cap is lower keeps its own; curve speeds and following are any driver's. On an untimed course, run
+whose own speed cap is lower keeps its own, and without a traffic speed its own speed cap alone; curve speeds and following are any driver's. On an untimed course, run
 resolution rejects RACE; a RACE clock without its delivered time budgets fails. Unsupported course/vehicle/grid/lap
 combinations fail before activation. A run binds immutable course, entries, lap target, start speed and timing
 references. Its entries list the player first, then the rivals: each has a stable ID (`PLAYER`, then `RIVAL_01`,
@@ -2101,7 +2103,8 @@ Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes th
 where it appears, as an appearing rival does, and drives it with its path offset, giving room to a vehicle alongside
 as every driver of the line does, but never passing: behind a slower vehicle on its line it follows at that vehicle's
 speed. Each traffic group has its own positions and draws, and appears, drives and leaves by the same rules. A group is a
-flow along the Route at its one traffic speed `v` (m/s): its position k (every integer) stands at
+flow along the Route at its one traffic speed `v` (m/s), or without one at its vehicles' speed caps' mean by weight
+(so that, faster than the player, it comes from behind): its position k (every integer) stands at
 `σ_k(t) = offset + k × 1000/density + v × t`, t the run's simulation seconds (READY included);
 the offset in [0, spacing), and each position's vehicle, color and lane (a lane there for its vehicle of the road it
 drives at that station: the centre lane's), derive from the group's seed and k through 32-bit integer avalanche steps

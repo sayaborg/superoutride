@@ -188,7 +188,7 @@ function classSheet(
         ? [{ label: 'TRAFFIC', value: 'OFF' }]
         : traffic.map((group) => ({
             label: 'TRAFFIC',
-            value: `${group.density}/KM AT ${group.speedKilometersPerHour} KM/H${
+            value: `${group.density}/KM AT ${group.speedKilometersPerHour === null ? 'FULL SPEED' : `${group.speedKilometersPerHour} KM/H`}${
               group.path === 'line' ? ' ON THE LINE' : ''
             }: ${[...new Set(group.vehicles.map(modelOf))].join(', ')}`,
           }))),

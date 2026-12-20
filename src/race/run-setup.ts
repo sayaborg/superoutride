@@ -264,12 +264,18 @@ export function resolveRunSetup(
   const entries = classEntries(course, started, seed, { vehicle }, playerColor, field.vehicleOf!);
   // Each traffic group drives each candidate vehicle's driver at the traffic utilization, capped at the group's one
   // traffic speed, converted from km/h here once (a vehicle slower than it keeps its own maximum speed); each driver is
-  // compiled once here.
+  // compiled once here. A group without a traffic speed drives each vehicle to its own top speed, and its flow moves at
+  // its vehicles' top speeds' mean by weight.
   const traffic: readonly ResolvedTraffic[] | null =
     configuration.traffic &&
     Object.freeze(
       configuration.traffic.map((group) => {
-        const trafficSpeed = group.speedKilometersPerHour / KILOMETERS_PER_HOUR_PER_METER_PER_SECOND;
+        const caps = group.vehicles.map((id) => mechanicsOf(field.vehicleOf!(id).vehicle).speedCap);
+        const trafficSpeed =
+          group.speedKilometersPerHour === null
+            ? caps.reduce((sum, cap, index) => sum + cap * group.weights[index]!, 0) /
+              group.weights.reduce((sum, weight) => sum + weight, 0)
+            : group.speedKilometersPerHour / KILOMETERS_PER_HOUR_PER_METER_PER_SECOND;
         return Object.freeze({
           spacing: 1000 / group.density,
           speed: trafficSpeed,
@@ -288,7 +294,7 @@ export function resolveRunSetup(
                   model,
                   limits,
                   roles.traffic.utilization,
-                  Math.min(trafficSpeed, speedCap),
+                  group.speedKilometersPerHour === null ? speedCap : Math.min(trafficSpeed, speedCap),
                   false,
                 ),
               });
