@@ -1882,14 +1882,25 @@ as on a straight road, from its lateral and travel direction, steering for the l
 ahead (its response distance at its speed, at least `minimumLookahead`, 8 m; within the resident Route), over four
 lookaheads; the lane's centre beyond. The vehicle ahead in a lane is the nearest vehicle ahead that occupies that lane
 or that the driver's steering path into it meets: comes nearer to it side to side than half the two widths anywhere over
-the stations where their footprints overlap lengthwise. A driver judges another vehicle where that vehicle will be: in
-the frame moving with it, at the two vehicles' speeds now. The steering path, traced in the road's frame at the driver's
-speed `v`, comes level with the other's footprint where the distance it has gone, times `1 − v_a / v` (`v_a` the other's
-route speed, at least 0), reaches the footprint gap now (beyond the traced distance, the lane's centre where they are
-level), and stays level until it has passed the other; where the driver is no faster than the other, it is level only
-while it already is, until it has fallen back past the other. A standing vehicle or object is judged as now. A vehicle a
-driver is moving away from thus stays ahead of it until its path clears that vehicle, and one it can steer clear of,
-standing or moving, no longer holds it back.
+the stations where their footprints overlap lengthwise. A driver judges another vehicle where that vehicle will be, by one prediction and one room test (Stage AV): both move on
+at their route speeds now (one moving backward stands; a standing object is a vehicle of speed 0), the driver along the
+way it judges (here its steering path) and the other along its predicted path (`VehicleSighting.path`): its driver's
+path once it has moved onto it from where it is now by that driver's least-time move (below), or its lateral now while no
+driver steers it. Over the while the distance between their centres along the road lies in a span the judgement names
+(level: within half the two lengths), from now and for at most the driver's horizon from the start of that while (the
+time its steering path reaches over at its speed, at least `minimumSteeringSpeed`), the test reads the least distance
+side to side between them at 16 instants evenly spaced in time, 0 where they cross. The steering path meets the other
+where that least distance while level is under half the two widths. A vehicle a driver is moving away from thus stays
+ahead of it until its path clears that vehicle, and one it can steer clear of, standing or moving, no longer holds it
+back.
+
+A least-time move takes a way from a lateral and lateral velocity onto a goal path: its deviation from the goal changes
+slope at no more than its bound, full one way and then the other (the time-optimal control of a double integrator),
+over whatever length that takes. The bound is the driver's planning lateral acceleration (its lateral limit at its
+utilization on level ground of unit grip with no longitudinal force) over its speed squared, and at most the tightest
+curvature its steering path takes, twice over its steering lookahead, which binds at low speed; a move shorter than
+`2 v / pathFrequency`, the time the path-following law takes to come onto a path at the driver's speed `v`, has its
+bound lowered until it is that long.
 Drivers decide in turn, the competitors in competitor order and then the traffic in order of appearance; a driver that
 moves to another lane heads for it in the list at once, so drivers deciding later in the same step see the move, while
 positions and speeds stay as at the step's start.
@@ -2042,8 +2053,8 @@ lies within its range there, beside a vehicle the road's edge margin and beside 
 course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
 wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
 side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A side beside a
-vehicle is open, besides, only while it keeps that room from the vehicle's path all the while the driver is level with
-it (the span `meets` reads, up to the driver's steering reach at equal speeds): where the road's edge margin holds it
+vehicle is open, besides, only while it keeps that room from the vehicle's predicted path all the while the driver is
+level with it (the room test above): where the road's edge margin holds it
 nearer, that side is shut, and the driver going beside that vehicle keeps its offset rather than that side. A driver that does
 not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
 vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short

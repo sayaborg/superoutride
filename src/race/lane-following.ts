@@ -1,6 +1,8 @@
 import { LINE, type DriverIntent } from './course-lane-field.js';
 import type { RouteFootprint } from './body-contacts.js';
 import {
+  PLANNED_DRIVER,
+  steeringLookahead,
   createSteeringPath,
   steeringPathLateral,
   type DrivingDomain,
@@ -21,8 +23,9 @@ export interface VehicleSighting extends RouteFootprint {
   readonly heading: number;
   readonly target: number;
   /**
-   * The lateral it heads along at route station s: its driver's path (a traffic driver's lane, a racing line driver's
-   * line plus its offset), or its lateral now while no driver steers it, and a standing object's lateral.
+   * The lateral it will be at at route station s: on its driver's path (a traffic driver's lane, a racing line driver's
+   * line plus its offset) once it has moved onto it from where it is by its driver's least-time move, or its lateral now
+   * while no driver steers it, and a standing object's lateral.
    */
   readonly path: (s: number) => number;
   readonly driver: PlannedDriver | null;
@@ -102,6 +105,82 @@ export function besideOffset(beside: Beside, line: (s: number) => number, s: num
     }
   }
   return l + beside.side * beside.room - line(s);
+}
+
+/**
+ * A least-time move of a driver's way onto its path (its goal): from route station `at`, where it lies
+ * `deviation` metres from its goal and moves from it at `slope` (metres per metre along the road), its deviation's
+ * change of slope keeps within `bound` (per metre: the driver's planning lateral acceleration over its speed squared),
+ * first at full bound against its way (toward `sign`'s side, which is the side it comes back from) until `turn` metres on,
+ * then at full bound the other way, ending on the goal `length` metres on. It takes no other value.
+ */
+export interface Move {
+  readonly at: number;
+  readonly deviation: number;
+  readonly slope: number;
+  readonly bound: number;
+  readonly sign: number;
+  readonly turn: number;
+  readonly length: number;
+}
+
+/** No move: a path on its goal. */
+export const ON_GOAL: Move = Object.freeze({ at: 0, deviation: 0, slope: 0, bound: 0, sign: 1, turn: 0, length: 0 });
+
+/**
+ * The least-time move onto a goal from route station `at`, `deviation` metres off it and moving from it at `slope`, its
+ * change of slope within `bound`: the time-optimal control of a double integrator, full bound one way then the other.
+ */
+export function leastTimeMove(at: number, deviation: number, slope: number, bound: number): Move {
+  if ((deviation === 0 && slope === 0) || !(bound > 0)) return ON_GOAL;
+  const lead = deviation + (slope * Math.abs(slope)) / (2 * bound);
+  const sign = lead > 0 ? 1 : lead < 0 ? -1 : -Math.sign(slope);
+  const meet = Math.sqrt((sign * deviation + (slope * slope) / (2 * bound)) / bound);
+  const turn = (sign * slope) / bound + meet;
+  return Object.freeze({ at, deviation, slope, bound, sign, turn, length: turn + meet });
+}
+
+/** A move's deviation from its goal at route station s; before its start, along its slope. */
+export function moveDeviation(move: Move, s: number): number {
+  const x = s - move.at;
+  if (x < move.turn) return move.deviation + move.slope * x - (move.sign * move.bound * x * x) / 2;
+  if (x < move.length) return (move.sign * move.bound * (move.length - x) ** 2) / 2;
+  return 0;
+}
+
+/**
+ * The limits of the moves of `driver` at `speed` (m/s). `bound`: its planning lateral acceleration, its limit at its
+ * utilization on level ground of unit grip with no longitudinal force, over its speed squared; and at most the tightest
+ * curvature its steering path takes, twice over its steering lookahead (a pursuit's arc to a target abeam), which binds
+ * at low speed. `least`: the least length of a move, the time its path-following law takes to come onto a path, twice
+ * over that law's natural frequency (`PLANNED_DRIVER.pathFrequency`), at its speed, so that its following keeps up.
+ */
+export interface MoveLimits {
+  readonly bound: number;
+  readonly least: number;
+}
+export function moveLimits(driver: PlannedDriver, speed: number): MoveLimits {
+  const v = Math.max(0, speed);
+  return {
+    bound: Math.min(driver.limits.lateralLimit(driver.utilization, 1, 1, 0) / (v * v), 2 / steeringLookahead(v)),
+    least: (2 * v) / PLANNED_DRIVER.pathFrequency,
+  };
+}
+
+/**
+ * The least-time move onto the lateral `goal` gives along the road from route station `s` and lateral `l`, travelling
+ * at `heading` (rad) to the road, within `limits`: a move shorter than their least has its bound lowered until it is as
+ * long. The goal's slope is read over the plan's cell spacing.
+ */
+export function moveOnto(s: number, l: number, heading: number, goal: (s: number) => number, limits: MoveLimits): Move {
+  const here = goal(s);
+  const deviation = l - here;
+  const slope = Math.tan(heading) - (goal(s + PLANNED_DRIVER.spacing) - here) / PLANNED_DRIVER.spacing;
+  let move = leastTimeMove(s, deviation, slope, limits.bound);
+  // A move's length goes as its bound's inverse square root, exactly so without slope: twice brings it to the least.
+  for (let i = 0; i < 2 && move.length > 0 && move.length < limits.least; i++)
+    move = leastTimeMove(s, deviation, slope, move.bound * (move.length / limits.least) ** 2);
+  return move;
 }
 
 /**
@@ -223,28 +302,55 @@ export function createLaneFollowing(
     termsOf(self).traceSteering(into, self.s, self.l, atRest ? 0 : self.heading, atRest ? 0 : self.speed, (s) =>
       centre(intent, lane, Math.min(s, window.end)),
     );
-  // Whether `traced` keeps nearer than half the two widths to `other` side to side anywhere over the stations where their
-  // footprints overlap lengthwise, judged where `other` will be: in the frame moving with it at the two speeds now, the
-  // path is level with its footprint where the distance gone times `1 − v_a / v` lies within the footprints' overlap.
-  // Beyond the traced distance the path is the lane's centre there.
-  // The distances along the driver `self`'s way over which it is level with `other`, judged in the frame moving with
-  // it at the two speeds now: closing on it, from the distance the gap now closes in to the one it is passed in; no
-  // faster than it, from now while already level until it has fallen back past it (Infinity at equal speeds). Null
-  // when it is never level.
-  const level = (self: VehicleSighting, other: VehicleSighting): readonly [number, number] | null => {
-    const halfLengths = (self.length + other.length) / 2;
-    const onset = other.s - self.s - halfLengths;
-    const v = self.speed,
+  /*
+   * Where another vehicle will be, and how near a driver's way passes it: the one prediction and room test the rules read.
+   * Both move on at their speeds now (one moving backward stands; a standing object is a vehicle of speed 0), `other`
+   * along its own path (`VehicleSighting.path`) and the driver `self` along `lateral`, its lateral at a route station. Over
+   * the while the distance from the driver's centre to `other`'s, along the road, lies between `from` and `to`, from now
+   * and for at most the driver's horizon from the start of that while, this is the least distance side to side between
+   * them, sampled through it in time: 0 where they cross, and Infinity when that while never comes. The driver's horizon
+   * is the time its steering path reaches over at its speed (at least the least steering speed).
+   */
+  const SAMPLES = 16;
+  const separation = (
+    self: VehicleSighting,
+    lateral: (s: number) => number,
+    other: VehicleSighting,
+    from: number,
+    to: number,
+  ) => {
+    const v = Math.max(0, self.speed),
       va = Math.max(0, other.speed);
-    if (va === 0 || va < v) {
-      const k = va === 0 ? 1 : v / (v - va);
-      return [onset * k, (onset + 2 * halfLengths) * k];
+    const d = other.s - self.s;
+    let start: number, end: number;
+    if (va === v) {
+      if (!(d > from && d < to)) return Infinity;
+      start = 0;
+      end = Infinity;
+    } else {
+      const a = (from - d) / (va - v),
+        b = (to - d) / (va - v);
+      start = Math.max(0, Math.min(a, b));
+      end = Math.max(a, b);
+      if (end <= start) return Infinity;
     }
-    if (onset >= 0) return null;
-    return [0, va > v ? Math.max(0, (onset * v) / (v - va)) : Infinity];
+    const horizon = termsOf(self).steeringReach(v) / Math.max(v, PLANNED_DRIVER.minimumSteeringSpeed);
+    end = Math.min(end, start + horizon);
+    let least = Infinity,
+      previous = NaN;
+    for (let i = 0; i <= SAMPLES; i++) {
+      const t = start + ((end - start) * i) / SAMPLES;
+      const apart = other.path(other.s + va * t) - lateral(Math.min(self.s + v * t, window.end));
+      if (apart * previous < 0) return 0;
+      least = Math.min(least, Math.abs(apart));
+      previous = apart;
+    }
+    return least;
   };
-  // Whether `traced` keeps nearer than half the two widths to `other` side to side anywhere over the stations where they
-  // are level. Beyond the traced distance the path is the lane's centre there.
+  // Half the two footprints' lengths.
+  const halfLengths = (self: VehicleSighting, other: VehicleSighting) => (self.length + other.length) / 2;
+  // Whether `traced`, the steering path of the driver `self` into `lane`, keeps nearer than half the two widths to
+  // `other` side to side while they are level. Beyond the traced distance the path is the lane's centre there.
   const meets = (
     traced: ReturnType<typeof createSteeringPath>,
     self: VehicleSighting,
@@ -252,22 +358,15 @@ export function createLaneFollowing(
     lane: number,
     other: VehicleSighting,
   ) => {
-    const halfWidths = (self.width + other.width) / 2;
-    const span = level(self, other);
-    if (span === null) return false;
-    const [near, far] = span;
-    // Beyond the traced distance, the lane's centre where they are level (now, when that is never reached).
-    const beyond = (x: number) => centre(intent, lane, Number.isFinite(x) ? Math.min(self.s + x, window.end) : other.s);
-    const a = (steeringPathLateral(traced, near) ?? beyond(near)) - other.l;
-    const b = (steeringPathLateral(traced, far) ?? beyond(far)) - other.l;
-    return Math.abs(a) < halfWidths || Math.abs(b) < halfWidths || a * b < 0;
+    const along = halfLengths(self, other);
+    const lateral = (s: number) => steeringPathLateral(traced, s - self.s) ?? centre(intent, lane, s);
+    return separation(self, lateral, other, -along, along) < (self.width + other.width) / 2;
   };
   /*
-   * Whether the side `beside` of a vehicle keeps its room from that vehicle's path all the while the driver `self` is
-   * level with it, within the road's edge margin `margin` inside `edges` from the line `line`: where the edge holds it
-   * nearer, that side is shut. Over equal speeds the while ends at the driver's steering reach.
+   * Whether the side `beside` of a vehicle keeps its room from that vehicle all the while the driver `self` is level with
+   * it, within the road's edge margin `margin` inside `edges` from the line `line`: where the edge holds it nearer, that
+   * side is shut.
    */
-  const SIDE_SAMPLES = 8;
   const sideHolds = (
     self: VehicleSighting,
     beside: Beside,
@@ -275,17 +374,9 @@ export function createLaneFollowing(
     edges: (s: number) => { readonly left: number; readonly right: number },
     margin: number,
   ) => {
-    const span = level(self, beside.vehicle);
-    if (span === null) return true;
-    const near = Math.max(0, span[0]);
-    const far = Math.max(near, Math.min(span[1], near + termsOf(self).steeringReach(self.speed)));
-    for (let i = 0; i <= SIDE_SAMPLES; i++) {
-      const s = Math.min(self.s + near + ((far - near) * i) / SIDE_SAMPLES, window.end);
-      const l = line(s);
-      const held = heldLateral(l, besideOffset(beside, line, s), edges(s), margin);
-      if (beside.side * (held - beside.vehicle.path(s)) < beside.room - 1e-6) return false;
-    }
-    return true;
+    const along = halfLengths(self, beside.vehicle);
+    const lateral = (s: number) => heldLateral(line(s), besideOffset(beside, line, s), edges(s), margin);
+    return separation(self, lateral, beside.vehicle, -along, along) >= beside.room - 1e-6;
   };
   /*
    * The escape gap behind `other` for the driver `self` in `lane`: the least footprint gap from which its steering path

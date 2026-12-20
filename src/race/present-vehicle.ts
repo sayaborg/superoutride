@@ -5,7 +5,16 @@ import { updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-phy
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
 import type { createPlannedDriverWorkspace, PlannedDriver } from './planned-driver.js';
-import type { LaneIntent, PathOffset, VehicleSighting } from './lane-following.js';
+import {
+  ON_GOAL,
+  moveLimits,
+  moveDeviation,
+  moveOnto,
+  type LaneIntent,
+  type Move,
+  type PathOffset,
+  type VehicleSighting,
+} from './lane-following.js';
 import type { SafetyNet } from './safety-net.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
 import { advanceVehicleWithRecovery, recoverVehicle, type RecoveryState, type RecoveryTarget } from './recovery.js';
@@ -79,6 +88,28 @@ export function createPresentVehicle(
   place: (self: PresentVehicle, s: number) => RecoveryTarget | null,
 ): PresentVehicle {
   const contactForce = { x: 0, y: 0, z: 0 };
+  // Where the vehicle will be along the road: on its driver's path once it has moved onto it from where it is now, by
+  // the least-time move of its driver (as seen at its sighting's station, for its path then); at its lateral now while
+  // no driver steers it.
+  let ontoPath: unknown = null,
+    ontoAt = NaN,
+    onto: Move = ON_GOAL;
+  const way = (s: number) => {
+    const { driving, sighting } = present;
+    if (!driving) return sighting.l;
+    if (ontoPath !== driving.target || ontoAt !== sighting.s) {
+      ontoPath = driving.target;
+      ontoAt = sighting.s;
+      onto = moveOnto(
+        sighting.s,
+        sighting.l,
+        sighting.heading,
+        driving.target,
+        moveLimits(driving.driver, sighting.speed),
+      );
+    }
+    return driving.target(s) + moveDeviation(onto, s);
+  };
   const present: PresentVehicle = {
     id,
     actor,
@@ -101,7 +132,7 @@ export function createPresentVehicle(
       speed: 0,
       heading: 0,
       target: 0,
-      path: (s: number) => (present.driving ? present.driving.target(s) : present.sighting.l),
+      path: (s: number) => way(s),
       driver: null,
       standing: false,
     },
