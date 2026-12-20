@@ -390,15 +390,15 @@ of Route: those of the resident occurrences whose route stations lie in it, acro
 and contacts all use it. In the step a vehicle pushes a movable object it is knocked: it takes the
 opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
 `tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Its standing picture goes and it
-flies as its pieces ([Broken pieces](#sprites-and-environment), one a small object whole), each from its place in the picture at that
-velocity plus `PIECE_SPREAD` (0.5) of its speed across and up for each of the object's sizes (the square root of its
-face) its centre lies from the object's centre: the pieces part, their momenta, each its share of the mass, summing to
-the object's. Flying, each piece is a point the air never
+flies as its pieces ([Broken pieces](#sprites-and-environment), one a small object whole). Hit `HIT_HEIGHT` (0.5 m, a
+bumper's height) over its foot, it turns as one body about the level axis across the push, at `ω = 12 · (HIT_HEIGHT −
+c) · v / H²` for its level speed v, its height H and its centre's height c over its foot (the push's moment about its
+centre over a plate's `m H² / 12`): forward over its top where it is hit above its centre, back where below, a low
+object hardly at all. Each piece flies from its place in the picture at the object's velocity plus the turn's at its
+centre, `ω × r` for its centre's place r from the object's: as the centres, each weighed by its share of the mass, sum
+to 0, the pieces' momenta sum to the object's, and every piece turns alike. Flying, each piece is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
-one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it.
-Each broken piece turns as it flies, about the level axis across the push: the push's moment about its centre over
-its moment of inertia, `ω = 12 · centreUp · v / L²` for its level speed v and its height L (a plate's `m L² / 12`), so
-a piece above the object's centre turns forward over its top and one below it back. In the step its height reaches
+one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it. In the step its height reaches
 the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or
 off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The race publishes each
 knocked object's pieces, each with its Section, placement index, piece index, state (flying or landed), turn (null for

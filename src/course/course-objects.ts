@@ -17,6 +17,8 @@ export interface CourseObject {
     readonly mass: number;
     readonly launchRadians: number;
     readonly pieces: readonly CoursePiece[];
+    /** How high its picture's centre lies over its foot, metres: where it turns about. */
+    readonly centreHeight: number;
     readonly near: {
       readonly meters: number;
       readonly speedS: number;
@@ -38,8 +40,6 @@ export interface CoursePiece {
   readonly up: number;
   readonly centreAcross: number;
   readonly centreUp: number;
-  /** A broken piece's height, metres, the length it turns about (Stage MO-5b); 0 for an object thrown whole. */
-  readonly height: number;
 }
 
 /**

@@ -9,7 +9,7 @@ import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../image/sprite.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
-import { brokenPieces } from '../../image/broken-pieces.js';
+import { brokenPieces, centreHeight } from '../../image/broken-pieces.js';
 
 /**
  * A movable object's mass per square metre of its face, its body's width by its picture's height (Stage MO-5): the
@@ -18,7 +18,7 @@ import { brokenPieces } from '../../image/broken-pieces.js';
 export const MOVABLE_DENSITY = 1.5;
 
 /** The one piece an object started moves as, whole. */
-const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreAcross: 0, centreUp: 0, height: 0 })]);
+const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreAcross: 0, centreUp: 0 })]);
 
 /**
  * One expanded sprite placement of a Section: its authored record, its document path, its resolved position and
@@ -135,6 +135,7 @@ export function compileCourseSpriteObjects(
                 mass: MOVABLE_DENSITY * part.width * (top - bottom),
                 launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
                 pieces: part.movable.near === null ? brokenPieces(image.image) : WHOLE,
+                centreHeight: centreHeight(image.image),
                 near: part.movable.near
                   ? Object.freeze({
                       meters: part.movable.near.meters,

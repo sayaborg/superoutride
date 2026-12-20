@@ -700,7 +700,7 @@ test('a driver does not see a movable object, and sees a fixed one', async () =>
   }
 });
 
-test("a movable object hit flies as its picture's pieces, their momenta summing to the object's, turning, and lands face up", async () => {
+test("a movable object hit turns as one body and flies as its picture's pieces, their momenta summing to its, and they land face up", async () => {
   const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('a'), movable: true }]) });
   place(scene, race.player.body, sector2(scene, OBJECT_AT - 10), lane('a'), { speed: 20 });
   const { knocked } = race.observe();
@@ -714,24 +714,20 @@ test("a movable object hit flies as its picture's pieces, their momenta summing 
     knocked.map((piece) => piece.piece),
     pieces.map((_, k) => k),
   );
-  // Each moves at the object's velocity, along alike, and across and up by one spread times its centre's place from
-  // the object's centre: as the centres, each weighed by its share of the mass, sum to 0, the pieces' momenta sum to
-  // the object's.
+  // The object turns as one body, every piece alike, and each moves at its velocity plus the turn's at its centre:
+  // along the push by its centre's height over the object's. As the centres, each weighed by its share of the mass,
+  // sum to 0, the pieces' momenta sum to the object's.
+  const turn = knocked[0].turn;
+  assert.ok(turn !== 0 && knocked.every((piece) => piece.turn === turn), `${knocked.map((piece) => piece.turn)}`);
   const mean = [0, 1, 2].map((axis) => pieces.reduce((total, piece, k) => total + piece.share * moved[k][axis], 0));
-  const centres = pieces.map((piece) => [0, piece.centreAcross, piece.centreUp]);
-  const far = centres.reduce((best, c, k) => (Math.abs(c[1]) > Math.abs(centres[best][1]) ? k : best), 0);
-  const spread = (moved[far][1] - mean[1]) / centres[far][1];
-  assert.ok(spread > 0, 'the pieces part');
-  for (const [k, centre] of centres.entries())
-    for (let axis = 0; axis < 3; axis++)
-      assert.ok(
-        Math.abs(moved[k][axis] - mean[axis] - spread * centre[axis]) < 1e-9,
-        `piece ${k}, axis ${axis}: ${moved[k][axis] - mean[axis]} and ${spread * centre[axis]}`,
-      );
-  // Each piece is a plate that turns forward over its top as far as its centre lies above the object's, back below it.
-  pieces.forEach((piece, k) =>
-    assert.equal(Math.sign(knocked[k].turn), Math.sign(piece.centreUp), `piece ${k}: ${knocked[k].turn}`),
+  const high = pieces.reduce(
+    (best, piece, k) => (Math.abs(piece.centreUp) > Math.abs(pieces[best].centreUp) ? k : best),
+    0,
   );
+  const rate = (moved[high][0] - mean[0]) / pieces[high].centreUp;
+  assert.equal(Math.sign(rate), Math.sign(turn));
+  for (const [k, piece] of pieces.entries())
+    assert.ok(Math.abs(moved[k][0] - mean[0] - rate * piece.centreUp) < 1e-9, `piece ${k}`);
   for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
   assert.ok(knocked.every((piece) => piece.state === 'landed' && piece.at !== null));
   // Landed, each lies face up.
