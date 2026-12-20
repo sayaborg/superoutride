@@ -1206,7 +1206,9 @@ speaker, or null for the entry's vehicle by its listing's manufacturer and model
 of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40 columns
 (`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD
 [shows messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one
-grid entry, which the player can take. `playerSlot` is `own` (the player stands in
+grid entry, which the player can take; an entry whose `vehicle` and `color` are null is the player's own vehicle,
+whichever candidate it chooses, in its own color, and so a grid entry of every candidate (SUNDAY DRIVERS' player
+alone). `playerSlot` is `own` (the player stands in
 its own entry's slot), `last` (in the rearmost of the grid entries' slots, the other grid entries in order in the slots
 in front of it) or `first` (in the frontmost, the others in order in the slots behind it; K, 2026-11-10, for ENDURO
 RACER's player in the middle of its five); the player's entry, whose color it takes, is the rearmost grid entry of its
@@ -1274,6 +1276,15 @@ The bikes and their numbers and the density are for now.
 SIDEWAYS (`sideways`, DEV) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
 `drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
 and the Supra in turn), the player last. It borrows the racing lines and stands on CLUBMAN's picture until its own.
+
+SUNDAY DRIVERS (`sunday-drivers`, DEV until its picture; K, 2026-12-19) is the game's own series of an everyday car among
+traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), runs OUTRUN A, B, C LEFT, C RIGHT, D and
+E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock), without
+rank limits. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
+alone: its one entry names no vehicle, the player's own in its own color, in the grid's first slot (`own`). Its
+traffic is OUTRUN's lane traffic, each road's density (11 to 12.6 a kilometre) at up to 90 km/h, every vehicle in its
+DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410, W123 and MORRIS DRIFT SPEC), which drift as their drivers drive their
+lanes; OUTRUN's racing-line traffic is left out. It stands on OUTRUN's picture and plays its title track until its own.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its

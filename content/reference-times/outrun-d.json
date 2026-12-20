@@ -58,6 +58,39 @@
         ["WHEAT FIELD-CP", [107.25730741501627]],
         ["AUTOBAHN-CP", [98.92260444279685]]
       ]
+    },
+    {
+      "vehicleId": "CHEVROLET_NOVA_1975",
+      "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
+      "initialSeconds": 120.89179187349538,
+      "after": [
+        ["GATEWAY-CP", [128.7404225468134]],
+        ["ALPS-CP", [106.44745490174913]],
+        ["WHEAT FIELD-CP", [106.03364595723974]],
+        ["AUTOBAHN-CP", [86.30657014888817]]
+      ]
+    },
+    {
+      "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
+      "vehicleSha256": "9a31448471f17d3506ca798c2e576c586b1e6239502814285a0945992a6a71c4",
+      "initialSeconds": 159.90025958226414,
+      "after": [
+        ["GATEWAY-CP", [208.83588206259378]],
+        ["ALPS-CP", [142.56299869184295]],
+        ["WHEAT FIELD-CP", [143.01162720496137]],
+        ["AUTOBAHN-CP", [116.89116670030864]]
+      ]
+    },
+    {
+      "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
+      "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
+      "initialSeconds": 135.35100367080605,
+      "after": [
+        ["GATEWAY-CP", [155.0503237080281]],
+        ["ALPS-CP", [120.04533442544431]],
+        ["WHEAT FIELD-CP", [117.47522959640747]],
+        ["AUTOBAHN-CP", [96.4601932539498]]
+      ]
     }
   ]
 }

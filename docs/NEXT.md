@@ -1428,12 +1428,10 @@ solids](image-assets.md#model-solids)).
 K's decisions of 2026-12-19: the game's own series are one series a way of playing, a class is a set of rules, and its
 courses may be roads of several originals ([Product](product.md#the-games-own-series)). OS-1a renamed RENDEZVOUS,
 GHOST RIDERS, CLUBMAN and SIDEWAYS (IDs `rendezvous`, `ghost-riders`, `clubman`, `sideways`; their pictures
-renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads and SIDEWAYS on POLE POSITION II's. What
-remains:
+renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads and SIDEWAYS on POLE POSITION II's, and
+OS-1c made SUNDAY DRIVERS (DEV until its picture). What remains is K's:
 
-- OS-1c: SUNDAY DRIVERS (DEV until its picture): OUTRUN's six roads, the player alone in a VOLKSWAGEN BEETLE, a NOVA or
-  an LTD COUNTRY SQUIRE, OUTRUN's lane traffic in DRIFT SPEC, timed as OUTRUN's.
-- Not in this stage: CANNONBALL (its sixteen cars are to be listed), the new series' pictures (K's).
+- CANNONBALL (its sixteen cars are to be listed), the new series' pictures (K's).
 
 ## Stage RV — RENDEZVOUS
 

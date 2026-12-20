@@ -551,7 +551,8 @@ function readMessages(
 
 /**
  * At most a full field of entries in grid order, with at least one grid entry for every candidate vehicle; with no
- * candidates (any vehicle), every entry is the player's vehicle in a drawn color, and one at least has a grid slot.
+ * candidates (any vehicle), every entry is the player's vehicle in a drawn color, and one at least has a grid slot. An
+ * entry naming no vehicle or color is the player's vehicle in its color, a grid entry for every candidate.
  */
 function readEntries(
   value: unknown,
@@ -577,6 +578,9 @@ function readEntries(
           at,
           "A class of any vehicle names no vehicle or color: each entry is the player's vehicle",
         );
+      else if (record.vehicle === null)
+        // The player's own vehicle, whichever candidate it chooses, in the player's color: a field of the player alone.
+        requireAdmission(record.color === null, 'invalid_value', `${at}/color`, "The player's vehicle takes no color");
       else {
         id = readString(record.vehicle, `${at}/vehicle`);
         const vehicle = vehicleOf(id);
@@ -666,7 +670,7 @@ function readEntries(
   );
   for (const candidate of candidates ?? [null])
     requireAdmission(
-      entries.some((entry) => entry.vehicle === candidate && entry.slot !== null),
+      entries.some((entry) => (entry.vehicle === candidate || entry.vehicle === null) && entry.slot !== null),
       'invalid_value',
       path,
       `Candidate vehicle ${candidate ?? 'of the player'} needs a grid entry for the player`,
