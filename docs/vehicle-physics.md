@@ -556,7 +556,9 @@ Each total bound is the station bound divided by its fixed drive fraction, takin
 station; one opening drives both axles, so a limit on either axle changes drive to both. Stations
 without force are unbounded. ABS limits each pedal brake against the signed drive torque actually
 delivered; drive within both bounds never limits the pedal brake below its ABS value at zero drive,
-so the bounds stay valid. Low-speed ABS yields to the signed static brake solve.
+so the bounds stay valid. Low-speed ABS yields to the signed static brake solve. A station off the ground (no load) or on no grip has no
+slip to hold, so ABS releases its pedal brake there while it moves; landing, the wheel still turns with the road (a
+wheel braked to a stop in the air spun a 1,000 hp drift car on landing over OUTRUN's crests).
 
 The handbrake brakes the rear station alone with its brake's full torque (`maxBrakeTorque`), added after ABS and
 outside it, so it can lock the rear wheels where ABS would keep them turning. Nose-down pitch protection scales the

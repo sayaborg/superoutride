@@ -23,16 +23,16 @@
   "frontWheelInertia": 2.756,
   "rearWheelInertia": 2.976,
   "frontDriveTorqueFraction": 0,
-  "frontBrakeTorqueMax": 3875,
-  "rearBrakeTorqueMax": 2100,
+  "frontBrakeTorqueMax": 8806.8,
+  "rearBrakeTorqueMax": 4772.7,
   "quadraticDrag": 0.5038,
   "wheelSlip": {
     "drive": false,
     "brake": true
   },
   "tire": {
-    "grip": 1.1,
-    "stiffness": 33,
+    "grip": 2.5,
+    "stiffness": 40,
     "slidingRatio": 0.8
   },
   "powertrain": {
@@ -55,19 +55,19 @@
       },
       {
         "rpm": 1950,
-        "torqueNewtonMeters": 1089.96
+        "torqueNewtonMeters": 2477.18
       },
       {
         "rpm": 3200,
-        "torqueNewtonMeters": 1282.3
+        "torqueNewtonMeters": 2914.32
       },
       {
         "rpm": 4800,
-        "torqueNewtonMeters": 1107.7
+        "torqueNewtonMeters": 2517.5
       },
       {
         "rpm": 5300,
-        "torqueNewtonMeters": 908.31
+        "torqueNewtonMeters": 2064.34
       }
     ]
   }

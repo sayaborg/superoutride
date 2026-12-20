@@ -157,7 +157,7 @@ steering path and reach), hand it the vehicle ahead as an end of its plan, and k
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
-same vehicle state and observations, and with every field added to or removed from the record. It is 6: a vehicle with no drive to the rear holds its angle with the handbrake; a gear drifts up to the speed at which its band holds a 40° steady drift, and never past 130 km/h; past
+same vehicle state and observations, and with every field added to or removed from the record. It is 7: a vehicle with no drive to the rear holds its angle with the handbrake while 12° short of it; a gear drifts up to the speed at which its band holds a 40° steady drift, and never past 162 km/h; a slide starting under grip driving lifts the brake as it lifts the throttle; past
 the asked angle the front adds no more than the steady drift's share, and beyond its slack the throttle lifts; a drift
 comes in hot, `entryOver` over a steady drift's lateral acceleration (DT-7's 1 was never merged). No reference run drives the drift style. Its values are author values, each one's meaning written beside
 it.
@@ -213,8 +213,10 @@ vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TUR
 traffic, each of OUTRUN's lane traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`,
 `CARGO_DRIFT_TUNED`, `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,
 `CORVETTE_C3_1970`, `FORD_CARGO_CF_6000_1986`, `BMW_325I_CONVERTIBLE_1987`, `SUZUKI_SJ410_PICKUP_1983`,
-`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`. It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
-`wheelSlip` with its drive side (TCS and MSR) off and ABS on, a drift tire, the same on both axles as today's competition drift cars run (G=1.1, C=33, so its peak is at the slip 0.1 on unit grip, and SR=0.8; K, 2026-12-19; third gear's thrust, about 9.5 kN on A70, passes the rear's peak of about 8.5 kN, so power holds a slide above 100 km/h), and a tuned engine of about twice its base's power and torque.
+`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`. It keeps its base's body, gears, redline, pictures and engine sound, and gives
+`wheelSlip` with its drive side (TCS and MSR) off and ABS on, the game's tire with a drift slide, the same on both axles as today's competition drift cars run (G=2.5 and C=40 as
+every vehicle's, SR=0.8; K, 2026-12-19 and 2026-12-20: on the earlier G=1.1 the traffic of SUNDAY DRIVERS lapped OUTRUN
+TRIAL A slower than the cars it is to pass), and a tuned engine.
 The tunes are street builds of the stock engines on more boost (a larger turbocharger, intercooler, metal head gasket,
 larger injectors and an engine computer for them): a healthy 7M-GTE so built holds about 450 hp
 ([drifted.com](https://www.drifted.com/7m-gte/)), so A70's is 460 hp (C 650 N m at 4,400, D 584.9 N m at 5,600). Z31's
@@ -233,7 +235,15 @@ Beetle 5.4 (234 hp), SJ410 6.0 (266 hp), 240D 5.9 (380 hp) and the Cargo 6.7 (1,
 power for its weight than the A70's, a drift driver did not spin the rear wheels loose (Beetle at 130 hp drifted 26 m
 of TSUKUBA, 240D at 180 hp 29 m). The front-driven 850 drifts on the handbrake, not on power, so it is boosted only
 to a 1275 Cooper S's power: 2.2 (75 hp); at 170 hp its front tires spent their grip on the drive alone and it ran wide
-into OUTRUN TRIAL A's roadside five times, at 102 hp once. A test holds each to its base. Production gameplay tuning edits those
+into OUTRUN TRIAL A's roadside five times, at 102 hp once. Those tunes were set on G=1.1; on the game's grip every
+point of the curve but A is raised again by the grip's rise, 2.5/1.1 (K, 2026-12-20: power about 2.3 times, away from
+any real car's), so the rear spins loose as before: A70 1,045 hp, Z31 1,046, FC3S 909, C3 1,697, E30 802, 240D 863,
+Beetle 533, SJ410 603, the Cargo 2,513 and the 850 170. Both brakes rise by the same factor, so braking and the handbrake still lock a wheel on the higher grip; the
+Cargo's, the SJ410's and the 850's rise by 1.36 alone, as at 2.27 their short or tall bodies tipped onto the nose-down
+pitch protection and stopped about a third longer than the plan's braking. The 240D and the SJ410 take a final drive that reaches 220 km/h at redline (2.695,
+3.599) and lap OUTRUN TRIAL A about 10 % faster than Nova (the SJ410 9 %, on its lighter brakes), the fastest of the player's cars there; the Beetle, the
+Cargo and the 850 keep their base's (on a 220 km/h final drive they spun 12–30 times a lap) and are the traffic the player
+passes. A test holds each to its base. Production gameplay tuning edits those
 documents directly. [Vehicle physics](vehicle-physics.md) owns document admission and structural/domain validation.
 
 Mass (kg) and CG height (m) describe one running rigid body including a 75 kg occupant and fuel.

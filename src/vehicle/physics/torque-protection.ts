@@ -54,8 +54,10 @@ function absBrakeTorque(
 ): number {
   const brake = input.brakeTorque;
   const vx = input.longitudinalVelocity;
-  if (!(input.normalLoad > 0) || !(input.gripFactor > 0) || !(Math.abs(vx) > TIRE_LOW_SPEED_REGULARIZATION))
-    return brake;
+  // Off the ground, or on no grip, the wheel brakes against nothing: ABS releases it.
+  if (!(input.normalLoad > 0) || !(input.gripFactor > 0))
+    return Math.abs(vx) > TIRE_LOW_SPEED_REGULARIZATION ? 0 : brake;
+  if (!(Math.abs(vx) > TIRE_LOW_SPEED_REGULARIZATION)) return brake;
   const referenceSpeed = Math.hypot(vx, TIRE_LOW_SPEED_REGULARIZATION);
   const minimumRolling = (Math.abs(vx) - boundarySlip(input) * referenceSpeed) / input.rollingRadius;
   if (!(minimumRolling > 0)) return brake;

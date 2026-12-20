@@ -24,19 +24,19 @@
     },
     {
       "vehicleId": "FC3S_DRIFT_TUNED",
-      "vehicleSha256": "efb7951a346b26440ce8ce6eac12a4c4760cb75d03dab39bca604e083d46f770",
+      "vehicleSha256": "d9009dfc93ae1f95be6f0b4b067fb427dda4eb5f40fb5e75f6a805d591d9eb7d",
       "soundSha256": "1a048d69d04d0d10818a7d36b5eada14a0613feffe13eb7c74258e06f52a9012",
       "lufs": -38.49775232458958
     },
     {
       "vehicleId": "Z31_DRIFT_TUNED",
-      "vehicleSha256": "fe175b887b53cf31b3564d6195e37081df394e0509858f3aafff17f19f810a2e",
+      "vehicleSha256": "f753a4bb7567f008da4a6728074960e8e0e6cb2028aa9b1905fb42c0680e251a",
       "soundSha256": "69d22151478683d836aae025befa9c2df68d63cc15b719181649c18453cc3fbb",
       "lufs": -42.02280421861507
     },
     {
       "vehicleId": "A70_DRIFT_TUNED",
-      "vehicleSha256": "0cfbc7b2d943dd4531abd47f156c1ba01b985cd2f2fa7410a440a631212e477b",
+      "vehicleSha256": "e540c71f03a4dec0ceabbbc3ab7f776a005ed58f905e363e2aa0f02ce5a82c94",
       "soundSha256": "66a6e5e6aead08503fcf2cb28268a6ebbf9d08461712ae0b37f2419ca863deb8",
       "lufs": -42.6973829881949
     },
@@ -72,43 +72,43 @@
     },
     {
       "vehicleId": "BEETLE_DRIFT_TUNED",
-      "vehicleSha256": "28ec5e9dac6a055757758269d37d1793467c42b956f30839b3c3a7412a40e304",
+      "vehicleSha256": "845ccb646de83747bea9a89b478f056d2eb41ffab73bfae30722bccce45807a9",
       "soundSha256": "fa6190fb9fd88d641cc09e4cca0806fa6c6f6b3ab1a50df64c279aa96a18b300",
       "lufs": -40.705005086001194
     },
     {
       "vehicleId": "C3_DRIFT_TUNED",
-      "vehicleSha256": "6dbbf8899a754bcb0e4e0be49f76ee25e8bed4cc7d9f282301bab1d9bb67931b",
+      "vehicleSha256": "974e8525397b7764559e116e4d3cacdb33261fb6c569c36302425f6049909539",
       "soundSha256": "f819214e4ad8a8f0c0cc0d7bc95dfae36ee9891f8e9217fd8e1d1c702a64bcfe",
       "lufs": -43.59195786277476
     },
     {
       "vehicleId": "CARGO_DRIFT_TUNED",
-      "vehicleSha256": "47c202a9310b70e037ff224bb663fbecf6aef333cd1846e596a7fd855f92545b",
+      "vehicleSha256": "b2125f09f2929c93d02c30b00accf675700b57684b238bdfe8165f58c4cffd43",
       "soundSha256": "846738e12b5aa0fc4dbfcb07a8ff4a63be62ea74e1d3c366eb8ff5b3a2c49b12",
       "lufs": -45.613924951933456
     },
     {
       "vehicleId": "E30_DRIFT_TUNED",
-      "vehicleSha256": "bbde4e83bf276d18e3722fba17f0fc640602c4756c2a4a47f5ceb052dbba520a",
+      "vehicleSha256": "b5bef8671f2538f51ff7abfad921aeed3d995e473e194d19671ca8ac4db3f9fc",
       "soundSha256": "24c055e95ddf9452ec4d0de4e48de62b0af2b8c0849132ee7a42348eb021546d",
       "lufs": -42.153282101057464
     },
     {
       "vehicleId": "SJ410_DRIFT_TUNED",
-      "vehicleSha256": "06e8e8790bfb3e07eb38ec25a1fd7d76332e67b482eb74f328dbea402b7cd2e7",
+      "vehicleSha256": "c04ba9db4a43026e294368bc99b5ef652cc81a9cb5c259ac42cbe5bcaf51e5a5",
       "soundSha256": "fb3ffd8da7bd18dcf85ff37571934576117bc620198af72179c09fd52d551302",
       "lufs": -46.17797890724063
     },
     {
       "vehicleId": "W123_DRIFT_TUNED",
-      "vehicleSha256": "8aca288293591d63406dd18f267c5ef40f66fbebeb416da5d42b4d91481b90ef",
+      "vehicleSha256": "c700e8ac3313d7e2243b2c8d4887db4cd27b4f487d9fee59b7dd786b08eea54a",
       "soundSha256": "11952329299516a79531b7df08d16d9f1762d12c9c65513c69a54030b13fa1a7",
       "lufs": -44.584516640012055
     },
     {
       "vehicleId": "MORRIS_DRIFT_TUNED",
-      "vehicleSha256": "6822634e555e2102df3f7c62865e0bce9b88490033c5f78f4e74f1c0ad9022be",
+      "vehicleSha256": "04b658adbedfdcc6c83bc76d429db5a4e86e1d08c5ea93f62f32ed91274e0340",
       "soundSha256": "4218bcf0f746dadefcec7c12e960c8b888df9dfe208f4c5bdf25356c2460c8da",
       "lufs": -45.31403261666517
     },
