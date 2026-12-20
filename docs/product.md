@@ -229,7 +229,7 @@ where every class of the series has the same; each class also has its time margi
 | RENDEZVOUS     | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                            | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes                         |
 | GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5   | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 40/km                  |
 | SIDEWAYS       | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE (DEV) | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off                           |
-| SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (DEV)                             | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lanes, DRIFT SPEC, full speed |
+| SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (DEV)                             | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lines, DRIFT SPEC, full speed |
 
 - **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -252,7 +252,7 @@ where every class of the series has the same; each class also has its time margi
   without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It is DEV's until its picture is made and the drift AI is done.
 - **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast, alone on OUTRUN's roads, while
   every car of the traffic around it drifts in earnest, a mystery nobody explains. Its traffic is OUTRUN's lane cars
-  in their DRIFT SPEC, every one flat out and drifting in its lane, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It is DEV's until its picture is made.
+  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It is DEV's until its picture is made.
 
 ## 6. Flow and screens
 

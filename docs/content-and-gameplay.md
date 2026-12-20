@@ -1282,10 +1282,10 @@ traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), r
 E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock), without
 rank limits. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
 alone: its one entry names no vehicle, the player's own in its own color, in the grid's first slot (`own`). Its
-traffic is OUTRUN's lane traffic, each road's density (11 to 12.6 a kilometre) at full speed (no traffic speed; K,
-2026-12-20: every one of them flat out, drifting, keeping its lane), every vehicle in its
-DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410, W123 and MORRIS DRIFT SPEC), which drift as their drivers drive their
-lanes; OUTRUN's racing-line traffic is left out. It stands on OUTRUN's picture and plays its title track until its own.
+traffic is OUTRUN's lane cars at each road's density (11 to 12.6 a kilometre), on the racing line (K, 2026-12-20: the
+traffic may aim at the racing line too, which is simpler than its lanes) at full speed (no traffic speed; K,
+2026-12-20: every one of them flat out, drifting), every vehicle in its DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410,
+W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on OUTRUN's picture and plays its title track until its own.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
