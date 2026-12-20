@@ -1273,11 +1273,22 @@ LW-2) and up to 90 km/h; nothing drives the racing line. It
 stands on its own picture, for now TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
 The bikes and their numbers and the density are for now.
 
-SIDEWAYS (`sideways`, DEV) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
-`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
-and the Supra in turn), the player last. It borrows the racing lines and stands on CLUBMAN's picture until its own.
+CANNONBALL (`cannonball`; K, 2026-12-02/03 and 2026-12-19) is the game's own series of sixteen sports cars of the
+1980s, one of each, across the open road: its one class, SPORTS CARS (ID `sports-cars`), runs TURBO OUTRUN SECTION 1
+to 4, then TOP SPEED A to D, each once without a clock or rank limits (places alone, `timeMargin: null`), on its
+road's racing lines (`borrowed`). Its sixteen entries, one a vehicle in its listing's own color, stand on the grid by
+power to weight, the lowest in front (the curve's peak power over the mass: the FIREBIRD TRANS AM, RX-7 TURBO II,
+CORVETTE C4, 300ZX TURBO, SUPRA TURBO, CORVETTE C3, M3, TURBO ESPRIT, 928 S4, 911 TURBO, V8 VANTAGE, TESTAROSSA,
+959, COUNTACH 5000 QV, GTO and F40); the player drives any of the sixteen, taking its car's entry to the rearmost slot
+(`playerSlot: last`), and the other fifteen, in grid order, are its rivals. Its traffic is each road's ARCADE TRIBUTE
+lane group, its density, vehicles and 90 km/h; its racing-line traffic is left out. It stands on a provisional
+picture, TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
 
-SUNDAY DRIVERS (`sunday-drivers`, DEV until its picture; K, 2026-12-19) is the game's own series of an everyday car among
+SIDEWAYS (`sideways`) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
+`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
+and the Supra in turn), the player last. It borrows the racing lines and stands on a provisional picture, CLUBMAN's drawn again under its name (K, 2026-12-20).
+
+SUNDAY DRIVERS (`sunday-drivers`; K, 2026-12-19) is the game's own series of an everyday car among
 traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), runs OUTRUN A, B, C LEFT, C RIGHT, D and
 E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock), without
 rank limits. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
@@ -1285,7 +1296,7 @@ alone: its one entry names no vehicle, the player's own in its own color, in the
 traffic is OUTRUN's lane cars at each road's density (11 to 12.6 a kilometre), on the racing line (K, 2026-12-20: the
 traffic may aim at the racing line too, which is simpler than its lanes) at full speed (no traffic speed; K,
 2026-12-20: every one of them flat out, drifting), every vehicle in its DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410,
-W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on OUTRUN's picture and plays its title track until its own.
+W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on a provisional picture, OUTRUN's drawn again under its name, and plays OUTRUN's title track.
 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its

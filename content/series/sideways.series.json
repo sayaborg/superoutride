@@ -4,11 +4,11 @@
   "id": "sideways",
   "title": "SIDEWAYS",
   "description": "Every car on the grid drifts in earnest, corner after corner: DRIFT SPEC cars, three laps without a clock.",
-  "image": "clubman",
+  "image": "sideways",
   "music": {
     "title": "placeholder-one"
   },
-  "dev": true,
+  "dev": false,
   "racingLines": "borrowed",
   "classes": [
     {
