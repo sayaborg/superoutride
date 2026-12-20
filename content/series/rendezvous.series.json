@@ -226,7 +226,7 @@
           ],
           "traffic": [
             {
-              "density": 14.7,
+              "density": 12.6,
               "path": "lane",
               "vehicles": [
                 {
@@ -486,7 +486,7 @@
           ],
           "traffic": [
             {
-              "density": 15.1,
+              "density": 12.7,
               "path": "lane",
               "vehicles": [
                 {
@@ -745,7 +745,7 @@
           ],
           "traffic": [
             {
-              "density": 14.7,
+              "density": 12.6,
               "path": "lane",
               "vehicles": [
                 {
@@ -1004,7 +1004,7 @@
           ],
           "traffic": [
             {
-              "density": 12.2,
+              "density": 10.7,
               "path": "lane",
               "vehicles": [
                 {
@@ -1263,7 +1263,7 @@
           ],
           "traffic": [
             {
-              "density": 14.2,
+              "density": 11.6,
               "path": "lane",
               "vehicles": [
                 {
@@ -1522,7 +1522,7 @@
           ],
           "traffic": [
             {
-              "density": 14.1,
+              "density": 11.3,
               "path": "lane",
               "vehicles": [
                 {
@@ -1771,7 +1771,7 @@
           ],
           "traffic": [
             {
-              "density": 17.8,
+              "density": 13.2,
               "path": "lane",
               "vehicles": [
                 {
@@ -1984,7 +1984,7 @@
           ],
           "traffic": [
             {
-              "density": 17.8,
+              "density": 13.2,
               "path": "lane",
               "vehicles": [
                 {
@@ -2197,7 +2197,7 @@
           ],
           "traffic": [
             {
-              "density": 16.6,
+              "density": 12.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -2410,7 +2410,7 @@
           ],
           "traffic": [
             {
-              "density": 16.6,
+              "density": 12.1,
               "path": "lane",
               "vehicles": [
                 {

@@ -37,7 +37,7 @@
           ],
           "traffic": [
             {
-              "density": 14.9,
+              "density": 12.4,
               "path": "lane",
               "vehicles": [
                 {
@@ -91,7 +91,7 @@
           ],
           "traffic": [
             {
-              "density": 15.2,
+              "density": 11.5,
               "path": "lane",
               "vehicles": [
                 {
@@ -145,7 +145,7 @@
           ],
           "traffic": [
             {
-              "density": 12.4,
+              "density": 9.4,
               "path": "lane",
               "vehicles": [
                 {
@@ -199,7 +199,7 @@
           ],
           "traffic": [
             {
-              "density": 15.2,
+              "density": 11.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -253,7 +253,7 @@
           ],
           "traffic": [
             {
-              "density": 14.1,
+              "density": 11.5,
               "path": "lane",
               "vehicles": [
                 {

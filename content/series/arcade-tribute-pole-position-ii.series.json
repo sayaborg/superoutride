@@ -19,7 +19,7 @@
           "course": "pole-position-ii-fuji",
           "traffic": [
             {
-              "density": 4.5,
+              "density": 2.3,
               "path": "lane",
               "vehicles": [
                 {
@@ -35,7 +35,7 @@
           "course": "pole-position-ii-test",
           "traffic": [
             {
-              "density": 4.6,
+              "density": 2.9,
               "path": "lane",
               "vehicles": [
                 {
@@ -67,7 +67,7 @@
           "course": "pole-position-ii-seaside",
           "traffic": [
             {
-              "density": 2.9,
+              "density": 1,
               "path": "lane",
               "vehicles": [
                 {

@@ -35,7 +35,7 @@
           "course": "final-lap-2-monaco",
           "traffic": [
             {
-              "density": 5.9,
+              "density": 2.2,
               "path": "line",
               "vehicles": [
                 {
@@ -51,7 +51,7 @@
           "course": "final-lap-2-italy",
           "traffic": [
             {
-              "density": 7.3,
+              "density": 2.5,
               "path": "line",
               "vehicles": [
                 {
@@ -67,7 +67,7 @@
           "course": "final-lap-2-usa",
           "traffic": [
             {
-              "density": 6.4,
+              "density": 3.9,
               "path": "line",
               "vehicles": [
                 {

@@ -19,7 +19,7 @@
           "course": "turbo-outrun-section-1",
           "traffic": [
             {
-              "density": 13.5,
+              "density": 7.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -59,7 +59,7 @@
           "course": "turbo-outrun-section-2",
           "traffic": [
             {
-              "density": 12,
+              "density": 6.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -99,7 +99,7 @@
           "course": "turbo-outrun-section-3",
           "traffic": [
             {
-              "density": 12.9,
+              "density": 7.3,
               "path": "lane",
               "vehicles": [
                 {
@@ -139,7 +139,7 @@
           "course": "turbo-outrun-section-4",
           "traffic": [
             {
-              "density": 12.3,
+              "density": 1.9,
               "path": "lane",
               "vehicles": [
                 {
@@ -179,7 +179,7 @@
           "course": "top-speed-a",
           "traffic": [
             {
-              "density": 17.8,
+              "density": 7.2,
               "path": "lane",
               "vehicles": [
                 {
@@ -219,7 +219,7 @@
           "course": "top-speed-b",
           "traffic": [
             {
-              "density": 17.8,
+              "density": 8.5,
               "path": "lane",
               "vehicles": [
                 {
@@ -259,7 +259,7 @@
           "course": "top-speed-c",
           "traffic": [
             {
-              "density": 16.6,
+              "density": 6.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -299,7 +299,7 @@
           "course": "top-speed-d",
           "traffic": [
             {
-              "density": 16.6,
+              "density": 6.8,
               "path": "lane",
               "vehicles": [
                 {
