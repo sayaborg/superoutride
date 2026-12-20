@@ -336,17 +336,21 @@ export function renderDriving(
         groundShadows,
         workspace.groundPool,
         used,
+        camera,
+        heightRatio,
         level,
         terrainParameters.reversed,
       );
     }
     if (player)
       used = layOnGround(
-        { sRender: player.base.s, x: player.base.x, z: player.base.z, asset: selected!.asset, shadow: player.shadow },
+        { sRender: player.base.s, ...player.base, asset: selected!.asset, shadow: player.shadow },
         groundPictures,
         groundShadows,
         workspace.groundPool,
         used,
+        camera,
+        heightRatio,
         spriteSizeAt(selected!.asset, playerProjection!.scale),
       );
     const within = (frames: GroundFrame[]) => {

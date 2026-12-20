@@ -12,7 +12,6 @@ import {
   paintGroundPictures,
 } from '../../src/view/ground-pictures.js';
 import { BOARD_SHADOW_LIGHT, BOARD_SHADOW_SHIFT } from '../../src/image/board-shadow.js';
-import { bodyShadow } from '../../src/image/body-shadow.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
 import { pixelCentre } from '../../src/view/display-scale.js';
 import { IndexedPattern } from '../../src/image/indexed-image.js';
@@ -93,7 +92,7 @@ const picture = (marked, shadow, lies = false) => ({
 function laid(sprite, view) {
   const pictures = [],
     shadows = [];
-  layOnGround(sprite, pictures, shadows, [], 0);
+  layOnGround(sprite, pictures, shadows, [], 0, view, 1);
   const surface = new SoftwareSurface(320, 240);
   surface.clear(0);
   const painted = [],
@@ -201,7 +200,7 @@ test("at the picture camera's place, 6 m behind and 2 m above on a level straigh
   ground.clear(0);
   drawScaledSprite(board, asset, anchor.x, anchor.y, anchor.scale);
   const pictures = [];
-  layOnGround({ sRender: 100, l: 0, asset, shadow: null }, pictures, [], [], 0);
+  layOnGround({ sRender: 100, l: 0, asset, shadow: null }, pictures, [], [], 0, view, 1);
   for (const line of lines(view)) paintGroundPictures(ground, line, pictures, [], 1);
   // Every row below the anchor's, as the picture draws them and as they lie on the road: the picture camera's.
   let rows = 0;
@@ -223,241 +222,73 @@ test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right 
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.up - c / 3) < 1e-12);
 });
 
-// A body 4.4 m long and 1.8 m wide, its base point 1.9 m behind its front: its outline cast straight down, as the
-// picture camera of size 0 (6 m behind, 2 m above, 240 px) drew it from straight behind, each texel opaque whose
-// centre's ground lies within it.
-const LENGTH = 4.4,
-  BREADTH = 1.8,
-  AHEAD = 1.9;
-const drawnShadow = () => {
-  const width = 140,
-    height = 100,
-    anchorX = 69.5,
-    anchorY = 30.5;
-  return {
-    width,
-    height,
-    anchorX,
-    anchorY,
-    pattern: new IndexedPattern(
-      width,
-      height,
-      Array.from({ length: width * height }, (_, i) => {
-        const r = Math.floor(i / width) + 0.5 - (anchorY + 0.5),
-          z = 480 / (80 + r),
-          a = z - 6,
-          b = ((i % width) + 0.5 - (anchorX + 0.5)) * (z / 240);
-        return 80 + r > 0 && a <= AHEAD && a >= AHEAD - LENGTH && Math.abs(b) <= BREADTH / 2 ? 1 : 0;
-      }),
-    ),
-  };
+// A vehicle's picture at one size and the shadow drawn with it (not cast): an outline below its base point, on the
+// picture's texel grid, its anchor at the base point's ground.
+const vehicle = () => {
+  const shadow = frame((x, y) => x >= 4 && x < 28 && y >= 26 && y < 40, 29.5);
+  return { name: 'vehicle', levels: [{ ...frame(block(12, 10)), paletteRgb555: [0, 1], shadow }] };
 };
+// The pixels of `surface` written over its clear color 0.
+const written = (surface) => [...surface.pixels.keys()].filter((i) => surface.pixels[i] !== 0);
 
-test('a body shadow is the outline the picture camera drew, laid on the ground on a grid 1/40 m square', () => {
-  const grid = bodyShadow(drawnShadow());
-  // The outline's length and breadth, each within the touched cells' texel either side and the camera's texel there.
-  assert.ok(Math.abs(grid.height / 40 - LENGTH) < 0.25, `length ${grid.height / 40}`);
-  assert.ok(Math.abs(grid.width / 40 - BREADTH) < 0.1, `breadth ${grid.width / 40}`);
-  assert.ok(Math.abs((grid.anchorY + 0.5) / 40 - AHEAD) < 0.1, `front ${(grid.anchorY + 0.5) / 40}`);
-  assert.ok(Math.abs((grid.anchorX + 0.5) / 40 - BREADTH / 2) < 0.05);
+test("a vehicle's shadow is its picture's size's own, drawn at its picture's scale beneath its base point, on the ground", () => {
+  const asset = vehicle(),
+    shadow = asset.levels[0].shadow;
+  const S0 = 112,
+    L0 = 1.5;
+  for (const raise of [0, 1.5])
+    for (const [s, l, theta] of CAMERAS) {
+      const view = camera(s, l, theta);
+      const base = road.coordinates.toWorld(S0, L0, {});
+      const sprite = { sRender: S0, x: base.x, y: raise, z: base.z, asset, shadow: { s: S0, l: L0, raise } };
+      const shadows = [];
+      layOnGround(sprite, [], shadows, [], 0, view, 1);
+      const darkened = new SoftwareSurface(320, 240);
+      darkened.clear(0);
+      for (const line of lines(view)) {
+        const spans = groundShadowSpans(line, shadows, 320, [], 1);
+        for (let i = 0; i < spans.length; i += 2)
+          darkened.pixels.fill(1, line.y * 320 + spans[i], line.y * 320 + spans[i + 1]);
+      }
+      // The shadow frame drawn as a picture where the ground beneath the base point is seen, at its scale.
+      const drawn = new SoftwareSurface(320, 240);
+      drawn.clear(0);
+      const ground = pseudoProject({ x: base.x, y: 0, z: base.z, s: S0 }, view);
+      drawScaledSprite(
+        drawn,
+        { name: 'shadow', levels: [{ ...shadow, paletteRgb555: [0, 1] }] },
+        ground.x,
+        ground.y,
+        ground.scale,
+      );
+      const expected = written(drawn);
+      assert.ok(expected.length > 0, `camera ${s} ${l} ${theta}`);
+      assert.deepEqual(written(darkened), expected, `raised ${raise}, camera ${s} ${l} ${theta}`);
+    }
 });
 
-// A ground row at station `s` on `road`, its laterals ±1 at screen x 140 and 180.
-const groundRow = (s) => {
-  const left = road.coordinates.toWorld(s, -1, {}),
-    right = road.coordinates.toWorld(s, 1, {});
-  return {
-    s,
-    y: 0,
-    xGroundL: 140,
-    xGroundR: 180,
-    worldX: (left.x + right.x) / 2,
-    worldZ: (left.z + right.z) / 2,
-    acrossX: (right.x - left.x) / 2,
-    acrossZ: (right.z - left.z) / 2,
-  };
-};
-// The plan points of the road where the body's shadow lies, its base point at station `s0`, lateral `l0`, its body
-// turned `turn` from the road: every ground row from 6 m behind to 6 m ahead, 1 cm apart.
-function bodyShadowGround(s0, l0, turn) {
-  const set = drawnShadow();
-  const asset = {
-    name: 'body',
-    levels: [{ ...set, paletteRgb555: [0, 1], shadow: null }],
-    bodyShadow: bodyShadow(set),
-  };
-  const base = road.coordinates.toWorld(s0, l0, {});
+test("a vehicle's shadow lies on its own road alone: the road crossing beneath it, 200 m along, takes none", () => {
+  const asset = vehicle();
+  const s0 = 112,
+    view = camera(100, 0, 0),
+    base = road.coordinates.toWorld(s0, 0, {});
   const shadows = [];
   layOnGround(
-    { sRender: s0, x: base.x, z: base.z, asset, shadow: { s: s0, l: l0, yaw: HEADING + turn } },
+    { sRender: s0, x: base.x, y: 0, z: base.z, asset, shadow: { s: s0, l: 0, raise: 0 } },
     [],
     shadows,
     [],
     0,
+    view,
+    1,
   );
-  const points = [];
-  for (let s = s0 - 6; s <= s0 + 6; s += 0.01) {
-    const line = groundRow(s);
-    const spans = groundShadowSpans(line, shadows, 320, [], 1);
-    for (let i = 0; i < spans.length; i += 2)
-      for (let x = spans[i]; x < spans[i + 1]; x++) {
-        const l = (2 * pixelCentre(x, 1) - 320) / 40;
-        // Forward and right of the base point, in the body's frame.
-        const along = s - s0,
-          across = l - l0;
-        points.push({
-          s,
-          a: along * Math.cos(turn) + across * Math.sin(turn),
-          b: -along * Math.sin(turn) + across * Math.cos(turn),
-        });
-      }
-  }
-  return points;
-}
-
-test("a body's shadow lies beneath it on the ground in its body's frame, its own length and breadth whatever its station, lateral or turn", () => {
-  // A pixel is 1/20 m across, the rows 1 cm apart: the shadow's edges within its grid's texel and a pixel.
-  const reach = 1 / 40 + 1 / 20 + 0.01;
-  const grid = bodyShadow(drawnShadow());
-  const front = (grid.anchorY + 0.5) / 40,
-    rear = front - grid.height / 40,
-    half = grid.width / 80;
-  for (const [s0, l0, turn] of [
-    [48, 0, 0],
-    [96, 0, 0],
-    [48, 3, 0.4],
-    [96, -2, -0.9],
-    [200, 1, Math.PI / 2],
-  ]) {
-    const points = bodyShadowGround(s0, l0, turn);
-    assert.ok(points.length > 0);
-    const extent = (key) => [Math.min(...points.map((p) => p[key])), Math.max(...points.map((p) => p[key]))];
-    const [aMin, aMax] = extent('a'),
-      [bMin, bMax] = extent('b');
-    const where = `at ${s0}, ${l0}, turned ${turn}`;
-    assert.ok(Math.abs(aMax - front) < reach && Math.abs(aMin - rear) < reach, `${where}: along ${aMin}..${aMax}`);
-    assert.ok(Math.abs(bMax - half) < reach && Math.abs(bMin + half) < reach, `${where}: across ${bMin}..${bMax}`);
-    // Along the road, its stations span its length, the turn's share of its length and breadth.
-    if (turn === 0) {
-      const [sMin, sMax] = extent('s');
-      assert.ok(Math.abs(sMax - sMin - (front - rear)) < 2 * reach, `${where}: ${sMax - sMin} m of road`);
-    }
-  }
-});
-
-test("up a slope, over a crest and through a valley, a far body's shadow on the drawn ground rows stays within its body", () => {
-  const grid = bodyShadow(drawnShadow());
-  const front = (grid.anchorY + 0.5) / 40,
-    rear = front - grid.height / 40,
-    half = grid.width / 80;
-  const set = drawnShadow();
-  const asset = { name: 'body', levels: [{ ...set, paletteRgb555: [0, 1], shadow: null }], bodyShadow: grid };
-  // Level to 20 m, then a grade `g` to 70 m, then `h`, each corner rounded over 20 m.
-  for (const [g, h] of [
-    [0.3, 0.3],
-    [0.2, -0.2],
-    [-0.2, 0.2],
-  ]) {
-    const knots = [
-      { s: -1000, y: 0, curveLength: 0 },
-      { s: 20, y: 0, curveLength: 20 },
-      { s: 70, y: 50 * g, curveLength: 20 },
-      { s: 1000, y: 50 * g + 930 * h, curveLength: 0 },
-    ];
-    const height = (s) => {
-      // The tangents' polyline, its corners rounded by parabolas, as the profile's PVIs define it.
-      const at = (x) => (x <= 20 ? 0 : x <= 70 ? (x - 20) * g : 50 * g + (x - 70) * h);
-      for (const k of knots.slice(1, 3)) {
-        const half = k.curveLength / 2;
-        if (Math.abs(s - k.s) < half) {
-          const i = knots.indexOf(k),
-            g0 = (k.y - knots[i - 1].y) / (k.s - knots[i - 1].s),
-            g1 = (knots[i + 1].y - k.y) / (knots[i + 1].s - k.s),
-            x = s - (k.s - half);
-          return {
-            y: k.y - g0 * half + g0 * x + ((g1 - g0) * x * x) / (2 * k.curveLength),
-            dYdS: g0 + ((g1 - g0) * x) / k.curveLength,
-          };
-        }
-      }
-      return { y: at(s), dYdS: s <= 20 ? 0 : s <= 70 ? g : h };
-    };
-    const profile = {
-      knots,
-      sample: (s) => height(s).y,
-      sampleDifferential: (s, out = { y: 0, dYdS: 0 }) => Object.assign(out, height(s)),
-    };
-    const hill = { coordinates: road.coordinates, height: profile };
-    const view = { ...camera(0, 0, 0), y: 2 };
-    for (const s0 of [48, 96]) {
-      const base = road.coordinates.toWorld(s0, 0, {});
-      const shadows = [];
-      layOnGround(
-        { sRender: s0, x: base.x, z: base.z, asset, shadow: { s: s0, l: 0, yaw: HEADING } },
-        [],
-        shadows,
-        [],
-        0,
-      );
-      let hits = 0;
-      const rows = generateTerrainLines(hill, view, {
-        extent: { start: -1000, end: 1000 },
-        screenHeight: 240,
-        dMin: 1,
-        dMax: 200,
-        height: profile,
-      }).lines;
-      for (const line of rows) {
-        const spans = groundShadowSpans(line, shadows, 320, [], 1);
-        for (let i = 0; i < spans.length; i += 2)
-          for (let x = spans[i]; x < spans[i + 1]; x++) {
-            const l = (2 * pixelCentre(x, 1) - (line.xGroundL + line.xGroundR)) / (line.xGroundR - line.xGroundL);
-            const pixel = 2 / (line.xGroundR - line.xGroundL);
-            hits++;
-            assert.ok(line.s - s0 <= front + 1 / 40 && line.s - s0 >= rear - 1 / 40, `${g}, ${h} at ${s0}: ${line.s}`);
-            assert.ok(Math.abs(l) <= half + 1 / 40 + pixel, `${g}, ${h} at ${s0}: lateral ${l}`);
-          }
-      }
-      assert.ok(hits > 0, `${g}, ${h} at ${s0}: shown`);
-    }
-  }
-});
-
-test("a body's shadow lies on its own road alone: the road crossing beneath it, 200 m along, takes none", () => {
-  // The road's stations 200 m apart lie at one point of the plan: the lower road passes beneath the upper one there.
-  const toWorld = (s, l, out) => road.coordinates.toWorld(((s % 200) + 200) % 200, l, out);
-  const row = (s) => {
-    const left = toWorld(s, -1, {}),
-      right = toWorld(s, 1, {});
-    return {
-      s,
-      y: 0,
-      xGroundL: 140,
-      xGroundR: 180,
-      worldX: (left.x + right.x) / 2,
-      worldZ: (left.z + right.z) / 2,
-      acrossX: (right.x - left.x) / 2,
-      acrossZ: (right.z - left.z) / 2,
-    };
-  };
-  const set = drawnShadow();
-  const asset = {
-    name: 'body',
-    levels: [{ ...set, paletteRgb555: [0, 1], shadow: null }],
-    bodyShadow: bodyShadow(set),
-  };
-  const s0 = 50,
-    base = toWorld(s0, 0, {});
-  const shadows = [];
-  layOnGround({ sRender: s0, x: base.x, z: base.z, asset, shadow: { s: s0, l: 0, yaw: HEADING } }, [], shadows, [], 0);
-  const [shadow] = shadows;
-  const shaded = (s) =>
-    s >= shadow.sNear && s <= shadow.sFar && groundShadowSpans(row(s), shadows, 320, [], 1).length > 0;
+  // Every ground row of its own road and of the road 200 m along, drawn on the same display rows.
   let upper = 0,
     lower = 0;
-  for (let d = -6; d <= 6; d += 0.05) {
-    if (shaded(s0 + d)) upper++;
-    if (shaded(s0 + 200 + d)) lower++;
+  for (const line of lines(view)) {
+    if (groundShadowSpans(line, shadows, 320, [], 1).length) upper++;
+    const [beneath] = shadows;
+    if (line.s + 200 >= beneath.sNear && line.s + 200 <= beneath.sFar) lower++;
   }
   assert.ok(upper > 0);
   assert.equal(lower, 0);

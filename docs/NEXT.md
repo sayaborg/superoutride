@@ -166,6 +166,9 @@ never hidden, the vehicles' light straight down).
 - WR-5a, #2436: a standing picture's height is drawn at `f·cos φ / d`, as a wall's and the ground's (K, 2026-12-19).
 - WR-5b, #2437: a shadow is a grid of metres on the ground in its owner's frame; a vehicle's is its body seen from
   above, made once from its set, lying in its body's frame in the world, and a knocked object's in its camera's.
+- VS (K, 2026-12-20): a shadow is made with its picture and drawn as its picture is placed; a vehicle's is the shadow
+  its drawn picture has, beneath its base point on the ground, and every board's, a flying object's too, lies on the
+  road's grid moved by the light as far as it is raised. WR-5b's body shadow and shadows in the world go.
 
 ## Stage HR — The display resolution mode
 
