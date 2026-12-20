@@ -13,6 +13,7 @@ import type {
   ClassRules,
   EntryMessage,
   EntryMessages,
+  ForkMessages,
   SeriesClass,
   SeriesEntry,
   StageInterval,
@@ -56,8 +57,14 @@ export interface RunEntry extends EntryVehicle {
 /** An entry's messages by event, as its series names them, a speaker left out named by its vehicle (`runMessages`). */
 export interface RunMessages {
   readonly join: RunMessage | null;
-  /** At a fork, by which of the entry and the player passes there first (`EntryMessages`). */
-  readonly fork: { readonly ahead: RunMessage | null; readonly behind: RunMessage | null } | null;
+  /** At the fork it leaves at, by which of the entry and the player passes there first (`EntryMessages`). */
+  readonly fork: RunForkMessages | null;
+  /** At each other fork it reaches, likewise. */
+  readonly onward: RunForkMessages | null;
+}
+export interface RunForkMessages {
+  readonly ahead: RunMessage | null;
+  readonly behind: RunMessage | null;
 }
 export interface RunMessage {
   readonly speaker: string;
@@ -73,11 +80,9 @@ export function runMessages(messages: EntryMessages | null, vehicle: CompiledVeh
   const { manufacturer, model } = vehicle.listing.metadata;
   const named = (message: EntryMessage | null) =>
     message && Object.freeze({ speaker: message.speaker ?? `${manufacturer} ${model}`, text: message.text });
-  const { join, fork } = messages;
-  return Object.freeze({
-    join: named(join),
-    fork: fork && Object.freeze({ ahead: named(fork.ahead), behind: named(fork.behind) }),
-  });
+  const both = (messages: ForkMessages | null) =>
+    messages && Object.freeze({ ahead: named(messages.ahead), behind: named(messages.behind) });
+  return Object.freeze({ join: named(messages.join), fork: both(messages.fork), onward: both(messages.onward) });
 }
 
 /** A traffic vehicle candidate: its run vehicle, its sprite colors and its driver, compiled once. */

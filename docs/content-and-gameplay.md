@@ -1035,31 +1035,32 @@ The run's other identities already exist: the compiled course's build identity a
 base for displays timed across the ending, and stamps each competitor observation's latest shift with it. The shell
 derives the HUD and RESULT from these facts ([Browser](browser.md#hud)).
 
-Stages count race gates: the player's STAGE is one more than the race gates (checkpoints and FINISH lines) the
-player has crossed since GO, continuing across laps and counted by number whichever branch the route takes. STAGE
-k runs from the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A competitor whose entry has a
-stage interval is present in the run until the player has crossed its last stage's closing gate and the
-competitor is out of view: behind the camera, or farther from it than the farthest rendered depth, both read from
-the camera window in the Route runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A
-competitor with a last stage whose last stage holds a parting with a road not taken's picture leaves there, whichever
-of it and the player passes there first (K, 2026-12-07). When the player passes first, the competitor, behind it,
-leaves the run in that step wherever it is. When it comes first (K, 2026-12-02): once it is in the Section that ends
-at the parting, with the parting within its driver's lookahead (480 m),
-it keeps the lane of that Section where the picture's middle begins (of the lanes at the Section's end there for its
-vehicle, `roomy`, on the side not taken of their middle, the nearest to it: on a narrow road the outer one) as traffic
-keeps its lane, its lane held to the parting (`until`: where it ends beyond is not its concern). At the parting, still
-on the side taken of the road's middle, it leaves the run there; otherwise it leaves its physics and goes on along the
-picture's middle, halfway between its outermost edges, its lateral off the middle at the parting closing evenly to none
-at the picture's end, at the speed it had there, heading along its way (`placeVehicle`: placed on the plan and profile,
-no tire, contact, recovery or powertrain law), out of contact and of every driver's sight, and leaves when the picture
-ends (where its first edge ends) or when it is out of view, whichever is first. The picture is the parting's Section's
-`leaving-*` boundaries, the road not taken's edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without
-them is not left at. Reaching a fork is an event of its own, apart from leaving (K, 2026-12-08): a competitor with a
-stage interval reaches each fork ahead of it while it is present, a parting with a road not taken's picture, once, in
-the step in which it or the player first passes there (the parting's station, as leaving reads it), `ahead` where it
-does (in one step, also where the player has passed too but it stands at or beyond the player); a stage ending at the
-GOAL has none. Whether it leaves there is its `stages`' alone: at its last stage's fork it leaves as above, at an
-earlier one it drives on. The race publishes each step's joins and forks, in order (`presenceEvents`).
+Stages count race gates: the player's STAGE is one more than the race gates (checkpoints and FINISH lines) the player
+has crossed since GO, continuing across laps and counted by number whichever branch the route takes. STAGE k runs from
+the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A competitor whose entry has a stage interval
+is present in the run until the player has crossed its last stage's closing gate and the competitor is out of view:
+behind the camera, or farther from it than the farthest rendered depth, both read from the camera window in the Route
+runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A competitor whose stages name a
+fork to leave at, the `fork`-th parting with a road not taken's picture that it reaches in its last stage (K,
+2026-12-20), leaves there, whichever of it and the player passes there first (K, 2026-12-07); one naming none drives
+through its last stage. When the player passes first, the competitor, behind it, leaves the run in that step wherever
+it is. When it comes first (K, 2026-12-02): once it is in the Section that ends at the parting, with the parting
+within its driver's lookahead (480 m), it keeps the lane of that Section where the picture's middle begins (of the
+lanes at the Section's end there for its vehicle, `roomy`, on the side not taken of their middle, the nearest to it:
+on a narrow road the outer one) as traffic keeps its lane, its lane held to the parting (`until`: where it ends beyond
+is not its concern). At the parting, still on the side taken of the road's middle, it leaves the run there; otherwise
+it leaves its physics and goes on along the picture's middle, halfway between its outermost edges, its lateral off the
+middle at the parting closing evenly to none at the picture's end, at the speed it had there, heading along its way
+(`placeVehicle`: placed on the plan and profile, no tire, contact, recovery or powertrain law), out of contact and of
+every driver's sight, and leaves when the picture ends (where its first edge ends) or when it is out of view,
+whichever is first. The picture is the parting's Section's `leaving-*` boundaries from its start, the road not taken's
+edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without them is not left at. Reaching a fork is an
+event of its own, apart from leaving (K, 2026-12-08): a competitor with a stage interval reaches each fork ahead of it
+while it is present, a parting with a road not taken's picture, once, in the step in which it or the player first
+passes there (the parting's station, as leaving reads it), `ahead` where it does (in one step, also where the player
+has passed too but it stands at or beyond the player); a stage ending at the GOAL has none. Whether it leaves there is
+its `stages`' alone: at the fork they name it leaves as above (`leaves`), at any other it drives on. The race
+publishes each step's joins and forks, in order (`presenceEvents`).
 
 A rival drives its vehicle only inside the live window ([Traffic](#traffic)), as far from the player as around the lap
 on a circuit, as drivers see it (K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
@@ -1096,6 +1097,16 @@ takeover after GOAL) moves aside or matches the new vehicle's speed, and the pla
 appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
 player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
 
+A competitor appearing on a road coming in's picture (`road`, K 2026-12-20: TOP SPEED REJOINED's
+[merging roads](top-speed-road-data.md#top-speed-rejoined), drawn beside the road and not driven) is reached as above
+and appears in the first step its place, the player's route station plus its `offset`, lies on the picture: on the
+Section there whose `<road>-*` boundaries are the road's edges, between where all of them begin and where the first
+ends. It comes in along the picture as one leaving goes on along a road not taken's, the mirror of it: from the
+picture's middle where it appears, its lateral off the middle growing evenly to put it on the centre of that Section's
+lane `lane` at the picture's end, at the player's speed then and `APPEARANCE_CLOSING` more, heading along its way
+(`placeVehicle`), out of contact and of every driver's sight. At the picture's end it drives from that lane's centre as
+one appearing on that lane does, entering its physics as a point entering the live window does.
+
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
 share a rank. Rival positions and audio observations already use the same route coordinates as the player. Rankings count the
@@ -1103,7 +1114,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 28) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 29) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1111,7 +1122,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 28,
+  "version": 29,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1164,62 +1175,64 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```
 
 `title` is the official display name, written in full wherever the series is named, and `description` its English
-description (K, 2026-11-11), as a course's: in the text tiles' characters, at most 40 and 190 characters, of the series
-alone and never of how a mode is played. An ARCADE TRIBUTE series' describes its reference game: its maker and year,
-and what it was. `image` names its series image, an opaque 40×30-tile
-[screen picture](image-assets.md#screen-pictures), or is null for a series without a world of its own, which stands in
-the main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or null for a silent series, a delivered
-track by ID, which plays on its SELECT SERIES card and in its world; a run's race track is its course's
-([Course sounds](#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it is
-visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its vehicles
-time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's courses (the game's own
-series, a way of playing on the originals' roads) drives the lines that course's own series time and times
-none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course, borrows. Version
-23 added `racingLines`. `classes` lists at least one class in selection order. A class is one set of rules and the
-courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full (at most a course
-name's 40 of the text tiles' characters, which break at the last space that fits into one or two lines of at most 23:
-the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its RACE vehicle candidates
-`vehicles` (at least one, unique and in the catalog, in selection order), `entries`, `playerSlot`, `start`,
-`rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog vehicles; see
-[Traffic](#traffic)), `timeMargin`, the
-clock's margin (positive, finite and at most 10), or null for a RACE without a clock (K, 2026-11-10: for a course whose
-reference run cannot finish, ENDURO RACER's): it needs no reference times, and `fixedColors`, whether the player drives
-in its entry's color rather than its own chosen color. `entries` lists the whole field, 1 through 16 entries, each a
-catalog vehicle, a color its sprite set declares, `stages` (null for the whole run, or `{first, last}` with `last`
-at least `first` and no later than the stage count of a run of each course it is the field of: its race gates along its route, times the laps
-on a circuit) and one appearance. A grid entry, taking part from STAGE 1, has a grid `slot` index (0 through 15) and
-`appears: null`; grid entries are in grid order with strictly increasing slots. An entry appearing on the road has
-`stages`, `slot: null` and `appears: {section, at, lane, offset}` (K, 2026-12-07; version 25 replaced `ahead:
-{distance, section, lane}`, and version 26 its `behind`, a distance behind the player, with `offset`): the ID of the
-Section, the point in it, `at` metres (0 or more) into it, whose passing by the player in the entry's first stage brings
-it, the ID of a lane of that Section, and its distance from the player in metres along the road, ahead positive and
-behind negative, never 0. The Section begins in that
-stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
-2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`): null, or what the entry says at its own
-events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> } }`, `join` and `fork` each null for
-nothing and one at least not null. `join` shows as an entry appearing on the road appears, so only such an entry has
-one: a grid entry never joins. `fork` shows as the entry reaches a fork ([Race time and events](#race-time-and-events);
-K, 2026-12-08), `ahead` where it passes there first and `behind` where the player does, each null for nothing and one
-at least not null; only an entry with `stages` has one, and whether it leaves there is its `stages`' alone. A message
-is `{ "speaker": <name>, "text": <line> }`: the
-speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at most 39
-of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40 columns
-(`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD
-[shows messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one
-grid entry, which the player can take; an entry whose `vehicle` and `color` are null is the player's own vehicle,
-whichever candidate it chooses, in its own color, and so a grid entry of every candidate (SUNDAY DRIVERS' player
-alone). `playerSlot` is `own` (the player stands in
-its own entry's slot), `last` (in the rearmost of the grid entries' slots, the other grid entries in order in the slots
-in front of it) or `first` (in the frontmost, the others in order in the slots behind it; K, 2026-11-10, for ENDURO
-RACER's player in the middle of its five); the player's entry, whose color it takes, is the rearmost grid entry of its
-vehicle either way. `chase` is a CHASE start (K, 2026-11-20), or null for the field together from the grid at GO:
-`{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player at its top speed, `n` at least
-`READY_SECONDS` (3) so that the lamps count ([race time and events](#race-time-and-events)). A `chase` class has two
-entries: the player's in a grid slot and its rival's, from STAGE 1 to the end, with no slot and no appearance on the
-road,
-as it stands on no grid; a course it runs has a grid slot beside the player's. Like any race it is won by being ahead
-at the goal. Version 21 replaced `start` (`grid` or `chase`, the rival leaving from the slot behind) with `chase`. `rankLimits` maps a race
-gate ID to its rank limit N.
+description (K, 2026-11-11), as a course's: in the text tiles' characters, at most 40 and 190 characters, of the
+series alone and never of how a mode is played. An ARCADE TRIBUTE series' describes its reference game: its maker and
+year, and what it was. `image` names its series image, an opaque 40×30-tile [screen
+picture](image-assets.md#screen-pictures), or is null for a series without a world of its own, which stands in the
+main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or null for a silent series, a delivered track
+by ID, which plays on its SELECT SERIES card and in its world; a run's race track is its course's ([Course
+sounds](#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it
+is visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its
+vehicles time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's
+courses (the game's own series, a way of playing on the originals' roads) drives the lines that course's own series
+time and times none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course,
+borrows. Version 23 added `racingLines`. `classes` lists at least one class in selection order. A class is one set of
+rules and the courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full
+(at most a course name's 40 of the text tiles' characters, which break at the last space that fits into one or two
+lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its
+RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
+`playerSlot`, `start`, `rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
+vehicles; see [Traffic](#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), or null for a
+RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
+reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
+`entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares,
+`stages` (null for the whole run, or `{first, last, fork}` with `last` at least `first` and no later than the stage
+count of a run of each course it is the field of: its race gates along its route, times the laps on a circuit; `fork`
+the fork of its last stage it leaves at, counting from 1, no more than the partings that stage holds on that run, or
+null where it drives through that stage, K 2026-12-20, version 29) and one appearance. A grid entry, taking part from
+STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
+increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset,
+road}` (K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance
+behind the player, with `offset`, and version 29 added `road`): the ID of the Section, the point in it, `at` metres (0
+or more) into it, whose passing by the player in the entry's first stage brings it, the ID of a lane of that Section,
+its distance from the player in metres along the road, ahead positive and behind negative, never 0, and null, or a
+road coming in's picture, the prefix of its boundaries' IDs (`joining-<n>`), which it comes in along, `lane` then
+naming a lane of the picture's Section. The Section begins in that stage on a run of the course, and its point falls
+short of the stage's next race gate; a picture's Section too begins in that stage. Every entry has `messages` (K,
+2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`, version 29 added `onward`): null, or what
+the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
+{ "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
+shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `fork` shows
+as the entry reaches a fork ([Race time and events](#race-time-and-events); K, 2026-12-08) it leaves at, `onward` as
+it reaches each other fork, where it goes on with the player (K, 2026-12-20), each with `ahead` where it passes there
+first and `behind` where the player does, each null for nothing and one at least not null; only an entry with `stages`
+has `onward`, and only one whose `stages` name a fork has `fork`. A message is `{ "speaker": <name>, "text": <line>
+}`: the speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at
+most 39 of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40
+columns (`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD [shows
+messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one grid
+entry, which the player can take; an entry whose `vehicle` and `color` are null is the player's own vehicle, whichever
+candidate it chooses, in its own color, and so a grid entry of every candidate (SUNDAY DRIVERS' player alone).
+`playerSlot` is `own` (the player stands in its own entry's slot), `last` (in the rearmost of the grid entries' slots,
+the other grid entries in order in the slots in front of it) or `first` (in the frontmost, the others in order in the
+slots behind it; K, 2026-11-10, for ENDURO RACER's player in the middle of its five); the player's entry, whose color
+it takes, is the rearmost grid entry of its vehicle either way. `chase` is a CHASE start (K, 2026-11-20), or null for
+the field together from the grid at GO: `{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player
+at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count ([race time and
+events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, from
+STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; a course it runs has a grid
+slot beside the player's. Like any race it is won by being ahead at the goal. Version 21 replaced `start` (`grid` or
+`chase`, the rival leaving from the slot behind) with `chase`. `rankLimits` maps a race gate ID to its rank limit N.
 
 `courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19;
 version 28 replaced `course`): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
@@ -1386,39 +1399,38 @@ of one group, on the racing line; no traffic drives the lanes. Cars stand parked
 of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
 deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
 
-RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival
-met where two roads join drives with the player until a fork parts them, and all of them drive the last stage
-together. Its one class, SUPERCARS (ID `outrun`), runs
-[OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on their racing
-lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with a margin of
-1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot (`own`). Each of
-stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984, the 911 Turbo 3.3
-of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster than the player
-([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT
-BEACH's right road, lane e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median
-closes (1248 m in), and so is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one
-appears where its stage's road comes in, 50 m ahead of the player once it passes the
-start of the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362), on the road coming in's
-centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the Section), and is seen
-ahead of the player joining its road before the roads become one, about 120 m in (K, 2026-12-07). Stages 1 to 3's
-rivals part at their stage's fork, whichever of it and the player passes there first: first, it turns into the
-road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. The GTO drives
-on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three come back by the same rule, written as
-three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
-lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
-the player), each appearing as its place first holds it, and they drive to the goal with the GTO. On every road each
-rival of stages 1 to 4, named by its vehicle, says a line as it joins (K, 2026-12-07) and, at its stage's fork, one
-where it passes there first and another where the player does (K, 2026-12-08): the Turbo Esprit "Hey there! Mind if I
-tag along?", "This is me. Better luck next time, mate!" and "Fair play, mate. You had me there."; the 911 Turbo "Nice
-car. Let's see what it can do.", "Good drive. Not quite enough, though." and "Impressive. Until next time."; the
-Countach "Ciao, bello! Room for one more?", "Arrivederci! Don't miss me too much!" and "Mamma mia, you're fast!
-Arrivederci!"; the GTO, which drives on from its fork, "Some roads are too good to drive alone.", "Same way? Then
-follow me into the sun." and "Going my way? Lead on, I'm right behind.". At stage 5, which ends at the GOAL with no
-fork, the Countach's entry alone says one, as it joins, as ALL: "Miss us?".
-Its traffic is one group, in the lanes, at 12.2 to 15.1 a kilometre by road (Stage LW-2) and up to 90 km/h: OUTRUN's seven cars weighing 3 each and,
-for European motorcycles on its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F
-of 1981 weighing 1 each, one vehicle in eight a motorcycle; none drives the racing line. Its picture and title track
-are OUTRUN's for now.
+RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival met
+where two roads join drives with the player until a fork parts them, and all of them drive the last stage together.
+Its one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on
+their racing lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with
+a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot
+(`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
+the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster
+than the player ([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT BEACH's right road, lane
+e, 50 m ahead of the player once it passes 1130 m into the Section, 116 m before the median closes (1248 m in), and so
+is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one appears where its stage's road
+comes in, 50 m ahead of the player once it passes the start of the fork Section on the side the road comes in by
+(`*-left-2` or `*-right-2`, 362), on the road coming in's centre lane, h or k, where that lane, widening from nothing,
+first holds it (53 to 55 m into the Section), and is seen ahead of the player joining its road before the roads become
+one, about 120 m in (K, 2026-12-07). Stages 1 to 3's rivals part at their stage's fork, whichever of it and the player
+passes there first: first, it turns into the road not taken and is seen to go off along its picture (K, 2026-12-02);
+second, it leaves the run there. The GTO drives on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the
+other three come back by the same rule, written as three more entries of the same vehicles, from STAGE 5 to the GOAL:
+one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the Countach, the 911
+Turbo and the Turbo Esprit (74, 62 and 50 m ahead of the player), each appearing as its place first holds it, and they
+drive to the goal with the GTO. On every road each rival of stages 1 to 4, named by its vehicle, says a line as it
+joins (K, 2026-12-07) and, at its stage's fork, one where it passes there first and another where the player does (K,
+2026-12-08), the GTO's at each fork it goes on at (`onward`) and the others' at the fork they leave at, the first of
+their last stage (`fork`): the Turbo Esprit "Hey there! Mind if I tag along?", "This is me. Better luck next time,
+mate!" and "Fair play, mate. You had me there."; the 911 Turbo "Nice car. Let's see what it can do.", "Good drive. Not
+quite enough, though." and "Impressive. Until next time."; the Countach "Ciao, bello! Room for one more?",
+"Arrivederci! Don't miss me too much!" and "Mamma mia, you're fast! Arrivederci!"; the GTO, which drives on from its
+fork, "Some roads are too good to drive alone.", "Same way? Then follow me into the sun." and "Going my way? Lead on,
+I'm right behind.". At stage 5, which ends at the GOAL with no fork, the Countach's entry alone says one, as it joins,
+as ALL: "Miss us?". Its traffic is one group, in the lanes, at 12.2 to 15.1 a kilometre by road (Stage LW-2) and up to
+90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on its roads (K, 2026-12-01), the PX 200 E
+Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one vehicle in eight a motorcycle; none
+drives the racing line. Its picture and title track are OUTRUN's for now.
 
 ## Front end selection document
 

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 28,
+  "version": 29,
   "id": "rendezvous",
   "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -31,14 +31,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -54,7 +56,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -62,14 +65,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -85,7 +90,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -93,14 +99,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "gateway-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -116,7 +124,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -124,21 +133,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "desert-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -155,21 +167,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -177,14 +192,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -193,14 +210,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wilderness-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }
@@ -272,14 +291,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -295,7 +316,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -303,14 +325,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -326,7 +350,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -334,14 +359,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "devils-canyon-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -357,7 +384,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -365,21 +393,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "alps-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -396,21 +427,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -418,14 +452,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -434,14 +470,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }
@@ -512,14 +550,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -535,7 +575,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -543,14 +584,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -566,7 +609,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -574,14 +618,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "gateway-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -597,7 +643,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -605,21 +652,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "desert-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -636,21 +686,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -658,14 +711,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -674,14 +729,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "old-capital-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }
@@ -752,14 +809,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -775,7 +834,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -783,14 +843,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -806,7 +868,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -814,14 +877,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "devils-canyon-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -837,7 +902,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -845,21 +911,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "cloudy-mountain-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -876,21 +945,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -898,14 +970,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -914,14 +988,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }
@@ -992,14 +1068,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1015,7 +1093,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1023,14 +1102,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-left-2",
                 "at": 0,
                 "lane": "h",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1046,7 +1127,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1054,14 +1136,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "gateway-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1077,7 +1161,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1085,21 +1170,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "alps-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -1116,21 +1204,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -1138,14 +1229,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -1154,14 +1247,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "wheat-field-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }
@@ -1232,14 +1327,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 1,
-                "last": 1
+                "last": 1,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach",
                 "at": 1130,
                 "lane": "e",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1255,7 +1352,8 @@
                     "speaker": null,
                     "text": "Fair play, mate. You had me there."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1263,14 +1361,16 @@
               "color": "silver",
               "stages": {
                 "first": 1,
-                "last": 2
+                "last": 2,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "coconut-beach-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1286,7 +1386,8 @@
                     "speaker": null,
                     "text": "Impressive. Until next time."
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1294,14 +1395,16 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 2,
-                "last": 3
+                "last": 3,
+                "fork": 1
               },
               "slot": null,
               "appears": {
                 "section": "devils-canyon-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
@@ -1317,7 +1420,8 @@
                     "speaker": null,
                     "text": "Mamma mia, you're fast! Arrivederci!"
                   }
-                }
+                },
+                "onward": null
               }
             },
             {
@@ -1325,21 +1429,24 @@
               "color": "rosso-corsa",
               "stages": {
                 "first": 3,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "cloudy-mountain-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": null,
                   "text": "Some roads are too good to drive alone."
                 },
-                "fork": {
+                "fork": null,
+                "onward": {
                   "ahead": {
                     "speaker": null,
                     "text": "Same way? Then follow me into the sun."
@@ -1356,21 +1463,24 @@
               "color": "giallo-fly",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 74
+                "offset": 74,
+                "road": null
               },
               "messages": {
                 "join": {
                   "speaker": "ALL",
                   "text": "Miss us?"
                 },
-                "fork": null
+                "fork": null,
+                "onward": null
               }
             },
             {
@@ -1378,14 +1488,16 @@
               "color": "silver",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 62
+                "offset": 62,
+                "road": null
               },
               "messages": null
             },
@@ -1394,14 +1506,16 @@
               "color": "monaco-white",
               "stages": {
                 "first": 4,
-                "last": 5
+                "last": 5,
+                "fork": null
               },
               "slot": null,
               "appears": {
                 "section": "seaside-town-right-2",
                 "at": 0,
                 "lane": "k",
-                "offset": 50
+                "offset": 50,
+                "road": null
               },
               "messages": null
             }

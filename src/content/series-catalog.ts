@@ -21,6 +21,7 @@ import {
 } from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
+import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
 import { courseRouteLinks } from '../course/compiler/course-routes.js';
 import { createCourseRoute } from '../course/course-route.js';
@@ -69,7 +70,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 28;
+export const SERIES_DOCUMENT_VERSION = 29;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -120,12 +121,14 @@ export interface SeriesEntry {
 }
 
 /**
- * An entry's messages by event (K, 2026-12-08): `join` as it appears on the road, `fork` at each fork it reaches while
- * it takes part; null for nothing.
+ * An entry's messages by event (K, 2026-12-08 and 2026-12-20): `join` as it appears on the road, `fork` at the fork it
+ * leaves at, `onward` at each other fork it reaches while it takes part, where it goes on with the player; null for
+ * nothing.
  */
 export interface EntryMessages {
   readonly join: EntryMessage | null;
   readonly fork: ForkMessages | null;
+  readonly onward: ForkMessages | null;
 }
 
 /**
@@ -145,23 +148,31 @@ export interface EntryMessage {
 
 /**
  * Where an entry appears on the road (K, 2026-12-07): once the player passes position `at` of Section `section` in the
- * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it.
+ * entry's first stage, `offset` metres from the player on that Section's lane `lane`, when the lane there holds it; or,
+ * with a `road` (K, 2026-12-20), on that road coming in's picture, which it comes in along to lane `lane` of the
+ * picture's Section.
  */
 export interface RoadAppearance {
   /** The Section's ID. */
   readonly section: string;
   /** Metres into the Section: the point the player passes. */
   readonly at: number;
-  /** The ID of a lane of the Section. */
+  /** The ID of a lane of the Section, or of the road's picture's Section. */
   readonly lane: string;
   /** Metres from the player along the road, ahead positive and behind negative; never 0. */
   readonly offset: number;
+  /** A road coming in's picture, the prefix of its boundaries' IDs (`joining-<n>`); null for none. */
+  readonly road: string | null;
 }
 
-/** An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. */
+/**
+ * An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. `fork` is the fork of
+ * the last stage the entry leaves at, counting from 1 (K, 2026-12-20); null where it drives through that stage.
+ */
 export interface StageInterval {
   readonly first: number;
   readonly last: number;
+  readonly fork: number | null;
 }
 
 /**
@@ -506,7 +517,7 @@ function readMessages(
   events: Readonly<Record<keyof EntryMessages, boolean>>,
 ): EntryMessages | null {
   if (value === null) return null;
-  const record = readRecord(value, path, ['join', 'fork']);
+  const record = readRecord(value, path, ['join', 'fork', 'onward']);
   const allowed = (event: keyof EntryMessages) =>
     requireAdmission(
       events[event],
@@ -514,7 +525,9 @@ function readMessages(
       `${path}/${event}`,
       event === 'join'
         ? 'Only an entry appearing on the road joins the run'
-        : 'Only an entry with stages reaches a fork',
+        : event === 'fork'
+          ? 'Only an entry with a fork to leave at leaves at one'
+          : 'Only an entry with stages reaches a fork',
     );
   const read = (value: unknown, at: string): EntryMessage | null => {
     if (value === null) return null;
@@ -527,26 +540,32 @@ function readMessages(
   };
   if (record.join !== null) allowed('join');
   const join = read(record.join, `${path}/join`);
-  let fork: ForkMessages | null = null;
-  if (record.fork !== null) {
-    allowed('fork');
-    const at = `${path}/fork`;
-    const both = readRecord(record.fork, at, ['ahead', 'behind']);
-    fork = Object.freeze({ ahead: read(both.ahead, `${at}/ahead`), behind: read(both.behind, `${at}/behind`) });
+  const readFork = (event: 'fork' | 'onward'): ForkMessages | null => {
+    if (record[event] === null) return null;
+    allowed(event);
+    const at = `${path}/${event}`;
+    const both = readRecord(record[event], at, ['ahead', 'behind']);
+    const messages = Object.freeze({
+      ahead: read(both.ahead, `${at}/ahead`),
+      behind: read(both.behind, `${at}/behind`),
+    });
     requireAdmission(
-      fork.ahead !== null || fork.behind !== null,
+      messages.ahead !== null || messages.behind !== null,
       'invalid_value',
       at,
       'Fork messages hold an ahead or a behind message; null holds none',
     );
-  }
+    return messages;
+  };
+  const fork = readFork('fork');
+  const onward = readFork('onward');
   requireAdmission(
-    join !== null || fork !== null,
+    join !== null || fork !== null || onward !== null,
     'invalid_value',
     path,
-    'Messages hold a join or a fork message; null holds none',
+    'Messages hold a join, a fork or an onward message; null holds none',
   );
-  return Object.freeze({ join, fork });
+  return Object.freeze({ join, fork, onward });
 }
 
 /**
@@ -597,7 +616,8 @@ function readEntries(
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
       const messages = readMessages(record.messages, `${at}/messages`, {
         join: record.appears !== null,
-        fork: stages !== null,
+        fork: stages !== null && stages.fork !== null,
+        onward: stages !== null,
       });
       // A CHASE class's rival, its second entry, takes part throughout and stands in no slot: it passes from behind.
       if (chase && index === 1) {
@@ -643,7 +663,7 @@ function readEntries(
         `${at}/stages`,
         'An entry appearing on the road names its stages',
       );
-      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
+      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset', 'road']);
       const offset = readNumber(appears.offset, `${at}/appears/offset`);
       requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
       return Object.freeze({
@@ -656,6 +676,7 @@ function readEntries(
           at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
           lane: readString(appears.lane, `${at}/appears/lane`),
           offset,
+          road: appears.road === null ? null : readString(appears.road, `${at}/appears/road`),
         }),
         messages,
       });
@@ -765,11 +786,12 @@ function readTrafficGroup(
 }
 
 function readStages(value: unknown, path: string): StageInterval {
-  const record = readRecord(value, path, ['first', 'last']);
+  const record = readRecord(value, path, ['first', 'last', 'fork']);
   const first = readNumber(record.first, `${path}/first`, { min: 1, integer: true });
   const last = readNumber(record.last, `${path}/last`, { min: 1, integer: true });
   requireAdmission(last >= first, 'invalid_value', `${path}/last`, 'The last stage precedes the first');
-  return Object.freeze({ first, last });
+  const fork = record.fork === null ? null : readNumber(record.fork, `${path}/fork`, { min: 1, integer: true });
+  return Object.freeze({ first, last, fork });
 }
 
 /** The stages a run of the course takes: race gates along its route, times the laps on a circuit. */
@@ -793,15 +815,14 @@ function courseStageCount(course: CompiledCourse, laps: number): number {
 }
 
 /**
- * Where Section `id` first begins along a run of the course (laps of a circuit), and the stage it begins in: the
- * route station of its start, the stage (STAGE k runs from the (k−1)-th race gate to the k-th) and the distance from
- * there to the next race gate, which an appearance's point must fall short of; null where no run reaches it.
+ * The Sections along a run of the course (laps of a circuit), each where it begins: its route station, the stage it
+ * begins in (STAGE k runs from the (k−1)-th race gate to the k-th; a gate at the Section's start opens the stage it
+ * begins) and the distance from there to the next race gate, which an appearance's point must fall short of.
  */
-function sectionPlace(
+function runPlaces(
   course: CompiledCourse,
   laps: number,
-  id: string,
-): { readonly stage: number; readonly room: number } | null {
+): readonly { readonly section: CompiledSection; readonly stage: number; readonly room: number }[] {
   const gatesOf = new Map(
     course.gates.intervals.map(({ section, checkpoints, finish }) => [
       section,
@@ -819,11 +840,10 @@ function sectionPlace(
   const gates: number[] = [];
   for (const occurrence of builder.route.occurrences)
     for (const gate of gatesOf.get(occurrence.section) ?? []) gates.push(occurrence.start + gate.at.s);
-  const start = builder.route.occurrences.find((occurrence) => occurrence.section.id === id)?.start;
-  if (start === undefined) return null;
-  // A gate at the Section's start opens the stage it begins.
-  const passed = gates.filter((gate) => gate <= start).length;
-  return { stage: passed + 1, room: (gates[passed] ?? Infinity) - start };
+  return builder.route.occurrences.map(({ section, start }) => {
+    const passed = gates.filter((gate) => gate <= start).length;
+    return { section, stage: passed + 1, room: (gates[passed] ?? Infinity) - start };
+  });
 }
 
 function requireUnique(values: readonly string[], path: string, kind: string): void {
@@ -941,15 +961,34 @@ export function admitSeriesClass(
         `Every run of ${course.id} has ${stageCount} stages`,
       ),
     );
+    const places = runPlaces(course, settings.laps);
+    // An entry leaving at a fork leaves at one its last stage holds.
+    settings.entries.forEach((entry, i) => {
+      if (!entry.stages || entry.stages.fork === null) return;
+      const forks = places
+        .filter((place) => place.stage === entry.stages!.last)
+        .reduce(
+          (n, place) =>
+            n + course.gates.intervals.find((interval) => interval.section === place.section)!.partings.length,
+          0,
+        );
+      requireAdmission(
+        entry.stages.fork <= forks,
+        'invalid_value',
+        `${field}/entries/${i}/stages/fork`,
+        `STAGE ${entry.stages.last} of ${course.id} holds ${forks} forks`,
+      );
+    });
     // An entry appearing on the road appears in a Section the run reaches in the entry's first stage, on a lane of that
-    // Section, its point short of the stage's next race gate.
+    // Section, its point short of the stage's next race gate; one on a road coming in, on a lane of its picture's
+    // Section, which the run reaches in that stage.
     settings.entries.forEach((entry, i) => {
       if (!entry.appears) return;
       const at = `${field}/entries/${i}/appears`;
-      const { section, lane } = entry.appears;
-      const place = sectionPlace(course, settings.laps, section);
+      const { section, lane, road } = entry.appears;
+      const place = places.find((p) => p.section.id === section);
       requireAdmission(
-        place !== null,
+        place !== undefined,
         'unresolved_reference',
         `${at}/section`,
         `No run of ${course.id} reaches ${section}`,
@@ -960,18 +999,27 @@ export function admitSeriesClass(
         `${at}/section`,
         `${section} of ${course.id} begins in STAGE ${place!.stage}, not the entry's first`,
       );
-      const lanes = course.sections.find((s) => s.id === section)!.lanes.elements;
-      requireAdmission(
-        lanes.some((element) => element.kind === 'lane' && element.lane.id === lane),
-        'unresolved_reference',
-        `${at}/lane`,
-        `${section} of ${course.id} has no lane ${lane}`,
-      );
       requireAdmission(
         entry.appears.at < place!.room,
         'invalid_value',
         `${at}/at`,
         `${section} of ${course.id} begins ${place!.room.toFixed(2)} m before its next race gate`,
+      );
+      const there =
+        road === null
+          ? place!
+          : places.find((p) => p.section.boundaries.some((boundary) => boundary.id.startsWith(`${road}-`)));
+      requireAdmission(
+        there !== undefined && there.stage === entry.stages!.first,
+        'unresolved_reference',
+        `${at}/road`,
+        `No run of ${course.id} reaches the road ${road} in STAGE ${entry.stages!.first}`,
+      );
+      requireAdmission(
+        there!.section.lanes.elements.some((element) => element.kind === 'lane' && element.lane.id === lane),
+        'unresolved_reference',
+        `${at}/lane`,
+        `${there!.section.id} of ${course.id} has no lane ${lane}`,
       );
     });
     for (const [gate, limit] of Object.entries(settings.rankLimits)) {
