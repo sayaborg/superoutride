@@ -16,50 +16,6 @@
       ]
     },
     {
-      "vehicleId": "VFR750R",
-      "vehicleSha256": "ad5f260dbcd254c1eb9684496c64f6cf93ed9f1b90d19055d0ec63dfba468e5b",
-      "initialSeconds": 110.72691627423083,
-      "after": [
-        ["GATEWAY-CP", [102.82335566598903]],
-        ["DESERT-CP", [123.32559779629005]],
-        ["OLD CAPITAL-CP", [107.57158403758405]],
-        ["DESOLATION HILL-CP", [108.96597184447143]]
-      ]
-    },
-    {
-      "vehicleId": "GSX1100SZ",
-      "vehicleSha256": "86bd7e3555c9c3b99a2e7c3b97c0b29e4b2b14006ffa4ea207a1b0ee8c434cce",
-      "initialSeconds": 96.96276629223416,
-      "after": [
-        ["GATEWAY-CP", [114.93125240359083]],
-        ["DESERT-CP", [123.23750247607208]],
-        ["OLD CAPITAL-CP", [91.89386085938668]],
-        ["DESOLATION HILL-CP", [107.42910097060536]]
-      ]
-    },
-    {
-      "vehicleId": "GPZ900R_A1",
-      "vehicleSha256": "4e7fdad2d9f23ec59736a003ad0d4877150eda6f8f2f2f914f3462f9a7753bd4",
-      "initialSeconds": 104.74781590588556,
-      "after": [
-        ["GATEWAY-CP", [108.8194494689623]],
-        ["DESERT-CP", [122.77398552463507]],
-        ["OLD CAPITAL-CP", [119.62191624301903]],
-        ["DESOLATION HILL-CP", [107.40244251865062]]
-      ]
-    },
-    {
-      "vehicleId": "GSX_R750_1985",
-      "vehicleSha256": "f98389eb2abcb7e1cf401869ca3e9975c714731346cd9a2cb4721e1bea339e05",
-      "initialSeconds": 100.80966599175376,
-      "after": [
-        ["GATEWAY-CP", [113.81894895366695]],
-        ["DESERT-CP", [125.40991322943589]],
-        ["OLD CAPITAL-CP", [93.02017931876367]],
-        ["DESOLATION HILL-CP", [110.3941273663533]]
-      ]
-    },
-    {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
       "initialSeconds": 121.01860237966395,
