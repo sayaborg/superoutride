@@ -103,6 +103,26 @@
       "description": "Five stages across America! Road D keeps right at every fork, from the starting line all the way to the goal."
     },
     {
+      "id": "top-speed-a-rejoined",
+      "name": "TOP SPEED A REJOINED",
+      "description": "Road A keeps left at every fork, and every road of a stage merges back into one before the next CHECK POINT."
+    },
+    {
+      "id": "top-speed-b-rejoined",
+      "name": "TOP SPEED B REJOINED",
+      "description": "Road B keeps left at the first fork of each stage, then right, and every road of a stage merges back into one before the next CHECK POINT."
+    },
+    {
+      "id": "top-speed-c-rejoined",
+      "name": "TOP SPEED C REJOINED",
+      "description": "Road C breaks right at the first fork of each stage, then left, and every road of a stage merges back into one before the next CHECK POINT."
+    },
+    {
+      "id": "top-speed-d-rejoined",
+      "name": "TOP SPEED D REJOINED",
+      "description": "Road D keeps right at every fork, and every road of a stage merges back into one before the next CHECK POINT."
+    },
+    {
       "id": "continental-circus-brazil",
       "name": "CONTINENTAL CIRCUS BRAZIL",
       "description": "Rio's Jacarepagua, 1978 to 1995, before the oval came: flat and counterclockwise, with a long pit straight and an even longer back straight lined with grandstands."

@@ -1,8 +1,9 @@
 /**
- * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/top-speed-road-data.md)): its four courses, each its
- * road from its start through its five stages to its goal, laid on back for its grid, laid by `road-layout` with its
- * plan, heights, lanes, limits, bands and materials as its programs give them, a checkpoint at each stage's end, its
- * skies in their Sections and its things; its road laid on past its goal as far as the original draws a thing from it.
+ * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/top-speed-road-data.md)): its eight courses, A to D and
+ * their REJOINED, each its road from its start through its five stages to its goal, laid on back for its grid, laid by
+ * `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, a checkpoint at
+ * each stage's end, its skies in their Sections and its things; its road laid on past its goal as far as the original
+ * draws a thing from it; REJOINED's roads merging at each stage's end.
  */
 import { VERTICAL_RULES, LANE_METRES } from '../shared/shared-constants.js';
 import type { EnvironmentDocument, LaneDocument, Lateral } from '../../../src/course/course-document.js';
@@ -56,6 +57,7 @@ import {
   LANES,
   limitCuts,
   limitStretches,
+  roadsMerging,
   roadsNotTaken,
   maskChanges,
   spanLimits,
@@ -99,11 +101,13 @@ import {
   readStages,
   recordsPastGoal,
   STAGES,
+  rejoinedStages,
   TOP_SPEED,
+  TOP_SPEED_REJOINED_ROUTES,
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 32;
+export const TOP_SPEED_CONVERSION_VERSION = 33;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -166,6 +170,17 @@ export function topSpeedCourses(set: RomSet) {
     sub = assembleTopSpeedSub(set),
     tiles = assembleTopSpeedTiles(set);
   const stages = readStages(sub);
+  // Its courses: A to D over the original's stages, and A to D REJOINED over the stages `rejoinedStages` leaves, their
+  // roads merging at each stage's end (K, 2026-12-20).
+  const routes = [
+    ...TOP_SPEED_ROUTES.map((route) => ({ ...route, name: route.id.at(-1)!.toUpperCase(), stages, merges: false })),
+    ...TOP_SPEED_REJOINED_ROUTES.map((route, k) => ({
+      ...route,
+      name: `${TOP_SPEED_ROUTES[k]!.id.at(-1)!.toUpperCase()} REJOINED`,
+      stages: rejoinedStages(stages),
+      merges: true,
+    })),
+  ];
   const picture = topSpeedRoadPicture(main, tiles);
   const roadColors = topSpeedRoadColors(main);
   const words = stripeWords(main);
@@ -194,8 +209,8 @@ export function topSpeedCourses(set: RomSet) {
   // 0x48EA), which on the frame the camera enters a section still holds the section before's. The start puts out the
   // camera's record and the four ahead at once (S 0x666A to 0x66BC), then a record's as the camera enters the record
   // five behind it (S 0x6596 to 0x65D0): the camera, starting in record 0, never puts out record 5's.
-  const spawned = TOP_SPEED_ROUTES.map((route) => {
-    const recs = [...courseRecords(courseSections(stages, route.forks)), ...pastThings];
+  const spawned = routes.map((route) => {
+    const recs = [...courseRecords(courseSections(route.stages, route.forks)), ...pastThings];
     return recs.flatMap((r, i) => {
       if (i === SPAWN_AHEAD) return [];
       const camera = recs[Math.max(0, i - SPAWN_AHEAD)]!;
@@ -238,13 +253,14 @@ export function topSpeedCourses(set: RomSet) {
   // Each course's roads not taken, each over its fork's 30.7 m from its branch's start, and the things the original
   // puts out on them: the branch's first records' (`branchRecords`), the camera then five records behind in the
   // fork's section; those that lie on the road as it is drawn, `at` positions from the branch's start.
-  const branches = TOP_SPEED_ROUTES.map((route) =>
-    roadsNotTaken(main, stages, courseSections(stages, route.forks), picture.pixelMetres, STEP_POSITIONS),
+  const branches = routes.map((route) =>
+    roadsNotTaken(main, route.stages, courseSections(route.stages, route.forks), picture.pixelMetres, STEP_POSITIONS),
   );
   const branchSpawned = branches.map((roads, course) => {
-    const recs = courseRecords(courseSections(stages, TOP_SPEED_ROUTES[course]!.forks));
+    const route = routes[course]!;
+    const recs = courseRecords(courseSections(route.stages, route.forks));
     return roads.map((n) =>
-      stages[n.stage]!.sections[n.section]!.records.slice(0, branchRecords(sub)).flatMap((record, i) => {
+      route.stages[n.stage]!.sections[n.section]!.records.slice(0, branchRecords(sub)).flatMap((record, i) => {
         const camera = recs[n.from - SPAWN_AHEAD + i]!;
         const set = recs[n.from - SPAWN_AHEAD + i - 1]!;
         return place(record, n.stage, n.section, camera.section, colorSet(main, set.stage, set.section)).map((p) => ({
@@ -431,12 +447,13 @@ export function topSpeedCourses(set: RomSet) {
   const skyBands = new SkyBandsReport();
   // Its heights' factor: its lens ratio (K, 2026-12-06).
   const factor = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
-  // What its read account counts, over its four courses: each thing its records put out, by its table, placed or
-  // why not; and the skies, colors, sky changes, tunnels and overpasses they read and show.
+  // What its read account counts, over A to D, the original's roads (REJOINED's counts are kept apart and not
+  // reported): each thing its records put out, by its table, placed or why not; and the skies, colors, sky changes,
+  // tunnels and overpasses they read and show.
   type Placed = NotPlacedReason | 'placed';
   type Thing = (typeof spawned)[number][number] & ReturnType<typeof picturedOf<(typeof spawned)[number][number]>>;
   const tableOf = (p: Thing) => (p.roadside ? 'roadside' : p.bank ? 'banks' : 'events');
-  const counted = {
+  const counts = () => ({
     things: {
       roadside: [] as Placed[],
       events: [] as Placed[],
@@ -447,12 +464,14 @@ export function topSpeedCourses(set: RomSet) {
     changes: 0,
     tunnels: { records: 0, placed: 0 },
     overpasses: { records: 0, dark: 0 },
-  };
-  const countThing = (p: Thing, why: NotPlacedReason | 'placed') => counted.things[tableOf(p)].push(why);
-  const courses = TOP_SPEED_ROUTES.map((route, course) => {
+  });
+  const counted = counts();
+  const courses = routes.map((route, course) => {
     const id = route.id;
-    const name = `TOP SPEED ${id.at(-1)!.toUpperCase()}`;
-    const run = courseRecords(courseSections(stages, route.forks));
+    const name = `TOP SPEED ${route.name}`;
+    const count = route.merges ? counts() : counted;
+    const countThing = (p: Thing, why: Placed) => count.things[tableOf(p)].push(why);
+    const run = courseRecords(courseSections(route.stages, route.forks));
     if (run.length !== STAGES * STAGE_RECORDS) throw contractUnmet(`${name} is not five stages of 160 records`);
     // Past its goal the camera's record stays its run's last, whose section and colors' field the road there is shown
     // in: the records past the goal with them.
@@ -461,8 +480,19 @@ export function topSpeedCourses(set: RomSet) {
     const recordAt = (s: number) =>
       records[Math.min(records.length - 1, Math.max(0, Math.floor(s / RECORD_METRES + 1e-9)))]!;
     const stretches = limitStretches(sub, records);
-    // Its roads not taken, each over its fork's 30.7 m from its branch's start.
+    // Its roads not taken, each over its fork's 30.7 m from its branch's start; and REJOINED's roads merging, each
+    // over the same 30.7 m up to its stage's end.
     const notTaken = branches[course]!;
+    const merging = route.merges
+      ? roadsMerging(
+          main,
+          route.stages,
+          courseSections(route.stages, route.forks),
+          picture.pixelMetres,
+          STEP_POSITIONS,
+          edge,
+        )
+      : [];
     // Its forks' pictures (`topSpeedForkPicture`), by the camera's record, metres from its start: over each fork's
     // record and those before it in its section that look ahead to it, each half's band at its P in place of the line
     // there, the halves `left` and `right` metres from P over the gap's records, the ground's color between them; and
@@ -632,7 +662,7 @@ export function topSpeedCourses(set: RomSet) {
     // The things beside its roads not taken, each at its lateral from its road's P as it slides away, with no body:
     // the car, held within its limits, reaches none. One whose hit, or whose water, lies within the limits is
     // reported (`reached`), not given a body; `clear` how far the nearest of them lies beyond the limits.
-    const offsetOf = (n: (typeof notTaken)[number], d: number) => {
+    const offsetOf = (n: { readonly step: number; readonly offset: (k: number) => number }, d: number) => {
       const k = d / n.step,
         k0 = Math.floor(k + 1e-9);
       return n.offset(k0) + (n.offset(k0 + 1) - n.offset(k0)) * (k - k0);
@@ -804,24 +834,24 @@ export function topSpeedCourses(set: RomSet) {
       skyBands.lay(k.image, () => topSpeedSky(main, tiles, sky.a, sky.b, sky.sky), 1);
     }
     for (const c of recordSkies) {
-      counted.read.pictures.add(`horizon ${c.a}`).add(`clouds ${c.b}`);
-      counted.read.sets.add(c.set);
+      count.read.pictures.add(`horizon ${c.a}`).add(`clouds ${c.b}`);
+      count.read.sets.add(c.set);
     }
     for (const k of skyKnots) {
-      counted.shown.pictures.add(`horizon ${k.state.a}`).add(`clouds ${k.state.b}`);
-      counted.shown.sets.add(k.state.sky);
+      count.shown.pictures.add(`horizon ${k.state.a}`).add(`clouds ${k.state.b}`);
+      count.shown.sets.add(k.state.sky);
     }
     const colorsOf = (c: { readonly set: number; readonly scene: number }) =>
       [roadColors.surface(c.set, c.scene), ground(c.set, c.scene)].join();
     looks.forEach((look, i) => {
-      if (i === 0 || !(look.holds || looks[i - 1]!.holds)) counted.read.colors.add(colorsOf(own(i)));
+      if (i === 0 || !(look.holds || looks[i - 1]!.holds)) count.read.colors.add(colorsOf(own(i)));
     });
-    for (const c of joined.colors) counted.shown.colors.add(colorsOf(c));
-    counted.changes += records.filter((r, i) => skyChange(r.record.scene) && i + 1 < records.length).length;
-    counted.tunnels.records += mouths.filter((m) => !m.exit).length;
-    counted.tunnels.placed += tunnelled.length;
-    counted.overpasses.records += records.filter((r) => r.record.event === OVERPASS).length;
-    counted.overpasses.dark += under.length;
+    for (const c of joined.colors) count.shown.colors.add(colorsOf(c));
+    count.changes += records.filter((r, i) => skyChange(r.record.scene) && i + 1 < records.length).length;
+    count.tunnels.records += mouths.filter((m) => !m.exit).length;
+    count.tunnels.placed += tunnelled.length;
+    count.overpasses.records += records.filter((r) => r.record.event === OVERPASS).length;
+    count.overpasses.dark += under.length;
     const path = new CoursePath(pieces);
     const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
     // Its colors' stretches, each place's: its change's colors, then where it is drawn as on a hill or dark.
@@ -1021,12 +1051,25 @@ export function topSpeedCourses(set: RomSet) {
             ...(f.halves.right ? parted(fromP(f.right), fromP(f.right + fork.band), 'outer', null, a, b) : []),
           ];
         });
-        // Its roads not taken within it: each the other branch's half beside its own, its P and its outer side two
-        // Boundaries straight between its steps, its body over its lanes, its lines and its edge's bands as the
-        // course's, striped as the course's and drawn over it, of no material (the original slows a car by its
-        // lateral alone).
-        const notTakenParts = notTaken.flatMap((n, j) => {
-          const from = back + n.from * RECORD_METRES;
+        // Its roads not taken and its roads merging within it: each the other road beside its own, its P (a merging
+        // road's inner side) and its outer side two Boundaries straight between its steps, its body over its lanes,
+        // its lines and its edge's bands as the course's, striped as the course's and drawn over it, of no material
+        // (the original slows a car by its lateral alone).
+        const besideRoads = [
+          ...notTaken.map((n, j) => ({
+            n,
+            from: back + n.from * RECORD_METRES,
+            id: `not-taken-${j}`,
+            flats: besideFlats[j]!,
+          })),
+          ...merging.map((n, j) => ({
+            n,
+            from: back + n.to * RECORD_METRES - n.steps * n.step,
+            id: `merging-${j}`,
+            flats: [],
+          })),
+        ];
+        const notTakenParts = besideRoads.flatMap(({ n, from, id, flats }) => {
           const [a, b] = [Math.max(span.from, from), Math.min(span.to, from + n.steps * n.step)];
           if (!(b - a > 1e-6)) return [];
           const sign = n.beside === 'right' ? 1 : -1;
@@ -1038,7 +1081,7 @@ export function topSpeedCourses(set: RomSet) {
             ),
             b,
           ];
-          const [centreId, outerId] = [`not-taken-${j}-centre`, `not-taken-${j}-outer`];
+          const [centreId, outerId] = [`${id}-centre`, `${id}-outer`];
           const boundaryOf = (id: string, f: (s: number) => number) => ({
             id,
             knots: simplified(knots.map((s) => [s, micrometre(f(s))] as [number, number])).map(([s, lateral]) => ({
@@ -1053,7 +1096,7 @@ export function topSpeedCourses(set: RomSet) {
           const band = (inner: Lateral, outer: Lateral, part: Part) =>
             sign > 0 ? parted(inner, outer, part, null, a, b) : parted(outer, inner, part, null, a, b);
           // Its water, from its inner edge right of its P.
-          const water = besideFlats[j]!.flatMap((w) => {
+          const water = flats.flatMap((w) => {
             const [wa, wb] = [Math.max(a, w.from), Math.min(b, w.to)];
             if (!(wb - wa > 1e-6)) return [];
             return flatStrips(w, positionAt(wa), positionAt(wb), (x) => ({
@@ -1216,6 +1259,25 @@ export function topSpeedCourses(set: RomSet) {
       gates: placed[course]!.filter((t) => t.posts.length).length,
       // The things beside its roads not taken, their water's runs, those the car could reach within its limits, and
       // how far the nearest's hit or water lies beyond them, metres.
+      // Its roads merging (REJOINED's), and its own things that stand on one as it is drawn, as the original's
+      // records place them: where each stands, metres from its stage's end, and how far out, metres.
+      merging: {
+        roads: merging.length,
+        on: ownThings.flatMap((t) =>
+          merging.flatMap((m) => {
+            const end = back + m.to * RECORD_METRES;
+            const sign = m.beside === 'right' ? 1 : -1;
+            const inner = sign * offsetOf(m, t.s - (end - m.steps * m.step));
+            const out = sign * t.lateral;
+            return t.s > end - m.steps * m.step &&
+              t.s < end &&
+              out > inner &&
+              out < inner + m.lanes * LANE_METRES + edge
+              ? [{ before: round1(end - t.s), out: round3(out), image: t.sprites[0]?.image ?? '' }]
+              : [];
+          }),
+        ),
+      },
       notTaken: {
         roads: notTaken.length,
         things: besideThings.length,
@@ -1248,7 +1310,7 @@ export function topSpeedCourses(set: RomSet) {
       ground: groundSides.left.map(([s, m]) => [round1(s), m]),
     };
   });
-  // The read account: each table its display routines read, a row summed over the four courses.
+  // The read account: each table its display routines read, a row summed over A to D.
   const readShown = <T>(read: ReadonlySet<T>, shown: ReadonlySet<T>) =>
     tally(read, (v) => (shown.has(v) ? 'placed' : 'unread'));
   skyBands.write(outputs);

@@ -168,6 +168,30 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   bands are their palette line's pens as the program loads them at its start, white. The colors change with the sky
   ([Its skies and colors](#top-speeds-courses)).
 
+## TOP SPEED REJOINED
+
+Four more courses, TOP SPEED A REJOINED to D REJOINED (`top-speed-a-rejoined` to `top-speed-d-rejoined`,
+`TOP_SPEED_REJOINED_ROUTES`), are A to D's words over the stages with the least change that makes every road of a
+stage one that a course runs and merges back (K, 2026-12-20): in the original a stage's roads split and never visibly
+meet, each ending in its own goal section, and the next stage starts from the one section 0. They are converted as A
+to D are ([TOP SPEED's courses](#top-speeds-courses)), with two changes; A to D are unchanged by them.
+
+- **Links removed** (`REJOINED_REMOVED`, `rejoinedStages`): stage 4's crossings from section 3 to 8 and from 4 to 7,
+  its fork from 6 to 13 and stage 5's from 5 to 11, each the link no course takes or the plainer of a stage's two
+  middle roads (14 has the sharpest bend, 12 water and a tunnel). Each such section goes on to its other next alone and
+  its fork's record joins nothing: no fork picture, no road not taken and none of its things. C now runs stage 5's
+  section 12 (a node of one way takes no letter of the word).
+- **Roads merging** (`roadsMerging`): at each stage's end but the first's, the stage's other paths (`stagePaths`)
+  come in beside the course's road as the mirror of a road not taken ([Its roads not taken](#top-speeds-courses)):
+  over the slide's 30.7 m up to the stage's end (the next stage's CHECK POINT, or the GOAL), each slid outward by the
+  camera's distance from that end over 32 pixels on every line, 7.8 m at its start, its line where its goal section's
+  lies from the course's looking back from the end, and drawn as a road not taken is, ending at the end. A path before
+  the course's comes in on the left, one after it on the right, the nearest first, each further out beyond the one
+  before (its lanes, the goal section's last record's three, and its edge). The first lies against the course's own
+  edge: the goal sections end in three lanes across P (mask 0x38, the fifth stage's 0x1C), so the course's road keeps
+  its lanes and is not widened. Stages 2 to 5 merge two, three, four and four roads. The course's own things stand as
+  its records place them, a few on a merging road (the report's `merging`).
+
 ## Its plan
 
 A course turns as its horizon band turns ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)):
@@ -420,8 +444,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
 
 ## TOP SPEED's read account
 
-Its report's [read account](original-road-data.md#the-read-account) holds a row a table, each summed over its four
-courses' records, from GO to the records laid on past its goal, and the first records of each branch not taken whose
+Its report's [read account](original-road-data.md#the-read-account) holds a row a table, each summed over A to D's
+records (REJOINED's are not counted), from GO to the records laid on past its goal, and the first records of each branch not taken whose
 things the original puts out (`branchRecords`):
 
 - **Its roadside things** (S 0x6812), **its events' things** (S 0x69DE: a tunnel's mouths and lamps, an overpass, water,
@@ -447,7 +471,8 @@ Its sky changes and tunnels are its records' own bytes; it has a table of every 
 
 ## TOP SPEED's conversion
 
-`top-speed-course` writes the four courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d`), their
+`top-speed-course` writes the eight courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d` and
+their REJOINED, [TOP SPEED REJOINED](#top-speed-rejoined)), their
 27 skies (`top-speed-sky-<horizon>-<clouds>-<set>`), their things' pictures and bands (`topspeed-<index>`,
 `topspeed-<index>-across`) and their mouths' 10 windows to `content/originals/images/` (`top-speed-course`; its
 conversion's version 23).

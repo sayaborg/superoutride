@@ -31,6 +31,47 @@ export const TOP_SPEED_ROUTES = Object.freeze([
   { id: 'top-speed-d', forks: 'RRR' },
 ]);
 
+/**
+ * TOP SPEED REJOINED (K, 2026-12-20): four courses of A to D's words over the stages as `rejoinedStages` leaves them,
+ * each stage's roads merging into one before the next stage's start, or before the goal.
+ */
+export const TOP_SPEED_REJOINED_ROUTES = Object.freeze(
+  TOP_SPEED_ROUTES.map((route) => ({ id: `${route.id}-rejoined`, forks: route.forks })),
+);
+
+/**
+ * The links TOP SPEED REJOINED removes, each its stage (0 to 4), its section and the next it no longer takes (K,
+ * 2026-12-20): stage 4's crossings 3 to 8 and 4 to 7, stage 4's 6 to 13 and stage 5's 5 to 11, so that every road
+ * left is run by a course.
+ */
+export const REJOINED_REMOVED = Object.freeze([
+  { stage: 3, section: 3, next: 8 },
+  { stage: 3, section: 4, next: 7 },
+  { stage: 3, section: 6, next: 13 },
+  { stage: 4, section: 5, next: 11 },
+]);
+
+/**
+ * The stages TOP SPEED REJOINED runs: `stages` with each link of `REJOINED_REMOVED` gone, its section going on to its
+ * other next alone and its fork's record joining nothing, so that no fork is left there.
+ */
+export function rejoinedStages(stages: readonly TopSpeedStage[]): readonly TopSpeedStage[] {
+  return stages.map((stage, s) => ({
+    ...stage,
+    sections: stage.sections.map((section, k) => {
+      const removed = REJOINED_REMOVED.find((r) => r.stage === s && r.section === k);
+      if (!removed) return section;
+      const kept = section.next.find((n) => n !== removed.next);
+      if (kept === undefined || !section.next.includes(removed.next))
+        throw romDiffers(`Stage ${s + 1}'s section ${k} does not split to ${removed.next}`);
+      return {
+        records: section.records.map((r) => (r.join === 3 ? { ...r, join: 0 } : r)),
+        next: [kept, kept] as const,
+      };
+    }),
+  }));
+}
+
 /** The frames a second of TOP SPEED's screen, as MAME's description has it, measured on the hardware. */
 export const FRAMES_A_SECOND = 60.0532;
 /**

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { courseSections, stagePaths, TOP_SPEED_ROUTES } from '../../tools/road-data/top-speed/top-speed-road.ts';
+import {
+  courseSections,
+  rejoinedStages,
+  stagePaths,
+  TOP_SPEED_REJOINED_ROUTES,
+  TOP_SPEED_ROUTES,
+} from '../../tools/road-data/top-speed/top-speed-road.ts';
 
 const GOAL = 15;
 /** TOP SPEED's five stages by their sections' next, the left and the right: one number where the road does not split. */
@@ -19,20 +25,22 @@ const stages = NEXT.map((next) => ({
   goals: new Map(Array.from({ length: GOAL - 7 }, (_, k) => [7 + k, []])),
 }));
 
-const roads = new Map(
-  TOP_SPEED_ROUTES.map((route) => {
-    const sections = courseSections(stages, route.forks).filter((s) => s.section !== GOAL);
-    return [
-      route.id,
-      NEXT.map((_, s) =>
-        sections
-          .filter((x) => x.stage === s)
-          .map((x) => x.section)
-          .join('-'),
-      ),
-    ];
-  }),
-);
+const roadsOf = (stages, routes) =>
+  new Map(
+    routes.map((route) => {
+      const sections = courseSections(stages, route.forks).filter((s) => s.section !== GOAL);
+      return [
+        route.id,
+        NEXT.map((_, s) =>
+          sections
+            .filter((x) => x.stage === s)
+            .map((x) => x.section)
+            .join('-'),
+        ),
+      ];
+    }),
+  );
+const roads = roadsOf(stages, TOP_SPEED_ROUTES);
 
 test("TOP SPEED's courses run the sections of their words, the word's k-th letter at a stage's k-th fork", () => {
   assert.deepEqual(Object.fromEntries(roads), {
@@ -50,4 +58,19 @@ test("TOP SPEED's courses leave unrun only stage 4's section 13 and stage 5's se
     return [...sections].filter((section) => !run.has(section)).map((section) => `${s + 1}:${section}`);
   });
   assert.deepEqual(unrun, ['4:13', '5:12']);
+});
+
+test('TOP SPEED REJOINED runs every road of its stages, stage 5 C on section 12', () => {
+  const rejoined = rejoinedStages(stages);
+  const run = roadsOf(rejoined, TOP_SPEED_REJOINED_ROUTES);
+  assert.deepEqual(Object.fromEntries(run), {
+    'top-speed-a-rejoined': ['0-1-3-7', '0-1-3-7', '0-1-3-7', '0-1-3-7', '0-1-3-7'],
+    'top-speed-b-rejoined': ['0-1-3-7', '0-1-3-7', '0-1-3-7', '0-1-4-8', '0-1-4-9'],
+    'top-speed-c-rejoined': ['0-1-3-7', '0-2-5-11', '0-2-5-11', '0-2-5-11', '0-2-5-12'],
+    'top-speed-d-rejoined': ['0-1-3-7', '0-2-5-11', '0-2-6-13', '0-2-6-14', '0-2-6-13'],
+  });
+  rejoined.forEach((stage, s) => {
+    const roads = new Set([...run.values()].map((road) => road[s]));
+    assert.deepEqual(new Set(stagePaths(stage).map((p) => p.join('-'))), roads);
+  });
 });
