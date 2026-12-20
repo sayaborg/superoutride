@@ -218,7 +218,7 @@ BIG RUN's are its six stages ([its conversion](big-run-road-data.md#its-conversi
 The game's own series are one series a way of playing (K, 2026-12-19): the series is the way of playing and is named
 by it, a class is a set of rules, and its courses may be roads of several originals, the course's name saying whose.
 Most have one class, whose SELECT CLASS card introduces its rules. The six ways of playing are RENDEZVOUS, GHOST
-RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL, SUNDAY DRIVERS and SIDEWAYS stand on
+RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL and SIDEWAYS stand on
 provisional pictures, copies of another series' (K, 2026-12-20: "タイトル画は適当でとりあえず実装して。プレイしないと確認できない"),
 until K draws their own. CROSS COUNTRY and RALLY STAGE remain candidates K
 has not taken ([NEXT](NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
@@ -261,7 +261,7 @@ where every class of the series has the same; each class also has its time margi
   without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It stands on a copy of CLUBMAN's picture for now.
 - **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast, alone on OUTRUN's roads, while
   every car of the traffic around it drifts in earnest, a mystery nobody explains. Its traffic is OUTRUN's lane cars
-  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It stands on a copy of OUTRUN's picture for now.
+  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
 
 ## 6. Flow and screens
 
