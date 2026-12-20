@@ -242,14 +242,14 @@ where every class of the series has the same; each class also has its time margi
   each stage's head a road joins, bringing a rival who drives with the player until the stage's fork parts them, after
   the manner of a series with one rival a stage, and at the last stage every rival comes back to drive to the goal
   together. It runs OUTRUN's roads; its traffic is OUTRUN's lanes' cars with European motorcycles among them ([its
-  series](content-and-gameplay.md#series-documents)). It borrows OUTRUN's picture and title track for now.
+  series](content-and-gameplay.md#series-documents)). It stands on its own picture (K, 2026-12-20) and borrows OUTRUN's title track for now.
 - **GHOST RIDERS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is sixteen road motorcycles of the 1980s,
   four each of four, racing through very dense traffic on the open roads of TURBO OUTRUN, OUTRUN, TOP SPEED and CHASE
   H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. It borrows
   its roads' racing lines, which it never moves (K, 2026-12-02). Each course is run once without a clock, the bikes racing for
   their places alone, as CANNONBALL's field does (K, 2026-12-20); the player rides one of the four bikes and starts last, the other fifteen in front of it. The
   traffic keeps its lanes alone, its road's lane vehicles at 40 a kilometre; nothing drives the racing line, chases
-  the player or boosts. It borrows TURBO OUTRUN's picture and title track for now.
+  the player or boosts. It stands on its own picture (K, 2026-12-20) and borrows TURBO OUTRUN's title track for now.
 - **CANNONBALL** (K, 2026-12-02/03 and 2026-12-19) is a race across the open road of sixteen sports cars of the 1980s,
   one of each: the 911 TURBO, CORVETTE C3 and C4, COUNTACH 5000 QV, F40, GTO, TESTAROSSA, FIREBIRD TRANS AM, 928 S4,
   959, RX-7 TURBO II, SUPRA TURBO, 300ZX TURBO, TURBO ESPRIT, M3 and V8 VANTAGE. The player drives any of the sixteen

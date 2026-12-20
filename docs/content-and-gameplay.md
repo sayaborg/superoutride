@@ -1283,7 +1283,7 @@ entries in its sprite set's four colors in order; the player rides any of the fo
 bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, each road's own: its
 original's ARCADE TRIBUTE lane vehicles, of equal weight, at 40 a kilometre (TURBO OUTRUN SECTION 1 39.5; Stage
 LW-2) and up to 90 km/h; nothing drives the racing line. It
-stands on its own picture, for now TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
+stands on its own picture (K, 2026-12-20) and plays TURBO OUTRUN's title track.
 The bikes and their numbers and the density are for now.
 
 CANNONBALL (`cannonball`; K, 2026-12-02/03 and 2026-12-19) is the game's own series of sixteen sports cars of the
@@ -1430,7 +1430,8 @@ I'm right behind.". At stage 5, which ends at the GOAL with no fork, the Countac
 as ALL: "Miss us?". Its traffic is one group, in the lanes, at 12.2 to 15.1 a kilometre by road (Stage LW-2) and up to
 90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on its roads (K, 2026-12-01), the PX 200 E
 Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one vehicle in eight a motorcycle; none
-drives the racing line. Its picture and title track are OUTRUN's for now.
+drives the racing line. It stands on its own picture (K, 2026-12-20) and plays OUTRUN's title track for
+now.
 
 Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs the same rule on
 [TOP SPEED A to D REJOINED](top-speed-road-data.md#top-speed-rejoined), whose roads merge again before each CHECK
@@ -1462,7 +1463,8 @@ FrontEndSelection {
 ```
 
 `series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
-them (K, 2026-11-09): CLUBMAN, RENDEZVOUS, GHOST RIDERS, then FREE PLAY (SIDEWAYS, DEV's, is not listed). The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
+them (K, 2026-11-09), in K's order of the ways of playing: RENDEZVOUS, GHOST RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS
+and CLUBMAN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
 POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), WEC LE MANS 24 (1986, after OUTRUN until
 its month is confirmed), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
