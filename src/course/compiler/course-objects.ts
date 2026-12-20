@@ -18,7 +18,7 @@ import { brokenPieces } from '../../image/broken-pieces.js';
 export const MOVABLE_DENSITY = 1.5;
 
 /** The one piece an object started moves as, whole. */
-const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreAcross: 0, centreUp: 0 })]);
+const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreAcross: 0, centreUp: 0, height: 0 })]);
 
 /**
  * One expanded sprite placement of a Section: its authored record, its document path, its resolved position and

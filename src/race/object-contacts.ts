@@ -43,6 +43,11 @@ export interface KnockedObjectObservation {
   readonly at: { readonly section: CompiledSection; readonly s: number; readonly l: number } | null;
   /** A walking point walking back, the way it did not set off, drawn mirrored. */
   readonly mirrored: boolean;
+  /**
+   * A broken piece's turn, radians, from facing the way it was pushed from (its face upright) about the level axis
+   * across the push: forward over its top; π / 2 lying face up once landed; null for a point thrown whole.
+   */
+  readonly turn: number | null;
 }
 
 interface KnockedObject {
@@ -64,6 +69,9 @@ interface KnockedObject {
   /** A walking point's turning laterals on the Route; null for any other. */
   between: readonly [from: number, to: number] | null;
   mirrored: boolean;
+  turn: number | null;
+  /** Its turn's rate, radians per second, while it flies. */
+  spin: number;
   /** A started object's key, by its occurrence: it stands again in the next one; null for one knocked. */
   started: string | null;
 }
@@ -235,6 +243,8 @@ export function createRoadsideObjects(options: {
       started: key,
       between: near.between && [object.l + near.between[0], object.l + near.between[1]],
       mirrored: false,
+      turn: null,
+      spin: 0,
     });
   };
   const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
@@ -252,6 +262,9 @@ export function createRoadsideObjects(options: {
     const y = footOf(occurrence, index);
     const spread =
       (PIECE_SPREAD * Math.hypot(speedS, speedL, speedY)) / Math.sqrt(source.width * (source.top - source.bottom));
+    // Each broken piece turns as a plate about the level axis across the push: the push's moment about its centre
+    // over its moment of inertia, `m L² / 12` for its length L, so a piece above the object's centre turns forward.
+    const level = Math.hypot(speedS, speedL);
     pieces.forEach((piece, k) => {
       observations.push({
         section: occurrence.section,
@@ -270,6 +283,8 @@ export function createRoadsideObjects(options: {
         started: null,
         between: null,
         mirrored: false,
+        turn: piece.height > 0 ? 0 : null,
+        spin: piece.height > 0 ? (12 * piece.centreUp * level) / (piece.height * piece.height) : 0,
       });
     });
   };
@@ -362,8 +377,12 @@ export function createRoadsideObjects(options: {
           record.y = ground(record.s) + record.carried;
           continue;
         }
+        if (record.turn !== null) record.turn += record.spin * step;
         if (!fly(record, step, FREE_FLIGHT, ground)) continue;
         record.state = 'landed';
+        // A plate lands lying face up and turns no more.
+        if (record.turn !== null) record.turn = Math.PI / 2;
+        record.spin = 0;
         const landing = route.at(record.s) ?? record.occurrence;
         record.at = {
           section: landing.section,

@@ -700,7 +700,7 @@ test('a driver does not see a movable object, and sees a fixed one', async () =>
   }
 });
 
-test("a movable object hit flies as its picture's pieces, their momenta summing to the object's, and lands", async () => {
+test("a movable object hit flies as its picture's pieces, their momenta summing to the object's, turning, and lands face up", async () => {
   const { race, scene } = await run({ on: await ringWith([{ offset: OBJECT_AT, l: lane('a'), movable: true }]) });
   place(scene, race.player.body, sector2(scene, OBJECT_AT - 10), lane('a'), { speed: 20 });
   const { knocked } = race.observe();
@@ -728,8 +728,14 @@ test("a movable object hit flies as its picture's pieces, their momenta summing 
         Math.abs(moved[k][axis] - mean[axis] - spread * centre[axis]) < 1e-9,
         `piece ${k}, axis ${axis}: ${moved[k][axis] - mean[axis]} and ${spread * centre[axis]}`,
       );
+  // Each piece is a plate that turns forward over its top as far as its centre lies above the object's, back below it.
+  pieces.forEach((piece, k) =>
+    assert.equal(Math.sign(knocked[k].turn), Math.sign(piece.centreUp), `piece ${k}: ${knocked[k].turn}`),
+  );
   for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
   assert.ok(knocked.every((piece) => piece.state === 'landed' && piece.at !== null));
+  // Landed, each lies face up.
+  assert.ok(knocked.every((piece) => piece.turn === Math.PI / 2));
 });
 
 test('a movable object started by a vehicle coming near moves level at its speeds, and stands again on the next lap', async () => {
