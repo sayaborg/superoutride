@@ -213,7 +213,7 @@ vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TUR
 traffic, each of OUTRUN's lane traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`,
 `CARGO_DRIFT_TUNED`, `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,
 `CORVETTE_C3_1970`, `FORD_CARGO_CF_6000_1986`, `BMW_325I_CONVERTIBLE_1987`, `SUZUKI_SJ410_PICKUP_1983`,
-`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`. It keeps its base's body, gears, final drive, redline, pictures and engine sound, and gives
+`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`. It keeps its base's body, gears, redline, pictures and engine sound, and gives
 `wheelSlip` with its drive side (TCS and MSR) off and ABS on, a drift tire, the same on both axles as today's competition drift cars run (G=1.1, C=33, so its peak is at the slip 0.1 on unit grip, and SR=0.8; K, 2026-12-19; third gear's thrust, about 9.5 kN on A70, passes the rear's peak of about 8.5 kN, so power holds a slide above 100 km/h), and a tuned engine of about twice its base's power and torque. The game's own grip
 of 2.5 was tried for pace (2026-12-20, torque and brakes raised with it) and withdrawn by K the same day, show before
 pace: a drift is on show for the time it is held, and on TSUKUBA A70 slid past 15° for 24 s of a lap at G=1.1, 17.5 s at
@@ -237,7 +237,12 @@ Beetle 5.4 (234 hp), SJ410 6.0 (266 hp), 240D 5.9 (380 hp) and the Cargo 6.7 (1,
 power for its weight than the A70's, a drift driver did not spin the rear wheels loose (Beetle at 130 hp drifted 26 m
 of TSUKUBA, 240D at 180 hp 29 m). The front-driven 850 drifts on the handbrake, not on power, so it is boosted only
 to a 1275 Cooper S's power: 2.2 (75 hp); at 170 hp its front tires spent their grip on the drive alone and it ran wide
-into OUTRUN TRIAL A's roadside five times, at 102 hp once. A test holds each to its base. Production gameplay tuning edits those
+into OUTRUN TRIAL A's roadside five times, at 102 hp once. Three of them slid for about 1 % of a lap of OUTRUN TRIAL A as tuned so far and take what holds a slide there
+(2026-12-21): the Beetle's handbrake, its rear brake, is raised by half (1,700 N m), as its base's could not stop rear wheels
+carrying 58 % of the car (slid 4 s → 35 s of a lap; 1,300 N m 12 s, 2,250 N m 37 s); the SJ410 takes a final drive reaching 220 km/h at the redline
+(3.599), its base's 6.5365 leaving it short of the speed a drift needs (9 s → 66 s, the lap 851 s → 726 s); the Cargo both,
+a final drive of 3.4 and a rear brake of 17,040 N m (9 s → 32.5 s, 843 s → 724 s). A70 with a rear brake 1.4 times its
+base's spun, so the others keep theirs. A test holds each to its base. Production gameplay tuning edits those
 documents directly. [Vehicle physics](vehicle-physics.md) owns document admission and structural/domain validation.
 
 Mass (kg) and CG height (m) describe one running rigid body including a 75 kg occupant and fuel.

@@ -6,7 +6,7 @@ const read = async (folder, id) =>
   JSON.parse(await readFile(new URL(`../../content/${folder}/${id}.json`, import.meta.url), 'utf8'));
 
 // A DRIFT SPEC vehicle is derived from a vehicle in the catalog (K, 2026-12-18): its body and pictures are the base's;
-// its tire, wheel slip protection and engine's torque are the tune's alone.
+// its tire, wheel slip protection, engine's torque, rear brake (the handbrake) and final drive are the tune's alone.
 const DERIVED = {
   FC3S_DRIFT_TUNED: 'RX_7_TURBO_II_1987',
   Z31_DRIFT_TUNED: 'NISSAN_300ZX_TURBO_1984',
@@ -22,10 +22,14 @@ const DERIVED = {
 
 for (const [id, base] of Object.entries(DERIVED)) {
   test(`${id} differs from ${base} in its tune alone`, async () => {
-    const { tire, wheelSlip, powertrain, ...body } = await read('vehicles', id);
-    const { powertrain: basePowertrain, ...baseBody } = await read('vehicles', base);
+    const { tire, wheelSlip, powertrain, rearBrakeTorqueMax, ...body } = await read('vehicles', id);
+    const { powertrain: basePowertrain, rearBrakeTorqueMax: baseRear, ...baseBody } = await read('vehicles', base);
     assert.deepEqual(body, baseBody);
-    assert.deepEqual({ ...powertrain, torqueCurve: [] }, { ...basePowertrain, torqueCurve: [] });
+    // The handbrake is the rear brake: a tune may strengthen it, and may take a taller final drive.
+    assert.ok(rearBrakeTorqueMax >= baseRear);
+    assert.ok(powertrain.finalDriveRatio <= basePowertrain.finalDriveRatio);
+    const tuned = { ...powertrain, torqueCurve: [], finalDriveRatio: 0 };
+    assert.deepEqual(tuned, { ...basePowertrain, torqueCurve: [], finalDriveRatio: 0 });
     assert.deepEqual(wheelSlip, { drive: false, brake: true });
     assert.ok(tire.slidingRatio < 1);
     const [listing, baseListing] = [await read('vehicle-listings', id), await read('vehicle-listings', base)];
