@@ -104,7 +104,7 @@ export function createPresentVehicle(
       const l = sighting.l;
       if (path === null) way = () => l;
       else {
-        const onto: Move = moveOnto(sighting.s, l, sighting.heading, path, moveLimits(driving!.driver, sighting.speed));
+        const onto: Move = moveOnto(sighting.s, l, sighting.heading, path, moveLimits(driving!.driver, sighting.pace));
         way = onto === ON_GOAL ? path : (s: number) => path(s) + moveDeviation(onto, s);
       }
     }
@@ -130,6 +130,7 @@ export function createPresentVehicle(
       length: 0,
       width: 0,
       speed: 0,
+      pace: 0,
       heading: 0,
       target: 0,
       get path() {

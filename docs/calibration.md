@@ -166,12 +166,10 @@ it.
 with every change that alters a driver's input for the same vehicle state and the same end, whether the change is to a
 value or to that law, and with every field added to or removed from the record; a change that leaves every input the
 same keeps it. The reference driver's record, part of the reference run's and the racing line's procedure records,
-contains it. It is 11: the plan corners at the driver's utilization of the limit itself, with no margin and no capacity
+contains it. It is 10: the plan corners at the driver's utilization of the limit itself, with no margin and no capacity
 correction; every node of the plan, the speed now included, keeps within the driver's speed cap (K, 2026-12-02); a driver whose vehicle has stood 2 s (`standingSeconds`, K's, 2026-11-13) or has not passed its farthest
-point for 10 s (`progressSeconds`, K's, 2026-11-15) asks for the player's manual recovery; a driver plans once in
-three of its steps, driving its held plan between; and behind an end it plans the end's speed, its margin cut at 0
-(Stage AV took out AP-5e's falling back below that speed while nearer than the gap, which left the plan for the path's
-choice).
+point for 10 s (`progressSeconds`, K's, 2026-11-15) asks for the player's manual recovery; and a driver plans once in
+three of its steps, driving its held plan between.
 
 The rules among vehicles have no version and are no part of any measured product's identity: no measurement reads
 them, since measurements drive one vehicle alone (K, 2026-12-02). Changing `CONDUCT` changes drivers' inputs in a
@@ -187,8 +185,8 @@ model nor DEV settings; each one's meaning is written beside it. Among them are 
 frequency, 1.2 rad/s, and damping ratio, 0.8; the pedals' speed-closing time, 0.5 s, and the stopping response time,
 0.45 s; the step the plan reads utilization in, 0.01; and the steps from one plan to the next, 3 (K, 2026-11-13); and
 among the rules', the clearances beside a vehicle, 0.5 m, and inside the road's edge, 0.3 m. A path's move has no value
-of its own: its bound is the driver's planning lateral acceleration and steering curvature, and its least length the
-path-following law's frequency (Stage AV).
+of its own: its bound is the driver's planning lateral acceleration and steering curvature, and the path-following law's
+frequency bounds it too (Stage AV).
 
 ## Camera settings
 

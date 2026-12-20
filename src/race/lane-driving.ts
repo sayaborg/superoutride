@@ -81,6 +81,9 @@ export function createLaneDriving(options: {
         target: presentTarget(body),
         driver: body.driving?.driver ?? null,
       });
+      // Its pace: the speed its plan asks at the plan's next node; its speed now with no plan.
+      const plan = body.driving?.workspace;
+      body.sighting.pace = plan && plan.count > 1 ? Math.sqrt(plan.constrained[1]!) : body.sighting.speed;
       sightings.push(body.sighting);
     }
     let rearS = through,
@@ -99,6 +102,7 @@ export function createLaneDriving(options: {
           length: 0,
           width: 0,
           speed: 0,
+          pace: 0,
           heading: 0,
           target: 0,
           path: () => 0,
@@ -130,6 +134,7 @@ export function createLaneDriving(options: {
     length: 0,
     width: 0,
     speed: 0,
+    pace: 0,
     heading: 0,
     target: 0,
     path: (() => 0) as (s: number) => number,
@@ -310,7 +315,7 @@ export function createLaneDriving(options: {
         path: lane,
         driver,
       });
-      appearing.speed =
+      appearing.speed = appearing.pace =
         given ?? plannedSpeed(road, s, driver, lane, domain, following.leader(intent, appearing, sightings));
       return following.followersCanStop(appearing, intent, intent.lane, sightings, (other) => !other.passes)
         ? appearing.speed

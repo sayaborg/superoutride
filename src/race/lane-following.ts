@@ -20,6 +20,11 @@ import {
  */
 export interface VehicleSighting extends RouteFootprint {
   readonly speed: number;
+  /**
+   * The speed its driver's plan asks next (its plan's next node), which every driver reads it at where it will be; its
+   * speed now while no driver plans it.
+   */
+  readonly pace: number;
   /** The direction it travels in relative to the road (rad, positive toward greater lateral). */
   readonly heading: number;
   readonly target: number;
@@ -292,8 +297,8 @@ export function createLaneFollowing(
     from: number,
     to: number,
   ) => {
-    const v = Math.max(0, self.speed),
-      va = Math.max(0, other.speed);
+    const v = Math.max(0, self.pace),
+      va = Math.max(0, other.pace);
     const d = other.s - self.s;
     let start: number, end: number;
     if (va === v) {
@@ -419,6 +424,17 @@ export function createLaneFollowing(
     );
     return leader;
   };
+  /*
+   * The end of a racing line driver's plan behind the vehicle `nearest` on its path: that vehicle's gap short of where
+   * it is, with no gap of its own, so that the plan reaches that place at that vehicle's speed and does not fall back
+   * below it.
+   */
+  const lineEnd = (self: VehicleSighting, intent: DriverIntent, nearest: VehicleSighting): PlanEnd => {
+    endBehind(self, intent, LINE, nearest);
+    leader.s -= leader.gap;
+    leader.gap = 0;
+    return leader;
+  };
   const every = () => true;
   const ahead = (
     self: VehicleSighting,
@@ -476,67 +492,60 @@ export function createLaneFollowing(
   };
   /*
    * The room test of the driver `self` along `lateral` (its lateral at a route station) among `sightings`, each where it
-   * will be (`separation`): the nearest vehicle ahead on it, the first ahead whose footprint it would come within half
-   * the two widths of while it is no nearer behind than its following gap (stop gap plus following time of that
-   * vehicle's speed), which it follows; and the first whose room it would not keep: one ahead before that, beside which
-   * it would pass nearer than half the two widths plus `clearance` (for a standing object the room the racing line was
-   * solved with, its body clearance); or one alongside (their lengths overlap), which it would come nearer than that,
-   * and nearer than it is now, judged at that vehicle's lateral now (who gives room is the alongside rule's, in
-   * `priorTarget`; a vehicle behind and not alongside is not read). Beyond its steering reach ahead a
-   * vehicle is read only where the driver comes up to it, as the vehicle ahead or none; beyond its lookahead, not at
-   * all.
+   * will be at its pace (`separation`), by one rule ahead and behind: whichever is behind keeps its following gap, stop
+   * gap plus following time of its own pace. The vehicle ahead (`end`) is the first ahead whose footprint the path would
+   * come within half the two widths of within the driver's own gap behind it, which it follows. A path is shut by the
+   * first vehicle it would come within half the two widths of while ahead of it within that vehicle's gap, or that it
+   * would pass (ahead or alongside) nearer than half the two widths plus `clearance` (a standing object too, the room
+   * the racing line was solved with); one coming alongside from behind gives that room itself. Where a vehicle is
+   * already that near, only nearer than now shuts. Beyond its steering reach ahead a vehicle is read only where the
+   * driver comes up to it, as the vehicle ahead or none (an approximation, for speed); beyond its lookahead, not at all.
    */
   const room = { end: null as VehicleSighting | null, shut: null as VehicleSighting | null };
-  const held = {
-    s: 0,
-    l: 0,
-    length: 0,
-    width: 0,
-    speed: 0,
-    heading: 0,
-    target: 0,
-    path: () => held.l,
-    driver: null,
-    standing: false,
-  };
+  // The following gap of a vehicle at pace `pace`: the stop gap plus the following time of that pace.
+  const gapOf = (pace: number) => stopGap + followSeconds * Math.max(0, pace);
   const roomTest = (self: VehicleSighting, lateral: (s: number) => number, sightings: readonly VehicleSighting[]) => {
     room.end = room.shut = null;
+    const v = Math.max(0, self.pace);
     const reach = self.s + termsOf(self).lookahead,
-      near = termsOf(self).steeringReach(self.speed);
+      near = termsOf(self).steeringReach(v),
+      horizon = near / Math.max(v, PLANNED_DRIVER.minimumSteeringSpeed);
+    const gap = gapOf(v);
     for (const other of sightings) {
       if (other === self) continue;
       if (other.s > reach) break;
       const d = other.s - self.s;
+      const va = Math.max(0, other.pace);
       const along = halfLengths(self, other);
       const halfWidths = (self.width + other.width) / 2;
-      const gap = stopGap + followSeconds * Math.max(0, other.speed);
+      const behind = gapOf(va);
+      // Not nearer side to side than it is now, where it is already so near: it keeps what it has.
+      const now = Math.abs(other.l - self.l);
+      const kept = (least: number, from: number, to: number) =>
+        d > from && d < to ? Math.min(least, now) - 1e-6 : least;
       if (d >= along) {
         if (room.end !== null) break;
         if (d - along > near) {
           // Beyond the steering reach, only where the driver comes up to it: on it there, it is the vehicle ahead.
-          const v = Math.max(0, self.speed),
-            va = Math.max(0, other.speed);
           const at = other.s + (va < v ? (va * (d - along - gap)) / (v - va) : 0);
           if (Math.abs(other.path(at) - lateral(Math.min(at, window.end))) < halfWidths) room.end = other;
           continue;
         }
-        if (separation(self, lateral, other, along, along + gap) < halfWidths) room.end = other;
-        else if (
-          room.shut === null &&
-          separation(self, lateral, other, -along, along) < halfWidths + (other.standing ? 0 : CONDUCT.clearance)
-        )
-          room.shut = other;
-      } else if (room.shut === null && d > -along) {
-        // Alongside, it keeps its lateral now: who gives room is the alongside rule's (`priorTarget`).
-        held.s = other.s;
-        held.l = other.l;
-        held.speed = other.speed;
-        held.length = other.length;
-        held.width = other.width;
-        const now = Math.abs(other.l - self.l);
-        if (separation(self, lateral, held, -along, along) < Math.min(halfWidths + CONDUCT.clearance, now) - 1e-6)
-          room.shut = other;
-      }
+        if (separation(self, lateral, other, along, along + gap) < halfWidths) {
+          room.end = other;
+          continue;
+        }
+      } else if (d <= -(along + behind + Math.max(0, va - v) * horizon)) continue;
+      if (room.shut !== null) continue;
+      // Beside it, the room a pass keeps (a standing object's, the room the racing line was solved with), unless it
+      // comes alongside from behind, which gives that room itself; ahead of it, its following gap.
+      if (
+        (d > -along &&
+          separation(self, lateral, other, -along, along) < kept(halfWidths + CONDUCT.clearance, -along, along)) ||
+        (!other.standing &&
+          separation(self, lateral, other, -(along + behind), -along) < kept(halfWidths, -(along + behind), -along))
+      )
+        room.shut = other;
     }
     return room;
   };
@@ -566,7 +575,7 @@ export function createLaneFollowing(
     lateral: (s: number) => number,
   ): Weighed => {
     const { end, shut } = roomTest(self, lateral, sightings);
-    const speed = options.speedBehind(end && endBehind(self, intent, LINE, end));
+    const speed = options.speedBehind(end && lineEnd(self, intent, end));
     return {
       offset,
       lateral,
@@ -597,7 +606,7 @@ export function createLaneFollowing(
     const path = other.path,
       from = self.s,
       at = other.s,
-      rate = Math.max(0, other.speed) / Math.max(self.speed, PLANNED_DRIVER.minimumSteeringSpeed);
+      rate = Math.max(0, other.pace) / Math.max(self.pace, PLANNED_DRIVER.minimumSteeringSpeed);
     return (s: number) => path(at + rate * (s - from));
   };
   /*
@@ -626,7 +635,7 @@ export function createLaneFollowing(
     const prior = priorTarget(self, sightings, options);
     const free = speedBehind(null);
     const tie = driver.braking * PLANNED_DRIVER.replanSteps * SIM_DT;
-    const limits = moveLimits(driver, Math.max(self.speed, free));
+    const limits = moveLimits(driver, self.pace);
     const margin = self.width / 2 + CONDUCT.edgeClearance;
     // A path of goal `goal` moving onto it from the driver's lateral now, held as its goal asks.
     const candidate = (goal: Omit<PathOffset, 'alongside' | 'move'>): Weighed => {
@@ -669,7 +678,7 @@ export function createLaneFollowing(
     let chosen = onCurrent ? weighed[0]! : null;
     if (chosen?.open && fastest < chosen.speed + tie) {
       choice.path = chosen.offset;
-      choice.end = chosen.end && endBehind(self, intent, LINE, chosen.end);
+      choice.end = chosen.end && lineEnd(self, intent, chosen.end);
       return choice;
     }
     let nearest = Infinity,
@@ -683,7 +692,7 @@ export function createLaneFollowing(
     }
     chosen ??= weighed[0]!;
     choice.path = chosen.offset;
-    choice.end = chosen.end && endBehind(self, intent, LINE, chosen.end);
+    choice.end = chosen.end && lineEnd(self, intent, chosen.end);
     return choice;
   };
   /*

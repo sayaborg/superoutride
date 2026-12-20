@@ -38,6 +38,7 @@ const vehicle = (s, l, speed, own = null) => ({
   length: 4,
   width: 2,
   speed,
+  pace: speed,
   heading: 0,
   target: l,
   path: () => l,
@@ -103,17 +104,19 @@ test('a driver whose sides are shut follows on the path it is on', () => {
   const slow = vehicle(80, 0, 20);
   const { kept, end } = choose([slow, vehicle(-1, -SIDE, FREE)], 0, { left: -7, right: 3 });
   assert.ok(kept);
-  assert.equal(end?.s, 80);
+  // Its plan ends that vehicle's following gap short of it, at its speed.
+  assert.equal(end?.s, 80 - (CONDUCT.stopGap + 20 * CONDUCT.followSeconds));
   assert.equal(end?.speed, 20);
 });
 
 test('a driver goes beside a fixed object over the ground inside the course limits', () => {
   const object = {
-    s: 60,
+    s: 100,
     l: 0,
     length: 1,
     width: 1,
     speed: 0,
+    pace: 0,
     heading: 0,
     target: 0,
     path: () => 0,

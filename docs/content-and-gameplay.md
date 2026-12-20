@@ -2034,21 +2034,23 @@ predicted path plus or minus half the two widths plus `clearance`, as that path 
 (beside a standing object, its lateral). A driver that does not pass (traffic of the racing line), and one that yields or
 gives room, weighs only standing objects' sides: behind a vehicle it follows. Every path but the one it is on starts
 from the driver's lateral and lateral velocity now and moves onto its goal by the driver's least-time move, its limits
-read at the greater of its speed now and its plan's speed without a vehicle ahead; its path then follows its goal, held
+read at its pace; its path then follows its goal, held
 within the road's edge margin, and beside a standing object within the ground inside the course limits (`clearing`).
 
-The room test reads every vehicle within the driver's lookahead where it will be, sampled through time as above:
+Every vehicle is read at its pace, the speed its driver's plan asks at the plan's next node (its speed now where no
+driver plans it), the driver itself included. The room test reads every vehicle within the driver's lookahead where it
+will be, sampled through time as above, by one rule ahead and behind: whichever of the two is behind keeps its
+following gap, `stopGap` plus `followSeconds` of its own pace, wherever their paths overlap side to side.
 
 - the vehicle ahead on a path is the first ahead that the path comes within half the two widths of while the driver is
-  no nearer behind it than its following gap (`stopGap` plus `followSeconds` of its speed); the driver's plan follows
-  it. Beyond the driver's steering reach a vehicle is read only where the driver comes up to it, as that vehicle ahead
-  or none;
-- a path is shut by a vehicle ahead, before that one, that it would pass nearer than half the two widths plus
-  `clearance` while level (a standing object: half the two widths, since the racing line itself passes the roadside as
-  near as the course has it), and by a vehicle alongside or behind within `followSeconds` of its speed that the path
-  would come nearer to than half the two widths plus `clearance`, and nearer than it is now, judged at that vehicle's
-  lateral now: the one that came later gives room, so a driver does not move across a vehicle alongside or closing from
-  behind.
+  within its own following gap behind it; the driver's plan follows it, its end that vehicle's place less that gap.
+  Beyond the driver's steering reach a vehicle is read only where the driver comes up to it, as that vehicle ahead or
+  none (an approximation, for speed);
+- a path is shut by a vehicle the driver would come within half the two widths of while ahead of it by less than that
+  vehicle's following gap, and by a vehicle ahead or alongside that it would pass nearer than half the two widths plus
+  `clearance` (a standing object too: the racing line is solved with the same room, its body clearance); a vehicle
+  coming alongside from behind gives that room itself (the one that came later). Where a vehicle is already that near,
+  a path shuts only by coming nearer than it is now.
 
 A path's speed is the speed the driver's plan allows behind its vehicle ahead (the plan's speed without a vehicle ahead
 as its previous plan found it). What blocks a path is the vehicle that shuts it, or its vehicle ahead when that holds it
