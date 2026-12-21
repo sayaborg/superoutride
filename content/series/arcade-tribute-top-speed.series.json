@@ -19,7 +19,7 @@
           "course": "top-speed-a",
           "traffic": [
             {
-              "density": 17.8,
+              "density": 13.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -74,7 +74,7 @@
           "course": "top-speed-b",
           "traffic": [
             {
-              "density": 17.8,
+              "density": 14.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -129,7 +129,7 @@
           "course": "top-speed-c",
           "traffic": [
             {
-              "density": 16.6,
+              "density": 13.3,
               "path": "lane",
               "vehicles": [
                 {
@@ -184,7 +184,7 @@
           "course": "top-speed-d",
           "traffic": [
             {
-              "density": 16.6,
+              "density": 13.3,
               "path": "lane",
               "vehicles": [
                 {

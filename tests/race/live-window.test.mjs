@@ -65,12 +65,18 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
   return digest.digest('hex');
 }
 
-/** Each traffic vehicle's station off the player's when it appeared and when it was last present. */
+/**
+ * Each traffic vehicle's station off the player's when it appeared and when it was last present, but those present
+ * when the run's steps from GO begin, which stand where the run placed them.
+ */
 function trafficTrail() {
   const trail = new Map();
+  let placed = null;
   const each = (race) => {
     const p = race.player.actor.vehicle.course.s;
+    placed ??= new Set(race.traffic.map((t) => t.id));
     for (const t of race.traffic) {
+      if (placed.has(t.id)) continue;
       const off = t.vehicle.course.s - p;
       if (!trail.has(t.id)) trail.set(t.id, { first: off, last: off });
       else trail.get(t.id).last = off;
@@ -91,8 +97,13 @@ test('traffic slower than the player appears at the front end of the window and 
   const { trail, each } = trafficTrail();
   const digest = await run({ kmh: 60, driveSeconds: 60, seconds: 60, each });
   assert.ok(trail.size > 0, 'no traffic appeared');
-  // A position crossing in at the front end stands within one step of the flow and the player of it.
-  for (const [id, { first }] of trail) assert.ok(first > WINDOW - 3 && first <= WINDOW, `${id} appeared at ${first}`);
+  // A place appears at an end of the window, within a step's moves of it: at the front end once its vehicle was left
+  // behind, at the rear end once it went ahead while the player was still slower.
+  for (const [id, { first }] of trail) assert.ok(Math.abs(Math.abs(first) - WINDOW) < 3, `${id} appeared at ${first}`);
+  assert.ok(
+    [...trail.values()].some(({ first }) => first > 0),
+    'no traffic appeared at the front end',
+  );
   const left = [...trail.values()].filter(({ last }) => last < -WINDOW + 3);
   assert.ok(left.length > 0, 'no traffic left at the rear end');
   // The same seed drives the same run.
@@ -105,7 +116,7 @@ test('traffic faster than the stopped player appears at the rear end, passes it 
   await run({ kmh: 120, driveSeconds: 20, seconds: 70, each });
   const behind = [...trail.entries()].filter(([, { first }]) => first < 0);
   assert.ok(behind.length > 0, 'no traffic appeared behind');
-  for (const [id, { first }] of behind) assert.ok(first >= -WINDOW && first < -WINDOW + 3, `${id} at ${first}`);
+  for (const [id, { first }] of behind) assert.ok(Math.abs(first + WINDOW) < 3, `${id} at ${first}`);
   assert.ok(
     behind.some(([, { last }]) => last > WINDOW - 3),
     'no traffic from behind passed the player and left at the front end',

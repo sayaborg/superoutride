@@ -19,7 +19,7 @@
           "course": "turbo-outrun-section-1",
           "traffic": [
             {
-              "density": 39.5,
+              "density": 19.2,
               "path": "lane",
               "vehicles": [
                 {
@@ -59,7 +59,7 @@
           "course": "turbo-outrun-section-2",
           "traffic": [
             {
-              "density": 40,
+              "density": 18.7,
               "path": "lane",
               "speedKilometersPerHour": 90,
               "vehicles": [
@@ -99,7 +99,7 @@
           "course": "turbo-outrun-section-3",
           "traffic": [
             {
-              "density": 40,
+              "density": 14.4,
               "path": "lane",
               "speedKilometersPerHour": 90,
               "vehicles": [
@@ -139,7 +139,7 @@
           "course": "turbo-outrun-section-4",
           "traffic": [
             {
-              "density": 40,
+              "density": 9.6,
               "path": "lane",
               "speedKilometersPerHour": 90,
               "vehicles": [
@@ -179,7 +179,7 @@
           "course": "outrun-a",
           "traffic": [
             {
-              "density": 40,
+              "density": 19.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -219,7 +219,7 @@
           "course": "outrun-b",
           "traffic": [
             {
-              "density": 40,
+              "density": 20.9,
               "path": "lane",
               "vehicles": [
                 {
@@ -259,7 +259,7 @@
           "course": "outrun-c-left",
           "traffic": [
             {
-              "density": 40,
+              "density": 19.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -299,7 +299,7 @@
           "course": "outrun-c-right",
           "traffic": [
             {
-              "density": 40,
+              "density": 19.7,
               "path": "lane",
               "vehicles": [
                 {
@@ -339,7 +339,7 @@
           "course": "outrun-d",
           "traffic": [
             {
-              "density": 40,
+              "density": 19.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -379,7 +379,7 @@
           "course": "outrun-e",
           "traffic": [
             {
-              "density": 40,
+              "density": 18.3,
               "path": "lane",
               "vehicles": [
                 {
@@ -419,7 +419,7 @@
           "course": "top-speed-a",
           "traffic": [
             {
-              "density": 40,
+              "density": 14.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -459,7 +459,7 @@
           "course": "top-speed-b",
           "traffic": [
             {
-              "density": 40,
+              "density": 13.8,
               "path": "lane",
               "vehicles": [
                 {
@@ -499,7 +499,7 @@
           "course": "top-speed-c",
           "traffic": [
             {
-              "density": 40,
+              "density": 13.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -539,7 +539,7 @@
           "course": "top-speed-d",
           "traffic": [
             {
-              "density": 40,
+              "density": 13.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -579,7 +579,7 @@
           "course": "chase-hq-1",
           "traffic": [
             {
-              "density": 40,
+              "density": 13.2,
               "path": "lane",
               "vehicles": [
                 {
@@ -615,7 +615,7 @@
           "course": "chase-hq-2",
           "traffic": [
             {
-              "density": 40,
+              "density": 13,
               "path": "lane",
               "vehicles": [
                 {
@@ -651,7 +651,7 @@
           "course": "chase-hq-3",
           "traffic": [
             {
-              "density": 40,
+              "density": 6.5,
               "path": "lane",
               "vehicles": [
                 {
@@ -687,7 +687,7 @@
           "course": "chase-hq-4",
           "traffic": [
             {
-              "density": 40,
+              "density": 7.1,
               "path": "lane",
               "vehicles": [
                 {
@@ -723,7 +723,7 @@
           "course": "chase-hq-5",
           "traffic": [
             {
-              "density": 40,
+              "density": 7.1,
               "path": "lane",
               "vehicles": [
                 {

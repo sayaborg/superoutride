@@ -19,7 +19,7 @@
           "course": "super-hang-on-africa",
           "traffic": [
             {
-              "density": 3.4,
+              "density": 1.5,
               "path": "line",
               "vehicles": [
                 {
@@ -35,7 +35,7 @@
           "course": "super-hang-on-asia",
           "traffic": [
             {
-              "density": 4.6,
+              "density": 2.1,
               "path": "line",
               "vehicles": [
                 {
@@ -51,7 +51,7 @@
           "course": "super-hang-on-america",
           "traffic": [
             {
-              "density": 2.2,
+              "density": 0.2,
               "path": "line",
               "vehicles": [
                 {
@@ -67,7 +67,7 @@
           "course": "super-hang-on-europe",
           "traffic": [
             {
-              "density": 3.9,
+              "density": 0.5,
               "path": "line",
               "vehicles": [
                 {

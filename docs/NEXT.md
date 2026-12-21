@@ -237,8 +237,8 @@ fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 ## Stage LW — The live window
 
 K's decision of 2026-12-16: rivals and traffic drive as vehicles only within 300 m of the player either way
-(`RUN_RULE_LIMITS.liveWindow`), which holds all a view shows; traffic is a flow along the Route that the window shows,
-appearing and leaving at either end; rivals outside run as points by their plans and enter as traffic appears. The
+(`RUN_RULE_LIMITS.liveWindow`), which holds all a view shows; traffic is a ring in the window, each vehicle that leaves at one
+end coming again at the other; rivals outside run as points by their plans and enter as traffic appears. The
 traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
 
 - LW-2, done (K, 2026-12-16: keep the look of before): each class's traffic group's density is the traffic it
@@ -246,6 +246,11 @@ traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
   as a flow shows density × 0.2 km there, to one decimal place, at most 40. At 40: GHOST RIDERS' sections 2 to 4
   (their former look asks 43 to 54); the ceiling stays, for the step's weight (GHOST RIDERS' 16.2 ms an update on
   average against 16.7 ms a frame).
+- LW-2 again for the ring (2026-12-21): a group's places are its density times the window, so each group's density is
+  taken again by LW-2's rule from what it showed within 200 m ahead of the player on the main before the ring (the run
+  driver, 120 s, seeds 1 to 3, no clock; FREE PLAY's on OUTRUN A), over 0.2 km, at most 40; a group that showed none
+  keeps its number. GHOST RIDERS falls from 40 to 6.5 to 20.9 a kilometre and keeps its look and its step's weight.
+  SUNDAY DRIVERS, which showed no traffic ahead before the ring, keeps its 11 to 12.6.
 
 ## Stage WX — Weather, a state of a stretch of the course
 
