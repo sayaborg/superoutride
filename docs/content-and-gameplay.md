@@ -1675,19 +1675,23 @@ the course's bike grid, when it has one. A class whose player could start from t
 field with a car, on a course with a bike grid) would need a second measurement, so series admission refuses it and the
 grid needs no place in the identities. A class whose player starts from another slot shares that measurement until a
 reference run starts from its class's player's slot ([Series values](NEXT.md#series-values)). Reference times
-(`superoutride.reference-times` version 3) have `courseBuildSha256`, `procedureSha256` (the reference run's identity)
-and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
+(`superoutride.reference-times` version 4) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
+`crossings` (`{vehicleId, vehicleSha256}` of each vehicle the course's crossings drive, once each in course order:
+every reference run meets them) and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
 has `vehicleId`, `vehicleSha256`, `initialSeconds` (the longest interval from START to the first gate), `after` (for
 each budget landmark in the course's order, `[gate, seconds]` with one longest next interval per lap, as a time
 reference times' `after`). The
 times are seconds before any class margin, as the reference runs measured them, and are delivered so; only a
 Run's budget rounds, once, after its margin is applied.
 
-A saved product is current while its identities equal the current course build, run vehicle and procedure
-identities (the engine loudness: its own sources and procedure). Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
+A saved product is current while the identities it records, of everything its measurement read, equal the current
+ones: the course build, each run vehicle (the crossing cars' included) and the procedure (the engine loudness: its own
+sources and procedure). One reader per product decides it, for the build and for the measurement plan alike
+(`readSavedReferenceTimes`, `readSavedRacingLines`, `readEngineLoudness`): the plan measures again exactly what the
+build would refuse, keeping each reference-times entry that is current on its own. Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from them, each once. A saved product that is stale, absent or
 owned by nothing measured, or reference times whose entries are not the vehicles the
-classes run on that course in catalog order (a measurement no class uses is stale), fail
+classes run on that course, each once in catalog order with positive times (a measurement no class uses is stale), fail
 with a `measurement_stale` diagnostic at the file and the stale field that names `npm run measure -- generate`; other
 malformed values fail as any admitted document does. Changing a class's `timeMargin` changes only the series document
 and needs no measurement. Tools that produce the measured products, or need none, compile the content without

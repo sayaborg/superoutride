@@ -12,7 +12,10 @@ import {
   racingLinePath,
   racingLineVehicles,
   readSavedRacingLines,
+  readSavedReferenceTimes,
+  crossingVehicleIds,
   referenceTimesPath,
+  type VehicleIdentity,
   savedReferenceVehicle,
   type SavedReferenceTimes,
   type SavedReferenceVehicle,
@@ -154,27 +157,27 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
     lines.push({ course, saved, stale, timing });
   }
   const staleLines = lines.filter(({ stale }) => stale);
-  // Each course a class with a clock runs, with its saved file and the vehicles those classes run there.
-  const courses: { course: CompiledContent['courses'][number]; candidates: readonly string[]; saved: unknown }[] = [];
+  // Each course a class with a clock runs, with its saved file, the vehicles those classes run there and the vehicles
+  // its crossings drive, each with its identity, and the saved entries still current, read as delivery reads them.
+  const identities = (ids: readonly string[]) =>
+    ids.map((vehicleId) => ({ vehicleId, vehicleSha256: vehicles.get(vehicleId)!.sha256 }));
+  const courses: {
+    course: CompiledContent['courses'][number];
+    candidates: readonly string[];
+    crossings: readonly VehicleIdentity[];
+    saved: unknown;
+    whole: boolean;
+  }[] = [];
+  const fresh = new Map<string, ReadonlyMap<string, SavedReferenceVehicle>>();
   const timed = content.seriesClasses.filter(({ settings }) => settings.timeMargin !== null);
-  for (const { course, vehicles: candidates } of measuredCourses(timed, [...vehicles.keys()]))
-    courses.push({ course, candidates, saved: await savedJson(referenceTimesPath(course.id)) });
-  const fresh = new Map<string, Map<string, SavedReferenceVehicle>>();
-  for (const { course, saved } of courses) {
-    const file = saved as Partial<SavedReferenceTimes> | null;
-    const entries = new Map<string, SavedReferenceVehicle>();
-    if (
-      file?.format === REFERENCE_TIMES_FORMAT.format &&
-      file.version === REFERENCE_TIMES_FORMAT.version &&
-      file.courseBuildSha256 === course.identity.buildSha256 &&
-      file.procedureSha256 === referenceSha256 &&
-      Array.isArray(file.vehicles) &&
-      // Reference runs drive the course's racing lines, so lines solved again make them stale.
-      !staleLines.some((stale) => stale.course === course)
-    )
-      for (const entry of file.vehicles)
-        if (vehicles.get(entry.vehicleId)?.sha256 === entry.vehicleSha256) entries.set(entry.vehicleId, entry);
-    fresh.set(course.id, entries);
+  for (const { course, vehicles: candidates } of measuredCourses(timed, [...vehicles.keys()])) {
+    const saved = await savedJson(referenceTimesPath(course.id)),
+      crossings = identities(crossingVehicleIds(course));
+    const read = readSavedReferenceTimes(course, referenceSha256, crossings, identities(candidates), saved);
+    // Reference runs drive the course's racing lines, so lines solved again make them stale.
+    const lined = !staleLines.some((stale) => stale.course === course);
+    courses.push({ course, candidates, crossings, saved, whole: lined && read.whole.ok });
+    fresh.set(course.id, lined ? read.current : new Map());
   }
   // Each catalog vehicle's saved engine loudness while its identities are current; any other change measures all.
   const loudnessSources = engineLoudnessSources(content.definitions.vehicles, content.audio.sha256);
@@ -282,11 +285,13 @@ export async function planMeasurement(
   const assemble = assembler({
     everything,
     lines: staleLines.map(({ course, saved }) => ({ id: course.id, saved, next: lineDocuments.get(course.id)! })),
-    courses: courses.map(({ course, candidates, saved }) => ({
+    courses: courses.map(({ course, candidates, crossings, saved, whole }) => ({
       id: course.id,
       buildSha256: course.identity.buildSha256,
       candidates,
+      crossings,
       saved,
+      whole,
       fresh: fresh.get(course.id)!,
     })),
     referenceSha256,
@@ -306,7 +311,10 @@ function assembler(plan: {
     readonly id: string;
     readonly buildSha256: string;
     readonly candidates: readonly string[];
+    readonly crossings: readonly VehicleIdentity[];
     readonly saved: unknown;
+    /** Whether the saved file is current as a whole, as delivery admits it. */
+    readonly whole: boolean;
     readonly fresh: ReadonlyMap<string, SavedReferenceVehicle>;
   }[];
   readonly referenceSha256: string;
@@ -325,8 +333,8 @@ function assembler(plan: {
       writes.push({ path: racingLinePath(id), text: formatSavedJson(next), previous: saved });
     }
     // Reference times, each course's vehicles in catalog order.
-    for (const { id, buildSha256, candidates, saved, fresh: entries } of plan.courses) {
-      let changed = everything || !entries.size;
+    for (const { id, buildSha256, candidates, crossings, saved, whole, fresh: entries } of plan.courses) {
+      let changed = everything || !whole;
       const vehiclesOut = candidates.map((vehicleId) => {
         const measured = results.get(vehicleId)?.runs.find((r) => r.course === id);
         if (!measured) return entries.get(vehicleId)!;
@@ -340,11 +348,12 @@ function assembler(plan: {
         report.push({ course: id, vehicle: vehicleId, recoveries, ...timeChanges(before ?? null, next) });
         return next;
       });
-      if (!changed && (saved as SavedReferenceTimes).vehicles.length === candidates.length) continue;
+      if (!changed) continue;
       const file: SavedReferenceTimes = {
         ...REFERENCE_TIMES_FORMAT,
         courseBuildSha256: buildSha256,
         procedureSha256: referenceSha256,
+        crossings,
         vehicles: vehiclesOut,
       };
       writes.push({ path: referenceTimesPath(id), text: formatSavedJson(file), previous: saved });
