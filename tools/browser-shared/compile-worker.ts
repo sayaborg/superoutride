@@ -8,12 +8,12 @@ import { courseReport, courseSection, createCourseFrameRenderer } from '../autho
 import type { CompiledContent } from '../authoring/compile-content.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import type { DeliveredFile } from '../authoring/compile-content.js';
+import { createDeliveryHolds } from './delivery-holds.js';
 import type {
   CompileRequest,
   CompileResponse,
   CourseQuery,
   DeliveryRequest,
-  DeliveryResponse,
   ProductRow,
   QueryRequest,
   QueryResponse,
@@ -31,24 +31,32 @@ const scope = globalThis as unknown as {
     type: 'message',
     listener: (event: MessageEvent<CompileRequest | QueryRequest | DeliveryRequest>) => void,
   ): void;
-  postMessage(message: CompileResponse | QueryResponse | DeliveryResponse, transfer?: Transferable[]): void;
+  postMessage(message: CompileResponse | QueryResponse): void;
 };
 
-// The delivery of the compile last answered, which a run asks for.
+// The delivery of the compile last answered, which a game holds when it opens.
 let delivered: { readonly generation: number; readonly files: readonly DeliveredFile[] } | null = null;
 const series = (files: readonly DeliveredFile[]) => files.filter((file) => file.kind === 'series');
 // Each delivered file's digest, kept with its bytes: a reused stage's files are not hashed again.
 const digests = new WeakMap<Uint8Array, Promise<string>>();
+const digest = (bytes: Uint8Array<ArrayBuffer>) => {
+  if (!digests.has(bytes)) digests.set(bytes, contentDigest(bytes));
+  return digests.get(bytes)!;
+};
 /** A row for each delivered file, a course image shared by courses once. */
 const productRows = async (files: readonly DeliveredFile[]): Promise<ProductRow[]> => {
   const unique = new Map(files.map((file) => [`${file.kind} ${file.id}`, file]));
   return Promise.all(
-    [...unique.values()].map(async ({ kind, id, bytes }) => {
-      if (!digests.has(bytes)) digests.set(bytes, contentDigest(bytes));
-      return { kind, id, bytes: bytes.byteLength, sha256: await digests.get(bytes)! };
-    }),
+    [...unique.values()].map(async ({ kind, id, bytes }) => ({
+      kind,
+      id,
+      bytes: bytes.byteLength,
+      sha256: await digest(bytes),
+    })),
   );
 };
+
+const deliver = createDeliveryHolds(digest);
 
 // The latest compilation, whose unchanged stages the next compile reuses, and the latest that succeeded.
 let previous: ContentCompilation | undefined;
@@ -107,17 +115,7 @@ const onlyStale = (diagnostics: readonly { readonly code: string }[]) =>
 
 scope.addEventListener('message', async ({ data }) => {
   if (data.type === 'query') return query(data);
-  if (data.type === 'delivery') {
-    // Copies, transferred: reused stages share their bytes with the next compile.
-    const files =
-      delivered?.generation === data.generation
-        ? delivered.files.map((file) => ({ ...file, bytes: file.bytes.slice() }))
-        : null;
-    return scope.postMessage(
-      { type: 'delivery', id: data.id, files },
-      (files ?? []).map((file) => file.bytes.buffer),
-    );
-  }
+  if (data.type !== 'compile') return deliver(data, delivered);
   compiling = data.generation;
   const started = performance.now();
   const seconds = () => (performance.now() - started) / 1000;

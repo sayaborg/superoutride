@@ -31,10 +31,16 @@ export interface CompiledState {
   /** The edit history step the products were compiled from. */
   readonly step: number;
   readonly seconds: number;
-  /** Its delivered series documents; the whole delivery a run asks for (`EditorContext.delivery`). */
+  /** Its delivered series documents; a run's game holds the whole delivery (`EditorContext.holdDelivery`). */
   readonly series: readonly DeliveredFile[];
   /** A row for each delivered file, when the compile succeeded with measured products. */
   readonly products: readonly ProductRow[];
+}
+
+/** A game's hold on a delivery in the compile worker. */
+export interface DeliveryHold {
+  serve(port: MessagePort): void;
+  release(): void;
 }
 
 /** A file as a page read it: its bytes and the revision they are of, which an edit made from them carries. */
@@ -114,10 +120,11 @@ export interface EditorContext {
    */
   query(query: CourseQuery): Promise<QueryResponse>;
   /**
-   * The delivered files of the compile of `step` (a `CompiledState`'s), from the compile worker; null once it has
-   * compiled again since.
+   * Hold the delivery of the compile of `step` (a `CompiledState`'s) in the compile worker for a game, until `release`;
+   * `serve` answers the game's file requests on a port from it. A compile finished since holds nothing, and the game's
+   * requests then fail with a message to run again.
    */
-  delivery(step: number): Promise<readonly DeliveredFile[] | null>;
+  holdDelivery(step: number): DeliveryHold;
   /** Add preview measurements and compile again. */
   addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]): void;
   /** The published build's `authored/` directory, which workers open. */

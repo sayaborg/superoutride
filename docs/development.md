@@ -428,9 +428,11 @@ measurements, preview measurements (not saved) or stale ones.
 The Run module runs a chosen course with the one run panel of the editing pages (`createRunPanel`, the course editor's
 Run too). It opens the game in a new tab on the current compile: FREE PLAY on the course with a vehicle, or RACE or TIME
 ATTACK of a class that runs the course (`<series>/<class>`, driving its first vehicle), `dev=1` and
-`workbench=<commit>` ([Browser](browser.md#selection-and-url-parameters)): the game imports this build and takes the
-compile's products, asked of the compile worker and laid out by the build's delivery layout when the tab opened (a
-compile finished meanwhile closes the tab and says to run again). Later edits do not reach an open game.
+`workbench=<commit>` ([Browser](browser.md#selection-and-url-parameters)): the game imports this build and reads the
+compile's products in the build's delivery layout. When the tab opens, the compile worker holds that compile's
+delivery for it (a compile finished meanwhile holds nothing, and the game says to run again); the game asks for each
+file it needs, and the worker answers with a copy of that file alone. Games of one compile share its delivery, later
+edits do not reach an open game, and the hold ends within a second of its tab closing.
 With saved or preview measurements every run is offered, RACE with its time limit. While measurements are stale the game
 opens in FREE PLAY without rivals, traffic or a time limit. A failed compile cannot run.
 
