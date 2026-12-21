@@ -902,8 +902,9 @@ and compiles every authored document in the build's dependency order, the saved 
 every delivered file (kind, ID and bytes) with the compiled products tools consume, or the admission diagnostics and no
 product; `measured: false` stops before the measured products for tools that produce or do not use them. Each stage,
 and each course on its own, reads the store through a recorder (`tools/authoring/compile-stages.ts`) and keeps what it
-actually read: each file's SHA-256, each directory's names and the earlier stages it used. No list of a stage's inputs
-is kept beside the code that reads them. Given a `previous` compilation (succeeded or failed; each carries its completed
+actually read: each file's SHA-256 (or how reading it failed), each directory's names and each earlier stage whose
+value it read, recorded as it reads it; stages run one at a time. No list of a stage's inputs, files or stages, is kept
+beside the code that reads them; where each course and image lies is a stage too. Given a `previous` compilation (succeeded or failed; each carries its completed
 stages), a stage whose every read is unchanged takes its earlier result instead of running again, so a changed course recompiles only that course,
 the course index, the series and the measured products, and the products equal those of a compile without
 `previous`. Reused products are shared between compilations; callers read delivered bytes and never modify them. The
