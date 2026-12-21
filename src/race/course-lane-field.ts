@@ -1,7 +1,7 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { routeSectionS, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
-import { courseRoadOf, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
+import { courseRoadOf, laneOpening, roomy, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
 import type { CourseRoute } from '../course/course-route.js';
 import type { RacingLines } from '../content/racing-line.js';
 
@@ -26,12 +26,6 @@ export interface DriverIntent {
 }
 
 /**
- * Whether a lane `width` wide is there for a vehicle `vehicle` wide: a lane of positive width no narrower than the
- * vehicle. A lane of zero width is there for none.
- */
-export const roomy = (width: number, vehicle = 0) => width > 0 && width >= vehicle;
-
-/**
  * Where a lane of width `width` first leaves no room for a vehicle `vehicle` wide after native station `from` through
  * `to`: where its width falls below the vehicle's, or reaches zero. Null where it keeps room.
  */
@@ -43,25 +37,6 @@ function narrowing(width: CompiledBoundary, from: number, to: number, vehicle: n
     const s1 = Math.min(vertex.at.s, to),
       l1 = vertex.at.s <= to ? vertex.l : courseBoundaryAt(width, to);
     if (!roomy(l1, vehicle)) return vehicle > 0 ? s0 + ((l0 - vehicle) / (l0 - l1)) * (s1 - s0) : s1;
-    if (vertex.at.s >= to) break;
-    [s0, l0] = [vertex.at.s, vertex.l];
-  }
-  return null;
-}
-
-/**
- * Where a lane of width `width` first has room for a vehicle `vehicle` wide at or after native station `from` through
- * `to` (`roomy`). Null where it has none.
- */
-function opening(width: CompiledBoundary, from: number, to: number, vehicle: number): number | null {
-  let s0 = from,
-    l0 = courseBoundaryAt(width, from);
-  if (roomy(l0, vehicle)) return from;
-  for (const vertex of width.vertices) {
-    if (vertex.at.s <= from) continue;
-    const s1 = Math.min(vertex.at.s, to),
-      l1 = vertex.at.s <= to ? vertex.l : courseBoundaryAt(width, to);
-    if (roomy(l1, vehicle)) return vehicle > l0 ? s0 + ((vehicle - l0) / (l1 - l0)) * (s1 - s0) : s1;
     if (vertex.at.s >= to) break;
     [s0, l0] = [vertex.at.s, vertex.l];
   }
@@ -244,7 +219,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
      * after route station `from` within the occurrence, as a route station; null where it has none.
      */
     opening(occurrence: RouteOccurrence, lane: number, from: number, vehicle = 0): number | null {
-      const at = opening(
+      const at = laneOpening(
         lanesOf(occurrence.section)[lane]!.width,
         Math.max(0, routeSectionS(occurrence, from)),
         occurrence.end - occurrence.start,
