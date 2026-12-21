@@ -4,7 +4,8 @@ import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { Exhaust } from '../../src/audio/exhaust.js';
-import { compileEngineSound } from '../../src/audio/engine-sound.js';
+import { compileEngineSound, EXHAUST_LIMITS } from '../../src/audio/engine-sound.js';
+import { ENGINE_FACT_LIMITS } from '../../src/vehicle/physics/automatic-powertrain.js';
 import { DefinitionDomainError } from '../../src/core/admission.js';
 
 const content = await readDeliveredContent();
@@ -195,6 +196,7 @@ test('an engine sound keeps every rule of its tubes, and each broken rule is ref
   assert.doesNotThrow(() => compileEngineSound(KEPT));
   // 1. One diameter, and each tube's length, positive and within the limits.
   refused(withTubes(KEPT.exhaust.tubes, 0), 'exhaust/diameter');
+  refused(withTubes(KEPT.exhaust.tubes, 0.0009), 'exhaust/diameter');
   refused(withTubes(KEPT.exhaust.tubes, 0.6), 'exhaust/diameter');
   refused(withTubes([one, two, { ...out, length: 0 }]), 'exhaust/tubes/2/length');
   refused(withTubes([one, two, { ...out, length: 8.5 }]), 'exhaust/tubes/2/length');
@@ -245,6 +247,49 @@ test('the exhaust kernel starts silent and renders finite sound, open, closed an
       );
     }
   }
+});
+
+test('at the limits of everything admitted, the exhaust kernel renders finite sound', () => {
+  const { least, most } = EXHAUST_LIMITS.diameterMeters;
+  // Two exhausts, two cylinders' and the 911 Turbo's six, each at the narrowest, its own and the widest diameter, with
+  // valves far smaller and far larger than its tubes.
+  const turbo = vehicle('911_TURBO_3_3_1986').sound;
+  const exhausts = [KEPT, turbo].flatMap(({ cycleRevolutions, firingPhases, exhaust }) =>
+    [least, exhaust.diameter, most].flatMap((diameter) =>
+      [1e-9, 10, 1e9].map((valve) =>
+        compileEngineSound({
+          cycleRevolutions,
+          firingPhases,
+          exhaust: { ...exhaust, diameter, valve: { ...exhaust.valve, diameter: valve } },
+        }),
+      ),
+    ),
+  );
+  // One cylinder's swept volume and the compression ratio, as small and as large as the engine facts admit, and a
+  // 100 cc cylinder between.
+  const engines = [1e-15, 1e-4, ENGINE_FACT_LIMITS.displacementCc * 1e-6].flatMap((sweptVolume) =>
+    [1 + 1e-9, 30, ENGINE_FACT_LIMITS.compressionRatio].map((compressionRatio) => ({ sweptVolume, compressionRatio })),
+  );
+  // Idle, then the redline's rpm and on to a low rpm, the throttle opening and closing; the fuel cut for the second half,
+  // an afterfire in each.
+  const samples = 24000;
+  const rpm = Float64Array.from({ length: samples }, (_, i) => [1, 24000, 800][Math.floor((3 * i) / samples)]),
+    opening = Float64Array.from({ length: samples }, (_, i) => (i >> 12) & 1),
+    half = samples / 2;
+  for (const observation of [0.006, 0.1])
+    for (const exhaust of exhausts)
+      for (const engine of engines) {
+        const kernel = new Exhaust({ ...exhaust, ...engine }, rate, observation);
+        const out = new Float64Array(samples);
+        kernel.afterfire();
+        kernel.render(out, 0, half, rpm, opening, true);
+        kernel.afterfire();
+        kernel.render(out, half, half, rpm.subarray(half), opening.subarray(half), false);
+        assert.ok(
+          out.every((x) => Number.isFinite(x)),
+          `${exhaust.firingPhases.length} cylinders ${JSON.stringify(exhaust.exhaust.valve)} ${exhaust.exhaust.diameter} ${JSON.stringify(engine)}`,
+        );
+      }
 });
 
 test('an afterfire sounds in the exhaust kernel', () => {

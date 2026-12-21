@@ -82,10 +82,11 @@ function shelves(length: number, diameter: number, rate: number): number[] {
       Math.sqrt(hz) *
       ((Math.SQRT2 * Math.log(ratio)) / Math.PI) *
       (k === 0 ? Math.sqrt(ratio) / (Math.sqrt(ratio) - 1) : 1);
-    // The shelf falls from 1 to exp(-depth): its pole at the corner, its zero the depth above it.
+    // The shelf falls from 1 to `floor` = exp(-depth): its pole at the corner, its zero the depth above it, written by
+    // `floor` so that it stays finite however deep, a shelf too deep for a number passing nothing.
     const pole = corner(hz, rate),
-      zero = pole * Math.exp(depth);
-    return [(pole * (1 + zero)) / (zero * (1 + pole)), (pole * (zero - 1)) / (zero * (1 + pole))];
+      floor = Math.exp(-depth);
+    return [(floor + pole) / (1 + pole), (pole - floor) / (1 + pole)];
   });
 }
 const shelfPoles = (rate: number): number[] =>
@@ -326,16 +327,22 @@ export class Exhaust {
           const lift = 4 * position * (1 - position);
           const throat = Math.min(1, throatMost * lift * lift);
           if (throat > 0) {
-            const fill = gas[i]! / volume;
-            const full = fill * Math.cbrt(fill);
+            const fill = gas[i]! / volume,
+              root = Math.cbrt(fill);
+            const full = fill * root;
             const d = 2 * back - (full - 1) / GAS.gamma;
             const size = Math.abs(d);
             const K = d > 0 ? 1 / (throat * throat) - 1 : ((1 + (1 / throat - 1) ** 2) * density[i]!) / fill;
-            const g = 1 + (perSample * full) / (fill * volume);
+            const g = 1 + (perSample * root) / volume;
             const most = d > 0 ? CHOKED * throat : CHOKED * throat * Math.sqrt((fill * full) / density[i]!);
-            const m = Math.min(through(size, K, g), most);
+            const m = size === 0 ? 0 : Math.min(through(size, K, g), most);
             flow = d > 0 ? m : -m;
-            gas[i]! += perSample * flow;
+            // A cylinder lets out no more in a sample than it holds.
+            if (perSample * -flow < gas[i]!) gas[i]! += perSample * flow;
+            else {
+              flow = -gas[i]! / perSample;
+              gas[i] = 0;
+            }
           }
         } else if (unburned[i]! > 0) {
           burning[i] = unburned[i]!;
