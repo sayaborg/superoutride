@@ -7,7 +7,6 @@ import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadsAt } from '../course-lanes.js';
 import { resolveCourseLateral } from './course-lateral.js';
 import { stripSupportsInterval } from '../strip-material.js';
-import { RUN_RULE_LIMITS } from '../run-rules.js';
 import type { CompiledSection } from './course-graph.js';
 
 /** A grid slot: its Position in the start's Section and its resolved lateral. */
@@ -214,15 +213,12 @@ export function compileCourseGates(
 
 type CourseGrids = Pick<ReturnType<typeof compileCourseGates>, 'grid' | 'bikeGrid'>;
 
-/**
- * The slots a run starts from: the course's bike grid when every competitor rides a bike and the course has one,
- * else its grid; of either, only the first `RUN_RULE_LIMITS.competitors` (16) slots.
- */
+/** The slots a run starts from: the course's bike grid when every competitor rides a bike and the course has one, else its grid. */
 export function courseStartGrid(gates: CourseGrids, bikesOnly: boolean): readonly CompiledGridSlot[] {
-  return Object.freeze(((bikesOnly && gates.bikeGrid) || gates.grid).slice(0, RUN_RULE_LIMITS.competitors));
+  return (bikesOnly && gates.bikeGrid) || gates.grid;
 }
 
-/** How many competitors, the player included, every run of a course can start: the fewer slots its grids use. */
+/** How many competitors, the player included, every run of a course can start: the fewer slots its grids hold. */
 export function courseGridCapacity(gates: CourseGrids): number {
-  return Math.min(courseStartGrid(gates, false).length, courseStartGrid(gates, true).length);
+  return Math.min(gates.grid.length, (gates.bikeGrid ?? gates.grid).length);
 }

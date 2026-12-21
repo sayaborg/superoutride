@@ -6447,14 +6447,6 @@
             {
               "at": { "joint": "home-a", "offset": 83 },
               "lateral": { "lane": "a", "side": "center", "offset": 0 }
-            },
-            {
-              "at": { "joint": "home-a", "offset": 80 },
-              "lateral": { "lane": "b", "side": "center", "offset": 0 }
-            },
-            {
-              "at": { "joint": "home-a", "offset": 77 },
-              "lateral": { "lane": "c", "side": "center", "offset": 0 }
             }
           ]
         },

@@ -29,7 +29,6 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   stripSlabs: 1048576,
   boundaryVertices: 65536,
   gates: 2048,
-  startGridSlots: 2 * RUN_RULE_LIMITS.competitors,
   /** The courses a road coming in at a joining carries. */
   joiningCourses: RUN_RULE_LIMITS.competitors,
   lengthMeters: 42000,

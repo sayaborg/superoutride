@@ -812,7 +812,7 @@ function gate(value: unknown, path: string): CourseGateDocument {
           const slot = readRecord(item, at, ['at', 'lateral']);
           return Object.freeze({ at: position(slot.at, `${at}/at`), lateral: lateral(slot.lateral, `${at}/lateral`) });
         },
-        { max: COURSE_DOCUMENT_LIMITS.startGridSlots },
+        { max: RUN_RULE_LIMITS.competitors },
       );
     return Object.freeze({
       kind,

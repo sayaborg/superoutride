@@ -454,9 +454,8 @@ is not null, serves a run whose competitors all ride bikes, in place of `grid`; 
 `grid`. Which one a run starts from thus depends only on its field's vehicles, in every mode (`courseStartGrid`).
 Slots are listed in grid order, from the front of the grid to its back: their route s never increases along the list,
 and no two slots of a grid stand at the same point (`invalid_gate` at the later, naming both).
-A grid may hold more slots than a run's sixteen competitors (`startGridSlots`, 32); a run uses only its first
-sixteen slots, and its last slot is the sixteenth, or on a shorter grid the grid's last. FREE PLAY and TIME ATTACK
-fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
+A grid holds at most a run's sixteen competitors (`RUN_RULE_LIMITS.competitors`), one limit with the run's: a run
+may use every slot. FREE PLAY and TIME ATTACK fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
 RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be
 on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it, `gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
 At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
@@ -547,8 +546,8 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Section `activeStrips`                                                   |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                        |
 | Section `stripSlabs` (all color and material tables)                     |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                 |
 | Section resolved `boundaryVertices`                                      |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                  |
-| Course `gates` (also bounds each Section array)                          |               2048 | 50 stage positions × (8 checkpoints + 2 branch controls + 1 finish) × 2, plus one start, rounded up                    |
-| Start gate `startGridSlots` (each grid)                                  |                 32 | `RUN_RULE_LIMITS.competitors` × 2: a real circuit's grid may hold more slots than the sixteen a run uses               |
+| Course `gates` (also bounds each Section array)                          |               2048 | 50 stage positions × (8 checkpoints + 2 partings or joinings + 1 finish) × 2, plus one start, rounded up               |
+| Start gate grid slots (each grid)                                        |                 16 | `RUN_RULE_LIMITS.competitors`: a grid holds no slot a run does not use                                                 |
 | `lengthMeters` (chainage, signed offsets and lengths)                    |            42000 m | 21 km × 2                                                                                                              |
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
 | Movable object `objectNearMeters`                                        |             1000 m | CISCO HEAT's balloons' 20,000 positions ahead at 25.4 mm (508 m), × 2, rounded up                                      |
