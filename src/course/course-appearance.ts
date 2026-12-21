@@ -71,6 +71,8 @@ export interface CourseAppearance {
     readonly pieces:
       readonly (readonly CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>[])[] | null;
   }[];
+  /** Each of the Section's objects' placement in `sprites`, in the objects' order: the picture it is drawn by. */
+  readonly objectPictures: readonly number[];
   /**
    * Each weather stretch's particle ([Weather](../../docs/content-and-gameplay.md#weather)): its pictures in its palette,
    * the first as it falls and any after it in turn as it lands.

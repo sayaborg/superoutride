@@ -78,6 +78,30 @@ test("a course's identity is what runs read of it: a tread's shape counts, a col
   );
 });
 
+test('a picture only drawn moves no identity wherever it is placed; the order of overlapping treads does', async () => {
+  const base = await identity();
+  const [index, section] = [...source.sections.entries()].find(([, s]) => s.sprites.length > 1);
+  const decoration = { ...structuredClone(section.sprites[1]), body: null, lateral: 15 };
+  delete decoration.tread;
+  for (const at of [0, 1, section.sprites.length])
+    assert.equal(
+      await identity((document) => document.sections[index].sprites.splice(at, 0, structuredClone(decoration))),
+      base,
+      `a decoration at ${at}`,
+    );
+  // The tread again on itself in another material: under it or over it, a tire treads the one on top.
+  const [treadSection, treadIndex] = source.sections
+    .flatMap((s, i) => s.sprites.map((sprite, j) => [i, j, sprite]))
+    .find(([, , sprite]) => sprite.tread);
+  const sand = { ...structuredClone(source.sections[treadSection].sprites[treadIndex]), tread: { material: 'SAND' } };
+  const layered = (offset) =>
+    identity((document) => document.sections[treadSection].sprites.splice(treadIndex + offset, 0, sand));
+  const [under, over] = [await layered(0), await layered(1)];
+  assert.notEqual(under, base);
+  assert.notEqual(over, base);
+  assert.notEqual(under, over);
+});
+
 test("a course's identity holds no number an engine rounds: another engine's rounding gives the same", async () => {
   assert.equal(await withOtherRounding(identity), await identity());
 });

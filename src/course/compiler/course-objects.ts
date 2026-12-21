@@ -88,14 +88,15 @@ export function compileCourseSpritePlacements(
  * placement's lateral and its width, within the image's columns and no wider than its world width, from the road height
  * plus `groundOffset` up the image's world height, and, for a movable part, its mass, launch elevation and start; a placement's
  * parts in their order. The image's size is read here once; a state-selected sign cannot be solid, and an image
- * continuing sideways is solid within its own columns alone, its continuation for looks. Each object keeps its
- * placement's index, the sprite identity.
+ * continuing sideways is solid within its own columns alone, its continuation for looks. The objects are in station
+ * order, and `pictures` holds each one's placement index, the picture it is drawn by: the run reads the objects, the
+ * frame their pictures.
  */
 export function compileCourseSpriteObjects(
   placements: readonly CourseSpritePlacement[],
   height: ProfileReader,
-): CourseObject[] {
-  const objects: CourseObject[] = [];
+): { readonly objects: readonly CourseObject[]; readonly pictures: readonly number[] } {
+  const parts: { readonly object: CourseObject; readonly picture: number }[] = [];
   placements.forEach(({ source, path, at, l, image }, sprite) => {
     const body = source.body;
     if (body === null) return;
@@ -117,14 +118,14 @@ export function compileCourseSpriteObjects(
         "A solid part's middle lies within its image's columns",
         'invalid_placement',
       );
-      objects.push(
-        Object.freeze({
+      parts.push({
+        picture: sprite,
+        object: Object.freeze({
           s: at.s,
           l: l + part.across,
           width: part.width,
           bottom,
           top,
-          sprite,
           movable: part.movable
             ? Object.freeze({
                 mass: MOVABLE_DENSITY * part.width * (top - bottom),
@@ -143,8 +144,12 @@ export function compileCourseSpriteObjects(
               })
             : null,
         }),
-      );
+      });
     });
   });
-  return objects;
+  parts.sort((a, b) => a.object.s - b.object.s);
+  return {
+    objects: Object.freeze(parts.map((part) => part.object)),
+    pictures: Object.freeze(parts.map((part) => part.picture)),
+  };
 }

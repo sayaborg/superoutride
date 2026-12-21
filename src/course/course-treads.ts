@@ -17,7 +17,9 @@ export interface CourseTread {
 /**
  * Of two pictures lying on the ground at one point, which lies over the other: the one placed later in the course, its
  * Sections in order and each one's pictures in the order they are placed (an author orders them by placing them).
- * Negative while `a` lies under `b`. The frame draws the ground's pictures by it and a tire treads the one it puts on top.
+ * Negative while `a` lies under `b`. The frame draws the ground's pictures by it, and a tire treads the one it puts on
+ * top: a Section's treads keep their order among themselves (`PlacedTread.order`), which no picture without a tread
+ * changes.
  */
 export function lyingOrder(a: { readonly placement: number }, b: { readonly placement: number }): number {
   return a.placement - b.placement;
@@ -32,9 +34,9 @@ export interface CourseTreads {
   at(s: number, l: number): CourseTread | null;
 }
 
-/** One placed tread: its place among the Section's pictures, its lying texels' extent and how a point reads them. */
+/** One placed tread: its place among the Section's treads as placed, its lying texels' extent and how a point reads them. */
 export interface PlacedTread extends CourseTread {
-  readonly placement: number;
+  readonly order: number;
   /** Its lying rows' nearest and farthest stations. */
   readonly near: number;
   readonly far: number;
@@ -75,7 +77,7 @@ export function compileCourseTreads(
   materials: SurfaceMaterialCatalog,
 ): CourseTreads {
   const treads: PlacedTread[] = [];
-  for (const [placement, { source, path, at, l, image }] of placements.entries()) {
+  for (const { source, path, at, l, image } of placements) {
     if (!source.tread) continue;
     const asset = image.image;
     const level = asset.levels[0]!;
@@ -104,7 +106,7 @@ export function compileCourseTreads(
     const v = level.anchorY + 0.5;
     treads.push(
       Object.freeze({
-        placement,
+        order: treads.length,
         material,
         color: meanColor(colors),
         near: at.s + pictureDepthAt(height - v, D) - D,
@@ -145,7 +147,7 @@ export function compileCourseTreads(
         const v = Math.floor(t.v + pictureRowsAt(z, D));
         const column = Math.floor(t.u + (l - t.l) / pictureTexelAcross(z));
         if (v < t.from || v >= t.height || column < 0 || column >= t.width) continue;
-        if (t.lying[(v - t.from) * t.width + column] && (top === null || lyingOrder(top, t) < 0)) top = t;
+        if (t.lying[(v - t.from) * t.width + column] && (top === null || top.order < t.order)) top = t;
       }
       return top;
     },

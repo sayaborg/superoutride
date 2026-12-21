@@ -60,6 +60,7 @@ export function compileCourseAppearance(
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
   placements: readonly CourseSpritePlacement[],
+  objectPictures: readonly number[],
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
   weather: readonly CourseWeather[],
@@ -252,6 +253,7 @@ export function compileCourseAppearance(
     ...ground,
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
+    objectPictures,
     weather: Object.freeze(particles),
   });
 }

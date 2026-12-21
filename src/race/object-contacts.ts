@@ -28,13 +28,13 @@ export function firstObjectFrom(objects: readonly CourseObject[], s: number): nu
 }
 
 /**
- * A knocked movable object's piece as the race publishes it: its Section and placement index (`sprite`), its index
- * among the object's pieces (`piece`), whether it is flying or has landed, and where. While it flies, `s` and `l` are its route position and `y` its height; once landed, `at`
+ * A knocked movable object's piece as the race publishes it: its Section and its index among the Section's objects
+ * (`object`), its index among the object's pieces (`piece`), whether it is flying or has landed, and where. While it flies, `s` and `l` are its route position and `y` its height; once landed, `at`
  * holds its place in the Section it landed in (Section station and lateral), where it lies for the rest of the run.
  */
 export interface KnockedObjectObservation {
   readonly section: CompiledSection;
-  readonly sprite: number;
+  readonly object: number;
   readonly piece: number;
   readonly state: 'airborne' | 'landed';
   readonly s: number;
@@ -52,7 +52,7 @@ export interface KnockedObjectObservation {
 
 interface KnockedObject {
   section: CompiledSection;
-  sprite: number;
+  object: number;
   piece: number;
   state: 'airborne' | 'landed';
   occurrence: RouteOccurrence;
@@ -224,7 +224,7 @@ export function createRoadsideObjects(options: {
     const y = footOf(occurrence, index);
     observations.push({
       section: occurrence.section,
-      sprite: occurrence.section.objects[index]!.sprite,
+      object: index,
       piece: 0,
       state: 'airborne',
       occurrence,
@@ -266,7 +266,7 @@ export function createRoadsideObjects(options: {
     pieces.forEach((piece, k) => {
       observations.push({
         section: occurrence.section,
-        sprite: source.sprite,
+        object: index,
         piece: k,
         state: 'airborne',
         occurrence,

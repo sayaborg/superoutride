@@ -1,7 +1,6 @@
 /**
  * A solid object on a Section: at station `s` and lateral `l`, a solid width across the road with no depth along it,
- * from `bottom` to `top` metres of height. `sprite` is its placement's index among the Section's expanded sprites. A movable object has a mass (kg), the elevation a hit throws it
- * at, the pieces it flies as (one: thrown whole) and its start by itself (`near`: a vehicle that comes `meters` or less
+ * from `bottom` to `top` metres of height. A movable object has a mass (kg), the elevation a hit throws it at, the pieces it flies as (one: thrown whole) and its start by itself (`near`: a vehicle that comes `meters` or less
  * before it sets it off at its speeds along, across and up, m/s); a fixed one (`movable` null) never moves. Vehicles
  * meet it as they meet each other.
  */
@@ -11,7 +10,6 @@ export interface CourseObject {
   readonly width: number;
   readonly bottom: number;
   readonly top: number;
-  readonly sprite: number;
   readonly movable: {
     readonly mass: number;
     readonly launchRadians: number;
