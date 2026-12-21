@@ -249,7 +249,7 @@ reads (a `DefinitionDomainError`), which becomes an `invalid_value` diagnostic t
 content layer ([audio catalog](../src/content/audio-catalog.ts)) admits and delivers it, and the shell loads it
 at startup: the DEV sound panels and the scene's first sync start from its values, each panel's reset returns to
 them, and the DEV export saves the panels' current values in the same format. [`DEFAULT_AUDIO_SETTINGS`](../src/audio/audio-settings.ts)
-is the one set of default values: each resolver fills omitted fields from it, and it serves an assembly built without
+is the one set of default values, beside the records' types: each resolver fills omitted fields from it, and it serves an assembly built without
 the document.
 
 Sound settings are admitted once. The resolvers are the one value check, applied only where settings enter: the
@@ -404,7 +404,7 @@ kernel starts once it is silent. ENG, TIRE and MASTER independently multiply the
 outputs. A new sound kind adds one bus and connects its voices to it. Component output switches leave synthesis
 state running.
 
-The TIMING settings ([`ControlSettings`](../src/audio/audio-control-policy.ts)) are the only record of control
+The TIMING settings ([`ControlSettings`](../src/audio/audio-settings.ts)) are the only record of control
 time constants, and each control has one smoothing authority. Voices write engine RPM, engine opening and tire
 inputs directly to AudioParams (tire inputs after their one validation in
 [Tire audio](tire-audio.md#observation-transport)); the kernels follow them per sample with `observationSeconds`. Output

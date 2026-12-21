@@ -1,6 +1,6 @@
 import { NoiseBand, SmoothRandom, deriveNoiseSeed, NOISE_BAND_DOMAIN } from './noise.js';
-import { ROLLING_SYNTHESIS as S, type RollingSettings } from './tire-rolling-acoustics.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import { ROLLING_SYNTHESIS as S } from './tire-rolling-acoustics.js';
+import { DEFAULT_AUDIO_SETTINGS, type RollingSettings } from './audio-settings.js';
 import type { SurfaceSound } from './surface-sounds.js';
 import type { TireSoundObservation } from './tire-sound-transport.js';
 

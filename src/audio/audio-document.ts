@@ -1,21 +1,11 @@
 import { admitDomain, admit, readDocument, readNumber, readRecord, type AdmissionResult } from '../core/admission.js';
-import { resolveControlSettings, type ControlSettings } from './audio-control-policy.js';
-import { resolveRivalSettings, type RivalSettings } from './audio-scene.js';
-import { resolveMixSettings, type MixSettings } from './sound-graph.js';
-import { resolveRollingSettings, type RollingSettings } from './tire-rolling-acoustics.js';
-import { resolveUnifiedSettings, type UnifiedSettings } from './tire-unified-acoustics.js';
-import { resolveImpactSettings, type ImpactSettings } from './impact-acoustics.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
-
-/** The game-wide sound settings: every DEV sound panel's record. */
-export interface AudioSettings {
-  readonly unified: UnifiedSettings;
-  readonly rolling: RollingSettings;
-  readonly mix: MixSettings;
-  readonly control: ControlSettings;
-  readonly rival: RivalSettings;
-  readonly impact: ImpactSettings;
-}
+import { resolveControlSettings } from './audio-control-policy.js';
+import { resolveRivalSettings } from './audio-scene.js';
+import { resolveMixSettings } from './sound-graph.js';
+import { resolveRollingSettings } from './tire-rolling-acoustics.js';
+import { resolveUnifiedSettings } from './tire-unified-acoustics.js';
+import { resolveImpactSettings } from './impact-acoustics.js';
+import { DEFAULT_AUDIO_SETTINGS, type AudioSettings } from './audio-settings.js';
 
 export interface CompiledAudioSettings extends AudioSettings {
   readonly sha256: string;

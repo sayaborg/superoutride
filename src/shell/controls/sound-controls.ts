@@ -8,7 +8,7 @@ import {
 import { createRangeControl } from './range-control.js';
 import { createNumberStepper } from './number-stepper.js';
 import { TIRE_COMPONENTS, type TireComponent, type TireComponents } from '../../audio/tire-sound-components.js';
-import { audioSettingsDocument, type AudioSettings } from '../../audio/audio-document.js';
+import { audioSettingsDocument } from '../../audio/audio-document.js';
 import type { SoundBus } from '../../audio/sound-graph.js';
 import { downloadDefinition } from '../definition-export.js';
 import { mountEngineSoundRecords, mountSurfaceSoundSettings } from './record-sound-settings-controls.js';
@@ -16,6 +16,7 @@ import type { CompiledEngineSound } from '../../audio/engine-sound.js';
 import { engineSoundDocument } from '../../audio/engine-sound-document.js';
 import type { CompiledSurfaceSounds, SurfaceSound } from '../../audio/surface-sounds.js';
 import { surfaceSoundDocument } from '../../audio/surface-sound-document.js';
+import type { AudioSettings } from '../../audio/audio-settings.js';
 
 /** The DEV screen's name for each tire component: its button label and description. */
 const TIRE_COMPONENT_LABELS: Readonly<Record<TireComponent, { readonly label: string; readonly description: string }>> =

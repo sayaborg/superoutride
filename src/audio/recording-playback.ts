@@ -1,5 +1,5 @@
-import type { ControlSettings } from './audio-control-policy.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
+import type { ControlSettings } from './audio-settings.js';
 
 /** A looped recording returns from `end` to `start`, in seconds of the decoded recording. */
 export interface RecordingLoop {

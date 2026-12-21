@@ -1,5 +1,5 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
-import { resolveRangedSettings } from './setting-ranges.js';
+import { DEFAULT_AUDIO_SETTINGS, type RollingSettings } from './audio-settings.js';
+import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 import { DefinitionDomainError } from '../core/admission.js';
 /**
  * Rotation-driven rolling generator. No value derives from physics: every sound value is a listening setting
@@ -17,7 +17,7 @@ export const ROLLING_SYNTHESIS = Object.freeze({
  * or material properties. Defaults are in `DEFAULT_AUDIO_SETTINGS`; ranges are about a quarter to four
  * times each default.
  */
-export const ROLLING_SETTING_RANGES = Object.freeze({
+export const ROLLING_SETTING_RANGES: Readonly<Record<keyof RollingSettings, SettingRange>> = Object.freeze({
   // Surface and wheel-frequency following at the control rate.
   toneSeconds: { min: 0.005, max: 0.08, step: 0.001 },
   // Wheel orders of the two noise bands.
@@ -36,8 +36,6 @@ export const ROLLING_SETTING_RANGES = Object.freeze({
   outputHz: { min: 225, max: 3600, step: 25 },
   dcHz: { min: 5, max: 60, step: 1 },
 });
-
-export type RollingSettings = Readonly<Record<keyof typeof ROLLING_SETTING_RANGES, number>>;
 
 export function resolveRollingSettings(value: Partial<RollingSettings> = {}): RollingSettings {
   const result = resolveRangedSettings(ROLLING_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.rolling, value);
