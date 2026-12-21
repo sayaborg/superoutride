@@ -109,7 +109,7 @@ test('stationary solid contact explodes once, blocks controls and manual escape,
   const initial = race.observe().player.contactResponse;
   assert.equal(initial.phase, 'exploding');
   assert.equal(initial.sequence, 1);
-  const crossings = race.player.crossingSeconds.length;
+  const stage = race.stage;
   const clock = race.clock.elapsedSeconds;
   const start = actor.vehicle.course.s;
   for (let i = 0; i < 161; i++) {
@@ -139,7 +139,7 @@ test('stationary solid contact explodes once, blocks controls and manual escape,
   }
   assert.ok(recovered);
   assert.equal(actor.contactResponse.phase, 'protected');
-  assert.equal(race.player.crossingSeconds.length, crossings);
+  assert.equal(race.stage, stage);
   assert.ok(race.clock.elapsedSeconds > clock + 2);
   for (let i = 0; i < 90; i++) race.advance(idle);
   assert.equal(actor.contactResponse.sequence, 1);
@@ -230,12 +230,12 @@ for (const id of ['LOTUS_79_SPECIAL', 'MCLAREN_M23_PP_SPEC'])
     assert.equal(actor.contactResponse.phase, 'exploding');
     // Pushed off the wall, braked: it moves slowly, not driven.
     assert.ok(actor.vehicle.speed < 2, `${actor.vehicle.speed} m/s`);
-    const gates = race.player.crossingSeconds.length;
+    const stage = race.stage;
     for (let tick = 0; tick < 240; tick++) race.advance(idle);
     assert.equal(actor.contactResponse.sequence, 1);
     assert.equal(actor.contactResponse.phase, 'driving');
     assert.equal(actor.recovery.lastReason, 'explosion');
-    assert.equal(race.player.crossingSeconds.length, gates);
+    assert.equal(race.stage, stage);
     assert.equal((await run(true, 0, vehicle)).actor.contactResponse.sequence, 0);
     for (const id of ['NSR500_1984', 'YZR500_0W98', 'MCLAREN_MP4_4', 'FERRARI_640']) {
       const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === id);

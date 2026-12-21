@@ -218,14 +218,10 @@ export function createCourseRace(options: {
       bestLapSeconds: null as number | null,
       /** On a CIRCUIT, its latest complete lap in seconds; null until it completes one, and on other course types. */
       lastLapSeconds: null as number | null,
-      /** The race time of each race line it has crossed (every checkpoint and FINISH line, every lap), in order. */
-      crossingSeconds: [] as number[],
       /** The ID of the FINISH gate it finished at; null until it finishes. */
       finishGateId: null as string | null,
-      /** Race time of its finish: its last crossing, which no later crossing follows; null until it finishes. */
-      get finishSeconds(): number | null {
-        return this.finishGateId === null ? null : this.crossingSeconds.at(-1)!;
-      },
+      /** Race time of its finish; null until it finishes. */
+      finishSeconds: null as number | null,
     };
   };
   // Every competitor drives the model of its entry's vehicle, spawned at its grid slot with the run's start speed,
@@ -1060,7 +1056,6 @@ export function createCourseRace(options: {
         break;
       }
       const finished = c.observer.accept();
-      c.crossingSeconds.push(timeSeconds);
       const event: RaceEvent = Object.freeze({
         competitorId: c.id,
         landmark: crossing.landmark,
@@ -1079,7 +1074,10 @@ export function createCourseRace(options: {
         c.lapStartSeconds = timeSeconds;
       }
       if (c === player) playerGates += 1;
-      if (finished) c.finishGateId = crossing.landmark.id;
+      if (finished) {
+        c.finishGateId = crossing.landmark.id;
+        c.finishSeconds = timeSeconds;
+      }
       if (judge.observe([event]) !== null) {
         ending = { seconds: timeSeconds, end: { status: 'GAME_OVER', cause: 'RANK' } };
         break;
@@ -1338,7 +1336,6 @@ export type RaceFacts = Pick<
   readonly countdown: Pick<CourseRace['countdown'], 'signalLamps'>;
   readonly player: {
     readonly id: string;
-    readonly crossingSeconds: readonly number[];
     readonly lapStartSeconds: number | null;
     readonly lastLapSeconds: number | null;
     readonly bestLapSeconds: number | null;
