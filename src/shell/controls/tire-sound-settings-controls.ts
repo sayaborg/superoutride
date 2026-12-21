@@ -1,14 +1,7 @@
-import {
-  UNIFIED_SETTING_RANGES,
-  resolveUnifiedSettings,
-  type UnifiedSettings,
-} from '../../audio/tire-unified-acoustics.js';
-import {
-  ROLLING_SETTING_RANGES,
-  resolveRollingSettings,
-  type RollingSettings,
-} from '../../audio/tire-rolling-acoustics.js';
+import { UNIFIED_SETTING_RANGES, resolveUnifiedSettings } from '../../audio/tire-unified-acoustics.js';
+import { ROLLING_SETTING_RANGES, resolveRollingSettings } from '../../audio/tire-rolling-acoustics.js';
 import { createSoundSettingsPanel, mountSoundSettingsPanel } from './sound-settings-panel.js';
+import type { RollingSettings, UnifiedSettings } from '../../audio/audio-settings.js';
 
 // Labels only: audio owns defaults, bounds and validation. These are not physical tire settings.
 const UNIFIED_LABELS = {

@@ -1,9 +1,9 @@
 import { Exhaust } from './exhaust.js';
 import { EngineChain } from './engine-chain.js';
-import type { ControlSettings } from './audio-control-policy.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import { ProcessingMeter } from './processing-meter.js';
 import { WorkletRest } from './worklet-rest.js';
+import type { ControlSettings } from './audio-settings.js';
 declare const sampleRate: number;
 declare const AudioWorkletProcessor: { new (): { readonly port: MessagePort } };
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void;

@@ -1,7 +1,6 @@
-import type { ControlSettings } from './audio-control-policy.js';
 import { FrictionResonator } from './friction-resonator.js';
 import type { SurfaceSound } from './surface-sounds.js';
-import type { UnifiedSettings } from './tire-unified-acoustics.js';
+import type { ControlSettings, UnifiedSettings } from './audio-settings.js';
 
 /** The load the pickup gain is per: a unit, 1 kN, not a listening value. */
 const LOAD_UNIT_NEWTONS = 1000;

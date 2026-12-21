@@ -1,14 +1,18 @@
 import type { ProcessingReport } from './processing-meter.js';
 import { clamp } from '../core/math.js';
-import type { ControlSettings } from './audio-control-policy.js';
 import { follow } from './audio-parameter.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import {
+  DEFAULT_AUDIO_SETTINGS,
+  type ControlSettings,
+  type MixSettings,
+  type RivalSettings,
+  type RollingSettings,
+  type UnifiedSettings,
+} from './audio-settings.js';
 import { createEngineVoice } from './engine-voice.js';
 import { engineGain } from './engine-chain.js';
-import { createSoundGraph, isLiveBus, type MixSettings, type SoundBus } from './sound-graph.js';
+import { createSoundGraph, isLiveBus, type SoundBus } from './sound-graph.js';
 import type { TireComponents } from './tire-sound-components.js';
-import type { UnifiedSettings } from './tire-unified-acoustics.js';
-import type { RollingSettings } from './tire-rolling-acoustics.js';
 import { createTireVoice } from './tire-voice.js';
 import { createRecordingPlayback, type RecordingPlayback, type PlaybackOptions } from './recording-playback.js';
 import type { SurfaceSound, TireSurfaceSounds } from './surface-sounds.js';
@@ -33,20 +37,6 @@ export interface VehicleAudioEmitter extends VehicleAudioObservation, AudioPose 
   readonly id: string;
   /** The competitor's vehicle, whose engine sound voices it. */
   readonly vehicleId: string;
-}
-
-/**
- * Rival selection, distance law and reassignment: presentation policy, never vehicle properties. Listening
- * settings on the DEV RIVAL panel; the distance law and pan are geometry.
- */
-export interface RivalSettings {
-  /** Game policy cutoff: rivals beyond it are never selected. */
-  readonly audibleMeters: number;
-  /** Distance of full gain for the inverse-distance law. */
-  readonly referenceMeters: number;
-  /** Pan denominator floor. */
-  readonly panMinimumMeters: number;
-  readonly reassignmentSeconds: number;
 }
 
 export const RIVAL_SETTING_RANGES: Readonly<Record<keyof RivalSettings, { min: number; max: number; step: number }>> =

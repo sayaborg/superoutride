@@ -1,4 +1,4 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import { DEFAULT_AUDIO_SETTINGS, type ImpactSettings } from './audio-settings.js';
 import type { ImpactRecording } from './recordings.js';
 import { resolveRangedSettings } from './setting-ranges.js';
 
@@ -8,7 +8,6 @@ import { resolveRangedSettings } from './setting-ranges.js';
  * listening setting per counterpart (DEV IMPACT panel), since the counterparts' masses differ by orders of magnitude.
  * NOT measured values.
  */
-export type ImpactSettings = Readonly<Record<`${ImpactRecording}Joules`, number>>;
 
 // About a quarter to four times each default.
 export const IMPACT_SETTING_RANGES: Readonly<Record<keyof ImpactSettings, { min: number; max: number; step: number }>> =

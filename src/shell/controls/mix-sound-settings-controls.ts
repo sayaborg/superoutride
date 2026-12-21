@@ -1,12 +1,9 @@
-import {
-  CONTROL_SETTING_RANGES,
-  resolveControlSettings,
-  type ControlSettings,
-} from '../../audio/audio-control-policy.js';
-import { RIVAL_SETTING_RANGES, resolveRivalSettings, type RivalSettings } from '../../audio/audio-scene.js';
-import { MIX_SETTING_RANGES, resolveMixSettings, type MixSettings } from '../../audio/sound-graph.js';
-import { IMPACT_SETTING_RANGES, resolveImpactSettings, type ImpactSettings } from '../../audio/impact-acoustics.js';
+import { CONTROL_SETTING_RANGES, resolveControlSettings } from '../../audio/audio-control-policy.js';
+import { RIVAL_SETTING_RANGES, resolveRivalSettings } from '../../audio/audio-scene.js';
+import { MIX_SETTING_RANGES, resolveMixSettings } from '../../audio/sound-graph.js';
+import { IMPACT_SETTING_RANGES, resolveImpactSettings } from '../../audio/impact-acoustics.js';
 import { createSoundSettingsPanel, mountSoundSettingsPanel } from './sound-settings-panel.js';
+import type { ControlSettings, ImpactSettings, MixSettings, RivalSettings } from '../../audio/audio-settings.js';
 
 // Labels only: audio owns defaults, bounds and validation.
 const MIX_LABELS = {

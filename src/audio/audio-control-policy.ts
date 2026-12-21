@@ -1,27 +1,5 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import { DEFAULT_AUDIO_SETTINGS, type ControlSettings } from './audio-settings.js';
 import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
-/**
- * Audio control time constants: listening settings with no derivation, chosen by ear on the DEV TIMING panel.
- * They never describe mechanical or pipe properties.
- */
-export interface ControlSettings {
-  /** Kernels follow acoustic observations (engine RPM/opening, tire inputs) per sample. */
-  readonly observationSeconds: number;
-  /** Voice output gain following (rival distance gain, tire output recovery). */
-  readonly gainSeconds: number;
-  /** Bus and master gains. */
-  readonly mixSeconds: number;
-  /** Rival pan. */
-  readonly panSeconds: number;
-  /** The silence fade: a linear fade to silence, before replacement, rest and stopping, which happen once it is silent. */
-  readonly fadeSeconds: number;
-  /** R/Q output switching inside the tire kernel. */
-  readonly componentSeconds: number;
-  /** Time woken kernels follow the current observations, after the live gate is silent, before it opens. */
-  readonly transitionSeconds: number;
-  /** The run's track fades out over this time at GOAL and GAME OVER. */
-  readonly musicFadeSeconds: number;
-}
 
 // About a quarter to four times each default.
 export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, SettingRange>> = Object.freeze({

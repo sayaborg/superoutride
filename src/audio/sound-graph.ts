@@ -1,6 +1,5 @@
 import { clamp } from '../core/math.js';
-import type { ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import { DEFAULT_AUDIO_SETTINGS, type ControlSettings, type MixSettings } from './audio-settings.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
 import { resolveRangedSettings } from './setting-ranges.js';
 
@@ -20,20 +19,6 @@ export type SoundBus = keyof typeof BUS_DECLARATIONS;
 export const SOUND_BUSES = Object.freeze(Object.keys(BUS_DECLARATIONS) as SoundBus[]);
 /** Whether `bus` sounds only while a vehicle is driven. */
 export const isLiveBus = (bus: SoundBus): boolean => BUS_DECLARATIONS[bus].live;
-
-/**
- * The mix: the master compressor, output protection for the summed mix, and the loudness every engine's gain brings its
- * compressed sound to. Not vehicle or pipe properties; no derivation; listening settings on the DEV MIX panel.
- */
-export interface MixSettings {
-  readonly thresholdDb: number;
-  readonly kneeDb: number;
-  readonly ratio: number;
-  readonly attackSeconds: number;
-  readonly releaseSeconds: number;
-  /** The integrated loudness (LUFS) each engine's gain brings its measured compressed sound to, before its soft clip. */
-  readonly engineDriveLufs: number;
-}
 
 export const MIX_SETTING_RANGES: Readonly<Record<keyof MixSettings, { min: number; max: number; step: number }>> =
   Object.freeze({

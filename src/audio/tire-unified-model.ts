@@ -1,9 +1,12 @@
-import type { ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
+import {
+  DEFAULT_AUDIO_SETTINGS,
+  type ControlSettings,
+  type RollingSettings,
+  type UnifiedSettings,
+} from './audio-settings.js';
 import { FrictionSynthesis } from './friction-synthesis.js';
 import { TireRollingSynthesis } from './tire-rolling-model.js';
-import type { RollingSettings } from './tire-rolling-acoustics.js';
-import { UNIFIED_SYNTHESIS as S, type UnifiedSettings } from './tire-unified-acoustics.js';
+import { UNIFIED_SYNTHESIS as S } from './tire-unified-acoustics.js';
 import type { SurfaceSound } from './surface-sounds.js';
 import type { TireSoundObservation } from './tire-sound-transport.js';
 

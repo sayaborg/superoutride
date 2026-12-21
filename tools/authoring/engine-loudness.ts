@@ -1,9 +1,9 @@
-import type { ControlSettings } from '../../src/audio/audio-control-policy.js';
 import { compressed } from '../../src/audio/engine-chain.js';
 import { Exhaust } from '../../src/audio/exhaust.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { ENGINE_LOUDNESS_ID } from '../../src/content/engine-loudness.js';
 import { procedureSha256 } from './procedure.js';
+import type { ControlSettings } from '../../src/audio/audio-settings.js';
 
 /**
  * The engine loudness procedure: one drive through the exhaust kernel at the 48 kHz output's rate, metered by ITU-R

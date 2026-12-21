@@ -4,7 +4,6 @@ import type { CompiledEngineSound } from '../audio/engine-sound.js';
 import type { EngineSoundCatalog } from '../audio/engine-sound-document.js';
 import { compileVehicleEngineSound, type VehicleEngineSound } from '../audio/vehicle-engine-sound.js';
 import { resolveSurfaceSoundRecords, type CompiledSurfaceSounds, type SurfaceSound } from '../audio/surface-sounds.js';
-import type { AudioSettings } from '../audio/audio-document.js';
 import { SOUND_BUSES, type SoundBus } from '../audio/sound-graph.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
@@ -16,6 +15,7 @@ import { impactVolume } from '../audio/impact-acoustics.js';
 import { SYNTHESIS_RATE_DOMAIN, supportsSynthesisRate } from '../audio/noise.js';
 import type { ProcessingReport } from '../audio/processing-meter.js';
 import type { InputRoute } from '../input/menu-input.js';
+import type { AudioSettings } from '../audio/audio-settings.js';
 
 /** DEV: what the audio timing HUD reads of the audio lifetime. */
 export interface AudioTimingSource {

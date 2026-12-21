@@ -117,7 +117,7 @@ and susceptibility controls feedback at the same friction input. Equal slip, pow
 equal Q, including supported stationary wheelspin.
 
 `sigma`, `a`, `s` and the pickup's `sqrt(N / 1 kN)` follow continuously within the kernel
-([`observationSeconds`](../src/audio/audio-control-policy.ts)); `s` starts from its observation the first time the
+([`observationSeconds`](../src/audio/audio-settings.ts)); `s` starts from its observation the first time the
 contact is excited, not from 0. Zero slip, power or load, and a released axle, immediately set `sigma` and `a` to 0;
 `s` and the pickup's gain hold, and stored vibration and the output filters decay. Colored-noise history continues. R
 follows its separate rotation/support inputs.
