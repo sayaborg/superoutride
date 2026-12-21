@@ -394,8 +394,11 @@ export function fitViews(recipe: VehiclePictureRecipe, vehicle: VehicleDimension
   };
 }
 
-/** A turning wheel: inside `radius` every pixel takes the mean color of its circle about the hub. */
-function spinWheel(picture: ViewPicture, hubX: number, hubY: number, radius: number): void {
+/**
+ * `picture` with a turning wheel, on a copy: inside `radius` every pixel takes the mean color of its circle about the
+ * hub.
+ */
+function spinWheel(picture: ViewPicture, hubX: number, hubY: number, radius: number): ViewPicture {
   const steps = Math.ceil(radius * 2) + 2;
   const profile = new Float32Array(steps * 3);
   const sample = new Float32Array(3);
@@ -408,7 +411,8 @@ function spinWheel(picture: ViewPicture, hubX: number, hubY: number, radius: num
     }
     profile.set(sample, i * 3);
   }
-  const { width, height, rgb } = picture;
+  const { width, height } = picture;
+  const rgb = picture.rgb.slice();
   for (let y = Math.max(0, Math.floor(hubY - radius)); y <= Math.min(height - 1, Math.ceil(hubY + radius)); y++)
     for (let x = Math.max(0, Math.floor(hubX - radius)); x <= Math.min(width - 1, Math.ceil(hubX + radius)); x++) {
       const distance = Math.hypot(x - hubX, y - hubY);
@@ -419,30 +423,31 @@ function spinWheel(picture: ViewPicture, hubX: number, hubY: number, radius: num
       for (let c = 0; c < 3; c++)
         rgb[(y * width + x) * 3 + c] = profile[i * 3 + c]! * (1 - f) + profile[(i + 1) * 3 + c]! * f;
     }
+  return { ...picture, rgb };
 }
 
 // ---- the solid --------------------------------------------------------------------------------------------------
 
-/** Build the solid of `vehicle` from its views by its recipe. The side view's wheels are drawn turning. */
+/**
+ * Build the solid of `vehicle` from its views by its recipe. The side view's wheels are drawn turning, on a copy: the
+ * views given are left as they are.
+ */
 export function buildVehicleSolid(
   recipe: VehiclePictureRecipe,
   vehicle: VehicleDimensions,
-  views: Readonly<Record<VehicleView, ViewPicture>>,
+  given: Readonly<Record<VehicleView, ViewPicture>>,
 ): VehicleSolid {
   const fit = fitViews(recipe, vehicle);
-  const hubRow = (radius: number) => recipe.side.road - radius * fit.sideScale;
-  spinWheel(
-    views.side,
-    recipe.side.frontWheel,
-    hubRow(vehicle.frontWheelRadius),
-    vehicle.frontWheelRadius * fit.sideScale * RIM_SHARE,
-  );
-  spinWheel(
-    views.side,
-    recipe.side.rearWheel,
-    hubRow(vehicle.rearWheelRadius),
-    vehicle.rearWheelRadius * fit.sideScale * RIM_SHARE,
-  );
+  const spun = (picture: ViewPicture, hubX: number, radius: number) =>
+    spinWheel(picture, hubX, recipe.side.road - radius * fit.sideScale, radius * fit.sideScale * RIM_SHARE);
+  const views = {
+    ...given,
+    side: spun(
+      spun(given.side, recipe.side.frontWheel, vehicle.frontWheelRadius),
+      recipe.side.rearWheel,
+      vehicle.rearWheelRadius,
+    ),
+  };
 
   // The grid: cell centres. x spans the widest view, y the height, z the length, each with a margin.
   const half = vehicle.width / 2 + 0.22;

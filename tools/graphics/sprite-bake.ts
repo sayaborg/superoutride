@@ -1,4 +1,5 @@
 import { rgb555ToRgba } from '../../src/image/rgb555.js';
+import { combinationName } from '../authoring/course-bake.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
 import { recolorSpriteColor, type PaletteFrame } from './sprite-alternate-palettes.js';
 import { composePieceTransform, recipeOriginal, type PieceTransform, type SpriteRecipe } from './sprite-import.js';
@@ -135,7 +136,7 @@ export function bakedPieceTransform(
 
 /**
  * A baked picture's palettes, made once from its master's colors: one for each combination of the pieces' palettes
- * found at its sites, named by joining the pieces' palette names with `+` (`p045+p046`), the composed combination
+ * found at its sites, named by `combinationName` (`p045+p046`), the composed combination
  * (`base`) first with the master's own colors. Each product slot takes the piece and slot most often under it (the
  * lowest on a tie; the first piece's slot 1 where none is), and another combination colors it by that piece's slot's
  * color in its base palette becoming the combination's (`recolorSpriteColor`), as `alternateSpritePalettes` does for
@@ -162,16 +163,15 @@ export function alternatePiecePalettes(
       if (count > most || (count === most && under < best)) [best, most] = [under, count];
     return { piece: best >> 4, slot: best & 15 };
   });
-  const name = (combination: readonly string[]) => combination.join('+');
   const colorsOf = (piece: number, palette: string) => {
     const colors = pieces[piece]?.palettes[palette];
     if (!colors) throw new RangeError(`Piece ${piece} has no palette ${palette}`);
     return colors;
   };
-  const palettes: Record<string, number[]> = { [name(base)]: [...product.palette] };
+  const palettes: Record<string, number[]> = { [combinationName(base)]: [...product.palette] };
   for (const combination of combinations) {
-    if (name(combination) in palettes) continue;
-    palettes[name(combination)] = product.palette.map((code, slot) => {
+    if (combinationName(combination) in palettes) continue;
+    palettes[combinationName(combination)] = product.palette.map((code, slot) => {
       if (!slot) return 0;
       const { piece, slot: under } = correspondence[slot]!;
       return recolorSpriteColor(
