@@ -5,7 +5,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PNG } from 'pngjs';
-import { command, numberOption, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { numberOption } from '../../course/authoring-io.js';
 import { ADDRESS_PENS, drawnPen } from '../konami/gx602-sprites.js';
 import { assembleWecLeMans24Main, assembleWecLeMans24Sprites, WEC_LE_MANS_24_ROMS } from './wec-le-mans-24-rom.js';
 import { COLOUR_CODES, colours, picture, PICTURES, sizePens, TIMES } from './wec-le-mans-24-sprites.js';
@@ -31,8 +32,8 @@ export const WEC_LE_MANS_24_COMMANDS: RoadDataCommands = Object.freeze({
       const { set } = await readSource(WEC_LE_MANS_24_ROMS, options);
       const main = assembleWecLeMans24Main(set);
       const pens = assembleWecLeMans24Sprites(set);
-      const code = numberOption(options, '--colour', { whole: true, least: 0, most: COLOUR_CODES - 1 }, 0);
-      const time = numberOption(options, '--time', { whole: true, least: 0, most: TIMES - 1 }, 0);
+      const code = numberOption(options, '--colour', { whole: true, min: 0, max: COLOUR_CODES - 1 }, 0);
+      const time = numberOption(options, '--time', { whole: true, min: 0, max: TIMES - 1 }, 0);
       const rgb = colours(main, code, time);
       if (options.has('--draw')) await mkdir(DRAWN, { recursive: true });
       const outside: string[] = [];

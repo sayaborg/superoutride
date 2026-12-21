@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { mkdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { atomicWrite } from '../../course/authoring-io.js';
+import { atomicWrite, namedOption, numberOption } from '../../course/authoring-io.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { hillsAlong } from '../out-run-hardware/hills.js';
 import { OUTRUN_CONVERSION } from './outrun-course.js';
@@ -14,15 +14,13 @@ import { assemblePrograms, assembleSound, OUTRUN_ROMS } from './outrun-rom.js';
 import { readClock, readTopKmh, type Stage } from './outrun-road.js';
 import { pathOffset, pathTurn, takenAt, type HeightTable } from '../out-run-hardware/road-tables.js';
 import {
-  dumpDirectory,
-  namedOption,
-  numberOption,
   ORIGINALS_DIRECTORY,
   readSource,
   zipOptions,
   type RoadDataOptions,
   type RoadDataCommands,
   command,
+  dumpOutput,
 } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { round1 } from '../shared/conversion.js';
@@ -45,7 +43,7 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
       const { zips, programs } = await readPrograms(options);
       const dump = outrunDump(programs);
       const { stageLength: length, stages } = dump;
-      const out = options.get('--out') ?? dumpDirectory(OUTRUN_ROMS);
+      const out = await dumpOutput(options, OUTRUN_ROMS);
       await atomicWrite(path.join(out, 'outrun.json'), JSON.stringify(dump) + '\n');
       // Each stage's counts, and its path's heading over the stage and over each curve segment.
       const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 100) / 100;
@@ -107,14 +105,14 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
     async function* (options) {
       // The road's top row along each stage by the original's rule, from the dump, at a quarter position's spacing;
       // the holds counted at `--kmh` (default the top speed, `readTopKmh`).
-      const out = options.get('--out') ?? dumpDirectory(OUTRUN_ROMS);
+      const out = await dumpOutput(options, OUTRUN_ROMS);
       const dump = JSON.parse(await readFile(path.join(out, 'outrun.json'), 'utf8')) as {
         stageLength: number;
         stages: Stage[];
         heightTables: Record<string, HeightTable>;
       };
       const { programs } = await readPrograms(options);
-      const kmh = numberOption(options, '--kmh', { whole: true, least: 1 }, readTopKmh(programs));
+      const kmh = numberOption(options, '--kmh', { whole: true, min: 1 }, readTopKmh(programs));
       const clock = readClock(programs);
       const tables = new Map(Object.entries(dump.heightTables).map(([n, table]) => [Number(n), table]));
       const positions = Array.from({ length: dump.stageLength * 4 }, (_, i) => i / 4);

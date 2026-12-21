@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
-import { command, dumpDirectory, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';
 import { finalLap2Dump } from './final-lap-2-dump.js';
@@ -18,7 +18,7 @@ export const FINAL_LAP_2_COMMANDS: RoadDataCommands = Object.freeze({
       // FINAL LAP 2's zip read; every table its courses take to the dump.
       const { zips, set } = await readSource(FINAL_LAP_2_ROMS, options);
       const dump = finalLap2Dump(set);
-      const out = options.get('--out') ?? dumpDirectory(FINAL_LAP_2_ROMS);
+      const out = await dumpOutput(options, FINAL_LAP_2_ROMS);
       await atomicWrite(path.join(out, 'final-lap-2.json'), JSON.stringify(dump) + '\n');
       yield {
         ok: true,

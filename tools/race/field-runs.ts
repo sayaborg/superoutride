@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { options, reportError } from '../course/authoring-io.js';
+import { numberOption, options, reportError, valueOptions } from '../course/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readDeliveredContent } from '../course/read-content.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
@@ -14,8 +14,6 @@ import type { FieldRunJob, runField } from './field-run.js';
  * on a worker. It prints one JSON result: each course's run, and the courses whose race threw or whose vehicles' state
  * held a number not finite, and exits 1 when there are any. It reads the build's delivered content (`npm run build`).
  */
-const USAGE =
-  'Usage: npm run field-runs -- [--course ID] [--vehicle ID] [--rivals N] [--traffic ON|OFF] [--seconds S] [--seed N]';
 /** Courses run at once: each holds a whole race and its scene. */
 const WORKERS = 3;
 
@@ -32,23 +30,12 @@ const run = (job: FieldRunJob) =>
   });
 
 try {
-  const opts = options(process.argv.slice(2), [
-    '--course',
-    '--vehicle',
-    '--rivals',
-    '--traffic',
-    '--seconds',
-    '--seed',
-  ]);
-  const whole = (name: string, fallback: number, least: number) => {
-    const value = Number(opts.get(name) ?? fallback);
-    requireInput(
-      Number.isInteger(value) && value >= least,
-      `/arguments/${name}`,
-      `${name} is a whole number, ${USAGE}`,
-    );
-    return value;
-  };
+  const opts = options(
+    process.argv.slice(2),
+    valueOptions(['--course', '--vehicle', '--rivals', '--traffic', '--seconds', '--seed']),
+  );
+  const whole = (name: string, fallback: number, min: number) =>
+    numberOption(opts, name, { min, whole: true }, fallback);
   const index = await loadCourseIndex(await readDeliveredContent());
   const courses = opts.has('--course') ? [opts.get('--course')!] : index.map((c) => c.id);
   for (const id of courses)

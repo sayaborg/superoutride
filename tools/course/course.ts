@@ -16,7 +16,9 @@ import { writeCourseReport } from './course-report.js';
 import {
   options,
   loadCourse,
-  finite,
+  numberOption,
+  numberText,
+  valueOptions,
   atomicWrite,
   reportError,
   jsonFile,
@@ -91,18 +93,16 @@ try {
   else if (CLEANING.includes(verb!)) await cleaningVerb(file);
   else if (verb === FINDINGS) {
     // Findings never fail the command: they are printed, by kind, and the exit code is 0.
-    const opts = options(args, ['--step', '--tolerance', '--color-tolerance']);
-    const number = (flag: string, otherwise: number, min = 0) =>
-      opts.has(flag) ? finite(Number(opts.get(flag)), `/${flag.slice(2)}`, min) : otherwise;
+    const opts = options(args, valueOptions(['--step', '--tolerance', '--color-tolerance']));
     const findings = courseFindings((await jsonFile(file)).value as Json, {
-      step: number('--step', 0.001, 1e-9),
-      tolerance: number('--tolerance', 0.1),
-      colorTolerance: number('--color-tolerance', 1),
+      step: numberOption(opts, '--step', { min: 1e-9 }, 0.001),
+      tolerance: numberOption(opts, '--tolerance', { min: 0 }, 0.1),
+      colorTolerance: numberOption(opts, '--color-tolerance', { min: 0 }, 1),
     });
     console.log(JSON.stringify({ ok: true, counts: countFindings(findings), findings }));
   } else if (verb === 'structure') {
     // The form of the document as saved, compiled or not: read alone, without the content.
-    const opts = options(args, ['--section']);
+    const opts = options(args, valueOptions(['--section']));
     const structure = readCourseStructure((await jsonFile(file)).value);
     const sections = opts.has('--section')
       ? structure.sections.filter((section) => section.id === opts.get('--section'))
@@ -132,9 +132,9 @@ async function editVerb(file: string) {
     taper: ['--element', '--start', '--end', '--width'],
     'remove-width': ['--element'],
   }[verb!]!;
-  const opts = options(args, [...flags, '--out']);
+  const opts = options(args, valueOptions([...flags, '--out']));
   const document = (await jsonFile(file)).value as Json;
-  const number = (flag: string) => finite(Number(opts.get(flag)), `/${flag.slice(2)}`);
+  const number = (flag: string) => numberOption(opts, flag);
   let result: CourseEditResult;
   if (verb === 'set') {
     requireInput(opts.has('--values'), '/values', 'Name the values: /pointer=number,...');
@@ -146,7 +146,7 @@ async function editVerb(file: string) {
         .map((pair) => {
           const at = pair.lastIndexOf('=');
           requireInput(at > 0, '/values', `Expected /pointer=number: ${pair}`);
-          return { pointer: pair.slice(0, at), value: finite(Number(pair.slice(at + 1)), '/values') };
+          return { pointer: pair.slice(0, at), value: numberText(pair.slice(at + 1), '/arguments/--values') };
         }),
     );
   } else if (verb === 'move') {
@@ -213,7 +213,7 @@ async function formVerb(file: string) {
     bind: ['--lateral', '--boundary', '--lane', '--side'],
     unbind: ['--lateral'],
   }[verb!]!;
-  const opts = options(args, [...flags, '--out']);
+  const opts = options(args, valueOptions([...flags, '--out']));
   const document = (await jsonFile(file)).value as Json;
   const lateral = opts.get('--lateral') ?? '';
   const [element, field] = [lateral.slice(0, lateral.lastIndexOf('/')), lateral.slice(lateral.lastIndexOf('/') + 1)];
@@ -224,7 +224,7 @@ async function formVerb(file: string) {
         ? combineCourseElements(
             document,
             (opts.get('--elements') ?? '').split(','),
-            opts.has('--tolerance') ? finite(Number(opts.get('--tolerance')), '/tolerance', 0) : 0,
+            numberOption(opts, '--tolerance', { min: 0 }, 0),
           )
         : verb === 'bind'
           ? bindCourseLateral(
@@ -248,7 +248,7 @@ async function formVerb(file: string) {
  */
 async function cleaningVerb(file: string) {
   const own = { round: ['--step', '--values'], merge: ['--color-tolerance'], same: [] }[verb!] ?? ['--tolerance'];
-  const opts = options(args, [...own, '--section', '--elements', '--kinds', '--apply', '--out']);
+  const opts = options(args, valueOptions([...own, '--section', '--elements', '--kinds', '--apply', '--out']));
   const document = (await jsonFile(file)).value as Json;
   const list = (flag: string) => (opts.has(flag) ? opts.get(flag)!.split(',') : undefined);
   const scope: CleaningScope = {
@@ -260,8 +260,7 @@ async function cleaningVerb(file: string) {
     console.log(JSON.stringify({ ok: true, ...sameValueGroups(document) }));
     return;
   }
-  const tolerance = (flag: string, otherwise: number) =>
-    opts.has(flag) ? finite(Number(opts.get(flag)), `/${flag.slice(2)}`, 0) : otherwise;
+  const tolerance = (flag: string, otherwise: number) => numberOption(opts, flag, { min: 0 }, otherwise);
   let candidates;
   if (verb === 'join') candidates = joinCandidates(document, { tolerance: tolerance('--tolerance', 0.1), scope });
   else if (verb === 'merge')
@@ -273,7 +272,7 @@ async function cleaningVerb(file: string) {
       '/values',
       `Values are ${ROUNDED_VALUES.join(', ')}`,
     );
-    candidates = roundCandidates(document, { step: finite(Number(opts.get('--step')), '/step', 1e-9), values, scope });
+    candidates = roundCandidates(document, { step: numberOption(opts, '--step', { min: 1e-9 }), values, scope });
   } else candidates = unneededKnotCandidates(document, { tolerance: tolerance('--tolerance', 0), scope });
   if (!opts.has('--apply')) {
     console.log(JSON.stringify({ ok: true, candidates }));
@@ -307,7 +306,7 @@ async function compiledCourseVerb(file: string) {
       : verb === 'report'
         ? ['--images', '--section', '--out', '--step']
         : ['--images', '--section', '--s', '--l', '--vehicle', '--out', '--start', '--end', '--step'];
-  const opts = options(args, flags),
+  const opts = options(args, valueOptions(flags)),
     { course, content } = await loadCourse(file, opts.get('--images'));
   const result: {
     ok: boolean;
@@ -350,14 +349,14 @@ async function compiledCourseVerb(file: string) {
         '/sequence',
         'Specify start/end/step together, separately from s',
       );
-      const start = finite(Number(opts.get('--start')), '/start', 0, section.coordinates.domain.end),
-        end = finite(Number(opts.get('--end')), '/end', start, section.coordinates.domain.end),
-        step = finite(Number(opts.get('--step')), '/step', 0.01);
+      const start = numberOption(opts, '--start', { min: 0, max: section.coordinates.domain.end }),
+        end = numberOption(opts, '--end', { min: start, max: section.coordinates.domain.end }),
+        step = numberOption(opts, '--step', { min: 0.01 });
       const count = Math.floor((end - start) / step + 1e-10) + 1;
       requireInput(count <= 240, '/sequence', 'At most 240 frames per command');
       stations = Array.from({ length: count }, (_, i) => start + i * step);
-    } else stations = [finite(Number(opts.get('--s') ?? 45), '/s', 0, section.coordinates.domain.end)];
-    const l = finite(Number(opts.get('--l') ?? 0), '/l', -1000, 1000);
+    } else stations = [numberOption(opts, '--s', { min: 0, max: section.coordinates.domain.end }, 45)];
+    const l = numberOption(opts, '--l', { min: -1000, max: 1000 }, 0);
     requireInput(
       !opts.has('--vehicle') ||
         content.definitions.vehicles.some((e) => e.compiledVehicle.id === opts.get('--vehicle')),
@@ -392,7 +391,7 @@ async function compiledCourseVerb(file: string) {
       course,
       section,
       await outsideOriginals(opts.get('--out') ?? 'course-report'),
-      Number(opts.get('--step') ?? 10),
+      numberOption(opts, '--step', { min: 0.01, max: 100000 }, 10),
     );
   }
   console.log(JSON.stringify(result));

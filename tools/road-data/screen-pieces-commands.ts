@@ -10,7 +10,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite } from '../course/authoring-io.js';
+import { atomicWrite, namedOption, outsideOriginals } from '../course/authoring-io.js';
 import { positionMetres, type ProgramClock } from './out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from './enduro-racer/enduro-racer-rom.js';
 import { positionMetres as enduroRacerPositionMetres, readStages } from './enduro-racer/enduro-racer-road.js';
@@ -29,14 +29,7 @@ import {
   outrunCourseTables,
 } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
-import {
-  command,
-  namedOption,
-  readSource,
-  zipOptions,
-  type RoadDataCommands,
-  type RoadDataOptions,
-} from './road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
 import { cellPositionsOf, closedCellPositions, type PieceFrames } from './shared/screen-frames.js';
 import { outrunFrames } from './out-run-hardware/screen-frames.js';
 import { climbBeneath, climbsAlong, tableRuns, type Climb } from './out-run-hardware/hills.js';
@@ -474,7 +467,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
       const starts = options.has('--starts');
       // With `--trace`, each piece solved leaves its traces in the directory, under its original's and its own name.
-      const traceDirectory = options.get('--trace');
+      const traceDirectory = options.has('--trace') ? await outsideOriginals(options.get('--trace')!) : undefined;
       const take = (
         original: string,
         head: Omit<KeptPiece, keyof WrittenPiece>,

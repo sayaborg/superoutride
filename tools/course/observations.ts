@@ -27,7 +27,7 @@ export interface CourseObservations {
   measurements: unknown[];
 }
 
-import { finite } from './authoring-io.js';
+import { number } from './authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 
 /** Source-neutral offline observations; compiler/runtime never estimate these values. */
@@ -62,14 +62,14 @@ export function readObservations(value: unknown): CourseObservations {
   let previous = -1,
     previousTime = -1;
   for (const [i, s] of input.samples.entries()) {
-    finite(s.s, `/samples/${i}/s`, 0, 100000);
+    number(s.s, `/samples/${i}/s`, { min: 0, max: 100000 });
     check(s.s > previous, `/samples/${i}/s`, 'Station samples must strictly increase');
     previous = s.s;
-    for (const k of ['curvaturePerMeter', 'grade'] as const) finite(s[k], `/samples/${i}/${k}`);
-    finite(s.roadWidthMeters, `/samples/${i}/roadWidthMeters`, 0.1, 2000);
-    if (s.heightMeters !== null) finite(s.heightMeters, `/samples/${i}/heightMeters`, -10000, 10000);
+    for (const k of ['curvaturePerMeter', 'grade'] as const) number(s[k], `/samples/${i}/${k}`);
+    number(s.roadWidthMeters, `/samples/${i}/roadWidthMeters`, { min: 0.1, max: 2000 });
+    if (s.heightMeters !== null) number(s.heightMeters, `/samples/${i}/heightMeters`, { min: -10000, max: 10000 });
     if (s.timeSeconds !== null) {
-      finite(s.timeSeconds, `/samples/${i}/timeSeconds`, 0);
+      number(s.timeSeconds, `/samples/${i}/timeSeconds`, { min: 0 });
       check(s.timeSeconds > previousTime, `/samples/${i}/timeSeconds`, 'Frame times must strictly increase');
       previousTime = s.timeSeconds;
     }
@@ -79,7 +79,7 @@ export function readObservations(value: unknown): CourseObservations {
     '/samples',
     'Observations span a positive distance from station zero',
   );
-  const station = (s: unknown, p: string) => finite(s, p, 0, previous);
+  const station = (s: unknown, p: string) => number(s, p, { min: 0, max: previous });
   for (const key of ['spriteRows', 'environments', 'checkpoints', 'remasterDeviations', 'measurements'] as const)
     check(Array.isArray(input[key]), `/${key}`, 'Expected an explicit array');
   for (const [i, row] of input.spriteRows.entries()) {
@@ -87,9 +87,9 @@ export function readObservations(value: unknown): CourseObservations {
     station(row.startS, p + '/startS');
     station(row.endS, p + '/endS');
     check(row.endS > row.startS, p, 'Observed sprite row needs positive length');
-    finite(row.spacingMeters, p + '/spacingMeters', 0.1, 100000);
-    finite(row.offsetMeters, p + '/offsetMeters', 0, 1000);
-    finite(row.groundOffsetMeters, p + '/groundOffsetMeters', -10000, 10000);
+    number(row.spacingMeters, p + '/spacingMeters', { min: 0.1, max: 100000 });
+    number(row.offsetMeters, p + '/offsetMeters', { min: 0, max: 1000 });
+    number(row.groundOffsetMeters, p + '/groundOffsetMeters', { min: -10000, max: 10000 });
     check(
       ['left', 'right'].includes(row.side) && typeof row.kind === 'string' && row.kind.trim(),
       p,

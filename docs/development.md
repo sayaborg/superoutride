@@ -107,6 +107,14 @@ only checks of delivered results (startup smoke, driving scenarios, delivered-pr
 verification) read `dist/delivery` through `tools/course/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
+Every tool reads its arguments one way, through [`authoring-io`](../tools/course/authoring-io.ts) (`options`,
+`numberOption`, `namedOption`, `number`, `outsideOriginals`): an option the command does not take, one given twice and a value missing
+are refused naming the argument; a number, an option's or a request's, is decimal (never `NaN`, `Infinity` or hex),
+finite and in the range its use names (whole where it counts); and an output (the course command's edited document,
+frames and report, `measure`'s observations and trace, a road data dump or trace) never lies in `content/originals/`,
+the originals' place, checked as the file system resolves the path, its symbolic links followed. Each is checked before
+the tool writes anything, so a refused argument changes nothing and the diagnostic names why.
+
 The build and the command-line tools end an expected content or input error by printing its diagnostics as JSON alone
 and exiting with code 1; only an internal fault prints a stack.
 
@@ -144,10 +152,7 @@ the content, so a document that does not compile still shows; `--section` keeps 
 `--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits `add-lane` (`--section`,
 `--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`), `move-lane`
 (`--element`, `--step` −1 or 1), `center-lane` (`--section`, `--lane`) and `taper` (`--element`, `--start`, `--end`,
-`--width`) print the changed values, and with `--out` write the edited document in the saved layout. No `--out` of
-the course command (an edit's document, `render`'s frames, `report`'s directory) lies in `content/originals/`, the
-originals' place: the path is checked as the file system resolves it, its symbolic links followed, and such a path is
-refused before anything is written.
+`--width`) print the changed values, and with `--out` write the edited document in the saved layout.
 `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`), `bind`
 (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind` (`--lateral`) make
 the [operations that change form](content-and-gameplay.md#course-authoring-operations), printing the shift with the
@@ -1084,10 +1089,10 @@ by the one CRC-32), a set from its zips (`RomSet`), each original's programs and
 ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`); it reaches no Node module, so a browser page runs it
 too, as the dependency check holds. The commands alone read the zips' files (`readSource`). Each command
 declares the options it takes, flags and options taking a value, and refuses, naming it, an option it does not take, one
-given twice, an option's missing value and any other argument. A number is admitted only in its domain
-(`numberOption`: finite, whole where it counts, within its range), and an option naming what a command checks or
-writes (a table, a stage, a piece) only where it names at least one (`namedOption`, which names what it could): no check
-passes on nothing. A check counts what it ran and of how many (`of`), so a part is told from the whole. A run that
+given twice, an option's missing value and any other argument. As every tool's, its arguments are read
+[one way](#typescript-tools): a number only in its domain (`numberOption`), and an option naming what a command checks or writes
+(a table, a stage, a piece) only where it names at least one (`namedOption`, which names what it could): no check passes
+on nothing. A check counts what it ran and of how many (`of`), so a part is told from the whole. A run that
 cannot go on (a height table's hold not counted down at a speed, its gains repeating every `PHASE_SPEED` ticks) is
 refused, never left to run without end. It prints its results, one line of JSON each, or its
 diagnostics; a result whose `ok` is false or a diagnostic ends it with a failure. What it reads fails by kind
