@@ -3,7 +3,7 @@ import { contentDigest } from '../../src/core/content-digest.js';
 import { AUTHORED_DIRECTORY, CONTENT_PATH, type AuthoredIndex } from '../authoring/authored-index.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
-import { openPublishedStore } from './published-store.js';
+import { openPublishedStore } from '../authoring/published-store.js';
 import type { DeliveredFile } from '../authoring/compile-content.js';
 import type {
   CompileRequest,
@@ -27,7 +27,7 @@ import {
   type WorkingState,
   type WriteResult,
 } from './working-state.js';
-import { readChangeArchive, writeChangeArchiveInTasks, type ArchivedChange } from './change-archive.js';
+import { readChangeArchive, writeChangeArchiveInTasks, type ArchivedChange } from '../authoring/change-archive.js';
 import { element, labelled } from './dom.js';
 import { imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 

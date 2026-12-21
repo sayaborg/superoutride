@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs';
-import { applyContentChanges, createNodeContentStore } from './node-content-store.js';
-import { reportError } from '../course/authoring-io.js';
+import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
+import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { spriteImportChanges, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
 

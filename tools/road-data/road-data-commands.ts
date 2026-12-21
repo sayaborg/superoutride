@@ -6,13 +6,13 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { ORIGINALS_ROOT } from '../build/originals.js';
+import { ORIGINALS_ROOT } from '../node/originals.js';
 import { inputError } from '../authoring/authoring-error.js';
-import { outsideOriginals, type OptionKinds } from '../course/authoring-io.js';
+import { outsideOriginals, type OptionKinds } from '../node/authoring-io.js';
 import { RomSet, type RomSource } from './shared/rom-set.js';
 import { readZip } from './shared/zip.js';
 
-/** A command's options as given, by name ([`options`](../course/authoring-io.ts)): a flag's value is `yes`. */
+/** A command's options as given, by name ([`options`](../node/authoring-io.ts)): a flag's value is `yes`. */
 export type RoadDataOptions = ReadonlyMap<string, string>;
 /**
  * A command: the options it takes and what it does, its results one JSON line each; a result whose `ok` is false fails

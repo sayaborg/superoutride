@@ -10,7 +10,7 @@ import {
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { readZip, writeZip, zipCrcsInTasks, type ZipEntry } from './zip.js';
-import { CONTENT_PATH } from '../authoring/authored-index.js';
+import { CONTENT_PATH } from './authored-index.js';
 
 /**
  * The workbench's archive of changes: each changed or added file at its `content/` path, and `workbench-changes.json`

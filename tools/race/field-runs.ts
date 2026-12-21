@@ -1,8 +1,8 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { numberOption, options, reportError, valueOptions } from '../course/authoring-io.js';
+import { numberOption, options, reportError, valueOptions } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { readDeliveredContent } from '../course/read-content.js';
+import { readDeliveredContent } from '../node/read-content.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import type { FieldRunJob, runField } from './field-run.js';
 

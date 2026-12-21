@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs';
 import { readCourseImage } from '../../src/image/sprite.js';
-import { writeZip, type ZipEntry } from '../browser-shared/zip.js';
+import { writeZip, type ZipEntry } from '../authoring/zip.js';
 import { generationInput } from '../graphics/sprite-generation.js';
 import { readSpriteRecipe } from '../graphics/sprite-import.js';
 import { encodeSpritePng } from '../graphics/sprite-png.js';

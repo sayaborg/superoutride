@@ -2,7 +2,7 @@ import { createVehicleSprites } from '../../src/view/vehicle-sprites.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { createCourseScene } from '../../src/view/course-scene.js';

@@ -12,7 +12,7 @@ import { gridPlaceClear } from '../../../src/course/vehicle-place.js';
 import { GRID_BODIES } from '../../../src/course/run-rules.js';
 import type { SurfaceMaterialCatalog } from '../../../src/course/surface-material.js';
 import { requireLoaded } from '../../../src/content/content-load-error.js';
-import { compileCourseImages } from '../../course/compile-course-images.js';
+import { compileCourseImages } from '../../authoring/compile-course-images.js';
 import { originalFile, type OriginalOutputs } from './conversion.js';
 import { laidFrom, relaidStartGate, ruleGrid, type GridKind } from './grid-rule.js';
 

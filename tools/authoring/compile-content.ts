@@ -61,15 +61,15 @@ import { compileFrontEndSelectionSources, FRONT_END_DIRECTORY } from '../../src/
 import { RECORDING_GROUPS, recordingId } from '../../src/audio/recordings.js';
 import { compileMusicCatalog, compileRecordings, type RecordingSource } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
-import { compileCourseImages } from '../course/compile-course-images.js';
-import { readCourseImages } from '../course/read-course-images.js';
-import { courseFileSha256 } from '../course/course-file-id.js';
+import { compileCourseImages } from './compile-course-images.js';
+import { readCourseImages } from './read-course-images.js';
+import { courseFileSha256 } from './course-file-id.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
-import { procedureSha256 } from '../course/procedure.js';
-import { referenceProcedure } from '../course/reference-run.js';
-import { RACING_LINE_PROCEDURE } from '../course/racing-line.js';
-import { courseReferenceTimesProduct } from '../course/course-reference.js';
+import { procedureSha256 } from './procedure.js';
+import { referenceProcedure } from './reference-run.js';
+import { RACING_LINE_PROCEDURE } from './racing-line.js';
+import { courseReferenceTimesProduct } from './course-reference.js';
 import {
   measuredCourses,
   racingLinePath,
@@ -81,7 +81,7 @@ import {
   referenceTimesPath,
   staleMeasurement,
   type SavedReferenceTimes,
-} from '../course/measured-products.js';
+} from './measured-products.js';
 import type { ContentStore } from './content-store.js';
 import { explosionPath, imagePath, readContentPlaces } from './content-places.js';
 import { createStageRunner, type CompileStage, type CompileStages } from './compile-stages.js';

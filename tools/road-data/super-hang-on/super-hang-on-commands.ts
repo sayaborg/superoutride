@@ -3,7 +3,7 @@
  * result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
-import { atomicWrite } from '../../course/authoring-io.js';
+import { atomicWrite } from '../../node/authoring-io.js';
 import { superHangOnDump } from './super-hang-on-dump.js';
 import { SUPER_HANG_ON_CONVERSION } from './super-hang-on-course.js';
 import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';

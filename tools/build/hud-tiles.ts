@@ -11,8 +11,8 @@ import {
   type TextTilesDocument,
 } from '../../src/image/text-tiles.js';
 import { replaceDocument } from '../authoring/content-store.js';
-import { createNodeContentStore } from './node-content-store.js';
-import { reportError } from '../course/authoring-io.js';
+import { createNodeContentStore } from '../node/node-content-store.js';
+import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { drawHudParts, drawTachometerPalettes, drawTireGaugePalettes } from '../graphics/hud-parts.js';
 import { drawHudPictures, withHudTiles } from '../graphics/hud-pictures.js';

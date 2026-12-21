@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { PNG } from 'pngjs';
-import { applyContentChanges, createNodeContentStore } from '../../tools/build/node-content-store.ts';
+import { applyContentChanges, createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
 

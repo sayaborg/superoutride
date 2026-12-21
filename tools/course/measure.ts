@@ -40,7 +40,15 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
-import { options, jsonFile, number, atomicWrite, reportError, outsideOriginals, valueOptions } from './authoring-io.js';
+import {
+  options,
+  jsonFile,
+  number,
+  atomicWrite,
+  reportError,
+  outsideOriginals,
+  valueOptions,
+} from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readObservations } from './observations.js';
 

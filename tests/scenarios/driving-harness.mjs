@@ -3,7 +3,7 @@ import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js'
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { prepareRun } from '../../src/race/run-preparation.js';

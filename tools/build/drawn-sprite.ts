@@ -1,5 +1,5 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite } from '../course/authoring-io.js';
+import { atomicWrite } from '../node/authoring-io.js';
 import { encodePng, type Raster } from '../graphics/drawn/raster.js';
 import { TEXELS_PER_METRE } from '../graphics/drawn/kit.js';
 import {

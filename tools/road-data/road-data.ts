@@ -4,7 +4,7 @@
  * ends it with 1.
  */
 import { readFileSync } from 'node:fs';
-import { options, reportError } from '../course/authoring-io.js';
+import { options, reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { type RoadDataCommand, type RoadDataCommands } from './road-data-commands.js';
 import { namingSources } from './shared/conversion-errors.js';

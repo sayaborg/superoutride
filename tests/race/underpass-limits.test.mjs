@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
-import { readCourseImages } from '../../tools/course/read-course-images.ts';
-import { compileCourseImages } from '../../tools/course/compile-course-images.ts';
-import { courseFileSha256 } from '../../tools/course/course-file-id.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
+import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';

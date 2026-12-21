@@ -24,7 +24,7 @@ import {
   jsonFile,
   outsideOriginals,
   writeEditedCourse,
-} from './authoring-io.js';
+} from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readCourseStructure } from '../authoring/course-structure.js';
 import {

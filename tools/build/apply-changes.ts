@@ -1,15 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { contentDigest } from '../../src/core/content-digest.js';
-import { readChangeArchive } from '../browser-shared/change-archive.js';
+import { readChangeArchive } from '../authoring/change-archive.js';
 import { imagePath, inOriginalsPlace, readContentPlaces } from '../authoring/content-places.js';
 import { compileContent } from '../authoring/compile-content.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { staleMeasurements } from '../authoring/measure.js';
 import { equalBytes, spriteImportChanges, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
-import { reportError } from '../course/authoring-io.js';
+import { reportError } from '../node/authoring-io.js';
 import { AuthoringError, requireInput } from '../authoring/authoring-error.js';
-import { applyContentChanges, createNodeContentStore } from './node-content-store.js';
+import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
 
 /**
  * Apply an editing page's archive of changes to `content/` ([Development](../../docs/development.md#applying-changes)).

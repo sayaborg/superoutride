@@ -27,7 +27,7 @@ export interface CourseObservations {
   measurements: unknown[];
 }
 
-import { number } from './authoring-io.js';
+import { number } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 
 /** Source-neutral offline observations; compiler/runtime never estimate these values. */

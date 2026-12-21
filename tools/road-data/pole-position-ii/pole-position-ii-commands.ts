@@ -3,7 +3,7 @@
  * one JSON result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
-import { atomicWrite } from '../../course/authoring-io.js';
+import { atomicWrite } from '../../node/authoring-io.js';
 import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';

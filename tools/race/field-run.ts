@@ -4,7 +4,7 @@
  * (`prepareRun`) as the driving scenarios prepare theirs. It reports where the race throws and the first vehicle whose
  * state holds a number that is not finite, and how often the field recovered.
  */
-import { readDeliveredContent } from '../course/read-content.js';
+import { readDeliveredContent } from '../node/read-content.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';

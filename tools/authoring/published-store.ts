@@ -1,7 +1,7 @@
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { namesIn, type ContentStore } from '../authoring/content-store.js';
-import { readAuthoredIndex, type AuthoredIndex } from '../authoring/authored-index.js';
+import { namesIn, type ContentStore } from './content-store.js';
+import { readAuthoredIndex, type AuthoredIndex } from './authored-index.js';
 
 /**
  * The authored files a build published, read over HTTP from `root` (the build's `authored/` directory): `index.json`

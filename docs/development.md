@@ -159,10 +159,10 @@ not replace the strict `tsc` check. Measurement workers and tests consuming type
 Those tests import product source too, so a process has one module identity for compiled course objects.
 Test files remain JavaScript. Authoring tools compile `content/` through the authoring core and never read `dist/`;
 only checks of delivered results (startup smoke, driving scenarios, delivered-product tests and public-site
-verification) read `dist/delivery` through `tools/course/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
+verification) read `dist/delivery` through `tools/node/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
-Every tool reads its arguments one way, through [`authoring-io`](../tools/course/authoring-io.ts) (`options`,
+Every tool reads its arguments one way, through [`authoring-io`](../tools/node/authoring-io.ts) (`options`,
 `numberOption`, `namedOption`, `number`, `outsideOriginals`): an option the command does not take, one given twice and a value missing
 are refused naming the argument; a number, an option's or a request's, is decimal (never `NaN`, `Infinity` or hex),
 finite and in the range its use names (whole where it counts); and an output (the course command's edited document,

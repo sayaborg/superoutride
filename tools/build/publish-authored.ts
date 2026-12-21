@@ -4,8 +4,8 @@ import { promisify } from 'node:util';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { AUTHORED_DIRECTORY, AUTHORED_INDEX_FORMAT, readAuthoredIndex } from '../authoring/authored-index.js';
-import { createNodeContentStore } from './node-content-store.js';
-import { originalsRequested, readOriginals } from './originals.js';
+import { createNodeContentStore } from '../node/node-content-store.js';
+import { originalsRequested, readOriginals } from '../node/originals.js';
 
 /**
  * Publish the build's authored files beside its delivery: every file under `content/` that belongs to the repository

@@ -11,7 +11,7 @@ import { turboOutrunAtSpeed } from './turbo-outrun/turbo-outrun-ticks.js';
 import { SUPER_HANG_ON_ROMS } from './super-hang-on/super-hang-on-rom.js';
 import { superHangOnAtSpeed } from './super-hang-on/super-hang-on-ticks.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
-import { numberOption } from '../course/authoring-io.js';
+import { numberOption } from '../node/authoring-io.js';
 
 /** The speed the ticks run at unless told otherwise, km/h: low, so a tick advances the road a small part of a position. */
 const LOW_KMH = 15;

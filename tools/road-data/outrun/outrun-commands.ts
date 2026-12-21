@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { mkdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { atomicWrite, namedOption, numberOption } from '../../course/authoring-io.js';
+import { atomicWrite, namedOption, numberOption } from '../../node/authoring-io.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { hillsAlong } from '../out-run-hardware/hills.js';
 import { OUTRUN_CONVERSION } from './outrun-course.js';

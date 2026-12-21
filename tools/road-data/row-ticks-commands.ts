@@ -15,7 +15,7 @@ import { Cpu68000 } from './cpu/cpu-68000.js';
 import { instruction, sword, word } from './cpu/program-words.js';
 import { romDiffers } from './shared/conversion-errors.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
-import { numberOption } from '../course/authoring-io.js';
+import { numberOption } from '../node/authoring-io.js';
 import { inputError } from '../authoring/authoring-error.js';
 import { arcRoad } from './jaleco/road-heights.js';
 import { LINE_PIXELS } from './jaleco/road-lines.js';

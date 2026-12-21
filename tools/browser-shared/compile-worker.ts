@@ -1,7 +1,7 @@
 import { compileContent, type ContentCompilation } from '../authoring/compile-content.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { planMeasurement } from '../authoring/measure.js';
-import { MEASUREMENT_STALE, racingLinePath, referenceTimesPath } from '../course/measured-products.js';
+import { MEASUREMENT_STALE, racingLinePath, referenceTimesPath } from '../authoring/measured-products.js';
 import { ENGINE_LOUDNESS_PATH } from '../authoring/engine-loudness.js';
 import { workerStore } from './worker-store.js';
 import { courseReport, courseSection, createCourseFrameRenderer } from '../authoring/course-views.js';

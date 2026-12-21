@@ -1,8 +1,8 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { createRunVehicle, runVehicleSha256, type RunVehicle } from '../../src/content/run-vehicle.js';
-import { procedureSha256 } from '../course/procedure.js';
-import { referenceProcedure, runCourseReference } from '../course/reference-run.js';
-import { RACING_LINE_PROCEDURE } from '../course/racing-line.js';
+import { procedureSha256 } from './procedure.js';
+import { referenceProcedure, runCourseReference } from './reference-run.js';
+import { RACING_LINE_PROCEDURE } from './racing-line.js';
 import { readRacingLines, type RacingLineDocument } from '../../src/content/racing-line.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import {
@@ -19,7 +19,7 @@ import {
   savedReferenceVehicle,
   type SavedReferenceTimes,
   type SavedReferenceVehicle,
-} from '../course/measured-products.js';
+} from './measured-products.js';
 import type { CompiledContent } from './compile-content.js';
 import type { ContentStore } from './content-store.js';
 import {
