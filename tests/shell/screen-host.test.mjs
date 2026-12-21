@@ -81,3 +81,43 @@ test('a screen that thins away gives way by line thinning, never through black',
   assert.ok(thinning.length > 0 && thinning.every((share, i) => i === 0 || share >= thinning[i - 1]));
   assert.equal(shares.at(-1), 1);
 });
+
+test('once a command changes the screen or begins to, the rest of the step reaches no screen', () => {
+  const wallpaper = {};
+  for (const change of ['black', 'thinning', 'wallpaper']) {
+    const frames = steppedFrames();
+    const log = [];
+    let commands = [];
+    const devices = {
+      setRoute() {},
+      menuCommands: () => commands.splice(0),
+      menuSound: (response) => log.push(`sound ${response}`),
+      setBrightness() {},
+      holdFrame() {},
+      setThinning() {},
+    };
+    const host = createScreenHost(events(), events(), devices, screen('blank', log));
+    const next = { ...screen('next', log), wallpaper: change === 'wallpaper' ? wallpaper : null };
+    const menu = {
+      ...screen('menu', log),
+      thinsAway: change === 'thinning',
+      wallpaper: change === 'wallpaper' ? wallpaper : null,
+      command(command) {
+        log.push(`command ${command} menu`);
+        if (command === 'confirm') host.show(next);
+        return 'confirm';
+      },
+    };
+    host.cut(menu);
+    commands = ['confirm', 'back'];
+    log.length = 0;
+    frames(1);
+    assert.deepEqual(
+      log.filter((entry) => !entry.startsWith('render')),
+      change === 'black'
+        ? ['command confirm menu', 'sound confirm']
+        : ['command confirm menu', 'leave menu', 'sound confirm'],
+      change,
+    );
+  }
+});

@@ -67,7 +67,9 @@ export const TRANSITION_STEPS = 8;
  * no transition runs and the current screen is live or drives a vehicle; each fixed step reads it again. It alone watches document visibility and page hiding, and reloads a page
  * restored from the back/forward cache. A change from a screen that thins away goes instead by line thinning over
  * `THINNING_STEPS` fixed steps: the next screen is current at once and drawn on a growing share of lines, the frame
- * the screen showed last on the rest; meanwhile too no screen advances and menu commands are dropped.
+ * the screen showed last on the rest; meanwhile too no screen advances and menu commands are dropped. A fixed step
+ * delivers its menu commands, then its tick, to the screen current at its start, and none of what remains once a
+ * command has changed the screen or begun to: a screen left or being left receives nothing more.
  */
 export function createScreenHost(
   target: Window,
@@ -103,12 +105,17 @@ export function createScreenHost(
         update();
         return;
       }
-      // The one place a menu command's sound is decided: from what the screen says the command did.
+      // The step belongs to the screen current at its start, and ends for it once it changes or begins to change: what
+      // remains of the step reaches no screen. The one place a menu command's sound is decided: from what the screen
+      // says the command did.
+      const owner = screen;
+      const owns = () => screen === owner && steady();
       for (const command of commands) {
-        const response = screen.command(command);
+        if (!owns()) break;
+        const response = owner.command(command);
         if (response) devices.menuSound(response);
       }
-      const held = screen.tick();
+      const held = owns() ? owner.tick() : null;
       if (held) devices.menuSound(held);
       update();
     },
