@@ -7,19 +7,10 @@
   <body>
     <p>Opening the current build's workbench…</p>
     <script type="module">
-      // The one workbench address: open the workbench of the build version.txt names, as the game finds its build.
-      // Local development has no version.txt and opens the local build.
-      let page = './dist/tools/workbench/workbench.html';
-      try {
-        const response = await fetch(`./version.txt?t=${Date.now()}`, { cache: 'no-store' });
-        if (response.ok) {
-          const version = (await response.text()).trim();
-          if (/^[0-9a-f]{40}$/.test(version)) page = `./build/${version}/tools/workbench/workbench.html`;
-        }
-      } catch {
-        // Keep the local build.
-      }
-      location.replace(new URL(page + location.search + location.hash, location.href));
+      // The one workbench address: open the workbench of the build this site serves (build-entry.js).
+      import { buildUrl } from './build-entry.js';
+      const page = await buildUrl('tools/workbench/workbench.html');
+      if (page) location.replace(page.href + location.search + location.hash);
     </script>
   </body>
 </html>

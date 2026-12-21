@@ -141,6 +141,7 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     const courseEditorPage: URL = new URL(`build/${sha}/tools/course-editor/course-editor.html`, root);
     const courseViewerPage: URL = new URL(`build/${sha}/tools/course-viewer/course-viewer.html`, root);
     for (const url of [
+      new URL('build-entry.js', root),
       new URL('workbench.html', root),
       workbenchPage,
       new URL('workbench.js', workbenchPage),
