@@ -10,14 +10,27 @@ import type { RomSet, RomSource } from './shared/rom-set.js';
 import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
 import { originalFile, OriginalOutputs, type Conversion } from './shared/conversion.js';
 import { takeFootShadows } from './shared/foot-shadows.js';
+import { clearGrids } from './shared/clear-grids.js';
+import { compileSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
+import { authoredDocumentSource } from '../../src/content/document-catalog.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
  * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`).
  */
-export function raise(conversion: Conversion, set: RomSet) {
+/** The authored surface materials, which the courses' grids are read on (`clearGrids`). */
+async function authoredMaterials() {
+  const path = 'content/materials/surface.json';
+  const source = await authoredDocumentSource('surface', path, JSON.parse(await readFile(path, 'utf8')));
+  return requireLoaded(compileSurfaceMaterials([source]));
+}
+
+export async function raise(conversion: Conversion, set: RomSet) {
   const { outputs, report } = conversion(set);
-  return { outputs, report: { ...report, footShadows: takeFootShadows(outputs) } };
+  const footShadows = takeFootShadows(outputs);
+  await clearGrids(outputs, await authoredMaterials());
+  return { outputs, report: { ...report, footShadows } };
 }
 
 /**
@@ -145,7 +158,7 @@ export const conversionCommand = (conversion: Conversion, source: RomSource): Ro
     async function* (given) {
       const check = given.has('--check');
       const { zips, set } = await readSource(source, given);
-      const { outputs, report } = raise(conversion, set);
+      const { outputs, report } = await raise(conversion, set);
       const settled = await settleOutputs(outputs);
       const diagnostics = check ? outputsDiagnostics(settled) : [];
       if (diagnostics.length) throw Object.assign(new Error('The conversion differs'), { diagnostics });

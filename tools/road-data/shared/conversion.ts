@@ -71,6 +71,17 @@ export class OriginalOutputs {
     return place;
   }
 
+  /**
+   * A course document the conversion wrote, written again where a later step changes it (its grids, `clearGrids`):
+   * `document` takes the place of the one added under its id.
+   */
+  reviseCourse(id: string, document: CourseDocument) {
+    const place = `courses/${id}.course.json`;
+    this.revise(place, saved(document, originalFile(place)));
+    const k = this.#courses.findIndex((course) => course.name === id);
+    this.#courses[k] = { ...this.#courses[k]!, document };
+  }
+
   /** The course documents, in the order they were added. */
   get courses(): readonly SkyGroundCourse[] {
     return this.#courses;

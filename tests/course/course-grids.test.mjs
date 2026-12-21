@@ -22,3 +22,32 @@ test('every course has a car grid and a bike grid, each with a run of competitor
     }
   assert.ok(courses > 2);
 });
+
+test("every course's grid places are clear: each grid body on the road, nothing fixed in its column ahead", async () => {
+  const { readDeliveredContent } = await import('../../tools/course/read-content.ts');
+  const { loadCourseIndex } = await import('../../src/content/course-index.js');
+  const { loadDeliveredCourse } = await import('../../src/content/load-delivered-course.js');
+  const { loadSurfaceMaterials } = await import('../../src/content/surface-material-catalog.js');
+  const { courseStartGrid } = await import('../../src/course/compiler/course-rules.js');
+  const { gridPlaceClear } = await import('../../src/course/grid-clearance.js');
+  const { GRID_BODIES } = await import('../../src/course/run-rules.js');
+  const content = await readDeliveredContent();
+  const materials = await loadSurfaceMaterials(content);
+  const blocked = [];
+  for (const { id } of await loadCourseIndex(content)) {
+    const { gates } = await loadDeliveredCourse(content, id, materials);
+    for (const [kind, bikes] of [
+      ['car', false],
+      ['bike', true],
+    ])
+      for (const [k, slot] of courseStartGrid(gates, bikes).entries())
+        if (!gridPlaceClear(gates.start, slot.at.s, slot.l, GRID_BODIES[kind])) blocked.push(`${id} ${kind} ${k}`);
+  }
+  assert.deepEqual(blocked, []);
+});
+
+test('a grid keeps clear as far as a driver steers from rest', async () => {
+  const { GRID_CLEAR_AHEAD } = await import('../../src/course/run-rules.js');
+  const { steeringPathReach } = await import('../../src/race/planned-driver.js');
+  assert.equal(GRID_CLEAR_AHEAD, steeringPathReach(0));
+});
