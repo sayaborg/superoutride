@@ -20,7 +20,7 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
   palettes: {original: {colors: [RGB555 integers]},
              alternate: {colors: [RGB555 integers]}},
   indices: [row-major indices],
-  extend?: {left?: N, right?: N},
+  extend?: {left?: N, right?: N, up?: N},
   lies?: true,
   terrain?: true
 }
@@ -41,10 +41,12 @@ before drawing.
 
 An image carries no shadow: every image that stands casts the board shadow the game makes from its picture
 ([Board shadows](architecture.md#board-shadows)).
-`extend` is optional: it makes the image continue sideways (K, 2026-12-20). On each side it names, `left`, `right` or
-both, its outermost columns there, as many texels as it names (1 to `W`), repeat outward within its plane to the
-frame's edge, whether or not its own columns lie on the frame ([Architecture](architecture.md#sprites-and-painter));
-an image without it is drawn once. A band beyond a picture is its picture continuing by the band's columns (a board
+`extend` is optional: it makes the image continue sideways and up (K, 2026-12-20, 2026-12-21). On each side it names,
+`left`, `right` or `up`, its outermost columns there (`left`, `right`, 1 to `W` texels) or its top rows (`up`, 1 to `H`
+texels), as many as it names, repeat outward within its plane to the frame's edge, whether or not its own columns or
+rows lie on the frame ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. Where
+it names a side and `up`, the corner beyond both repeats its outermost columns of its top rows. A lying image does not
+continue up (`invalid_value`). A band beyond a picture is its picture continuing by the band's columns (a board
 repeating whole names its width). The continuation is for looks alone: a solid image's body lies within its own
 columns ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
 `lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it

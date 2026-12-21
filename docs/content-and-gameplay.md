@@ -329,6 +329,9 @@ a piece carrying both payloads counts once. Limits reject rather than truncate.
 
 ### Walls
 
+Being removed (K, 2026-12-21, [Stage WC](NEXT.md#stage-wc--no-walls-no-ceilings-the-ground-and-boards-alone)): no new
+course uses it; a course draws its ground and boards alone, and its limits stop a car.
+
 Section `walls` is an array (empty when the Section has none) of `{boundary, start, end, solid, strips}`: a wall along
 the Section Boundary `boundary` from Position `start` to Position `end`. Compilation requires `start < end` and the
 Boundary to
@@ -373,6 +376,9 @@ material-free ground is a hole that a vehicle falls through. A Section with `ope
 format declared, is refused when read (`invalid_value`).
 
 ### Ceilings
+
+Being removed (K, 2026-12-21, [Stage WC](NEXT.md#stage-wc--no-walls-no-ceilings-the-ground-and-boards-alone)): no new
+course uses it; a course draws its ground and boards alone, and its limits stop a car.
 
 Section `ceilings` is an array (empty when the Section has none) of `{start, end, left, right, height, color}`: a level
 surface `height` metres (positive) above the road, over Positions `start` to `end` and laterals `left` to `right`, each

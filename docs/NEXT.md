@@ -164,6 +164,24 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
   the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 
+## Stage WC — No walls, no ceilings: the ground and boards alone
+
+K (2026-12-21): a Section's `walls` and `ceilings` are features being removed; no new work uses them. The world drawn
+is the ground (Strips) and boards (images at a station, standing across the road), nothing else; what stops a car is
+the course's limits, as a tunnel's walls already are (K, 2026-12-20). This carries out
+[Stage RM](#stage-rm--branch-tsukuba-and-the-walls)'s removal of the walls and drops
+[Stage TW](#stage-tw--tunnels-through-windows)'s ceiling with it. An image may continue `up` as it continues sideways
+([Image assets](image-assets.md#completed-sprite-images)); nothing else is added.
+
+- WC-1, done: `extend` continues `up` too.
+- WC-2: CONTINENTAL CIRCUS MONACO's tunnel laid as boards: each ceiling record a board continuing right and up, each
+  side face a board continuing outward, the inner wall closed.
+- WC-3: TSUKUBA's 12 walls as rows of boards along their Boundaries.
+- WC-4: FINAL LAP 2 JAPAN's underpass's two solid walls as the course's limits over their stretch.
+- WC-5, the cleanup: `walls` and `ceilings` removed from the course format, its compiler, renderer, contacts, editor,
+  viewer and documents; this section and Stage RM's and Stage TW's notes of them with it.
+- WC-6: TOP SPEED's overpasses as one flat face each, as the original draws them.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,

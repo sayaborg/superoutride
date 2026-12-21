@@ -52,12 +52,14 @@ export interface SpriteLevel extends SpriteFrame {
 }
 
 /**
- * How an image continues sideways within its plane to the frame's edge: on each side it names, its outermost columns,
- * as many texels of its full size as it names, repeat outward ([Image assets](../../docs/image-assets.md)).
+ * How an image continues within its plane to the frame's edge: on each side it names, its outermost columns (`left`,
+ * `right`) or rows (`up`), as many texels of its full size as it names, repeat outward ([Image
+ * assets](../../docs/image-assets.md)).
  */
 export interface SpriteExtend {
   readonly left?: number;
   readonly right?: number;
+  readonly up?: number;
 }
 
 /**
@@ -165,9 +167,16 @@ export function readCourseImage(value: unknown): CourseImage {
     document.anchorY === undefined
       ? height - 0.5
       : readNumber(document.anchorY, '/anchorY', { min: -0.5, max: height - 0.5 });
-  const extend = document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend', width) };
+  const continues = document.extend === undefined ? undefined : readExtend(document.extend, '/extend', width, height);
+  const extend = continues === undefined ? {} : { extend: continues };
   if (document.lies !== undefined)
     requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
+  requireAdmission(
+    !(document.lies && continues?.up),
+    'invalid_value',
+    '/extend/up',
+    'A picture lying on the ground has no up to continue to',
+  );
   const lies = document.lies === undefined ? {} : { lies: true as const };
   if (document.terrain !== undefined)
     requireAdmission(document.terrain === true, 'invalid_value', '/terrain', 'terrain must be true when present');
@@ -200,14 +209,20 @@ export function readCourseImage(value: unknown): CourseImage {
   });
 }
 
-/** An image's `extend` of an image `width` texels wide: one or both sides, each a whole number of its columns. */
-function readExtend(value: unknown, path: string, width: number): SpriteExtend {
-  const record = readRecord(value, path, [], ['left', 'right']);
-  const sides = (['left', 'right'] as const).filter((side) => Object.hasOwn(record, side));
-  requireAdmission(sides.length > 0, 'invalid_value', path, 'extend names left, right or both');
+/**
+ * An image's `extend` of an image `width` by `height` texels: one or more sides, each a whole number of its columns
+ * (`left`, `right`) or rows (`up`).
+ */
+function readExtend(value: unknown, path: string, width: number, height: number): SpriteExtend {
+  const record = readRecord(value, path, [], ['left', 'right', 'up']);
+  const sides = (['left', 'right', 'up'] as const).filter((side) => Object.hasOwn(record, side));
+  requireAdmission(sides.length > 0, 'invalid_value', path, 'extend names left, right, up or more of them');
   return Object.freeze(
     Object.fromEntries(
-      sides.map((side) => [side, readNumber(record[side], `${path}/${side}`, { min: 1, max: width, integer: true })]),
+      sides.map((side) => [
+        side,
+        readNumber(record[side], `${path}/${side}`, { min: 1, max: side === 'up' ? height : width, integer: true }),
+      ]),
     ),
   );
 }
@@ -252,11 +267,22 @@ export function extendedColumn(column: number, width: number, extend: SpriteExte
   return width - right + (from - Math.floor(from / right) * right);
 }
 
-/** `extend` as the mirror of its image continues: its sides swapped. */
+/**
+ * The row of a picture that its row `row` (any whole number, above it negative) reads as it continues up by `up` texels
+ * of the size drawn (0 where it does not): its own rows as they are, and above it its top `up` rows repeated; −1 where
+ * it shows nothing.
+ */
+export function extendedRow(row: number, height: number, up: number): number {
+  if (row >= 0) return row < height ? row : -1;
+  return up ? row - Math.floor(row / up) * up : -1;
+}
+
+/** `extend` as the mirror of its image continues: its sides swapped, its top as it is. */
 export const mirroredExtend = (extend: SpriteExtend): SpriteExtend =>
   Object.freeze({
     ...(extend.right !== undefined && { left: extend.right }),
     ...(extend.left !== undefined && { right: extend.left }),
+    ...(extend.up !== undefined && { up: extend.up }),
   });
 
 /**
