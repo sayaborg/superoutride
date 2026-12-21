@@ -23,7 +23,7 @@ import type {
  * The workbench's compiler, off the page's thread: one authoring-core compile per request. Saved measured products are
  * used while current. When they are stale, the preview measurements that are current take their place; when those do
  * not cover every stale product, the content also compiles without measured products, which editing, previews and
- * running without them use. Each compile reuses the stages of the one before whose inputs are unchanged. Queries about
+ * running without them use. Each compile reuses the stages of the one before whose reads are unchanged. Queries about
  * a compiled course are answered from the latest compile that succeeded, with or without measured products.
  */
 const scope = globalThis as unknown as {
