@@ -1982,8 +1982,12 @@ redline.
 
 A drift starts where the plan drifts the corner `entrySeconds` (1 s, at least 4 m) ahead, once the automatic has
 selected the corner's gear and the speed is within `enterOver` (1.08) of the drift speed at that corner's tightest; or
-once the vehicle already slides its way past `startAngle` (12°); never while it slides the other way past it. While it drifts it holds its gear
-(`holdGear`, [Vehicle physics](vehicle-physics.md#wheel-and-powertrain)), and:
+once the vehicle already slides its way past `startAngle` (12°); never while it slides the other way past it.
+
+Each step decides its phase (`DriftPhase`) from the plan ahead and the angle, before any control, and keeps why it last
+started, turned to leaving or ended (`DriftReason`): `grip`; `open`, on the handbrake; `build`, on full throttle until the angle reaches
+`startAngle`; `hold`, holding the asked angle; and `leave`, straightening to grip. The controls read the phase alone.
+While it drifts it holds its gear (`holdGear`, [Vehicle physics](vehicle-physics.md#wheel-and-powertrain)), and:
 
 - It opens with the handbrake, however fast it comes in, for at most `pullSeconds` (0.5 s) until the angle reaches `startAngle`, with the throttle
   open: the braked rear wheels let the rear step out where the drive alone does not spin them loose, and the clutch,
