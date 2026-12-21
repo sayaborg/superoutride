@@ -312,9 +312,13 @@ The changes are the build's **working state**, which every editing page open on 
 its content (its bytes' SHA-256, or deleted) and the revision it was last written at; and the build's record of its
 revision and of each file's content when the state was last saved or opened (**saved**). Both are records of
 `superoutride.working-state` version 1, one per file and one per build, kept in IndexedDB and written on every edit,
-so the state outlives closing the page. A write is one IndexedDB transaction, so pages writing at once take turns; it
-writes only the files it changes, and a failure (no space left, say) keeps nothing of it, tells K and leaves the page as
-it was. A BroadcastChannel tells the build's other pages which paths each write changed, and they read those files
+so the state outlives closing the page. The build's revision is the one number every write is checked against: a write
+is taken only while the state is still at the revision the page made it from, so a write by another page meanwhile, of
+any file (one the edit only read included), refuses it, naming the files written since. The revision never goes back:
+a state discarded or removed keeps its record, empty, at its next revision. A write is one IndexedDB transaction, so
+pages writing at once take turns; it writes only the files it changes, and a failure (no space left, say) keeps nothing
+of it, tells K and leaves the page as it was. Where the records live in the page alone, its writes take the same turns
+and keep the same all or nothing. A BroadcastChannel tells the build's other pages which paths each write changed, and they read those files
 alone. An edit carries, for each file it touches, the revision its content was made from: the revision at which the
 screen read the document it edits (the open JSON, the document a drag began from at the press, or the reading a field's
 shown value was drawn from, which typing does not move on; a field left unchanged is drawn again), or, for a file whose
@@ -327,8 +331,9 @@ numbers) edit through `change`: in
 its turn among the page's edits, the edit is made from the files as they stand then, so a value typed after Tab, a second
 arrow key or a key held down builds on the page's own edit before it without waiting for the screen to be drawn again;
 a file another page has written since the reading refuses it. Any other edit is taken only when every file is still at
-its revision; otherwise nothing is written, the page reads the state again and says "<file> changed in another page;
-edit again" (or "changed in this page since this screen read it" when the page's own last write is the newer one). The header marks the state "(unsaved)" when its content differs from what
+the revision it carries; otherwise nothing is written and the page says "<file> changed in another page; edit again"
+(or "changed in this page since this screen read it" when the page's own last write is the newer one). Either way the
+working state then takes it only at the page's revision, as above; refused there, the page reads the state again. The header marks the state "(unsaved)" when its content differs from what
 was saved. Where IndexedDB cannot open, the state lives in the page alone and the header says so, naming why: no
 IndexedDB, or a page of a newer build that raised the database's version, which an older page cannot open. A stored
 record of another format leaves the page editing nothing until K removes it from the header, which names the records;
@@ -378,10 +383,9 @@ whose every entry is the list or a changed file it names at its `content/` path,
 changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is
 dropped first; then, when the archive was made on another build and a file it changes was changed by this build too, the
 page names the file and asks which version to keep; it never merges. Discard empties the working state after asking.
-Opening an archive, bringing changes and discarding are each one whole write: the same write as an edit's, naming every
-file the state held when K was asked (the files it drops return to the build's own), each expected at the revision it
-was read at; a file any page wrote since, or one it does not name, refuses the whole of it, and the page says so and
-shows the state as it is. Taken, it clears every page's history. The working state is the browser's alone: only archives
+Opening an archive, bringing changes and discarding each replace the whole state in one write, made from the revision
+the page held when K was asked: a write by any page since refuses it, and the page says so and shows the state as it is.
+Taken, it clears every page's history. The working state is the browser's alone: only archives
 enter the repository.
 
 The page of the build the site publishes now (`version.txt`; a local build has none, and a published page whose
@@ -390,9 +394,10 @@ state with changes in the browser offers **Bring them here**, **Save as archive*
 silently; a page of an older build offers nothing. Bring them here replaces this build's state with those changes as
 opening an archive does, but unsaved (no archive holds them), and then removes the other build's state. Save as archive
 downloads it and keeps it. The other build's state is read again when K answers, and removed (by Bring them here or
-Discard) only when none of its pages wrote meanwhile, telling them; otherwise it is kept and K is told. Dismissing the
-prompt keeps it for the next opening. An empty or unreadable working state of another build is removed, an unreadable
-one after asking.
+Discard) only when its records are still those K was asked about, telling its pages; otherwise it is kept and K is
+told. Dismissing the prompt keeps it for the next opening. An unreadable working state of another build is removed
+after asking, on the same condition. A removed state keeps its record, empty, at its next revision, so a write or a
+removal made from what was read before is refused.
 
 The Documents module is the one view of every kind of document. It lists the store's files by directory, marking
 changed files and files with diagnostics, and shows a document's JSON tree (an original's read-only, marked so):

@@ -48,7 +48,8 @@ export interface ReadFile {
  * revision its content was made from (`readAt`): the revision a screen read the document it edits at (the open JSON,
  * the document a drag or a field began from), or for a file whose content it did not read (a chosen file, a new one)
  * the revision it found. Redrawing does not advance it, except past this page's own edits (`follows`), and an edit of a
- * file another page has written since is refused and said.
+ * file written since is refused and said. The working state takes an edit only at the revision the page made it from,
+ * inputs and outputs alike: another page's write meanwhile, of any file, refuses it.
  */
 export interface EditorContext {
   /** The authored files as they stand, published build and changes together; it reads only. */
