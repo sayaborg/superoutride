@@ -102,8 +102,8 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
   rule and the borrowed pictures named in the conversion's own data; TOP SPEED's rejoined courses composed apart from
   its reading; a raise into an empty place compared with the committed files; the research tools apart from the raise.
 - AS-5, vehicles as complete forms and what they derive from: a listing names the mechanics it drives, a police car
-  drives its car's, and a DRIFT SPEC's are a tune of its base's that the build makes complete. What remains is the
-  engine sound's cylinder volume finite and positive.
+  drives its car's, a DRIFT SPEC's are a tune of its base's that the build makes complete, and the engine sound's cylinder
+  volume is finite and positive. What remains is a shape recipe's number admitted by the digits its shape draws.
 
 ## Stage WR — Everything by the one straightened world
 
