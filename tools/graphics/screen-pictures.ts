@@ -1,4 +1,5 @@
 import type { PNG as PngDecoder } from 'pngjs';
+import { requireInput } from '../authoring/authoring-error.js';
 import { admit } from '../../src/core/admission.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { unpackRgba } from '../../src/image/rgb555.js';
@@ -73,7 +74,10 @@ function scaleByArea(source: { width: number; height: number; pixels: Uint32Arra
   return data;
 }
 
-/** Place the source in the picture by the recipe's fit; the picture outside a contained source is transparent. */
+/**
+ * Place the source in the picture by the recipe's fit; the picture outside a contained source is transparent, and a
+ * contained source keeps at least one pixel each way however thin it is.
+ */
 function fitSource(source: { width: number; height: number; pixels: Uint32Array }, recipe: ScreenPictureRecipe) {
   const width = recipe.columns * TILE_PICTURE_TILE_SIZE,
     height = recipe.rows * TILE_PICTURE_TILE_SIZE;
@@ -81,7 +85,10 @@ function fitSource(source: { width: number; height: number; pixels: Uint32Array 
   const [w, h] =
     recipe.fit === 'fill'
       ? [width, height]
-      : [Math.min(width, Math.round(source.width * scale)), Math.min(height, Math.round(source.height * scale))];
+      : [
+          Math.min(width, Math.max(1, Math.round(source.width * scale))),
+          Math.min(height, Math.max(1, Math.round(source.height * scale))),
+        ];
   const scaled = scaleByArea(source, w, h);
   const data = new Float64Array(width * height * 4);
   const left = Math.floor((width - w) / 2),
@@ -207,6 +214,11 @@ export async function drawTilePictures(
   for (const [name, recipe] of [...recipes].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const source = await decodeSpritePng(await store.read(`${directory}/${name}.png`), PNG);
     const document = drawScreenPicture(name, source, recipe);
+    requireInput(
+      document.patterns.some(({ indices }) => indices.some(Boolean)),
+      `content/${directory}/${name}.png`,
+      'The source leaves the picture no opaque pixel',
+    );
     requireLoaded(admit(`content/${directory}/${name}.png`, () => compileTilePicture(document)));
     drawn.set(name, document);
   }

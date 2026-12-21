@@ -24,9 +24,10 @@ const recipe = readVehicleModelRecipe(recipeValue);
  * A small GLB made here: one mesh of `quads` (each four corners, counter-clockwise seen from the side it faces, with
  * an optional normal at every corner) under a node moved `lift` up, textured by `pixels` (RGB rows, u across, v down)
  * over each quad whole; and a wheel node at the model's origin. With `surface` (rows of [roughness, occlusion], each
- * 0–1, as `pixels`), one more texture holds the occlusion in its red and the roughness in its green.
+ * 0–1, as `pixels`), one more texture holds the occlusion in its red and the roughness in its green. `uvAccessor`
+ * replaces fields of the texture coordinates' accessor.
  */
-function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, surface = null }) {
+function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, surface = null, uvAccessor = {} }) {
   const height = pixels.length,
     width = pixels[0].length;
   const png = new PNG({ width, height });
@@ -98,7 +99,7 @@ function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, surface = null }) 
     ],
     accessors: [
       { bufferView: 0, componentType: 5126, count, type: 'VEC3' },
-      { bufferView: 1, componentType: 5126, count, type: 'VEC2' },
+      { bufferView: 1, componentType: 5126, count, type: 'VEC2', ...uvAccessor },
       { bufferView: 2, componentType: 5123, count: indices.length, type: 'SCALAR' },
       ...(normals ? [{ bufferView: 4, componentType: 5126, count, type: 'VEC3' }] : []),
     ],
@@ -269,6 +270,42 @@ test('a surface just behind a nearer one gets a step line on the nearest sizes a
   assert.equal(slotAt(deep.set, 0, -0.49, 0.3, deep.far), body);
   // Size 2 gets no line.
   assert.equal(slotAt(deep.set, 2, -0.05, 0.3, deep.far), body);
+});
+
+test('a GLB whose vertex attributes are not 32-bit floats is refused by name, not read as something else', () => {
+  const quads = [quad(2, 0.5, 1, [-0.5, 0.5], [0, 1])];
+  assert.equal(readGlbModel(glb({ quads }), PNG).primitives.length, 1);
+  for (const uvAccessor of [{ componentType: 5121, normalized: true }, { componentType: 5123 }, { normalized: true }])
+    assert.throws(() => readGlbModel(glb({ quads, uvAccessor }), PNG), {
+      name: 'TypeError',
+      message: 'Expected texture coordinates as 32-bit floats',
+    });
+  assert.throws(() => readGlbModel(glb({ quads, uvAccessor: { type: 'VEC3' } }), PNG), {
+    message: 'Expected texture coordinates as VEC2',
+  });
+});
+
+test('a model recipe admits only what the baker can draw: a main light with a half-way direction, whole hollow cells', async () => {
+  const read = async (name) =>
+    JSON.parse(await readFile(new URL(`../../content/vehicle-picture-sources/${name}.json`, import.meta.url), 'utf8'));
+  const refused = (value, path) =>
+    assert.throws(
+      () => readVehicleModelRecipe(value),
+      (error) => error.path === path,
+    );
+  for (const name of [SET, 'nsr500-1984', 'testarossa']) {
+    const value = await read(name);
+    for (const main of [
+      [0, 0, -1],
+      [0, 0, -0.5],
+    ])
+      refused({ ...value, light: { ...value.light, main } }, '/light/main');
+    readVehicleModelRecipe({ ...value, light: { ...value.light, main: [0.01, 0, -1] } });
+  }
+  for (const cells of [1, 2, 3, 6])
+    readVehicleModelRecipe({ ...recipeValue, hollows: { ...recipeValue.hollows, cells } });
+  for (const cells of [4, 5, 7, 12])
+    refused({ ...recipeValue, hollows: { ...recipeValue.hollows, cells } }, '/hollows/cells');
 });
 
 test('the model recipe refuses a model whose SHA-256 is not its own', async () => {

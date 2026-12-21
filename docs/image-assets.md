@@ -732,10 +732,11 @@ direction, gloss and sky values ([`vehicle-pictures.ts`](../tools/graphics/vehic
 neutrals from dark to light, the dark and the light glass color, and `slots.accent` accents. A paint texel takes the
 body slot whose `bodyKeys` brightness (`0.45 r + 0.35 g + 0.20 b` of its lit color) is nearest; a glass texel takes
 the lightest neutral above a mean of `glass.glint`, the light glass color above 105 and the dark one below; a lamp texel takes
-slot 15; any other texel takes the nearest color among the neutrals and accents of the first palette: a squared step
+slot 15; any other texel takes the nearest color among the neutrals and accents, which every palette shares: a squared step
 of brightness counts a quarter, and chromaticity in proportion to the texel's brightness (600 for a whole step at
 white), so a shaded amber stays amber and a dark texel stays a dark neutral. Every palette of
-the set names the same slots, so a color variant replaces the body colors and keeps the rest. By the contract's lamp
+the set names the same slots, so a color variant replaces the body colors and keeps the rest; a recipe whose palettes
+differ after the body colors is refused. By the contract's lamp
 rule, sizes 1 to 4 turn each lamp's fullest texel into a lamp texel when no texel of that lamp reached half.
 
 GOLF GTI 16V's saved set is the command's output for its recipe: red, white, black and silver. Its front and rear views are fitted to the side view's lamps and bumpers rather than to their roofs, which those views show from a little above; its marks give the rear window, the mirrors, the headlamps, foglamps and indicators, the tail lamps' amber and white sections, their lower red sections as brake lamps, and the number plates as paint; its surface is empty. Its red's two lightest steps are redder than the other sets', its middle neutral lighter, so that its silver wheels read as silver, and its red accent darker, so that a texel mixing paint with black trim stays dark in every color. VFR750R's saved set is a prototype accepted as it stands, rendered from a 3D model of the machine with its rider rather than by this generator: the model reduced to 200,000 triangles with its two wheels and its rider as separate parts, scaled uniformly so that its hubs stand at the mechanics document's axles, and drawn by each size's contract camera at 64 yaw by 7 bank images (`bankDegrees` 60), turned about the line where its tyres meet the road, under a sky above a darker road and a sun high, ahead and to the right, its wheels blurred over a turn. Its 14 colors are five greys (slots 1–5) and three paint ramps of three steps from light to dark (slots 6–8, 9–11 and 12–14), which take the model's red, white and navy paint, the rider's leathers and helmet included, lit as one flat paint; everything else takes the nearest grey, and the tail lamps' lenses the brake lamp. Its palettes replace the three ramps: tricolor is the real tricolour (red, white, navy), red is red with white and black, blue is blue with yellow and white, and black is black with orange and grey. The model, its classification and the bake lie outside the command and are not saved here. The reference photographs and screenshots used to judge a set are not saved here.
@@ -766,7 +767,9 @@ The model ([`glb-model.ts`](../tools/graphics/glb-model.ts)) is read as glTF 2.0
 primitives through their nodes' transforms, each material's base color texture (PNG) and factor, and for a recipe with a
 glossy finish (below) its roughness (the metallic-roughness texture's green times `roughnessFactor`) and
 occlusion (the occlusion texture's red, the share of its surroundings a point sees, brought towards 1 by its
-`strength`); nothing else of it is used, with its vertex normals where it gives them. A material without such a
+`strength`); nothing else of it is used, with its vertex normals where it gives them. Its positions, normals and
+texture coordinates are read as 32-bit floats and its triangles' corners as unsigned integers; a model that gives
+them otherwise (normalized integers among them) is refused, naming what it gives so. A material without such a
 texture, and every material for any other recipe, has roughness 1 and occlusion 1. Its triangles are sampled evenly by
 area at the recipe's spacing, the samples following the triangles' order, so the same model and recipe always make the
 same solid; each sample takes its texture's base color, roughness and occlusion (the nearest texel) and its normal: the
@@ -894,9 +897,11 @@ min(1, albedo × (ambient + sky·up + mainWeight·max(0, n·main) + fillWeight·
        + gloss × max(0, n·h)^shininess)
 ```
 
-where h is the unit half-way direction of `main` and the view (0, 0, 1), and the albedo is the base color's channels
-or its luma (up to 1) for all three, times the role's `times`. `hollow` comes from the picture's depths: each texel is
-held as `cells` by `cells` cells, each the mean distance from the camera of its visible samples; for each of `widths`
+where h is the unit half-way direction of `main` and the view (0, 0, 1), so a recipe's `main` (of either finish) is
+refused straight away from the viewer, where h does not exist; and the albedo is the base color's channels or its luma
+(up to 1) for all three, times the role's `times`. `hollow` comes from the picture's depths: each texel is held as
+`cells` by `cells` cells, `cells` a divisor of the 6 camera pixels a texel side holds at full size (1, 2, 3 or 6),
+each the mean distance from the camera of its visible samples; for each of `widths`
 (a Gaussian blur's sigma in metres at the base point, the same length at every size), a cell loses `weight ×
 clamp((z − blurred z) / depth, 0, most)`, the blur counting the vehicle's cells alone (the blurred depths over the
 blurred coverage). A surface deeper than its surroundings darkens; one nearer does not.
@@ -2262,7 +2267,8 @@ circle is.
 and its width fills the picture.
 
 **Frames.** Each frame is drawn at `supersampling` samples a side for each pixel, read bilinearly, and reduced by a
-box filter over premultiplied color; a pixel covered for at least `alphaThreshold` is opaque. The palette is k-means
+box filter over premultiplied color; a pixel covered for at least `alphaThreshold` is opaque. A source that leaves no
+frame an opaque pixel is refused, naming the source: a picture of nothing has no colors. The palette is k-means
 clustering of every opaque pixel of all the picture's frames from deterministic k-means++ seeds, and each pixel takes
 its nearest color. This choice is the HUD pictures' own: the sprite sources' [color rule](#candidate-palettes) is not
 used here.
@@ -2317,7 +2323,8 @@ and recipes always give the same pictures.
 ```
 
 The picture is `columns`×`rows` tiles. `fill` scales the source to the whole picture; `contain` scales it, keeping its
-aspect, to fit inside the picture, centred, the rest transparent. Scaling is the area filter: each picture pixel
+aspect, to fit inside the picture, centred, the rest transparent, and keeps at least one pixel each way however thin
+the source is. A source that leaves the picture no opaque pixel is refused. Scaling is the area filter: each picture pixel
 averages the source area it covers, its color weighted by alpha so transparent pixels lend no color, and keeps straight
 alpha. A pixel whose alpha is below 128 is index 0. Each tile then keeps the 15 RGB555 colors its opaque pixels use
 most (of colors used alike, the first in the tile's raster order), and each other opaque pixel takes the nearest kept
