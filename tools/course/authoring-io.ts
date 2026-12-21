@@ -4,7 +4,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { compileContent, type CompiledContent, type ContentCompilation } from '../authoring/compile-content.js';
-import type { ContentStore } from '../authoring/content-store.js';
+import { splitContentPath, type ContentStore } from '../authoring/content-store.js';
 import {
   coursePath,
   imageNameOfPath,
@@ -164,8 +164,7 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
   const content = createNodeContentStore(),
     id = courseFileId(file),
     target = coursePath(await readContentPlaces(content), id),
-    directory = target.slice(0, target.lastIndexOf('/')),
-    name = target.slice(directory.length + 1);
+    { directory, name } = splitContentPath(target);
   return Object.freeze({
     async read(wanted: string) {
       if (wanted === target) return new Uint8Array(await readFile(file));

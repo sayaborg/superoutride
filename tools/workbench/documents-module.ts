@@ -3,6 +3,7 @@ import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import type { EditorDiagnostic } from '../browser-shared/compile-protocol.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
 import { make } from '../browser-shared/dom.js';
+import { splitContentPath } from '../authoring/content-store.js';
 import { confirmField } from '../browser-shared/pending-edit.js';
 import {
   childPointer,
@@ -112,7 +113,7 @@ export function createDocumentsModule(): EditorModule {
     listed = shown;
     const groups = new Map<string, string[]>();
     for (const path of paths) {
-      const directory = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+      const { directory } = splitContentPath(path);
       groups.set(directory, [...(groups.get(directory) ?? []), path]);
     }
     const items = [];
@@ -122,7 +123,7 @@ export function createDocumentsModule(): EditorModule {
       group.append(make('summary', `${directory || '(root)'} (${paths.length})`));
       for (const path of paths) {
         const marks = `${changes.has(path) ? ' ●' : ''}${diagnostics.has(path) ? ` ⚠${diagnostics.get(path)!.length}` : ''}`;
-        const button = make('button', `${path.slice(directory.length ? directory.length + 1 : 0)}${marks}`, {
+        const button = make('button', `${splitContentPath(path).name}${marks}`, {
           type: 'button',
           'data-path': path,
         });

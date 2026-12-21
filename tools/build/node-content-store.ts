@@ -11,7 +11,7 @@ export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
     read: async (path: string) => new Uint8Array(await readFile(new URL(path, root))),
     async list(directory: string) {
       try {
-        return (await readdir(new URL(`${directory}/`, root), { withFileTypes: true }))
+        return (await readdir(new URL(directory ? `${directory}/` : './', root), { withFileTypes: true }))
           .filter((entry) => entry.isFile())
           .map((entry) => entry.name)
           .sort();

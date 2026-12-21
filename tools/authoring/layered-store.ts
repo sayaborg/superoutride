@@ -1,4 +1,4 @@
-import { directoryOf, type ContentStore } from './content-store.js';
+import { splitContentPath, type ContentStore } from './content-store.js';
 
 /**
  * A content store seen through changes: a changed path reads its new bytes, a deleted one reads as absent, every other
@@ -17,8 +17,8 @@ export function createLayeredStore(
     async list(directory: string) {
       const names = new Set(await base.list(directory));
       for (const [path, bytes] of changes) {
-        if (directoryOf(path) !== directory) continue;
-        const name = path.slice(directory.length + 1);
+        const { directory: within, name } = splitContentPath(path);
+        if (within !== directory) continue;
         if (bytes === null) names.delete(name);
         else names.add(name);
       }
