@@ -761,7 +761,16 @@ document: everything players see or hear of it, and the IDs of what it is made o
 its engine sound. The mechanics, `content/vehicles/<id>.json`, a `superoutride.vehicle-mechanics` version 8 document,
 are a physical vehicle's description — the values vehicle physics reads and its overall dimensions. Several listings
 may name one mechanics document, as a police car and its car do: the vehicles then drive the same mechanics, and a
-change to the document is a change to each of them. A value belongs to the mechanics document when it describes
+change to the document is a change to each of them. A mechanics document in `content/vehicles/` may instead be a
+tune, a `superoutride.vehicle-tune` version 1 document: its `base`, the ID of a complete mechanics document (not
+another tune, so a tune is one step from what it changes), and any of the values a tune may give of its own, `wheelSlip`,
+`tire` and `rearBrakeTorqueMax` whole and of its `powertrain` `finalDriveRatio` and `torqueCurve`; any other field is
+rejected (`unsupported_feature`), as is a base that is absent (`unresolved_reference` at `/base`) or a tune
+(`invalid_value` at `/base`). The build makes a tune complete: its base's values with the tune's in their place,
+admitted as a mechanics document under the tune's ID and delivered so, in the mechanics' own field order; the game
+never reads a tune. A change to the base is therefore a change to its tunes wherever they give nothing of their own;
+mechanics that are to differ from the base in more than a tune's values are a complete document of their own. A DEV
+export of a tune's vehicle is its complete document. A value belongs to the mechanics document when it describes
 the physical vehicle and to the listing otherwise; `form` and the metadata's `physicsAnchor` therefore
 belong to the listing. `content/driving/default.json` stores the sole `superoutride.driving-definition` version 24.
 A material, vehicle or driving document's only identifier is its file name without `.json`, which is

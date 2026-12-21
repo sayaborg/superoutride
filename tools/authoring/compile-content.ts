@@ -36,6 +36,7 @@ import { compileAudioSettings } from '../../src/content/audio-catalog.js';
 import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
 import { ENGINE_LOUDNESS_ID, engineLoudnessSources, readEngineLoudness } from '../../src/content/engine-loudness.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256 } from './engine-loudness.js';
+import { completeVehicleMechanics } from './vehicle-tunes.js';
 import { compilePuffs } from '../../src/content/puff-catalog.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import {
@@ -367,7 +368,8 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
   });
 
   const definitions = await stage('definitions', async (from) => {
-    const vehicles = await documents(from, 'vehicles'),
+    // A tune is made complete here: the catalog and delivery see complete mechanics alone.
+    const vehicles = requireLoaded(await completeVehicleMechanics(await documents(from, 'vehicles'))),
       listings = await documents(from, 'vehicle-listings'),
       driving = await documents(from, 'driving');
     const value = requireLoaded(
