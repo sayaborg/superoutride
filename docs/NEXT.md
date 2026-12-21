@@ -27,7 +27,7 @@ Each line is one area as it stands, with the document that owns it.
   original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice) and a grid longer than 16 slots (`startGridSlots` 32) stay
-  in the engine ([Content and gameplay](content-and-gameplay.md), [Stage RM](#stage-rm--branch-tsukuba-and-the-walls)).
+  in the engine ([Content and gameplay](content-and-gameplay.md)).
   So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
@@ -76,7 +76,7 @@ Each line is one area as it stands, with the document that owns it.
 Next PR: [Stage WR](#stage-wr--everything-by-the-one-straightened-world) awaits K's DEV check; [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, and K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check; [Stage TR](#stage-tr--treads-things-lying-on-the-ground-that-a-tire-treads)'s TR-2, then K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous)'s RV-5 measured again;
-[Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
+[Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; [Stage
 CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
 [Stage 16](#stage-16--produce-product-courses).
 
@@ -342,16 +342,6 @@ does. The rules are not to grow.
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's
 ostriches (STARTING RUN, about 1,300 m), CISCO HEAT STAGE 1's balloons and its taxi (244,500, about 4 km), TURBO
 OUTRUN's walker on NEW YORK's CHECK POINT gate.
-
-## Stage TW — Tunnels through windows
-
-Finished. K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen
-from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides; a ceiling is boards
-(MONACO's, K 2026-12-21).
-CHASE H.Q.'s and TOP SPEED's tunnels are laid so ([Tunnels](original-road-data.md#tunnels)). CONTINENTAL CIRCUS keeps
-its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things are laid once each at their stations.
-FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its course limits narrowed over its stretch. The passages
-(K, 2026-11-06) are gone.
 
 ## Vehicles: what K has yet to see or decide
 
@@ -999,12 +989,6 @@ Not decided, for K in DEV after the stage:
 - A vehicle whose drive reaches its tires' limit is held by TCS at the peak slip, so its engine turns faster than its
   road speed by that slip; a tire whose peak slip passes 5 % reaches the fuel cut (1.05) before the shift.
 
-## Stage RM — BRANCH, TSUKUBA and the walls
-
-Stage RM makes what Stage PG left to later stages in [Courses of the originals](#courses-of-the-originals). BRANCH
-and the walls go (the walls, with the ceilings, in Stage WC, K 2026-12-21: the ground and boards alone), so their follow-ups (forks' transfer, a fork's conditional bodies, wall Strips and the walls'
-open decisions) are not kept.
-
 ## Stage CS — CISCO HEAT from the ROMs
 
 Stage CS raises JALECO's CISCO HEAT (1990) from its ROMs ([Raising an original from its
@@ -1526,9 +1510,6 @@ group's (K, 2026-12-07), after the pieces and before the mounds.
 
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 
-Left to [Stage RM](#stage-rm--branch-tsukuba-and-the-walls) (K, 2026-10-22): BRANCH removed from the engine; TSUKUBA
-made again; then the walls' feature removed, replaced by rows of boards (done, Stage WC).
-
 ### Distant views
 
 - Decided (K, 2026-11-02): below the horizon K paints the distant view (COCONUT BEACH's sea, the cliff courses to
@@ -1639,7 +1620,7 @@ and switching is a cut.
 | Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                                                                                                            |
 | Interaction      | Whether a slight front-face overlap with a solid object deflects the vehicle instead of stopping it (real devices)                                                                                                                                                                                                                                                                       |
 | Interaction      | How far a vehicle rebounds from a solid object (about 7 m/s back from 40 m/s today; real devices)                                                                                                                                                                                                                                                                                        |
-| Interaction      | Whether a vehicle stopped against a wall or course limit recovers as one held by a fixed object does: a spun DRIFT SPEC car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                         |
+| Interaction      | Whether a vehicle stopped against a course limit recovers as one held by a fixed object does: a spun DRIFT SPEC car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                                 |
 | Grade separation | Occurrence/neighborhood/height selection of surfaces, landmarks and contacts at nearby overpasses                                                                                                                                                                                                                                                                                        |
 | Front end        | Stage FE "Decisions for K" ([below](#stage-fe-decisions-for-k))                                                                                                                                                                                                                                                                                                                          |
 | HUD              | Whether the steering picture's ratio to the front wheel's angle is per vehicle (one per form today)                                                                                                                                                                                                                                                                                      |
@@ -1720,7 +1701,7 @@ made apart: WEC LE MANS 24's course lies on its real plane, so the Sarthe is one
 
 The mixed-surface courses are made in the order of their IDs, the rallycross circuits first; whether M04 and M05 are
 the whole stage, its last part or an invented course is decided when they are made. A rallycross circuit's joker lap is
-not driven, as BRANCH was removed ([Stage RM](#stage-rm--branch-tsukuba-and-the-walls)); its lap is the main route. The
+not driven, as BRANCH was removed (K, 2026-10-22); its lap is the main route. The
 jumps wait, as ENDURO RACER's do, for how vehicles land ([Courses of the originals](#courses-of-the-originals)), and the
 gravel for a material of its own. Which of these courses run bike classes, car classes or both is decided with their
 series.
