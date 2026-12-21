@@ -5,7 +5,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
 import { coursePathIn, imageNameOfPath, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 import type { EditorContext } from '../browser-shared/editor-context.js';
 import type { EditedBytes } from '../browser-shared/history.js';
-import { make } from '../browser-shared/dom.js';
+import { make, offer } from '../browser-shared/dom.js';
 import { confirmField, drawField, finiteNumber } from '../browser-shared/pending-edit.js';
 import { SPRITE_DITHERS } from '../graphics/sprite-colors.js';
 import {
@@ -523,11 +523,7 @@ export function createProductControls(
       .filter(Boolean)
       .join('; ');
     const names = Object.keys(reading.recipe.palettes ?? reading.target.source?.made?.master.palettes ?? {});
-    if (names.join() !== [...shownPalette.options].map((option) => option.value).join()) {
-      const chosen = shownPalette.value;
-      shownPalette.replaceChildren(...names.map((name) => make('option', name, { value: name })));
-      if (names.includes(chosen)) shownPalette.value = chosen;
-    }
+    offer(shownPalette, names, names.indexOf(shownPalette.value));
     revert.hidden = reading.target.picture.kind !== 'product';
     dither.value = reading.recipe.dither ?? 'none';
     drawnFrom.set(dither, reading);

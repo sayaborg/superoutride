@@ -1,5 +1,5 @@
 import type { ContentLoadDiagnostic } from '../../src/content/content-load-error.js';
-import type { DeliveredFile } from '../authoring/compile-content.js';
+import type { Session } from '../../src/race/run-plan.js';
 import type { CourseFrame, CourseReport } from '../authoring/course-views.js';
 
 /** One compile of the published build's authored files under `changes`, numbered by its generation. */
@@ -38,17 +38,26 @@ export interface ProductRow {
   readonly sha256: string;
 }
 
+/** A run the selection offers, as the build planned it: a class on a course in a session, in any of `vehicles`. */
+export interface OfferedRun {
+  readonly seriesId: string;
+  readonly classId: string;
+  readonly courseId: string;
+  readonly session: Session;
+  readonly vehicles: readonly string[];
+}
+
 /**
- * A compile's outcome. It carries the delivered series documents (which the runs' classes read) and a row for each
- * delivered file; the delivery itself stays in the worker, which serves a game the files it asks for
- * (`DeliveryRequest`), so the whole delivery never moves.
+ * A compile's outcome. It carries the runs its classes offer (`OfferedRun`) and a row for each delivered file; the
+ * delivery itself stays in the worker, which serves a game the files it asks for (`DeliveryRequest`), so the whole
+ * delivery never moves.
  */
 export type CompileResponse = { readonly type: 'compiled' } & (
   | {
       readonly generation: number;
       readonly seconds: number;
       readonly ok: true;
-      readonly series: readonly DeliveredFile[];
+      readonly runs: readonly OfferedRun[];
       readonly products: readonly ProductRow[];
       readonly measurements: Exclude<MeasurementSource, 'stale'>;
       /** The preview files still current; the others are discarded. */
@@ -59,8 +68,8 @@ export type CompileResponse = { readonly type: 'compiled' } & (
       readonly seconds: number;
       readonly ok: false;
       readonly diagnostics: readonly EditorDiagnostic[];
-      /** When only measured products are stale: the series documents of every product except them. */
-      readonly unmeasured: readonly DeliveredFile[] | null;
+      /** When only measured products are stale: the runs of the content compiled without them. */
+      readonly unmeasured: readonly OfferedRun[] | null;
       readonly preview: readonly string[];
     }
 );

@@ -22,7 +22,7 @@ import { openPlayerRecord } from '../../src/shell/player-record.js';
 import { createPreRaceScreen, preRaceCardOf } from '../../src/shell/prerace-screen.js';
 import { createRunScreen, createRunScreenState } from '../../src/shell/run-screen.js';
 import { COURSE_DOCUMENT_LIMITS, COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';
-import { SESSION_NAMES } from '../../src/shell/run-request.js';
+import { SESSION_NAMES } from '../../src/race/run-address.js';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { createScreenHost, TRANSITION_STEPS } from '../../src/shell/screen-host.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';

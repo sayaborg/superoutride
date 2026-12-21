@@ -109,6 +109,11 @@ export interface RunPlan {
    * crossing cars', in first-use order.
    */
   readonly vehicleIds: readonly VehicleId[];
+  /**
+   * Whether its drivers drive the course's measured racing line, a product the run needs as its clock needs the
+   * reference times; without it they drive the centre lane (`trialPlan`).
+   */
+  readonly racingLine: boolean;
   /** m/s along the grid slot's road tangent for every competitor at spawn; finite, negative allowed. The product's is 0. */
   readonly initialSpeed: number;
 }
@@ -223,6 +228,10 @@ interface FieldEntry<V extends VehicleId | null = VehicleId> {
   readonly source: { readonly path: string; readonly joining: number | null };
 }
 
+/** The sessions a class offers: RACE and, on a class of its own courses, TIME ATTACK. */
+export const classSessions = (runClass: SeriesClass): readonly Session[] =>
+  runsAnyCourse(runClass) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
+
 /**
  * Plan the run of `choice` on `course` (Stage AS-3): the one resolution of a choice, which the build makes for every
  * choice the selection offers and a run makes for its own. A choice the class does not offer is a `RangeError`: a
@@ -252,8 +261,7 @@ export function planRun(
 ): AdmissionResult<RunPlan> {
   const { runClass, session, vehicleId } = choice;
   const offer = courseOffer(runClass, course.id);
-  if (session === 'TIME_ATTACK' && runsAnyCourse(runClass))
-    throw new RangeError('A class of any course has no TIME ATTACK');
+  if (!classSessions(runClass).includes(session)) throw new RangeError('A class of any course has no TIME ATTACK');
   const definitionOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id);
   const player = definitionOf(vehicleId);
   if (!player) throw new RangeError(`Unknown run vehicle ${vehicleId}`);
@@ -369,6 +377,7 @@ export function planRun(
       traffic,
       chase: runClass.chase,
       rankLimits: runClass.rankLimits,
+      racingLine: true,
       initialSpeed,
     });
     if (session === 'RACE') return raced;
@@ -413,6 +422,7 @@ function alone(
     traffic: null,
     chase: null,
     rankLimits: Object.freeze({}),
+    racingLine: true,
   });
 }
 
@@ -422,6 +432,13 @@ function alone(
  */
 export const alonePlan = (planned: RunPlan, vehicles: readonly CompiledVehicleDefinition[]): RunPlan =>
   alone(planned.course, planned.entries[0]!, 'first', planned, vehicles);
+
+/**
+ * A trial of `planned`: its player alone (`alonePlan`), on no measured product, neither a clock nor a racing line. An
+ * editing page drives it while its content's measurements are stale.
+ */
+export const trialPlan = (planned: RunPlan, vehicles: readonly CompiledVehicleDefinition[]): RunPlan =>
+  Object.freeze({ ...alonePlan(planned, vehicles), racingLine: false });
 
 /**
  * A reference run's plan (`runCourseReference`): `vehicleId` alone on `course`, `laps` laps without rivals, traffic or

@@ -5,7 +5,7 @@ import { readIfPresent } from '../authoring/content-store.js';
 import { createRecordingPlayback, type RecordingPlayback } from '../../src/audio/recording-playback.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
-import { make } from '../browser-shared/dom.js';
+import { make, offer } from '../browser-shared/dom.js';
 import { confirmField, drawField, finiteNumber, pointerDrag } from '../browser-shared/pending-edit.js';
 
 /** Seconds before `loop.end` that listening to the seam starts. */
@@ -181,11 +181,7 @@ export const musicModule: EditorModule = {
         .paths()
         .filter((p) => p.startsWith('music/') && p.endsWith('.json'))
         .map((p) => p.slice('music/'.length, -'.json'.length));
-      if (tracks.join() !== [...track.options].map((option) => option.value).join()) {
-        const chosen = track.value;
-        track.replaceChildren(...tracks.map((id) => make('option', id, { value: id })));
-        if (tracks.includes(chosen)) track.value = chosen;
-      }
+      offer(track, tracks, tracks.indexOf(track.value));
       names.replaceChildren(
         ...context
           .paths()

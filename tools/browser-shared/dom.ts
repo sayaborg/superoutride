@@ -31,3 +31,13 @@ export function canvasPoint(canvas: HTMLCanvasElement, event: MouseEvent): { x: 
     y: ((event.clientY - box.top) / box.height) * canvas.height,
   };
 }
+
+/**
+ * Offer `texts` in `select` with the one at `chosen` selected, or the first. Its options are made again only when a
+ * text differs, so an open list stays open.
+ */
+export function offer(select: HTMLSelectElement, texts: readonly string[], chosen: number) {
+  if (texts.length !== select.options.length || texts.some((text, i) => select.options[i]!.textContent !== text))
+    select.replaceChildren(...texts.map((text) => make('option', text)));
+  select.selectedIndex = texts.length ? Math.max(0, chosen) : -1;
+}

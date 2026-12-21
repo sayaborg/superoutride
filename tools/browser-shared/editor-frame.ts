@@ -258,7 +258,7 @@ async function start(
     state = data.ok
       ? {
           status: 'ok',
-          last: { step: data.generation, seconds: data.seconds, series: data.series, products: data.products },
+          last: { step: data.generation, seconds: data.seconds, runs: data.runs, products: data.products },
           measurements: data.measurements,
         }
       : {
@@ -266,7 +266,7 @@ async function start(
           diagnostics: data.diagnostics,
           last: state.last,
           unmeasured: data.unmeasured
-            ? { step: data.generation, seconds: data.seconds, series: data.unmeasured, products: [] }
+            ? { step: data.generation, seconds: data.seconds, runs: data.unmeasured, products: [] }
             : null,
         };
     notify();

@@ -14,6 +14,7 @@ import type {
   CompileResponse,
   CourseQuery,
   DeliveryRequest,
+  OfferedRun,
   ProductRow,
   QueryRequest,
   QueryResponse,
@@ -36,7 +37,10 @@ const scope = globalThis as unknown as {
 
 // The delivery of the compile last answered, which a game holds when it opens.
 let delivered: { readonly generation: number; readonly files: readonly DeliveredFile[] } | null = null;
-const series = (files: readonly DeliveredFile[]) => files.filter((file) => file.kind === 'series');
+const offeredRuns = ({ seriesClasses }: CompiledContent): OfferedRun[] =>
+  seriesClasses.flatMap(({ course, settings: { series, classId, sessions, vehicles } }) =>
+    sessions.map((session) => ({ seriesId: series.id, classId, courseId: course.id, session, vehicles })),
+  );
 // Each delivered file's digest, kept with its bytes: a reused stage's files are not hashed again.
 const digests = new WeakMap<Uint8Array, Promise<string>>();
 const digest = (bytes: Uint8Array<ArrayBuffer>) => {
@@ -130,7 +134,7 @@ scope.addEventListener('message', async ({ data }) => {
         ...base,
         seconds: seconds(),
         ok: true,
-        series: series(saved.value.files),
+        runs: offeredRuns(saved.value),
         products: await productRows(saved.value.files),
         measurements: 'saved',
         preview: [],
@@ -168,7 +172,7 @@ scope.addEventListener('message', async ({ data }) => {
             ...base,
             seconds: seconds(),
             ok: true,
-            series: series(withPreview.value.files),
+            runs: offeredRuns(withPreview.value),
             products: await productRows(withPreview.value.files),
             measurements: 'preview',
             preview: current,
@@ -178,7 +182,7 @@ scope.addEventListener('message', async ({ data }) => {
             seconds: seconds(),
             ok: false,
             diagnostics: withPreview && !withPreview.ok ? withPreview.diagnostics : saved.diagnostics,
-            unmeasured: unmeasured.ok ? series(unmeasured.value.files) : null,
+            unmeasured: unmeasured.ok ? offeredRuns(unmeasured.value) : null,
             preview: current,
           };
     }

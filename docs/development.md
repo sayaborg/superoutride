@@ -428,15 +428,17 @@ the current documents, then discarded. The header and the Measure module always 
 measurements, preview measurements (not saved) or stale ones.
 
 The Run module runs a chosen course with the one run panel of the editing pages (`createRunPanel`, the course editor's
-Run too). It opens the game in a new tab on the current compile: FREE PLAY on the course with a vehicle, or RACE or TIME
-ATTACK of a class that runs the course (`<series>/<class>`, driving its first vehicle), `dev=1` and
+Run too). It opens the game in a new tab on the current compile: one of the runs the compile planned on the course
+(`planRun`), a class in a session (`RACE <series>/<class>`), in a vehicle the class offers, chosen where it offers
+several, `dev=1` and
 `workbench=<commit>` ([Browser](browser.md#selection-and-url-parameters)): the game imports this build and reads the
 compile's products in the build's delivery layout. When the tab opens, the compile worker holds that compile's
 delivery for it (a compile finished meanwhile holds nothing, and the game says to run again); the game asks for each
 file it needs, and the worker answers with a copy of that file alone. Games of one compile share its delivery, later
 edits do not reach an open game, and the hold ends within a second of its tab closing.
-With saved or preview measurements every run is offered, RACE with its time limit. While measurements are stale the game
-opens in FREE PLAY without rivals, traffic or a time limit. A failed compile cannot run.
+With saved or preview measurements every run is offered, RACE with its time limit. While measurements are stale each
+class is offered once, as a trial (`trialPlan`, `trial=1`): the player alone on the centre lane, without a time limit. A
+failed compile cannot run.
 
 The Music module plays a track's recording with the product's recording playback (`createRecordingPlayback`) and the
 authored sound settings' timing: from the start, or from 3 s before `loop.end` to hear the seam. Stop, another play
@@ -793,8 +795,7 @@ The course editor is the editing half of the course screen ([Course viewer](#cou
 frame. The page is the editing frame started with the Course module alone, so it shows no tabs, and it shares the
 build's working state with the workbench and the sprite editor. It opens at the screen's place and tells the screen each
 place it moves to: the course, the Section open and the cursor's s. Beside the course it runs the open course as the
-workbench's Run does (the same part): FREE PLAY with a chosen vehicle, and RACE or TIME ATTACK of each class running
-the course while the measurements are current. It lists and reads courses in
+workbench's Run does (the same part). It lists and reads courses in
 either place through the content places
 (`courseIdOfPath`, `coursePathIn`). An original course is shown read-only and says so: no drag begins, and its
 selection's numbers and operations and the plan's add and remove take no edit; Clean lists its candidates without

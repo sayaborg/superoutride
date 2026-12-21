@@ -11,7 +11,8 @@ import { SCREEN_BACKGROUND, writeCentred } from './menu.js';
 import { formatMilliseconds, NO_TIME } from './race-time.js';
 import { courseLength } from './course-page.js';
 import { courseOffer, classTitleLines } from '../content/series-catalog.js';
-import { SESSION_NAMES, type RunRequest } from './run-request.js';
+import { SESSION_NAMES } from '../race/run-address.js';
+import type { RunRequest } from './run-request.js';
 import type { SeriesCatalog } from '../content/series-catalog.js';
 import type { CourseIndex } from '../content/course-index.js';
 

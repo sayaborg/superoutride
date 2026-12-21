@@ -1,7 +1,6 @@
 import type { ContentStore } from '../authoring/content-store.js';
 import type { EditedBytes } from './history.js';
-import type { DeliveredFile } from '../authoring/compile-content.js';
-import type { CourseQuery, EditorDiagnostic, ProductRow, QueryResponse } from './compile-protocol.js';
+import type { CourseQuery, EditorDiagnostic, OfferedRun, ProductRow, QueryResponse } from './compile-protocol.js';
 
 /** The latest compile the workbench knows: its products, or its diagnostics with the last products that compiled. */
 export type CompileState =
@@ -31,8 +30,8 @@ export interface CompiledState {
   /** The edit history step the products were compiled from. */
   readonly step: number;
   readonly seconds: number;
-  /** Its delivered series documents; a run's game holds the whole delivery (`EditorContext.holdDelivery`). */
-  readonly series: readonly DeliveredFile[];
+  /** The runs its classes offer; a run's game holds the whole delivery (`EditorContext.holdDelivery`). */
+  readonly runs: readonly OfferedRun[];
   /** A row for each delivered file, when the compile succeeded with measured products. */
   readonly products: readonly ProductRow[];
 }
