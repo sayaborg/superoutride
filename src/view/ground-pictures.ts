@@ -2,8 +2,6 @@ import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import {
   extendedColumn,
-  flippedExtend,
-  frameAnchorX,
   GROUND_ROW_METERS_PER_TEXEL,
   spriteLyingFrom,
   SPRITE_SOURCE_TEXELS_PER_METER,
@@ -37,13 +35,11 @@ export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
  * road within its reach, `[sNear, sFar]`.
  *
  * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It continues
- * sideways as its picture, `pictureWidth` texels wide, does as drawn (`extend`, its sides as drawn), its columns mirrored
- * when `flip`.
+ * sideways as its picture, `pictureWidth` texels wide, does (`extend`).
  */
 export interface GroundFrame {
   frame: SpriteFrame;
   palette: readonly number[] | null;
-  flip: boolean;
   extend: SpriteExtend | null;
   pictureWidth: number;
   /** The picture camera's distance behind the base point, 0 for a frame on the road's grid. */
@@ -76,7 +72,6 @@ export interface GroundFrame {
 const createGroundFrame = (): GroundFrame => ({
   frame: null!,
   palette: null,
-  flip: false,
   extend: null,
   pictureWidth: 0,
   distance: 0,
@@ -138,8 +133,7 @@ function fill(
     v = v0 + 0.5;
   out.frame = frame;
   out.palette = palette;
-  out.flip = palette !== null && asset.flip === true;
-  out.extend = asset.extend ? (asset.flip ? flippedExtend(asset.extend) : asset.extend) : null;
+  out.extend = asset.extend ?? null;
   out.pictureWidth = asset.levels[level]!.width;
   out.u = u;
   out.v = v;
@@ -201,21 +195,7 @@ export function layOnGround(
     const level = asset.levels[0]!;
     const from = spriteLyingFrom(asset);
     const out = (pool[used] ??= createGroundFrame());
-    if (
-      fill(
-        out,
-        level,
-        0,
-        level.paletteRgb555,
-        asset,
-        s,
-        l,
-        frameAnchorX(level, asset.flip),
-        level.anchorY,
-        from,
-        level.height,
-      )
-    ) {
+    if (fill(out, level, 0, level.paletteRgb555, asset, s, l, level.anchorX, level.anchorY, from, level.height)) {
       pictures.push(out);
       used++;
     }
@@ -464,7 +444,7 @@ export function paintGroundPictures(
   for (let i = 0; i < pictures.length; i++) {
     const picture = pictures[i]!;
     if (!meet(picture, line, k)) continue;
-    const { frame, flip, extend } = picture;
+    const { frame, extend } = picture;
     const palette = picture.palette!,
       { row, left, scaleX } = across,
       pattern = frame.pattern,
@@ -482,20 +462,17 @@ export function paintGroundPictures(
       for (let x = x0; x <= x1; x++) {
         const column = extendedColumn(Math.floor((pixelCentre(x, k) - left) / scaleX), frame.width, extend);
         if (column < 0) continue;
-        const index = pattern.indexAt(base + (flip ? frame.width - 1 - column : column));
+        const index = pattern.indexAt(base + column);
         if (index !== 0) put(x, palette[index]!);
       }
       continue;
     }
     for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
-      // The run's columns as drawn: a flipped frame's mirrored.
-      const first = flip ? frame.width - pattern.runEnd(r) : pattern.runStart(r),
-        after = flip ? frame.width - pattern.runStart(r) : pattern.runEnd(r);
-      const from = pixelFrom(first, left, scaleX, k, x0, x1 + 1),
-        to = pixelFrom(after, left, scaleX, k, from, x1 + 1);
+      const from = pixelFrom(pattern.runStart(r), left, scaleX, k, x0, x1 + 1),
+        to = pixelFrom(pattern.runEnd(r), left, scaleX, k, from, x1 + 1);
       for (let x = from; x < to; x++) {
         const column = Math.floor((pixelCentre(x, k) - left) / scaleX);
-        put(x, palette[pattern.indexAt(base + (flip ? frame.width - 1 - column : column))]!);
+        put(x, palette[pattern.indexAt(base + column)]!);
       }
     }
   }

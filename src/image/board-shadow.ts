@@ -24,12 +24,12 @@ export const BOARD_SHADOW_SHIFT = Object.freeze({
 });
 
 /**
- * The shadow `frame` casts as drawn, mirrored when `flip`: each opaque texel above its base point's ground line moved by
+ * The shadow `frame` casts as drawn: each opaque texel above its base point's ground line moved by
  * `BOARD_SHADOW_SHIFT` times its height there, every texel its moved area touches opaque, so no thin thing loses its
  * shadow. Rows at or below the ground line cast nothing. The shadow's left column is the picture's (the light comes from
  * the left), its base point the picture's across and its bottom edge the ground line; null when nothing casts.
  */
-export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame | null {
+export function castBoardShadow(frame: SpriteFrame): SpriteFrame | null {
   const { across, up } = BOARD_SHADOW_SHIFT;
   const { width, pattern } = frame;
   const ground = frame.anchorY + 0.5;
@@ -40,7 +40,7 @@ export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame |
     let any = false;
     for (let x = 0, at = y * width; x < width; x++, at++) {
       const opaque = pattern.indexAt(at) !== 0;
-      line[flip ? width - 1 - x : x] = opaque ? 1 : 0;
+      line[x] = opaque ? 1 : 0;
       any ||= opaque;
     }
     return any;
@@ -78,7 +78,7 @@ export function castBoardShadow(frame: SpriteFrame, flip = false): SpriteFrame |
   return Object.freeze({
     width: shadowWidth,
     height,
-    anchorX: flip ? width - 1 - frame.anchorX : frame.anchorX,
+    anchorX: frame.anchorX,
     anchorY: height - 0.5,
     pattern: new IndexedPattern(shadowWidth, height, marks),
     cast: true,
