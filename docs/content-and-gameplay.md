@@ -1480,13 +1480,13 @@ ALL: "Look who's back!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group 
 
 ## Front end selection document
 
-`content/front-end/selection.json` is the one `superoutride.front-end-selection` version 3 document (manifest kind
+`content/front-end/selection.json` is the one `superoutride.front-end-selection` version 4 document (manifest kind
 `front-end`, ID `selection`): what the selection offers beyond the series documents, in its order (K, 2026-11-09).
 
 ```text
 FrontEndSelection {
-  format: "superoutride.front-end-selection", version: 3,
-  series: [{id, music, title, description}]
+  format: "superoutride.front-end-selection", version: 4,
+  series: [{id, music, title, description, image}]
 }
 ```
 
@@ -1497,14 +1497,14 @@ POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), WEC 
 its month is confirmed), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
 (August and October 1990); the [course texts](#course-texts) and the series' title tracks' `selectionOrder` follow it.
-Each series is listed by its series ID, which also names its picture: the
-[screen picture](image-assets.md#screen-pictures) of that name, 40×30 tiles and opaque. A series is shown once its
-picture exists; until then it is passed over, and the build reports how many are. `music`, `title` and `description`
-are null for a series with a document, which holds them, and for one without a document yet name what its document
-will hold: a delivered track, its title and its description, as a series document's. SELECT SERIES shows such a
-series' picture and denies its CONFIRM. Every series document but a DEV one is listed, and no DEV one
-is: with `dev=1` every DEV series comes before the list's last card, FREE PLAY's, in document order, showing its document's
-`image`. FREE PLAY lists its courses in the
+Each series is listed by its series ID. `music`, `title`, `description` and `image` are null for a series with a
+document, which holds them, and for one without a document yet name what its document will hold: a delivered track,
+its title, its description and its picture, the [screen picture](image-assets.md#screen-pictures) of that name, 40×30
+tiles and opaque, as a series document's `image` (`seriesImage`); `image` null there is no picture yet, and the series
+is passed over until it names one (the build reports how many are). A series shows the picture its definition names
+and no other: its document's, else its entry's. SELECT SERIES shows a series without a document and denies its
+CONFIRM. Every series document but a DEV one is listed, and no DEV one is: with `dev=1` every DEV series follows the
+list, in document order. FREE PLAY lists its courses in the
 [course index's](#course-index) order, apart from any series (K, 2026-11-11). Admission checks the document once,
 against the series, the screen pictures and the tracks, from the build's file or the delivery manifest alike.
 
