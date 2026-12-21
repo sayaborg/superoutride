@@ -109,10 +109,11 @@ export function courseLineOf(
 export const roomy = (width: number, vehicle = 0) => width > 0 && width >= vehicle;
 
 /**
- * Where a lane of width `width` first has room for a vehicle `vehicle` wide at or after native station `from` through
- * `to` (`roomy`). Null where it has none.
+ * Where a lane of width `width` first has room for a vehicle `vehicle` wide at or after native station `from` and
+ * before `to` (`roomy`): `to` is the next Section's. Null where it has none.
  */
 export function laneOpening(width: CompiledBoundary, from: number, to: number, vehicle: number): number | null {
+  if (!(from < to)) return null;
   let s0 = from,
     l0 = courseBoundaryAt(width, from);
   if (roomy(l0, vehicle)) return from;
@@ -120,7 +121,10 @@ export function laneOpening(width: CompiledBoundary, from: number, to: number, v
     if (vertex.at.s <= from) continue;
     const s1 = Math.min(vertex.at.s, to),
       l1 = vertex.at.s <= to ? vertex.l : courseBoundaryAt(width, to);
-    if (roomy(l1, vehicle)) return vehicle > l0 ? s0 + ((vehicle - l0) / (l1 - l0)) * (s1 - s0) : s1;
+    if (roomy(l1, vehicle)) {
+      const opening = vehicle > l0 ? s0 + ((vehicle - l0) / (l1 - l0)) * (s1 - s0) : s1;
+      return opening < to ? opening : null;
+    }
     if (vertex.at.s >= to) break;
     [s0, l0] = [vertex.at.s, vertex.l];
   }
