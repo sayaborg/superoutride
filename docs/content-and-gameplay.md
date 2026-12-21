@@ -440,7 +440,8 @@ absent, the placement is no tread. A tread's picture lies: one with no lying row
 texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
 road](architecture.md#pictures-on-the-road)). Compilation publishes each Section's treads with
 its ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on
-a tread are its material's, and each tread's color, the linear-light mean of its lying texels in its placement's
+a tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
+road](architecture.md#pictures-on-the-road)), and each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
 A tread lies in a layer of its material's depth `d` (`TREAD_DEPTH`, one value per material, provisional,

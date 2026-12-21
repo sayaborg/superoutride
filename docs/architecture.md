@@ -650,8 +650,10 @@ The ground rows draw the road's pictures as they write the ground (`layOnGround`
 pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
 affine map, so the pictures lie wherever that row's ground does and nearer ground, walls and pictures hide them as they
 hide the ground. A row reads only the frames whose rows reach its station: they join far to near as the rows do. The
-pictures draw after the row's ground, far base points to near, then its walls; a picture continuing sideways repeats
-its outermost columns along the lateral as it continues.
+pictures draw after the row's ground, then its walls, in one lying order (`lyingOrder`) whichever way the camera looks:
+the one placed later in the course, its Sections in order and each one's pictures in the order they are placed, lies
+over, and a tire treads the one on top ([Treads](content-and-gameplay.md#treads)). A picture continuing sideways
+repeats its outermost columns along the lateral as it continues.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
 vehicle; bank is visual. One drawing serves every image, course images and vehicle pictures alike, each pixel reading
