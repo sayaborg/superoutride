@@ -274,6 +274,8 @@ export interface BandOf {
   readonly described: readonly ContinentalCircusThing[];
   /** Where its bands lie: beyond both its edges, the left the right's mirror, or beyond its one outer edge. */
   readonly sides: 'both' | 'left' | 'right';
+  /** Whether it continues up beyond its top too, by its whole height: a ceiling inside its tunnel. */
+  readonly up?: boolean;
 }
 
 /**
@@ -300,7 +302,7 @@ export function continentalCircusBands(
   const texels = texelsAPixel(pixel, UP);
   return [...new Map(bands.map((b) => [b.name, b])).values()]
     .sort((a, b) => (a.name < b.name ? -1 : 1))
-    .map(({ name, described, sides }) => {
+    .map(({ name, described, sides, up }) => {
       const laid = d.laidOf(name, described);
       // The laid grid and its outermost columns beyond its edges: on the right copied, on the left mirrored on both
       // sides and copied on the left alone.
@@ -330,6 +332,8 @@ export function continentalCircusBands(
         texels,
         joined.palettes,
         sides,
+        false,
+        !!up,
       );
       if (image.width * image.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
         throw contractUnmet(`${name} is larger than imageMasterTexels`);

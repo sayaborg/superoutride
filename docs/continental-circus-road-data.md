@@ -381,9 +381,8 @@ Its pictures are read as follows (`continental-circus-sprites`, `continental-cir
 
 Its laps place 3,920 descriptions (3,853 of command 2, 59 of command 4 within the pit lanes and 8 of command 7) at 3,382
 stations, 157 distinct: 142 of type 1, 7 side faces, 2 ceilings, 2 each of types 5 and 6 and one each of 2 and 3, of 6
-pieces at most; 92 hit within the car's limits, 2,700 placements. The 7 side faces' placements and the mouth's ceiling
-are bands, and JAPAN's bridge's 4 descriptions with them ([Its bands](#its-bands)); the 30 ceilings after the mouth are
-one ceiling ([Its ceiling](#its-ceiling)); one description (JAPAN's tunnel's end, 0x312AA) draws nothing. A
+pieces at most; 92 hit within the car's limits, 2,700 placements. The 7 side faces' placements and the 31 ceilings'
+are bands, and JAPAN's bridge's 4 descriptions with them ([Its bands](#its-bands), [Its ceiling](#its-ceiling)); one description (JAPAN's tunnel's end, 0x312AA) draws nothing. A
 description floats where its sprites' cells' lowest edge lies a pixel or more above the ground, not by its colored rows (K, 2026-12-12): 18 do, their cells 16 or 128 pixels up. Standing descriptions whose
 colored pixels meet side by side or one above the other and lie on none of each other's are one thing its original
 drew in parts (`meetAtEdges`, K, 2026-12-12): only the CHECK POINT's halves, 0x280BE and 0x280F8, meeting along 12
@@ -396,7 +395,7 @@ The shadows painted at 34 standing pictures' feet are taken, and 30 kept, their 
 ### Its things placed
 
 `continental-circus-course` places each lap's things but its bands, its side faces, ceilings and JAPAN's bridge, which
-are [its bands](#its-bands) and [its ceiling](#its-ceiling), and the description that draws nothing (JAPAN's tunnel's
+are [its bands](#its-bands), and the description that draws nothing (JAPAN's tunnel's
 end, 0x312AA):
 
 - **Its place.** Each station's descriptions, the records of one running position (commands 2, 4 and 7), at its
@@ -463,9 +462,11 @@ at its depth so that the nearer road hides it, as the original draws the road ov
 - **A zone's side face.** For a zone of the kind its `cmpi.w` names, 0x8003 (S 0x2F28), the zone task (S 0x2E3C) draws a
   side face (S 0x6CE0) of its own sprite, palette line, lateral and height (S 0x2F3E to 0x2F78), with no flags and no
   hit, at the distance of its zone's end from the car, held at most a record's reach, and 0x3E8 positions nearer where
-  that end lies within a nearer range (S 0x2EA2, 0x2EF6, 0x2F84 to 0x2F90). It is laid as a side face at its zone's end
-  less 0x3E8 positions, where the original draws it over that nearer range (the original draws it at its farthest ahead
-  of the car while the end lies farther, which no board does), `contcirc-zone-8003`.
+  that end lies within a nearer range (S 0x2EA2, 0x2EF6, 0x2F84 to 0x2F90). It is laid as a side face at each of the
+  lap's thing stations within its zone before that range, where the original draws it at its farthest ahead of the car
+  throughout its zone, and at its zone's end less 0x3E8 positions, where the original draws it over that nearer range,
+  `contcirc-zone-8003` (K, 2026-12-21): MONACO's tunnel's inner wall, black from 7.39 m right of P outward, closed at
+  every distance as the original's is (MAME, Stage WC).
 - **No tunnel.** MONACO's tunnel and JAPAN's bridge keep the sky (K, 2026-12-05): the sub program sets bit 3 of
   0x845B0 at a tunnel's start (S 0x2C1A) and clears it at its end (S 0x2CB4), each with its sound, and the display reads
   it once, at S 0x5922 (`btst #3`), to leave out four sprites of code 0x42A while it is set; the main program, which
@@ -476,8 +477,8 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   across the road at the original's height (K, 2026-11-06): its picture its three columns from its lateral rightward,
   its band beyond its right edge alone, its outer column unmirrored, with no body: the original draws its columns
   rightward whatever its side (S 0x6E28 to 0x6E92, x its lateral over its distance plus 0x9F, held at −0x7F at least,
-  each column 0x80 to the right of the last), so nothing of it lies left of its lateral (K, 2026-12-05). The ceilings
-  after it are [its ceiling](#its-ceiling).
+  each column 0x80 to the right of the last), so nothing of it lies left of its lateral (K, 2026-12-05). It continues up
+  beyond its top too, as every ceiling does ([Its ceiling](#its-ceiling)).
 - **JAPAN's bridge** is no roof (K, 2026-11-06): the original draws its span, the zone 0x8007's side pieces (S 0x2FAA to
   0x307A, `zoneSidePieces`), as the full screen's width of its sprite 0x1BD in two rows, every pen 6, black in line
   0xA7, between the rows of its zone's ends, each the road's row there lifted twice its sprite's zoom (S 0x7316, at most
@@ -492,15 +493,15 @@ at its depth so that the nearer road hides it, as the original draws the road ov
   faces the original draws at its tunnel's end (type 6). The things under it (0x3126E, 0x3128C, their lamps, 8.2 m
   either side of P) stand within its walls, beyond its opening, with their bodies.
 
-| Course | Band                                      | Metres from the line |
-| ------ | ----------------------------------------- | -------------------- |
-| MONACO | ceiling 0x29C1E, its tunnel's mouth       | 1,495.9              |
-| MONACO | side face 0x29C44, its tunnel's mouth     | 1,495.9              |
-| MONACO | zone 0x8003's side face                   | 1,865.1              |
-| JAPAN  | its bridge                                | 2,428.9              |
-| JAPAN  | zone 0x8007's side pieces, its span       | 2,428.9 and 2,468.6  |
-| JAPAN  | side faces 0x312C8, 0x312FA, its far edge | 2,468.6              |
-| JAPAN  | side faces 0x3132C, 0x3135E               | 4,934.4              |
+| Course | Band                                          | Metres from the line |
+| ------ | --------------------------------------------- | -------------------- |
+| MONACO | ceiling 0x29C1E, its tunnel's mouth           | 1,495.9              |
+| MONACO | side face 0x29C44, its tunnel's mouth         | 1,495.9              |
+| MONACO | zone 0x8003's side face, each of its stations | to 1,865.1           |
+| JAPAN  | its bridge                                    | 2,428.9              |
+| JAPAN  | zone 0x8007's side pieces, its span           | 2,428.9 and 2,468.6  |
+| JAPAN  | side faces 0x312C8, 0x312FA, its far edge     | 2,468.6              |
+| JAPAN  | side faces 0x3132C, 0x3135E                   | 4,934.4              |
 
 The mouth's ceiling floats 5.27 m up, from 9.85 m left of P. The side faces stand 7.39 m from P, the bridge's far
 edge's a pixel (0.04 m) lower, but JAPAN's on its crossing road (0x3132C, 0x3135E, flag bit 15), which reach from
@@ -510,13 +511,15 @@ rule](original-road-data.md#strips) names.
 
 ### Its ceiling
 
-The ceilings a tunnel lays after its start's (MONACO's 30 of 0x29C98, 12.4 m apart, the original's only pen black 0) are
-one [ceiling](content-and-gameplay.md#ceilings) without gaps (K, 2026-12-20: the original draws them unscaled, one over
-the next, so its black has none): from its tunnel's start's station, under its mouth's face, to its last ceiling's,
-from their lateral rightward, open on the right, at their bottom edge's height, of the one color they draw. MONACO's
-reaches from 1,495.9 to 1,867.6 m, its last ceiling's, 2.5 m beyond the zone 0x8003's side face, 9.85 m left of P,
-5.27 m up, black. No other course of this original lays a ceiling of type −1, a type of its own program; JAPAN's
-bridge's span (the zone 0x8007's side pieces) is drawn by the zone task between its ends' rows and stays a band.
+A ceiling (type −1) is a band at its station, as the mouth's is ([Its bands](#its-bands)), that continues up beyond its
+top as well as rightward (K, 2026-12-21): the original draws its ceilings unscaled, one over the next, so its black
+has no gap; a nearer board continuing up covers every farther one above its bottom edge, so no sky shows between them,
+and their left edges step board by board as the original's do. MONACO lays 31, a record each 5,000 positions (23.1 m on
+the lap as laid, the stations of its tunnel's posts 0x29C76 and lamps 0x29CBE): the mouth's grey face 0x29C1E at its
+tunnel's start and 30 of 0x29C98, black, after it, all 9.85 m left of P, their bottom edges 5.27 m up. No other course
+of this original lays a ceiling of type −1, a type of its own program; JAPAN's bridge's span (the zone 0x8007's side
+pieces) is drawn by the zone task between its ends' rows and stays a band. The original's grey face shows the sky above
+it from outside, as its pictures are unscaled; continuing up, ours shows its own grey there.
 
 ## Its read account
 
@@ -558,7 +561,7 @@ starts and ends) and its zones' side pieces. It has no sky changes: each course'
 `continental-circus-course` writes the eight courses to `content/originals/courses/` (`continental-circus-brazil` to
 `continental-circus-japan`) and their skies (`continental-circus-<course>-sky`) to
 `content/originals/images/`, with its things' pictures (`contcirc-<address>`, `contcirc-joined-<address>`) and its
-bands' (`contcirc-zone-8003` among them) (its conversion's version 22).
+bands' (`contcirc-zone-8003` among them) (its conversion's version 24).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its stripes' phase the race's first lap's ([Its courses
 laid](#its-courses-laid)); the rain's and the lightning's colors not drawn, on its road ([Its road's
@@ -566,7 +569,7 @@ colors](#its-roads-colors)) and in its skies, whose pictures' copy at column 32 
 skies](#its-skies)); its pit lanes from their records' places less 0x2FD and their centres through every fourth sample
 ([Its pit lanes](#its-pit-lanes)); its pit lanes' things placed whatever the word 0x84590, with no body, its things'
 bodies fixed, and its checkpoints at their things' stations ([Its things placed](#its-things-placed)); its side faces
-hit, its zone's side face at its zone's end less 0x3E8 positions, and JAPAN's bridge's body at its station
+hit, its zone's side face at its zone's stations and its end less 0x3E8 positions, and JAPAN's bridge's body at its station
 ([Its bands](#its-bands)). Three readings are closed as estimates, not confirmed, each with what would confirm it where
 it is stated: its rises' resolution, 1.5 units a sample ([Its heights](#its-courses-laid)); its skies' facing at the
 start ([Their facing](#its-skies)); and the 0x12C its program adds at a checkpoint read as time ([Its

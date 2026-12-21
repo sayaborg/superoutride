@@ -14,7 +14,8 @@ import { partsOnGrid, type ExtractPicture } from './sprite-rules.js';
  * it, and that band mirrored beyond its left edge; on `right` that band alone; on `left` the band beyond its left edge,
  * its own columns so cut. All in `palettes`, each its name and colors, the first the default. A band with a transparent
  * texel within its rows holding a pixel is refused, as a band fills its plane, unless it is `clear`, a band whose
- * picture's own edges are ragged, which keeps its clear texels. With the picture's own columns' width, texels.
+ * picture's own edges are ragged, which keeps its clear texels; and it continues `up` beyond its top by its whole height
+ * where asked. With the picture's own columns' width, texels.
  */
 export function bandBoards(
   name: string,
@@ -26,6 +27,7 @@ export function bandBoards(
   palettes: readonly { readonly name: string; readonly colors: readonly number[] }[],
   sides: 'both' | 'left' | 'right' = 'both',
   clear = false,
+  up = false,
 ): { readonly image: CourseImageDocument; readonly pictureWidth: number } {
   const grid = partsOnGrid(source, parts.body, texels.across, texels.down, parts.base);
   // The grid's columns, as `partsOnGrid` chose them: a source column each.
@@ -63,7 +65,13 @@ export function bandBoards(
     indices,
     { x: (leftBand ? across : 0) + at - left - 0.5, y: grid.anchorY },
     palettes,
-    { extend: { ...(leftBand && { left: across }), ...(rightBand && { right: across }) } },
+    {
+      extend: {
+        ...(leftBand && { left: across }),
+        ...(rightBand && { right: across }),
+        ...(up && { up: grid.height }),
+      },
+    },
   );
   return { image, pictureWidth: w };
 }
