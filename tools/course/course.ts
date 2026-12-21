@@ -334,7 +334,7 @@ async function compiledCourseVerb(file: string) {
     result.type = course.type;
     result.entrySection = course.entry.id;
     // The report sums each Section's color ground metrics; the maximum is the course maximum.
-    const metrics = course.sections.map((s) => s.color.metrics);
+    const metrics = course.sections.map((s) => s.appearance.color.metrics);
     result.ground = {
       sectionCount: metrics.length,
       expandedStrips: metrics.reduce((n, m) => n + m.expandedStrips, 0),

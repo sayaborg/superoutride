@@ -31,8 +31,8 @@ type Run = { start: number; end: number; color: number };
  * they leave it transparent from its ground's beneath (nearest the camera).
  */
 function outerColors(placed: PlacedSection, side: 0 | 1): Run[] {
-  const over = layerColors(placed, placed.section.color.reader, side);
-  const near = placed.section.under[0];
+  const over = layerColors(placed, placed.section.appearance.color.reader, side);
+  const near = placed.section.appearance.under[0];
   if (!near) return over;
   const under = layerColors(placed, near.color.reader, side);
   const runs: Run[] = [];

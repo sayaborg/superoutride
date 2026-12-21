@@ -19,7 +19,7 @@ import type {
 import { requireCourse } from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { STRIP_ACTIVE_LIMIT, compileStripGround } from '../strip-ground.js';
-import type { StripDepthGround } from './course-graph.js';
+import type { StripDepthGround } from '../course-appearance.js';
 import type { WorkSlices } from '../../core/work-slices.js';
 import { stripEdgeAt, type StripPiece, type StripEdgeLine } from '../strip-slabs.js';
 

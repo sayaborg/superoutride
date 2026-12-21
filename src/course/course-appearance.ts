@@ -51,7 +51,23 @@ export type CourseBackground =
     }
   | { readonly color: number };
 
+/** A ground's colors from `beyond` metres ahead of the camera, as the appearance's own. */
+export interface StripDepthGround {
+  readonly beyond: number;
+  readonly color: StripGround;
+  readonly colorFrom: StripGround | null;
+}
+
 export interface CourseAppearance {
+  /** The road's colors, color pairs at their new color; with far colors, those of the Strips over the ground. */
+  readonly color: StripGround;
+  /** With color pairs, the road's colors with each pair at its old color, which a change of sky mixes from. */
+  readonly colorFrom: StripGround | null;
+  /**
+   * With far colors, the ground beneath `color`, the Strips with them: its colors from 0 and from each distance ahead
+   * where any far color begins, in increasing order; else none.
+   */
+  readonly under: readonly StripDepthGround[];
   readonly environments: readonly {
     readonly at: CompiledCoursePosition;
     readonly name: string;

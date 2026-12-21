@@ -19,9 +19,9 @@ import type { CourseWindow } from './background-transition.js';
 export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[], shareAt: (s: number) => number) {
   return createStripGroundSampler(
     occurrences.map((occurrence) => ({
-      ground: occurrence.section.color,
-      from: occurrence.section.colorFrom,
-      under: occurrence.section.under,
+      ground: occurrence.section.appearance.color,
+      from: occurrence.section.appearance.colorFrom,
+      under: occurrence.section.appearance.under,
       start: occurrence.start,
       end: occurrence.end,
       lateralOrigin: occurrence.lateralOrigin,

@@ -144,10 +144,10 @@ function routeMix(layout: CourseLayout) {
     if (!slabs) cached.set(ground, (slabs = colorSlabs(ground)));
     return slabs;
   };
-  const old = (placed: PlacedSection) => slabsOf(placed.section.colorFrom!);
+  const old = (placed: PlacedSection) => slabsOf(placed.section.appearance.colorFrom!);
   // The ground beneath nearest the camera, its new colors and its old.
   const beneath = (placed: PlacedSection) => {
-    const near = placed.section.under[0];
+    const near = placed.section.appearance.under[0];
     return near ? [near.color, ...(near.colorFrom ? [near.colorFrom] : [])].map(slabsOf) : [];
   };
   /** Each edge between two of `slab`'s spans over `[a, b]`: its laterals at `a` and `b`. */
@@ -164,7 +164,7 @@ function routeMix(layout: CourseLayout) {
       const start = placed.occurrence.start,
         length = placed.section.coordinates.domain.end;
       const out = beneath(placed).flatMap((slabs) => slabs.map((slab) => slab.start));
-      if (!placed.section.colorFrom) return out.filter((s) => s > 0 && s < length);
+      if (!placed.section.appearance.colorFrom) return out.filter((s) => s > 0 && s < length);
       for (const change of skies.changes) {
         if (change.length === 0) continue;
         const a = change.start - start,
@@ -182,7 +182,7 @@ function routeMix(layout: CourseLayout) {
     at(placed: PlacedSection, slab: Slab, a: number, b: number): Slab {
       const s = (a + b) / 2,
         station = routeS(placed.occurrence, s);
-      const mixing = placed.section.colorFrom !== null && skies.shareAt(station) !== 1;
+      const mixing = placed.section.appearance.colorFrom !== null && skies.shareAt(station) !== 1;
       const under = beneath(placed);
       if (!mixing && !under.length) return slab;
       const lines = [
@@ -441,7 +441,7 @@ export function buildGround(
   const mix = materials ? null : routeMix(layout);
   for (const placed of layout.sections) {
     const section = placed.section;
-    const slabs = materials ? materialSlabs(placed, materials) : colorSlabs(section.color);
+    const slabs = materials ? materialSlabs(placed, materials) : colorSlabs(section.appearance.color);
     const length = section.coordinates.domain.end;
     const clearance = sectionClearance(placed, width);
     for (const samples of [clearance.left, clearance.right])

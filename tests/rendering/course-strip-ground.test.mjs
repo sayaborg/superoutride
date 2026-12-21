@@ -55,7 +55,7 @@ test('visual Strips can erase all ground without changing material slabs, suppor
   for (const s of [0, 45, 350, 700, a.coordinates.domain.end])
     for (const l of [-100, -8, -3, 0, 3, 8, 100]) assert.deepEqual(surfaceA.sample(s, l), surfaceB.sample(s, l));
   const sampler = createStripGroundSampler([
-    { ground: b.color, start: 0, end: b.coordinates.domain.end, lateralOrigin: 0 },
+    { ground: b.appearance.color, start: 0, end: b.coordinates.domain.end, lateralOrigin: 0 },
   ]);
   // Bit 15 is never set in an RGB555 pixel.
   const pixels = new Uint16Array(320).fill(0x8000);
@@ -128,11 +128,17 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
   assert.ok(compiled.ok);
   const section = compiled.value.entry;
   assert.deepEqual(
-    section.under.map((band) => band.beyond),
+    section.appearance.under.map((band) => band.beyond),
     [0, 50, 120],
   );
   const sampler = createStripGroundSampler([
-    { ground: section.color, under: section.under, start: 0, end: section.coordinates.domain.end, lateralOrigin: 0 },
+    {
+      ground: section.appearance.color,
+      under: section.appearance.under,
+      start: 0,
+      end: section.coordinates.domain.end,
+      lateralOrigin: 0,
+    },
   ]);
   for (const [depth, color] of [
     [10, near],

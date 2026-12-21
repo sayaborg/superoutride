@@ -78,6 +78,7 @@ export function compileCourseAppearance(
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
   weather: readonly CourseWeather[],
+  ground: Pick<CourseAppearance, 'color' | 'colorFrom' | 'under'>,
 ): CourseAppearance {
   const source = section.environments;
   const visible = walls.filter((wall): wall is CompiledWall & { readonly color: StripGround } => wall.color !== null);
@@ -264,6 +265,7 @@ export function compileCourseAppearance(
     }),
   );
   return Object.freeze({
+    ...ground,
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
     walls: Object.freeze(visible.map(compileWallAppearance)),
