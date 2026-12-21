@@ -3,6 +3,9 @@ import { GRID_BODIES, RUN_RULE_LIMITS } from '../../../src/course/run-rules.js';
 import { laneCentre, micrometre } from './section-writing.js';
 import { GRID_FORMS } from './shared-constants.js';
 
+/** The most rows of the general form a grid tries for clear places before the conversion fails. */
+const GRID_ROWS_TRIED = 64;
+
 /** A grid's kind: a car grid (`grid`) or a bike grid (`bikeGrid`). */
 export type GridKind = 'car' | 'bike';
 
@@ -120,25 +123,60 @@ function gridStations(kind: GridKind, stand: GridStand) {
     { length: RUN_RULE_LIMITS.competitors - originals.length },
     (_, j) => first - Math.floor(j / row) * spacing,
   );
-  return { originals, last: places.at(-1), general };
+  return { originals, originalRights: places.map((p) => p.right), last: places.at(-1), first, general };
 }
 
 /**
- * A start's grid of kind `kind` by the rule ([Original road data](../../../docs/original-road-data.md#the-grid)), front
- * to back (`gridStations`): the general form's slots on the two lanes, cars one a row by turns, the first in the left
- * lane or, behind the original's places, in the lane the last of them is not in; bikes four a row, two in each lane a
- * quarter of its width either side of its centre, left to right.
+ * Whether a vehicle of a grid's kind may stand at a place ([Original road data](../../../docs/original-road-data.md#the-grid)):
+ * its grid body on the road there and its column clear of fixed objects ahead (`gridPlaceClear`). The courses' grids
+ * are laid without it first, then again with it once their roads and objects are written (`clearGrids`).
  */
-export function ruleGrid(kind: GridKind, options: StartGrids): GridPlace[] {
+export type GridClear = (kind: GridKind, place: GridPlace) => boolean;
+
+/**
+ * A start's grid of kind `kind` by the rule ([Original road data](../../../docs/original-road-data.md#the-grid)), front
+ * to back (`gridStations`): the original's places, each at the nearest clear lateral; then the general form's rows,
+ * each a row's spacing behind the last, as many as hold the rest. A car row stands one car by turns in the two lanes, the first in the left
+ * lane or, behind the original's places, in the lane the last of them is not in, or in the other lane where its turn's
+ * is not clear; a bike row stands four bikes, two in each lane a quarter of its width either side of its centre, left
+ * to right, each where clear.
+ */
+export function ruleGrid(kind: GridKind, options: StartGrids, clear: GridClear = () => true): GridPlace[] {
   const { lanes, meet, laneWidth } = options;
-  const { originals, last, general } = gridStations(kind, options);
-  const { row } = GRID_FORMS[kind];
+  const { originals, originalRights, last, first } = gridStations(kind, options);
+  const { row, spacing } = GRID_FORMS[kind];
   const across =
     row === 1
       ? [laneCentre(lanes[0]), laneCentre(lanes[1])]
       : lanes.flatMap((lane) => [-1, 1].map((side) => shifted(laneCentre(lane), (side * laneWidth) / 4)));
   const turn = last && last.right < meet ? 1 : 0;
-  return [...originals, ...general.map((s, j) => ({ s, lateral: across[row === 1 ? (turn + j) % 2 : j % row]! }))];
+  // An original's place that is not clear stands at the nearest lateral, by centimetres, that is and that keeps a body's
+  // width from the places laid beside it, the left on a tie; none within the course limits leaves it out.
+  const body = GRID_BODIES[kind];
+  const reach = Math.max(...options.limits);
+  const laidOriginals: { readonly place: GridPlace; readonly right: number }[] = [];
+  const beside = (s: number, right: number) =>
+    laidOriginals.every((p) => Math.abs(p.place.s - s) >= body.length || Math.abs(p.right - right) >= body.width);
+  originals.forEach((place, k) => {
+    for (let cm = 0; cm <= reach * 100; cm++)
+      for (const d of cm ? [-cm, cm] : [0]) {
+        const moved = { s: place.s, lateral: shifted(place.lateral, d / 100) };
+        const right = originalRights[k]! + d / 100;
+        if (beside(place.s, right) && clear(kind, moved)) return void laidOriginals.push({ place: moved, right });
+      }
+  });
+  const places = laidOriginals.map(({ place }) => place);
+  for (let j = 0; places.length < RUN_RULE_LIMITS.competitors; j++) {
+    if (j >= GRID_ROWS_TRIED) throw new Error(`A ${kind} grid finds no clear places for its competitors`);
+    const s = first - j * spacing;
+    const tried =
+      row === 1
+        ? [across[(turn + j) % 2]!, across[(turn + j + 1) % 2]!].map((lateral) => ({ s, lateral }))
+        : across.map((lateral) => ({ s, lateral }));
+    const clearOnes = tried.filter((place) => clear(kind, place)).slice(0, row);
+    places.push(...clearOnes.slice(0, RUN_RULE_LIMITS.competitors - places.length));
+  }
+  return places;
 }
 
 /** How far behind the origin a start's grids reach: their rearmost slot's distance behind it, metres, at least 0. */
@@ -154,7 +192,30 @@ export function gridReach(stand: GridStand): number {
 export function startGate(
   at: (s: number) => CoursePosition,
   options: StartGrids,
-): Extract<CourseGateDocument, { readonly kind: 'start' }> {
-  const grid = (kind: GridKind) => ruleGrid(kind, options).map((slot) => ({ at: at(slot.s), lateral: slot.lateral }));
-  return { kind: 'start', grid: grid('car'), bikeGrid: grid('bike') };
+  clear?: GridClear,
+): StartGateDocument {
+  const grid = (kind: GridKind) =>
+    ruleGrid(kind, options, clear).map((slot) => ({ at: at(slot.s), lateral: slot.lateral }));
+  const gate: StartGateDocument = { kind: 'start', grid: grid('car'), bikeGrid: grid('bike') };
+  laid.set(gate, { at, options });
+  return gate;
+}
+
+type StartGateDocument = Extract<CourseGateDocument, { readonly kind: 'start' }>;
+
+/** What each start gate by the rule was laid from, to lay it again once its course is written (`relaidStartGate`). */
+const laid = new WeakMap<StartGateDocument, { at: (s: number) => CoursePosition; options: StartGrids }>();
+
+/** What a start gate by the rule was laid from; null for one the rule did not lay. */
+export function laidFrom(gate: CourseGateDocument) {
+  return gate.kind === 'start' ? (laid.get(gate) ?? null) : null;
+}
+
+/**
+ * A start gate by the rule (`startGate`) laid again with `clear`, from what it was laid from; null for a gate the rule
+ * did not lay.
+ */
+export function relaidStartGate(gate: StartGateDocument, clear: GridClear): StartGateDocument | null {
+  const from = laid.get(gate);
+  return from ? startGate(from.at, from.options, clear) : null;
 }

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
 import { superHangOnDump } from './super-hang-on-dump.js';
 import { SUPER_HANG_ON_CONVERSION } from './super-hang-on-course.js';
-import { dumpDirectory, readSource, zipOptions, type RoadDataCommands, command } from '../road-data-commands.js';
+import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { SUPER_HANG_ON_ROMS } from './super-hang-on-rom.js';
 import { conversionCommand } from '../original-outputs.js';
 
@@ -17,7 +17,7 @@ export const SUPER_HANG_ON_COMMANDS: RoadDataCommands = Object.freeze({
       // SUPER HANG-ON's ROM zip checked and read; every table its courses use to the dump.
       const { zips, set } = await readSource(SUPER_HANG_ON_ROMS, options);
       const dump = superHangOnDump(set);
-      const out = options.get('--out') ?? dumpDirectory(SUPER_HANG_ON_ROMS);
+      const out = await dumpOutput(options, SUPER_HANG_ON_ROMS);
       await atomicWrite(path.join(out, 'super-hang-on.json'), JSON.stringify(dump) + '\n');
       yield {
         ok: true,

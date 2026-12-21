@@ -7556,7 +7556,7 @@
             },
             {
               "at": { "joint": "s0", "offset": 160.96 },
-              "lateral": -20.46871
+              "lateral": -19.93871
             },
             {
               "at": { "joint": "s0", "offset": 160.96 },
@@ -7564,11 +7564,11 @@
             },
             {
               "at": { "joint": "s0", "offset": 160.96 },
-              "lateral": 4.902857
+              "lateral": 4.372857
             },
             {
               "at": { "joint": "s0", "offset": 133.531429 },
-              "lateral": -20.468588
+              "lateral": -19.938588
             },
             {
               "at": { "joint": "s0", "offset": 133.531429 },
@@ -7580,7 +7580,7 @@
             },
             {
               "at": { "joint": "s0", "offset": 133.531429 },
-              "lateral": 4.902857
+              "lateral": 4.372857
             },
             {
               "at": { "joint": "s0", "offset": 121.531429 },

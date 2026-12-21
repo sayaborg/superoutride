@@ -32,6 +32,13 @@ export const GRID_BODIES = Object.freeze({
 });
 
 /**
+ * How far ahead of a grid place its column is kept clear of fixed objects, metres (2026-12-21): a driver's steering
+ * reach from rest, four of its least lookaheads. Within it a vehicle starting from the place could not steer around
+ * one; beyond it, steering around is its driver's.
+ */
+export const GRID_CLEAR_AHEAD = 32;
+
+/**
  * The paths traffic drives (K, 2026-11-30): `lane`, the ordinary traffic keeping its lanes; `line`, the racing line, as
  * rivals do, never passing (the cars and riders the player laps).
  */

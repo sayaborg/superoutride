@@ -1675,6 +1675,16 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
      the original's places in the lane the last of them is not in;
    - bikes four a row, two in each lane a quarter of its width either side of its centre, left to right, each row 3 m
      behind the one before, behind the original's places 3 m behind the last of them.
+4. **Clear places** (2026-12-21). A vehicle stands only where its kind's grid body lies whole on the road (the centre
+   lane's road) and no fixed object stands across its column, from its rear to `GRID_CLEAR_AHEAD` (32 m) ahead of it:
+   a driver's steering reach from rest, within which a vehicle starting there could not steer around the object
+   (`gridPlaceClear`, which a test holds to every delivered course). An original's place that is not clear stands at
+   the nearest lateral, by centimetres, that is clear and keeps a body's width from the places beside it (the left on a
+   tie; none within the course limits leaves it out): BIG RUN's outer cars stand half a metre in; a car row whose turn's lane is not clear stands its car in the other lane, and the next row keeps its own turn;
+   a bike row stands only its clear places; and the general form goes on back, row after row, until the grid holds a
+   run's competitors. The places are read on the course as written: once a conversion has written its courses, each
+   start gate the rule laid is laid again with them (`clearGrids`). OUTRUN's start crowd stands on the road either side
+   of the original's car, so its cars stand in that car's lane alone and its bikes in the gap the crowd leaves.
 
 A grid reaching further back than its original's road lays the road on back ([The road's plan](#the-roads-plan)).
 

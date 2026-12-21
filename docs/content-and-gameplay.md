@@ -440,7 +440,8 @@ absent, the placement is no tread. A tread's picture lies: one with no lying row
 texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
 road](architecture.md#pictures-on-the-road)). Compilation publishes each Section's treads with
 its ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on
-a tread are its material's, and each tread's color, the linear-light mean of its lying texels in its placement's
+a tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
+road](architecture.md#pictures-on-the-road)), and each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
 A tread lies in a layer of its material's depth `d` (`TREAD_DEPTH`, one value per material, provisional,
@@ -495,7 +496,7 @@ A grid may hold more slots than a run's sixteen competitors (`startGridSlots`, 3
 sixteen slots, and its last slot is the sixteenth, or on a shorter grid the grid's last. FREE PLAY and TIME ATTACK
 fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
 RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be
-on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. The grid a run starts from must hold its entries. Starting velocity is zero.
+on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides (a test holds it; `gridPlaceClear`, 2026-12-21): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `GRID_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
 At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
 belongs to the preceding Section, while the runtime bounds use the successor's domain at that station.
 A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
@@ -1841,7 +1842,8 @@ A driver plans once in `replanSteps` (3) of its steps (K, 2026-11-13: the larges
 reference run finishes on the pavement): its speed plan and its decisions about other vehicles (the vehicle ahead, path
 offsets, merging), at its phase, the step in each three at which it plans. Phases go in a fixed order, so a run repeats:
 the player's run driver and the takeover at 0, each rival at its place on the entry list (the first at 1), each traffic
-vehicle at its Route position's index k, and a reference run's driver at 0, all modulo 3. Between its plans it drives
+vehicle at its Route position's index k, and a reference run's driver at 0, each its remainder modulo 3 in 0 to 2,
+a negative index's too. Between its plans it drives
 its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its target
 speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the steering
 closes its path error every step. It plans again early when the held plan no longer serves: none yet, another path (a

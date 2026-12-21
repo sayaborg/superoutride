@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { createNodeContentStore, CONTENT_ROOT } from '../build/node-content-store.js';
-import { options, reportError, requireCompiled } from './authoring-io.js';
+import { numberListOption, numberOption, options, reportError, requireCompiled, valueOptions } from './authoring-io.js';
 import { racingLinePath } from './line-time.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
@@ -57,7 +57,7 @@ try {
 }
 
 async function evaluate(args: readonly string[]) {
-  const opts = options(args, ['--course', '--vehicle', '--laps', '--utilization', '--style']);
+  const opts = options(args, valueOptions(['--course', '--vehicle', '--laps', '--utilization', '--style']));
   requireInput(opts.has('--course') && opts.has('--vehicle'), '/arguments', USAGE);
   const list = (key: string, fallback: string) => (opts.get(key) ?? fallback).split(',');
   const styles = list('--style', 'drift') as DrivingStyle[];
@@ -67,7 +67,7 @@ async function evaluate(args: readonly string[]) {
     USAGE,
   );
   const content = requireCompiled(await compileContent(store, { measured: false }));
-  const laps = Number(opts.get('--laps') ?? 1);
+  const laps = numberOption(opts, '--laps', { min: 1, whole: true }, 1);
   console.log(
     '| Course | Vehicle | Style | Utilization | Time | Recoveries | Spins | Most sideslip | Drifted | Longest drift | ' +
       'In a held gear | Most from the path | Corners planned / drifts / given up | Drifted by gear |',
@@ -76,7 +76,7 @@ async function evaluate(args: readonly string[]) {
   for (const courseId of list('--course', ''))
     for (const vehicleId of list('--vehicle', ''))
       for (const style of styles)
-        for (const u of opts.has('--utilization') ? list('--utilization', '').map(Number) : [null])
+        for (const u of numberListOption(opts, '--utilization', { min: 0, max: 1 }) ?? [null])
           await drive(content, courseId, vehicleId, style, u, laps);
 }
 

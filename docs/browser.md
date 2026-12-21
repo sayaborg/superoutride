@@ -146,7 +146,9 @@ channels scaled by the remaining eighths, and the next screen brightens from bla
 black. A screen may declare that it thins away (LOADING): a change from it goes instead by line thinning over 16 fixed
 steps ([Image assets](image-assets.md#background-transitions)), the next screen current at once and presented on a
 growing share of lines, the frame the screen presented last held on the rest. During a transition no screen advances,
-the route is the menu's, and menu commands are dropped. The screen host owns the transition and the shell presents each
+the route is the menu's, and menu commands are dropped. A fixed step gives its menu commands, then its tick, to the
+screen current at its start, and nothing more once a command has changed the screen or begun to: a screen left or
+being left receives nothing. The screen host owns the transition and the shell presents each
 frame at the host's brightness and share of lines; the lines' order and their merging are
 [line thinning's](../src/view/line-thinning.ts), which the rows and every other change by thinning use. A screen declares the wallpaper it
 stands on (a series' picture: the rows of a series' world and the PRE-RACE card); a change between two screens standing
@@ -963,7 +965,9 @@ follows is the player's setting, not a DEV selection.
 
 DEV's PUFFS group (`puff-settings`) changes the [puffs](puffs.md)' records for the page's lifetime: how far flying
 ground's color goes toward white; a chosen kind's six motion values, its particles and dot size and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
-ground throws (a kind without a color of its own), its work per puff and its mass per puff, and the depth its treads lie
+ground throws (a kind without a color of its own; a hard one turned soft starts from the tire's work per puff and the
+delivered document's first soft surface's mass, and with no soft surface delivered every surface stays hard), its work
+per puff and its mass per puff, and the depth its treads lie
 at (the physics' `TREAD_DEPTH`, [Treads](content-and-gameplay.md#treads), which the export does not save: a depth of 0
 or more, kept until the reset or a reload); a chosen touching side's (tire or body) kind
 (one with a color of its own) and work per puff; and the exhaust's kind. A changed kind's pictures are baked anew from it. Each value is the

@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
-import { command, dumpDirectory, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { TOP_SPEED_CONVERSION } from './top-speed-course.js';
 import { topSpeedDump } from './top-speed-dump.js';
@@ -17,7 +17,7 @@ export const TOP_SPEED_COMMANDS: RoadDataCommands = Object.freeze({
       // TOP SPEED's zip read; its course tables to the dump.
       const { zips, set } = await readSource(TOP_SPEED_ROMS, options);
       const dump = topSpeedDump(set);
-      const out = options.get('--out') ?? dumpDirectory(TOP_SPEED_ROMS);
+      const out = await dumpOutput(options, TOP_SPEED_ROMS);
       await atomicWrite(path.join(out, 'top-speed.json'), JSON.stringify(dump) + '\n');
       yield {
         ok: true,

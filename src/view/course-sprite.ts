@@ -45,6 +45,8 @@ interface CourseSpritePlace {
    * `layOnGround`). A picture without one folds at its base point.
    */
   l?: number;
+  /** A course picture's place among the Route's pictures, by which the pictures lying on the ground lie (`lyingOrder`). */
+  placement?: number;
 }
 
 /** A picture to draw. */

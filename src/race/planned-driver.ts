@@ -289,12 +289,14 @@ type Cornering = ReturnType<typeof createPlannedCornering>;
 
 /**
  * A driver's plan workspace: its cell cache, its cornering speeds, its passes and its input, all reused; and its
- * replanning phase, the step in each `replanSteps` at which it plans (a whole number, taken modulo `replanSteps`).
+ * replanning phase, the step in each `replanSteps` at which it plans (any whole number, its remainder modulo
+ * `replanSteps` in 0 … `replanSteps` − 1).
  */
 export function createPlannedDriverWorkspace(phase = 0) {
   const nodes = () => new Float64Array(CELLS + 1);
   return {
-    phase: phase % PLANNED_DRIVER.replanSteps,
+    // The remainder in 0 … replanSteps − 1 of any whole number, a negative one too.
+    phase: ((phase % PLANNED_DRIVER.replanSteps) + PLANNED_DRIVER.replanSteps) % PLANNED_DRIVER.replanSteps,
     /** The driver's steps so far, which time its plans. */
     steps: 0,
     // A cell's geometry depends on the road, the path and its interval (its 5 m cell within the planning domain).

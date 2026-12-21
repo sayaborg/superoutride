@@ -14,13 +14,23 @@ export interface CourseTread {
   readonly color: number;
 }
 
-/** A Section's treads: the one under Section station `s` and native lateral `l`, or null. */
+/**
+ * Of two pictures lying on the ground at one point, which lies over the other: the one placed later in the course, its
+ * Sections in order and each one's pictures in the order they are placed (an author orders them by placing them).
+ * Negative while `a` lies under `b`. The frame draws the ground's pictures by it and a tire treads the one it puts on top.
+ */
+export function lyingOrder(a: { readonly placement: number }, b: { readonly placement: number }): number {
+  return a.placement - b.placement;
+}
+
+/** A Section's treads: the one on top (`lyingOrder`) under Section station `s` and native lateral `l`, or null. */
 export interface CourseTreads {
   at(s: number, l: number): CourseTread | null;
 }
 
-/** One placed tread: its lying texels' extent on the ground and how a point reads its picture. */
+/** One placed tread: its place among the Section's pictures, its lying texels' extent and how a point reads them. */
 interface PlacedTread extends CourseTread {
+  readonly placement: number;
   /** Its lying rows' nearest and farthest stations. */
   readonly near: number;
   readonly far: number;
@@ -57,7 +67,7 @@ export function compileCourseTreads(
   materials: SurfaceMaterialCatalog,
 ): CourseTreads {
   const treads: PlacedTread[] = [];
-  for (const { source, path, at, l, image } of placements) {
+  for (const [placement, { source, path, at, l, image }] of placements.entries()) {
     if (!source.tread) continue;
     const asset = image.image;
     const level = asset.levels[0]!;
@@ -83,6 +93,7 @@ export function compileCourseTreads(
     const v = level.anchorY + 0.5;
     treads.push(
       Object.freeze({
+        placement,
         material,
         color: meanColor(colors),
         near: at.s + pictureDepthAt(height - v, D) - D,
@@ -104,7 +115,9 @@ export function compileCourseTreads(
   const reach = Math.max(...treads.map((t) => t.far - t.near));
   return Object.freeze({
     at(s: number, l: number): CourseTread | null {
-      // The first tread whose nearest station lies within the longest tread's reach behind `s`, then on to `s`.
+      // From the first tread whose nearest station lies within the longest tread's reach behind `s`, on to `s`: of those
+      // holding the point, the one on top.
+      let top: PlacedTread | null = null;
       let lo = 0,
         hi = nears.length;
       while (lo < hi) {
@@ -120,9 +133,9 @@ export function compileCourseTreads(
         const v = Math.floor(t.v + pictureRowsAt(z, D));
         const column = Math.floor(t.u + (l - t.l) / pictureTexelAcross(z));
         if (v < t.from || v >= t.height || column < 0 || column >= t.width) continue;
-        if (t.opaque(v * t.width + column)) return t;
+        if (t.opaque(v * t.width + column) && (top === null || lyingOrder(top, t) < 0)) top = t;
       }
-      return null;
+      return top;
     },
   });
 }

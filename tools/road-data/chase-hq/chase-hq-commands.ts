@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
-import { command, dumpDirectory, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { CHASE_HQ_CONVERSION } from './chase-hq-course.js';
 import { chaseHqDump } from './chase-hq-dump.js';
@@ -17,7 +17,7 @@ export const CHASE_HQ_COMMANDS: RoadDataCommands = Object.freeze({
       // CHASE H.Q.'s zip read; its course tables to the dump.
       const { zips, set } = await readSource(CHASE_HQ_ROMS, options);
       const dump = chaseHqDump(set);
-      const out = options.get('--out') ?? dumpDirectory(CHASE_HQ_ROMS);
+      const out = await dumpOutput(options, CHASE_HQ_ROMS);
       await atomicWrite(path.join(out, 'chase-hq.json'), JSON.stringify(dump) + '\n');
       yield {
         ok: true,

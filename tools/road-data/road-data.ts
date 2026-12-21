@@ -4,9 +4,9 @@
  * ends it with 1.
  */
 import { readFileSync } from 'node:fs';
-import { reportError } from '../course/authoring-io.js';
+import { options, reportError } from '../course/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { parse, type RoadDataCommand, type RoadDataCommands } from './road-data-commands.js';
+import { type RoadDataCommand, type RoadDataCommands } from './road-data-commands.js';
 import { namingSources } from './shared/conversion-errors.js';
 import { ORIGINALS } from './originals-register.js';
 import { ORIGINALS_COMMANDS } from './originals-commands.js';
@@ -64,7 +64,7 @@ try {
   );
   run = command !== undefined && Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
   requireInput(run, '/arguments', `Unknown road data command ${command ?? ''}`);
-  for await (const result of run.run(parse(rest, run.options))) {
+  for await (const result of run.run(options(rest, run.options))) {
     console.log(JSON.stringify(result));
     if ((result as { ok?: unknown }).ok === false) process.exitCode = 1;
   }
