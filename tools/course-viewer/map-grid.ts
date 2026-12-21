@@ -235,13 +235,16 @@ export function ribbonSides(grid: MapGrid, ribbons: readonly MapRibbon[]): Ribbo
         const run = Math.abs(dx) + Math.abs(dz);
         if (!run) continue;
         const length = (h * Math.hypot(dx, dz)) / run;
-        // The grid's columns it crosses: edges from k to k + nx.
+        // The grid's columns it crosses: edges from k to k + nx. A side through a node (which the ribbon covers, its
+        // edge included) crosses both edges there, the one toward the node and the one away from it; the one between
+        // the covered node and an uncovered one is the side's, whichever way the ribbon faces.
         for (let i = Math.ceil(Math.min(ax, bx)); i <= Math.floor(Math.max(ax, bx)) && dx; i++) {
           const t = (i - ax) / dx;
           if (t < 0 || t >= 1 || i < 0 || i >= nx) continue;
           const z = az + t * dz,
             j = Math.floor(z);
           if (j >= 0 && j + 1 < nz) cross(2 * (j * nx + i) + 1, z - j, length);
+          if (z === j && j >= 1 && j < nz) cross(2 * ((j - 1) * nx + i) + 1, 1, length);
         }
         // Its rows: edges from k to k + 1.
         for (let j = Math.ceil(Math.min(az, bz)); j <= Math.floor(Math.max(az, bz)) && dz; j++) {
@@ -250,6 +253,7 @@ export function ribbonSides(grid: MapGrid, ribbons: readonly MapRibbon[]): Ribbo
           const x = ax + t * dx,
             i = Math.floor(x);
           if (i >= 0 && i + 1 < nx) cross(2 * (j * nx + i), x - i, length);
+          if (x === i && i >= 1 && i < nx) cross(2 * (j * nx + i - 1), 1, length);
         }
       }
   });
