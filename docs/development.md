@@ -278,7 +278,8 @@ resolve within that one build. The ordinary build command is the only generation
 Every page at the site's root, the game's `index.html` and the four tools' addresses, finds its build one way
 ([`build-entry.js`](../build-entry.js), `buildUrl`): without `version.txt` (a 404) it is local development and opens
 `dist/`; with a commit in it, the published build `build/<commit>/`, or for the game the build a `workbench=<commit>`
-names. A published page never opens `dist/`: when `version.txt` gives no answer, another failure or no commit, or the
+names. A published page never opens `dist/`: when `version.txt` gives no answer, its text breaks off, another failure or
+no commit, or the
 build is not served (Pages serves its latest build alone, so a workbench's older commit is gone once a newer one is
 published), the page says why, with a retry and, for a named build, a link to the published one.
 

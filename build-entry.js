@@ -5,19 +5,20 @@ const COMMIT = /^[0-9a-f]{40}$/;
  * The address of `path` within the build this page opens. A published site has `version.txt`, its build's commit, and
  * serves that build alone, under `build/<commit>/`; local development has none (404) and opens `dist/`. `asked`, a
  * commit, opens that build instead of the published one (the workbench's run). When the build cannot be reached (no
- * answer, another failure or no commit in `version.txt`, or the build not served: a build no longer published), the
- * page shows why, with a retry and, for an asked build, the published one; the answer is then null. A published page
- * never opens `dist/`.
+ * answer or its text cut off, another failure or no commit in `version.txt`, or the build not served: a build no
+ * longer published), the page shows why, with a retry and, for an asked build, the published one; the answer is then
+ * null. A published page never opens `dist/`.
  */
 export async function buildUrl(path, asked = null) {
-  let response;
+  // Reading the version is one step: its answer and its text fail alike.
+  let response, version;
   try {
     response = await fetch(`./version.txt?t=${Date.now()}`, { cache: 'no-store' });
+    if (response.status === 404) return new URL(`./dist/${path}`, location.href);
+    version = response.ok ? (await response.text()).trim() : '';
   } catch {
     return cannotOpen('The site could not be reached.');
   }
-  if (response.status === 404) return new URL(`./dist/${path}`, location.href);
-  const version = response.ok ? (await response.text()).trim() : '';
   if (!COMMIT.test(version))
     return cannotOpen(`The site's version could not be read${response.ok ? '' : ` (${response.status})`}.`);
   const build = asked !== null && COMMIT.test(asked) ? asked : version;
