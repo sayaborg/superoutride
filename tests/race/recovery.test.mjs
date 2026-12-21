@@ -22,7 +22,7 @@ import { createContactResponse } from '../../src/race/contact-response.js';
 import { advancePresentVehicle, createPresentVehicle } from '../../src/race/present-vehicle.js';
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
-import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
+import { PLANNED_DRIVER, steeringPathReach } from '../../src/race/planned-driver.js';
 import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldClass } from './field-class.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
@@ -664,10 +664,10 @@ const OBJECT_AT = 120;
 
 /**
  * A rival placed 20 m into Sector 2's straight at 25 m/s on its path, driving the racing line or keeping lane a: each
- * step until it comes within 10 m of `OBJECT_AT`, its speed and the lateral its path heads for there. Also that lateral
- * before the first step, as a native lateral (`native`).
+ * step until it comes within 10 m of `objectAt` (`OBJECT_AT`), its speed, the lateral its path heads for there and its distance from
+ * there. Also that lateral before the first step, as a native lateral (`native`).
  */
-async function approach(on, keepsLane) {
+async function approach(on, keepsLane, objectAt = OBJECT_AT) {
   const { race, scene } = await run({ rivals: 1, on });
   const rival = race.rivals[0];
   if (keepsLane) {
@@ -676,13 +676,13 @@ async function approach(on, keepsLane) {
     rival.body.driving = { ...driving, offset: null, target: (at) => race.laneField.targetL(at, driving.intent) };
   }
   const s = sector2(scene, 20),
-    at = sector2(scene, OBJECT_AT);
+    at = sector2(scene, objectAt);
   const native = rival.body.driving.target(at) + scene.runtime.route.at(at).lateralOrigin;
   place(scene, rival.body, s, rival.body.driving.target(s), { speed: 25 });
   const trace = [];
   while (rival.actor.vehicle.course.s < at - 10 && trace.length < 600) {
     race.advance(idle);
-    trace.push([rival.actor.vehicle.speed, rival.body.driving.target(at)]);
+    trace.push([rival.actor.vehicle.speed, rival.body.driving.target(at), at - rival.actor.vehicle.course.s]);
   }
   return { trace, native };
 }
@@ -849,15 +849,24 @@ async function lineRival(objects) {
   return { race, scene, rival, route: (native) => native - origin };
 }
 
-test("a racing line driver's path clears a fixed object on it once the object holds its plan, before it slows", async () => {
-  const free = await approach(course, false);
-  const fixed = await approach(await ringWith([{ offset: OBJECT_AT, l: free.native, movable: false }]), false);
+test('a racing line driver takes a side of a fixed object on its path once its steering path reaches it', async () => {
+  // The object 150 m ahead, beyond the rival's steering reach at first.
+  const at = 170;
+  const free = await approach(course, false, at);
+  const fixed = await approach(await ringWith([{ offset: at, l: free.native, movable: false }]), false, at);
   const speeds = (trace) => trace.map(([v]) => v);
-  // It goes aside as soon as the object holds its plan back, as from any vehicle that blocks its path, so it never
-  // slows below its free run's speed; and its path passes the object by half the widths plus `clearance`,
-  // the nearer side first (the left on a tie), beyond the road's edge margin (lane a's left edge is 5 m left of the
-  // object; the ground runs 8 m farther).
+  // It weighs the object's sides as soon as the object stands on its path within its steering reach, not once the
+  // object holds its plan back: it goes aside as its reach comes to the object, and never slows below its
+  // free run's speed.
+  const reached = ([v, , ahead]) => ahead - TESTAROSSA.compiledVehicle.footprint / 2 < steeringPathReach(v);
+  const first = fixed.trace.findIndex(([, target], k) => Math.abs(target - free.trace[k][1]) > 1e-6);
+  assert.ok(first > 0 && !reached(fixed.trace[0]), 'it went aside, once beyond its reach');
+  // (Each step judges by the state it begins with, so the move shows a step after the reach comes to it.)
+  const reach = fixed.trace.findIndex(reached);
+  assert.ok(first >= reach && first <= reach + 1, `aside at step ${first}, its reach at the object at step ${reach}`);
   assert.ok(Math.min(...speeds(fixed.trace)) >= Math.min(...speeds(free.trace)) - 1e-9);
+  // Its path passes the object by half the widths plus `clearance`, the nearer side first (the left on a tie), beyond
+  // the road's edge margin (lane a's left edge is 5 m left of the object; the ground runs 8 m farther).
   const passed = fixed.trace.at(-1)[1] - free.trace.at(-1)[1];
   const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2 + CONDUCT.clearance;
   assert.ok(passed <= -half, `passes ${passed} m beside it`);

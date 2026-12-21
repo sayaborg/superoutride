@@ -119,15 +119,16 @@ test('a driver moving to a side does not go back to the line while the move last
 });
 
 test('a driver moves beside a vehicle over its usual length, and beside a fixed object ends the move before it', () => {
-  // A slow vehicle 40 m ahead, closed on in 2 s: the side it takes has no station to be reached by.
-  const beside = aim([vehicle(40, 0, 20)]);
+  // A slow vehicle 100 m ahead, closed on in 5 s, in which the driver's own path following takes it aside: the side it
+  // takes has no station to be reached by.
+  const beside = aim([vehicle(100, 0, 20)]);
   assert.equal(beside.value, -SIDE);
   assert.equal(beside.by, Infinity);
   assert.equal(beside.clearing, false);
-  // A fixed object 1 m long and wide on the line 60 m ahead: beside it within the ground, the move ending half the two
+  // A fixed object 1 m long and wide on the line 100 m ahead: beside it within the ground, the move ending half the two
   // lengths before it.
   const object = {
-    s: 60,
+    s: 100,
     l: 0,
     length: 1,
     width: 1,
@@ -140,6 +141,6 @@ test('a driver moves beside a vehicle over its usual length, and beside a fixed 
   };
   const clear = aim([object]);
   assert.equal(clear.value, -((2 + 1) / 2 + CONDUCT.clearance));
-  assert.equal(clear.by, 60 - (4 + 1) / 2);
+  assert.equal(clear.by, 100 - (4 + 1) / 2);
   assert.equal(clear.clearing, true);
 });
