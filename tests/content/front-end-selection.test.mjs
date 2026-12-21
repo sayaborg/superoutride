@@ -18,12 +18,14 @@ const series = (id, dev = false, world = true) =>
     music: { title: world ? music[0] : null },
     classes: [],
   });
-// A listed series' entry: one with a document names nothing, one without names its title track, title, description
-// and picture, its ID's unless given (null for none yet).
-const listed = (id, music = null, image = id) =>
-  music === null
-    ? { id, music, title: null, description: null, image: null }
-    : { id, music, title: id.toUpperCase(), description: `${id} described`, image };
+// A teaser of a series without a document: its title track, title, description and picture, its ID's unless given.
+const teaser = (id, music, image = id) => ({
+  id,
+  music,
+  title: id.toUpperCase(),
+  description: `${id} described`,
+  image,
+});
 const catalog = (...all) => Object.freeze({ series: all, seriesClass: () => null });
 const document = (seriesEntries) => ({ ...FRONT_END_SELECTION_FORMAT, series: seriesEntries });
 // The selection admitted as the build admits it: the selection, or the one diagnostic's path and message.
@@ -42,8 +44,7 @@ const admitted = (
 
 test('the authored selection lists the series', async () => {
   const value = JSON.parse(await readFile(new URL(`../../${DOCUMENT}`, import.meta.url), 'utf8'));
-  // Every listed series has its screen picture, or no world of its own, so SELECT SERIES shows them all, in the list's
-  // order; one with a document takes its track from it, and one without names a delivered track.
+  // SELECT SERIES shows every listed series, in the list's order.
   const authored = async (directory) =>
     (await readdir(new URL(`../../content/${directory}/`, import.meta.url)))
       .filter((name) => name.endsWith('.json'))
@@ -62,25 +63,15 @@ test('the authored selection lists the series', async () => {
   });
   assert.deepEqual(
     selection.seriesRow(false).map((s) => s.id),
-    value.series.map((entry) => entry.id),
+    value.series.map((entry) => entry.id ?? entry),
   );
-  assert.equal(selection.unpictured, 0);
 });
 
-test('a listed series shows the picture its definition names, and the series admit only what is whole', () => {
-  // A series without a document names its title track and picture, or none yet, when it is passed over and counted; one
-  // with a document shows its document's picture, whatever the pictures of its ID.
-  const selection = admitted(
-    document([
-      listed('club'),
-      listed('tribute', 'placeholder-two', 'tribute-world'),
-      listed('later', 'placeholder-one', null),
-    ]),
-    {
-      all: [series('club'), series('lab', true)],
-      pictures: new Map([['tribute-world', picture()]]),
-    },
-  );
+test('a listed series shows its document or its teaser, and the series admit only what is whole', () => {
+  const selection = admitted(document(['club', teaser('tribute', 'placeholder-two', 'tribute-world')]), {
+    all: [series('club'), series('lab', true)],
+    pictures: new Map([['tribute-world', picture()]]),
+  });
   assert.deepEqual(
     selection.seriesRow(false).map((s) => [s.id, s.series?.id ?? null, s.titleTrack.id, s.name, s.description]),
     [
@@ -89,7 +80,7 @@ test('a listed series shows the picture its definition names, and the series adm
     ],
   );
   // A series without a world of its own shows without a picture, silent.
-  const free = admitted(document([listed('club'), listed('free')]), {
+  const free = admitted(document(['club', 'free']), {
     all: [series('club'), series('free', false, false)],
   });
   assert.deepEqual(
@@ -104,44 +95,26 @@ test('a listed series shows the picture its definition names, and the series adm
     selection.seriesRow(true).map((s) => s.id),
     ['club', 'tribute', 'lab'],
   );
-  assert.equal(selection.unpictured, 1);
 
   // Each failure names what fails.
-  assert.deepEqual(admitted(document([])), { path: '/series', message: 'Series club is not listed' });
-  assert.deepEqual(admitted(document([listed('club', 'placeholder-one')])), {
-    path: '/series/0/music',
-    message: 'Series club takes its title track, title and description from its document',
-  });
-  assert.deepEqual(admitted(document([listed('club'), listed('new')])), {
-    path: '/series/1/music',
-    message: 'Series new has no document yet and names its title track, title and description',
-  });
-  assert.deepEqual(admitted(document([listed('club'), listed('new', 'none')])), {
-    path: '/series/1/music',
-    message: 'Unknown track none',
-  });
-  assert.deepEqual(admitted(document([listed('club'), { ...listed('new', 'placeholder-one'), title: null }])), {
-    path: '/series/1/title',
-    message: 'Series new has no document yet and names its title track, title and description',
-  });
-  assert.deepEqual(
-    admitted(document([listed('club'), listed('new', 'placeholder-one')]), {
-      pictures: new Map([['new', picture(36, 14)]]),
-    }),
-    { path: '/series/1/image', message: 'A series image is an opaque screen picture of 40×30 tiles' },
+  const refused = (entries, path, message, options) =>
+    assert.deepEqual(admitted(document(entries), options), { path, message });
+  refused([], '/series', 'Series club is not listed');
+  refused([teaser('club', 'placeholder-one')], '/series/0', 'Series club has a document: list its ID');
+  refused(['club', 'new'], '/series/1', 'Series new has no document');
+  refused(['club', 'club'], '/series/1', 'Series club is listed twice');
+  refused(['club', teaser('new', 'none')], '/series/1/music', 'Unknown track none');
+  refused(['club', teaser('new', 'placeholder-one', 'none')], '/series/1/image', 'Unknown screen picture none');
+  for (const key of ['music', 'title', 'description', 'image'])
+    assert.equal(
+      admitted(document(['club', { ...teaser('new', 'placeholder-one'), [key]: null }])).path,
+      `/series/1/${key}`,
+    );
+  refused(
+    ['club', teaser('new', 'placeholder-one')],
+    '/series/1/image',
+    'A series image is an opaque screen picture of 40×30 tiles',
+    { pictures: new Map([['new', picture(36, 14)]]) },
   );
-  assert.deepEqual(admitted(document([listed('club'), listed('new', 'placeholder-one', 'none')])), {
-    path: '/series/1/image',
-    message: 'Unknown screen picture none',
-  });
-  assert.deepEqual(admitted(document([{ ...listed('club'), image: 'club' }])), {
-    path: '/series/0/image',
-    message: 'Series club takes its picture from its document',
-  });
-  assert.deepEqual(
-    admitted(document([listed('club'), listed('lab')]), {
-      all: [series('club'), series('lab', true)],
-    }),
-    { path: '/series/1/id', message: 'DEV series lab is not listed' },
-  );
+  refused(['club', 'lab'], '/series/1', 'DEV series lab is not listed', { all: [series('club'), series('lab', true)] });
 });

@@ -108,8 +108,6 @@ export interface CompiledContent {
   readonly courses: readonly CompiledCourse[];
   /** How many course texts name a course not yet raised. */
   readonly unraisedCourseTexts: number;
-  /** How many series the front end lists have no picture yet. */
-  readonly unpicturedSeries: number;
   /** Each class on each course it offers, with what its RACE plans there and the vehicles it offers. */
   readonly seriesClasses: readonly { readonly course: CompiledCourse; readonly settings: OfferedRuns }[];
 }
@@ -446,7 +444,6 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       audio: audio.value.settings,
       courses: Object.freeze(compiledCourses()),
       unraisedCourseTexts: 0,
-      unpicturedSeries: 0,
       seriesClasses: Object.freeze([]),
     });
   // The index takes each course's name and description from the course texts, which every course has an entry in, and
@@ -540,7 +537,7 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
   // The front end's selection is admitted against the series, the screen pictures, the tracks and the courses.
   const frontEnd = await stage('front-end', async (from) => {
     const read = await documents(from, FRONT_END_DIRECTORY);
-    const selection = requireLoaded(
+    requireLoaded(
       compileFrontEndSelectionSources(
         read,
         series.value.catalog,
@@ -548,7 +545,7 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
         recordings.value.tracks,
       ),
     );
-    return { unpictured: selection.unpictured, files: delivered('front-end', read) };
+    return { files: delivered('front-end', read) };
   });
 
   const files: DeliveredFile[] = [
@@ -588,7 +585,6 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     audio: audio.value.settings,
     courses: Object.freeze(compiledCourses()),
     unraisedCourseTexts: courseIndex.value.unraised,
-    unpicturedSeries: frontEnd.value.unpictured,
     seriesClasses: series.value.seriesClasses,
   });
 }
