@@ -36,7 +36,7 @@ The standing checks are:
 
 1. Type checking, lint, formatting and build.
 2. Startup smoke: compile a course and render a few frames through the shared scene.
-3. Acyclic layer dependencies, including type-only imports.
+3. Acyclic layer and tool-directory dependencies, including type-only imports; no run-time cycle among files.
 4. Deterministic headless driving scenarios through the product scene, race, physics and renderer.
 
 Add other tests only when a concrete need arises. Test observable behavior and compiled relationships rather

@@ -929,7 +929,17 @@ a browser content store, a layered store for its changes (`createLayeredStore`) 
 
 There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
 authoring core; the product retains shared course admission, live driving policy,
-and racing-line and time-budget readers. Sprite normalization, palette generation and the
+and racing-line and time-budget readers.
+
+The tool directories are placed by where they run, and the dependency check holds each to the directories it may
+import. The core runs in Node and in the browser: `tools/authoring`, then `tools/graphics`. Node's side is
+`tools/node`, the I/O every command shares (the file-system content store, the commands' options, reading and
+atomic writing), and the commands over it (`tools/road-data`, `tools/course`, `tools/build`, `tools/race`); the
+browser's side is `tools/browser-shared`, the parts two pages share, and the pages (`tools/workbench`,
+`tools/course-editor`, `tools/course-viewer`, `tools/sprite-editor`). Neither side imports the other, and no command
+another, but the sprite editor reads ROMs in the browser through the road data tool's reading, which reaches no Node
+module. A cycle among files that share types alone is no layer's breach; no file depends at run time on one that
+depends on it. Sprite normalization, palette generation and the
 sprite operations belong to `tools/graphics`. Shared image formats, filters, codecs and product limits remain
 in `src/image`; authoring-only limits stay with the tools.
 
