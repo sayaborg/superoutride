@@ -324,16 +324,62 @@ const deeplyFrozen = new WeakSet<object>();
 /**
  * The one recursive freeze: a value and every object it owns. An object is recorded before its
  * children are visited, so a cycle ends where it began and a part frozen by an earlier call is not
- * walked again. Objects frozen only shallowly elsewhere are still walked.
+ * walked again. Objects frozen only shallowly elsewhere are still walked. A Map, a Set and a typed
+ * array cannot be frozen and are refused (`TypeError`): a Map is published through `readonlyMap`, a
+ * typed array as its owner states.
  */
 export function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === 'object' && !deeplyFrozen.has(value)) {
+    if (value instanceof Map || value instanceof Set || ArrayBuffer.isView(value))
+      throw new TypeError(`deepFreeze cannot freeze a ${value.constructor.name}`);
     deeplyFrozen.add(value);
     Object.freeze(value);
     for (const child of Object.values(value)) deepFreeze(child);
   }
   return value;
 }
+
+/**
+ * The read-only boundary of a published Map: a frozen view of its own copy of the entries it was given, with
+ * `ReadonlyMap`'s reads and no write, so neither its reader nor the giver's map can change it. Its values are published
+ * as they are.
+ */
+export class ReadonlyMapView<K, V> implements ReadonlyMap<K, V> {
+  readonly #map: Map<K, V>;
+  constructor(entries: Iterable<readonly [K, V]>) {
+    this.#map = new Map(entries);
+    Object.freeze(this);
+  }
+  get size() {
+    return this.#map.size;
+  }
+  get(key: K) {
+    return this.#map.get(key);
+  }
+  has(key: K) {
+    return this.#map.has(key);
+  }
+  keys() {
+    return this.#map.keys();
+  }
+  values() {
+    return this.#map.values();
+  }
+  entries() {
+    return this.#map.entries();
+  }
+  forEach(callback: (value: V, key: K, map: ReadonlyMap<K, V>) => void, thisArg?: unknown) {
+    this.#map.forEach((value, key) => callback.call(thisArg, value, key, this));
+  }
+  [Symbol.iterator]() {
+    return this.#map.entries();
+  }
+}
+Object.freeze(ReadonlyMapView.prototype);
+
+/** A published Map's read-only view (`ReadonlyMapView`). */
+export const readonlyMap = <K, V>(entries: Iterable<readonly [K, V]>): ReadonlyMap<K, V> =>
+  new ReadonlyMapView(entries);
 
 // ---------------------------------------------------------------- Relative domain paths
 

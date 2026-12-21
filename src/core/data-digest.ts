@@ -1,8 +1,9 @@
+import { ReadonlyMapView } from './admission.js';
 import { contentDigest } from './content-digest.js';
 
 /**
  * The SHA-256 of a value's data, the identity of a compiled product by what it holds: its primitives, arrays, typed
- * arrays, maps and objects' own enumerable properties, in order; an object met again counts as a reference to its first
+ * arrays, maps (a Map or its read-only view alike) and objects' own enumerable properties, in order; an object met again counts as a reference to its first
  * place, so shared and cyclic graphs have one encoding. Functions are behaviour, not data, and are left out: a reader
  * whose answers count keeps what it reads as data beside its methods. `leave(owner, key)` leaves out a property of an
  * object that its owner does not count.
@@ -29,7 +30,7 @@ export function dataDigest(value: unknown, leave: (owner: object, key: string) =
         parts.push(',');
       }
       parts.push(']');
-    } else if (item instanceof Map) {
+    } else if (item instanceof Map || item instanceof ReadonlyMapView) {
       parts.push('M{');
       for (const [key, element] of item) {
         visit(key);

@@ -27,7 +27,10 @@ named entries), `readString` (nonempty, no surrounding whitespace, optional leng
 `readNumber` (finite, optional closed or half-open range and integer; negative zero reads as zero),
 `readEnum`, `readArray` (optional floor, ceiling or exact length), `readIdentified` (unique
 `id` values) and `deepFreeze`, the one recursive freeze in the product: it ends at cycles and does not walk
-again what it has already frozen. A JSON object is a non-array object whose prototype is the plain object
+again what it has already frozen. What cannot be frozen has its own read-only boundary, which `deepFreeze` refuses to
+pass over (`TypeError`): a published Map is `readonlyMap`, a frozen view of its own copy with reads alone, and a typed
+array in a product is that product's, which its readers read and never write (a reader that writes takes a copy, as
+the published store's reads do). A JSON object is a non-array object whose prototype is the plain object
 prototype or none, for records and dictionaries alike. A wrong type is `invalid_shape`; a string outside
 its declared pattern, such as an ID or a SHA-256 digest (`SHA256_TEXT`), or outside an enumeration (`readEnum`), is
 `invalid_value`. Formats keep their semantic checks and report them through the same

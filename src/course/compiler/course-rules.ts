@@ -1,3 +1,4 @@
+import { readonlyMap } from '../../core/admission.js';
 import type { compileCourseTopology } from './course-links.js';
 import type { CourseDocument, CourseGridSlotDocument, CourseLandmarkDocument } from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
@@ -133,7 +134,7 @@ export function compileCourseGates(
   const surface = startSection.material;
   const first = intervals.find((i) => i.section === startSection)!;
   const firstGate = first.checkpoints[0]?.at.s ?? first.finish?.at.s ?? endS(startSection);
-  const lines = { boundaries: new Map(startSection.boundaries.map((b) => [b.id, b])), lanes: startSection.lanes };
+  const lines = { boundaries: readonlyMap(startSection.boundaries.map((b) => [b.id, b])), lanes: startSection.lanes };
   // Grid order runs from the front of the grid to its back.
   const compileGrid = (slots: readonly CourseGridSlotDocument[], path: string) => {
     check(slots.length > 0, path, 'Grid must contain the player');
