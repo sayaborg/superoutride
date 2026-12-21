@@ -127,7 +127,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   const carryAcross = (next: RouteOccurrence, lane: number, forward: boolean, vehicle: number) => {
     const mapped = across(next, lane, forward);
     if (mapped !== null) return mapped;
-    const before = route.occurrences[next.ordinal - 1]!;
+    const before = route.numbered(next.ordinal - 1)!;
     const [from, to] = forward ? [before, next] : [next, before];
     const fromAt = forward ? from.end - from.start : 0,
       toAt = forward ? 0 : to.end - to.start;
@@ -149,10 +149,9 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       to = place(s).occurrence;
     if (to.ordinal > from.ordinal)
       for (let k = from.ordinal + 1; k <= to.ordinal; k++)
-        lane = carryAcross(route.occurrences[k]!, lane, true, intent.width);
+        lane = carryAcross(route.numbered(k)!, lane, true, intent.width);
     else
-      for (let k = from.ordinal; k > to.ordinal; k--)
-        lane = carryAcross(route.occurrences[k]!, lane, false, intent.width);
+      for (let k = from.ordinal; k > to.ordinal; k--) lane = carryAcross(route.numbered(k)!, lane, false, intent.width);
     return lane;
   };
   // The lanes of the road `lane` lies in, toward which a lane that ends merges: the road continuing beyond its end.
@@ -179,7 +178,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       );
       end = { at: narrows, merge: merge ?? null };
     }
-    const next = route.occurrences[occurrence.ordinal + 1];
+    const next = route.numbered(occurrence.ordinal + 1);
     const seam = occurrence.end - occurrence.start;
     if (end === null && next && seam > from && seam <= to && across(next, lane, true) === null) {
       const link = next.incoming!;
@@ -237,10 +236,11 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       if (intent.lane === LINE) return null;
       const here = laneIn(intent, s);
       let lane = here;
-      for (let k = place(s).occurrence.ordinal; k < route.occurrences.length; k++) {
-        const occurrence = route.occurrences[k]!;
-        if (occurrence.start > end) break;
-        if (k > place(s).occurrence.ordinal) lane = carryAcross(occurrence, lane, true, intent.width);
+      const from = place(s).occurrence.ordinal;
+      for (let k = from; ; k++) {
+        const occurrence = route.numbered(k);
+        if (!occurrence || occurrence.start > end) break;
+        if (k > from) lane = carryAcross(occurrence, lane, true, intent.width);
         const found = endIn(
           occurrence,
           lane,
@@ -315,7 +315,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     recoveryLane(s: number, l: number, vehicle: number) {
       const { occurrence, at } = place(s);
       const candidates = there(occurrence, at, vehicle);
-      const next = route.occurrences[occurrence.ordinal + 1];
+      const next = route.numbered(occurrence.ordinal + 1);
       const runOn = next ? candidates.filter((lane) => across(next, lane, true) !== null) : candidates;
       if (runOn.length === 0) notRunningOn++;
       return nearestLane(occurrence, at, l, runOn.length ? runOn : candidates);

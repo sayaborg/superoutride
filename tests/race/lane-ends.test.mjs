@@ -18,7 +18,7 @@ const course = await loadDeliveredCourse(content, 'chase-hq-1', materials);
 test("every lane's end names a lane to merge toward beside the driver's own lane, where the driver is", () => {
   const builder = createCourseRoute(course.sections[0]);
   const { route } = builder;
-  builder.extendThrough(Infinity);
+  builder.hold(0, Infinity);
   const field = createCourseLaneField(route);
   const lanesAt = (s) => route.at(s).section.lanes.elements.filter((element) => element.kind === 'lane').length;
   let ahead = 0;

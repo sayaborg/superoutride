@@ -45,7 +45,7 @@ interface VehicleState {
   fuelCut: boolean;
 }
 
-/** The scene a step reads: the Route's coordinates, height and ground, its resident window, and a station's depth. */
+/** The scene a step reads: the Route's coordinates, height and ground, the stretch held, and a station's depth. */
 interface PuffScene {
   readonly world: {
     readonly coordinates: PlanCoordinateReader;
@@ -55,7 +55,7 @@ interface PuffScene {
       tread(s: number, l: number): CourseTread | null;
     };
   };
-  readonly runtime: { readonly window: { at(s: number): unknown } };
+  readonly runtime: { readonly route: { at(s: number): unknown } };
   depth(camera: CameraState, s: number): number;
   /** The ground's drawn color at a route point (RGB555), -1 where it is transparent. */
   groundColor(s: number, l: number): number;
@@ -134,7 +134,7 @@ export function createPuffs(
     point.z = z;
     const { world } = scene;
     const { s, l, inDomain } = world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
-    if (!inDomain || !scene.runtime.window.at(s)) return;
+    if (!inDomain || !scene.runtime.route.at(s)) return;
     const picked = color ?? scene.groundColor(s, l);
     if (picked < 0) return;
     const drawn = ground ? towardWhite(picked, document.groundTowardWhite) : picked;
@@ -306,7 +306,7 @@ export function createPuffs(
       for (const puff of live) {
         if (!puff.landed) puff.landed = fly(puff, SIM_DT, airOf(puff.kind), ground);
         puff.age += SIM_DT;
-        if (puff.age >= puff.kind.lifeSeconds || !scene.runtime.window.at(puff.s)) pool.push(puff);
+        if (puff.age >= puff.kind.lifeSeconds || !scene.runtime.route.at(puff.s)) pool.push(puff);
         else live[kept++] = puff;
       }
       live.length = kept;

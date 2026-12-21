@@ -1,5 +1,5 @@
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import { routeSectionS, type RouteView } from '../course/course-route.js';
+import { routeSectionS, type CourseRoute } from '../course/course-route.js';
 import type { CompiledLink } from '../course/compiler/course-graph.js';
 import {
   bodyContactDampingPower,
@@ -23,8 +23,8 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * as a pair's does; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course
  * limit, a Route end or a seam's step is a line of the course's rules, which nothing rubs (K, 2026-12-16).
  *
- * The Route's ends are course limits across the road (K, 2026-11-12): its start (`ends.start`) keeps vehicles after it
- * and its terminal (`ends.terminal`, the end of a Section no Link leaves; none on a circuit) before it. Each acts as a
+ * The Route's ends are course limits across the road (K, 2026-11-12): its start (`origin`) keeps vehicles after it
+ * and its terminal (`terminal`, the end of a Section no Link leaves; none on a circuit) before it. Each acts as a
  * side limit does, turned across the road: the overlap is half the footprint less the centre's route distance from the
  * end, the push is along the road's tangent with the same spring-damper and friction opposes the speed across the road;
  * contact records, sound and an exploding vehicle's explosion follow as for any limit.
@@ -37,8 +37,7 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  */
 export function createBarrierContacts(
   coordinates: PlanCoordinateReader,
-  route: Pick<RouteView, 'at'>,
-  ends: { readonly start: number; readonly terminal: number | null },
+  route: Pick<CourseRoute, 'at' | 'origin' | 'terminal'>,
   contact: CompiledBodyContact,
   faces: ReturnType<typeof createContactFaces>,
   step: number,
@@ -88,8 +87,8 @@ export function createBarrierContacts(
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
-      end(body, ends.start, 1, 'route start', pushed);
-      if (ends.terminal !== null) end(body, ends.terminal, -1, 'route terminal', pushed);
+      end(body, route.origin, 1, 'route start', pushed);
+      if (route.terminal !== null) end(body, route.terminal, -1, 'route terminal', pushed);
       const vehicle = body.vehicle;
       const occurrence = route.at(vehicle.course.s);
       if (!occurrence) continue;

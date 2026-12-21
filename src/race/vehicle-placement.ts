@@ -1,4 +1,4 @@
-import type { RouteView } from '../course/course-route.js';
+import type { CourseRoute } from '../course/course-route.js';
 import { PLACE_CLEAR_AHEAD } from '../course/run-rules.js';
 import { nearestClear, placeClear, type PlaceObject } from '../course/vehicle-place.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
@@ -14,12 +14,12 @@ import { RECOVERY_POLICY, type RecoveryTarget } from './recovery.js';
  * vehicles (`bodies`, which the race keeps current) and the standing roadside objects; it moves no vehicle.
  */
 export function createVehiclePlacement(options: {
-  readonly window: Pick<RouteView, 'start'>;
+  readonly route: Pick<CourseRoute, 'start'>;
   readonly laneField: ReturnType<typeof createCourseLaneField>;
   readonly roadsideObjects: ReturnType<typeof createRoadsideObjects>;
   readonly bodies: readonly PresentVehicle[];
 }) {
-  const { window, laneField, roadsideObjects, bodies } = options;
+  const { route, laneField, roadsideObjects, bodies } = options;
   const footprint = (model: VehicleModel, s: number, l: number): RouteFootprint => ({
     s,
     l,
@@ -58,7 +58,7 @@ export function createVehiclePlacement(options: {
   };
   // The first route station at which the resident Route holds a vehicle of `model` whole: the resident start plus its
   // reach, so its centre and body lie in the coordinate domain however it stands there.
-  const firstPlace = (model: VehicleModel) => window.start + model.compiledVehicle.reach;
+  const firstPlace = (model: VehicleModel) => route.start + model.compiledVehicle.reach;
   return Object.freeze({
     /**
      * Whether a footprint of `model` at (s, l) would overlap a present vehicle or a standing fixed object. The present

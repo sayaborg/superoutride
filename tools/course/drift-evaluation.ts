@@ -149,7 +149,7 @@ async function drive(
     const input =
       race.outcome.status === 'READY'
         ? REVVING
-        : samplePlannedDrivingInput(scene.world, vehicle, driver, lane, workspace, scene.runtime.window, true);
+        : samplePlannedDrivingInput(scene.world, vehicle, driver, lane, workspace, scene.runtime.route, true);
     const running = race.outcome.status === 'RUNNING';
     const { recovered } = race.advance(input);
     if (

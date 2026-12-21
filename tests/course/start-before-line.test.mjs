@@ -163,7 +163,7 @@ test("a circuit's Route begins before its line, in the Section returning to its 
   const end = pose(last, length, before.worldFromSection),
     origin = pose(course.sections[0], 0, entry.worldFromSection);
   assert.ok(Math.hypot(end.x - origin.x, end.z - origin.z) < 1e-6);
-  builder.extendThrough(3 * length);
+  builder.hold(route.origin, 3 * length);
   const again = route.occurrences.find((o) => o.ordinal > 0 && o.section === last);
   assert.ok(Math.abs(Math.abs(again.heading - before.heading) - 2 * Math.PI) < 1e-9);
   assert.equal(again.lapHeading, before.lapHeading);
@@ -181,7 +181,7 @@ test('a Link carries the height its Sections differ by at the seam, and each lap
   );
   const builder = createCourseRoute(course.sections[0]);
   const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
-  builder.extendThrough(2 * length + 1);
+  builder.hold(0, 2 * length + 1);
   const readers = createCourseRouteReaders(builder.route);
   // The road continues across each lap's line: lap 2 begins where lap 1 ends, 4 m up, and lap 3 8 m.
   for (const lap of [1, 2]) {
@@ -200,7 +200,7 @@ test('a ring that does not close is a circuit: each lap goes on from where the o
   assert.equal(course.type, 'CIRCUIT');
   const builder = createCourseRoute(course.sections[0]);
   const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
-  builder.extendThrough(length + 1);
+  builder.hold(0, length + 1);
   const last = builder.route.occurrences.find((o) => o.section.id === 'sector-3');
   const again = builder.route.occurrences.find((o) => o.ordinal > 0 && o.section === course.sections[0]);
   // The second lap's entry lies where the first lap's last Section ends, 20° short of a turn, 4 m up.

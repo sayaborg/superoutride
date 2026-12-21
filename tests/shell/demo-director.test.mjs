@@ -96,14 +96,14 @@ async function film(id, { speed, finish, steps }) {
         next: { s: start + finish, finish: true },
         rearmost: shown.course.s,
         world: scene.world,
-        retainedFrom: scene.runtime.window.occurrences[0].start,
+        retainedFrom: scene.runtime.route.occurrences[0].start,
       });
       // A camera looking back reads the route the other way, as far back as it draws.
       const { camera } = director;
       if (camera)
         assert.ok(
           (camera.reversed ? -camera.s - RENDER_FAR_DEPTH_METERS : camera.s) >=
-            scene.runtime.window.occurrences[0].start - 1e-6,
+            scene.runtime.route.occurrences[0].start - 1e-6,
           `${id} ${director.shot} camera within the route`,
         );
     }

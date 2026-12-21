@@ -948,12 +948,12 @@ test('a recovery whose backtrack lies behind the resident Route places the vehic
   place(scene, race.player.body, sector2(scene, 330), lane('a'));
   place(scene, rival.body, sector2(scene, 340), lane('b'));
   race.advance(braked);
-  const start = scene.runtime.window.start;
+  const start = scene.runtime.route.start;
   assert.equal(start, sector2(scene, 0));
   place(scene, race.player.body, sector2(scene, 60), lane('a'));
   place(scene, rival.body, sector2(scene, 3), lane('b'));
   race.advance(braked);
-  assert.equal(scene.runtime.window.start, start);
+  assert.equal(scene.runtime.route.start, start);
   place(scene, rival.body, sector2(scene, 3), lane('b'), { drop: RECOVERY_POLICY.fallDepth + 1 });
   race.advance(braked);
   assert.equal(rival.actor.recovery.lastReason, 'fallen');

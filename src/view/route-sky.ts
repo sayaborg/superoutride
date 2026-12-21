@@ -1,4 +1,4 @@
-import type { RouteOccurrence, RouteWindow } from '../course/course-route.js';
+import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
 import { routeS, routeSectionS, sectionTurn } from '../course/course-route.js';
 import { wrapAngle } from '../core/math.js';
 import { stationIndexAt } from '../course/geometry/station-sequence.js';
@@ -34,7 +34,7 @@ interface OccurrenceSky {
  */
 export function createRouteSkies() {
   const skies = new WeakMap<RouteOccurrence, OccurrenceSky>();
-  return function read(route: Pick<RouteWindow, 'occurrences' | 'at' | 'start'>) {
+  return function read(route: Pick<CourseRoute, 'occurrences' | 'at' | 'start'>) {
     const occurrences = route.occurrences;
     let leaving: SkyState = { inForce: null, change: null };
     for (const occurrence of occurrences) {

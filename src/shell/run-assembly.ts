@@ -389,7 +389,7 @@ async function assembleCourseRun(
         next: race.player.progress.next,
         rearmost: Math.min(observed.player.course.s, ...observed.rivals.map((rival) => rival.course.s)),
         world: active.scene.world,
-        retainedFrom: active.scene.runtime.window.occurrences[0]!.start,
+        retainedFrom: active.scene.runtime.route.occurrences[0]!.start,
       }) ?? null;
     active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
     active.weather.advance();

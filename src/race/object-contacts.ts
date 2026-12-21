@@ -1,4 +1,4 @@
-import { routeS, type RouteOccurrence, type RouteView } from '../course/course-route.js';
+import { routeS, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { CourseObject } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
@@ -145,7 +145,7 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * contact that begins, with its damper term's work over the step: a fixed object's (`object`) as its face begins, a movable object's in the step it is knocked.
  */
 export function createRoadsideObjects(options: {
-  readonly route: Pick<RouteView, 'at' | 'occurrences'>;
+  readonly route: Pick<CourseRoute, 'at' | 'occurrences'>;
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly extent: { readonly start: number; readonly end: number };
