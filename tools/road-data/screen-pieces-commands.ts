@@ -84,7 +84,9 @@ const RISE_PLACES = 3;
 const STEEPEST_PLACES = 2;
 /**
  * The sensitivity search's shift of the original's rows, rows: far below their sixteenths, far above the solve's
- * rounding. A piece whose heights then move by more than `MOVES` metres is reported.
+ * rounding. A piece whose heights then move by more than `MOVES` metres is reported. The measure's choices, made on
+ * whole row steps (`ROW_STEPS`), are below its reach by construction: it tries the solve's continuous part alone, the
+ * cost the rows enter as differences, and its limits.
  */
 const SHIFT = 1e-9;
 const MOVES = 1e-3;
@@ -608,6 +610,15 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       });
       const every = originals.flatMap((o) => o.pieces);
       const chosen = chosenPieces(options, every);
+      // The file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces
+      // and their order), as the ROMs give them now: a part is solved or checked only where they are the kept file's, so
+      // that no part mixes pieces of other settings; otherwise every piece is.
+      const settled = formatSavedJson(fileNow()) === formatSavedJson(kept);
+      requireInput(
+        settled || chosen.size === every.length,
+        `/${FILE}`,
+        "The pieces' settings (the camera, the scales, the pieces or their order) are not the file's: solve every piece",
+      );
       for (const { original, pieces } of originals)
         for (const next of pieces) {
           if (!chosen.has(next)) {
@@ -627,9 +638,14 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         }
       if (check)
         requireInput(
-          differ.length === 0,
+          differ.length === 0 && settled,
           `/${FILE}`,
-          `${differ.map((d) => `${d.piece} (${d.metres} m)`).join(', ')} differ from the pieces kept` +
+          [
+            ...(settled ? [] : ["the pieces' settings are not the file's"]),
+            ...(differ.length
+              ? [`${differ.map((d) => `${d.piece} (${d.metres} m)`).join(', ')} differ from the pieces kept`]
+              : []),
+          ].join('; ') +
             (search ? `; ${moved.map((d) => `${d.piece} (${d.metres} m)`).join(', ') || 'none'} move` : ''),
         );
       else await atomicWrite(FILE, formatSavedJson(fileNow()));

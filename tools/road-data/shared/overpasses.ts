@@ -73,9 +73,11 @@ export type Crossing = readonly [number, number];
 export function crossings(pieces: readonly PathPiece[], to: number, step: number): Crossing[] {
   const path = new CoursePath(pieces);
   const out: [number, number][] = [];
+  // A cell runs from its start a step on, the last one to `to`: a crossing lies within the cells it meets.
+  const length = (s: number) => Math.min(to, s + step) - s;
   for (const [a, b] of roadCells(path, to, step)) {
-    const p = [path.aside(a, 0), path.aside(Math.min(to, a + step), 0)];
-    const q = [path.aside(b, 0), path.aside(Math.min(to, b + step), 0)];
+    const p = [path.aside(a, 0), path.aside(a + length(a), 0)];
+    const q = [path.aside(b, 0), path.aside(b + length(b), 0)];
     const [dx, dy, ex, ey] = [p[1]!.x - p[0]!.x, p[1]!.y - p[0]!.y, q[1]!.x - q[0]!.x, q[1]!.y - q[0]!.y];
     const den = dx * ey - dy * ex;
     if (den === 0) continue;
@@ -83,7 +85,7 @@ export function crossings(pieces: readonly PathPiece[], to: number, step: number
     const t = (fx * ey - fy * ex) / den,
       v = (fx * dy - fy * dx) / den;
     if (t < 0 || t > 1 || v < 0 || v > 1) continue;
-    const c: [number, number] = [a + t * step, b + v * step];
+    const c: [number, number] = [a + t * length(a), b + v * length(b)];
     if (!out.some((o) => Math.abs(o[0] - c[0]) < step && Math.abs(o[1] - c[1]) < step)) out.push(c);
   }
   return out;
