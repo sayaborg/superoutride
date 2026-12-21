@@ -150,7 +150,10 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   };
 
   const surfaceChoice = select('PUFFS surface', Object.keys(initial.surfaces));
-  const surface = thrower('Surface', [HARD, ...grounds]);
+  // The delivered document's first soft surface, which a surface turned soft takes its mass from; without one, every
+  // surface stays hard.
+  const soft = Object.values(initial.surfaces).find((entry) => entry !== null);
+  const surface = thrower('Surface', soft ? [HARD, ...grounds] : [HARD]);
   const mass = input('Surface mass', 'number');
   const depth = input('Tread depth', 'number');
   // The depths treads lie at, material by material: the physics' (TREAD_DEPTH), until changed here.
@@ -165,17 +168,16 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     mass.value = record === null ? '' : String(record.kilogramsPerPuff);
     depth.value = String(depths[surfaceChoice.value] ?? 0);
   };
-  // A hard surface turned soft starts from the first touching side's work and the first soft surface's mass.
+  // A hard surface turned soft starts from the tire's touching work and the delivered first soft surface's mass.
   listen(surface.kind, 'change', () => {
     const record = current.surfaces[surfaceChoice.value]!;
-    const soft = Object.values(current.surfaces).find((entry) => entry !== null)!;
     setSurface(
       surface.kind.value === HARD
         ? null
         : {
             kind: surface.kind.value,
             joulesPerPuff: (record ?? current.sides.tire).joulesPerPuff,
-            kilogramsPerPuff: (record ?? soft).kilogramsPerPuff,
+            kilogramsPerPuff: (record ?? soft!).kilogramsPerPuff,
           },
     );
     showSurface();
