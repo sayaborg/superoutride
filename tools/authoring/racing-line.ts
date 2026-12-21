@@ -102,6 +102,38 @@ export interface RacingLineSolution {
   readonly seconds: readonly number[];
   /** Each timing vehicle's seconds on the minimum-curvature lines (length weight 0). */
   readonly minimumCurvatureSeconds: readonly number[];
+  /** Where the corridor the lines were solved in was widened past its margins (`racingLineCorridor`). */
+  readonly relaxations: readonly CorridorRelaxation[];
+}
+
+/**
+ * A place where the corridor the racing lines keep to could not keep its margins and was widened to the procedure's
+ * least width about a middle. Its kind says why:
+ * - `clearance`: the gap fits the procedure's vehicle, but not with its clearance from the edges or bodies beside it;
+ *   the line runs closer than its room, as intended where a road narrows.
+ * - `vehicle`: the gap is narrower than the vehicle itself (a road ending in no width, or bodies close together); no
+ *   line through it keeps the vehicle on the road.
+ * - `seam`: the corridors of the lines meeting at a seam do not overlap there (its bounds reversed); the seam's one
+ *   lateral takes the middle between them.
+ */
+export interface CorridorRelaxation {
+  readonly kind: 'clearance' | 'vehicle' | 'seam';
+  /** The Section of the line (for a seam, the Section it begins), and the station in it. */
+  readonly section: string;
+  readonly station: number;
+  /** What bounds it: the road's edges alone, a body standing on the road, or the lines meeting at a seam. */
+  readonly constraint: 'edges' | 'body' | 'seam';
+  /** Metres: the gap's width (for a seam, the overlap of its lines' corridors, negative: how far apart they are). */
+  readonly width: number;
+  /** Metres: how much narrower than the margins (or the least width) the gap is: what was given up. */
+  readonly relaxed: number;
+}
+
+/** The corridor of the racing lines: each variable's bounds, and where they were widened past their margins. */
+export interface RacingLineCorridor {
+  readonly lower: Float64Array;
+  readonly upper: Float64Array;
+  readonly relaxations: readonly CorridorRelaxation[];
 }
 
 /**
@@ -124,46 +156,8 @@ export function solveRacingLines(
   procedure: RacingLineProcedure,
   time: (laterals: RacingLineLaterals) => readonly number[],
 ): RacingLineSolution {
-  const lines: Line[] = [];
-  let count = 0;
-  // The seam at each Section's start that some Link enters: one variable in that Section's frame.
-  const seams = new Map<CompiledSection, number>();
-  for (const section of course.sections) if (section.incoming.length) seams.set(section, count++);
-  for (const section of course.sections) {
-    const link = section.outgoing[0] ?? null;
-    const stations = racingLineStations(section);
-    const variables = new Int32Array(stations.length),
-      offsets = new Float64Array(stations.length);
-    const begins = seams.get(section);
-    stations.forEach((_, i) => {
-      if (i === 0 && begins !== undefined) variables[i] = begins;
-      else if (i === stations.length - 1 && link) {
-        // The lateral in the successor's frame is the lateral here less the cut's origin plus the entry's.
-        variables[i] = seams.get(link.to.section)!;
-        offsets[i] = link.from.lateralOrigin - link.to.lateralOrigin;
-      } else variables[i] = count++;
-    });
-    lines.push({ section, link, stations, variables, offsets });
-  }
-  const lower = new Float64Array(count).fill(-Infinity),
-    upper = new Float64Array(count).fill(Infinity);
-  // Each sample's bounds narrow its variable's: a seam's from every line meeting there.
-  for (const line of lines) {
-    const bodies = sampleBodies(line);
-    line.stations.forEach((s, i) => {
-      const [left, right] = lineBounds(line, s, bodies[i]!, procedure);
-      const v = line.variables[i]!,
-        offset = line.offsets[i]!;
-      lower[v] = Math.max(lower[v]!, left - offset);
-      upper[v] = Math.min(upper[v]!, right - offset);
-    });
-  }
-  for (let v = 0; v < count; v++)
-    if (!(upper[v]! - lower[v]! >= procedure.leastWidth)) {
-      const middle = (lower[v]! + upper[v]!) / 2;
-      lower[v] = middle - procedure.leastWidth / 2;
-      upper[v] = middle + procedure.leastWidth / 2;
-    }
+  const { lines, count } = layoutLines(course);
+  const { lower, upper, relaxations } = corridorOf(lines, count, procedure);
   const curvatures = curvatureTerms(lines);
   const chords = chordTerms(lines);
   const terms = [...curvatures, ...chords];
@@ -206,7 +200,7 @@ export function solveRacingLines(
     return sections;
   };
   const sum = (seconds: readonly number[]) => seconds.reduce((total, value) => total + value, 0);
-  let chosen: Omit<RacingLineSolution, 'minimumCurvatureSeconds'> | null = null,
+  let chosen: Omit<RacingLineSolution, 'minimumCurvatureSeconds' | 'relaxations'> | null = null,
     minimumCurvatureSeconds: readonly number[] = [];
   for (const lengthWeight of procedure.lengthWeights) {
     minimise(lengthWeight);
@@ -215,7 +209,84 @@ export function solveRacingLines(
     if (lengthWeight === 0) minimumCurvatureSeconds = seconds;
     if (!chosen || sum(seconds) < sum(chosen.seconds)) chosen = { laterals, lengthWeight, seconds };
   }
-  return { ...chosen!, minimumCurvatureSeconds };
+  return { ...chosen!, minimumCurvatureSeconds, relaxations };
+}
+
+/**
+ * The lines of the solve and their variables: one variable per sample, but one shared at each seam, at a Section's
+ * start that some Link enters, in that Section's frame.
+ */
+function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
+  const lines: Line[] = [];
+  let count = 0;
+  const seams = new Map<CompiledSection, number>();
+  for (const section of course.sections) if (section.incoming.length) seams.set(section, count++);
+  for (const section of course.sections) {
+    const link = section.outgoing[0] ?? null;
+    const stations = racingLineStations(section);
+    const variables = new Int32Array(stations.length),
+      offsets = new Float64Array(stations.length);
+    const begins = seams.get(section);
+    stations.forEach((_, i) => {
+      if (i === 0 && begins !== undefined) variables[i] = begins;
+      else if (i === stations.length - 1 && link) {
+        // The lateral in the successor's frame is the lateral here less the cut's origin plus the entry's.
+        variables[i] = seams.get(link.to.section)!;
+        offsets[i] = link.from.lateralOrigin - link.to.lateralOrigin;
+      } else variables[i] = count++;
+    });
+    lines.push({ section, link, stations, variables, offsets });
+  }
+  return { lines, count };
+}
+
+/**
+ * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the widest gap the
+ * fixed bodies leave on the road its line drives, less its margins (`lineBounds`); at a seam the overlap of every
+ * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines do not
+ * overlap, the bounds are the least width about the middle, and the place is a relaxation.
+ */
+export function racingLineCorridor(course: CompiledCourse, procedure: RacingLineProcedure): RacingLineCorridor {
+  const { lines, count } = layoutLines(course);
+  return corridorOf(lines, count, procedure);
+}
+
+function corridorOf(lines: readonly Line[], count: number, procedure: RacingLineProcedure): RacingLineCorridor {
+  const lower = new Float64Array(count).fill(-Infinity),
+    upper = new Float64Array(count).fill(Infinity);
+  const relaxations: CorridorRelaxation[] = [];
+  // Where each variable was first bounded, to name a seam's place by.
+  const places: ({ section: string; station: number } | undefined)[] = [];
+  for (const line of lines) {
+    const bodies = sampleBodies(line);
+    line.stations.forEach((s, i) => {
+      const bound = lineBounds(line, s, bodies[i]!, procedure);
+      if (bound.relaxation) relaxations.push(bound.relaxation);
+      const v = line.variables[i]!,
+        offset = line.offsets[i]!;
+      places[v] ??= { section: line.section.id, station: s };
+      lower[v] = Math.max(lower[v]!, bound.lower - offset);
+      upper[v] = Math.min(upper[v]!, bound.upper - offset);
+    });
+  }
+  // Bounds narrower than the least width take it about their middle; a seam's whose lines' corridors do not overlap
+  // there (its bounds reversed) is a relaxation.
+  for (let v = 0; v < count; v++) {
+    const width = upper[v]! - lower[v]!;
+    if (width >= procedure.leastWidth) continue;
+    if (width < 0)
+      relaxations.push({
+        kind: 'seam',
+        ...places[v]!,
+        constraint: 'seam',
+        width,
+        relaxed: procedure.leastWidth - width,
+      });
+    const middle = (lower[v]! + upper[v]!) / 2;
+    lower[v] = middle - procedure.leastWidth / 2;
+    upper[v] = middle + procedure.leastWidth / 2;
+  }
+  return { lower, upper, relaxations };
 }
 
 /**
@@ -238,14 +309,15 @@ function sampleBodies(line: Line): CourseObject[][] {
 /**
  * The bounds of `line` at station `s`: of the gaps that `bodies` standing on the road it drives leave between its edges,
  * the widest less its margins, half the procedure's vehicle width plus its clearance from an edge or a body on each
- * side. A gap narrower than its margins bounds the line to its middle, and a road the bodies close throws.
+ * side. A gap narrower than its margins bounds the line to the least width about its middle, a relaxation; a road the
+ * bodies close throws.
  */
 function lineBounds(
   line: Line,
   s: number,
   bodies: readonly CourseObject[],
   procedure: RacingLineProcedure,
-): [number, number] {
+): { lower: number; upper: number; relaxation: CorridorRelaxation | null } {
   const [left, right] = roadAt(line, s);
   const edge = procedure.vehicleWidth / 2 + procedure.edgeClearance,
     body = procedure.vehicleWidth / 2 + procedure.bodyClearance;
@@ -253,32 +325,44 @@ function lineBounds(
     .map((object) => [object.l - object.width / 2, object.l + object.width / 2] as const)
     .filter(([a, b]) => b > left && a < right)
     .sort(([a], [b]) => a - b);
-  // The widest gap less its margins (its room, negative where the margins overlap), the leftmost of equals.
-  let best = null as [number, number] | null;
-  let bestRoom = -Infinity;
-  let [from, fromMargin] = [left, edge];
-  const gap = (to: number, toMargin: number) => {
-    const room = to - from - fromMargin - toMargin;
-    if (!(to > from) || !(room > bestRoom)) return;
-    const middle = (from + to) / 2;
-    bestRoom = room;
-    best =
-      room >= 0
-        ? [from + fromMargin, to - toMargin]
-        : [middle - procedure.leastWidth / 2, middle + procedure.leastWidth / 2];
+  // The widest gap less its margins (its room, negative where the margins overlap), the leftmost of equals; a gap
+  // beside a body keeps the body's margin on that side.
+  type Gap = { lower: number; upper: number; from: number; to: number; room: number; body: boolean };
+  let best: Gap | null = null;
+  let [from, fromBody] = [left, false];
+  const gap = (to: number, toBody: boolean) => {
+    const [fromMargin, toMargin] = [fromBody ? body : edge, toBody ? body : edge];
+    const [lower, upper, room] = [from + fromMargin, to - toMargin, to - from - fromMargin - toMargin];
+    if (to > from && room > (best?.room ?? -Infinity))
+      best = { lower, upper, from, to, room, body: fromBody || toBody };
   };
   for (const [a, b] of standing) {
-    gap(a, body);
-    if (b > from) [from, fromMargin] = [b, body];
+    gap(a, true);
+    if (b > from) [from, fromBody] = [b, true];
   }
-  gap(right, edge);
-  if (!best)
+  gap(right, false);
+  const chosen = best as Gap | null;
+  if (!chosen)
     throw new AdmissionError(
       'road_closed',
       `/sections/${line.section.id}`,
       `Bodies close the road at station ${s.toFixed(3)} m`,
     );
-  return best;
+  if (chosen.room >= 0) return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
+  const middle = (chosen.from + chosen.to) / 2,
+    width = chosen.to - chosen.from;
+  return {
+    lower: middle - procedure.leastWidth / 2,
+    upper: middle + procedure.leastWidth / 2,
+    relaxation: {
+      kind: width >= procedure.vehicleWidth ? 'clearance' : 'vehicle',
+      section: line.section.id,
+      station: s,
+      constraint: chosen.body ? 'body' : 'edges',
+      width,
+      relaxed: -chosen.room,
+    },
+  };
 }
 
 /**
