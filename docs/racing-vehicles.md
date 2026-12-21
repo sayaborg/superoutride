@@ -8,12 +8,16 @@ fuel consumption are not implemented. Existing automatic shifts, launch assistan
 are game aids, not historical equipment. In particular, these F1 cars do **not** reproduce high-speed aerodynamic
 cornering loads.
 
-The [numeric ledger](racing-vehicles/numeric-ledger.csv) maps every numeric mechanics and sound field, but the
-exhaust's diameter and tubes ([Audio](audio.md#observations-and-engine-sounds)), to its original value/unit, source section, selected condition, adopted value/unit, conversion, confidence and uncertainty.
+The [numeric ledger](racing-vehicles/numeric-ledger.csv) is the source record of the five vehicles it names, the
+YZR500, MP4/4, 640, Lotus 79 ARCADE SPEC and M23 ARCADE SPEC (the NSR500 of 1984's evidence is [its
+section](#honda-nsr500-of-1984-historical-reference-versus-authored)): for each numeric mechanics and sound field, but
+the exhaust's diameter and tubes ([Audio](audio.md#observations-and-engine-sounds)), its original value and unit,
+source section, selected condition, conversion, confidence and uncertainty. The value adopted is the vehicle
+definition's alone; the ledger holds none.
 Its four confidence labels are **source verified**, **calculated**, **engineering estimate**, and **game design**.
 A source beside an estimate provides vehicle context, not verification of that estimate. Calculations retain the
-uncertainty of their inputs. Authored JSON remains the runtime authority; this CSV is an audit, never a second loader.
-[Validation](racing-vehicles/validation.md) records the full-solver measurements and generated-picture review.
+uncertainty of their inputs. [Validation](racing-vehicles/validation.md) is a record of the six's measurements as
+each was made and of the generated-picture review.
 
 ## One selection per vehicle
 
