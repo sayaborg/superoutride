@@ -98,6 +98,9 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
   racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
   is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee
   (B8); expectations derived before a run is compared; C1 and C2.
+- AS-9, the originals raised again from named inputs alone: a raise that a check would fail writes nothing; the grid's
+  rule and the borrowed pictures named in the conversion's own data; TOP SPEED's rejoined courses composed apart from
+  its reading; a raise into an empty place compared with the committed files; the research tools apart from the raise.
 
 ## Stage WR — Everything by the one straightened world
 
