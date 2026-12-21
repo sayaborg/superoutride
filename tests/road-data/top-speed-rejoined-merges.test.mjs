@@ -48,14 +48,11 @@ for (const [road, word] of Object.entries(WORDS))
   test(`TOP SPEED ${road.toUpperCase()} REJOINED: each merge is its fork in a mirror, its road coming in from the side not taken`, () => {
     const stages = stagesOf(road);
     assert.equal(stages.length, 5);
-    assert.deepEqual(stages[0], { forks: [], merges: [] });
-    stages.slice(1).forEach((stage, s) => {
-      const takes = [...word[s]].map(sign);
+    // Its start is stage 4's end (K, 2026-12-21): no fork, and stage 4's merges.
+    stages.forEach((stage, s) => {
+      const takes = [...word[s === 0 ? 2 : s - 1]].map(sign);
       // At each fork it takes its word's side, and the road not taken leaves by the other.
-      assert.deepEqual(
-        stage.forks,
-        takes.map((t) => ({ takes: t, leaves: -t })),
-      );
+      assert.deepEqual(stage.forks, s === 0 ? [] : takes.map((t) => ({ takes: t, leaves: -t })));
       // The roads that split last merge first: each merge's road comes in by the side not taken at the fork it mirrors,
       // its lanes then the course's own, on that side of P.
       assert.deepEqual(
@@ -63,5 +60,43 @@ for (const [road, word] of Object.entries(WORDS))
         [...takes].reverse().map((t) => -t),
       );
       for (const m of stage.merges) assert.match(m.lanes, m.from > 0 ? /cde/ : /bcd/);
+    });
+  });
+
+// Where each road merges, a joining names the courses whose road it is (K, 2026-12-21): those that took the other side
+// at the fork it mirrors, having taken this course's sides at that stage's forks before it; on its lane one out from P's
+// nearest on the side it comes in by; mirroring that fork's parting, or at the start none.
+for (const [road, word] of Object.entries(WORDS))
+  test(`TOP SPEED ${road.toUpperCase()} REJOINED: each joining names the courses whose road comes in there, and the fork it mirrors`, () => {
+    const { sections } = JSON.parse(
+      readFileSync(new URL(`../../content/originals/courses/top-speed-${road}-rejoined.course.json`, import.meta.url)),
+    );
+    let stage = 0;
+    const partings = [[], [], [], [], []];
+    const joinings = [[], [], [], [], []];
+    for (const section of sections) {
+      for (const gate of section.gates) {
+        if (gate.kind === 'parting') partings[stage].push(section.id);
+        if (gate.kind === 'joining') joinings[stage].push(gate);
+      }
+      if (section.gates.some((g) => g.kind === 'checkpoint')) stage += 1;
+    }
+    joinings.forEach((stageJoinings, s) => {
+      const w = s === 0 ? 2 : s - 1;
+      const own = word[w];
+      // The roads that split last merge first.
+      const expected = [...own].map((letter, i) => ({
+        lane: letter === 'R' ? 'b' : 'e',
+        parting: s === 0 ? null : partings[s][i],
+        courses: Object.entries(WORDS)
+          .filter(
+            ([other, theirs]) => other !== road && theirs[w].slice(0, i) === own.slice(0, i) && theirs[w][i] !== letter,
+          )
+          .map(([other]) => `top-speed-${other}-rejoined`),
+      }));
+      assert.deepEqual(
+        stageJoinings.map(({ lane, parting, courses }) => ({ lane, parting, courses })),
+        expected.reverse(),
+      );
     });
   });

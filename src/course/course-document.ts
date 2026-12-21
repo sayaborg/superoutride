@@ -14,7 +14,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 72;
+export const COURSE_DOCUMENT_VERSION = 73;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -319,7 +319,19 @@ export type CourseGateDocument =
       readonly bikeGrid: readonly CourseGridSlotDocument[] | null;
     }
   /** Where the roads part, and the side this course's road takes there: route information, neither shape nor picture. */
-  | { readonly kind: 'parting'; readonly at: CoursePosition; readonly side: 'left' | 'right' };
+  | { readonly kind: 'parting'; readonly at: CoursePosition; readonly side: 'left' | 'right' }
+  /**
+   * Where a road comes in (K, 2026-12-21): from `at`, its lane `lane` of the Section; the courses whose road it is,
+   * `courses`; and the Section `parting` holding the parting they left this course's road at, the one it mirrors, or
+   * null where they were never on it. Route information, neither shape nor picture.
+   */
+  | {
+      readonly kind: 'joining';
+      readonly at: CoursePosition;
+      readonly lane: string;
+      readonly parting: string | null;
+      readonly courses: readonly string[];
+    };
 
 /** Position-free course rules; series own RACE settings. */
 export interface CourseRules {
@@ -944,6 +956,19 @@ function gate(value: unknown, path: string): CourseGateDocument {
       kind,
       at: position(v.at, `${path}/at`),
       side: readEnum(v.side, ['left', 'right'], `${path}/side`),
+    });
+  }
+  if (kind === 'joining') {
+    const v = readRecord(value, path, ['kind', 'at', 'lane', 'parting', 'courses']);
+    return Object.freeze({
+      kind,
+      at: position(v.at, `${path}/at`),
+      lane: readString(v.lane, `${path}/lane`, ID),
+      parting: v.parting === null ? null : readString(v.parting, `${path}/parting`, ID),
+      courses: readArray(v.courses, `${path}/courses`, (item, at) => readString(item, at, ID), {
+        min: 1,
+        max: COURSE_DOCUMENT_LIMITS.joiningCourses,
+      }),
     });
   }
   throw new CourseInputError('invalid_gate', `${path}/kind`, 'Unknown gate kind');

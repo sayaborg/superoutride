@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 30,
+  "version": 31,
   "id": "rendezvous",
   "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -1564,33 +1564,22 @@
               "messages": null
             },
             {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "stages": {
-                "first": 1,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-3",
-                "at": 0,
-                "lane": "c",
-                "offset": 50
-              },
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "course": "top-speed-b-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Nice little import. Think it'll keep up?"
+                  "text": "Howdy, partner! Mind the company?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "This is my exit. Catch ya down the road!"
+                    "text": "Trail splits here, partner. Adios!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Not bad for a rotary. See ya around."
+                    "text": "Easy there, cowboy. Till the next merge."
                   }
                 },
                 "onward": null
@@ -1599,64 +1588,20 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "stages": {
-                "first": 2,
-                "last": 4,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-20",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
+              "course": "top-speed-c-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Coming through! Mind if I ride along?"
+                  "text": "Coming through! Room for one more?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "Gotta split. Keep it between the lines!"
+                    "text": "Splitting off. See you down the line!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Okay, you've got moves. Later!"
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 3,
-                "last": 4,
-                "fork": 2
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-41",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Room for one more, partner?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Adios, amigo! Don't wait up!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till next time."
+                    "text": "You lead, I turn. See you at the merge."
                   }
                 },
                 "onward": null
@@ -1665,60 +1610,24 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-59",
-                "at": 0,
-                "lane": "e",
-                "offset": 74
-              },
+              "course": "top-speed-d-rejoined",
               "messages": {
                 "join": {
-                  "speaker": "ALL",
-                  "text": "Look who's back!"
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
                 },
-                "fork": null,
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
                 "onward": null
               }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-59",
-                "at": 0,
-                "lane": "e",
-                "offset": 62
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-a-rejoined-56",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
-              "messages": null
             }
           ],
           "traffic": [
@@ -1771,33 +1680,22 @@
               "messages": null
             },
             {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "stages": {
-                "first": 1,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-3",
-                "at": 0,
-                "lane": "c",
-                "offset": 50
-              },
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "course": "top-speed-a-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Nice little import. Think it'll keep up?"
+                  "text": "Howdy, partner! Mind the company?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "This is my exit. Catch ya down the road!"
+                    "text": "Trail splits here, partner. Adios!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Not bad for a rotary. See ya around."
+                    "text": "Easy there, cowboy. Till the next merge."
                   }
                 },
                 "onward": null
@@ -1806,64 +1704,20 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "stages": {
-                "first": 2,
-                "last": 4,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-20",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
+              "course": "top-speed-c-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Coming through! Mind if I ride along?"
+                  "text": "Coming through! Room for one more?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "Gotta split. Keep it between the lines!"
+                    "text": "Splitting off. See you down the line!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Okay, you've got moves. Later!"
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 3,
-                "last": 4,
-                "fork": 2
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-41",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Room for one more, partner?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Adios, amigo! Don't wait up!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till next time."
+                    "text": "You lead, I turn. See you at the merge."
                   }
                 },
                 "onward": null
@@ -1872,60 +1726,24 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-57",
-                "at": 0,
-                "lane": "e",
-                "offset": 74
-              },
+              "course": "top-speed-d-rejoined",
               "messages": {
                 "join": {
-                  "speaker": "ALL",
-                  "text": "Look who's back!"
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
                 },
-                "fork": null,
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
                 "onward": null
               }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-57",
-                "at": 0,
-                "lane": "e",
-                "offset": 62
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-b-rejoined-54",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
-              "messages": null
             }
           ],
           "traffic": [
@@ -1978,33 +1796,22 @@
               "messages": null
             },
             {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "stages": {
-                "first": 1,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-3",
-                "at": 0,
-                "lane": "c",
-                "offset": 50
-              },
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "course": "top-speed-a-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Nice little import. Think it'll keep up?"
+                  "text": "Howdy, partner! Mind the company?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "This is my exit. Catch ya down the road!"
+                    "text": "Trail splits here, partner. Adios!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Not bad for a rotary. See ya around."
+                    "text": "Easy there, cowboy. Till the next merge."
                   }
                 },
                 "onward": null
@@ -2013,64 +1820,20 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "stages": {
-                "first": 2,
-                "last": 4,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-17",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
+              "course": "top-speed-b-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Coming through! Mind if I ride along?"
+                  "text": "Coming through! Room for one more?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "Gotta split. Keep it between the lines!"
+                    "text": "Splitting off. See you down the line!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Okay, you've got moves. Later!"
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 3,
-                "last": 4,
-                "fork": 2
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-52",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Room for one more, partner?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Adios, amigo! Don't wait up!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till next time."
+                    "text": "You lead, I turn. See you at the merge."
                   }
                 },
                 "onward": null
@@ -2079,60 +1842,24 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-76",
-                "at": 0,
-                "lane": "b",
-                "offset": 74
-              },
+              "course": "top-speed-d-rejoined",
               "messages": {
                 "join": {
-                  "speaker": "ALL",
-                  "text": "Look who's back!"
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
                 },
-                "fork": null,
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
                 "onward": null
               }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-76",
-                "at": 0,
-                "lane": "b",
-                "offset": 62
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-c-rejoined-70",
-                "at": 0,
-                "lane": "e",
-                "offset": 50
-              },
-              "messages": null
             }
           ],
           "traffic": [
@@ -2185,33 +1912,22 @@
               "messages": null
             },
             {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "stages": {
-                "first": 1,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-3",
-                "at": 0,
-                "lane": "c",
-                "offset": 50
-              },
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "course": "top-speed-a-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Nice little import. Think it'll keep up?"
+                  "text": "Howdy, partner! Mind the company?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "This is my exit. Catch ya down the road!"
+                    "text": "Trail splits here, partner. Adios!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Not bad for a rotary. See ya around."
+                    "text": "Easy there, cowboy. Till the next merge."
                   }
                 },
                 "onward": null
@@ -2220,64 +1936,20 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "stages": {
-                "first": 2,
-                "last": 4,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-17",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
+              "course": "top-speed-b-rejoined",
               "messages": {
                 "join": {
                   "speaker": null,
-                  "text": "Coming through! Mind if I ride along?"
+                  "text": "Coming through! Room for one more?"
                 },
                 "fork": {
                   "ahead": {
                     "speaker": null,
-                    "text": "Gotta split. Keep it between the lines!"
+                    "text": "Splitting off. See you down the line!"
                   },
                   "behind": {
                     "speaker": null,
-                    "text": "Okay, you've got moves. Later!"
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 3,
-                "last": 4,
-                "fork": 2
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-55",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Room for one more, partner?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Adios, amigo! Don't wait up!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till next time."
+                    "text": "You lead, I turn. See you at the merge."
                   }
                 },
                 "onward": null
@@ -2286,60 +1958,24 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-80",
-                "at": 0,
-                "lane": "b",
-                "offset": 74
-              },
+              "course": "top-speed-c-rejoined",
               "messages": {
                 "join": {
-                  "speaker": "ALL",
-                  "text": "Look who's back!"
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
                 },
-                "fork": null,
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
                 "onward": null
               }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-80",
-                "at": 0,
-                "lane": "b",
-                "offset": 62
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "top-speed-d-rejoined-74",
-                "at": 0,
-                "lane": "b",
-                "offset": 50
-              },
-              "messages": null
             }
           ],
           "traffic": [

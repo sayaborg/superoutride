@@ -103,6 +103,8 @@ export interface TopSpeedRecord {
   readonly parameter: number;
   /** REJOINED's (`mirroredMasks`): the section of the record whose mask it takes, its stage's first half's. */
   readonly mirrors?: number;
+  /** REJOINED's start (`gatheredStart`): the record of its run whose mask it takes, its stage 4's end's. */
+  readonly copies?: number;
 }
 
 const signed = (b: number) => (b << 24) >> 24;
@@ -260,4 +262,28 @@ export function mirroredMasks<
       }),
     };
   });
+}
+
+/**
+ * TOP SPEED REJOINED's start (K, 2026-12-21): its roads meet just after GO as they meet at stage 4's end, the same
+ * merges at the same lengths from one another. Stage 1's first half takes the masks of stage 4's second, its merging
+ * half (`mirroredMasks`), record by record, each naming the record whose mask it takes (`copies`): GO lies on its own
+ * road alone, and every course's roads meet at the same records, as they meet at stage 4's end, before stage 1's road
+ * goes on as the original's, as stage 5's does after stage 4's end. A course of sections `sections` whose masks are
+ * mirrored, `stageRecords` records a stage.
+ */
+export function gatheredStart<
+  S extends { readonly stage: number; readonly section: number; readonly records: readonly TopSpeedRecord[] },
+>(sections: readonly S[], stageRecords: number): S[] {
+  const run = sections.flatMap((s) => s.records);
+  const end = 4 * stageRecords;
+  const source = end - stageRecords / 2;
+  let i = 0;
+  return sections.map((s) => ({
+    ...s,
+    records: s.records.map((record) => {
+      const k = i++;
+      return k < end - source ? { ...record, mask: run[source + k]!.mask, copies: source + k } : record;
+    }),
+  }));
 }

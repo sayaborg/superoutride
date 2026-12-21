@@ -73,7 +73,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 72,
+    version: 73,
     entry: id(0),
     maxLaps: 3,
     bearing: 0,

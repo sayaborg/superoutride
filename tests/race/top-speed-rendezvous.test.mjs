@@ -30,31 +30,45 @@ const series = await loadSeriesCatalog(
 );
 const RX_7 = 'RX_7_TURBO_II_1987';
 
-/** RENDEZVOUS's SPORTS CARS on TOP SPEED `road` REJOINED without traffic, seed 1, started. */
-async function raceOf(road) {
+/** RENDEZVOUS's SPORTS CARS on TOP SPEED `road` REJOINED without traffic, seed `seed`, started. */
+async function raceOf(road, seed) {
   const course = await loadDeliveredCourse(content, `top-speed-${road}-rejoined`, materials);
   const settings = classOnCourse(series.seriesClass('rendezvous', 'top-speed'), course, RX_7, definitions.vehicles);
   const runClass = requireLoaded(
     admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 'test'),
   );
   const request = { mode: 'RACE', vehicleId: RX_7, color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
   const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   const lanes = createCourseLaneField(scene.runtime.route, setup.racingLines);
-  return { race, scene, lanes, route: scene.runtime.route, entries: settings.entries.slice(1) };
+  return { race, scene, lanes, course, route: scene.runtime.route, entries: settings.entries.slice(1) };
 }
 
-/** Each rival's events, from GO to the GOAL, and where each one meeting the player at a merge first stood. */
-async function runOf(road) {
-  // The player at 60 m/s on the racing line, from GO to the GOAL.
-  const { race, scene, lanes, route, entries } = await raceOf(road);
+/**
+ * Each rival's events, from GO until every one of the last stretches has finished, and where each one coming in first
+ * stood: the player at 60 m/s on the racing line through the GOAL.
+ */
+async function runOf(road, seed) {
+  const { race, scene, lanes, course, route, entries } = await raceOf(road, seed);
   const events = race.rivals.map(() => []);
   const comings = new Map();
+  const last = race.rivals.filter((_, i) => entries[i].stages.fork === null);
+  // The GOAL's station, once the Route is laid as far.
+  const finish = () =>
+    route.occurrences.flatMap((o) => {
+      const interval = course.gates.intervals.find((x) => x.section === o.section);
+      return interval.finish ? [o.start + interval.finish.at.s] : [];
+    })[0] ?? Infinity;
+  // The race ends at the player's GOAL; the field drives on, and each of the last stretches reaches the GOAL's line
+  // while it takes part.
+  const reached = new Set();
+  const through = () => last.every((r) => reached.has(r));
   let s = null;
-  for (let tick = 0; tick < 1200 / SIM_DT && race.outcome.status !== 'GOAL'; tick++) {
-    if (race.outcome.status === 'RUNNING') {
+  for (let tick = 0; tick < 1500 / SIM_DT && (race.outcome.status !== 'GOAL' || !through()); tick++) {
+    // On past the GOAL too, as far as the road goes, so that no one behind it is held up.
+    if (race.outcome.status === 'RUNNING' || (s !== null && s + 60 * SIM_DT < route.occurrences.at(-1).end - 20)) {
       s = (s ?? race.player.actor.vehicle.course.s) + 60 * SIM_DT;
       const { body } = race.player;
       placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
@@ -67,58 +81,83 @@ async function runOf(road) {
       body.previous.l = body.vehicle.course.l;
     }
     race.advance(null);
+    for (const r of last) if (r.present && r.actor.vehicle.course.s > finish()) reached.add(r);
     for (const event of race.presenceEvents) {
       const i = race.rivals.findIndex((r) => r.id === event.competitorId);
-      events[i].push(event.kind === 'join' ? ['join', race.stage] : ['fork', race.stage, event.leaves]);
+      events[i].push(event.kind === 'join' ? ['join', race.stage] : ['fork', event.leaves]);
       if (event.kind === 'join')
         comings.set(i, { ...race.rivals[i].actor.vehicle.course, player: race.player.actor.vehicle.course.s });
     }
   }
   assert.equal(race.outcome.status, 'GOAL');
-  assert.deepEqual(
-    race.rivals.map((r) => r.present),
-    [false, false, false, true, true, true],
-  );
-  return { events, comings, route, entries };
+  return { race, events, comings, course, route, entries, last, through };
 }
 
-// The Trans Am joins in STAGE 1 and parts at STAGE 3's first fork; the C4 joins at STAGE 2's merge and parts at STAGE
-// 4's first fork; the C3 joins at STAGE 3's last merge and parts at STAGE 4's second; at STAGE 4's merges the three come
-// back, the C3 where it left, at the first, and the Trans Am and the C4 at the last, and go on at STAGE 5's two forks.
-// Each goes on at every fork before the one it parts at: STAGE 3 forks once for A and B, twice for C and D.
-const onward = (stage, n) => Array.from({ length: n }, () => ['fork', stage, false]);
-for (const [road, third] of [
-  ['a', 1],
-  ['b', 1],
-  ['c', 2],
-  ['d', 2],
-])
-  test(`SPORTS CARS on ${road.toUpperCase()} REJOINED: each rival joins in a merge's lanes, goes on and parts where its entry says`, async () => {
-    const { events, comings, route, entries } = await runOf(road);
-    assert.deepEqual(events, [
-      [['join', 1], ...onward(2, 1), ['fork', 3, true]],
-      [['join', 2], ...onward(3, third), ['fork', 4, true]],
-      [['join', 3], ...onward(4, 1), ['fork', 4, true]],
-      ...[0, 1, 2].map(() => [['join', 4], ...onward(5, 2)]),
-    ]);
-    // Each appears on its lane of the road, the merge's lane on the side its road came in by.
-    for (const [i, at] of comings) {
-      const o = route.at(at.s);
-      const lane = o.section.lanes.elements.find(
-        (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
-      ).lane;
-      const [left, right] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
-      assert.ok(at.l > left && at.l < right, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}, not in its lane`);
-      if (i === 0) continue;
-      // At a merge, the lane is one the road coming in brings, widening from nothing in its Section: the Section
-      // before has none of its name. It comes in its offset ahead of the player where that lane first holds it, its
-      // width there no more than a car's.
-      const name = entries[i].appears.lane;
-      const occurrence = route.occurrences.find((r) => r.section.id === entries[i].appears.section);
-      const before = route.occurrences[occurrence.ordinal - 1].section.lanes.elements;
-      assert.ok(!before.some((e) => e.kind === 'lane' && e.lane.id === name), `${name} runs before its Section`);
-      assert.ok(Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05);
-      const width = courseBoundaryAt(lane.width, at.s - o.start);
-      assert.ok(width < 2.1, `${entries[i].vehicle} came in where its lane is ${width.toFixed(2)} m wide`);
-    }
-  });
+const RIVALS = ['CORVETTE_C3_1970', 'CORVETTE_C4_1984', 'PONTIAC_FIREBIRD_TRANS_AM_1979'];
+
+// One rule (K, 2026-12-21: at a fork always goodbye, at a merge always hello): the rivals drive the other three courses,
+// each its own road, coming in where its road joins the player's and leaving where they part.
+for (const road of ['a', 'b', 'c', 'd'])
+  for (const seed of [0, 1, 2])
+    test(`SPORTS CARS on ${road.toUpperCase()} REJOINED, seed ${seed}: every fork parts someone, every merge brings someone, all four reach the GOAL`, async () => {
+      const { race, events, comings, course, route, entries, last, through } = await runOf(road, seed);
+      const words = ['a', 'b', 'c', 'd'].filter((w) => w !== road).map((w) => `top-speed-${w}-rejoined`);
+      // Where the player's road parts and joins, by route station, and the stage each lies in.
+      const gates = route.occurrences.flatMap((o) => {
+        const i = course.gates.intervals.find((x) => x.section === o.section);
+        return [...i.checkpoints, ...(i.finish ? [i.finish] : [])].map((g) => o.start + g.at.s);
+      });
+      const stageAt = (s) => gates.filter((g) => g <= s).length + 1;
+      const along = (kind) =>
+        route.occurrences.flatMap((o) => {
+          const interval = course.gates.intervals.find((x) => x.section === o.section);
+          return interval[kind].map((g) => ({ g, section: o.section.id, s: o.start + g.at.s }));
+        });
+      const [partings, joinings] = [along('partings'), along('joinings')];
+      // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors.
+      const left = entries.flatMap((e) => {
+        if (e.stages.fork === null) return [];
+        const from = joinings.find((j) => j.section === e.appears.section).s;
+        return [partings.filter((p) => p.s > from && stageAt(p.s) === e.stages.last)[e.stages.fork - 1].s];
+      });
+      for (const p of partings) assert.ok(left.includes(p.s), `No one parts at ${p.section}`);
+      for (const j of joinings) {
+        const coming = entries.filter((e) => e.appears.section === j.section);
+        assert.ok(coming.length > 0, `No one comes in at ${j.section}`);
+        // Each on the joining's lane, 50 m ahead as an appearing rival is, once the lane has room.
+        assert.ok(coming.every((e) => e.appears.offset === 50 && e.appears.lane === j.g.lane));
+      }
+      // Each stretch is one of the three, in its own color, on its own course; joining's words.
+      for (const e of entries) {
+        const rival = RIVALS.indexOf(e.vehicle);
+        assert.ok(rival >= 0, e.vehicle);
+        const j = joinings.find((x) => x.section === e.appears.section).g;
+        assert.ok(j.courses.includes(words[rival]), `${e.vehicle} comes in on ${j.courses}, not ${words[rival]}`);
+      }
+      // At run time each comes in once, in its first stage, and leaves where its stretch ends, the last ones not at all.
+      race.rivals.forEach((r, i) => {
+        const [first, ...rest] = events[i];
+        assert.deepEqual(first, ['join', entries[i].stages.first], `${r.id} first ${first}`);
+        assert.deepEqual(
+          rest.map(([, leaves]) => leaves),
+          rest.map((_, k) => entries[i].stages.fork !== null && k === rest.length - 1),
+          `${r.id} forks ${JSON.stringify(rest)}`,
+        );
+      });
+      // All four reach the GOAL: the player, and the last stretch of each of the three through its line.
+      assert.deepEqual(last.map((r) => entries[race.rivals.indexOf(r)].vehicle).sort(), [...RIVALS].sort());
+      assert.ok(through(), 'Not every rival reached the GOAL');
+      // Each comes in on its lane of the road, where that lane first holds it, its offset ahead of the player.
+      for (const [i, at] of comings) {
+        const o = route.at(at.s);
+        const lane = o.section.lanes.elements.find(
+          (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
+        ).lane;
+        const [l, r] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
+        assert.ok(at.l > l && at.l < r, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}, not in its lane`);
+        assert.ok(
+          Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05,
+          `${entries[i].vehicle} came in ${(at.s - at.player).toFixed(2)} ahead at ${at.s.toFixed(1)} on ${entries[i].appears.lane}`,
+        );
+      }
+    });

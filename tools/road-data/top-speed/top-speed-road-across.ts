@@ -7,7 +7,7 @@
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
-import type { MaskChange, MaskLanes, MirroredStretch } from '../shared/lane-mask.js';
+import type { MaskChange, MaskLanes, MirroredStretch, CopiedStretch } from '../shared/lane-mask.js';
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Material } from '../shared/road-surface.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
@@ -97,8 +97,13 @@ export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly
   const lane = laneChange(main);
   const changes: MaskChange[] = [];
   const mirrored: MirroredStretch[] = [];
+  const copied: CopiedStretch[] = [];
   records.forEach(({ record, section, stage }, i) => {
     const before = records[i - 1]?.record;
+    if (record.copies !== undefined && before?.copies === undefined) {
+      const until = records.findIndex((r, j) => j > i && r.record.copies === undefined);
+      copied.push({ from: i * RECORD_METRES, to: until * RECORD_METRES, source: record.copies * RECORD_METRES });
+    }
     if (record.mirrors !== undefined && before?.mirrors === undefined) {
       const from = records.findIndex((r) => r.stage === stage);
       const until = records.findIndex((r, j) => j > i && r.record.mirrors === undefined);
@@ -108,10 +113,15 @@ export function maskChanges(main: Uint8Array, sub: Uint8Array, records: readonly
         until: (until < 0 ? records.length : until) * RECORD_METRES,
       });
     }
-    if (before && record.mask !== before.mask && !(record.mirrors !== undefined && before.mirrors !== undefined))
+    if (
+      before &&
+      record.mask !== before.mask &&
+      record.copies === undefined &&
+      !(record.mirrors !== undefined && before.mirrors !== undefined)
+    )
       changes.push({ mask: record.mask, at: i * RECORD_METRES, length: lane(section) });
   });
-  return { lanes: maskLanes(sub), first: records[0]!.record.mask, changes, mirrored };
+  return { lanes: maskLanes(sub), first: records[0]!.record.mask, changes, mirrored, copied };
 }
 
 /**
@@ -278,6 +288,8 @@ export interface RoadNotTaken {
   readonly steps: number;
   readonly step: number;
   readonly offset: (k: number) => number;
+  /** Of that lateral, the program's slide outward `k` steps from its start (`offset` less where the line lies). */
+  readonly slide: (k: number) => number;
 }
 
 /**
@@ -320,6 +332,7 @@ export function roadsNotTaken(
     const lanes = (beside === 'right' ? (mask >> 1) & 7 : (mask >> 4) & 7).toString(2).replace(/0/g, '').length;
     const [course, them] = [lineOf(coursePieces(main, next.records)), lineOf(coursePieces(main, otherRecords))];
     const sign = beside === 'right' ? 1 : -1;
+    const slide = (j: number) => ((sign * (Math.min(j, steps) * stepPositions)) / 32) * pixelMetres;
     out.push({
       from: record,
       stage: s.stage,
@@ -328,10 +341,8 @@ export function roadsNotTaken(
       lanes,
       steps,
       step,
-      offset: (j) => {
-        const d = Math.min(j, steps) * step;
-        return rightOf(course(d), them(d)) + ((sign * (Math.min(j, steps) * stepPositions)) / 32) * pixelMetres;
-      },
+      offset: (j) => rightOf(course(Math.min(j, steps) * step), them(Math.min(j, steps) * step)) + slide(j),
+      slide,
     });
   });
   return out;
@@ -352,5 +363,10 @@ export interface RoadMerging extends Omit<RoadNotTaken, 'from' | 'stage' | 'sect
 export const roadsMerging = (notTaken: readonly RoadNotTaken[], stageRecords: number): RoadMerging[] =>
   notTaken.map(({ from, stage: _, section: __, ...n }) => {
     const start = Math.floor((from - 1) / stageRecords) * stageRecords;
-    return { ...n, to: 2 * start + stageRecords - from, offset: (k) => n.offset(n.steps - k) };
+    return {
+      ...n,
+      to: 2 * start + stageRecords - from,
+      offset: (k) => n.offset(n.steps - k),
+      slide: (k) => n.slide(n.steps - k),
+    };
   });
