@@ -729,8 +729,9 @@ player, or second when the player leads; K, 2026-12-07) has its distance under P
 the player's rounded to the metre, signed `+` ahead and `-` behind; STAGE leaves the row of POS no room for it. A
 CHASE's rival has its distance (`approachGap`) from READY's beginning, before it appears where it would be (K,
 2026-11-20). The opponent has its marker once drawn ([rival marker](../src/view/rival-marker.ts)). The renderer
-finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture drawn alone over its
-bounds, and kept where the frame's pixel is still its own) once what lies between has been drawn, the nearer ground
+finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture is drawn with
+every color marked by bit 15, which no RGB555 color sets, and shows where a pixel still holds the mark, whatever its
+color; the marks are then taken off) once what lies between has been drawn, the nearer ground
 past a crest, a wall or a picture between, and before the player's own picture, which never hides it. An opponent
 beyond what the frame draws, or off it, has no marker. The marker is its word over a `▼` in the normal font, YELLOW
 with the font's shadow, 16 pixels high and 8 wide a character at any distance, the word and the arrow centred 2 pixels
