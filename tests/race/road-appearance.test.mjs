@@ -16,7 +16,7 @@ import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
-import { SIM_DT } from '../../src/race/fixed-step.js';
+import { SIM_DT, STEPS_PER_SECOND } from '../../src/race/fixed-step.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
@@ -47,15 +47,16 @@ const onRoad = async (road) => {
   return { course, rendezvous, settings: courseOffer(rendezvous, course.id) };
 };
 
-/** RENDEZVOUS on OUTRUN's `road` without traffic or clock, seed 1, started. */
-async function raceOf(road) {
+/** RENDEZVOUS on OUTRUN's `road` without traffic, seed 1, started; `limitMs` is its whole time limit, none when null. */
+async function raceOf(road, limitMs = null) {
   const { settings, course, rendezvous } = await onRoad(road);
   const runClass = withOffer(rendezvous, course.id, () => ({ traffic: null, timeMargin: null }));
   const setup = (
     await prepareRun(content, catalog, plan(runClass, course, definitions.vehicles, 'TESTAROSSA'))
   ).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const race = createCourseRace({ setup, runtime: scene.runtime });
+  const budgets = limitMs === null ? null : { initialMs: limitMs, after: () => 0 };
+  const race = createCourseRace({ setup: { ...setup, budgets }, runtime: scene.runtime });
   race.start();
   // The rivals by their entries, the player's first left out.
   const entries = settings.entries.slice(1);
@@ -225,6 +226,47 @@ test('two rivals due at one place in one step appear one after the other: the la
   }
   assert.ok(firstAt !== null && secondAt !== null, 'both appear');
   assert.ok(secondAt > firstAt, 'the later waits');
+});
+
+test('no rival joins the run from its ending on', async () => {
+  // RENDEZVOUS A from 10 m short of where its first rival joins: the step it joins in, then the same run ending in that
+  // very step, and in the one after it.
+  const near = async (limitMs) => {
+    const run = await raceOf('a', limitMs);
+    const { race, route, entries, scene } = run;
+    const { section, at, offset } = entries[0].appears;
+    while (race.outcome.status === 'READY') race.advance(null);
+    let there;
+    for (let s = 0; !there; s += 500) {
+      scene.runtime.refresh(s, s);
+      there = route.occurrences.find((o) => o.section.id === section);
+    }
+    const s = there.start + at - offset - 10;
+    scene.runtime.refresh(s, s);
+    placePlayer(run, s, 60);
+    return race;
+  };
+  const free = await near(null);
+  let steps = 0;
+  for (; !free.rivals[0].present; steps++) {
+    assert.ok(steps < STEPS_PER_SECOND, 'the first rival joins');
+    free.advance(null);
+  }
+  assert.deepEqual(free.presenceEvents, [{ competitorId: free.rivals[0].id, kind: 'join' }]);
+  for (const [end, joins] of [
+    [steps, false],
+    [steps + 1, true],
+  ]) {
+    const race = await near((end / STEPS_PER_SECOND) * 1000);
+    let joined = 0;
+    for (let step = 0; step < steps + STEPS_PER_SECOND; step++) {
+      race.advance(null);
+      joined += race.presenceEvents.length;
+    }
+    assert.equal(race.outcome.status, 'GAME_OVER');
+    assert.equal(race.rivals[0].present, joins);
+    assert.equal(joined, joins ? 1 : 0);
+  }
 });
 
 /**
