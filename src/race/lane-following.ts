@@ -507,29 +507,21 @@ export function createLaneFollowing(
     const speed = options.speedBehind(ahead(self, candidate, LINE, sightings));
     candidate.edges = options.edges;
     candidate.beside = null;
-    // A fixed object on the path blocks it once within the driver's steering reach, whether or not it holds the plan
-    // yet; anything else once it holds the plan below its speed.
-    const found = aheadSighting;
-    const reached =
-      found !== null &&
-      found.standing &&
-      found.s - self.s - (self.length + found.length) / 2 < termsOf(self).steeringReach(self.speed);
-    return { value, beside, ground, object, speed, blocker: speed < free || reached ? found : null };
+    return { value, beside, ground, object, speed, blocker: speed < free ? aheadSighting : null };
   };
   /*
    * The offset from the racing line the driver `self`, which drives the line, heads for (`target`). Yielding and giving
    * room (`priorTarget`) come first and give the original path; without them it is the line. The avoiding rule then
-   * keeps the original path while nothing on it holds the plan below its speed without a vehicle ahead, and no fixed
-   * object stands on it within the driver's steering reach. Else it weighs
+   * keeps the original path while nothing on it holds the plan below its speed without a vehicle ahead. Else it weighs
    * the original path, the current one (the target it heads for, unless yielding or giving room holds it) and each side
    * of whatever blocks a path it weighs, the sides of what blocks those in turn, each object's once: beside it by half
    * the two widths plus `clearance`, outside both its lateral and the lateral it heads for, at the resolution outward.
    * A side is open within the road's edge margin beside a vehicle, within the ground inside the course limits beside a
    * fixed object, while no vehicle alongside or closing from behind takes it. A driver that does not pass (traffic of
    * the racing line), or that yields or gives room, weighs only fixed objects' sides: behind a vehicle it follows. A
-   * path that a standing object blocks is no choice, since there the driver would only stop, though that object's sides
-   * are weighed in turn; where every path is so blocked, the original and the current path are the choices. Among the
-   * choices within `passingMargin` of the fastest it keeps the one nearest its target, the left on a tie. While it moves to a target other than the
+   * side that a standing object blocks is no choice, since there the driver would only stop, though that object's sides
+   * are weighed in turn; the original and the current path always are choices. Among the choices within `passingMargin`
+   * of the fastest it keeps the one nearest its target, the left on a tie. While it moves to a target other than the
    * original path, it weighs so even when nothing blocks the original path, and takes that path only once the move is
    * over. Beside a standing object it reaches the side half the two lengths before it; beside a vehicle it moves over
    * its usual blend length. `line` is the racing line's lateral and `path` the driver's path now, `edges` the road's
@@ -596,11 +588,10 @@ export function createLaneFollowing(
         weighed.push(weigh(self, sightings, options, free, value, beside, blocker.standing, blocker));
       }
     }
-    // A path a standing object blocks only leads where the driver stops, so it is no choice (its blocker's sides are
-    // weighed all the same); where every path is so blocked, the original and the current path are the choices. Among
-    // the choices within the passing margin of the fastest, the nearest the target, the left on a tie.
-    const open = (a: Avoidance) => !a.blocker?.standing;
-    const choice = weighed.some(open) ? open : (a: Avoidance) => a.object === null;
+    // A side a standing object blocks only moves where the driver stops, so it is no choice (its blocker's sides are
+    // weighed all the same); the original and the current path always are. Among the choices within the passing margin
+    // of the fastest, the nearest the target, the left on a tie.
+    const choice = (a: Avoidance) => a.object === null || !a.blocker?.standing;
     let fastest = -Infinity;
     for (const a of weighed) if (choice(a)) fastest = Math.max(fastest, a.speed);
     let chosen = original;

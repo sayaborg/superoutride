@@ -2045,9 +2045,7 @@ The avoiding rule then decides the target (K, 2026-12-02). On a circuit, station
 Avoiding. A path's speed is the speed the driver's plan allows behind the vehicle ahead on that path (the nearest
 vehicle or standing object ahead that occupies it or that the driver's steering path into it meets, as the vehicle ahead
 is judged; the current curve speeds serve); what blocks a path is that vehicle ahead, when it holds the path's speed
-below the plan without a vehicle ahead, or when it is a standing object within the driver's steering reach (2026-12-21:
-the steering path is the path the driver drives, so it moves aside early enough only by weighing that object's sides
-as soon as its path reaches it, before the object holds the plan). While nothing blocks the original path, the driver takes it once its move to its
+below the plan without a vehicle ahead. While nothing blocks the original path, the driver takes it once its move to its
 target is over, or when its target is the original path; until then, and whenever the original path is blocked, it
 weighs paths: the original path, the current one (the target it heads for, unless yielding or giving room applies, whose
 offset it then keeps) and each side of whatever blocks a path it weighs, and the sides of what blocks those in turn,
@@ -2067,9 +2065,8 @@ vehicle is open, besides, only while it keeps that room from the vehicle's path 
 it (the span `meets` reads, up to the driver's steering reach at equal speeds): where the road's edge margin holds it
 nearer, that side is shut, and the driver going beside that vehicle keeps its offset rather than that side. A driver that does
 not pass (traffic of the racing line), and one that yields or gives room, weighs only standing objects' sides: behind a
-vehicle it follows. A path that a standing object blocks, wherever, is no choice: there the driver would only stop short
-of that object, whose own sides are weighed in turn; where every path is so blocked, the original and the current path are the
-choices. Of the
+vehicle it follows. A side that a standing object blocks, wherever, is no choice: there the driver would only stop short
+of that object, whose own sides are weighed in turn; the original and the current path always are choices. Of the
 choices within `passingMargin` (0.15 m/s) of the fastest, the driver takes the one nearest its target, the left on a
 tie. So it leaves the line only for a path faster than the line by more than the passing margin, and goes back to the
 line once nothing blocks the line and its move is over; it keeps no memory of a pass, and a side another vehicle comes

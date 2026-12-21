@@ -72,6 +72,8 @@ export const PLANNED_DRIVER = Object.freeze({
   speedDeadzone: 0.15,
   /** Metres: the steering path's least distance ahead, which holds at low speed. */
   minimumLookahead: 8,
+  /** Metres: the least distance to a steering path's target. */
+  minimumTargetDistance: 1,
   /** Metres: the least chord a cell's curvature divides its heading change by. */
   minimumCurvatureChord: 0.01,
   /** m/s: the least forward speed the travel direction is taken from. */
@@ -1204,11 +1206,8 @@ export type SteeringPath = ReturnType<typeof createSteeringPath>;
 
 /**
  * The path a driver's steering takes into a lane from route station `s` and lateral `l`, travelling at `heading` (rad)
- * to the road, toward the lateral `target` gives: traced in the road's frame, as on a straight road, by the driver's
- * own path-following law (`pathLateral`, its error limit included) at the speed whose pursuit lookahead is `lookahead`
- * (√2·v/ω, `steeringLookahead`: its speed, or more where the least lookahead holds), over four lookaheads, in which
- * the steering settles. The law reads the target's curvature `curvatureSeconds` ahead, as the driver does. Written to
- * `path`.
+ * to the road, toward the lateral `target` gives its steering `lookahead` ahead: traced kinematically in the road's
+ * frame as a pursuit, as on a straight road, over four lookaheads, in which the steering settles. Written to `path`.
  */
 export function traceSteeringPath(
   path: ReturnType<typeof createSteeringPath>,
@@ -1219,19 +1218,17 @@ export function traceSteeringPath(
   target: (s: number) => number,
 ): ReturnType<typeof createSteeringPath> {
   const step = lookahead / STEERING_PATH_STEPS;
-  const speed = (lookahead * PLANNED_DRIVER.pathFrequency) / Math.SQRT2;
-  const ahead = speed * PLANNED_DRIVER.curvatureSeconds;
   let x = 0;
   path.distances[0] = 0;
   path.laterals[0] = l;
   for (let i = 1; i < path.distances.length; i++) {
-    const at = s + x;
-    const slope = (target(at + step) - target(at - step)) / (2 * step);
-    const curvature = (target(at + ahead + step) - 2 * target(at + ahead) + target(at + ahead - step)) / step ** 2;
-    const lateral = pathLateral(speed, curvature, l - target(at), heading - Math.atan(slope));
+    const toward = target(s + x + lookahead) - l;
+    const curvature =
+      (2 * Math.sin(Math.atan2(toward, lookahead) - heading)) /
+      Math.max(PLANNED_DRIVER.minimumTargetDistance, Math.hypot(lookahead, toward));
     x += step * Math.cos(heading);
     l += step * Math.sin(heading);
-    heading += (lateral / speed ** 2) * step;
+    heading += curvature * step;
     path.distances[i] = x;
     path.laterals[i] = l;
   }
@@ -1256,14 +1253,13 @@ export function steeringPathReach(speed: number): number {
 }
 
 /**
- * How far ahead (m) a driver moving at `speed` (m/s) traces its steering path for: the pursuit lookahead that closes a
- * lateral error at the driver's own path-following frequency, √2·v/ω (a pursuit of lookahead L closes at ω = √2·v/L),
- * so the path its rules judge by is the path it drives; at least `minimumLookahead` and at most the plan's lookahead.
+ * How far ahead (m) a driver moving at `speed` (m/s) traces its steering path for: its response distance, at least
+ * `minimumLookahead` and at most the plan's lookahead.
  */
 export function steeringLookahead(speed: number): number {
   return Math.min(
     PLANNED_DRIVER.lookahead,
-    Math.max(PLANNED_DRIVER.minimumLookahead, (Math.SQRT2 * speed) / PLANNED_DRIVER.pathFrequency),
+    Math.max(PLANNED_DRIVER.minimumLookahead, speed * PLANNED_DRIVER.responseSeconds),
   );
 }
 
