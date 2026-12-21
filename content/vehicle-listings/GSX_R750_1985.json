@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "bike",
   "selectionOrder": 30,
+  "mechanics": "GSX_R750_1985",
   "visuals": {
     "spriteSet": "gsx-r750-1985",
     "palette": "stock",

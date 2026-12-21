@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 19,
+  "mechanics": "MORRIS_DRIFT_TUNED",
   "visuals": {
     "spriteSet": "morris-850-1960",
     "palette": "cherry-red",

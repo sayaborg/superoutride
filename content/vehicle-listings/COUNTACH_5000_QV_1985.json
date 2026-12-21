@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 34,
+  "mechanics": "COUNTACH_5000_QV_1985",
   "visuals": {
     "spriteSet": "countach-5000-qv-1985",
     "palette": "giallo-fly",

@@ -678,7 +678,7 @@ view, stations and heights are metres in vehicle coordinates (origin at the base
  palettes: {red: [[r, g, b] × 14], yellow: [...], white: [...], black: [...]}, brakeLamp: {off: [r, g, b], on: [r, g, b]}}
 ```
 
-`vehicle` names the mechanics document (`content/vehicles/<vehicle>.json`) whose overall length, width and height,
+`vehicle` names the vehicle whose mechanics document (the one its listing names) gives the overall length, width and height,
 axle distances from the centre of mass and wheel radii the solid takes. Colors are written as 8-bit channels and saved
 in the set as RGB555.
 

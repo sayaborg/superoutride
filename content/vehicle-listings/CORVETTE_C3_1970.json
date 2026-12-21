@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 49,
+  "mechanics": "CORVETTE_C3_1970",
   "visuals": {
     "spriteSet": "corvette-c3-1970",
     "palette": "monza-red",

@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 53,
+  "mechanics": "NISSAN_300ZX_TURBO_POLICE_1984",
   "visuals": {
     "spriteSet": "nissan-300zx-turbo-police-1984",
     "palette": "red-and-white",

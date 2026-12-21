@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 65,
+  "mechanics": "BMW_M3_1987",
   "visuals": {
     "spriteSet": "bmw-m3-1987",
     "palette": "henna-red",

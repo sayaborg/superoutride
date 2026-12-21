@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 17,
+  "mechanics": "SJ410_DRIFT_TUNED",
   "visuals": {
     "spriteSet": "suzuki-sj-410-pick-up-1983",
     "palette": "apple-red",

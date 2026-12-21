@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "bike",
   "selectionOrder": 29,
+  "mechanics": "GPZ900R_A1",
   "visuals": {
     "spriteSet": "gpz900r-a1",
     "palette": "stock",

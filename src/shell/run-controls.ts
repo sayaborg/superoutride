@@ -64,14 +64,16 @@ export function mountRunDevControls(runVehicle: RunVehicle, actions: RunDevActio
   };
   mountDrivingTuningControls(tuningContainers, tuning);
   // Export writes the admitted source documents in the saved layout, never runtime values.
+  // The mechanics are the document the vehicle's listing names, which other vehicles may drive too.
+  const mechanicsId = definition.listing.mechanics;
   const exportVehicle = mustGet<HTMLButtonElement>('export-vehicle-button');
-  exportVehicle.textContent = `vehicles/${vehicleId}.json`;
+  exportVehicle.textContent = `vehicles/${mechanicsId}.json`;
   mustGet<HTMLButtonElement>('export-driving-button').addEventListener(
     'click',
     () => downloadDefinition(`${DRIVING_DEFINITION_ID}.json`, driving.source),
     { signal },
   );
-  exportVehicle.addEventListener('click', () => downloadDefinition(`${vehicleId}.json`, definition.mechanics), {
+  exportVehicle.addEventListener('click', () => downloadDefinition(`${mechanicsId}.json`, definition.mechanics), {
     signal,
   });
   mustGet<HTMLButtonElement>('recover-button').addEventListener(

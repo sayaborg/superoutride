@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 40,
+  "mechanics": "PORSCHE_959_1987",
   "visuals": {
     "spriteSet": "porsche-959-1987",
     "palette": "grand-prix-white",

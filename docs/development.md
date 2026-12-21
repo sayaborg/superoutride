@@ -31,10 +31,12 @@ owns its rule; nothing here restates one.
 
 ### A vehicle
 
-- **Its two documents.** The mechanics, `content/vehicles/<ID>.json`, and the listing,
-  `content/vehicle-listings/<ID>.json`, of the same ID, the listing with a `selectionOrder` of its own
-  ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents);
-  [Calibration](calibration.md) owns the values' meanings).
+- **Its listing.** `content/vehicle-listings/<ID>.json`, the vehicle, with a `selectionOrder` of its own. It names
+  everything the vehicle is made of: its mechanics, its engine sound and its pictures
+  ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)).
+- **Its mechanics.** The document `content/vehicles/<ID>.json` the listing's `mechanics` names: a new one for a new
+  physical vehicle, or one already there that the vehicle shares, as a police car shares its car's
+  ([Calibration](calibration.md) owns the values' meanings).
 - **Its engine sound.** Its own, `content/engine-sounds/<ID>.json`, its exhaust by the rules of
   [Exhaust topologies](calibration.md#exhaust-topologies), which the listing's `sound` names
   ([Observations and engine sounds](audio.md#observations-and-engine-sounds)).
@@ -1359,7 +1361,7 @@ twice with different bytes fails the compile. The delivery layout (`layoutDelive
 | `image`                | Course image name, or `text-tiles` for the text tiles                | `images/<sha256>.json`                    | Compiled course images and the text tiles                                                                                       |
 | `vehicle-sprite-set`   | Sprite set name                                                      | `sprites/<id>.json`                       | One vehicle sprite set as authored ([Image assets](image-assets.md#vehicle-sprite-sets))                                        |
 | `vehicle-sprite-index` | `sprites`                                                            | `vehicle-sprite-index.json`               | Every sprite set's facts ([Image assets](image-assets.md#vehicle-sprite-index))                                                 |
-| `vehicle`              | Vehicle ID                                                           | `vehicles/<id>.json`                      | Vehicle mechanics document                                                                                                      |
+| `vehicle`              | Mechanics ID                                                         | `vehicles/<id>.json`                      | Vehicle mechanics document                                                                                                      |
 | `vehicle-listing`      | Vehicle ID                                                           | `vehicle-listings/<id>.json`              | Vehicle listing document                                                                                                        |
 | `driving`              | `default`                                                            | `driving/<id>.json`                       | Game-wide driving definition                                                                                                    |
 | `material`             | `surface`                                                            | `materials/<id>.json`                     | Surface-material document                                                                                                       |

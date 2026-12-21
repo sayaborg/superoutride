@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 26,
+  "mechanics": "MCLAREN_M23_PP_SPEC",
   "visuals": {
     "spriteSet": "mclaren-m23-pp-spec",
     "palette": "white-blue",

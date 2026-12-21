@@ -68,13 +68,16 @@ const ENGINE_KINDS = Object.keys(ENGINE_KIND_CYCLES) as EngineKind[];
 export const VEHICLE_MECHANICS_FORMAT = 'superoutride.vehicle-mechanics';
 export const VEHICLE_MECHANICS_VERSION = 8;
 export const VEHICLE_LISTING_FORMAT = 'superoutride.vehicle-listing';
-export const VEHICLE_LISTING_VERSION = 7;
+export const VEHICLE_LISTING_VERSION = 8;
 /** The mechanics document: the vehicle's physical description, the values physics reads and its dimensions. */
 export interface VehicleMechanicsDocument extends Omit<VehicleDefinition, 'id'> {
   readonly format: typeof VEHICLE_MECHANICS_FORMAT;
   readonly version: typeof VEHICLE_MECHANICS_VERSION;
 }
-/** The listing document: how a vehicle is named, ordered, drawn, heard and shown on the HUD. */
+/**
+ * The listing document, the vehicle: how it is named, ordered, drawn, heard and shown on the HUD, and the mechanics
+ * document it drives, which other vehicles may drive too.
+ */
 export interface VehicleListingDocument {
   readonly format: typeof VEHICLE_LISTING_FORMAT;
   readonly version: typeof VEHICLE_LISTING_VERSION;
@@ -82,6 +85,8 @@ export interface VehicleListingDocument {
   readonly selectionOrder: number;
   /** Optional game response to a solid contact; absence retains ordinary physical contact. */
   readonly contactResponse?: 'explode';
+  /** The ID of the mechanics document the vehicle drives. */
+  readonly mechanics: string;
   readonly visuals: Readonly<{
     spriteSet: string;
     palette: string;
@@ -234,6 +239,7 @@ export function compileVehicleListingDocument(
         'version',
         'form',
         'selectionOrder',
+        'mechanics',
         'visuals',
         'sound',
         'metadata',
@@ -354,6 +360,7 @@ export function compileVehicleListingDocument(
         `Unknown steering picture: ${visuals.steeringPicture}`,
       );
     const steeringPicture = HUD_PICTURES[visuals.steeringPicture]!;
+    const mechanics = readString(v.mechanics, '/mechanics');
     const soundId = readString(v.sound, '/sound');
     if (!Object.hasOwn(sounds, soundId))
       throw new AdmissionError('unresolved_reference', '/sound', `Unknown sound ID: ${soundId}`);
@@ -363,6 +370,7 @@ export function compileVehicleListingDocument(
       form: v.form,
       selectionOrder,
       ...(response ? { contactResponse: 'explode' as const } : {}),
+      mechanics,
       visuals,
       sound: soundId,
       metadata,

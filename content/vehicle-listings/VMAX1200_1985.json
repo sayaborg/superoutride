@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "bike",
   "selectionOrder": 31,
+  "mechanics": "VMAX1200_1985",
   "visuals": {
     "spriteSet": "vmax1200-1985",
     "palette": "stock",

@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 25,
+  "mechanics": "LOTUS_79_SPECIAL",
   "visuals": {
     "spriteSet": "lotus-79-special",
     "palette": "race",

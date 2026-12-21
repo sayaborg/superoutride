@@ -27,8 +27,8 @@ export function createRunPanel(context: EditorContext, course: () => string | nu
   const update = () => {
     const vehicles = context
       .paths()
-      .filter((path) => /^vehicles\/[^/]+\.json$/.test(path))
-      .map((path) => path.slice('vehicles/'.length, -'.json'.length));
+      .filter((path) => /^vehicle-listings\/[^/]+\.json$/.test(path))
+      .map((path) => path.slice('vehicle-listings/'.length, -'.json'.length));
     fill(
       vehicle,
       vehicles.map((id) => [id, id]),

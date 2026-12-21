@@ -1,5 +1,5 @@
 import type { PNG as PngDecoder } from 'pngjs';
-import { admit } from '../../src/core/admission.js';
+import { admit, readString, requireAdmission } from '../../src/core/admission.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
@@ -83,9 +83,21 @@ export async function generateShapeSpriteSet(
   return savedSet(set, document);
 }
 
-/** The admitted mechanics document of `vehicle`, `vehicles/<vehicle>.json`, whose dimensions a recipe's solid takes. */
+/**
+ * The admitted mechanics document `vehicle` drives, whose dimensions a recipe's solid takes: the one its listing,
+ * `vehicle-listings/<vehicle>.json`, names (the listing's other facts are the catalog's to admit).
+ */
 export async function readVehicleMechanics(store: ContentStore, vehicle: string) {
-  const path = `vehicles/${vehicle}.json`;
+  const json = async (path: string) => JSON.parse(new TextDecoder().decode(await store.read(path))) as unknown;
+  const listingPath = `vehicle-listings/${vehicle}.json`,
+    listing = await json(listingPath);
+  const id = requireLoaded(
+    admit(`content/${listingPath}`, () => {
+      requireAdmission(typeof listing === 'object' && listing !== null, 'invalid_shape', '', 'Expected a JSON object');
+      return readString((listing as { mechanics?: unknown }).mechanics, '/mechanics');
+    }),
+  );
+  const path = `vehicles/${id}.json`;
   const bytes = await store.read(path);
   const { source } = requireLoaded(
     compileVehicleMechanicsDocument(

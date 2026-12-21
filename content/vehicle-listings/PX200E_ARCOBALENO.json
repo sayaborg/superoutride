@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "bike",
   "selectionOrder": 11,
+  "mechanics": "PX200E_ARCOBALENO",
   "visuals": {
     "spriteSet": "px200e-arcobaleno",
     "palette": "blue",

@@ -61,7 +61,7 @@ export interface ModelSource {
 }
 
 export interface ModelRecipeBase {
-  /** The mechanics document whose axles place the model: `content/vehicles/<vehicle>.json`. */
+  /** The vehicle whose mechanics (those its listing names) place the model by their axles. */
   readonly vehicle: string;
   readonly yawVariants: number;
   readonly model: {
