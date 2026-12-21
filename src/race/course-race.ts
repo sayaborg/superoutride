@@ -37,8 +37,8 @@ import {
 } from './planned-driver.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
 import { roomy } from '../course/course-lanes.js';
-import { roadNotTakenPicture, type RoadNotTakenPicture } from '../course/road-not-taken.js';
-import type { CompiledSection } from '../course/compiler/course-graph.js';
+import type { RoadNotTakenPicture } from '../course/road-not-taken.js';
+import { appearancePlace, courseForkAt } from '../course/course-run.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import { createStartPhase, type StartStatus } from './start-phase.js';
@@ -410,8 +410,8 @@ export function createCourseRace(options: {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;
     return s < cameraS || s - cameraS > view.far;
   };
-  // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears in its first stage where its Section's lane
-  // `lane` first has room for it (`opening`), at or after `at` metres into the Section: once the player is `offset`
+  // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears in its first stage at its place
+  // (`appearancePlace`, which content compilation admits it by): once the player is `offset`
   // metres behind that place, it appears `offset` metres from the player, at the player's speed then and
   // `APPEARANCE_CLOSING` more, its progress counting the gates after that station. On a road coming in, the place is
   // where the road's lane first holds it. It waits for a later step while its lane there has no room for it, its place
@@ -460,15 +460,12 @@ export function createCourseRace(options: {
       let place = reached.get(c);
       if (!place) {
         if (playerGates + 1 !== entry.stages!.first) continue;
-        const occurrence = runtime.route.occurrences.find((o) => o.section.id === appears.section && o.end > playerS);
-        if (!occurrence) continue;
+        // Its vehicle's width, as content compilation admits its place for it.
+        const width = modelOf(entry.vehicle).compiledVehicle.footprint;
+        const found = appearancePlace(runtime.route, lines, appears, entry.stages!.first, width);
+        if (!('occurrence' in found)) continue;
         // Its lane as an index of the Section's lanes, from the Section's start.
-        const lanes = occurrence.section.lanes.elements.filter((element) => element.kind === 'lane');
-        const lane = { lane: lanes.findIndex((element) => element.lane.id === appears.lane), at: occurrence.start };
-        const width = c.body.driving!.intent.width;
-        const opening = laneField.opening(occurrence, lane.lane, occurrence.start + appears.at, width);
-        if (opening === null) continue;
-        place = { lane: { ...lane, width }, opening };
+        place = { lane: { lane: found.lane, at: found.occurrence.start, width }, opening: found.opening };
         reached.set(c, place);
       }
       const s = playerS + appears.offset;
@@ -533,41 +530,19 @@ export function createCourseRace(options: {
   >();
   // The forks each rival has reached in its last stage.
   const lastForks = new Map<(typeof competitors)[number], number>();
-  // The parting at the start of Section `section` with its road not taken's picture; null where none is left at.
-  const partingAt = (section: CompiledSection) => {
-    const parting = course.gates.intervals.find((i) => i.section === section)?.partings.find((p) => p.at.s === 0);
-    const leaving = parting && roadNotTakenPicture(section);
-    return leaving && Math.abs(leaving.from) < 1e-6 ? { parting: parting!, picture: leaving } : null;
-  };
   // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends that has a
   // road not taken's picture, once, whichever of it and the player passes there first (K, 2026-12-08); the player
   // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it was first
   // seen at, or beyond the last fork it reached, on the Route as far as it is laid.
   const forkAfter = new Map<(typeof competitors)[number], number>();
-  // The stage route station `s` lies in, as the player's is counted: one more than the race gates at or before it; the
-  // Route is laid through every fork it is asked of, which is all a stage reads.
-  const stages = new Map<number, number>();
-  const stageAt = (s: number) => {
-    const known = stages.get(s);
-    if (known !== undefined) return known;
-    let passed = 0;
-    for (const o of runtime.route.occurrences) {
-      if (o.start > s) break;
-      const interval = course.gates.intervals.find((i) => i.section === o.section);
-      for (const gate of [...(interval?.checkpoints ?? []), ...(interval?.finish ? [interval.finish] : [])])
-        if (o.start + gate.at.s <= s) passed += 1;
-    }
-    stages.set(s, passed + 1);
-    return passed + 1;
-  };
   const partingAfter = (s: number) =>
-    runtime.route.occurrences.find((o) => o.start > s && partingAt(o.section))?.start ?? null;
+    runtime.route.occurrences.find((o) => o.start > s && courseForkAt(course, o.section))?.start ?? null;
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its picture.
   const partingAhead = (s: number, lookahead: number) => {
     const here = runtime.route.at(s);
     const next = here && runtime.route.occurrences[here.ordinal + 1];
     if (!next || next.start > s + lookahead) return null;
-    const { parting, picture: leaving } = partingAt(next.section) ?? {};
+    const { parting, picture: leaving } = courseForkAt(course, next.section) ?? {};
     if (!parting || !leaving) return null;
     const notTaken: 1 | -1 = parting.side === 'left' ? 1 : -1;
     return { here, s: next.start, way: { ...leaving, start: next.start, origin: next.lateralOrigin }, notTaken };
@@ -600,7 +575,7 @@ export function createCourseRace(options: {
       if (!forkAfter.has(c)) forkAfter.set(c, s);
       const fork = partingAfter(forkAfter.get(c)!);
       // A fork counts in the stage it lies in, wherever the rival is.
-      const stage = fork === null ? Infinity : stageAt(fork);
+      const stage = fork === null ? Infinity : lines.stageAt(fork);
       if (fork !== null && stage <= c.stages.last && (s >= fork || playerS >= fork)) {
         const ahead = s >= fork && (playerS < fork || s >= playerS);
         if (stage === c.stages.last) lastForks.set(c, (lastForks.get(c) ?? 0) + 1);
