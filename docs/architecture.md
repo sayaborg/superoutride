@@ -775,7 +775,8 @@ row on the same ceiling this frame each read its footprint's Strip at the row's 
 lateral mapping, as the ground's pixels do ([point reads](#strip-rendering)), so its edges are projected as a Strip's and
 consecutive rows join into one surface; a ceiling's first row is one y and fills none. Transparent footprint writes
 nothing. A picture nearer than a ceiling row draws over it and one beyond is hidden where it covers it, as for the
-ground. It is seen from below alone: a row whose ceiling lies at or above the horizon's row is not drawn. A camera
+ground. It is seen from below alone, so drawn only above the horizon on screen: screen y grows downward, and a row
+whose ceiling's y is at or below the horizon's row (`y >= horizonY`) is not drawn. A camera
 looking back reads its footprint mirrored, as the ground's.
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the

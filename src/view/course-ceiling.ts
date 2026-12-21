@@ -27,8 +27,9 @@ interface CeilingRow {
  * and walls, into a frame of fineness `k`. The row's depth puts the ceiling `height × f·cos(pitch)/d` above the row's
  * centre line; the display rows whose centres lie from there up to the previous (farther) row's ceiling this frame,
  * `previousY`, each read the ceiling's Strips at the row's station through the row's own lateral mapping, `laterals`,
- * so its edges are projected as a Strip's. A ceiling's first row is one y and fills none. Seen only from below: where
- * the ceiling lies at or above the horizon's row it is not drawn, and NaN is returned. Returns the row's ceiling y.
+ * so its edges are projected as a Strip's. A ceiling's first row is one y and fills none. Seen only from below, so drawn
+ * only above the horizon on screen (y grows downward): where the ceiling's y is at or below the horizon's row it is not
+ * drawn, and NaN is returned. Returns the row's ceiling y.
  */
 export function drawCeilingRows(
   target: SoftwareSurface,
