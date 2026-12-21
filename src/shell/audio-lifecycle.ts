@@ -103,7 +103,7 @@ export function createAudioLifecycle(
   const recordingFailures: string[] = [];
   const recordings = createRecordingPlayer(recordingBytes, (id, error) => {
     recordingFailures.push(id);
-    console.error(`Recording ${id} could not be decoded`, error);
+    console.error(`Recording ${id} could not be read or decoded`, error);
   });
   // The panels' records at the scene's numbers, numbered again only when a panel changed them.
   const numbered = <T, U>(number: (value: T) => U) => {
