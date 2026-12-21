@@ -186,36 +186,71 @@ async function start(
 
   // Compiles run one at a time off the page's thread; an older result never replaces a newer one. Only a visible page
   // compiles: a page hidden meanwhile compiles when it is shown, whenever its last result is not of the current state.
-  const worker = new Worker(new URL('tools/browser-shared/compile-worker.js', page.buildRoot), { type: 'module' });
+  // The worker starts with the first request. Every request ends: answered, or, when the worker fails (it cannot load,
+  // it stops, a message cannot be read), ended with the failure, the worker let go and the compile failed internally;
+  // the next request (Try again, a query) starts a new worker, which compiles the latest state.
+  let worker: Worker | null = null;
   let state: CompileState = { status: 'running', last: null };
   // Preview measurements live beside the compile, never in the changes: no step, no archive, no change list.
   let preview = new Map<string, Uint8Array<ArrayBuffer> | null>();
   let running = false,
     compiled = -1;
+  // Queries about the compiled courses, answered in the order asked.
+  const queries = new Map<number, (answer: QueryResponse) => void>();
+  let queryId = 0;
+  // Deliveries asked for by runs, answered by id.
+  const deliveries = new Map<number, (files: readonly DeliveredFile[] | null) => void>();
+  const ask = (request: CompileRequest | QueryRequest | DeliveryRequest) =>
+    (worker ?? startWorker()).postMessage(request);
+  const startWorker = () => {
+    const started = new Worker(new URL('tools/browser-shared/compile-worker.js', page.buildRoot), { type: 'module' });
+    worker = started;
+    started.addEventListener('message', ({ data }: MessageEvent<CompileResponse | QueryResponse | DeliveryResponse>) =>
+      answered(data),
+    );
+    const fail = (message: string) => {
+      if (worker !== started) return;
+      started.terminate();
+      worker = null;
+      const failure = `The compile worker failed: ${message}`;
+      for (const [id, answer] of queries)
+        answer({ type: 'answer', id, generation: null, milliseconds: 0, kind: 'failed', message: failure });
+      queries.clear();
+      for (const answer of deliveries.values()) answer(null);
+      deliveries.clear();
+      running = false;
+      compiled = -1;
+      state = {
+        status: 'failed',
+        diagnostics: [{ kind: 'internal', code: 'internal_error', document: '', path: '', message: failure }],
+        last: state.last,
+        unmeasured: null,
+      };
+      notify();
+    };
+    started.addEventListener('error', (event) => fail(event.message || 'it could not run'));
+    started.addEventListener('messageerror', () => fail('a message could not be read'));
+    return started;
+  };
   const compile = () => {
     if (document.hidden || running || compiled === generation) return;
     running = true;
     state = { status: 'running', last: state.last };
     notify();
-    worker.postMessage({
+    ask({
       type: 'compile',
       generation,
       root: authoredRoot.href,
       changes: [...changes()],
       preview: [...preview].map(([path, bytes]) => [path, bytes && bytes.slice()] as const),
-    } satisfies CompileRequest);
+    });
   };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     compile();
     if (pendingNotify) notify();
   });
-  // Queries about the compiled courses, answered in the order asked.
-  const queries = new Map<number, (answer: QueryResponse) => void>();
-  let queryId = 0;
-  // Deliveries asked for by runs, answered by id.
-  const deliveries = new Map<number, (files: readonly DeliveredFile[] | null) => void>();
-  worker.addEventListener('message', ({ data }: MessageEvent<CompileResponse | QueryResponse | DeliveryResponse>) => {
+  const answered = (data: CompileResponse | QueryResponse | DeliveryResponse) => {
     if (data.type === 'answer') {
       queries.get(data.id)?.(data);
       queries.delete(data.id);
@@ -246,7 +281,7 @@ async function start(
             : null,
         };
     notify();
-  });
+  };
   const moved = () => {
     generation++;
     compile();
@@ -487,13 +522,13 @@ async function start(
       new Promise<QueryResponse>((resolve) => {
         const id = ++queryId;
         queries.set(id, resolve);
-        worker.postMessage({ type: 'query', id, query } satisfies QueryRequest);
+        ask({ type: 'query', id, query });
       }),
     delivery: (step: number) =>
       new Promise<readonly DeliveredFile[] | null>((resolve) => {
         const id = ++queryId;
         deliveries.set(id, resolve);
-        worker.postMessage({ type: 'delivery', id, generation: step } satisfies DeliveryRequest);
+        ask({ type: 'delivery', id, generation: step });
       }),
     addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]) {
       preview = new Map([...preview, ...files]);

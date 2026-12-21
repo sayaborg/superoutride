@@ -20,6 +20,14 @@ export class FakeElement {
   dispatch(type, event = {}) {
     for (const listener of this.listeners.get(type) ?? []) listener({ type, target: this, ...event });
   }
+  setPointerCapture(pointerId) {
+    this.captured = pointerId;
+  }
+  releasePointerCapture(pointerId) {
+    if (this.captured !== pointerId) return;
+    this.captured = undefined;
+    this.dispatch('lostpointercapture', { pointerId });
+  }
   setAttribute(name, value) {
     this.attributes[name] = value;
   }

@@ -62,9 +62,54 @@ export const finiteNumber = (text: string) =>
   text.trim() !== '' && Number.isFinite(Number(text)) ? Number(text) : null;
 
 /**
- * A pointer drag on `target`: `start` makes the pending value from the press (null ignores it), `move` the next from
- * each movement, `show` draws it (null when the drag ends), and the release commits it once. Escape or a cancelled
- * pointer drops it.
+ * One press on `target`, of one pointer: the first pointer down that `down` takes (true) is captured and followed alone,
+ * every other pointer's press, movement and release ignored until it ends. It ends released (`up`), or cancelled
+ * (`cancel`): the browser cancels it, it loses its capture, or Escape is pressed. Every screen press that edits or
+ * moves a view goes through it.
+ */
+export function pointerPress(
+  target: HTMLElement,
+  press: {
+    down(event: PointerEvent): boolean;
+    move(event: PointerEvent): void;
+    up(event: PointerEvent): void;
+    cancel(): void;
+  },
+) {
+  let held: number | null = null;
+  const ended = (event: { pointerId: number }) => {
+    if (event.pointerId !== held) return false;
+    held = null;
+    return true;
+  };
+  target.addEventListener('pointerdown', (event) => {
+    if (held !== null || !press.down(event)) return;
+    held = event.pointerId;
+    target.setPointerCapture(event.pointerId);
+  });
+  target.addEventListener('pointermove', (event) => {
+    if (event.pointerId === held) press.move(event);
+  });
+  target.addEventListener('pointerup', (event) => {
+    if (ended(event)) press.up(event);
+  });
+  for (const type of ['pointercancel', 'lostpointercapture'] as const)
+    target.addEventListener(type, (event) => {
+      if (ended(event)) press.cancel();
+    });
+  addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || held === null) return;
+    const pointerId = held;
+    held = null;
+    press.cancel();
+    target.releasePointerCapture(pointerId);
+  });
+}
+
+/**
+ * A pointer drag on `target` (`pointerPress`): `start` makes the pending value from the press (null ignores it), `move`
+ * the next from each movement, `show` draws it (null when the drag ends), and the release commits it once. A cancelled
+ * press drops it.
  */
 export function pointerDrag<T>(
   target: HTMLElement,
@@ -82,20 +127,17 @@ export function pointerDrag<T>(
     drag.show(null);
     if (commit && value !== null) drag.commit(value);
   };
-  target.addEventListener('pointerdown', (event) => {
-    pending = drag.start(event);
-    if (pending === null) return;
-    target.setPointerCapture(event.pointerId);
-    drag.show(pending);
-  });
-  target.addEventListener('pointermove', (event) => {
-    if (pending === null) return;
-    pending = drag.move(pending, event);
-    drag.show(pending);
-  });
-  target.addEventListener('pointerup', () => end(true));
-  target.addEventListener('pointercancel', () => end(false));
-  addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && pending !== null) end(false);
+  pointerPress(target, {
+    down(event) {
+      pending = drag.start(event);
+      if (pending !== null) drag.show(pending);
+      return pending !== null;
+    },
+    move(event) {
+      pending = drag.move(pending!, event);
+      drag.show(pending);
+    },
+    up: () => end(true),
+    cancel: () => end(false),
   });
 }

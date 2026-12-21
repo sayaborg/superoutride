@@ -4,7 +4,7 @@ import type { SearchAnswer, SearchRequest } from './findings-worker.js';
  * Searches of a course document in a worker of their own (`findings-worker.ts`), apart from the compile and from
  * another such worker: one at a time. Asking anew ends the search under way, whose answer then never comes; `stop`
  * ends the worker (the search under way with it), and the next request starts another. A worker that fails answers
- * its search with the reason.
+ * its search with the reason: it cannot load, it stops, or its answer cannot be read.
  */
 export function createCourseSearch() {
   let worker: Worker | null = null,
@@ -28,11 +28,13 @@ export function createCourseSearch() {
           running = null;
           resolve(data);
         });
-        started.addEventListener('error', (event) => {
+        const fail = (message: string) => {
           const failed = running;
           stop();
-          failed?.resolve({ id: failed.id, error: event.message || 'the search worker failed' });
-        });
+          failed?.resolve({ id: failed.id, error: message });
+        };
+        started.addEventListener('error', (event) => fail(event.message || 'the search worker failed'));
+        started.addEventListener('messageerror', () => fail("the search worker's answer could not be read"));
         worker = started;
       }
       running = { id: ++ids, resolve };

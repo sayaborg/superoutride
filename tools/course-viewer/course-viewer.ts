@@ -638,6 +638,16 @@ function solveMap() {
     }
     showStatus();
   });
+  // A worker that fails (it cannot load, it stops, a message cannot be read) ends the solve, said as an error is.
+  const failed = (message: string) => {
+    if (mapWorker !== worker) return;
+    worker.terminate();
+    mapWorker = null;
+    mapStatus = `the terrain failed: ${message}`;
+    showStatus();
+  };
+  worker.addEventListener('error', (event) => failed(event.message || 'its worker could not run'));
+  worker.addEventListener('messageerror', () => failed("its worker's message could not be read"));
   mapStatus = 'solving the terrain…';
   showStatus();
   const bands = mapBands(course.layout);

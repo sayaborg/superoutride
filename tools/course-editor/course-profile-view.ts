@@ -1,6 +1,7 @@
 import type { CourseElement, SectionPlan, SectionStructure } from '../authoring/course-structure.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import type { PlanStyle } from './course-plan-view.js';
+import { pointerPress } from '../browser-shared/pending-edit.js';
 
 /** Metres between profile samples. */
 const SAMPLE_METERS = 2;
@@ -172,37 +173,36 @@ export function createProfileView(
   };
   // A press an edit grabs drags it, the height scale held still; a click picks the nearest point or moves the cursor.
   let press: { x: number; y: number; moved: boolean; drag: ProfileDrag | null } | null = null;
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!section || !plan) return;
-    const at = local(event);
-    press = { ...at, moved: false, drag: events.grab(toProfile(at.x, at.y), pickAt(at.x, at.y)) };
-    frozen = press.drag !== null;
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (!press?.drag) return;
-    const at = local(event);
-    if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
-    press.moved = true;
-    press.drag.move(toProfile(at.x, at.y));
-  });
-  const release = (commit: boolean) => {
+  const release = () => {
     const ended = press;
     press = null;
     frozen = false;
-    ended?.drag?.end(commit && ended.moved);
     return ended;
   };
-  canvas.addEventListener('pointercancel', () => release(false));
-  addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') release(false);
-  });
-  canvas.addEventListener('pointerup', () => {
-    const ended = release(true);
-    if (!ended || ended.moved || !plan) return;
-    const best = pickAt(ended.x, ended.y);
-    if (best) events.pick(best);
-    else events.cursor(Math.max(0, Math.min(plan.length, sOf(ended.x))));
+  pointerPress(canvas, {
+    down(event) {
+      if (!section || !plan) return false;
+      const at = local(event);
+      press = { ...at, moved: false, drag: events.grab(toProfile(at.x, at.y), pickAt(at.x, at.y)) };
+      frozen = press.drag !== null;
+      return true;
+    },
+    move(event) {
+      if (!press?.drag) return;
+      const at = local(event);
+      if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
+      press.moved = true;
+      press.drag.move(toProfile(at.x, at.y));
+    },
+    up() {
+      const ended = release();
+      ended?.drag?.end(ended.moved);
+      if (!ended || ended.moved || !plan) return;
+      const best = pickAt(ended.x, ended.y);
+      if (best) events.pick(best);
+      else events.cursor(Math.max(0, Math.min(plan.length, sOf(ended.x))));
+    },
+    cancel: () => release()?.drag?.end(false),
   });
 
   return {

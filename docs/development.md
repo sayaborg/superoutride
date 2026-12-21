@@ -299,13 +299,17 @@ it (`delivery`): the page's thread never takes in the whole delivery on a compil
 always shows the build's commit, the number of changes and the compile's state; a failed compile lists its
 diagnostics (document, JSON Pointer, code and message) and keeps the last products that compiled, marked stale. A read
 of the build that fails (a 503, say) is not kept: a compile that failed internally, and a build that did not open,
-offer **Try again**, which reads again without reloading the page. The
+offer **Try again**, which reads again without reloading the page. The worker starts with the first request, and every
+request ends: when the worker fails (it cannot load, it stops, or a message cannot be read), the compile fails
+internally with the reason, the queries and deliveries waiting are answered as failed, and the worker is let go; the
+next request (Try again, a query) starts a new one, which compiles the latest state. The
 products of the last compile are listed with their digests, which the worker works out (a reused stage's files are not
 hashed again); both lists are in one panel under the module tabs, seen
 from every module, which a newly failed compile opens. Modules are screens of the same page, each using the full width
 below that panel; each receives only the store, the compile and the one edit. An edit in progress, a field being typed
 or a drag, is the screen's alone until it is confirmed (Enter, leaving the field or releasing the pointer), which
-replaces the document once: one step. Escape drops a drag. A change of the compile's state or of the changes never
+replaces the document once: one step. A drag is of the first pointer pressed alone, others ignored until it ends
+(`pointerPress`); Escape, a cancelled pointer or a lost capture drops it. A change of the compile's state or of the changes never
 replaces an edit in progress: a screen leaves a field being typed as it is (the Documents module, which redraws its
 tree, waits while a value field is focused or holds text other than its value, or a JSON editor is open).
 
@@ -414,7 +418,9 @@ without expanding.
 When only measured products are stale, the header says so and the workbench also compiles the content without them,
 so editing and previews go on. The Measure module lists the stale course entries, racing lines and engine loudness and measures them with
 the measurement tool's implementation, on up to four workers off the page's thread, showing which vehicle and phase it
-is on; it can be cancelled. The results are preview measurements for this build only: they are not changes, not a
+is on; it can be cancelled, and a worker that fails ends it, saying why. What it lists as stale is the plan of one
+compile: the one a measurement runs, while it runs, else the current compile's, asked once for each compile that only
+measurements fail, so a plan of an older compile arriving late is never shown. The results are preview measurements for this build only: they are not changes, not a
 history step and not in the archive, and they are used only while their vehicle, course and procedure identities match
 the current documents, then discarded. The header and the Measure module always show whether the build uses the saved
 measurements, preview measurements (not saved) or stale ones.
