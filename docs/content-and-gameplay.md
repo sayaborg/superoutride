@@ -1044,12 +1044,12 @@ its finish time, else race time. The race also publishes the player's standing, 
 present by `rankRaceProgress` and their count, which every display reads; the rank limit of the player's next race
 gate (null without one or after finishing); and, when the only present rival takes part in a stage interval holding
 the player's STAGE (one rival per stage), that rival's Route station less the player's, positive while it is ahead.
-For records the race also publishes each competitor's race time at every race line it has crossed (every
-checkpoint and FINISH line, every lap, in order) and the FINISH gate it finished at.
+The race also publishes the FINISH gate each competitor finished at. The race time of every race line crossed is its
+event's; a run's records keep the player's within its lap ([Browser](browser.md#player-record)).
 The run's other identities already exist: the compiled course's build identity and the run vehicle's identity
 (`runVehicleSha256`), which time budgets also carry. The race also counts simulation seconds, every advanced fixed step (READY and after the ending included), the time
 base for displays timed across the ending, and stamps each competitor observation's latest shift with it. The shell
-derives the HUD and RESULT from these facts ([Browser](browser.md#hud)).
+derives the HUD and RESULT from these facts ([Browser](browser.md#player-record)).
 
 Stages count race gates: the player's STAGE is one more than the race gates (checkpoints and FINISH lines) the player
 has crossed since GO, continuing across laps and counted by number whichever branch the route takes. STAGE k runs from

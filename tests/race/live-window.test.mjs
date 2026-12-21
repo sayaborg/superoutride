@@ -125,8 +125,8 @@ test('a rival outside the window runs as a point and drives its vehicle again on
     shown = 0,
     outside = false,
     drivenAfter = 0,
-    lastS = -Infinity,
-    crossings = [];
+    lastS = -Infinity;
+  const crossings = [];
   await run({
     rivals: 1,
     kmh: 50,
@@ -137,7 +137,7 @@ test('a rival outside the window runs as a point and drives its vehicle again on
       const { vehicle } = rival.actor;
       assert.ok(rival.progress.s >= lastS, 'its progress went back');
       lastS = rival.progress.s;
-      crossings = [...rival.crossingSeconds];
+      crossings.push(...race.events.filter((e) => e.competitorId === rival.id).map((e) => e.timeSeconds));
       // Outside the window at a step's start, it runs as a point through the step: placed along the Route at its plan's
       // speed, with none of its physics.
       if (outside) {
