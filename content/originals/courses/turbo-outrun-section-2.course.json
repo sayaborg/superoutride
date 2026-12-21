@@ -10317,10 +10317,6 @@
           "bikeGrid": [
             {
               "at": { "joint": "s0", "offset": 174 },
-              "lateral": { "lane": "a", "side": "center", "offset": -0.9 }
-            },
-            {
-              "at": { "joint": "s0", "offset": 174 },
               "lateral": { "lane": "a", "side": "center", "offset": 0.9 }
             },
             {
@@ -10333,10 +10329,6 @@
             },
             {
               "at": { "joint": "s0", "offset": 171 },
-              "lateral": { "lane": "a", "side": "center", "offset": -0.9 }
-            },
-            {
-              "at": { "joint": "s0", "offset": 171 },
               "lateral": { "lane": "a", "side": "center", "offset": 0.9 }
             },
             {
@@ -10378,6 +10370,14 @@
             {
               "at": { "joint": "s0", "offset": 165 },
               "lateral": { "lane": "b", "side": "center", "offset": 0.9 }
+            },
+            {
+              "at": { "joint": "s0", "offset": 162 },
+              "lateral": { "lane": "a", "side": "center", "offset": -0.9 }
+            },
+            {
+              "at": { "joint": "s0", "offset": 162 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0.9 }
             }
           ]
         }

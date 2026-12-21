@@ -57,7 +57,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         name = conversionName(original);
       try {
         const { zips, set } = await readSource(source, new Map());
-        const { outputs, report } = raise(conversion, set);
+        const { outputs, report } = await raise(conversion, set);
         const settled = await settleOutputs(outputs);
         for (const place of outputs.paths) {
           const writer = writers.get(place);
