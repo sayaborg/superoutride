@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "XR600R_1985",
   "yawVariants": 64,
   "model": {
     "sha256": "55eee015bc5ea9bb3bea2c2bd4a654c613b318f53f4c128a89352a99d6c19339",
+    "source": {
+      "branch": "codex/xr600r-1985-glb-source",
+      "commit": "24895e808d37740e6b2bd26486e984b8efbd16ca",
+      "path": "content/vehicle-picture-sources/honda-xr600r-1985.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -51,7 +56,7 @@
       3
     ],
     "grey": 6,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

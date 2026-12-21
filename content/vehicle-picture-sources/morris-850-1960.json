@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "MORRIS_850_1960",
   "yawVariants": 64,
   "model": {
     "sha256": "b59d336c3764edc3ab7c4dfa854ea63db115b350c99e5f8af7d2e1e28c75bd10",
+    "source": {
+      "branch": "codex/morris-850-1960-glb-source",
+      "commit": "26133c7ff123b812efae45ea90148fdf90a4d840",
+      "path": "content/vehicle-picture-sources/morris-850-1960.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

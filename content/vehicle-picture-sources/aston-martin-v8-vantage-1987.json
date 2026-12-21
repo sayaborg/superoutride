@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "2a178a477c65ef9162a907f613f7a5e910cb3e3c2349d6a6f42479a4707094dc",
+    "source": {
+      "branch": "codex/aston-martin-v8-vantage-1987-glb-source",
+      "commit": "1da634b5908d434e41b5f9555f4cbcb8b6eecb40",
+      "path": "content/vehicle-picture-sources/aston-martin-v8-vantage-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

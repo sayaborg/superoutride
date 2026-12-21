@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "RX_7_TURBO_II_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "589390967f608bfde3163f6838e8efde9b1c84afe82845f14591052c4500cb6d",
+    "source": {
+      "branch": "codex/rx7-turbo2-1987-glb-source",
+      "commit": "a0f4d48a3b0c105e44a8c3a02b68489536181bcf",
+      "path": "content/vehicle-picture-sources/mazda-rx7-turbo2-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

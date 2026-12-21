@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
   "yawVariants": 64,
   "model": {
     "sha256": "d905ad5cddae88ef67effb253e5fe7faea0a0342775ef144cbe344f4194aa646",
+    "source": {
+      "branch": "codex/pontiac-firebird-trans-am-1979-glb-source",
+      "commit": "61872b3f6750c1b4e2a0a6126a78d3bbe5c494ba",
+      "path": "content/vehicle-picture-sources/pontiac-firebird-trans-am-1979.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -28,7 +33,7 @@
     "paints": [6, 1],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

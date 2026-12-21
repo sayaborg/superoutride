@@ -1,5 +1,7 @@
 import { PNG } from 'pngjs';
+import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { createNodeContentStore } from './node-content-store.js';
 import { reportError } from '../course/authoring-io.js';
@@ -8,18 +10,29 @@ import { generateShapeSpriteSet, generateVehicleSpriteSet } from '../graphics/ve
 import { VEHICLE_SHAPE_RECIPE_FORMAT } from '../graphics/vehicle-shape-recipe.js';
 import { VEHICLE_PICTURE_SOURCES_DIRECTORY } from '../graphics/vehicle-picture-recipe.js';
 import { generateModelSpriteSet } from '../graphics/vehicle-model-sources.js';
-import { VEHICLE_MODEL_RECIPE_FORMAT } from '../graphics/vehicle-model-recipe.js';
+import { VEHICLE_MODEL_RECIPE_FORMAT, type ModelSource } from '../graphics/vehicle-model-recipe.js';
 
 /**
  * The pictures command: generate one vehicle sprite set from its recipe (`content/vehicle-picture-sources/<set>.json`)
  * and write it as `content/sprites/<set>.json`. A four-view recipe's views lie beside it; a shape recipe needs nothing
- * more; a model recipe's model is kept outside the repository and given by `--model`, and a model whose SHA-256 is not the recipe's is refused. What
+ * more; a model recipe's model is kept off main, at the commit and path its recipe names, which the command fetches
+ * from `origin`, or is given by `--model`; a model whose SHA-256 is not the recipe's is refused. What
  * it writes is as generated; a saved set may be a finished one, so the command replaces a saved set only when told to.
  * It also writes a check sheet of every full-size picture over its shadow, `dist/pictures/<set>.png`, which nothing
  * reads.
  */
 const USAGE = 'Usage: npm run pictures -- <set> [replace] [--model <file.glb>]';
 const store = createNodeContentStore();
+
+/** The model kept where its recipe says: its commit fetched from `origin` (once), its file read there. */
+async function keptModel({ commit, path }: ModelSource) {
+  const git = (...args: string[]) =>
+    promisify(execFile)('git', args, { encoding: 'buffer', maxBuffer: 1 << 30 }).then(({ stdout }) => stdout);
+  await git('cat-file', '-e', `${commit}^{commit}`).catch(() =>
+    git('fetch', '--quiet', '--depth', '1', 'origin', commit),
+  );
+  return new Uint8Array(await git('show', `${commit}:${path}`));
+}
 
 const [set, ...rest] = process.argv.slice(2);
 try {
@@ -40,14 +53,17 @@ try {
     new TextDecoder().decode(await store.read(`${VEHICLE_PICTURE_SOURCES_DIRECTORY}/${set}.json`)),
   ) as { format?: unknown };
   const fromModel = recipe.format === VEHICLE_MODEL_RECIPE_FORMAT;
-  requireInput(
-    fromModel === (modelFile !== null),
-    '/arguments',
-    fromModel ? `${set} is made from a model: give it with --model` : `${set} is not made from a model: no --model`,
-  );
+  requireInput(fromModel || modelFile === null, '/arguments', `${set} is not made from a model: no --model`);
   const progress = (done: number, of: number) => process.stderr.write(`\r${set}: ${done}/${of} directions`);
   const { document, path, bytes } = fromModel
-    ? await generateModelSpriteSet(store, set, recipe, new Uint8Array(await readFile(modelFile!)), PNG, progress)
+    ? await generateModelSpriteSet(
+        store,
+        set,
+        recipe,
+        modelFile === null ? keptModel : async () => new Uint8Array(await readFile(modelFile!)),
+        PNG,
+        progress,
+      )
     : recipe.format === VEHICLE_SHAPE_RECIPE_FORMAT
       ? await generateShapeSpriteSet(store, set, recipe, progress)
       : await generateVehicleSpriteSet(store, set, PNG, progress);

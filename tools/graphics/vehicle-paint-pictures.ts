@@ -20,8 +20,8 @@ const NO_STEPS = Object.freeze({ sizes: [], reach: 0, depth: 0, share: 1 });
  * paint (its base color within the recipe's reach of that paint's), of the brake lamp, with a glossy finish of the
  * glass (its color and roughness), or grey; it is lit by the recipe's finish, fixed to the picture. A texel takes the
  * group most of its samples have and, of any group but the lamp, the mean lit color of that group's samples alone, so
- * no color is mixed across two groups. Each group's steps are measured from the pictures: at size 0, of every
- * `sampleYaws`th direction and every bank, the texels of the group are split by brightness into its number of steps
+ * no color is mixed across two groups. Each group's steps are measured from the pictures: at size 0, of `measuredYaws`
+ * directions evenly spaced from the first and every bank, the texels of the group are split by brightness into its number of steps
  * (one-dimensional k-means from even quantiles), each step the mean color of its texels. A texel takes the step of its
  * group nearest its brightness; a lamp texel slot 15, and up to size 4 a picture showing no lamp draws its fullest lamp
  * texel so. Slots run each paint's steps, then the glass's, then the greys', each from dark to light. A livery's
@@ -55,7 +55,7 @@ export function drawPaintedSpriteSet(
   }
 
   // Each group's texels at size 0 in the sampled directions, as brightness and color.
-  const stride = recipe.yawVariants / recipe.ramps.sampleYaws;
+  const stride = recipe.yawVariants / recipe.ramps.measuredYaws;
   const samples = counts.map(() => ({ luma: [] as number[], rgb: [] as number[] }));
   for (let i = 0; i < recipe.yawVariants; i += stride)
     for (const sizes of drawn[i]!) {

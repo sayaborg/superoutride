@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FORD_F_700_1980",
   "yawVariants": 64,
   "model": {
     "sha256": "dc9f91c7d9851d37889c139128eb712f3239c44896214173cabb711b4732bd8b",
+    "source": {
+      "branch": "codex/ford-f-700-1980-glb-source",
+      "commit": "351039444379574758d8f385b149293e0a0deced",
+      "path": "content/vehicle-picture-sources/ford-f-700-1980.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -63,7 +68,7 @@
     ],
     "glass": 2,
     "grey": 3,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

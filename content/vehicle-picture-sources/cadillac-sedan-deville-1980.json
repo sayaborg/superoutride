@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
   "yawVariants": 64,
   "model": {
     "sha256": "65649bf6fc7eec2259dbd89b9609d57825896cd4a9b442c959ef57cde1413783",
+    "source": {
+      "branch": "codex/cadillac-sedan-deville-1980-glb-source",
+      "commit": "3b8d75eb56dcd772f13a70dd21b1bdd28ab56219",
+      "path": "content/vehicle-picture-sources/cadillac-sedan-deville-1980.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -28,7 +33,7 @@
     "paints": [5, 2],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

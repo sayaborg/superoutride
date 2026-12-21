@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
   "yawVariants": 64,
   "model": {
     "sha256": "400113de0c93a364915e1c69b8e7267acd4eb723dc6574f03d80e0c3f80ee512",
+    "source": {
+      "branch": "codex/volkswagen-beetle-1500-1968-glb-source",
+      "commit": "9ce256a0422c248a8264746bc5cabfa37112ce4f",
+      "path": "content/vehicle-picture-sources/volkswagen-beetle-1500-1968.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

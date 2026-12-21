@@ -8,26 +8,32 @@ import { readGlbModel, type GlbModel } from './glb-model.js';
 import { buildModelVehicleSolid } from './model-vehicle-solid.js';
 import { VEHICLE_PICTURE_SOURCES_DIRECTORY } from './vehicle-picture-recipe.js';
 import { readVehicleMechanics, savedSet } from './vehicle-picture-sources.js';
-import { readVehicleModelRecipe, type ModelPaintRecipe, type VehicleModelRecipe } from './vehicle-model-recipe.js';
+import {
+  readVehicleModelRecipe,
+  type ModelPaintRecipe,
+  type ModelSource,
+  type VehicleModelRecipe,
+} from './vehicle-model-recipe.js';
 import { drawPaintedSpriteSet } from './vehicle-paint-pictures.js';
 import { drawModelSpriteSet } from './vehicle-role-pictures.js';
 
 /**
- * Generate vehicle sprite set `set` from its model recipe, `vehicle-picture-sources/<set>.json`, and `model`, the GLB
- * the recipe names by its SHA-256, which is given from outside the repository; a model of another SHA-256 is refused
- * before anything is drawn. Returns the set as its saved file, `sprites/<set>.json`.
+ * Generate vehicle sprite set `set` from its model recipe, `vehicle-picture-sources/<set>.json`, and the GLB the recipe
+ * names by its SHA-256, which `modelOf` gives from the place the recipe says it is kept (or from elsewhere); a model of
+ * another SHA-256 is refused before anything is drawn. Returns the set as its saved file, `sprites/<set>.json`.
  */
 export async function generateModelSpriteSet(
   store: ContentStore,
   set: string,
   recipeValue: unknown,
-  model: Uint8Array<ArrayBuffer>,
+  modelOf: (source: ModelSource) => Promise<Uint8Array<ArrayBuffer>>,
   PNG: typeof PngDecoder,
   progress: (done: number, of: number) => void = () => {},
 ) {
   const recipe = requireLoaded(
     admit(`content/${VEHICLE_PICTURE_SOURCES_DIRECTORY}/${set}.json`, () => readVehicleModelRecipe(recipeValue)),
   );
+  const model = await modelOf(recipe.model.source);
   const digest = await contentDigest(model);
   if (digest !== recipe.model.sha256)
     throw new RangeError(`The model's SHA-256 is ${digest}; the recipe is for ${recipe.model.sha256}`);

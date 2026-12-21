@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "NSR500_1984",
   "yawVariants": 64,
   "model": {
     "sha256": "38ad7181d9483b754492cda4e51945c407ddd51cb24d4d8dd3da72436c0f7245",
+    "source": {
+      "branch": "codex/nsr500-1984-glb-source",
+      "commit": "f603096ddb8b71d0762f75f4c4f35df6e9113436",
+      "path": "content/vehicle-picture-sources/honda-nsr500-1984.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
       3
     ],
     "grey": 8,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

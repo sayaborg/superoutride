@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "JEEP_WRANGLER_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "84aff113569bbcc21536f0e726fb7f3e68f56500d28609db5586b59c0a32d61b",
+    "source": {
+      "branch": "codex/jeep-wrangler-1987-glb-source",
+      "commit": "61262c0d5c09b1a25555fb2f96db2120ad444760",
+      "path": "content/vehicle-picture-sources/jeep-wrangler-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

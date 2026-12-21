@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FORD_F_150_1975",
   "yawVariants": 64,
   "model": {
     "sha256": "1944c92605cb1a9ae9b5d7e18640da3ad53f4c77206236fe167365720cda3256",
+    "source": {
+      "branch": "codex/ford-f-150-1975-glb-source",
+      "commit": "9da9381e9d3253963a830b3d4488afda33c8a6b3",
+      "path": "content/vehicle-picture-sources/ford-f-150-1975.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

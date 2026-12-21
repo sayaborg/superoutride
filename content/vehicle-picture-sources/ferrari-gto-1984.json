@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FERRARI_GTO_1984",
   "yawVariants": 64,
   "model": {
     "sha256": "4a9d61f0d8dc7fa4b4027cec06a4827ea3c79749c0bcc8b0d789e98c04db5224",
+    "source": {
+      "branch": "codex/ferrari-gto-1984-glb-source",
+      "commit": "2801ba90e1c6d64ed2595f27c1acb57dfd8fe2ce",
+      "path": "content/vehicle-picture-sources/ferrari-gto-1984.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

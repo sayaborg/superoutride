@@ -780,10 +780,12 @@ vehicle physics.
 ### Model solids
 
 A set can be made from a GLB model, the third source beside four views and procedural shapes. A set made from a GLB
-model keeps its recipe here and not its model (K, 2026-11-16): K holds the model, the recipe names it by its SHA-256,
-and the command takes its place as an argument and refuses any other. The saved set is the authority for its
-pictures; the build, the tests and CI never read a model. `npm run pictures -- <set> [replace] --model <file.glb>`
-([Development](development.md#pictures-command)) takes this path when `<set>.json` is a model recipe.
+model keeps its recipe here and not its model (K, 2026-11-16): the model is kept off main, on K's branch
+`codex/<name>-glb-source` (a draft never merged, so no merge deletes it), and the recipe names it by its SHA-256 and its
+`source`, the branch, a fixed commit of it and the file's path there. `npm run pictures -- <set> [replace]`
+([Development](development.md#pictures-command)) takes this path when `<set>.json` is a model recipe: it fetches that
+commit from `origin` and reads the file, or takes the file `--model` gives, and refuses a model of another SHA-256.
+The saved set is the authority for its pictures; the build, the tests and CI never read a model.
 
 The model ([`glb-model.ts`](../tools/graphics/glb-model.ts)) is read as glTF 2.0 binary: its default scene's triangle
 primitives through their nodes' transforms, each material's base color texture (PNG) and factor, and for a recipe with a
@@ -801,13 +803,14 @@ the road. Its front axle is its front wheels' mean node origin (`frontWheels`), 
 point the recipe gives in the model's coordinates (`frontHub`). Its wheels are drawn as they stand, unless a recipe
 colored by paints spins them.
 
-**Recipe.** `superoutride.vehicle-model-recipe` version 1, saved as `content/vehicle-picture-sources/<set>.json`. A
+**Recipe.** `superoutride.vehicle-model-recipe` version 2, saved as `content/vehicle-picture-sources/<set>.json`. A
 recipe colors its set by roles, or by paints when it gives `paints`; both give the model, its front axle and the
 spacing. By roles:
 
 ```text
 {format, version, vehicle: "MCLAREN_M23_PP_SPEC", yawVariants: 64,
- model: {sha256, right: "-x", up: "+y", forward: "+z", frontWheels: ["wheel_FL", "wheel_FR"]},
+ model: {sha256, source: {branch, commit, path}, right: "-x", up: "+y", forward: "+z",
+        frontWheels: ["wheel_FL", "wheel_FR"]},
  spacing: 0.008, colors: [entry, ...], rest: entry, shade: entry, bright: 0.9, isolatedSizes: [0, 1],
  keep: {role, toSize, shows},
  roles: [{name, when: [clause, ...], albedo: {of: "color" | "luma", times}, gloss, color: entry, dark}, ...],
@@ -824,10 +827,10 @@ By paints (the model's `frontHub` in place of `frontWheels` either way), with a 
 
 ```text
 {format, version, vehicle: "NSR500_1984", yawVariants: 64,
- model: {sha256, right: "-x", up: "+y", forward: "+z", frontHub: [x, y, z]},
+ model: {sha256, source: {branch, commit, path}, right: "-x", up: "+y", forward: "+z", frontHub: [x, y, z]},
  spacing: 0.008, banks?: {count: 7, degrees: 60},
  paints: {colors: [[r, g, b], ...], within, lamp: [r, g, b]},
- ramps: {paints: [4, 4], grey: 6, sampleYaws: 16},
+ ramps: {paints: [4, 4], grey: 6, measuredYaws: 16},
  light: {main, fill, ambient, sky, mainWeight, fillWeight, shininess}, gloss,
  wheels: [{center: [x, y, z], radius, rim, width}, ...],
  liveries: {name: [[r, g, b] for each paint], ...}, brakeLamp: {off: [r, g, b], on: [r, g, b]}}
@@ -837,7 +840,7 @@ or with a glossy finish, which a recipe gives by `glass` in place of `gloss`:
 
 ```text
 {..., paints, glass: {color: [r, g, b], within, rough},
- ramps: {paints: [7], glass: 3, grey: 4, sampleYaws: 16},
+ ramps: {paints: [7], glass: 3, grey: 4, measuredYaws: 16},
  light: {main, fill, ambient, sky, mainWeight, fillWeight, greyGain},
  reflection: {paint: Reflection, glass: Reflection},
  glare: [{power, strength, glass}, ...], wheels, liveries, brakeLamp}
@@ -851,8 +854,8 @@ grey's. It is drawn by the shared baker's cameras, sizes and shadows, each texel
 image, without hollows or step lines; with a plain finish it is lit by the light of the roles below, with each sample's
 base color as its albedo and `gloss` as its highlight's strength, and with a glossy finish as its paragraph below gives.
 A texel takes the group most of its pixels show; its color is the mean lit color of that group's pixels alone, so no
-color mixes two groups. Each group's steps are measured from its pictures: at size 0, of every `sampleYaws`th
-direction and every bank image, the group's texels are split by brightness (`0.30 r + 0.59 g + 0.11 b`) into the
+color mixes two groups. Each group's steps are measured from its pictures: at size 0, of `measuredYaws` directions
+evenly spaced from the first and every bank image, the group's texels are split by brightness (`0.30 r + 0.59 g + 0.11 b`) into the
 group's number of steps, `ramps.paints` for each paint, `ramps.glass` for the glass and `ramps.grey` for the greys, by
 one-dimensional k-means from even quantiles; each step is the mean color of its texels. A texel takes the
 step of its group whose brightness is nearest its own; a lamp texel slot 15, and up to size 4 a picture that shows no
