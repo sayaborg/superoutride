@@ -1,8 +1,9 @@
 {
   "format": "superoutride.reference-times",
-  "version": 3,
+  "version": 4,
   "courseBuildSha256": "30b29b6da32516f3d6bbd8e42631288a55e583ca974c90bf2a1fe092575f6692",
   "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
+  "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
