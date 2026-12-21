@@ -1,4 +1,5 @@
 import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 /**
  * Audio control time constants: listening settings with no derivation, chosen by ear on the DEV TIMING panel.
  * They never describe mechanical or pipe properties.
@@ -22,11 +23,6 @@ export interface ControlSettings {
   readonly musicFadeSeconds: number;
 }
 
-interface SettingRange {
-  readonly min: number;
-  readonly max: number;
-  readonly step: number;
-}
 // About a quarter to four times each default.
 export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, SettingRange>> = Object.freeze({
   observationSeconds: Object.freeze({ min: 0.006, max: 0.1, step: 0.001 }),
@@ -40,15 +36,7 @@ export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, Sett
 });
 
 export function resolveControlSettings(overrides: Partial<ControlSettings> = {}): ControlSettings {
-  const settings = { ...DEFAULT_AUDIO_SETTINGS.control };
-  for (const key of Object.keys(CONTROL_SETTING_RANGES) as (keyof ControlSettings)[]) {
-    const value = overrides[key] === undefined ? settings[key] : overrides[key];
-    const range = CONTROL_SETTING_RANGES[key];
-    if (!Number.isFinite(value) || value < range.min || value > range.max)
-      throw new RangeError(`invalid audio control settings: ${key}`);
-    settings[key] = value;
-  }
-  return Object.freeze(settings);
+  return resolveRangedSettings(CONTROL_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.control, overrides);
 }
 
 export function sameControlSettings(left: ControlSettings | undefined, right: ControlSettings): boolean {

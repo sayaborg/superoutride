@@ -2,6 +2,7 @@ import { clamp } from '../core/math.js';
 import type { ControlSettings } from './audio-control-policy.js';
 import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
+import { resolveRangedSettings } from './setting-ranges.js';
 
 /**
  * The buses and what each declares: `live` buses sound only while a vehicle is driven (a run, or SELECT VEHICLE's
@@ -45,15 +46,7 @@ export const MIX_SETTING_RANGES: Readonly<Record<keyof MixSettings, { min: numbe
   });
 
 export function resolveMixSettings(overrides: Partial<MixSettings> = {}): MixSettings {
-  const settings = { ...DEFAULT_AUDIO_SETTINGS.mix };
-  for (const key of Object.keys(MIX_SETTING_RANGES) as (keyof MixSettings)[]) {
-    const value = overrides[key] === undefined ? settings[key] : overrides[key];
-    const range = MIX_SETTING_RANGES[key];
-    if (!Number.isFinite(value) || value < range.min || value > range.max)
-      throw new RangeError(`invalid mix settings: ${key}`);
-    settings[key] = value;
-  }
-  return Object.freeze(settings);
+  return resolveRangedSettings(MIX_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.mix, overrides);
 }
 
 /**
