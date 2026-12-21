@@ -268,14 +268,13 @@ Open the generated pages, not the source HTML templates:
 | ------------- | ------------------------------------------ |
 | Workbench     | `http://localhost:8000/workbench.html`     |
 | Sprite editor | `http://localhost:8000/sprite-editor.html` |
-| Course editor | `http://localhost:8000/course-editor.html` |
-| Course viewer | `http://localhost:8000/course-viewer.html` |
+| Course        | `http://localhost:8000/course-viewer.html` |
 
 On Pages these same `tools/...` paths live beneath `build/<commit>/`, where `<commit>` is the
 published `version.txt` value. Each tool, its shared chunks, worklets, stylesheet and sample assets
 resolve within that one build. The ordinary build command is the only generation step.
 
-Every page at the site's root, the game's `index.html` and the four tools' addresses, finds its build one way
+Every page at the site's root, the game's `index.html` and the three tools' addresses, finds its build one way
 ([`build-entry.js`](../build-entry.js), `buildUrl`): without `version.txt` (a 404) it is local development and opens
 `dist/`; with a commit in it, the published build `build/<commit>/`, or for the game the build a `workbench=<commit>`
 names. A published page never opens `dist/`: when `version.txt` gives no answer, its text breaks off, another failure or
@@ -789,14 +788,13 @@ picture 1 from the ROM extract and picture 4 from the open source's crop, each b
 
 ### Course editor
 
-The course editor has one address, `course-editor.html` beside `workbench.html`, which opens the course editor of the
-same build as the workbench's address does (`build/<commit>/tools/course-editor/course-editor.html`, locally
-`dist/tools/course-editor/course-editor.html`); the game's DEV panel links to it and to the course viewer. The page is
-the editing frame started with the Course module alone, so it shows no tabs, and it shares the build's working state
-with the workbench and the sprite editor. Beside the course it runs the open course as the workbench's Run does (the
-same part): FREE PLAY with a chosen vehicle, and RACE or TIME ATTACK of each class running the course while the
-measurements are current. It links the open course in the current build's course viewer
-(`course-viewer.html?course=<id>`), which shows the build without the changes made here. It lists and reads courses in
+The course editor is the editing half of the course screen ([Course viewer](#course-viewer)), which holds its page
+(`build/<commit>/tools/course-editor/course-editor.html`, locally `dist/tools/course-editor/course-editor.html`) in a
+frame. The page is the editing frame started with the Course module alone, so it shows no tabs, and it shares the
+build's working state with the workbench and the sprite editor. It opens at the screen's place and tells the screen each
+place it moves to: the course, the Section open and the cursor's s. Beside the course it runs the open course as the
+workbench's Run does (the same part): FREE PLAY with a chosen vehicle, and RACE or TIME ATTACK of each class running
+the course while the measurements are current. It lists and reads courses in
 either place through the content places
 (`courseIdOfPath`, `coursePathIn`). An original course is shown read-only and says so: no drag begins, and its
 selection's numbers and operations and the plan's add and remove take no edit; Clean lists its candidates without
@@ -895,13 +893,26 @@ laid, at their revision: a write of them since refuses it.
 ### Course viewer
 
 The course viewer shows a course in true perspective, from any angle, so its structure (a band repeating sideways, a
-picture folding at its anchor, a road coming near itself) can be judged; it edits nothing and is apart from the
-workbench. It has one address, `course-viewer.html` at the site root, which opens the course viewer of the build
-`version.txt` names, `build/<commit>/tools/course-viewer/course-viewer.html` (without `version.txt`,
-`dist/tools/course-viewer/course-viewer.html`). It offers every course the build's manifest delivers and loads only the
-chosen one, through the game's delivery (`loadDeliveredCourse`); how a course's elements are written (a repeat's
-original and copies) it reads from the authored document the build publishes for the workbench, and it adds nothing to
-the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
+picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. With the course editor it
+is the course screen: one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE),
+which opens the course viewer of the build `version.txt` names,
+`build/<commit>/tools/course-viewer/course-viewer.html` (without `version.txt`,
+`dist/tools/course-viewer/course-viewer.html`). The address names the screen's place, `?course=<id>&section=<id>&s=<m>`
+(the Section and station of the view's focus, or of the editor's cursor), and `edit` while editing.
+
+The view reads the build as published and starts no working state, history or compile. Edit starts the course editor
+in a frame over the view, once, at the view's place; "3D view" shows the view again at the editor's place, in the
+game's camera there. Once editing has begun, the view shows the editor's latest compile that succeeded (without the
+measured products while only those are stale): the editor holds that compile's delivery for the view in the compile
+worker and serves it on a port, as it serves a game ([Workbench](#workbench)'s Run), until the view asks again, with the
+course's authored document while that compile is of the documents as they stand. The status says which build is
+shown. Only the latest view asked for is shown; each later compile renews it, and it keeps its camera while the place
+is the one editing began at.
+
+The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
+(`loadDeliveredCourse`); how a course's elements are written (a repeat's original and copies) it reads from the
+authored document (the one the build publishes for the workbench, or the editor's), and it adds nothing to the
+delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
 each occurrence placed by its transform to the world).
 
 Every position, height and direction comes from the functions physics and the game read: the plan (`toWorld`), the
@@ -1445,8 +1456,8 @@ frames fill: the check passes once it has text, read over the DevTools protocol 
 real time, not on a virtual-time budget: Chrome advances virtual time to the next timer whenever the page waits on real
 I/O, so a budget's reach depends on the machine. The 60 s deadline ends every wait of the attempt: a protocol call
 Chrome does not answer fails it, and Chrome, asked to exit, is killed if it has not exited by then. It then checks the
-four browser tools: each tool's address at the site root (`workbench.html`, `sprite-editor.html`, `course-editor.html`,
-`course-viewer.html`), that build's page and script, the stylesheets and the sprite editor's import, look and ROM
+browser tools: each tool's address at the site root (`workbench.html`, `sprite-editor.html`, `course-viewer.html`),
+that build's page and script (the course editor's page too, which the course screen holds), the stylesheets and the sprite editor's import, look and ROM
 workers,
 and the editing frame's compile worker and stylesheet found from the build's root, each served. It compiles the
 build's published authored files over HTTP with the authoring core and the editing pages' own store once: the compile

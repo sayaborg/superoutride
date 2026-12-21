@@ -20,6 +20,7 @@ import {
 import type { SectionDocument } from '../../src/course/course-document.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
+import type { CoursePlace } from '../browser-shared/course-screen.js';
 import { createPlanView, PLAN_LAYERS, type PlanLayer, type PlanStyle } from './course-plan-view.js';
 import { createProfileView } from './course-profile-view.js';
 import { createSectionView } from './course-section-view.js';
@@ -63,19 +64,29 @@ function formColor(element: CourseElement): string {
   return FORM.other;
 }
 import { make } from '../browser-shared/dom.js';
-import { siteRoot } from '../browser-shared/game-run.js';
 import { createRunPanel } from '../browser-shared/run-panel.js';
 import { confirmField, drawField, finiteNumber } from '../browser-shared/pending-edit.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { pointerWithin, valueAt, type Json } from '../authoring/json-pointer.js';
 import { courseIdOfPath, coursePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 
+/** The page the Course module is part of: where it opens, and what it hears of its place. */
+export interface CoursePage {
+  /** The place it opens at, when the page names one. */
+  readonly start: CoursePlace | null;
+  /** Once mounted: the module's context, and how the page takes the module to a place. */
+  mounted(context: EditorContext, goTo: (place: CoursePlace) => void): void;
+  /** Each place the module moves to: another course, Section or cursor. */
+  moved(place: CoursePlace): void;
+}
+
 /**
  * The course editor: a course's Sections and Links, and four views of a Section seen together — its plan and profile
  * drawn from the document's form (`readCourseStructure`), the cross section at the cursor, and the game's frame there
- * from the compile worker — with one cursor (Section and s) and one selection, which the document view opens.
+ * from the compile worker — with one cursor (Section and s) and one selection, which the document view opens. Its place
+ * is its page's (`CoursePage`).
  */
-export const courseModule: EditorModule = {
+export const createCourseModule = (page: CoursePage): EditorModule => ({
   id: 'course',
   title: 'Course',
   mount(element: HTMLElement, context: EditorContext) {
@@ -204,25 +215,9 @@ export const courseModule: EditorModule = {
     );
     const panes = make('div', '', { class: 'side-by-side' });
     panes.append(side, centre);
-    // The open course in the current build's course viewer, which shows the build without this page's changes.
-    const viewer = make('a', 'Open in the course viewer', { target: '_blank', rel: 'noopener' });
     const runPanel = createRunPanel(context, () => course.value || null);
-    const showViewer = () => {
-      runPanel.update();
-      viewer.hidden = !course.value;
-      viewer.href = new URL(`course-viewer.html?${new URLSearchParams({ course: course.value })}`, siteRoot()).href;
-    };
-    course.addEventListener('change', showViewer);
-    element.append(
-      make('h2', 'Course'),
-      field('Course', course),
-      ' ',
-      runPanel.element,
-      make('p', '', { class: 'hint' }),
-      panes,
-    );
-    const viewerLine = element.querySelector<HTMLElement>(':scope > p.hint')!;
-    viewerLine.append(viewer, ' (the current build, without the changes made here)');
+    course.addEventListener('change', () => runPanel.update());
+    element.append(make('h2', 'Course'), field('Course', course), ' ', runPanel.element, panes);
 
     // The open course: its document and form, the open Section, the cursor and the selection.
     let id: string | null = null,
@@ -356,6 +351,7 @@ export const courseModule: EditorModule = {
     const gameView = createGameView(gameCanvas, gameStatus, (query) => context.query(query));
     /** Every view at the cursor. */
     const showCursor = () => {
+      if (id) page.moved({ course: id, section: sectionId, s: cursor });
       cursorField.value = String(Math.round(cursor * 1000) / 1000);
       view.setCursor(cursor);
       profileView.setCursor(cursor);
@@ -775,6 +771,7 @@ export const courseModule: EditorModule = {
         course.replaceChildren(...courses.map((c) => make('option', c, { value: c })));
         if (courses.includes(chosen)) course.value = chosen;
       }
+      if (wanted && courses.includes(wanted.course)) course.value = wanted.course;
       const nextId = course.value || null;
       // A listed course that fails to read is said, never shown as no course.
       let read: Awaited<ReturnType<EditorContext['readFile']>> | null = null,
@@ -791,7 +788,7 @@ export const courseModule: EditorModule = {
       if (nextId === id && nextText === text) return;
       const reopened = nextId !== id;
       id = nextId;
-      showViewer();
+      runPanel.update();
       text = nextText;
       documentRevision = read?.revision ?? 0;
       if (unread) {
@@ -822,8 +819,25 @@ export const courseModule: EditorModule = {
               .flatMap((section) => section.elements)
               .find((e) => e.pointer === selected!.pointer && e.kind === selected!.kind)) ||
           null;
-      openSection(keep ? sectionId : (structure?.entry ?? structure?.sections[0]?.id ?? null));
+      const at = wanted?.course === id ? wanted : null;
+      wanted = null;
+      const entry = structure?.entry ?? structure?.sections[0]?.id ?? null;
+      if (at && structure?.sections.some((section) => section.id === at.section)) {
+        cursor = at.s;
+        openSection(at.section);
+      } else openSection(keep ? sectionId : entry);
       showSelected();
+    };
+    // The place the page asked for, taken when its course is shown.
+    let wanted = page.start;
+    const goTo = (place: CoursePlace) => {
+      if (place.course !== id) {
+        wanted = place;
+        return void reopen();
+      }
+      if (place.section !== sectionId && structure?.sections.some((section) => section.id === place.section))
+        openSection(place.section);
+      moveCursor(place.s);
     };
     /** The compile's diagnostics in this course's document under `pointer`. */
     const diagnosticsOf = (pointer: string) => {
@@ -860,14 +874,14 @@ export const courseModule: EditorModule = {
         if (state.last) gameView.compiled(state.last.step, state.status === 'ok');
       });
     });
-    course.addEventListener(
-      'change',
-      () =>
-        void refresh().then(() => {
-          cleaning.refresh();
-          findings.update();
-        }),
-    );
+    // Another course: its candidates and findings are found again.
+    const reopen = () =>
+      refresh().then(() => {
+        cleaning.refresh();
+        findings.update();
+      });
+    course.addEventListener('change', () => void reopen());
     void refresh();
+    page.mounted(context, goTo);
   },
-};
+});
