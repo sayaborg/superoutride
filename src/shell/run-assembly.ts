@@ -365,7 +365,9 @@ async function assembleCourseRun(
   performanceHud?.setCourse({
     maxActiveStrips: Math.max(
       ...course.sections.flatMap((section) =>
-        [section.color, ...section.under.map((band) => band.color)].map((ground) => ground.metrics.maxActiveStrips),
+        [section.appearance.color, ...section.appearance.under.map((band) => band.color)].map(
+          (ground) => ground.metrics.maxActiveStrips,
+        ),
       ),
     ),
   });

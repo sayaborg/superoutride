@@ -559,7 +559,7 @@ A row's pixel centre maps to l by the row's affine map, l = −1 and 1 at its tw
 origin, in the slab owning the station; there, the span containing l is the last whose left edge is at most l. A camera
 looking back reads the same points in the road's own coordinates: its stations and laterals are the road's, negated
 exactly, so a boundary belongs to the road's greater side there too.
-A Section with far colors is two layers: its ground beneath (`CompiledSection.under`), compiled from 0 and from each
+A Section with far colors is two layers: its ground beneath (`CompiledSection.appearance.under`), compiled from 0 and from each
 distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
 (metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, and the
 ground shows where the Strips over it are transparent. Within a change of sky a layer with color pairs reads its old

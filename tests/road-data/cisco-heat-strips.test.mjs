@@ -16,8 +16,8 @@ test("CISCO HEAT's two roads' pictures leave no clear wedge between painted stri
   for (let stage = 1; stage <= 5; stage++) {
     const course = await loadDeliveredCourse(content, `cisco-heat-stage-${stage}`, materials);
     for (const section of course.sections) {
-      for (let s = 0; s < section.color.length; s += STEP) {
-        section.color.reader.readStation(s, target);
+      for (let s = 0; s < section.appearance.color.length; s += STEP) {
+        section.appearance.color.reader.readStation(s, target);
         const roads = courseRoadsAt(section.lanes, s);
         for (let k = 1; k < target.count - 1; k++) {
           if (target.colors[k] !== -1 || target.colors[k - 1] === -1 || target.colors[k + 1] === -1) continue;

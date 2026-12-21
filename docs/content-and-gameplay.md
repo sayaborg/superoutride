@@ -888,11 +888,12 @@ A course's identity is what runs read of it, taken from the compiled course itse
 `buildSha256` is the `dataDigest` (`src/core/data-digest.ts`) of the compiled course with its compiler record: its type,
 rules, gates, entry, Links and Sections with everything they hold — plan, lanes, Boundaries, heights, weather,
 materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
-map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
-where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
-from the geometry the identity holds by sine and cosine. An identity holds only numbers every engine computes alike, by
-exactly rounded arithmetic: a build and a browser, where the workbench measures, give one course and one vehicle one
-identity (tests round each approximated `Math` result another way and expect the same identities). So a
+map's bearing, not its Sections' `appearance` (everything a Section shows, its road's colors among them), which no run
+reads, and not where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links'
+transforms), which follow from the geometry the identity holds by sine and cosine. An identity holds only numbers every
+engine computes alike, by exactly rounded arithmetic: a build and a browser, where the workbench measures, give one
+course and one vehicle one identity (tests round each approximated `Math` result another way and expect the same
+identities). So a
 change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are; a change of the road, a material's values, a solid sprite's
 dimensions, a tread's lying texels, a wall's Boundary or the compiler changes it. The digest counts a compiled value's

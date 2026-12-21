@@ -124,7 +124,10 @@ const FOLD = [255, 0, 255, 255];
 function groundEdge(placed: PlacedSection, s: number, width: number, side: 1 | -1, target: StripSlabTarget): number {
   const limits = courseLimits(placed, s, s);
   // The Strips' and the ground's beneath (nearest the camera), the outermost of either.
-  const grounds = [placed.section.color, ...placed.section.under.slice(0, 1).map((near) => near.color)];
+  const grounds = [
+    placed.section.appearance.color,
+    ...placed.section.appearance.under.slice(0, 1).map((near) => near.color),
+  ];
   const colored = grounds.map((ground) => coloredEdge(ground.reader, s, side, target));
   const outer = side > 0 ? Math.max(...colored) : Math.min(...colored);
   return side > 0 ? Math.min(outer, limits.right[0]! + width) : Math.max(outer, limits.left[0]! - width);

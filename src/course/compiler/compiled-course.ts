@@ -77,15 +77,14 @@ const COURSE_COMPILER = Object.freeze({
   appearance: COURSE_APPEARANCE_RECIPE,
 });
 
-/** A Section's appearance, which no run reads and so no course identity holds. */
-const SECTION_APPEARANCE = new Set(['appearance', 'color', 'colorFrom', 'under']);
-
 /**
- * Where the compiler lays the course in the plan: its segments' start poses, its cuts' poses and its Links' transforms.
- * They follow from the geometry the identity holds by sine and cosine, which engines round differently, so no
- * identity holds them: a build and a browser give one course one identity.
+ * What no course identity holds, by the compiled value that holds it: a Section's appearance, which no run reads, and
+ * where the compiler lays the course in the plan (its segments' start poses, its cuts' poses and its Links'
+ * transforms), which follow from the geometry the identity holds by sine and cosine, which engines round differently:
+ * a build and a browser give one course one identity.
  */
-const PLACEMENT = Object.freeze({
+const OUTSIDE_IDENTITY = Object.freeze({
+  section: new Set(['appearance']),
   segment: new Set(['start']),
   cut: new Set(['pose']),
   link: new Set(['toFromFrom']),
@@ -155,7 +154,7 @@ async function compileSection(
   });
   // The road's and the walls' Strips spend from one Section budget.
   const stripBudget = createStripBudget();
-  const { pairs, ...strips } = await compileCourseStrips(
+  const { pairs, color, colorFrom, under, ...strips } = await compileCourseStrips(
     section.strips,
     { segments, length },
     `${path}/strips`,
@@ -244,6 +243,7 @@ async function compileSection(
       pairs,
       lines,
       physical.weather,
+      { color, colorFrom, under },
     );
     result.appearance = appearance;
   };
@@ -328,20 +328,20 @@ export async function compileCourseDocument(
     // The course as runs read it: everything it holds but its map's bearing, its Sections' appearance and where it lays
     // them in the plan, with the compiler that made it
     // ([identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication)).
-    const left = new Map<object, ReadonlySet<string>>(),
+    const outside = new Map<object, ReadonlySet<string>>(),
       rules = Object.freeze({ maxLaps: document.maxLaps });
     for (const section of sections) {
-      left.set(section, SECTION_APPEARANCE);
-      for (const segment of section.segments) left.set(segment, PLACEMENT.segment);
+      outside.set(section, OUTSIDE_IDENTITY.section);
+      for (const segment of section.segments) outside.set(segment, OUTSIDE_IDENTITY.segment);
     }
     for (const link of links) {
-      left.set(link, PLACEMENT.link);
-      left.set(link.from, PLACEMENT.cut);
-      left.set(link.to, PLACEMENT.cut);
+      outside.set(link, OUTSIDE_IDENTITY.link);
+      outside.set(link.from, OUTSIDE_IDENTITY.cut);
+      outside.set(link.to, OUTSIDE_IDENTITY.cut);
     }
     const buildSha256 = await dataDigest(
       { compiler: COURSE_COMPILER, type, rules, gates, entry, links, sections },
-      (owner, key) => left.get(owner)?.has(key) === true,
+      (owner, key) => outside.get(owner)?.has(key) === true,
     );
     return courseSuccess(
       Object.freeze({
