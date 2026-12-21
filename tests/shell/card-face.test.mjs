@@ -18,6 +18,7 @@ import { coursePage } from '../../src/shell/course-page.js';
 import { drawSmallPrint, smallPrintDraws } from '../../src/shell/small-print.js';
 import { vehicleCard } from '../../src/shell/vehicle-card.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { VEHICLE_TEXT_LIMITS } from '../../src/vehicle/definition-document.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { spriteSetColors } from '../../src/vehicle/vehicle-sprite-set.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
@@ -149,6 +150,42 @@ test("in every style every delivered vehicle's card fits in each of its colors, 
         const names = Object.values(vehicle.listing.visuals.colorNames);
         if (second && new Set(names).size === names.length) assert.ok(!same(first, second), vehicle.compiledVehicle.id);
       }
+  }
+});
+
+test('in every style the card of the longest vehicle the listing admits stays within the card', () => {
+  const { name, period, fact, engine, colorName } = VEHICLE_TEXT_LIMITS;
+  const W = (length) => 'W'.repeat(length);
+  for (const vehicle of vehicles) {
+    const { metadata, visuals } = vehicle.listing;
+    const colors = spriteSetColors(vehicle.spriteSet);
+    // The name unbroken and broken at a space, and every other text at its longest.
+    for (const manufacturer of [W(1), W(name / 2 - 1)]) {
+      const longest = {
+        ...vehicle,
+        listing: {
+          ...vehicle.listing,
+          metadata: {
+            ...metadata,
+            manufacturer,
+            model: W(name - manufacturer.length - 1),
+            period: W(period),
+            engine: W(engine),
+            officialLabel: W(fact),
+            physicsAnchor: { ...metadata.physicsAnchor, modelYear: W(fact) },
+          },
+          visuals: {
+            ...visuals,
+            colorNames: Object.fromEntries(colors.map((color) => [color, W(colorName)])),
+          },
+        },
+      };
+      for (const style of CARD_STYLES) {
+        const faces = createCardFaces(tiles, () => style);
+        const page = vehicleCard(longest, { color: colors[0], changes: true }, driving, style);
+        for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
+      }
+    }
   }
 });
 
