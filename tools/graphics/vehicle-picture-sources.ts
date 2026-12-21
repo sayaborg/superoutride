@@ -14,7 +14,12 @@ import {
   type VehicleView,
 } from './vehicle-picture-recipe.js';
 import { drawVehicleSpriteSet } from './vehicle-pictures.js';
-import { VEHICLE_SPRITE_SET_FORMAT, VEHICLE_SPRITE_SET_VERSION } from '../../src/vehicle/vehicle-sprite-library.js';
+import {
+  VEHICLE_SPRITE_SET_FORMAT,
+  VEHICLE_SPRITE_SET_VERSION,
+  type VehicleSpriteSetDocument,
+} from '../../src/vehicle/vehicle-sprite-library.js';
+import { readVehicleShapeRecipe, shapeSolids } from './vehicle-shape-recipe.js';
 import { buildVehicleSolid, readViewPicture, type ViewPicture } from './vehicle-solid.js';
 
 /**
@@ -32,16 +37,7 @@ export async function generateVehicleSpriteSet(
   const json = async (path: string) => JSON.parse(new TextDecoder().decode(await store.read(path))) as unknown;
   const recipeValue = await json(`${base}.json`);
   const recipe = requireLoaded(admit(`content/${base}.json`, () => readVehiclePictureRecipe(recipeValue)));
-  const mechanicsPath = `vehicles/${recipe.vehicle}.json`;
-  const mechanicsBytes = await store.read(mechanicsPath);
-  const { source } = requireLoaded(
-    compileVehicleMechanicsDocument(
-      JSON.parse(new TextDecoder().decode(mechanicsBytes)),
-      recipe.vehicle,
-      `content/${mechanicsPath}`,
-      await contentDigest(mechanicsBytes),
-    ),
-  );
+  const source = await readVehicleMechanics(store, recipe.vehicle);
   const views = {} as Record<VehicleView, ViewPicture>;
   for (const view of VEHICLE_VIEWS) {
     const { width, height, pixels } = await decodeSpritePng(await store.read(`${base}-${view}.png`), PNG);
@@ -61,6 +57,49 @@ export async function generateVehicleSpriteSet(
     views,
   );
   const document = drawVehicleSpriteSet(solid, recipe, CAMERA_DEFINITION, (done) => progress(done, recipe.yawVariants));
+  return savedSet(set, document);
+}
+
+/**
+ * Generate vehicle sprite set `set` from its shape recipe, `vehicle-picture-sources/<set>.json` (its value
+ * `recipeValue`), the mechanics document it names and the product camera, and return it as its saved file.
+ */
+export async function generateShapeSpriteSet(
+  store: ContentStore,
+  set: string,
+  recipeValue: unknown,
+  progress: (done: number, of: number) => void = () => {},
+) {
+  const path = `content/${VEHICLE_PICTURE_SOURCES_DIRECTORY}/${set}.json`;
+  const recipe = requireLoaded(admit(path, () => readVehicleShapeRecipe(recipeValue)));
+  const solids = shapeSolids(recipe, await readVehicleMechanics(store, recipe.vehicle));
+  const document = drawVehicleSpriteSet(
+    solids,
+    recipe,
+    CAMERA_DEFINITION,
+    (done) => progress(done, recipe.yawVariants),
+    recipe.banks?.degrees ?? 0,
+  );
+  return savedSet(set, document);
+}
+
+/** The admitted mechanics document of `vehicle`, `vehicles/<vehicle>.json`, whose dimensions a recipe's solid takes. */
+export async function readVehicleMechanics(store: ContentStore, vehicle: string) {
+  const path = `vehicles/${vehicle}.json`;
+  const bytes = await store.read(path);
+  const { source } = requireLoaded(
+    compileVehicleMechanicsDocument(
+      JSON.parse(new TextDecoder().decode(bytes)),
+      vehicle,
+      `content/${path}`,
+      await contentDigest(bytes),
+    ),
+  );
+  return source;
+}
+
+/** A drawn set as its saved file, `sprites/<set>.json`. */
+export function savedSet(set: string, document: VehicleSpriteSetDocument) {
   return {
     document,
     path: `sprites/${set}.json`,

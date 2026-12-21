@@ -607,8 +607,9 @@ sprite reader.
 `golf-gti-16v` and `vfr750r` are generated sets ([Vehicle picture generator](#vehicle-picture-generator)),
 and `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `bmw-m3-1987`, `aston-martin-v8-vantage-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
 `xr600r-1985` from models
-([Model solids](#model-solids)). The other
-sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`ferrari-640`): drawn by
+([Model solids](#model-solids)), and `cb900f-1981`, `gsx1100sz`, `gpz900r-a1`, `gsx-r750-1985`, `vmax1200-1985`,
+`yzr500-0w98`, `mclaren-mp4-4`, `ferrari-640` and `lotus-79-special` from shapes ([Shape solids](#shape-solids)). The
+other sets are provisional, one per vehicle, named by its id in lower case with `_` as `-` (`px200e-arcobaleno`): drawn by
 code, original, for an earlier camera, and converted mechanically until generated sets replace them. Their size `k` is the reduction at
 octave `k` of a full-size picture whose anchor sits at the vehicle's base point (where a camera 1.75 m up and 6 m
 behind its ground line sees half the vehicle's width behind it), each reduced texel taking the set slot nearest its
@@ -741,19 +742,38 @@ rule, sizes 1 to 4 turn each lamp's fullest texel into a lamp texel when no texe
 
 GOLF GTI 16V's saved set is the command's output for its recipe: red, white, black and silver. Its front and rear views are fitted to the side view's lamps and bumpers rather than to their roofs, which those views show from a little above; its marks give the rear window, the mirrors, the headlamps, foglamps and indicators, the tail lamps' amber and white sections, their lower red sections as brake lamps, and the number plates as paint; its surface is empty. Its red's two lightest steps are redder than the other sets', its middle neutral lighter, so that its silver wheels read as silver, and its red accent darker, so that a texel mixing paint with black trim stays dark in every color. VFR750R's saved set is a prototype accepted as it stands, rendered from a 3D model of the machine with its rider rather than by this generator: the model reduced to 200,000 triangles with its two wheels and its rider as separate parts, scaled uniformly so that its hubs stand at the mechanics document's axles, and drawn by each size's contract camera at 64 yaw by 7 bank images (`bankDegrees` 60), turned about the line where its tyres meet the road, under a sky above a darker road and a sun high, ahead and to the right, its wheels blurred over a turn. Its 14 colors are five greys (slots 1–5) and three paint ramps of three steps from light to dark (slots 6–8, 9–11 and 12–14), which take the model's red, white and navy paint, the rider's leathers and helmet included, lit as one flat paint; everything else takes the nearest grey, and the tail lamps' lenses the brake lamp. Its palettes replace the three ramps: tricolor is the real tricolour (red, white, navy), red is red with white and black, blue is blue with yellow and white, and black is black with orange and grey. The model, its classification and the bake lie outside the command and are not saved here. The reference photographs and screenshots used to judge a set are not saved here.
 
-### Procedural provisional solids
+### Shape solids
 
-Authored provisional shapes can use `tools/graphics/procedural-vehicle-solid.ts`: deterministic surface samples of
-boxes, ellipsoids, capped cylinders and wheels, or individually authored points, in metres about the common base
-point. Colors and outward normals belong to those surfaces. A surface can optionally be classified as paint,
-glass or a brake lamp for the existing palette and lamp rules; the default is unclassified, preserving the
-racing shapes. A wheel can specify its rim radius independently of its outside radius. `finish` banks the shape
-about its longitudinal ground line and raises its lowest surface to the road.
+A set can be drawn from an authored shape, the second source beside four views and before models: a shape recipe,
+`superoutride.vehicle-shape-recipe` version 1, saved as `content/vehicle-picture-sources/<set>.json`, which
+`npm run pictures -- <set>` ([Development](development.md#pictures-command)) takes as it takes the others:
 
-The existing picture baker accepts either one solid or an array of banks ordered from negative to positive lean,
-evenly spaced across the declared `bankDegrees`. It draws every yaw and all six sizes with the same camera, lighting,
-palette quantization, anchors and shadow projection as a four-view solid. The saved sprite contract is unchanged;
-procedural geometry is authoring input only and is never delivered or used by vehicle physics.
+```text
+{format, version, vehicle: "GSX_R750_1985", yawVariants: 64, spacing: 0.008, banks?: {count: 7, degrees: 45},
+ shape: {kind: "road-bike" | "formula-car" | "racing-bike", ...},
+ slots: {body, neutral, glass: 2, accent}, bodyKeys: [brightness, ...],
+ palettes: {name: [[r, g, b] × 14], ...}, paint: {exposure}, glass: {glint}, brakeLamp: {off: [r, g, b], on: [r, g, b]}}
+```
+
+A shape is one of three kinds, each drawn by its own maker of surfaces
+([`road-bike-shapes.ts`](../tools/graphics/road-bike-shapes.ts),
+[`racing-vehicle-shapes.ts`](../tools/graphics/racing-vehicle-shapes.ts)) about the mechanics document's axles, wheel
+radii, tracks, overall width and, for a formula car, its length and height: a period road motorcycle with an
+anonymous rider, a formula car, and a racing motorcycle with a tucked rider. Every part in which one vehicle of a kind
+differs from another is a field of its `shape`, by name, and the maker branches on those fields alone, never on which
+vehicle it draws; materials are named from the kind's own set (`black`, `dark`, `metal`, …, and for a road motorcycle
+`paint`, the body, which each color replaces). The shapes are original provisional geometry, visual estimates rather
+than measured drawings.
+
+The surfaces are deterministic samples ([`procedural-vehicle-solid.ts`](../tools/graphics/procedural-vehicle-solid.ts))
+of boxes, ellipsoids, capped cylinders and wheels, a `spacing` apart, in metres about the base point, each with its
+color and outward normal and classified as paint, glass, brake lamp or neither for the palette and lamp rules above. With `banks`, the
+shape is banked into `count` images (odd) evenly over ±`degrees`, from leaning left to leaning right, about its
+longitudinal ground line, its lowest sample put back on the road; without it, one upright image. They are drawn by the
+same cameras, sizes, light, palette quantization, anchors and shadows as a four-view solid, by the colors the recipe
+gives as a four-view recipe gives them (`slots`, `bodyKeys`, `palettes`, every palette sharing the slots after the
+body's, `paint.exposure`, `glass.glint`, `brakeLamp`). The shape is authoring input only, never delivered or used by
+vehicle physics.
 
 ### Model solids
 

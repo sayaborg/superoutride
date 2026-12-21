@@ -191,13 +191,13 @@ angles at all seven banks, eight images per row. PNGs preserve native texels.
 | VMAX1200_1985 | [PNG](VMAX1200_1985.png) | [0](vmax1200-1985-lod0.png) · [1](vmax1200-1985-lod1.png) · [2](vmax1200-1985-lod2.png) · [3](vmax1200-1985-lod3.png) · [4](vmax1200-1985-lod4.png) · [5](vmax1200-1985-lod5.png) |
 
 ```sh
-npm run road-bike-pictures -- all replace
+for set in cb900f-1981 gsx1100sz gpz900r-a1 gsx-r750-1985 vmax1200-1985; do npm run pictures -- $set replace; done
 npm run road-bike-validation
 npm run measure -- generate
 npm test
 ```
 
-Picture outputs are under `dist/road-bike-pictures/`; solver traces and the five actual game-renderer PNGs
+Check sheets are under `dist/pictures/`; solver traces and the five actual game-renderer PNGs
 are under `dist/road-bike-validation/`. `npm test` builds first and generates game PNGs during the road-bike
 scenarios. It clears `dist`, so preserve the picture/measurement outputs before running it, or rerun their
 commands afterwards. Published review copies live in this directory. No manual PNG painting is required.

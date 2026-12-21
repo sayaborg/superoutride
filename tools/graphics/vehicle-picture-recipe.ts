@@ -210,45 +210,7 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
   const mirrors = readRecord(document.mirrors, '/mirrors', ['from', 'to', 'low', 'high', 'outside']);
   const glass = readRecord(document.glass, '/glass', ['above', 'from', 'to', 'glint']);
   const paint = readRecord(document.paint, '/paint', ['color', 'tolerance', 'brightness', 'exposure', 'shade']);
-  const slotRecord = readRecord(document.slots, '/slots', ['body', 'neutral', 'glass', 'accent']);
-  const count = (field: string, min: number) =>
-    readNumber(slotRecord[field], `/slots/${field}`, { min, max: 14, integer: true });
-  const slots = { body: count('body', 2), neutral: count('neutral', 1), glass: 2 as const, accent: count('accent', 0) };
-  requireAdmission(slotRecord.glass === 2, 'invalid_value', '/slots/glass', 'Glass takes two slots, dark and light');
-  requireAdmission(
-    slots.body + slots.neutral + slots.glass + slots.accent === 14,
-    'invalid_value',
-    '/slots',
-    'The slots share the 14 picture colors',
-  );
-  const bodyKeys = readArray(document.bodyKeys, '/bodyKeys', (v, at) => readNumber(v, at, { min: 0, max: 255 }), {
-    length: slots.body,
-  });
-  bodyKeys.forEach((key, index) =>
-    requireAdmission(
-      index === 0 || key < bodyKeys[index - 1]!,
-      'invalid_value',
-      `/bodyKeys/${index}`,
-      'Body keys fall from the highlight to the darkest slot',
-    ),
-  );
-  const palettes = readDictionary(document.palettes, '/palettes', (palette, path) =>
-    readArray(palette, path, readRgb, { length: 14 }),
-  );
-  requireAdmission(
-    Object.keys(palettes).length >= 1 && Object.keys(palettes).length <= MOST_VEHICLE_COLORS,
-    'invalid_value',
-    '/palettes',
-    `A set has 1 to ${MOST_VEHICLE_COLORS} colors`,
-  );
-  const [first, ...others] = Object.values(palettes);
-  requireAdmission(
-    others.every((palette) => sameAfter(palette, first!, slots.body)),
-    'invalid_value',
-    '/palettes',
-    'Every palette shares the neutrals, the glass and the accents: a color replaces the body colors alone',
-  );
-  const lamp = readRecord(document.brakeLamp, '/brakeLamp', ['off', 'on']);
+  const { slots, bodyKeys, palettes, brakeLamp } = readPictureColors(document, 2);
   const surfaceRecord = readRecord(document.surface, '/surface', ['stations', 'across', 'heights']);
   const rising = (values: readonly number[], path: string, sign: number) =>
     values.forEach((value, index) =>
@@ -349,6 +311,64 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
         ),
       };
     }),
+    slots,
+    bodyKeys,
+    palettes,
+    brakeLamp,
+  };
+}
+
+/**
+ * A drawn set's colors, as a four-view or a shape recipe gives them: how its 14 slots are shared (at least `leastBody`
+ * body colors), the body colors' keys, its palettes and its brake lamp's colors. Every palette shares the slots after
+ * the body's.
+ */
+export function readPictureColors(document: Readonly<Record<string, unknown>>, leastBody: number) {
+  const slotRecord = readRecord(document.slots, '/slots', ['body', 'neutral', 'glass', 'accent']);
+  const count = (field: string, min: number) =>
+    readNumber(slotRecord[field], `/slots/${field}`, { min, max: 14, integer: true });
+  const slots = {
+    body: count('body', leastBody),
+    neutral: count('neutral', 1),
+    glass: 2 as const,
+    accent: count('accent', 0),
+  };
+  requireAdmission(slotRecord.glass === 2, 'invalid_value', '/slots/glass', 'Glass takes two slots, dark and light');
+  requireAdmission(
+    slots.body + slots.neutral + slots.glass + slots.accent === 14,
+    'invalid_value',
+    '/slots',
+    'The slots share the 14 picture colors',
+  );
+  const bodyKeys = readArray(document.bodyKeys, '/bodyKeys', (v, at) => readNumber(v, at, { min: 0, max: 255 }), {
+    length: slots.body,
+  });
+  bodyKeys.forEach((key, index) =>
+    requireAdmission(
+      index === 0 || key < bodyKeys[index - 1]!,
+      'invalid_value',
+      `/bodyKeys/${index}`,
+      'Body keys fall from the highlight to the darkest slot',
+    ),
+  );
+  const palettes = readDictionary(document.palettes, '/palettes', (palette, path) =>
+    readArray(palette, path, readRgb, { length: 14 }),
+  );
+  requireAdmission(
+    Object.keys(palettes).length >= 1 && Object.keys(palettes).length <= MOST_VEHICLE_COLORS,
+    'invalid_value',
+    '/palettes',
+    `A set has 1 to ${MOST_VEHICLE_COLORS} colors`,
+  );
+  const [first, ...others] = Object.values(palettes);
+  requireAdmission(
+    others.every((palette) => sameAfter(palette, first!, slots.body)),
+    'invalid_value',
+    '/palettes',
+    'Every palette shares the neutrals, the glass and the accents: a color replaces the body colors alone',
+  );
+  const lamp = readRecord(document.brakeLamp, '/brakeLamp', ['off', 'on']);
+  return {
     slots,
     bodyKeys,
     palettes,
