@@ -67,10 +67,10 @@ interface RouteStretch {
   readonly pictures: readonly SpriteAsset[];
 }
 
-/** What the weather reads of the scene: the Route's plan and heights and its resident window. */
+/** What the weather reads of the scene: the Route's plan and heights and the stretch held. */
 interface WeatherScene {
   readonly world: { readonly coordinates: PlanCoordinateReader; readonly height: Pick<ProfileReader, 'sample'> };
-  readonly runtime: { readonly window: { readonly occurrences: readonly RouteOccurrence[] } };
+  readonly runtime: { readonly route: { readonly occurrences: readonly RouteOccurrence[] } };
 }
 
 /** A number in [0, 1) from three whole numbers and the seed, the same every time. */
@@ -153,7 +153,7 @@ export function createWeather() {
     sample = createPlanCoordinateSample(),
     point = { x: 0, z: 0 };
 
-  /** The route's weather stretches within `[from, to]`, read from the resident window's occurrences, and their winds. */
+  /** The route's weather stretches within `[from, to]`, read from the held occurrences, and their winds. */
   const readStretches = (occurrences: readonly RouteOccurrence[], from: number, to: number) => {
     stretches.length = 0;
     winds.length = 0;
@@ -184,7 +184,7 @@ export function createWeather() {
       const s = cameraRulerStation(camera, camera.s);
       const player = camera.reversed ? s - cameraDistance(camera) : s + cameraDistance(camera);
       const [from, to] = camera.reversed ? [player - ahead, s] : [s, player + ahead];
-      readStretches(scene.runtime.window.occurrences, from, to);
+      readStretches(scene.runtime.route.occurrences, from, to);
       if (stretches.length === 0) return sprites;
       point.x = camera.x;
       point.z = camera.z;

@@ -116,7 +116,7 @@ export function stepInvariants({ race, scene, puffs, competitors }) {
       }
       for (const t of race.traffic) finiteState(t.vehicle, t.id);
       // The resident occurrences, as rendered and sampled physically.
-      for (const occurrence of scene.runtime.window.occurrences) {
+      for (const occurrence of scene.runtime.route.occurrences) {
         finiteState(
           {
             start: occurrence.start,

@@ -43,7 +43,7 @@ export function plannedCrossings(
     seconds = 0;
   while (!crossings.at(-1)?.line.finish) {
     runtime.refresh(s, s);
-    const next = plannedNode(runtime.readers, s, speed, driver, lane, workspace, runtime.window, true, node);
+    const next = plannedNode(runtime.readers, s, speed, driver, lane, workspace, runtime.route, true, node);
     const step = next && (2 * next.distance) / (speed + next.speed);
     if (!next || !(step! > 0 && Number.isFinite(step))) throw new RangeError(`${course.id}: the plan stops short`);
     for (let line = race.after(s); line && line.s <= next.s; line = race.after(line.s)) {

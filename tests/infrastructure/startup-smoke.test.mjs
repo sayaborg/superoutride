@@ -53,12 +53,12 @@ for (const { id: stem } of content.manifest.files.filter((file) => file.kind ===
       scene.render(target, player, camera, [], [], [], result);
       assert.ok(result.stripGround.outputPixels > 0);
       const before = JSON.stringify(vehicle),
-        occurrences = scene.runtime.window.occurrences,
+        occurrences = scene.runtime.route.occurrences,
         view = scene.runtime.readers;
       // Rendering again changes neither the vehicle nor the Route's window and readers.
       scene.render(target, player, camera, [], [], [], result);
       assert.equal(JSON.stringify(vehicle), before);
-      assert.equal(scene.runtime.window.occurrences, occurrences);
+      assert.equal(scene.runtime.route.occurrences, occurrences);
       assert.equal(scene.runtime.readers, view);
       assert.ok([vehicle.x, vehicle.y, vehicle.z, camera.s].every(Number.isFinite));
       assert.ok(

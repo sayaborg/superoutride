@@ -246,7 +246,7 @@ export function createCourseRace(options: {
   // SLOW DOWN for the player, planned with its vehicle's mechanics.
   const slowDown = createSlowDown(
     runtime.readers,
-    runtime.window,
+    runtime.route,
     options.setup.mechanicsOf(playerEntry!.vehicle),
     options.slowDownUtilizations,
   );
@@ -342,7 +342,6 @@ export function createCourseRace(options: {
   // Course limits push every present vehicle back with the same spring-damper.
   const barrierContacts = createBarrierContacts(
     runtime.readers.coordinates,
-    runtime.window,
     runtime.route,
     options.setup.bodyContact,
     contactFaces,
@@ -351,7 +350,7 @@ export function createCourseRace(options: {
   );
   // Standing roadside objects push every present vehicle back as a vehicle would; movable ones are knocked away.
   const roadsideObjects = createRoadsideObjects({
-    route: runtime.window,
+    route: runtime.route,
     coordinates: runtime.readers.coordinates,
     height: runtime.readers.height,
     extent: runtime.readers.extent,
@@ -361,7 +360,7 @@ export function createCourseRace(options: {
   });
   // Crossing cars meet every present vehicle as vehicles meet each other.
   const crossingCars = createCrossingCars({
-    route: runtime.window,
+    route: runtime.route,
     coordinates: runtime.readers.coordinates,
     height: runtime.readers.height,
     extent: runtime.readers.extent,
@@ -371,10 +370,10 @@ export function createCourseRace(options: {
     vehicleOf: options.setup.crossingVehicleOf,
   });
   // Placement and the drivers' lane decisions read the present vehicles.
-  const placement = createVehiclePlacement({ window: runtime.window, laneField, roadsideObjects, bodies });
+  const placement = createVehiclePlacement({ route: runtime.route, laneField, roadsideObjects, bodies });
   const laneDriving = createLaneDriving({
     road: runtime.readers,
-    window: runtime.window,
+    route: runtime.route,
     laneField,
     roadsideObjects,
     bodies,
@@ -460,9 +459,11 @@ export function createCourseRace(options: {
       const s = playerS + appears.offset;
       const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
       const { lane } = place;
-      if (s < place.opening || !laneField.roomy(s, lane)) continue;
+      if (s < place.opening) continue;
+      // While it waits its lane goes on with the player, as every driver's does.
+      laneField.carry(lane, s);
+      if (!laneField.roomy(s, lane)) continue;
       const own: LaneIntent = { ...lane };
-      laneField.carry(own, s);
       const { driving, keeps } = driveFrom(c, s, own);
       const l = driving.target(s);
       if (placement.occupied(c.actor.model, s, l)) continue;
@@ -529,7 +530,7 @@ export function createCourseRace(options: {
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its picture.
   const partingAhead = (s: number, lookahead: number) => {
     const here = runtime.route.at(s);
-    const next = here && runtime.route.occurrences[here.ordinal + 1];
+    const next = here && runtime.route.numbered(here.ordinal + 1);
     if (!next || next.start > s + lookahead) return null;
     const { parting, picture: leaving } = courseForkAt(course, next.section) ?? {};
     if (!parting || !leaving) return null;
@@ -728,7 +729,7 @@ export function createCourseRace(options: {
       s,
       driving.driver,
       driving.target,
-      runtime.window,
+      runtime.route,
       null,
       driving.offset !== null,
       workspace,
@@ -867,11 +868,11 @@ export function createCourseRace(options: {
   const observations = () => {
     visible.length = 0;
     for (let i = 0; i < rivals.length; i += 1)
-      if (rivals[i]!.present && runtime.window.at(rivals[i]!.actor.vehicle.course.s))
+      if (rivals[i]!.present && runtime.route.at(rivals[i]!.actor.vehicle.course.s))
         visible.push(rivalObservations[i]!);
     visibleTraffic.length = 0;
     for (const vehicle of traffic)
-      if (runtime.window.at(vehicle.vehicle.course.s)) visibleTraffic.push(vehicle.observation);
+      if (runtime.route.at(vehicle.vehicle.course.s)) visibleTraffic.push(vehicle.observation);
     crossingCars.observe();
   };
   const observed: {
@@ -955,7 +956,7 @@ export function createCourseRace(options: {
   const playerInputOf = (input: DrivingInput | null, running: boolean): DrivingInput => {
     if (running) return input ?? laneDriving.drive(player.body);
     if (outcome.status === 'GAME_OVER') return { ...(input ?? laneDriving.drive(player.body)), throttle: false };
-    return laneDriving.drive(player.body, drivingDomainBefore(runtime.window, stopS, takeoverDomain));
+    return laneDriving.drive(player.body, drivingDomainBefore(runtime.route, stopS, takeoverDomain));
   };
   /**
    * Moves the present field one step: the player by `input` (held as in READY when `held`), each rival by its driver,

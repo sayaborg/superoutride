@@ -33,7 +33,7 @@ test('outside projection follows previous chainage across clamped and tangent-ra
   const course = await load('super-hang-on-africa');
   // The linear chain loaded through its terminal Section.
   const chain = createCourseRoute(course.sections[0]);
-  chain.extendThrough(Infinity);
+  chain.hold(0, Infinity);
   const { route } = chain;
   const readers = createCourseRouteReaders(route);
   const workspace = createPlanProjectionWorkspace();
@@ -87,7 +87,7 @@ test('Run accepts a short terminal runout, including solo play; a loop is not a 
   assert.doesNotThrow(() => resolveRunSetup(alone(short), 0, vehicle));
   const ringCourse = await load('tsukuba');
   const ring = createCourseRoute(ringCourse.sections[0]);
-  ring.extendThrough(ring.route.end + 1);
+  ring.hold(0, ring.route.end + 1);
   assert.equal(ring.route.terminal, null);
   assert.doesNotThrow(() => resolveRunSetup(alone(ringCourse), 0, vehicle));
 });

@@ -18,9 +18,9 @@ import { createRouteCrossSections } from './route-cross-sections.js';
 export function layCourseRun(course: CompiledCourse, laps: number) {
   const lines = createRouteCrossSections(course, laps);
   const race = Object.freeze(Array.from({ length: lines.count }, (_, i) => lines.line(i)!));
-  const builder = createCourseRoute(course.sections[0], course.gates.start);
-  builder.extendThrough(race.find((line) => line.finish)?.s ?? Infinity);
-  return Object.freeze({ route: builder.route, lines, race });
+  const { route, hold } = createCourseRoute(course.sections[0], course.gates.start);
+  hold(route.origin, race.find((line) => line.finish)?.s ?? Infinity);
+  return Object.freeze({ route, lines, race });
 }
 
 /** A fork: a parting at the start of its Section whose road not taken has a picture there. */

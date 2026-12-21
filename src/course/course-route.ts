@@ -29,36 +29,32 @@ export interface RouteOccurrence {
 }
 
 /**
- * Read-only occurrence sequence shared by the Route and its resident window. An exact seam station
- * belongs to the successor when it exists; the tail answers for its end until a successor is appended.
+ * The Route, read-only: the road as every vehicle and view shares it, of which the occurrences of one stretch are held,
+ * the stretch about the vehicles that its owner moves on. The occurrence list keeps its identity until the stretch
+ * holds others, and an occurrence keeps its own while it is held. An exact seam station belongs to the successor when
+ * that is held; the last held answers for its end until then.
  */
-export interface RouteView {
+export interface CourseRoute {
+  /** The station the road begins at: 0, or where a circuit's start lies before its line, its Section's before 0. */
+  readonly origin: number;
   readonly occurrences: readonly RouteOccurrence[];
+  /** Where the held stretch begins and ends. */
   readonly start: number;
   readonly end: number;
-  /** Null while the tail has a successor. */
+  /** The road's end where the stretch holds it, a linear course's; else null. */
   readonly terminal: number | null;
-  /** Outside [start, end] returns null. */
+  /** The held occurrence at a station; null outside [start, end]. */
   at(s: number): RouteOccurrence | null;
+  /** The held occurrence of that number; null when it is not held. */
+  numbered(ordinal: number): RouteOccurrence | null;
 }
 
-/**
- * The append-only Route: from the entry at 0, or on a circuit starting before its line from the Section returning to
- * the entry, at negative stations before it; it never discards an occurrence.
- */
-export type CourseRoute = RouteView;
-
-/** The Route's only writer: its owner extends it. */
-export interface CourseRouteBuilder {
+/** The Route's only writer: its owner says which stretch it holds. */
+export interface CourseRouteOwner {
   readonly route: CourseRoute;
-  /** Append the tail Section's successor, through its exit; false at a linear course's end. */
-  extend(): boolean;
-  /** Extend until the requested station is present or the Route ends. */
-  extendThrough(s: number): void;
+  /** Hold the occurrences from the one at station `from` through station `to`, as far as the road goes. */
+  hold(from: number, to: number): void;
 }
-
-/** A contiguous suffix of the Route that is resident for physical and rendering readers. */
-export type RouteWindow = RouteView;
 
 /** The road's turn over `section` from its start to its station `s`: its plan's curvature summed, not wrapped. */
 export function sectionTurn(section: CompiledSection, s: number): number {
@@ -80,11 +76,6 @@ function occurrenceAt(occurrences: readonly RouteOccurrence[], s: number): Route
     else hi = mid;
   }
   return occurrences[lo - 1]!;
-}
-
-function terminalOf(occurrences: readonly RouteOccurrence[]): number | null {
-  const tail = occurrences.at(-1)!;
-  return tail.section.exit === null ? tail.end : null;
 }
 
 /** Where a Section begins on the entry's own lap. */
@@ -169,39 +160,51 @@ export function layCourseLap(entry: CompiledSection) {
 }
 
 /**
- * Assemble the Route from a course's first Section `entry`. Where the start's Section `start` is not the entry (a
- * circuit's last), the Route begins with it on the lap before, its stations negative; the entry stays at 0 in the
- * world's frame.
+ * The Route of a course from its first Section `entry`. Where the start's Section `start` is not the entry (a circuit's
+ * last), the road begins with it on the lap before, its stations negative; the entry stays at 0 in the world's frame.
+ * It holds the road from its beginning through the entry until its owner says otherwise.
  */
-export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteBuilder {
+export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteOwner {
   const lap = layCourseLap(entry);
-  let occurrences: readonly RouteOccurrence[] = Object.freeze(
-    (start === entry ? [0] : [-1, 0]).map((ordinal) => lap.occurrence(ordinal)),
-  );
-  const extend = (): boolean => {
-    const ordinal = occurrences.at(-1)!.ordinal + 1;
-    if (!lap.has(ordinal)) return false;
-    occurrences = Object.freeze([...occurrences, lap.occurrence(ordinal)]);
-    return true;
+  const beginning = start === entry ? 0 : -1;
+  let occurrences: readonly RouteOccurrence[] = [];
+  const numbered = (ordinal: number) => occurrences[ordinal - (occurrences[0]?.ordinal ?? 0)] ?? null;
+  const holdNumbers = (first: number, last: number) => {
+    if (occurrences[0]?.ordinal === first && occurrences.at(-1)!.ordinal === last) return;
+    occurrences = Object.freeze(
+      Array.from({ length: last - first + 1 }, (_, i) => numbered(first + i) ?? lap.occurrence(first + i)),
+    );
   };
+  holdNumbers(beginning, 0);
   const route: CourseRoute = Object.freeze({
+    origin: occurrences[0]!.start,
     get occurrences() {
       return occurrences;
     },
-    start: occurrences[0]!.start,
+    get start() {
+      return occurrences[0]!.start;
+    },
     get end() {
       return occurrences.at(-1)!.end;
     },
     get terminal() {
-      return terminalOf(occurrences);
+      const last = occurrences.at(-1)!;
+      return last.section.exit === null ? last.end : null;
     },
     at: (s: number) => occurrenceAt(occurrences, s),
+    numbered,
   });
   return Object.freeze({
     route,
-    extend,
-    extendThrough(s: number) {
-      while (occurrences.at(-1)!.end < s && extend());
+    hold(from: number, to: number) {
+      let first = occurrences[0]!.ordinal,
+        last = occurrences.at(-1)!.ordinal;
+      while (first > beginning && lap.startOf(first) > from) first--;
+      while (lap.has(first + 1) && lap.startOf(first + 1) <= from) first++;
+      while (last > first && lap.startOf(last) >= to) last--;
+      last = Math.max(first, last);
+      while (lap.has(last + 1) && lap.startOf(last + 1) < to) last++;
+      holdNumbers(first, last);
     },
   });
 }
@@ -215,48 +218,6 @@ export function courseMapRoute(course: Pick<CompiledCourse, 'sections'>): readon
   return lap.sections.map((_, index) => lap.occurrence(index));
 }
 
-/**
- * The resident window over a Route: always its suffix from the first retained occurrence. Only the
- * owner advances it; its occurrence list keeps its identity until the retained sequence changes.
- */
-export function createRouteWindow(route: CourseRoute) {
-  let first = 0;
-  let source = route.occurrences;
-  let occurrences = source;
-  const current = () => {
-    if (source !== route.occurrences || occurrences[0] !== source[first]) {
-      source = route.occurrences;
-      occurrences = first === 0 ? source : Object.freeze(source.slice(first));
-    }
-    return occurrences;
-  };
-  const window: RouteWindow = Object.freeze({
-    get occurrences() {
-      return current();
-    },
-    get start() {
-      return current()[0]!.start;
-    },
-    get end() {
-      return current().at(-1)!.end;
-    },
-    get terminal() {
-      return terminalOf(current());
-    },
-    at: (s: number) => occurrenceAt(current(), s),
-  });
-  return Object.freeze({
-    window,
-    /** Keep the resident occurrence containing this station and every successor. */
-    retainFrom(s: number) {
-      const occurrence = window.at(s);
-      if (!occurrence) return;
-      const index = route.occurrences.indexOf(occurrence);
-      if (index > first) first = index;
-    },
-  });
-}
-
 /** The single route-to-Section conversion used by all route readers. */
 export function routeSectionS(occurrence: RouteOccurrence, s: number): number {
   return s - occurrence.start;
@@ -267,6 +228,6 @@ export function routeS(occurrence: RouteOccurrence, nativeS: number): number {
   return nativeS === occurrence.section.coordinates.domain.end ? occurrence.end : occurrence.start + nativeS;
 }
 
-/** A grid slot's route station: a grid stands in the start's Section, the Route's first occurrence. */
-export const gridRouteS = (route: CourseRoute, slot: { readonly at: { readonly s: number } }) =>
-  routeS(route.occurrences[0]!, slot.at.s);
+/** A grid slot's route station: a grid stands in the start's Section, which the road begins with. */
+export const gridRouteS = (route: Pick<CourseRoute, 'origin'>, slot: { readonly at: { readonly s: number } }) =>
+  route.origin + slot.at.s;

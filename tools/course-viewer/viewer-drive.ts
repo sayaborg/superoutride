@@ -59,15 +59,13 @@ const lanesOf = (section: CompiledSection): CompiledLane[] =>
  * and whether or not a lap closes.
  */
 export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurrence[]) {
-  // The Route, extended as the car goes (lap after lap on a circuit).
-  const builder = createCourseRoute(course.sections[0]);
-  const { route } = builder;
-  const extend = (s: number) => builder.extendThrough(s);
+  // The Route, held where it is asked for: lap after lap on a circuit.
+  const { route, hold } = createCourseRoute(course.sections[0]);
   const laneField = createCourseLaneField(route);
   const sample = createPlanCoordinateSample();
-  // The occurrence at route station s, and its native station.
-  const place = (s: number) => {
-    extend(s);
+  // The occurrence at route station s, and its native station, the Route held from there through `to`.
+  const place = (s: number, to = s) => {
+    hold(s, to);
     const occurrence = route.at(Math.min(route.end, Math.max(0, s)))!;
     return { occurrence, at: Math.min(occurrence.end - occurrence.start, Math.max(0, routeSectionS(occurrence, s))) };
   };
@@ -76,11 +74,6 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     laneField.targetL(s, car.intent) + (car.blend ? pathOffsetAt(car.blend, s) : 0);
 
   return Object.freeze({
-    /** Where the Route ends (a circuit's never), once extended through `s`. */
-    end(s: number): number | null {
-      extend(s);
-      return route.terminal;
-    },
     /** The lanes at route station s: each its index, its centre's native lateral and its width. */
     lanesAt(s: number) {
       const { occurrence, at } = place(s);
@@ -99,7 +92,6 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     },
     /** A car at route station s in lane `lane` (an index of `lanesAt(s)`). */
     car(s: number, lane: number): Car {
-      extend(s);
       return { s, intent: laneIntent(CAR_WIDTH, lane, s), blend: null };
     },
     /**
@@ -109,7 +101,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     advance(car: Car, distance: number, speed: number): boolean {
       const length = Math.max(CONDUCT.blendLeast, speed * CONDUCT.blendSeconds);
       const next = car.s + distance;
-      extend(next + length);
+      hold(car.s, next + length);
       const terminal = route.terminal;
       car.s = terminal === null ? next : Math.min(next, terminal);
       laneField.carry(car.intent, car.s);
@@ -126,7 +118,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     },
     /** Where the car stands now. */
     pose(car: Car): CarPose {
-      const { occurrence: driven, at } = place(car.s);
+      const { occurrence: driven, at } = place(car.s, car.s + HEADING_STEP);
       const section = driven.section;
       const occurrence = drawn.find((o) => o.section === section) ?? driven;
       const l = lateral(car, car.s) + driven.lateralOrigin;

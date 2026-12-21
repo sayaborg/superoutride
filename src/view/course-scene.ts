@@ -48,7 +48,7 @@ export function createCourseScene(
   coursePictures: CoursePictureDrawing = 'BOARD',
 ) {
   const runtime = createCourseWorld(section, gates, vehicles, loadingWindow(looksBack));
-  const rendering = createCourseRouteVisualReaders(runtime.window);
+  const rendering = createCourseRouteVisualReaders(runtime.route);
   rendering.read();
   const renderWorkspace = createRenderWorkspace();
   const worldSprites: CourseSprite[] = [];
@@ -60,7 +60,6 @@ export function createCourseScene(
     playerShadow = { s: 0, l: 0, raise: 0 },
     baseSample = createPlanCoordinateSample();
   let lastRenderData: ReturnType<typeof rendering.read> | null = null;
-  let lastSelection: typeof runtime.route.occurrences | null = null;
   let staticSpriteCount = 0;
   // The course as a camera reads it, forward and the other way (made when first wanted), for the latest render data,
   // with the terrain's parameters on each ruler; and the static pictures read the other way.
@@ -92,7 +91,7 @@ export function createCourseScene(
         {
           coordinates,
           height,
-          extent: runtime.window,
+          extent: runtime.route,
           ground: renderData.ground,
           windows: renderData.windows,
           skyAt: renderData.skyAt,
@@ -153,9 +152,7 @@ export function createCourseScene(
     ): ShownPicture | null {
       const readers = runtime.readers;
       const renderData = rendering.read();
-      // Route occurrences change exactly when a successor is selected or appended.
-      const selection = runtime.route.occurrences;
-      if (lastRenderData !== renderData || lastSelection !== selection) {
+      if (lastRenderData !== renderData) {
         worldSprites.length = 0;
         for (const sprite of renderData.worldSprites) worldSprites.push(sprite);
         staticSpriteCount = worldSprites.length;
@@ -166,7 +163,6 @@ export function createCourseScene(
         }));
         reversedStatic = null;
         lastRenderData = renderData;
-        lastSelection = selection;
       }
       worldSprites.length = staticSpriteCount;
       // A knocked object's picture: its placement among its Section's sprites.
@@ -195,12 +191,12 @@ export function createCourseScene(
         };
         if (k.state === 'airborne') {
           // A walking point walking back is drawn mirrored.
-          if (runtime.window.at(k.s)) show(k.s, k.l, k.mirrored);
+          if (runtime.route.at(k.s)) show(k.s, k.l, k.mirrored);
           continue;
         }
         // A landed object lies at its place in every resident occurrence of its Section.
-        for (const occurrence of runtime.window.occurrences)
-          if (occurrence.section === k.at!.section && runtime.window.at(occurrence.start + k.at!.s) === occurrence)
+        for (const occurrence of runtime.route.occurrences)
+          if (occurrence.section === k.at!.section && runtime.route.at(occurrence.start + k.at!.s) === occurrence)
             show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, false);
       }
       for (const sprite of pictures) worldSprites.push(sprite);

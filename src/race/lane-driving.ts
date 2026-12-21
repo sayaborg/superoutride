@@ -41,7 +41,7 @@ import { presentTarget, type PresentVehicle } from './present-vehicle.js';
  */
 export function createLaneDriving(options: {
   readonly road: DriverRoad;
-  readonly window: DrivingDomain;
+  readonly route: DrivingDomain;
   readonly laneField: ReturnType<typeof createCourseLaneField>;
   readonly roadsideObjects: ReturnType<typeof createRoadsideObjects>;
   readonly bodies: readonly PresentVehicle[];
@@ -52,9 +52,9 @@ export function createLaneDriving(options: {
   /** Metres: how far beyond the foremost present vehicle drivers see standing objects, the farthest any driver plans. */
   readonly sightAhead: number;
 }) {
-  const { road, window, laneField, roadsideObjects, bodies, lapLength, takeLine, sightAhead } = options;
+  const { road, route, laneField, roadsideObjects, bodies, lapLength, takeLine, sightAhead } = options;
   // Drivers follow and change lanes over the race's sightings of the present vehicles.
-  const following = createLaneFollowing(laneField, window);
+  const following = createLaneFollowing(laneField, route);
   const sightings: VehicleSighting[] = [];
   // Reused records for the standing objects drivers see, the fixed ones: the object's footprint, at rest in line with
   // the road, heading for its own lateral. A driver does not see a movable object: it drives through it, and the
@@ -250,7 +250,7 @@ export function createLaneDriving(options: {
      * and speed keep their values from the step's start. A driver of the racing line instead drives its line with its
      * path offset.
      */
-    drive(driven: PresentVehicle, domain: DrivingDomain = window): DrivingInput {
+    drive(driven: PresentVehicle, domain: DrivingDomain = route): DrivingInput {
       const driving = driven.driving!;
       const { intent, driver } = driving;
       const s = driven.vehicle.course.s;
@@ -323,7 +323,7 @@ export function createLaneDriving(options: {
       observe(s);
       const lane = (station: number) => laneField.targetL(station, intent);
       const laneEnd = laneField.laneEnd(s, s + driver.terms.lookahead, intent)?.s ?? null;
-      const domain = laneEnd === null ? window : drivingDomainBefore(window, laneEnd, appearanceDomain);
+      const domain = laneEnd === null ? route : drivingDomainBefore(route, laneEnd, appearanceDomain);
       Object.assign(appearing, {
         s,
         l: lane(s),

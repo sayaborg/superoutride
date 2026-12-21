@@ -13,6 +13,7 @@ import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
+import { courseMapRoute } from '../../src/course/course-route.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -30,9 +31,9 @@ const series = await loadSeriesCatalog(
 );
 const RX_7 = 'RX_7_TURBO_II_1987';
 
-/** RENDEZVOUS's SPORTS CARS on TOP SPEED `road` REJOINED without traffic, seed `seed`, started. */
-async function raceOf(road, seed) {
-  const course = await loadDeliveredCourse(content, `top-speed-${road}-rejoined`, materials);
+/** RENDEZVOUS's SPORTS CARS on TOP SPEED `word` REJOINED without traffic, seed `seed`, started. */
+async function raceOf(word, seed) {
+  const course = await loadDeliveredCourse(content, `top-speed-${word}-rejoined`, materials);
   const runClass = withOffer(series.seriesClass('rendezvous', 'top-speed'), course.id, () => ({ traffic: null }));
   const planned = plan(runClass, course, definitions.vehicles, RX_7);
   const setup = (await prepareRun(content, catalog, planned)).resolve(seed);
@@ -40,24 +41,23 @@ async function raceOf(road, seed) {
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   const lanes = createCourseLaneField(scene.runtime.route, setup.racingLines);
-  return { race, scene, lanes, course, route: scene.runtime.route, entries: planned.entries.slice(1) };
+  // The whole road, of which the race holds the part about its vehicles.
+  return { race, scene, lanes, course, road: courseMapRoute(course), entries: planned.entries.slice(1) };
 }
 
 /**
  * Each rival's events, from GO until every one of the last stretches has finished, and where each one coming in first
  * stood: the player at 60 m/s on the racing line through the GOAL.
  */
-async function runOf(road, seed) {
-  const { race, scene, lanes, course, route, entries } = await raceOf(road, seed);
+async function runOf(word, seed) {
+  const { race, scene, lanes, course, road, entries } = await raceOf(word, seed);
   const events = race.rivals.map(() => []);
   const comings = new Map();
   const last = race.rivals.filter((_, i) => entries[i].stages.fork === null);
-  // The GOAL's station, once the Route is laid as far.
-  const finish = () =>
-    route.occurrences.flatMap((o) => {
-      const interval = course.gates.intervals.find((x) => x.section === o.section);
-      return interval.finish ? [o.start + interval.finish.at.s] : [];
-    })[0] ?? Infinity;
+  const [finish] = road.flatMap((o) => {
+    const interval = course.gates.intervals.find((x) => x.section === o.section);
+    return interval.finish ? [o.start + interval.finish.at.s] : [];
+  });
   // The race ends at the player's GOAL; the field drives on, and each of the last stretches reaches the GOAL's line
   // while it takes part.
   const reached = new Set();
@@ -65,7 +65,7 @@ async function runOf(road, seed) {
   let s = null;
   for (let tick = 0; tick < 1500 / SIM_DT && (race.outcome.status !== 'GOAL' || !through()); tick++) {
     // On past the GOAL too, as far as the road goes, so that no one behind it is held up.
-    if (race.outcome.status === 'RUNNING' || (s !== null && s + 60 * SIM_DT < route.occurrences.at(-1).end - 20)) {
+    if (race.outcome.status === 'RUNNING' || (s !== null && s + 60 * SIM_DT < road.at(-1).end - 20)) {
       s = (s ?? race.player.actor.vehicle.course.s) + 60 * SIM_DT;
       const { body } = race.player;
       placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
@@ -78,7 +78,7 @@ async function runOf(road, seed) {
       body.previous.l = body.vehicle.course.l;
     }
     race.advance(null);
-    for (const r of last) if (r.present && r.actor.vehicle.course.s > finish()) reached.add(r);
+    for (const r of last) if (r.present && r.actor.vehicle.course.s > finish) reached.add(r);
     for (const event of race.presenceEvents) {
       const i = race.rivals.findIndex((r) => r.id === event.competitorId);
       events[i].push(event.kind === 'join' ? ['join', race.stage] : ['fork', event.leaves]);
@@ -87,26 +87,26 @@ async function runOf(road, seed) {
     }
   }
   assert.equal(race.outcome.status, 'GOAL');
-  return { race, events, comings, course, route, entries, last, through };
+  return { race, events, comings, course, road, entries, last, through };
 }
 
 const RIVALS = ['CORVETTE_C3_1970', 'CORVETTE_C4_1984', 'PONTIAC_FIREBIRD_TRANS_AM_1979'];
 
 // One rule (K, 2026-12-21: at a fork always goodbye, at a merge always hello): the rivals drive the other three courses,
 // each its own road, coming in where its road joins the player's and leaving where they part.
-for (const road of ['a', 'b', 'c', 'd'])
+for (const word of ['a', 'b', 'c', 'd'])
   for (const seed of [0, 1, 2])
-    test(`SPORTS CARS on ${road.toUpperCase()} REJOINED, seed ${seed}: every fork parts someone, every merge brings someone, all four reach the GOAL`, async () => {
-      const { race, events, comings, course, route, entries, last, through } = await runOf(road, seed);
-      const words = ['a', 'b', 'c', 'd'].filter((w) => w !== road).map((w) => `top-speed-${w}-rejoined`);
+    test(`SPORTS CARS on ${word.toUpperCase()} REJOINED, seed ${seed}: every fork parts someone, every merge brings someone, all four reach the GOAL`, async () => {
+      const { race, events, comings, course, road, entries, last, through } = await runOf(word, seed);
+      const words = ['a', 'b', 'c', 'd'].filter((w) => w !== word).map((w) => `top-speed-${w}-rejoined`);
       // Where the player's road parts and joins, by route station, and the stage each lies in.
-      const gates = route.occurrences.flatMap((o) => {
+      const gates = road.flatMap((o) => {
         const i = course.gates.intervals.find((x) => x.section === o.section);
         return [...i.checkpoints, ...(i.finish ? [i.finish] : [])].map((g) => o.start + g.at.s);
       });
       const stageAt = (s) => gates.filter((g) => g <= s).length + 1;
       const along = (kind) =>
-        route.occurrences.flatMap((o) => {
+        road.flatMap((o) => {
           const interval = course.gates.intervals.find((x) => x.section === o.section);
           return interval[kind].map((g) => ({ g, section: o.section.id, s: o.start + g.at.s }));
         });
@@ -150,7 +150,7 @@ for (const road of ['a', 'b', 'c', 'd'])
       assert.ok(through(), 'Not every rival reached the GOAL');
       // Each comes in on its lane of the road, where that lane first holds it, its offset ahead of the player.
       for (const [i, at] of comings) {
-        const o = route.at(at.s);
+        const o = road.findLast((x) => x.start <= at.s);
         const lane = o.section.lanes.elements.find(
           (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
         ).lane;

@@ -29,12 +29,8 @@ test('the sky moves only as the camera turns: across the yaw wrap, Section borde
   for (const id of ids) {
     const course = await loadDeliveredCourse(content, id, materials);
     const builder = createCourseRoute(course.sections[0]);
-    for (let laps = 0; ;) {
-      const link = builder.route.occurrences.at(-1).section.exit;
-      if (!link) break;
-      if (link.to.section === course.sections[0] && ++laps >= (course.type === 'CIRCUIT' ? LAPS : 1)) break;
-      builder.extend();
-    }
+    const lap = course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0);
+    builder.hold(0, course.type === 'CIRCUIT' ? LAPS * lap : Infinity);
     const route = builder.route;
     const coordinates = createCourseRouteReaders(route).coordinates;
     const visual = createCourseRouteVisualReaders(route).read();

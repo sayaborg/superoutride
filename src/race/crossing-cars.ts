@@ -1,4 +1,4 @@
-import { routeS, type RouteOccurrence, type RouteView } from '../course/course-route.js';
+import { routeS, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CourseCrossing } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
@@ -83,7 +83,7 @@ const DRIVING: ContactResponseObservation = Object.freeze({
  * occurrence has left the resident window is gone. `log` receives each contact that begins, as a vehicle's.
  */
 export function createCrossingCars(options: {
-  readonly route: Pick<RouteView, 'occurrences'>;
+  readonly route: Pick<CourseRoute, 'occurrences'>;
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly extent: { readonly start: number; readonly end: number };

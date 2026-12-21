@@ -8,7 +8,7 @@ import { compileCourseImages } from '../../tools/authoring/compile-course-images
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
-import { createCourseRoute, createRouteWindow } from '../../src/course/course-route.js';
+import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createCourseRouteVisualReaders } from '../../src/view/course-route-visual-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
@@ -74,8 +74,8 @@ async function changingCourse() {
   const compiled = await compileChanging();
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics ?? compiled.error ?? Object.keys(compiled)));
   const builder = createCourseRoute(compiled.value.sections[0]);
-  for (let i = 0; i < 8 && builder.extend(); i++);
-  return builder.route;
+  builder.hold(0, Infinity);
+  return builder;
 }
 
 /** The lines in the order the new sky takes them: their numbers' 8 bits reversed, those below 240. */
@@ -84,7 +84,7 @@ const order = Array.from({ length: 256 }, (_, n) =>
 ).filter((line) => line < 240);
 
 test('a change of sky takes round(240p) lines, spread by their bits reversed, in exact proportion to the road', async () => {
-  const route = await changingCourse();
+  const { route } = await changingCourse();
   const visual = createCourseRouteVisualReaders(route).read();
   const knot = route.occurrences
     .flatMap((o) => o.section.appearance.environments.map((e) => ({ o, e })))
@@ -116,8 +116,9 @@ test('a change of sky takes round(240p) lines, spread by their bits reversed, in
 });
 
 test("within a change both skies move only as the camera turns, and the change outlives its knot's occurrence", async () => {
-  const route = await changingCourse();
-  const visual = createCourseRouteVisualReaders(route).read();
+  const { route, hold } = await changingCourse();
+  const readers = createCourseRouteVisualReaders(route);
+  const visual = readers.read();
   const coordinates = createCourseRouteReaders(route).coordinates;
   const sample = createPlanCoordinateSample();
   const camera = { focalLength: CAMERA_DEFINITION.focalLength };
@@ -142,14 +143,11 @@ test("within a change both skies move only as the camera turns, and the change o
     }
     previous = next;
   }
-  // A window that has dropped the knot's occurrence shows the same sky as the whole Route, as a still frame would.
-  const resident = createRouteWindow(route);
-  const windowed = createCourseRouteVisualReaders(resident.window);
-  windowed.read();
-  resident.retainFrom(knot + 800);
-  assert.notEqual(resident.window.occurrences[0], fork);
+  // A Route that has let the knot's occurrence go shows the same sky as it did whole, as a still frame would.
+  hold(knot + 800, Infinity);
+  assert.notEqual(route.occurrences[0], fork);
   for (const along of [800, 900, 999]) {
-    const a = windowed.read().skyAt(knot + along),
+    const a = readers.read().skyAt(knot + along),
       b = visual.skyAt(knot + along);
     assert.equal(a.p, b.p);
     assert.equal(a.from.image, b.from.image);
@@ -158,7 +156,7 @@ test("within a change both skies move only as the camera turns, and the change o
 });
 
 test("a color pair mixes in linear light by the change's share at each row's station", async () => {
-  const route = await changingCourse();
+  const { route } = await changingCourse();
   const visual = createCourseRouteVisualReaders(route).read();
   const fork = route.occurrences.find((o) => o.section.id === 'coconut-beach-left');
   const knot = fork.start + fork.section.appearance.environments.find((e) => e.transition === LENGTH).at.s;

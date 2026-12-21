@@ -131,7 +131,7 @@ export function createTrafficField(options: {
   readonly seed: number;
   readonly runtime: {
     readonly readers: VehicleWorld & { readonly coordinates: PlanCoordinateReader };
-    readonly window: {
+    readonly route: {
       readonly start: number;
       readonly end: number;
       readonly terminal: number | null;
@@ -173,7 +173,7 @@ export function createTrafficField(options: {
   // present vehicle (one appearing before it in the same update included), or a vehicle behind whose driver does not
   // pass could not stop for it.
   const appear = ({ slot, s }: TrafficVisit) => {
-    if (!runtime.window.at(s)) return;
+    if (!runtime.route.at(s)) return;
     const { group, position } = slot;
     const { traffic, seed } = group;
     const candidate = weightedCandidate(traffic.candidates, trafficDraw(seed, 'vehicle', position, group.totalWeight));

@@ -1,29 +1,25 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
-import { createCourseRoute, createRouteWindow } from '../course/course-route.js';
+import { createCourseRoute } from '../course/course-route.js';
 import { createCourseRouteReaders } from '../course/course-route-readers.js';
 import type { LoadingCoverage } from './loading-coverage.js';
 
 /**
- * The shared Route's owner and the resident window's only owner: it extends the append-only Route,
- * advances the window over it and builds the physical readers on the window. Consumers read the
- * Route or the window.
+ * The shared Route's one owner, with the physical readers on it: it holds the road about the vehicles
+ * (`LoadingCoverage`), so what a run keeps of its road does not grow with the distance driven.
  */
 export function createRouteRuntime(entry: CompiledSection, start: CompiledSection, coverage: LoadingCoverage) {
-  const builder = createCourseRoute(entry, start);
-  const { route } = builder;
-  const resident = createRouteWindow(route);
-  const { window } = resident;
-  const readers = createCourseRouteReaders(window);
-  const refresh = (minS: number, maxS: number) => {
-    builder.extendThrough(maxS + coverage.forwardMeters);
-    resident.retainFrom(minS - coverage.rearMeters);
-  };
-  refresh(0, 0);
+  const { route, hold } = createCourseRoute(entry, start);
+  let from = -Infinity,
+    to = -Infinity;
   return Object.freeze({
     route,
-    window,
-    readers,
+    readers: createCourseRouteReaders(route),
     coverage,
-    refresh,
+    /** Hold the road for vehicles from station `minS` through `maxS`; neither end of the stretch ever moves back. */
+    refresh(minS: number, maxS: number) {
+      from = Math.max(from, minS - coverage.rearMeters);
+      to = Math.max(to, maxS + coverage.forwardMeters);
+      hold(from, to);
+    },
   });
 }

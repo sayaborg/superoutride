@@ -1,5 +1,5 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
-import type { RouteOccurrence, RouteWindow } from '../course/course-route.js';
+import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
 import { routeS } from '../course/course-route.js';
 import { transformPlanarPoint } from '../core/planar-transform.js';
 import { wrapAngle } from '../core/math.js';
@@ -52,7 +52,7 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
 }
 
 /** Visual content over the same route ruler as the physical readers. Derived lists change with the route. */
-export function createCourseRouteVisualReaders(route: RouteWindow) {
+export function createCourseRouteVisualReaders(route: CourseRoute) {
   const resources = createCourseRenderResources();
   const sections = new Map<CompiledSection, ReturnType<typeof resources.createSectionReaders>>();
   const sectionReaders = (section: CompiledSection) => {
@@ -64,7 +64,7 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
     return readers;
   };
   const readSkies = createRouteSkies();
-  let indexed: RouteWindow['occurrences'] | null = null;
+  let indexed: CourseRoute['occurrences'] | null = null;
   let snapshot: ReturnType<typeof build>;
   function build() {
     const occurrences = route.occurrences;

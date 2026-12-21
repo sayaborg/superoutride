@@ -14,7 +14,7 @@ const course = await loadDeliveredCourse(content, 'chase-hq-2', materials);
 const WIDTH = 1.8;
 
 const builder = createCourseRoute(course.sections[0]);
-builder.extendThrough(Infinity);
+builder.hold(0, Infinity);
 const { route } = builder;
 const field = createCourseLaneField(route);
 
@@ -36,7 +36,7 @@ test('a recovery lane changes only where the nearest lane there ends before the 
     if (!route.occurrences[occurrence.ordinal + 1]) break;
     // The same occurrence on a Route that ends with it: there every lane is a candidate, as before this rule.
     const short = createCourseRoute(course.sections[0]);
-    while (short.route.occurrences.length <= occurrence.ordinal) short.extend();
+    short.hold(0, occurrence.end);
     const before = createCourseLaneField(short.route);
     for (let s = occurrence.start + 1; s < occurrence.end - 0.5; s += 3)
       for (let l = -24; l <= 24; l += 3) {

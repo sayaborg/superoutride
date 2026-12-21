@@ -81,10 +81,10 @@ along that centerline and positive `l` is distance along its right normal. With 
 normal `N(s)` and signed curvature `kappa`, planar coordinates are `C(s) + l*N(s)`; physical
 distance along an offset or sloping path is different.
 
-The shared `CourseRoute` is the selected Route: an append-only sequence of `RouteOccurrence` records that
-never discards one. Its first Section starts at route s=0, lateral origin=0 and an identity world transform; a circuit
-whose start lies in its last Section begins with that Section on the lap before, at negative stations
-(`createCourseRoute`'s `start`).
+The shared `CourseRoute` is the selected Route: a sequence of `RouteOccurrence` records, of which it holds those of one
+stretch, the resident Route, about the vehicles. Its first Section starts at route s=0, lateral origin=0 and an
+identity world transform; a circuit whose start lies in its last Section begins with that Section on the lap before, at
+negative stations (`createCourseRoute`'s `start`).
 
 A course's road is one lap (`layCourseLap`): its Sections in order, each beginning at the previous one's end, its
 lateral origin the sum of the cut offsets, its height origin that of the Links' rises and its world transform the
@@ -93,21 +93,23 @@ Section at that number modulo their count, its values the lap's own moved on by 
 and height origins and headings by a lap's change times the lap, the world transform by a lap's transform repeated so
 many times. Any occurrence is so found from its number alone, with no lap between. A Section's end is the next one's
 start, one number (`routeS`).
-Only the Route's owner appends the next occurrence (`extend`). Consumers receive the read-only Route (`occurrences`, `start`, `end`, `terminal`, `at`).
 
-A seam station belongs to the successor when the successor exists. Until a successor is appended, the tail
-occurrence answers for its end station as an endpoint. When a successor is appended, ownership of the seam station
-passes to it; existing stations and poses do not change.
+Only the Route's owner says which stretch is held (`hold`). Consumers receive the read-only Route: where the road begins
+(`origin`), the stretch held (`occurrences`, `start`, `end`, `at`, `numbered`) and the road's end where the stretch
+holds it (`terminal`).
+
+A seam station belongs to the successor when that is held. Until then the last occurrence held
+answers for its end station as an endpoint. When the successor is held, ownership of the seam station
+passes to it; stations and poses do not change with the stretch.
 `routeSectionS` and `routeS` own the chainage conversion; readers select an occurrence by binary
 search, read the Section, subtract the lateral origin and map X/Z and heading into route world space.
 The preparation layer supplies plan, authoritative height, material,
 Strip, sprites, visual labels and background readers. It indexes visual lists only when route
 occurrences change. All actors, physics, race, rendering and reference driving read these
 single-layer Readers directly and retain their state in route coordinates. The same reader set
-supplies the authoritative coordinates to physics and rendering. These readers read the resident window below,
-not the whole Route.
+supplies the authoritative coordinates to physics and rendering.
 
-Outside the resident window, the Readers use the following values. Here `P`, `T` and `N` are
+Outside the resident Route, the Readers use the following values. Here `P`, `T` and `N` are
 its endpoint position at route l=0, unit tangent and right normal, and `e` is that endpoint's s.
 
 | Reader                 | Outside value                                                                   |
@@ -126,16 +128,15 @@ world-origin placeholder nor a previous-s/l=0 fallback is used. These outside va
 create a supporting surface. Contact and recovery rules are owned by
 [Vehicle physics](vehicle-physics.md#surface-and-contact).
 
-`createRouteRuntime` owns the Route's extension and one resident window, `RouteWindow`, with one reader set on
-it for the entire field. The window is a contiguous suffix of the Route with the same read shape (`occurrences`,
-`start`, `end`, `terminal`, and `at`, which is null outside the window). Only the runtime's `refresh` advances the
-window, dropping occurrences behind it, and extends the Route as the forward coverage requires. No actor creates a
-coordinate wrapper. Physical and rendering
-readers, the driver's live domain and residency decisions (observable rivals) read the window; race facts
-(cross sections, the lane field) and reference tools read the Route. The scene rebuilds its sprite list when the
-window or the Route's occurrences change.
+`createRouteRuntime` owns the Route, with one reader set on it for the entire field: one Route for physics, rendering,
+drivers and race facts alike. Only the runtime's `refresh` moves the resident stretch on, as the loading coverage
+requires, letting go the occurrences behind it; neither of its ends moves back. What a run keeps of its road is thus
+that of its field's spread and the coverage, however many laps it drives. No actor creates a
+coordinate wrapper. The scene rebuilds its sprite list when the Route's occurrences change. A fact that outlives an
+occurrence is kept by what it is a fact of: a knocked object by its Section
+([Roadside objects](content-and-gameplay.md#roadside-objects)), a run's records by its lap.
 
-One loading coverage record (`resolveLoadingCoverage`) derives the window's forward and rear extents once from four
+One loading coverage record (`resolveLoadingCoverage`) derives the stretch's forward and rear extents once from four
 inputs: the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player, in which rivals and
 traffic drive as vehicles; [Traffic](content-and-gameplay.md#traffic)), the driver lookahead, recovery backtrack with
 the projection window and contact reach, and one fixed step at the vehicle speed bound. The live window holds all the
@@ -156,15 +157,15 @@ Contact reach is the ceiling of the largest `hypot(forwardOffset, freeReachDown)
 front/rear contact stations, so pitching or yawing a vehicle cannot enlarge that local reach.
 The step allowance retains the rear footprint until the next refresh. With the current driver and fleet the record is
 4 m per step, 484 m forward (`max(300, 480, 50) + 4`) and 304 m rear (`max(300, 8 + 50 + 2) + 4`), for the player's
-camera and a watched run's alike. `RouteRuntime`'s window and the scenarios' one-step check read it.
-Advancing the window never changes existing stations or vehicle poses. A single-successor circuit repeats its
+camera and a watched run's alike. `RouteRuntime` and the scenarios' one-step check read it.
+Moving the stretch on never changes existing stations or vehicle poses. A single-successor circuit repeats its
 ordered cycle of Sections for successive laps. Derived projection intervals, height knots, Strip
 intervals and sprite lists rebuild only when the occurrence list changes.
 
 `PlanCoordinateReader` is the planar query interface for both a compiled Section and its mapped
 occurrences. `CompiledSection.coordinates` and `VehicleWorld.coordinates` expose this same type:
 
-- `RouteWindow.start/end` are the single resident route extent. The world composition references that
+- `CourseRoute.start/end` are the single resident route extent. The world composition references that
   same object as `extent`; terrain and driver composition receive it explicitly. Route Readers publish
   no duplicate length or station range. A compiled Section retains its native domain.
 - `domain.lateralAt(s,out)` gives the
