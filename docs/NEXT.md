@@ -153,8 +153,7 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 
 K's audit of the whole repository (2026-12-21) is taken up by principles, in parts that run side by side; each part keeps its one line here, what remains of it, and removes it when it ends. The last part removes this section.
 
-- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, a grid
-  slot's point once (C01), a series' picture by its definition alone (C10), the course name's one owner (C11), the
+- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, a series' picture by its definition alone (C10), the course name's one owner (C11), the
   tools' one reading of numeric arguments (C12) and test subjects read from the content (T05).
 
 ## Stage WR — Everything by the one straightened world
