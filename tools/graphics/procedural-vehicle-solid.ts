@@ -227,3 +227,6 @@ export function createProceduralVehicleSolid(spacing = 0.008) {
     },
   });
 }
+
+/** A procedural solid being authored: its surfaces' makers and `finish`, which banks it into a solid. */
+export type ProceduralVehicleSolid = ReturnType<typeof createProceduralVehicleSolid>;

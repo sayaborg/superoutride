@@ -211,7 +211,7 @@ VFR750R, and its CG is 0.414 m, the provisional bike rule of
 ## Reproducible provisional pictures and sound
 
 ```sh
-npm run racing-pictures -- all replace
+for set in yzr500-0w98 mclaren-mp4-4 ferrari-640 lotus-79-special; do npm run pictures -- $set replace; done
 npm run contact-explosion
 npm run measure -- generate
 npm test
@@ -223,10 +223,11 @@ The M23 ARCADE SPEC's set is not among them: it is baked from K's model, which i
 `npm run contact-explosion` makes the explosion's sound alone; its pictures are POLE POSITION II's, which the road data
 tool writes ([Authored contact response](content-and-gameplay.md#authored-contact-response)).
 
-`tools/graphics/racing-vehicle-shapes.ts` is the complete original shape/color input. Its shape fractions, tube radii,
-number glyphs and RGB palette channels are **game design / visual estimates**, not dimensioned historic drawings.
+Each set's recipe, `content/vehicle-picture-sources/<set>.json` of the `formula-car` or `racing-bike` kind
+([Shape solids](image-assets.md#shape-solids)), is the complete shape/color input; `tools/graphics/racing-vehicle-shapes.ts`
+draws it. Its shape fractions, tube radii, number glyphs and RGB palette channels are **game design / visual estimates**, not dimensioned historic drawings.
 The mechanics documents supply the vehicle envelope, axles, tracks and wheel radii; the product camera supplies the
-projection. `tools/build/racing-pictures.ts` uses the existing shared picture baker for **64 yaw directions × 7 banks
+projection. `npm run pictures` uses the existing shared picture baker for **64 yaw directions × 7 banks
 (−60° to +60° in 20° steps) on each bike**, and **64 × 1 on each car**, all **six LODs**. No random numbers or external
 models are used. Every bank and direction is rendered, not mirrored. Number textures are independently oriented on
 each side. Yamaha lower pipes cross beneath the engine and terminate on the right beside the arched right arm.
@@ -236,7 +237,7 @@ color label. These are compatibility entries, **not four historical liveries**. 
 and its off/on colors identical; no racing vehicle acquires road-car brake lamps. Body proportions, driver poses,
 logos and tiny details remain provisional: color bands and race numbers identify the selected cars; sponsor lettering
 is not reproduced. Every shape uses the same ground anchor, lighting, shadow and renderer folding rules as other vehicles.
-Six complete direction/bank sheets per vehicle are written to `dist/racing-pictures/<set>-lod0.png` through `lod5.png`.
+A check sheet of every full-size picture is written to `dist/pictures/<set>.png`.
 
 Each sound has its own engine-sound document, played by the exhaust kernel. The bikes have one cycle per revolution and
 four separate paths, not the four-stroke VFR sound. Yamaha's evenly spaced quarter-cycle events are an approximation

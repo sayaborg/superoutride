@@ -2,14 +2,12 @@ import type { PNG as PngDecoder } from 'pngjs';
 import { admit } from '../../src/core/admission.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { formatSavedJson } from '../../src/content/saved-json.js';
-import { compileVehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
-import { VEHICLE_SPRITE_SET_FORMAT, VEHICLE_SPRITE_SET_VERSION } from '../../src/vehicle/vehicle-sprite-library.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { readGlbModel, type GlbModel } from './glb-model.js';
 import { buildModelVehicleSolid } from './model-vehicle-solid.js';
 import { VEHICLE_PICTURE_SOURCES_DIRECTORY } from './vehicle-picture-recipe.js';
+import { readVehicleMechanics, savedSet } from './vehicle-picture-sources.js';
 import { readVehicleModelRecipe, type ModelPaintRecipe, type VehicleModelRecipe } from './vehicle-model-recipe.js';
 import { drawPaintedSpriteSet } from './vehicle-paint-pictures.js';
 import { drawModelSpriteSet } from './vehicle-role-pictures.js';
@@ -33,16 +31,7 @@ export async function generateModelSpriteSet(
   const digest = await contentDigest(model);
   if (digest !== recipe.model.sha256)
     throw new RangeError(`The model's SHA-256 is ${digest}; the recipe is for ${recipe.model.sha256}`);
-  const mechanicsPath = `vehicles/${recipe.vehicle}.json`;
-  const mechanicsBytes = await store.read(mechanicsPath);
-  const { source } = requireLoaded(
-    compileVehicleMechanicsDocument(
-      JSON.parse(new TextDecoder().decode(mechanicsBytes)),
-      recipe.vehicle,
-      `content/${mechanicsPath}`,
-      await contentDigest(mechanicsBytes),
-    ),
-  );
+  const source = await readVehicleMechanics(store, recipe.vehicle);
   return drawModelSet(recipe, model, source.frontAxle, PNG, set, progress);
 }
 
@@ -65,13 +54,7 @@ export function drawModelSet(
     'paints' in recipe
       ? drawPaintedSet(glb, recipe, frontAxle, done)
       : drawModelSpriteSet(buildModelVehicleSolid(glb, recipe, frontAxle), recipe, CAMERA_DEFINITION, done);
-  return {
-    document,
-    path: `sprites/${set}.json`,
-    bytes: new TextEncoder().encode(
-      formatSavedJson({ format: VEHICLE_SPRITE_SET_FORMAT, version: VEHICLE_SPRITE_SET_VERSION, ...document }),
-    ),
-  };
+  return savedSet(set, document);
 }
 
 /** A model colored by paints in its bank images, from leaning left to leaning right. */
