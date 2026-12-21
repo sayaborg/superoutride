@@ -644,7 +644,8 @@ wins: a button sets when pressed and releases when released; an analog control s
 sets again only when its rescaled value differs from its last publication, and releases at rest. After a
 manager reset or a new connection, each control publishes nothing until it has been seen at rest, as a held
 key is ignored until pressed again. A disconnected gamepad, or one no longer returned by polling, releases
-all its owners. Without the Gamepad API, polling does nothing.
+all its owners. Without the Gamepad API, polling does nothing; one the browser refuses (a permissions policy's
+`SecurityError`) reads no gamepad for the page's life, and the steps and every other input go on.
 
 ## Menu input
 
