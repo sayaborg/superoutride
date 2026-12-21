@@ -1,5 +1,5 @@
 import type { ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { FrictionSynthesis } from './friction-synthesis.js';
 import { TireRollingSynthesis } from './tire-rolling-model.js';
 import type { RollingSettings } from './tire-rolling-acoustics.js';

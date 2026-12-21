@@ -5,7 +5,7 @@ import { resolveMixSettings, type MixSettings } from './sound-graph.js';
 import { resolveRollingSettings, type RollingSettings } from './tire-rolling-acoustics.js';
 import { resolveUnifiedSettings, type UnifiedSettings } from './tire-unified-acoustics.js';
 import { resolveImpactSettings, type ImpactSettings } from './impact-acoustics.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 
 /** The game-wide sound settings: every DEV sound panel's record. */
 export interface AudioSettings {

@@ -2,7 +2,7 @@ import type { ProcessingReport } from './processing-meter.js';
 import { clamp } from '../core/math.js';
 import type { ControlSettings } from './audio-control-policy.js';
 import { follow } from './audio-parameter.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { createEngineVoice } from './engine-voice.js';
 import { engineGain } from './engine-chain.js';
 import { createSoundGraph, isLiveBus, type MixSettings, type SoundBus } from './sound-graph.js';

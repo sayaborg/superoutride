@@ -1,7 +1,7 @@
 import { TIRE_SOUND_INPUT_KEYS, tireSoundParameters } from './tire-sound-transport.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
 import { sameControlSettings, type ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { sameUnifiedSettings, type UnifiedSettings } from './tire-unified-acoustics.js';
 import { sameRollingSettings, type RollingSettings } from './tire-rolling-acoustics.js';
 import { TIRE_COMPONENTS, type TireComponents } from './tire-sound-components.js';

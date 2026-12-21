@@ -1,5 +1,5 @@
 import { sameControlSettings, type ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { TireUnifiedSynthesis } from './tire-unified-model.js';
 import { UNIFIED_SYNTHESIS, sameUnifiedSettings, type UnifiedSettings } from './tire-unified-acoustics.js';
 import { sameRollingSettings, type RollingSettings } from './tire-rolling-acoustics.js';

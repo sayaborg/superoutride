@@ -1,4 +1,4 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 /**
  * Audio control time constants: listening settings with no derivation, chosen by ear on the DEV TIMING panel.
