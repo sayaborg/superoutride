@@ -11,7 +11,7 @@ import { createVehicle, updateVehicle } from '../../src/vehicle/physics/vehicle-
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -22,6 +22,7 @@ import { routeCamera } from '../../src/view/route-camera.js';
 
 const definitionContent = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(definitionContent, await loadEngineSounds(definitionContent));
+const sets = await loadVehicleSpriteSets(definitionContent);
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -30,7 +31,7 @@ for (const { id: stem } of content.manifest.files.filter((file) => file.kind ===
     const course = await loadDeliveredCourse(content, stem, materials);
     const entry = definitions.vehicles[0];
     const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
-    const sprites = createVehicleSprites(entry);
+    const sprites = createVehicleSprites(sets[entry.spriteSet.id], entry.listing.visuals.palette);
     const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
     const steering = driverSteering(definitions.driving.compiledDriving.defaultSteering, model);
     // The player's grid slot, as a product run places it.

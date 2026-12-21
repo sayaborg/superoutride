@@ -1,4 +1,5 @@
 import { createVehicleSprites, type VehicleSpriteStates } from './vehicle-sprites.js';
+import type { VehicleSpriteSetOf } from '../vehicle/vehicle-sprite-set.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import type { ContactResponseObservation } from '../race/contact-response.js';
@@ -27,14 +28,14 @@ export type DrawnVehicle = Pick<
 
 /**
  * Observer-owned sprite assembly over borrowed, camera-independent competitor observations. Each competitor is
- * drawn from its own vehicle's sprite set in its observed color, bound once per vehicle and color on first use, standing
- * at its base point on the scene's route coordinates and seen from the camera's direction of view to it, its shadow
- * on the ground beneath that point. Each keeps its previous frame's yaw
- * image near that image's sector. A stopped competitor is drawn where `shows` its contact response (its explosion's
+ * drawn from its own vehicle's sprite set (`setOf`) in its observed color, bound once per vehicle and color on first use,
+ * standing at its base point on the scene's route coordinates and seen from the camera's direction of view to it, its
+ * shadow on the ground beneath that point. Each keeps its previous frame's yaw image near that image's sector. A stopped competitor is drawn where `shows` its contact response (its explosion's
  * frames that draw it standing).
  */
 export function createRaceSprites(
   vehicles: readonly CompiledVehicleDefinition[],
+  setOf: VehicleSpriteSetOf,
   shows: (response: ContactResponseObservation) => boolean,
 ) {
   const sprites: CourseSprite[] = [];
@@ -45,7 +46,7 @@ export function createRaceSprites(
     if (!states) {
       const vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
       if (!vehicle) throw new Error(`No sprite set for vehicle ${vehicleId}`);
-      bound.set(key, (states = createVehicleSprites(vehicle, color)));
+      bound.set(key, (states = createVehicleSprites(setOf(vehicle.spriteSet.id), color)));
     }
     return states;
   };

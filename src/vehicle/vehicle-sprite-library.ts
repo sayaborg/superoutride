@@ -23,11 +23,6 @@ export const VEHICLE_PICTURE_SIZES = 6;
 /** The most colors a vehicle sprite set declares ([Image assets](../../docs/image-assets.md#vehicle-sprite-sets)). */
 export const MOST_VEHICLE_COLORS = 8;
 
-/** The admitted vehicle sprite sets by name; each set was admitted by its own rules, and none refers to another. */
-export interface SpriteAssets {
-  readonly sets: Readonly<Record<string, VehicleSpriteSet>>;
-}
-
 /** One frame as saved: its extent, its anchor and its rows, top first, one hexadecimal digit (`0`–`f`) per index. */
 interface FrameDocument {
   readonly width: number;

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
-import { compileVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
+import { compileVehicleDefinitions, loadVehicleSpriteSets, spriteFactsOf } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { gearName, retuneVehicleMechanics } from '../../src/vehicle/definition-document.js';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
-const sprites = await loadVehicleSpriteSets(content);
+const sprites = spriteFactsOf(await loadVehicleSpriteSets(content));
 const driving = await content.documents('driving'),
   mechanics = await content.documents('vehicle'),
   listings = await content.documents('vehicle-listing');

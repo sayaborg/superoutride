@@ -110,7 +110,7 @@ export interface CourseFrame {
  * standing at rest at a position, the camera behind it. One renderer draws any number of positions on its one scene.
  */
 export function createCourseFrameRenderer(
-  content: Pick<CompiledContent, 'definitions'>,
+  content: Pick<CompiledContent, 'definitions' | 'sprites'>,
   course: CompiledCourse,
   section: CompiledSection,
   { vehicle: vehicleId }: { readonly vehicle?: string } = {},
@@ -120,7 +120,7 @@ export function createCourseFrameRenderer(
     ? definitions.vehicles.find((e) => e.compiledVehicle.id === vehicleId)
     : definitions.vehicles[0];
   if (!entry) throw new RangeError('Unknown vehicle');
-  const sprites = createVehicleSprites(entry);
+  const sprites = createVehicleSprites(content.sprites.sets[entry.spriteSet.id]!, entry.listing.visuals.palette);
   const scene = createCourseScene(section, course.gates, definitions.vehicles);
   return {
     render(s: number, l: number): CourseFrame {

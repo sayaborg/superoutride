@@ -1,10 +1,6 @@
 import { admit, admitInSlices, requireAdmission, type AdmissionResult } from '../core/admission.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
-import {
-  readVehicleSpriteSetDocument,
-  vehicleSpriteSetDocumentSteps,
-  type SpriteAssets,
-} from '../vehicle/vehicle-sprite-library.js';
+import { readVehicleSpriteSetDocument, vehicleSpriteSetDocumentSteps } from '../vehicle/vehicle-sprite-library.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 import {
   compileDrivingDocument,
@@ -15,7 +11,7 @@ import {
 } from '../vehicle/definition-document.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { requireLoaded } from './content-load-error.js';
-import type { VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
+import { spriteSetFacts, type VehicleSpriteFacts, type VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
 import { admitSingleDocument, type DocumentSource } from './document-catalog.js';
 import type { EngineSoundCatalog } from './engine-sound-catalog.js';
 
@@ -23,12 +19,15 @@ import type { EngineSoundCatalog } from './engine-sound-catalog.js';
  * The vehicle sprite sets, one delivered file each, the set named by its manifest ID; each is admitted by its own rules
  * as it is read.
  */
-export async function loadVehicleSpriteSets(content: ContentDelivery): Promise<SpriteAssets> {
+export async function loadVehicleSpriteSets(content: ContentDelivery): Promise<VehicleSpriteSets> {
   const sets: Record<string, VehicleSpriteSet> = {};
   for (const { id, path, value } of await content.documents('vehicle-sprite-set'))
     sets[id] = requireLoaded(admit(path, () => readVehicleSpriteSetDocument(value, id).set));
-  return spriteAssets(sets);
+  return Object.freeze(sets);
 }
+
+/** The vehicle sprite sets by set ID. */
+export type VehicleSpriteSets = Readonly<Record<string, VehicleSpriteSet>>;
 
 /**
  * The vehicle sprite set `id` alone, admitted by its own rules as it is read; with `slices`, its decoding and its
@@ -45,9 +44,9 @@ export async function loadVehicleSpriteSet(
   return requireLoaded(await admitInSlices(path, vehicleSpriteSetDocumentSteps(value, id), slices)).set;
 }
 
-/** The admitted sprite sets by name. */
-export const spriteAssets = (sets: Readonly<Record<string, VehicleSpriteSet>>): SpriteAssets =>
-  Object.freeze({ sets: Object.freeze({ ...sets }) });
+/** The facts of `sets`, by set ID. */
+export const spriteFactsOf = (sets: VehicleSpriteSets): VehicleSpriteFacts =>
+  Object.freeze(Object.fromEntries(Object.entries(sets).map(([id, set]) => [id, spriteSetFacts(id, set)])));
 
 /** The single driving definition's identifier: its file name and manifest ID. */
 export const DRIVING_DEFINITION_ID = 'default';
@@ -56,10 +55,10 @@ export const DRIVING_DEFINITION_ID = 'default';
  * Admit the catalog from its sources, from the build's files or delivery's manifest alike: exactly one
  * driving definition, named `default`, and at least one vehicle. A vehicle is a mechanics document and
  * a listing document with the same identifier, its file name; either one alone is rejected. Listings
- * resolve against the admitted sprite sets and engine-sound catalog, and selection orders are unique.
+ * resolve against the sprite sets' facts and the engine-sound catalog, and selection orders are unique.
  */
 export function compileVehicleDefinitions(
-  sprites: SpriteAssets,
+  sprites: VehicleSpriteFacts,
   sounds: EngineSoundCatalog,
   drivingSources: readonly DocumentSource[],
   mechanicsSources: readonly DocumentSource[],
@@ -115,15 +114,15 @@ export function compileVehicleDefinitions(
 }
 
 /**
- * Transport verifies every payload SHA before either admission boundary sees decoded content. The sprite sets are those
- * given, already read, else the delivered ones, read here.
+ * Transport verifies every payload SHA before either admission boundary sees decoded content. The sprite sets' facts are
+ * those given, else the delivered sets', read here.
  */
 export async function loadVehicleDefinitions(
   content: ContentDelivery,
   sounds: EngineSoundCatalog,
-  sprites?: SpriteAssets,
+  sprites?: VehicleSpriteFacts,
 ): Promise<VehicleDefinitions> {
-  sprites ??= await loadVehicleSpriteSets(content);
+  sprites ??= spriteFactsOf(await loadVehicleSpriteSets(content));
   const driving = await content.documents('driving'),
     vehicles = await content.documents('vehicle'),
     listings = await content.documents('vehicle-listing');

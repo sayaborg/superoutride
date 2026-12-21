@@ -996,10 +996,12 @@ and the build read the same documents through, with no slices.
 Vehicle mechanics, vehicle listing and driving documents are manifest entries like every delivered file;
 [Development](development.md#build-outputs) owns the manifest kinds and output layout.
 Vehicle and driving document formats and their compilation belong to the vehicle layer; the content layer
-assembles their catalog, and the generic manifest only resolves and verifies their bytes. Definition compilation resolves named sprite sets/default colors from the SHA-verified sprite sets and sound IDs through the lower audio layer's
+assembles their catalog, and the generic manifest only resolves and verifies their bytes. Definition compilation resolves named sprite sets/default colors against the sprite sets' facts (`VehicleSpriteSetFacts`: each set's ID, color names and bank count, without its pictures) and sound IDs through the lower audio layer's
 TypeScript sound products and returns deeply immutable records that publish each fact once: the source documents and
 what they compile to or name, never a copy of a document field. [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)
 owns the versioned formats and their format-specific admission rules. Composition roots load the collection before scene/run creation and explicitly pass it to
 selection controls, HUD/audio, scene coverage, reference tools and scenarios. `compileVehicleDefinitions` admits the collection from
-definition documents and the admitted sprite sets: consumers call it through `loadVehicleDefinitions` with delivered content, and the
-content build calls it directly with the documents and the sets it has just admitted.
+definition documents and the sprite sets' facts: consumers call it through `loadVehicleDefinitions` with delivered content, and the
+content build calls it directly with the documents and the facts of the sets it has just admitted. A definition holds
+its set's facts alone; whatever draws a vehicle (the run's pictures, the selection's cards, tools) receives the read
+sets and takes the vehicle's by its set ID (`VehicleSpriteSetOf`).

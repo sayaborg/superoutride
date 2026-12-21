@@ -777,7 +777,7 @@ is the engine's own; physics reads the cycle alone.
 `vehicle/definition-document.ts` publishes detached, deeply immutable source and compiled products. A compiled
 vehicle definition publishes each fact once: its two admitted documents (`mechanics` and `listing`, from which form
 and metadata are read), the vehicle the mechanics compile to (`compiledVehicle`), and what the listing's IDs name (the
-admitted sprite set `spriteSet`, the HUD picture `steeringPicture` and the engine sound `sound`).
+sprite set's facts `spriteSet`, its ID, color names and bank count, whose pictures are read by that ID where drawn, the HUD picture `steeringPicture` and the engine sound `sound`).
 
 | Mechanics field     | Contract                                                                                                                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -877,10 +877,10 @@ selection-order uniqueness, then exposes the sorted immutable
 collection. Surface-material diagnostics likewise carry the source document and exact JSON Pointer;
 course references to unknown material IDs report the authored Strip `/material` path.
 
-Listing admission receives the admitted sprite sets with the listing document. It resolves the
+Listing admission receives the sprite sets' facts with the listing document. It resolves the
 named set and the default color for every image once. Cars require exactly one bank image per yaw;
 bikes require an odd bank count of at least three, including neutral. Image admission guarantees
 one to eight named color choices across the set and one shared brake-lamp off/on declaration
 for reserved slot 15. Image colors omit that reserved slot.
 Unresolved set/color and incompatible bank dimensions produce listing-document diagnostics;
-malformed library/set declarations identify the image document. Consumers receive the admitted set.
+malformed library/set declarations identify the image document. Consumers receive the set's facts.

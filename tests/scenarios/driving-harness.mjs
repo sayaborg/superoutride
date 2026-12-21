@@ -7,7 +7,7 @@ import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createCameraRig, resetCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -51,6 +51,7 @@ const content = await readDeliveredContent();
 const explosion = await loadContactExplosion(content);
 const materials = await loadSurfaceMaterials(content);
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const sets = await loadVehicleSpriteSets(content);
 const puffDocument = await loadPuffs(
   content,
   materials.source.materials.map((material) => material.id),
@@ -259,9 +260,11 @@ export async function runScenario({ course }, scenario) {
   const competitors = [race.player, ...race.rivals];
   const rig = createCameraRig();
   const target = createLogicalFrame();
-  const visual = createVehicleSprites(entry);
-  const sprites = createRaceSprites(definitions.vehicles, (response) =>
-    explosionShowsVehicle(explosion.script, response),
+  const visual = createVehicleSprites(sets[entry.spriteSet.id], entry.listing.visuals.palette);
+  const sprites = createRaceSprites(
+    definitions.vehicles,
+    (id) => sets[id],
+    (response) => explosionShowsVehicle(explosion.script, response),
   );
   // The puffs advance every fixed step as the run's do, and are drawn with the other vehicles.
   const puffs = createPuffs(puffDocument, definitions.vehicles);

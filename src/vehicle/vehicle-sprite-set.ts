@@ -35,6 +35,26 @@ export interface VehicleSpriteSet {
   readonly pictures: readonly (readonly VehiclePicture[])[];
 }
 
+/**
+ * What a vehicle and the selection read of its sprite set without its pictures: the set's ID, its color names in
+ * declaration order and its bank count. A listing is admitted against these; the pictures are read when drawn.
+ */
+export interface VehicleSpriteSetFacts {
+  readonly id: string;
+  readonly colors: readonly string[];
+  readonly bankVariants: number;
+}
+
+/** The sprite sets' facts by set ID. */
+export type VehicleSpriteFacts = Readonly<Record<string, VehicleSpriteSetFacts>>;
+
+/** The read sprite set of ID `id`, which drawing asks for only once it is read. */
+export type VehicleSpriteSetOf = (id: string) => VehicleSpriteSet;
+
+/** Set `id`'s facts. */
+export const spriteSetFacts = (id: string, set: VehicleSpriteSet): VehicleSpriteSetFacts =>
+  Object.freeze({ id, colors: set.colors, bankVariants: set.bankVariants });
+
 /** A set's pictures in one color and lamp state, ready to draw. */
 export interface VehicleSpriteImages {
   readonly yawVariants: number;
@@ -66,12 +86,12 @@ export function selectVehiclePictureSize(scale: number, maxSize: number): number
 }
 
 /** Whether the set declares `color`: the colors a vehicle with this set can be drawn in. */
-export function spriteSetHasColor(set: VehicleSpriteSet, color: string): boolean {
+export function spriteSetHasColor(set: Pick<VehicleSpriteSetFacts, 'colors'>, color: string): boolean {
   return set.colors.includes(color);
 }
 
 /** Every color the set can be drawn in, in declaration order. */
-export function spriteSetColors(set: VehicleSpriteSet): readonly string[] {
+export function spriteSetColors(set: Pick<VehicleSpriteSetFacts, 'colors'>): readonly string[] {
   return set.colors;
 }
 

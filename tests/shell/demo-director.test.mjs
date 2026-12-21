@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createRenderMeasurements } from '../../src/view/renderer.js';
@@ -26,6 +26,7 @@ import { routeCamera } from '../../src/view/route-camera.js';
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const sets = await loadVehicleSpriteSets(content);
 const WORDS = 'A COURSE';
 const INTRO = tickerSteps(WORDS);
 
@@ -42,7 +43,11 @@ async function film(id, { speed, finish, steps }) {
   const slot = courseStartGrid(course.gates, false).at(-1);
   const start = gridRouteS(scene.runtime.route, slot);
   const vehicle = vehicles[0];
-  const sprites = createRaceSprites(vehicles, () => true);
+  const sprites = createRaceSprites(
+    vehicles,
+    (id) => sets[id],
+    () => true,
+  );
   const target = createLogicalFrame();
   const shots = [];
   const shown = {
