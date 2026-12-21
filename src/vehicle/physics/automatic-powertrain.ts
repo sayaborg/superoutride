@@ -111,6 +111,13 @@ export interface PowertrainAfterfireObservation {
  * the engine turns faster than `idleRatio` times idle and fuel is not cut, at random `perSecond` times a second on
  * average. The game decides it; the engine sound only sounds it.
  */
+/**
+ * The engine facts' domain, as far as the exhaust kernel stays finite over every admitted engine sound
+ * ([Audio](../../../docs/audio.md#derived-values)): a displacement of at most 100 L and a compression ratio of at most
+ * 50. Author values, wide of every real engine.
+ */
+export const ENGINE_FACT_LIMITS = Object.freeze({ displacementCc: 100_000, compressionRatio: 50 });
+
 export const AFTERFIRE = Object.freeze({ openingBelow: 0.02, idleRatio: 1.3, perSecond: 1 });
 
 export interface AutomaticPowertrainState {
@@ -480,12 +487,18 @@ function peakPowerPoint(curve: readonly EngineTorquePoint[]): number {
 export function compileAutomaticPowertrainDefinition(
   definition: AutomaticPowertrainDefinition,
 ): Readonly<CompiledAutomaticPowertrainDefinition> {
-  if (!(definition.displacementCc > 0) || !Number.isFinite(definition.displacementCc))
-    throw new DefinitionDomainError('displacementCc', 'displacementCc must be finite and > 0');
+  if (!(definition.displacementCc > 0 && definition.displacementCc <= ENGINE_FACT_LIMITS.displacementCc))
+    throw new DefinitionDomainError(
+      'displacementCc',
+      `displacementCc lies within (0, ${ENGINE_FACT_LIMITS.displacementCc}]`,
+    );
   if (definition.cycle !== 2 && definition.cycle !== 4)
     throw new DefinitionDomainError('cycle', 'cycle must be 2 or 4 strokes');
-  if (!(definition.compressionRatio > 1) || !Number.isFinite(definition.compressionRatio))
-    throw new DefinitionDomainError('compressionRatio', 'compressionRatio must be finite and > 1');
+  if (!(definition.compressionRatio > 1 && definition.compressionRatio <= ENGINE_FACT_LIMITS.compressionRatio))
+    throw new DefinitionDomainError(
+      'compressionRatio',
+      `compressionRatio lies within (1, ${ENGINE_FACT_LIMITS.compressionRatio}]`,
+    );
   for (const field of ['idleRpm', 'redlineRpm', 'finalDriveRatio'] as const) {
     if (!Number.isFinite(definition[field])) throw new DefinitionDomainError(field, `${field} must be finite`);
   }

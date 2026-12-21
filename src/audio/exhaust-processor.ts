@@ -45,13 +45,7 @@ class ExhaustProcessor extends AudioWorkletProcessor {
         this.running = false;
         this.engine = null;
       } else if (data === null) this.engine = null;
-      else {
-        try {
-          this.configure(data);
-        } catch {
-          this.engine = null;
-        }
-      }
+      else this.configure(data);
     };
   }
   /** The voice sends an admitted configuration, used as given; the kernel and the chain start from silence. */

@@ -54,14 +54,15 @@ export interface CompiledEngineSound extends EngineSound {
 /**
  * Resource limits: author values bounding the kernel's work and delay storage and refusing broken values, not claims
  * about real exhausts or rules of the sound: at most
- * `cylinders` firing phases and `tubes` tubes, every tube at most `tubeLengthMeters` long and the exhaust at most
- * `diameterMeters` wide.
+ * `cylinders` firing phases and `tubes` tubes, every tube at most `tubeLengthMeters` long and the exhaust within
+ * `diameterMeters`, at least as wide as the kernel's flows stay finite through, with the engine facts' own limits
+ * (`ENGINE_FACT_LIMITS`).
  */
 export const EXHAUST_LIMITS = Object.freeze({
   cylinders: 16,
   tubes: 48,
   tubeLengthMeters: 8,
-  diameterMeters: 0.5,
+  diameterMeters: Object.freeze({ least: 0.001, most: 0.5 }),
 });
 
 const junction = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
@@ -142,11 +143,9 @@ export function compileEngineSound(definition: EngineSoundDefinition): EngineSou
     throw new DefinitionDomainError('exhaust/valve/diameter', 'A valve diameter is positive');
   if (!Number.isFinite(valve.open) || valve.open <= 0 || valve.open >= 1)
     throw new DefinitionDomainError('exhaust/valve/open', 'A valve is open for a share of the cycle within (0, 1)');
-  if (!Number.isFinite(diameter) || diameter <= 0 || diameter > EXHAUST_LIMITS.diameterMeters)
-    throw new DefinitionDomainError(
-      'exhaust/diameter',
-      `A diameter lies within (0, ${EXHAUST_LIMITS.diameterMeters}] m`,
-    );
+  const { least, most } = EXHAUST_LIMITS.diameterMeters;
+  if (!(diameter >= least && diameter <= most))
+    throw new DefinitionDomainError('exhaust/diameter', `A diameter lies within [${least}, ${most}] m`);
   checkTubes(tubes, firingPhases.length);
   return Object.freeze({
     cycleRevolutions,
