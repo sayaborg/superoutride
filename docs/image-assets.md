@@ -391,7 +391,10 @@ diffusion between opaque texels) in place of the nearest slot. The game casts it
 file, `content/images/<name>.json` with the master in the saved layout, `<name>`
 being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture
 reflected); it replaces an image of that name, so every course naming it shows the
-new image. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
+new image. A source's name is letters, digits, `-` and `_`, from a letter or digit, and never ends in `-mirrored`,
+which names a reflection alone (`spriteSourceNameFault`): so each image has one source that writes it, and an import
+that no longer mirrors removes the reflection it made. Every way a source is made or imported (the editors, the
+sprite command, applying an archive) admits its name by that rule before anything is written. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
 that source's import, byte for byte: a change to the import or to a source imports its images again in the same
 change, and the sprite command's check ([Development](development.md#workbench)) fails naming each image that is not.
 

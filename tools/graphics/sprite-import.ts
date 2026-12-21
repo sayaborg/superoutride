@@ -18,7 +18,7 @@ import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
 import { readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
-import { mirrorSprite } from './sprite-mirror.js';
+import { mirrorSprite, reflectionName, REFLECTION } from './sprite-mirror.js';
 import {
   normalizeSpriteSource,
   sampleSpriteCrop,
@@ -34,6 +34,19 @@ export const SPRITE_RECIPE_FORMAT = 'superoutride.sprite-recipe';
 export const SPRITE_RECIPE_VERSION = 6;
 /** The directory of sources and recipes: `<name>.png` and `<name>.json`, the master's name being `<name>`. */
 export const SPRITE_SOURCES_DIRECTORY = 'sprite-sources';
+
+/**
+ * Why `name` cannot name a sprite source, or null when it can: letters, digits, `-` and `_`, from a letter or digit, and
+ * never ending in `-mirrored`, which names the reflection of the source before it. Every way a source is made or
+ * imported (the editors, an import, a change archive) admits its name by this one rule, so each course image has one
+ * source that writes it, and one import its removal.
+ */
+export function spriteSourceNameFault(name: string): string | null {
+  if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) return `${name} is not a source's name (letters, digits, - and _)`;
+  if (name.endsWith(REFLECTION))
+    return `${name} is not a source's name: it names the reflection of ${name.slice(0, -REFLECTION.length)}`;
+  return null;
+}
 
 /**
  * The default anchor of a source `width` texels wide, in texel-centre coordinates: its middle, where a board stands on
@@ -98,7 +111,7 @@ export interface SpriteRecipe {
   readonly palettes: Readonly<Record<string, readonly number[]>> | null;
   /** Absent, `none`. */
   readonly dither?: SpriteDither;
-  /** Import also writes `<name>-mirrored`, the picture reflected. */
+  /** Import also writes `<name>-mirrored`, the picture reflected (`reflectionName`). */
   readonly mirror?: true;
   /** The pieces a product picture is based on: one for a picture made from one original, several when baked. */
   readonly basedOn?: readonly SpriteRecipePiece[];
@@ -253,6 +266,8 @@ function palettesOf(recipe: SpriteRecipe, sample: () => ReturnType<typeof sample
  * the normalization and the dither. `basedOn` changes nothing.
  */
 export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
+  const fault = spriteSourceNameFault(name);
+  if (fault) throw new RangeError(fault);
   const source = maskedSource(image, recipe.mask);
   const sampled = sampleSpriteCrop(source, recipe.crop, recipe.widthMeters);
   const palettes = Object.entries(palettesOf(recipe, () => sampled));
@@ -330,7 +345,7 @@ export async function spriteImportChanges(
   const changes: { readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[] = [];
   for (const file of files)
     if (!saved.has(file.path) || !equalBytes(await store.read(file.path), file.bytes)) changes.push(file);
-  const mirrored = `images/${name}-mirrored.json`;
+  const mirrored = `images/${reflectionName(name)}.json`;
   if (!files.some((file) => file.path === mirrored) && saved.has(mirrored))
     changes.push({ path: mirrored, bytes: null });
   return changes;

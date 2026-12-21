@@ -1,3 +1,4 @@
+import { REFLECTION, reflectionName } from '../graphics/sprite-mirror.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
@@ -235,9 +236,9 @@ export function createProductControls(
             const bytes = files.get(coursePath);
             if (!bytes) throw new RangeError(`${courseId} is gone`);
             const names = [from.first ? from.name : picture.name];
-            if (picture.mirrored) names.push(`${names[0]}-mirrored`);
+            if (picture.mirrored) names.push(reflectionName(names[0]!));
             const renames: [string, string][] = [[picture.name, from.name]];
-            if (picture.mirrored) renames.push([`${picture.name}-mirrored`, `${from.name}-mirrored`]);
+            if (picture.mirrored) renames.push([reflectionName(picture.name), reflectionName(from.name)]);
             const edited = await courses.edit(courseId, bytes, [
               ...(from.first ? [{ kind: 'rename' as const, renames }] : []),
               ...(course ? [course(names)] : []),
@@ -327,7 +328,11 @@ export function createProductControls(
     if (!original || !inOriginalsPlace(originalCourse) || !paths.includes(originalCourse)) return null;
     // Read off the page's thread (`courseWidthsOf`).
     const counts = new Map(
-      await courses.widthsOf(originalCourse, [original, `${original}-mirrored`, original.replace(/-mirrored$/, '')]),
+      await courses.widthsOf(originalCourse, [
+        original,
+        reflectionName(original),
+        original.endsWith(REFLECTION) ? original.slice(0, -REFLECTION.length) : original,
+      ]),
     );
     if (!counts.size) return null;
     const read = await pictureMaster(context, looks, original);
@@ -420,7 +425,7 @@ export function createProductControls(
       `${source}.png`,
       `${source}.json`,
       imagePathIn(paths, from.name),
-      imagePathIn(paths, `${from.name}-mirrored`),
+      imagePathIn(paths, reflectionName(from.name)),
     ];
     // Each changed file goes back to the build's own, which the page holds without reading it.
     const back: (readonly [string, EditedBytes, number])[] = files
@@ -458,7 +463,7 @@ export function createProductControls(
     } else if (!inBuild && basis) {
       const renames: [string, string][] = [
         [from.name, basis.image],
-        [`${from.name}-mirrored`, `${basis.image}-mirrored`],
+        [reflectionName(from.name), reflectionName(basis.image)],
       ];
       const coursePath = coursePathIn(paths, course);
       const document = await context.readFile(coursePath);

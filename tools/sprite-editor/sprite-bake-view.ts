@@ -17,9 +17,11 @@ import {
   SPRITE_RECIPE_FORMAT,
   SPRITE_RECIPE_VERSION,
   SPRITE_SOURCES_DIRECTORY,
+  spriteSourceNameFault,
   type SpriteRecipe,
   type SpriteRecipePiece,
 } from '../graphics/sprite-import.js';
+import { REFLECTION, reflectionName } from '../graphics/sprite-mirror.js';
 import { spriteRaster } from '../graphics/sprite-layers.js';
 import type { SpriteImporter } from './sprite-importer.js';
 import type { CourseReadings } from './sprite-course-readings.js';
@@ -40,9 +42,9 @@ interface PiecePicture {
   readonly mirrored: boolean;
 }
 
-const MIRRORED = '-mirrored';
 /** The reflection's name of an original picture, or the unreflected one's of a reflection. */
-const reflection = (name: string) => (name.endsWith(MIRRORED) ? name.slice(0, -MIRRORED.length) : `${name}${MIRRORED}`);
+const reflection = (name: string) =>
+  name.endsWith(REFLECTION) ? name.slice(0, -REFLECTION.length) : reflectionName(name);
 
 /**
  * Baking ([NEXT](../../docs/NEXT.md)'s Baking): the chosen product course's bake entries (`findBakeEntries`), each
@@ -120,7 +122,7 @@ export function createBakeView(
       throw new RangeError(`${image} could not be read (${error instanceof Error ? error.message : error})`);
     });
     // A product picture's reflection comes from its source's recipe (with `mirror`).
-    const source = [image, ...(image.endsWith(MIRRORED) ? [image.slice(0, -MIRRORED.length)] : [])].find((name) =>
+    const source = [image, ...(image.endsWith(REFLECTION) ? [image.slice(0, -REFLECTION.length)] : [])].find((name) =>
       paths.includes(`${SPRITE_SOURCES_DIRECTORY}/${name}.json`),
     );
     const recipe = source
@@ -451,7 +453,9 @@ export function createBakeView(
     try {
       const product = name.value.trim();
       const paths = context.paths();
-      if (!/^product-[a-z0-9][a-z0-9_-]*$/i.test(product)) throw new RangeError('The name starts with product-');
+      if (!product.startsWith('product-')) throw new RangeError('The name starts with product-');
+      const fault = spriteSourceNameFault(product);
+      if (fault) throw new RangeError(fault);
       if (
         paths.includes(`${SPRITE_SOURCES_DIRECTORY}/${product}.json`) ||
         paths.some((p) => p.endsWith(`/${product}.json`))

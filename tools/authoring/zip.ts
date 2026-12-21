@@ -83,7 +83,10 @@ export function writeZip(entries: readonly ZipEntry[], crcs?: readonly number[])
   return out;
 }
 
-/** The entries of a stored zip; a compressed or damaged archive is a RangeError naming the problem. */
+/**
+ * The entries of a stored zip; a compressed or damaged archive, or one naming an entry twice (whichever comes first, the
+ * same error), is a RangeError naming the problem.
+ */
 export function readZip(bytes: Uint8Array): ZipEntry[] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = bytes.byteLength - 22;
@@ -92,7 +95,8 @@ export function readZip(bytes: Uint8Array): ZipEntry[] {
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
   const decoder = new TextDecoder('utf-8', { fatal: true });
-  const entries: ZipEntry[] = [];
+  const entries: ZipEntry[] = [],
+    names = new Set<string>();
   for (let i = 0; i < count; i++) {
     if (view.getUint32(at, true) !== 0x02014b50) throw new RangeError('Damaged zip directory');
     const method = view.getUint16(at + 10, true),
@@ -107,6 +111,8 @@ export function readZip(bytes: Uint8Array): ZipEntry[] {
     const data = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const content = bytes.slice(data, data + size);
     if (crc32(content) !== crc) throw new RangeError(`Damaged zip entry ${name}`);
+    if (names.has(name)) throw new RangeError(`Two zip entries are named ${name}`);
+    names.add(name);
     if (!name.endsWith('/')) entries.push({ name, bytes: content });
     at += 46 + nameLength + extraLength + commentLength;
   }

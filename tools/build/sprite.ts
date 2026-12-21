@@ -2,7 +2,7 @@ import { PNG } from 'pngjs';
 import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { spriteImportChanges, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
+import { spriteImportChanges, spriteSourceNameFault, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
 
 /**
  * The sprite command: the workbench's sprite operations over `content/`. `import` makes a course image master from a
@@ -24,6 +24,8 @@ try {
           .filter((file) => file.endsWith('.json'))
           .map((file) => file.slice(0, -'.json'.length))
       : subjects;
+  const misnamed = names.map(spriteSourceNameFault).filter((fault) => fault !== null);
+  requireInput(!misnamed.length, '/arguments', misnamed.join('; '));
   // The one change set, which `--check` reports and an import applies.
   const changes: Awaited<ReturnType<typeof spriteImportChanges>> = [];
   for (const name of names) changes.push(...(await spriteImportChanges(store, name, PNG)));
