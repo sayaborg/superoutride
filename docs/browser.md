@@ -190,7 +190,8 @@ A card is 28×21 tiles (224×168 pixels) at 1:1. At rest the card in focus stand
 four rows clear above and below it over the path's row, which balances it in the frame (K, 2026-11-11), its
 neighbours 29 tiles (232 pixels) away on either side, the tile between and everything outside the cards showing the
 world behind them; cards cast no shadow (K, 2026-11-08). SELECT CLASS, SELECT COURSE and SELECT VEHICLE show page
-cards (below). Every other row's card shows, on its style's ground ([card styles](#card-styles)), its name in the
+cards (below), each card keeping one page: made in the card style, and a vehicle's in the color, it is shown in, and
+made again when shown in another, so what the selection holds does not grow with the colors and styles seen. Every other row's card shows, on its style's ground ([card styles](#card-styles)), its name in the
 ornate large font, in two lines when it is longer than 26 characters, and one line in WHITE (K, 2026-11-09):
 
 | Row            | Name                  | Line                                                              |

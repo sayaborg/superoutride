@@ -195,14 +195,15 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       },
     });
   const vehicleOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!;
-  // The class, course and vehicle cards' pages, each made once in each card style: a vehicle's for each of its colors.
-  const pages = new Map<string, CardPage>();
-  const pageOf = (key: string, make: (style: CardStyle) => CardPage) => {
+  // The class, course and vehicle cards' pages, one a card: made in the card style, and a vehicle's in the color, it is
+  // shown in, and made again when shown in another.
+  const pages = new Map<string, { readonly shown: string; readonly page: CardPage }>();
+  const pageOf = (card: string, make: (style: CardStyle) => CardPage, color = '') => {
     const style = catalog.cardStyle.current(),
-      styled = `${style.id}/${key}`;
-    let page = pages.get(styled);
-    if (!page) pages.set(styled, (page = make(style)));
-    return page;
+      shown = `${style.id}/${color}`;
+    let held = pages.get(card);
+    if (held?.shown !== shown) pages.set(card, (held = { shown, page: make(style) }));
+    return held.page;
   };
   const coursePageOf = (id: string) => pageOf(`course/${id}`, (style) => coursePage(courseOf(id), style));
   const classRow = (): CardRow => {
@@ -275,8 +276,10 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
           name: `${manufacturer} ${model}`.toUpperCase(),
           page: () => {
             const color = colorOf(v);
-            return pageOf(`vehicle/${v.compiledVehicle.id}/${color}/${changes}`, (style) =>
-              vehicleCard(v, { color, changes }, catalog.driving, style),
+            return pageOf(
+              `vehicle/${v.compiledVehicle.id}/${changes}`,
+              (style) => vehicleCard(v, { color, changes }, catalog.driving, style),
+              color,
             );
           },
           change: (by) => {

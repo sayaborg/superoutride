@@ -194,6 +194,23 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(screen.row.kind, 'title');
 });
 
+test("a card keeps one page, in the color it is shown in: a vehicle's other colors are made again", () => {
+  const { screen, send } = selection();
+  send('CONFIRM');
+  for (let i = 0; i < clubAt; i++) send('RIGHT');
+  for (let i = 0; i < 3; i++) send('CONFIRM');
+  assert.equal(screen.row.kind, 'cards');
+  const page = () => screen.row.cards[screen.index].page();
+  const first = page();
+  assert.equal(page(), first);
+  assert.ok(send('UP'));
+  const second = page();
+  assert.notEqual(second, first);
+  assert.equal(page(), second);
+  send('DOWN');
+  assert.notEqual(page(), first);
+});
+
 test('PAUSE opens SETTINGS from any row, on what that row stands on, and BACK or PAUSE returns to that row as it was', () => {
   const { screen, send, items } = selection();
   // From TITLE, in the main world.
