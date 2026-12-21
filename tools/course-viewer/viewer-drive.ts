@@ -5,7 +5,8 @@ import type { CompiledLane } from '../../src/course/course-lanes.js';
 import { createCourseRoute, routeSectionS, type RouteOccurrence } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
-import { createCourseLaneField, roomy } from '../../src/race/course-lane-field.js';
+import { createCourseLaneField } from '../../src/race/course-lane-field.js';
+import { roomy } from '../../src/course/course-lanes.js';
 import { CONDUCT, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
 
 /**
