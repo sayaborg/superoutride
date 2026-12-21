@@ -162,8 +162,8 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
 - AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, the course
-  name's one owner (C11), the tools' one reading of numeric arguments (C12) and test subjects read from the content
-  (T05).
+  name's one owner (C11), after AU-1 names a course's measured identity by what the run reads, so that removing the
+  course document's `name` does not stale every course's measurements.
 - AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
   the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 
