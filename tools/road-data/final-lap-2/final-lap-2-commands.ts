@@ -5,10 +5,8 @@
 import path from 'node:path';
 import { atomicWrite } from '../../node/authoring-io.js';
 import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
-import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';
 import { finalLap2Dump } from './final-lap-2-dump.js';
-import { FINAL_LAP_2_CONVERSION } from './final-lap-2-course.js';
 import { FINAL_LAP_2_ROMS } from './final-lap-2-rom.js';
 
 export const FINAL_LAP_2_COMMANDS: RoadDataCommands = Object.freeze({
@@ -33,5 +31,4 @@ export const FINAL_LAP_2_COMMANDS: RoadDataCommands = Object.freeze({
     },
     [FINAL_LAP_2_ROMS],
   ),
-  'final-lap-2-course': conversionCommand(FINAL_LAP_2_CONVERSION, FINAL_LAP_2_ROMS),
 });

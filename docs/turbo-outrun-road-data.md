@@ -145,12 +145,12 @@ position](original-road-data.md#time-made-into-position)):
   stands where it first reaches the car's line, 0x180, and vanishes at 0x1FF, a strip (routines 0x0C to 0x24) at
   0x1F8.
 
-`npm run road-data -- turbo-outrun-read` prints where the stages end and how many objects stand, with the 108 objects
+`npm run research -- turbo-outrun-read` prints where the stages end and how many objects stand, with the 108 objects
 and with no object wanting.
 
 ## TURBO OUTRUN's dump
 
-`npm run road-data -- turbo-outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM
+`npm run research -- turbo-outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM
 zip and writes `superoutride.turbo-outrun-road-data` version 3, `turbo-outrun.json` in its dump directory: the ROMs'
 names and CRCs; the constants; the legs; the name records; every stage (block, colors, sky ramp, ground, curves, widths
 and heights, scenery, road path); the height tables its points name; the scenery types, the kinds their items and the

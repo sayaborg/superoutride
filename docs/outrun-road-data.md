@@ -537,14 +537,14 @@ game's.
 
 ## Dump
 
-`npm run road-data -- outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM zip and
+`npm run research -- outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM zip and
 writes `superoutride.outrun-road-data` version 3, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
 stage (number, block, colors as words and RGB555, its sky's and ground's numbers, curves, widths and heights, scenery,
 road path); the fork stretch and the goal stretches with their paths; the height tables and scenery types their points
 name. It refuses a stage whose path does not turn 0° or ±360° over its length, and prints each stage's counts, points
 past its end, its path's offset against its curves, and each curve's radius against the one its aligned path measures,
 positions over its heading change two positions in from either end (a join spreads its turn over a position or two).
-`npm run road-data -- outrun-hills` writes each stage's road top by the [hills](original-road-data.md#hills) at every
+`npm run research -- outrun-hills` writes each stage's road top by the [hills](original-road-data.md#hills) at every
 quarter position, `hills-<stage>.json` beside the dump, the holds counted at `--kmh` (the top speed unless told), and
 prints each height point's highest and lowest top: under kind 4's raised base some of stage 0x3B's tables put the
 road's top at or above the screen's top. It is OUTRUN's alone: TURBO OUTRUN draws its hills by the same

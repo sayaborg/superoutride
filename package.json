@@ -20,6 +20,7 @@
     "measure": "node --import tsx tools/course/measure-products.ts",
     "field-runs": "node --import tsx tools/race/field-runs.ts",
     "road-data": "node --import tsx tools/road-data/road-data.ts",
+    "research": "node --import tsx tools/research/research.ts",
     "sprite": "node --import tsx tools/build/sprite.ts",
     "apply-changes": "node --import tsx tools/build/apply-changes.ts",
     "pictures": "node --import tsx tools/build/pictures.ts",

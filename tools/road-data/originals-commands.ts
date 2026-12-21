@@ -8,7 +8,14 @@ import { courseImageNames, readCourseDocument } from '../../src/course/course-do
 import { namingSources } from './shared/conversion-errors.js';
 import { conversionName, ORIGINALS } from './originals-register.js';
 import { command, readSource, type RoadDataCommands } from './road-data-commands.js';
-import { concludeOriginals, outputsDiagnostics, raise, settleOutputs, told } from './original-outputs.js';
+import {
+  concludeOriginals,
+  conversionCommand,
+  outputsDiagnostics,
+  raise,
+  settleOutputs,
+  told,
+} from './original-outputs.js';
 import type { OriginalOutputs } from './shared/conversion.js';
 import { tableKey } from './shared/sprite-rules.js';
 
@@ -37,7 +44,14 @@ function changedCourses(outputs: OriginalOutputs, changed: ReadonlySet<string>):
   return courses;
 }
 
+/**
+ * The originals' commands ([Road data commands](../../docs/development.md#road-data-commands)): each conversion's own,
+ * `<original>-course`, from the register; `originals`, raising them all; and `account`.
+ */
 export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
+  ...Object.fromEntries(
+    ORIGINALS.map((original) => [conversionName(original), conversionCommand(original.conversion, original.source)]),
+  ),
   originals: command({ '--check': 'flag' }, async function* (options) {
     // Every original's outputs from its zips, compared with the committed files: each conversion's result one line. A
     // conversion that fails is reported and the rest still run; the raise is then judged once (`concludeOriginals`).

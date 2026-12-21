@@ -5,10 +5,8 @@
 import path from 'node:path';
 import { atomicWrite } from '../../node/authoring-io.js';
 import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
-import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';
 import { polePositionIIDump } from './pole-position-ii-dump.js';
-import { POLE_POSITION_II_CONVERSION } from './pole-position-ii-course.js';
 import { POLE_POSITION_II_ROMS } from './pole-position-ii-rom.js';
 
 export const POLE_POSITION_II_COMMANDS: RoadDataCommands = Object.freeze({
@@ -31,5 +29,4 @@ export const POLE_POSITION_II_COMMANDS: RoadDataCommands = Object.freeze({
     },
     [POLE_POSITION_II_ROMS],
   ),
-  'pole-position-ii-course': conversionCommand(POLE_POSITION_II_CONVERSION, POLE_POSITION_II_ROMS),
 });

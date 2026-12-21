@@ -5,10 +5,8 @@
 import path from 'node:path';
 import { atomicWrite } from '../../node/authoring-io.js';
 import { enduroRacerDump } from './enduro-racer-dump.js';
-import { ENDURO_RACER_CONVERSION } from './enduro-racer-course.js';
 import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { ENDURO_RACER_ROMS } from './enduro-racer-rom.js';
-import { conversionCommand } from '../original-outputs.js';
 import { round1 } from '../shared/conversion.js';
 
 export const ENDURO_RACER_COMMANDS: RoadDataCommands = Object.freeze({
@@ -74,5 +72,4 @@ export const ENDURO_RACER_COMMANDS: RoadDataCommands = Object.freeze({
     },
     [ENDURO_RACER_ROMS],
   ),
-  'enduro-racer-course': conversionCommand(ENDURO_RACER_CONVERSION, ENDURO_RACER_ROMS),
 });
