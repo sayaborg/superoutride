@@ -492,7 +492,8 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it
 is not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from
 `grid`. Which one a run starts from thus depends only on its field's vehicles, in every mode (`courseStartGrid`).
-Slots are listed in grid order, from the front of the grid to its back: their route s never increases along the list.
+Slots are listed in grid order, from the front of the grid to its back: their route s never increases along the list,
+and no two slots of a grid stand at the same point (`invalid_gate` at the later, naming both).
 A grid may hold more slots than a run's sixteen competitors (`startGridSlots`, 32); a run uses only its first
 sixteen slots, and its last slot is the sixteenth, or on a shorter grid the grid's last. FREE PLAY and TIME ATTACK
 fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
