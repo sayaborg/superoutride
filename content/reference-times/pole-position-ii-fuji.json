@@ -2,7 +2,7 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "eea5e76c8b7da55540d59b7f0446907b203beb8a36b102116c9a4fccbda0cf98",
-  "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
+  "procedureSha256": "24fc65593247ebacb29493ca17603ea62625af00585ab20da6364b433b059061",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",

@@ -2,7 +2,7 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "cd0a85e37102b1aff06353197551ef3784901cea0a9419cadf39e6281b9cbef9",
-  "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
+  "procedureSha256": "24fc65593247ebacb29493ca17603ea62625af00585ab20da6364b433b059061",
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
