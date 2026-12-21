@@ -118,7 +118,9 @@ A puff's τ is its kind's `responseSeconds` and its pull `riseMps / responseSeco
 knocked object's τ is infinite and its pull gravity, `-VEHICLE_GRAVITY`. A landed puff stays where it lies. A puff's
 diameter is `startDiameterMeters + growthMps * age`; it ends when its age reaches `lifeSeconds` or when it leaves the
 resident Route. At most `PUFF_LIMIT` (256, an author's value for performance to be judged on devices) are alive; a new
-puff beyond it replaces the oldest.
+puff beyond it replaces the oldest. A step throws at most `PUFF_LIMIT` puffs in all, since more would only replace its
+own; the whole puffs its work carries past that are let go and only the fraction of one is kept, so a step's work is
+bounded whatever the records ask.
 
 ## Points
 

@@ -84,6 +84,11 @@ export function createPuffs(
   const live: Puff[] = [],
     pool: Puff[] = [];
   let births = 0;
+  // How many more puffs the open step may throw: no more than the live puffs hold, since any more would only replace
+  // the step's own. What a step carries past it is let go, so every step's work is bounded whatever the records say.
+  let room = 0;
+  // The whole puffs of `carried` a step throws.
+  const throws = (carried: number) => Math.min(Math.floor(carried), room);
   let states = new Map<string, VehicleState>(),
     seen = new Map<string, VehicleState>();
   const projection = { s: 0, l: 0, inDomain: false },
@@ -125,6 +130,8 @@ export function createPuffs(
     velocityY: number,
     velocityZ: number,
   ) => {
+    if (room === 0) return;
+    room -= 1;
     point.x = x;
     point.z = z;
     const { world } = scene;
@@ -206,7 +213,9 @@ export function createPuffs(
         across = tire.lateralVelocity;
       // What flies is the worn side's color, or the ground's: a tread's picture's where one lies.
       const color = patch.soft ? (patch.tread?.color ?? null) : (kind.color ?? null);
-      for (; state.tires[i]! >= 1; state.tires[i]! -= 1)
+      const thrown = throws(state.tires[i]!);
+      state.tires[i]! %= 1;
+      for (let k = thrown; k > 0; k--)
         throwAt(
           actor,
           scene,
@@ -242,7 +251,9 @@ export function createPuffs(
       const release = (kind.releaseDegrees * Math.PI) / 180;
       const along = actor.longitudinalSpeed * Math.cos(release),
         across = actor.lateralSpeed * Math.cos(release);
-      for (; state[carried] >= 1; state[carried] -= 1)
+      const thrown = throws(state[carried]);
+      state[carried] %= 1;
+      for (let k = thrown; k > 0; k--)
         throwAt(
           actor,
           scene,
@@ -307,6 +318,7 @@ export function createPuffs(
         else live[kept++] = puff;
       }
       live.length = kept;
+      room = PUFF_LIMIT;
       document = records();
       [states, seen] = [seen, states];
       seen.clear();
@@ -320,7 +332,7 @@ export function createPuffs(
         const depth = scene.depth(camera, actor.course.s);
         if (depth < RENDER_NEAR_DEPTH_METERS || depth > RENDER_FAR_DEPTH_METERS) continue;
         throwFrom(actor, scene, state);
-        for (let k = 0; k < fires; k++) event(actor, scene, 'exhaust');
+        for (let k = throws(fires); k > 0; k--) event(actor, scene, 'exhaust');
       }
     },
     /** Every puff's picture this frame, standing at its base point and casting no shadow; reused frame to frame. */
