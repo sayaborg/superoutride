@@ -1,114 +1,132 @@
 {
   "format": "superoutride.front-end-selection",
-  "version": 3,
+  "version": 4,
   "series": [
     {
       "id": "arcade-tribute-pole-position-ii",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-enduro-racer",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-outrun",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-super-hang-on",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-top-speed",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-continental-circus",
       "music": "arcade-tribute-continental-circus",
       "title": "ARCADE TRIBUTE - CONTINENTAL CIRCUS",
-      "description": "TAITO, 1987. Formula One around eight Grands Prix of the world, seen in true 3D through shutter glasses hung over the cabinet: billed as the world's first 3D racing game."
+      "description": "TAITO, 1987. Formula One around eight Grands Prix of the world, seen in true 3D through shutter glasses hung over the cabinet: billed as the world's first 3D racing game.",
+      "image": "arcade-tribute-continental-circus"
     },
     {
       "id": "arcade-tribute-chase-hq",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-turbo-outrun",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-big-run",
       "music": "arcade-tribute-big-run",
       "title": "ARCADE TRIBUTE - BIG RUN",
-      "description": "JALECO, 1989. The Paris-Dakar rally from Tripoli to Dakar, over desert, savanna and swamp, in a car like the 1986 winner, against the clock on every leg."
+      "description": "JALECO, 1989. The Paris-Dakar rally from Tripoli to Dakar, over desert, savanna and swamp, in a car like the 1986 winner, against the clock on every leg.",
+      "image": "arcade-tribute-big-run"
     },
     {
       "id": "arcade-tribute-final-lap-2",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "arcade-tribute-cisco-heat",
       "music": "arcade-tribute-cisco-heat",
       "title": "ARCADE TRIBUTE - CISCO HEAT",
-      "description": "JALECO, 1990. A police car race through San Francisco: squad cars flying over its hills and around its corners, past the Golden Gate, with taxis, trams and fire engines in the way."
+      "description": "JALECO, 1990. A police car race through San Francisco: squad cars flying over its hills and around its corners, past the Golden Gate, with taxis, trams and fire engines in the way.",
+      "image": "arcade-tribute-cisco-heat"
     },
     {
       "id": "rendezvous",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "ghost-riders",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "cannonball",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "sunday-drivers",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "sideways",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "clubman",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     },
     {
       "id": "free-play",
       "music": null,
       "title": null,
-      "description": null
+      "description": null,
+      "image": null
     }
   ]
 }
