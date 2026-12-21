@@ -1,5 +1,6 @@
 import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
 import type { ImpactRecording } from './recordings.js';
+import { resolveRangedSettings } from './setting-ranges.js';
 
 /**
  * Impacts: each contact that begins plays its counterpart's recording once at `W / (W + reference)` of full volume,
@@ -19,15 +20,7 @@ export const IMPACT_SETTING_RANGES: Readonly<Record<keyof ImpactSettings, { min:
   });
 
 export function resolveImpactSettings(overrides: Partial<ImpactSettings> = {}): ImpactSettings {
-  const settings = { ...DEFAULT_AUDIO_SETTINGS.impact };
-  for (const key of Object.keys(IMPACT_SETTING_RANGES) as (keyof ImpactSettings)[]) {
-    const value = overrides[key] === undefined ? settings[key] : overrides[key];
-    const range = IMPACT_SETTING_RANGES[key];
-    if (!Number.isFinite(value) || value < range.min || value > range.max)
-      throw new RangeError(`invalid impact settings: ${key}`);
-    settings[key] = value;
-  }
-  return Object.freeze(settings);
+  return resolveRangedSettings(IMPACT_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.impact, overrides);
 }
 
 /** An impact's volume, 0–1, from its work (J) against its counterpart's reference work. */
