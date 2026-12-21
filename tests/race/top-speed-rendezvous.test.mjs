@@ -114,12 +114,14 @@ for (const road of ['a', 'b', 'c', 'd'])
           return interval[kind].map((g) => ({ g, section: o.section.id, s: o.start + g.at.s }));
         });
       const [partings, joinings] = [along('partings'), along('joinings')];
-      // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors.
-      const left = entries.flatMap((e) => {
-        if (e.stages.fork === null) return [];
-        const from = joinings.find((j) => j.section === e.appears.section).s;
-        return [partings.filter((p) => p.s > from && stageAt(p.s) === e.stages.last)[e.stages.fork - 1].s];
-      });
+      // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors: the
+      // `fork`-th of its last stage beyond where it comes in.
+      const joinedAt = (e) => joinings.find((j) => j.section === e.appears.section).s;
+      const leavesAt = (e) =>
+        e.stages.fork === null
+          ? null
+          : partings.filter((p) => p.s > joinedAt(e) && stageAt(p.s) === e.stages.last)[e.stages.fork - 1].s;
+      const left = entries.map(leavesAt).filter((at) => at !== null);
       for (const p of partings) assert.ok(left.includes(p.s), `No one parts at ${p.section}`);
       for (const j of joinings) {
         const coming = entries.filter((e) => e.appears.section === j.section);
@@ -134,15 +136,17 @@ for (const road of ['a', 'b', 'c', 'd'])
         const j = joinings.find((x) => x.section === e.appears.section).g;
         assert.ok(j.courses.includes(words[rival]), `${e.vehicle} comes in on ${j.courses}, not ${words[rival]}`);
       }
-      // At run time each comes in once, in its first stage, and leaves where its stretch ends, the last ones not at all.
+      // At run time each comes in once, in its first stage, and passes each parting beyond its joining up to its last
+      // stage, leaving at the one its stretch ends at, the last ones not at all: what the settings expect, derived
+      // before the events are read.
       race.rivals.forEach((r, i) => {
-        const [first, ...rest] = events[i];
-        assert.deepEqual(first, ['join', entries[i].stages.first], `${r.id} first ${first}`);
-        assert.deepEqual(
-          rest.map(([, leaves]) => leaves),
-          rest.map((_, k) => entries[i].stages.fork !== null && k === rest.length - 1),
-          `${r.id} forks ${JSON.stringify(rest)}`,
+        const e = entries[i],
+          end = leavesAt(e);
+        const passed = partings.filter(
+          (p) => p.s > joinedAt(e) && stageAt(p.s) <= e.stages.last && (end === null || p.s <= end),
         );
+        const expected = [['join', e.stages.first], ...passed.map((p) => ['fork', p.s === end])];
+        assert.deepEqual(events[i], expected, `${r.id} events ${JSON.stringify(events[i])}`);
       });
       // All four reach the GOAL: the player, and the last stretch of each of the three through its line.
       assert.deepEqual(last.map((r) => entries[race.rivals.indexOf(r)].vehicle).sort(), [...RIVALS].sort());
