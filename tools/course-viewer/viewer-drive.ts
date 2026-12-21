@@ -7,7 +7,7 @@ import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coord
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { roomy } from '../../src/course/course-lanes.js';
-import { CONDUCT, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
+import { CONDUCT, laneIntent, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
 
 /**
  * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to its lane's
@@ -100,7 +100,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     /** A car at route station s in lane `lane` (an index of `lanesAt(s)`). */
     car(s: number, lane: number): Car {
       extend(s);
-      return { s, intent: { lane, at: s, width: CAR_WIDTH }, blend: null };
+      return { s, intent: laneIntent(CAR_WIDTH, lane, s), blend: null };
     },
     /**
      * The car moved `distance` metres on, carrying its lane, at `speed` metres a second (for its blends); false where

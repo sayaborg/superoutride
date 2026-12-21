@@ -916,7 +916,7 @@ Courses do not branch (K, 2026-11-12): each Section leaves by its exit for the n
 A driver's intent is its lane, a lane of the Section's lanes (its index left to right, medians not counted) at a route
 station. Across a seam a lane continues as the lanes do: the Link's named lane as the next Section's centre lane, and
 the lanes beside it in order. A lane is there for a driver where it is no narrower than the driver's vehicle (one of
-zero width for none; a driver with no vehicle, every lane wider than zero), and ends for it where it narrows below
+zero width for none), and ends for it where it narrows below
 that; and a lane ends at a seam it does not continue across. Its driver merges toward the lane beside it that
 continues (below), crossing a median only then. The race carries each driver's lane to its station every step. The
 lane field's target (`targetL`) is the centre of the intent's lane, carried to the station. The racing line is one

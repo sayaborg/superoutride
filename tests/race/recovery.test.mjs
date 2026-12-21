@@ -528,7 +528,7 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
     if (keepsLane) {
       driving.intent.lane = 0;
       driving.intent.at = rival.actor.vehicle.course.s;
-      driving.intent.offset = undefined;
+      driving.intent.offset = null;
       rival.body.driving = { ...driving, offset: null, target: (s) => race.laneField.targetL(s, driving.intent) };
     }
     const s = sector2(scene, 150);
@@ -558,7 +558,7 @@ test('a driver whose vehicle stands 2 s asks for the player’s manual recovery'
   place(scene, race.player.body, s, lane('a'));
   place(scene, rival.body, s - 20, lane('a'));
   const driving = rival.body.driving;
-  Object.assign(driving.intent, { lane: 0, at: s - 20, offset: undefined });
+  Object.assign(driving.intent, { lane: 0, at: s - 20, offset: null });
   rival.body.driving = { ...driving, offset: null, target: (at) => race.laneField.targetL(at, driving.intent) };
   const counts = [];
   for (let step = 0; step < 900 && !rival.actor.recovery.recoveries; step++) {
@@ -642,7 +642,7 @@ async function approach(on, keepsLane) {
   const rival = race.rivals[0];
   if (keepsLane) {
     const driving = rival.body.driving;
-    Object.assign(driving.intent, { lane: 0, at: sector2(scene, 20), offset: undefined });
+    Object.assign(driving.intent, { lane: 0, at: sector2(scene, 20), offset: null });
     rival.body.driving = { ...driving, offset: null, target: (at) => race.laneField.targetL(at, driving.intent) };
   }
   const s = sector2(scene, 20),

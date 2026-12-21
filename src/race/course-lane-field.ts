@@ -1,3 +1,4 @@
+import type { Writable } from '../core/writable.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { routeSectionS, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
@@ -19,10 +20,10 @@ export const LINE = -1;
 export interface DriverIntent {
   readonly lane: number;
   readonly at: number;
-  /** On the racing line, the driver's offset from it at a route station (route lateral); none is 0. */
-  offset?(s: number): number;
-  /** Its vehicle's width, metres: a lane narrower is not there for the driver (`roomy`). None, 0. */
-  readonly width?: number;
+  /** On the racing line, the driver's offset from it at a route station (route lateral); null on the line itself. */
+  readonly offset: ((s: number) => number) | null;
+  /** Its vehicle's width, metres: a lane narrower is not there for the driver (`roomy`). */
+  readonly width: number;
 }
 
 /**
@@ -117,13 +118,13 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   };
   // The lanes of `occurrence` at native station `at` there for a vehicle `vehicle` wide: those `roomy` for it, or where
   // none is, every lane of positive width.
-  const there = (occurrence: RouteOccurrence, at: number, vehicle = 0) => {
+  const there = (occurrence: RouteOccurrence, at: number, vehicle: number) => {
     const lanes = lanesOf(occurrence.section).map((lane, i) => ({ i, width: courseBoundaryAt(lane.width, at) }));
     const fitting = lanes.filter(({ width }) => roomy(width, vehicle));
     return (fitting.length ? fitting : lanes.filter(({ width }) => roomy(width))).map(({ i }) => i);
   };
   // A lane carried across one seam; where it does not continue, the lane nearest it there for a vehicle `vehicle` wide.
-  const carryAcross = (next: RouteOccurrence, lane: number, forward: boolean, vehicle = 0) => {
+  const carryAcross = (next: RouteOccurrence, lane: number, forward: boolean, vehicle: number) => {
     const mapped = across(next, lane, forward);
     if (mapped !== null) return mapped;
     const before = route.occurrences[next.ordinal - 1]!;
@@ -166,7 +167,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
    * where it leaves the vehicle no room (`narrowing`), or at the seam into the next occurrence when it does not
    * continue. With the lane to merge toward: the neighbour beside it there for the vehicle. Null when it runs on.
    */
-  const endIn = (occurrence: RouteOccurrence, lane: number, from: number, to: number, vehicle = 0) => {
+  const endIn = (occurrence: RouteOccurrence, lane: number, from: number, to: number, vehicle: number) => {
     const section = occurrence.section,
       lanes = lanesOf(section),
       own = lanes[lane]!;
@@ -199,6 +200,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   });
   let notRunningOn = 0;
   const laneField = Object.freeze({
+    /** The racing line's route lateral at route station `s`. */
+    lineL,
     /** The target l for an intent: the centre of its lane there, or the racing line (route lateral). */
     targetL(s: number, intent: DriverIntent) {
       if (intent.lane === LINE) return lineL(s) + (intent.offset?.(s) ?? 0);
@@ -215,7 +218,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       return roomy(courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.width, at), intent.width);
     },
     /** Rewrite an intent's lane as its lane at route station `s`. */
-    carry(intent: { lane: number; at: number }, s: number) {
+    carry(intent: Writable<DriverIntent>, s: number) {
       intent.lane = laneIn(intent, s);
       intent.at = s;
     },
@@ -258,7 +261,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
      * vehicle `vehicle` wide (`roomy`); beside the racing line, the nearest such lane on each side of it in the centre
      * lane's road.
      */
-    adjacentLanes(s: number, lane: number, vehicle = 0): number[] {
+    adjacentLanes(s: number, lane: number, vehicle: number): number[] {
       const { occurrence, at } = place(s);
       const lanes = lanesOf(occurrence.section);
       if (lane === LINE) {
@@ -296,7 +299,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
      * The lanes of the road drivers drive at route station `s` there for a vehicle `vehicle` wide (`roomy`), as lane
      * indices.
      */
-    roadLanes(s: number, vehicle = 0): number[] {
+    roadLanes(s: number, vehicle: number): number[] {
       const { occurrence, at, road } = roadAt(s);
       const lanes = lanesOf(occurrence.section);
       return road.lanes
@@ -309,7 +312,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
      * index. At the Route's end every lane there is a candidate; where none runs on, which should not happen, the
      * nearest of them all, counted in `recoveriesNotRunningOn`.
      */
-    recoveryLane(s: number, l: number, vehicle = 0) {
+    recoveryLane(s: number, l: number, vehicle: number) {
       const { occurrence, at } = place(s);
       const candidates = there(occurrence, at, vehicle);
       const next = route.occurrences[occurrence.ordinal + 1];
@@ -322,7 +325,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       return notRunningOn;
     },
     /** The recovery l at route station `s`: the centre of the recovery lane (`recoveryLane`) there, route lateral. */
-    recoveryL(s: number, l: number, vehicle = 0) {
+    recoveryL(s: number, l: number, vehicle: number) {
       const { occurrence, at } = place(s);
       const lane = lanesOf(occurrence.section)[laneField.recoveryLane(s, l, vehicle)]!;
       return courseBoundaryAt(lane.center, at) - occurrence.lateralOrigin;
