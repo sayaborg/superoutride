@@ -771,7 +771,7 @@ It launches, shifts through all four gears and restarts from rest (65 km/h 8 s a
 The stage auditor's reading (2026-11-24) of parts sellers', magazines' and enthusiasts' pages, not read for these PRs;
 the pages are not listed here. The
 1968 owner's manual's tables, the primary source for the mass and the axle loads, were not read. Not decided, for K
-([NEXT](NEXT.md#stage-vw113--the-beetle-1500-of-1968-in-out-runs-traffic)): the estimates above and the valve's opening.
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above and the valve's opening.
 
 ## Ford F-150 of 1975: sources versus authored
 
@@ -852,7 +852,7 @@ The stage auditor's reading (2026-11-25), not read for these PRs: Ford's 1975 pi
 [Ford's 1976 Truck Body Builder's Layout Book](https://www.fordification.net/tech/bodybuilder76.htm) (drawings 76BB002
 and 76BB908; the 1976 edition, of the same body) and web pages for the engine's power, torque, firing order, valves
 and cam. The service manual's tables, the primary source for the engine, and the height table 76BB060 were not read.
-Not decided, for K ([NEXT](NEXT.md#stage-f150--the-f-150-of-1975-in-out-runs-traffic)): the height, the estimates
+Not decided, for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the height, the estimates
 above, the power (120 or 101 hp), the valves and cam (a later year's and an enthusiast's) and the exhaust's lengths.
 
 ## Chevrolet Corvette Stingray of 1970: sources versus authored
@@ -928,7 +928,7 @@ It launches, shifts through all four gears and restarts from rest (113 km/h 8 s 
 [GM Heritage Center's 1970 Chevrolet Corvette Vehicle Information Kit](https://www.gm.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1970-Chevrolet-Corvette.pdf)
 (an image PDF, 159 pages) and GM's 1971 catalogue (K's copy), read by the stage auditor (2026-11-25) on the pages
 cited above, not for these PRs. Not decided, for K
-([NEXT](NEXT.md#stage-c3--the-corvette-stingray-of-1970-in-out-runs-traffic)): the net power's estimate, the redline,
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the net power's estimate, the redline,
 the estimates above and the exhaust's lengths.
 
 ## Ford F-700 of 1980: sources versus authored
@@ -1008,7 +1008,7 @@ It launches, shifts through all five gears and restarts from rest (55 km/h 8 s a
 The stage auditor's reading (2026-11-25), not read for these PRs: Ford's 1980 Revised Broadcast Booklet, the Purple
 Wave auction EA2806, Commercial Car Journal of October 1980, Morgan's dry freight bodies, the TTI report 404311-6 and
 owners' forums, as above. No primary source for the 1980 370-4V's power, the gear and axle ratios, or the exhaust was
-read. Not decided, for K ([NEXT](NEXT.md#stage-f700--the-f-700-of-1980-in-out-runs-traffic)): the estimates above.
+read. Not decided, for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above.
 
 ## BMW 325i Convertible of 1987: sources versus authored
 
@@ -1078,7 +1078,7 @@ The stage auditor's reading (2026-11-27), not read for these PRs: BMW of North A
 catalogue, BMW's technical data for the M20 B 25, a specification site for the cam's lift and duration, a parts seller
 and an owners' site for the exhaust, and refinish color charts for the colors
 ([Model solids](image-assets.md#model-solids)). No exhaust drawing was read. Not decided, for K
-([NEXT](NEXT.md#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)): the estimates above.
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above.
 
 ## Nissan 300ZX Turbo of 1984: sources versus authored
 
@@ -1164,7 +1164,7 @@ The stage auditor's reading (2026-12-01), not read for these PRs: Nissan's 1984 
 EM-38, EM-40, MA-14, MT-30, PD-11), Hemmings and Car and Driver for the mass, xenonzcar.com's specifications for the
 power and torque, and a refinish paint list for the colors ([Model solids](image-assets.md#model-solids)). The manual's
 turbo exhaust (the FE chapter) was not read. Not decided, for K
-([NEXT](NEXT.md#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)): the estimates and secondary
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary
 values above. The 2+2's values, which some of them keep, were the stage auditor's reading of the same manual (2026-11-27).
 
 ## Ford Econoline E-150 of 1983: sources versus authored
@@ -1237,7 +1237,7 @@ The stage auditor's reading (2026-11-27), not read for these PRs: Ford's 1983 Ec
 engine's bore, stroke, compression, power and torque and for the overdrive's ratios, and refinish color charts for the
 colors ([Model solids](image-assets.md#model-solids)). No Ford source of 1983 for the engine, the gears, the axle or the
 exhaust, and no drawing of the exhaust, was read. Not decided, for K
-([NEXT](NEXT.md#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)): the estimates above.
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above.
 
 ## Morris 850 of 1960: sources versus authored
 
@@ -1317,7 +1317,7 @@ the same way, reaches 100 km/h in 22.6 s and 119.7 km/h after 240 s.
 
 The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for these PRs; B's original pages, as
 pictures, could not be opened. No axle loads, Cd, frontal area or drawing of the exhaust was read. Not decided, for K
-([NEXT](NEXT.md#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)): the estimates and the secondary values
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and the secondary values
 above, the idle's reading, the colors and their names.
 
 ## Ford Cargo CF6000 of 1986: sources versus authored
@@ -1390,7 +1390,7 @@ It launches, shifts through all five gears and restarts from rest (54 km/h 8 s a
 The stage auditor's reading (2026-11-30), not read for these PRs: Ford's 1986 Cargo catalogue, secondary records of a
 1986 and a 1988 CF6000 with 20 ft bodies, and Morgan's present dry van bodies. No Ford source for the gear ratios, the
 empty weight or the exhaust, and no valve data, was read. Not decided, for K
-([NEXT](NEXT.md#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)): the estimates above.
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above.
 
 ## Suzuki SJ 410 Pick-up of 1983: sources versus authored
 
@@ -1475,7 +1475,7 @@ It launches, shifts through all four gears and restarts from rest (60 km/h 8 s a
 
 The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for these PRs; A's printed pages were not
 read. No axle loads, Cd, frontal area, compression, idle, drawing of the exhaust or workshop data was read. Not decided,
-for K ([NEXT](NEXT.md#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)): the estimates and the secondary values
+for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and the secondary values
 above, the colors and their names, and whether the pick-up was sold in Europe in 1982.
 
 ## Mercedes-Benz 240D of 1977: sources versus authored
@@ -1562,7 +1562,7 @@ top.
 
 The stage auditor's reading (2026-11-30) of A, B, C and D above, not read for these PRs. No US catalogue of 1977, axle
 loads, Cd, frontal area, drawing of the exhaust or workshop data was read. Not decided, for K
-([NEXT](NEXT.md#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)): the estimates and the secondary
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and the secondary
 values above, and the colors.
 
 ## Jeep Wrangler of 1987: sources versus authored
@@ -1647,7 +1647,7 @@ way, reached 100 km/h in 11.0 s and 163.4 km/h after 240 s.
 
 The stage auditor's reading (2026-11-30) of A, B and C above, not read for these PRs. No axle loads, Cd, frontal area,
 idle, redline or exhaust of the 1987 car was read. Not decided, for K
-([NEXT](NEXT.md#stage-yj--the-wrangler-of-1987-in-three-series-traffic)): the estimates above, the exhaust taken from the
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above, the exhaust taken from the
 1995 car, and the colors.
 
 ## Ford LTD Country Squire of 1979: sources versus authored
@@ -1747,7 +1747,7 @@ third then holds 162.8 km/h. No shift rule or value was changed for it.
 The stage auditor's reading of A, B and C (2026-11-30) and of D and E (2026-12-16) above, not read for these PRs; D
 gives the final and the power (K, 2026-12-16). No primary source for the ratios, the torque, the axle loads, Cd,
 frontal area or the exhaust was read. Not decided, for K
-([NEXT](NEXT.md#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)): the estimates and
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and
 secondary values above, the second color's base color, and the traffic it joins.
 
 ## Toyota Supra Turbo of 1987: sources versus authored
@@ -1826,7 +1826,7 @@ It launches, shifts through all five gears and restarts from rest (114 km/h 8 s 
 
 The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs; A's DATA page is a picture this
 stage's auditor could not read. No 1987 workshop manual, cam figure, axle load, frontal area or exhaust drawing was read.
-Not decided, for K ([NEXT](NEXT.md#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)): the estimates and the
+Not decided, for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and the
 secondary values above, the six colors' base colors and the colors' names' spelling.
 
 ## Cadillac Sedan deVille of 1980: sources versus authored
@@ -1915,7 +1915,7 @@ roof lamp is part of its pictures; it does not introduce flashing, sirens or pur
 The stage auditor's reading (2026-12-01) of Cadillac's 1980 catalogue and of secondary sources for the width, power,
 torque and the automatic's ratios, not read for these PRs. No primary source for the width, power, torque, ratios, axle
 loads, Cd, frontal area or the exhaust was read. Not decided, for K
-([NEXT](NEXT.md#stage-cd--the-sedan-deville-of-1980-and-its-police-car)): the estimates and secondary values above, the
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary values above, the
 colors' names and base colors, and the traffic the car joins.
 
 ## Pontiac Firebird Trans Am of 1979: sources versus authored
@@ -1997,7 +1997,7 @@ where it stays: the redline, an estimate, not the drag, sets its top speed. No s
 
 The stage auditor's reading (2026-12-01) of A to D above, not read for these PRs. No primary source for the height,
 mass, axle loads, power, torque, the second to fourth ratios, Cd, frontal area or the exhaust was read. Not decided, for
-K ([NEXT](NEXT.md#stage-fb--the-firebird-trans-am-of-1979)): the estimates and secondary values above, the colors' base
+K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary values above, the colors' base
 colors, and the traffic it joins.
 
 ## Chevrolet Corvette of 1984: sources versus authored
@@ -2056,7 +2056,7 @@ set by its power against drag, not by the redline.
 Its pictures are baked from K's model in eight colors of the catalogue's page 21, RED the default
 ([Model solids](image-assets.md#model-solids)). The overhangs (0.990 and 1.050 m) are the model's own share, A giving
 none (a secondary source gives 40.5 and 39.7 in, 1.029 and 1.008 m). Not decided, for K
-([NEXT](NEXT.md#stage-c4m--the-corvette-c4-of-1984-from-ks-model)): the estimates and secondary values above and the
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary values above and the
 colors' base colors.
 
 ## BMW M3 of 1987: sources versus authored
@@ -2141,7 +2141,7 @@ speed is set by its power against drag, not by the redline.
 The stage auditor's reading (2026-12-03) of A to G above, not read for these PRs. A and E agree on the dimensions; C's
 power and torque without a converter (147 kW at 6,900 rpm, 245 N m) disagree with B and A, which match the model year
 and were taken (the stage auditor's choice). No idle speed, frontal area or exhaust length was read. Not decided, for
-K ([NEXT](NEXT.md#stage-mv--the-m3-and-the-v8-vantage-of-1987)): the estimates and secondary values above, the three
+K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary values above, the three
 colors' base colors but the key's, and the colors' names, from secondary sources.
 
 ## Aston Martin V8 Vantage of 1987: sources versus authored
@@ -2220,6 +2220,6 @@ rpm), where its power meets its drag. No shift rule or value was changed for it.
 
 The stage auditor's reading (2026-12-03) of A to D above, not read for these PRs. The power is a secondary source's,
 the sources disagreeing (403 bhp; ADAC's 375 PS). No axle load, idle or redline speed, camshaft timing, valve size or
-exhaust drawing was read. Not decided, for K ([NEXT](NEXT.md#stage-mv--the-m3-and-the-v8-vantage-of-1987)): the
+exhaust drawing was read. Not decided, for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the
 estimates and secondary values above, the three colors' base colors but the key's, and the colors' names, from
 secondary sources.
