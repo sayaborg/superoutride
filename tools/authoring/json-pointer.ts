@@ -16,18 +16,25 @@ export function pointerWithin(pointer: string, ancestor: string): boolean {
 }
 
 /**
- * Two Pointers in document order: by their tokens, an array index by its number (`/2` before `/10`), and a Pointer
- * before those inside it.
+ * A total order of Pointers, token by token: an array index by its number and before every other key (`/2`, `/10`,
+ * `/1a`), other keys by code unit, and a Pointer before those inside it. It orders an array's items as the array
+ * does; an object's keys have no order a Pointer can recover.
  */
 export function documentOrder(a: string, b: string): number {
   const p = pointerTokens(a),
     q = pointerTokens(b);
   for (let i = 0; i < Math.min(p.length, q.length); i++) {
-    const [m, n] = [p[i]!, q[i]!];
-    if (m === n) continue;
-    return INDEX.test(m) && INDEX.test(n) ? Number(m) - Number(n) : m < n ? -1 : 1;
+    const order = tokenOrder(p[i]!, q[i]!);
+    if (order !== 0) return order;
   }
   return p.length - q.length;
+}
+
+function tokenOrder(m: string, n: string): number {
+  const [i, j] = [INDEX.test(m), INDEX.test(n)];
+  if (i && j) return Number(m) - Number(n);
+  if (i !== j) return i ? -1 : 1;
+  return m < n ? -1 : m > n ? 1 : 0;
 }
 
 /** The pointer of a child of `pointer`. */

@@ -16,3 +16,21 @@ test('document order reads an array index as its number, and a pointer before wh
   );
   assert.deepEqual(sorted, ['/plan', '/sections/1/profile/3', '/sections/2', '/sections/2/plan', '/sections/10']);
 });
+
+test('document order is one order whichever way three tokens come: indices by number, then other keys', () => {
+  const tokens = ['/2', '/10', '/1a'];
+  const permutations = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+  ];
+  for (const order of permutations)
+    assert.deepEqual(order.map((i) => tokens[i]).sort(documentOrder), ['/2', '/10', '/1a']);
+  for (const a of tokens)
+    for (const b of tokens)
+      for (const c of tokens)
+        if (documentOrder(a, b) < 0 && documentOrder(b, c) < 0) assert.ok(documentOrder(a, c) < 0, `${a} ${b} ${c}`);
+});
