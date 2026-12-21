@@ -67,10 +67,10 @@ export function createLaneDriving(options: {
   const byStation = (a: VehicleSighting, b: VehicleSighting) => a.s - b.s;
   const laneDomain = { start: 0, end: 0, terminal: null as number | null };
   const probe: LaneIntent = { lane: 0, at: 0 };
-  // Drivers see the present vehicles as they stand now, and the fixed standing objects as stopped vehicles from the
-  // rearmost present vehicle to `sightAhead` beyond the foremost one, or beyond station `through` when that is
-  // farther.
-  const observe = (through = -Infinity) => {
+  // Drivers see the present vehicles as they stand now, and the fixed standing objects as stopped vehicles that reach
+  // from behind the rearmost present vehicle's footprint (and station `through`'s, when given) to `sightAhead` beyond
+  // the foremost one (or `through`): nothing behind every driver is sighted or sorted.
+  const observe = (through: number | null = null) => {
     sightings.length = 0;
     for (const body of bodies) {
       const { vehicle, model } = body;
@@ -86,14 +86,14 @@ export function createLaneDriving(options: {
       });
       sightings.push(body.sighting);
     }
-    let rearS = through,
-      frontS = through;
+    let rearS = through ?? Infinity,
+      frontS = through ?? -Infinity;
     for (const body of bodies) {
-      rearS = Math.min(rearS, body.vehicle.course.s);
+      rearS = Math.min(rearS, body.vehicle.course.s - body.model.compiledVehicle.footprint / 2);
       frontS = Math.max(frontS, body.vehicle.course.s);
     }
     let sighted = 0;
-    roadsideObjects.sight(rearS, frontS + sightAhead, (s, l, width, depth, fixed) => {
+    roadsideObjects.sight(rearS - roadsideObjects.objectReach(), frontS + sightAhead, (s, l, width, depth, fixed) => {
       if (!fixed) return;
       if (sighted === objectSightings.length)
         objectSightings.push({

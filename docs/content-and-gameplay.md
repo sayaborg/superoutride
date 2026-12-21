@@ -1878,8 +1878,9 @@ route speed (its velocity along the road's tangent at its station, negative whil
 direction relative to the road, dimensions, the lateral each is heading for at its station (its driver's
 target lateral; its own lateral while the player drives it) and the driver driving it, the player's vehicle included;
 drivers write no vehicle state. The list also holds the fixed standing
-roadside objects ([Roadside objects](#roadside-objects)), wall ends included, from the rearmost
-present vehicle's station to the foremost one's plus the driver lookahead (`PLANNED_DRIVER.lookahead`), each read
+roadside objects ([Roadside objects](#roadside-objects)), wall ends included, from the nearest station at which one could
+touch the rearmost present vehicle's footprint to the foremost one's station plus the driver lookahead
+(`PLANNED_DRIVER.lookahead`), and none behind every driver, each read
 from its Section's station-ordered list: an object is a stopped vehicle of zero length and its width, heading for its
 own lateral, at rest in line with the road. A driver sees a roadside object only where it is fixed: a movable object
 it drives through, and the physics does the rest (K, 2026-11-13); it is no vehicle ahead, ends no lane and bounds no
