@@ -174,8 +174,8 @@ the course's limits, as a tunnel's walls already are (K, 2026-12-20). This carri
 ([Image assets](image-assets.md#completed-sprite-images)); nothing else is added.
 
 - WC-1, done: `extend` continues `up` too.
-- WC-2: CONTINENTAL CIRCUS MONACO's tunnel laid as boards: each ceiling record a board continuing right and up, each
-  side face a board continuing outward, the inner wall closed.
+- WC-2, done: CONTINENTAL CIRCUS MONACO's tunnel laid as boards: every ceiling record, its mouth's included, a board
+  continuing right and up; its zone's side face, the inner wall, at each of its zone's stations.
 - WC-3: TSUKUBA's 12 walls as rows of boards along their Boundaries.
 - WC-4: FINAL LAP 2 JAPAN's underpass's two solid walls as the course's limits over their stretch.
 - WC-5, the cleanup: `walls` and `ceilings` removed from the course format, its compiler, renderer, contacts, editor,
