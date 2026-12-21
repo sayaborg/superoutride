@@ -41,8 +41,8 @@ A tube begins at a valve (`from: null`) or a junction and ends at a junction or 
 (`to: null`). [`compileEngineSound`](../src/audio/engine-sound.ts) validates an `EngineSoundDefinition` into an
 `EngineSound` by these rules, each refused where it is read:
 
-1. The valve's `diameter` is positive and its `open` within (0, 1); the exhaust's `diameter` is positive and at most
-   0.5 m (`exhaust/diameter`); each tube's `length` is positive and at most 8 m (`exhaust/tubes/<n>/length`).
+1. The valve's `diameter` is positive and its `open` within (0, 1); the exhaust's `diameter` lies within [0.001, 0.5] m
+   (`exhaust/diameter`); each tube's `length` is positive and at most 8 m (`exhaust/tubes/<n>/length`).
 2. The first tubes, one for each firing phase in their order, are the cylinders', from their valves (cylinder `i`'s is
    tube `i`, the head's exhaust port included); no other tube runs from a valve (`exhaust/tubes/<n>/from`).
 3. Junctions are numbered from 0 with none missing (`exhaust/tubes`).
@@ -52,7 +52,10 @@ A tube begins at a valve (`from: null`) or a junction and ends at a junction or 
 
 The resource limits are author values bounding the kernel's work and storage and refusing broken values, not claims
 about real engines or rules of the sound: 1 to 16 firing phases, at most 48 tubes and tubes of at most 8 m
-(`EXHAUST_LIMITS`; the delivered sounds have at most 21 tubes, and their longest tube is 3.43 m). Firing rows identify events and collector groups.
+(`EXHAUST_LIMITS`; the delivered sounds have at most 21 tubes, and their longest tube is 3.43 m). The exhaust's least
+diameter, 1 mm, and the engine facts' limits, a displacement of at most 100 L and a compression ratio of at most 50
+(`ENGINE_FACT_LIMITS`, [Vehicle physics](vehicle-physics.md)), are where the kernel's flows stay finite: with every
+admitted value, every rpm and opening the voice gives and fuel cut or afterfire, it renders finite samples. Firing rows identify events and collector groups.
 
 Engine sound definitions are content: `content/engine-sounds/<id>.json` stores one
 `superoutride.engine-sound` version 3 document per sound ID, its file name without `.json`, which is also its
@@ -90,14 +93,14 @@ between valves, junctions and mouths. A sound fades in four ways only: in a wall
 on its wall (K, 2026-11-24), in a valve's jet and out of a mouth. Pressures are over the tubes' `rho c²` and flows are Mach numbers; a tube carries two waves, its pressure
 their sum and its flow their difference.
 
-| Part      | Kernel                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tube      | Delays each of its two waves by its length over the waves' speed, a whole number of samples (at least one); each pass takes a still gas's boundary-layer loss, growing as the root of the frequency.                                                                                                                                                                 |
-| Friction  | The tube's flow rubs on its wall, all of it taken at the tube's middle (its friction, below).                                                                                                                                                                                                                                                                        |
-| Junction  | Its `n` tubes meet at one pressure and it keeps no gas: `p = (2/n) sum(arriving)`; each tube's wave leaves as `p − arriving`.                                                                                                                                                                                                                                        |
-| Mouth     | A sphere of the bore's area breathing into the open: the wave returns turned over through a one-pole low-pass at `ka = 1` (angular frequency `c/a`); heard is what did not return, the sphere's pressure, times the diameter. The kernel's sound is the sum over its mouths.                                                                                         |
-| Valve     | A throat, `a` of the bore at `discharge × (valve/bore)² × lift²` (lift `4x(1−x)` over the opening, at most 1), between its tube and a cylinder, a still space holding its gas at `(gas/volume)^gamma`. The gas speeds up into the throat without thinning and loses its jet's head beyond it, no faster than sound in the throat; shut, it is its tube's closed end. |
-| Afterfire | A charge that left its cylinder unburned: when its valve shuts, its heat swells the gas at that valve over `afterfireSeconds`, a raised cosine, entering its tube as a flow.                                                                                                                                                                                         |
+| Part      | Kernel                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tube      | Delays each of its two waves by its length over the waves' speed, a whole number of samples (at least one); each pass takes a still gas's boundary-layer loss, growing as the root of the frequency.                                                                                                                                                                                                                              |
+| Friction  | The tube's flow rubs on its wall, all of it taken at the tube's middle (its friction, below).                                                                                                                                                                                                                                                                                                                                     |
+| Junction  | Its `n` tubes meet at one pressure and it keeps no gas: `p = (2/n) sum(arriving)`; each tube's wave leaves as `p − arriving`.                                                                                                                                                                                                                                                                                                     |
+| Mouth     | A sphere of the bore's area breathing into the open: the wave returns turned over through a one-pole low-pass at `ka = 1` (angular frequency `c/a`); heard is what did not return, the sphere's pressure, times the diameter. The kernel's sound is the sum over its mouths.                                                                                                                                                      |
+| Valve     | A throat, `a` of the bore at `discharge × (valve/bore)² × lift²` (lift `4x(1−x)` over the opening, at most 1), between its tube and a cylinder, a still space holding its gas at `(gas/volume)^gamma`. The gas speeds up into the throat without thinning and loses its jet's head beyond it, no faster than sound in the throat, and the cylinder lets out no more in a sample than it holds; shut, it is its tube's closed end. |
+| Afterfire | A charge that left its cylinder unburned: when its valve shuts, its heat swells the gas at that valve over `afterfireSeconds`, a raised cosine, entering its tube as a flow.                                                                                                                                                                                                                                                      |
 
 With `d` the tube's stopped pressure (twice its arriving wave) above the cylinder's and `m` the flow from the tube into
 the cylinder, `g m + K m²/2 = |d|`, `K = 1/a² − 1` into the cylinder and `(1 + (1/a − 1)²) density/fill` out of it;
@@ -127,7 +130,8 @@ are chosen by listening (`LISTENED`): a charge varies by up to 0.03 of a full on
 followed by four first-order shelves in series at corners 20, 160, 1280 and 10240 Hz (`SHELVES`, ratio 8). The shelf at
 corner `f` is `kappa sqrt(f) sqrt(2) ln(8)/pi` nepers deep, the lowest carrying the shelves below it as well (its depth
 times `sqrt(8)/(sqrt(8) − 1)`); each falls from 1 to `exp(−depth)` with its pole at its corner and its zero the depth
-above it, both placed on the tangent `tan(pi f / rate)`. The kernel runs only above twice its highest corner, 20480 Hz,
+above it, both placed on the tangent `tan(pi f / rate)`, and written by `exp(−depth)` so that a shelf too deep for a
+number passes nothing, never a value that is not finite. The kernel runs only above twice its highest corner, 20480 Hz,
 and refuses a slower rate with a `RangeError`; it plays at the output's rate.
 
 **Its friction.** A tube's flow rubs on its wall (Darcy): the tube takes `FRICTION × (length / diameter) × m|m|/2` of
@@ -173,7 +177,8 @@ loss and mouths' corner ([the exhaust kernel](#the-exhaust-kernel)), the rival i
 geometry.
 
 A vehicle's mechanics give its engine sound two values ([vehicle engine sound](../src/audio/vehicle-engine-sound.ts)):
-one cylinder's swept volume, the displacement over the cylinders, and the geometric compression ratio.
+one cylinder's swept volume, the displacement over the cylinders, and the geometric compression ratio, each within the
+engine facts' limits (`ENGINE_FACT_LIMITS`).
 `compileVehicleEngineSound` takes them once where the vehicle catalog pairs a vehicle's mechanics with its listing's
 sound (`createVehicleDefinition`), and the vehicle's `sound` carries them; when DEV's ENGINE SOUNDS panel changes a
 sound, the audio lifetime pairs it again for each vehicle using it.
