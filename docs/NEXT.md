@@ -74,7 +74,7 @@ Each line is one area as it stands, with the document that owns it.
   [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
   [Course loading](architecture.md#course-loading)).
 
-Next PR: [Stage WR](#stage-wr--everything-by-the-one-straightened-world)'s WR-1 to WR-4 in review; [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6, then K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check; [Stage TR](#stage-tr--treads-things-lying-on-the-ground-that-a-tire-treads)'s TR-2, then K's DEV check;
+Next PR: [Stage WR](#stage-wr--everything-by-the-one-straightened-world) awaits K's DEV check; [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, and K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check; [Stage TR](#stage-tr--treads-things-lying-on-the-ground-that-a-tire-treads)'s TR-2, then K's DEV check;
 [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
 [Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous)'s RV-5 measured again;
 [Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; in [Stage RM](#stage-rm--branch-tsukuba-and-the-walls), and beside it [Stage
@@ -113,31 +113,17 @@ Y + h)` ([Height and projection](architecture.md#height-and-projection)); the de
 road's distance, the view ends where the road turns 90°, pitch turns the numerator alone, the sky a cylinder, the player
 never hidden, the vehicles' light straight down).
 
-- WR-1, #2426: a nearer picture on the road stands only to its anchor's row; the picture camera's one definition gives the
-  ground's 3; the unreachable shadow branches go.
-- WR-2, #2427: a vehicle's yaw image is chosen by its body's direction in the straightened world.
-- WR-3, #2428: every shadow lies on the road; what the picture camera drew (a vehicle's shadow, a picture's lying rows,
-  an image that all lies, a tread) lies where that camera saw it, a board's shadow on the road's grid; the shadow placed
-  on screen goes.
-- WR-4, #2430: the ground rows solve the authoritative profile; the render polyline goes.
-- WR-5a, #2436: a standing picture's height is drawn at `f·cos φ / d`, as a wall's and the ground's (K, 2026-12-19).
-- WR-5b, #2437: a shadow is a grid of metres on the ground in its owner's frame; a vehicle's is its body seen from
-  above, made once from its set, lying in its body's frame in the world, and a knocked object's in its camera's.
 - VS (K, 2026-12-20): a shadow is made with its picture and drawn as its picture is placed; a vehicle's is the shadow
   its drawn picture has, beneath its base point on the ground, and every board's, a flying object's too, lies on the
-  road's grid moved by the light as far as it is raised. WR-5b's body shadow and shadows in the world go.
+  road's grid moved by the light as far as it is raised.
+
+What remains is K's DEV check of the shadows so drawn (Stage VS).
 
 ## Stage HR — The display resolution mode
 
 K's decisions (2026-12-17): pictures keep their pixels and are point-read; where they stand and the road's ground are
 drawn up to the display's resolution, with no smoothing; a setting chooses it. Coordinates stay logical; a scene frame
 has one fineness `k` ([Scene fineness](architecture.md#scene-fineness)).
-
-- HR-1, done: the scene's drawing follows the frame's fineness; `k = 1` draws every pixel as before.
-- HR-2, done: the RESOLUTION setting (`ARCADE`, `DISPLAY`), the canvas at the display's pixels, the scene and logical
-  layers composed per display pixel ([Display and scheduling](browser.md#display-and-scheduling)).
-- HR-3, done: RESOLUTION in steps (`320x240`, `640x480`, `960x720`, `1280x960`, `MAX`), each no finer than the display (K,
-  2026-12-18).
 
 What remains is K's DEV check: SETTINGS' RESOLUTION above 320x240, the road's edges and stripes finer, the pictures their
 own pixels drawn larger, the HUD as before; and how fast each step runs on K's devices.
@@ -146,12 +132,6 @@ own pixels drawn larger, the HUD as before; and how fast each step runs on K's d
 
 K's decisions (2026-12-17): DISPLAY is too heavy, and the drawing is made fast for every fineness, `k = 1` on the
 same way; no pixel changes at any `k` ([Scene fineness](architecture.md#scene-fineness)).
-
-- HP-1, done: the sky paints runs of one image column and copies a row that shows the row above's image row.
-- HP-2, done: pictures and shadows read each texel once a run of pixels.
-- HP-3, done: the ground fills the runs between its Strips' edges.
-- HP-4, done: presenting writes the display's RGBA in one pass.
-- HP-5, done: each picture row's opaque runs made once with the picture; pictures and shadows draw those alone.
 
 What remains is K's DEV check of DISPLAY's speed.
 
@@ -162,13 +142,9 @@ table ([Vertical curves](original-road-data.md#vertical-curves)): a public road'
 700 m and 140 m, 30 %; a steep or off-road course's 100 m and 20 m, 60 %, BIG RUN's among them. A dip's radius is a
 fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 
-- VR-1, done: the table (`VERTICAL_RULES`), the screen's solve and the pieces' admission within each original's own limit,
-  CISCO HEAT's own limit and BIG RUN's road without the rule gone; BIG RUN's heights' factor its lens ratio, 2.676, as
-  every 3D road's (K, 2026-12-16; its BX-2 factor, 0.537, gone).
-- VR-2, done: the screen's pieces solved again (`screen-pieces --starts`).
-- VR-3, done: every original raised again and its racing lines and reference times measured again. DEV: CONTINENTAL CIRCUS
-  GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN
-  SPECIAL STAGE 4's crest that was 74 m.
+For K to look at in DEV:
+
+- CONTINENTAL CIRCUS GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN SPECIAL STAGE 4's crest that was 74 m. (VR-3)
 
 ## Stage LW — The live window
 
@@ -223,17 +199,14 @@ whether the shape closes; so does this game.
 6. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
    drawing do, not that difference modulo the lap.
 
-- OL-1 to OL-5, done: what relied on a closed ring reported; Links carry heights; `cycle_not_closed` removed; the trial
-  courses named " OPEN" and FUJI SKY compared in DEV.
-- OL-6, done: POLE POSITION II's, FINAL LAP 2's and CONTINENTAL CIRCUS's courses each turn each of their rings once
-  round under their own names; the trial courses, the models (`model-laps.json`, `solveLap`, the course sources and
-  the position map) and LA SARTHE removed. FINAL LAP 2's JAPAN was held back, its first Section's strips past
-  the format's 2,048 entries. DEV: the courses' new shapes and the FINAL LAP 2 underpass at its table's place.
-- OL-6t, done: POLE POSITION II's TEST from its table as it is, its straights no longer evened (revising K's
-  2026-11-04); its lap ends 93.9 m from its line. DEV: TEST's straights and its lap's end.
 - OL-6j: FINAL LAP 2's JAPAN raised: a repeat's time within half a unit of its stretch's end counted, not cut off as
   a sliver; its Sections take 1,058, 147 and 321 Strips. DEV: JAPAN, and its underpass at its table's place.
 - OL-L: the drivers' lane choice by route station alone, its changed driving reported.
+
+For K to look at in DEV:
+
+- the courses' new shapes and the FINAL LAP 2 underpass at its table's place. (OL-6)
+- TEST's straights and its lap's end. (OL-6t)
 
 ## Stage WE — WEC LE MANS 24
 
@@ -256,17 +229,12 @@ K's decisions (2026-12-11 to 2026-12-16):
 
 Its cars and its series are made once K's car model exists, not in this stage.
 
-- WE-1 to WE-6, done: its pictures read and coloured as its main program does, on the KONAMI board's layer
-  (`konami/`); its tile layers and sky by today's rule ([its chapter](wec-le-mans-24-road-data.md)).
-- WE-8, done: LE MANS's road, heights, checkpoints, grids and racing lines (`wec-le-mans-24-race`, [its
-  chapter](wec-le-mans-24-road-data.md#its-race)): 29,898.2 m, thirteen Sections, nine checkpoints, its end 876.9 m
-  above its start; every object record put out lap by lap; its colours, skies and objects by the shared rule's changes
-  from gate to gate. DEV: the laps rising one over another, the turns at their original angles, the objects at the
-  start, at the finish and in C12 and C13, the five times of day, the road's width.
-- WE-9, done in OL-6: LA SARTHE, its model, its position map and the pictures and palettes it alone used removed.
-- WS-1, done: its series image, K's picture, as `arcade-tribute-wec-le-mans-24` ([Screen
-  pictures](image-assets.md#screen-pictures)). Its card on SELECT SERIES, after OUTRUN's, waits for K's title music.
+- Its series image is K's picture (`arcade-tribute-wec-le-mans-24`); its card on SELECT SERIES, after OUTRUN's, waits for K's title music.
 - WE-7: its chapter, research note and measured products; this section removed (by K's word).
+
+For K to look at in DEV:
+
+- the laps rising one over another, the turns at their original angles, the objects at the start, at the finish and in C12 and C13, the five times of day, the road's width. (WE-8)
 
 ## Stage BX-4 — BIG RUN back on one road
 
@@ -275,54 +243,6 @@ height laid; where its two roads part in height, the road not driven is not draw
 objects stand at its own height; the pictures between the roads stand where the original places them, boards baked
 to the heights apart. Its heights' factor is its lens ratio, 2.676 (K, 2026-12-16, [Stage
 VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups)).
-
-- BX-4a to BX-4d, done: its conversion, outputs, series and documents restored on today's parts; the road the course
-  does not take not drawn where the two roads part in height, each object at its own road's height; the pictures
-  between the roads baked to the heights apart (`FACE_STEP` 0.5 m), their facing as the program's object routine draws
-  them run on the research CPU.
-- BX-4e, done: each object's pen 0 a shadow only where its record's flags' bit 9 asks (M 0xB52A), else its palette
-  entry's color 0, as CHP-1 does for CISCO HEAT; 0x13A4 drawn both ways, two boards. Conversion version 8.
-- BX-4f, done: [CISCO HEAT's rules](cisco-heat-road-data.md#its-conversion), one for both originals
-  (K, 2026-12-12): its roads part more than `PARTED`, 0.25 m, apart; the road not driven there drawn as its ground's
-  color; its skies' far view below the horizon, VICTORY RUN's left open from 189,331 to 215,001. Conversion version 11.
-- BX-4g, done: the 81 hits the conversion gave where a record's flags' bits 9 and 10 are both set are gone: bit 9 is
-  the shadow, bit 10 its drawing order (M 0xB538 to 0xB540, M 0xAB16). Conversion version 9.
-- BX-4h, done: hits come from the ROM's two tables (K, 2026-12-12): an object whose descriptor's states stop the car
-  is fixed, its body its box across from its picture's edge; one that only slows or shakes it is passable, without a
-  body, until objects knocked, broken or slowing are made ([BIG RUN road data](big-run-road-data.md), What the car
-  meets). Conversion version 10.
-- BX-4i, done: the road the course takes is the one the original's program puts its car on, its car at its road's
-  centre (`$f047e`, M 0x4B2E to 0x4C14, read 0xC5 ahead; its start the grid's first slot's, M 0xF42), as CHF-3 does for
-  CISCO HEAT: SPECIAL STAGE 2 on road 1 from 211,689 to its end. Conversion version 12.
-- BX-4k, done: its scale across a public road's (K, 2026-12-16), as CISCO HEAT's and by its code (`metresAcross`):
-  its middle lane, 105 units between its lane lines' middles, 3.6 m, a unit 34.3 mm (20.7 mm before); its vehicles
-  (two wrecks and its service trucks) at its own car's scale, laid at its scale across. Conversion version 13; racing
-  lines solved again.
-- BX-4m, done: each object drawn at the zoom its record's flags give it (M 0xAB9A to 0xAC2E, `objectZoom`): bits 12
-  and 13 00 without bit 15 half its descriptor's size, so the roadside people (STARTING RUN's spectators 0x738,
-  VICTORY RUN's 0x174C, SPECIAL STAGE 3's 0x17F4) stand on the road instead of sinking half into it; its body and box
-  at that size. Conversion version 16; racing lines solved again.
-- BX-4n, done: every object the program draws where its record puts it is placed, by how its +6 is read
-  (`objectDrawing`, [research](research/big-run.md#its-objects)): the pieces seen near (flags' bit 6), the pictures a
-  kind's routine picks by the clock (as their first) or that break where the car meets them (as they stand), +6 0x78 or
-  more and the records without bit 11; the pictures seen far in place of the pieces near (`effect`) and the kinds the
-  program moves (`moving`) are not. About 1,840 more objects. Conversion version 17; racing lines solved again.
-- BX-5, done: each road layer takes its own palette: road 1's (the first road CPU's) from M 0xB924 and road 2's from
-  M 0xB8FA, as the main program loads them, which the conversion had the other way round; STARTING RUN's ground
-  beyond road 1 is its sand, not black, and its kerbs lie on the sides the original draws them. Conversion version 18.
-- BX-6, done: its road colors change along each stage as the main program lays them
-  ([its colour changes](big-run-road-data.md#its-road-across)): its 19 colour records' sets over entries 31 to 36,
-  STARTING RUN's town's entries 1 to 24 to day from 15,000 and its shimmer over road 1's entry 31, each a step a round
-  at 200 km/h; each stage's entries 31 to 36 loaded whole (14 pens, six entries) where entry 31's 12 pens alone were.
-  Conversion version 21.
-- BX-8, done: an object that slows the car to a stop but does not stop it (its rocks, stone arches and cliffs) breaks
-  where the car meets it as what the program breaks does (K, 2026-12-19); what breaks weighs as its box's face, at the
-  density at which the median of what the program breaks weighs `THROWN`'s 40 kg. Conversion version 28; racing lines
-  solved again.
-- BX-9, done: no picture's lowest colored row lies below its own road (K, 2026-12-20: some objects sank into the
-  ground): one whose drawn height takes its foot below it is raised until that row lies on the road, as the original's
-  road hides no part of it there ([Their places](big-run-road-data.md#its-objects)); the faces and the other road's
-  heights are their own rules. Conversion version 30; racing lines solved again.
 
 What remains is K's DEV check: STARTING RUN's bridge about 2.6 km from its start and SPECIAL STAGE 4's green start
 (BX-6); STARTING RUN's left of the road about 200 m and 950 m from its start (BX-5); STARTING RUN's town's banners and gate (41,800 to 46,000) and SPECIAL STAGE 1's row
@@ -385,10 +305,6 @@ stage of breaking things.
 K's decision (2026-12-17): each scene's sky at the row offset it is loaded at, its plane's moves up and down not
 taken (replacing CHF-7's and BX-4l's levels a plane rests at, 2026-12-16).
 
-- JX-5, done: each plane's scene at its own +8, its steps not read (`boardSkies`, the JALECO board's; [its
-  skies](cisco-heat-road-data.md#its-skies), [their rows](big-run-road-data.md#its-skies)). CISCO HEAT's skies 26 to
-  18, its conversion version 25; BIG RUN's 23 to 25, version 23.
-
 What remains is K's DEV check. For K to look at in DEV: CISCO HEAT's STAGE 5 at about 4.1 km and BIG RUN's SPECIAL
 STAGE 1 at about 1.5 km (the city and the hills on the horizon, as the original shows them).
 
@@ -396,12 +312,6 @@ STAGE 1 at about 1.5 km (the city and the hills on the horizon, as the original 
 
 K's decision (2026-12-18): what the original draws past the goal from before it stands on its course too, its road laid
 on past the goal as far.
-
-- JX-7, done: each stage's end its goal and the distance its objects are drawn ahead of the car, read from its program
-  (`drawnAhead`: BIG RUN's 9,400 positions, M 0x9ED6; CISCO HEAT's 20,000, M 0xDE0A), replacing the 2,000 positions past
-  the goal and CISCO HEAT's end at the next record ([BIG RUN's road](big-run-road-data.md#its-conversion), [CISCO
-  HEAT's](cisco-heat-road-data.md#its-conversion)). BIG RUN's 454 records and CISCO HEAT's 277 past the old ends are
-  laid by the rules as before. BIG RUN conversion version 27, CISCO HEAT's 30.
 
 What remains is K's DEV check: BIG RUN's SPECIAL STAGE 2 and CISCO HEAT's STAGE 3 looking ahead from 300 m and 100 m
 before the goal.
@@ -426,16 +336,6 @@ flies in its own color; all from the vehicle's rear; the pictures are clusters o
 exhaust has no position of its own per vehicle (K to consider later). Stepped-on pictures' and wet stretches' puffs come
 later, through the same event entry and color.
 
-- FX-1, done: the one flight (`fly`), the throwing, the version 2 puff document and its dot pictures, the bump stops'
-  energy and the walls' friction work as observations, DEV's PUFFS group. Every value is provisional
-  ([Calibration](calibration.md#puffs)).
-- FX-2a, done: the dot pictures baked when the game loads from the version 3 puff document (no picture files), and
-  DEV's PUFFS changing a kind's particles and dot size.
-- FX-2b, done: the puffs' module and document named `puffs`, names only.
-- FX-3, done: the body rubs solid walls alone (course limits, Route ends and seams' steps throw nothing), and what it
-  throws leaves with its velocity turned `releaseDegrees` up; the sparks' provisional values (K, 2026-12-16).
-- FX-4, done: flying ground's color taken toward white by one `groundTowardWhite`, provisional 0.5 (K, 2026-12-17).
-
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
 COCONUT BEACH's end; wall scrapes; the flames at the rev limit and throttle off; flames and sparks on night stages.
@@ -459,41 +359,6 @@ hit breaks into pieces, and what moves by itself (balloons, ostriches, dust, peo
 ([Flight](puffs.md#flight)) that a hit or a vehicle coming near starts. CISCO HEAT's cable car stands, as its original's
 does. The rules are not to grow.
 
-- MO-1, done: a movable body's `knocked` is its pieces (one thrown whole, more broken; piece k of n with (k + 1)/n of
-  the push), course format version 65. CHASE H.Q.'s dustbins and their like, TURBO OUTRUN's standing objects of
-  classes 3, 11 and 13 to 17 (its snow, class 12, and what lies on the road are passed over) and BIG RUN's objects
-  that break (+6 0x4C to 0x77 but 0x5C and 0x60, its six pieces' pictures read from the ROM) are movable, of the
-  originals' one mass and elevation (`THROWN`).
-- MO-2, done: a movable body's `near` (from how far a vehicle before it starts it, and its speeds along, across and
-  up), course format version 66 ([Points](puffs.md#points)). BIG RUN's +6 0x3C to 0x4B (dust), 0x5C (ostriches) and
-  0x60, 128, set off across the road from their routines' starts at their routines' speeds, a tick 1/30 s (the routine
-  is called once an object a pass of its objects, M 0x9EF2; the call from its main loop is not traced); its dust
-  crosses once, where its program sends it back to cross again. CISCO HEAT's balloons (0x38, 0x6A, 0x6B, 33) drift
-  towards the car from where it draws them at their routine's speed at the zoom that draws them their own size; its
-  runner (0x1C, 0x1D, one) runs off the road as the car meets its record. Started ones stand again each lap. Not moved
-  (standing at their first frames, as before): CISCO HEAT's toll booths (0x41: a roof thrown up, a picture of its own
-  not on its course, and the booth broken by frames), 0x72 (springing up and back), 0x6C (frames) and 0x6E (a spout
-  in place).
-- MO-3, done: a Section's `crossings`, each a car that crosses the road by itself, course format version 67
-  ([Crossing cars](content-and-gameplay.md#crossing-cars)): it stands until a vehicle comes near, crosses at its speed
-  and is gone past its end, meeting vehicles as a vehicle does. CISCO HEAT's taxis (0x5A and 0x5B, three) are K's 1975
-  Nova in GM's Bright Yellow (K, 2026-12-17). Racing lines do not avoid them.
-- MO-4, done: a level point may walk `between` two laterals, turning back at each and mirrored while it moves right
-  (course format version 68; K, 2026-12-18: "turn back at the ends, as the original"). TURBO OUTRUN's walkers
-  (routines 0x34 and 0x38, 19, on the CHECK POINT gates' tops) walk from where they stand, right first, at 7 units a
-  tick; CHICAGO's routine 0x54 (22: its bridges' cars and the small yellow discs with them) towards P at 19.5 units a tick,
-  the middle of its random 16 to 23, standing apart from the bridges they were baked into. Each turns back at ±0x190
-  units from P and sets off as a vehicle comes as near as it came out ([TURBO OUTRUN's
-  objects](turbo-outrun-road-data.md#turbo-outruns-objects)).
-- MO-5a, done: everything knocked breaks from its own picture on every course (K, 2026-12-19): cut when the course
-  compiles into 1 to 8 pieces by its size (one, whole, for a small one), each piece its share of the mass, parting from
-  the others by its centre's place with their momenta summing to the object's; a movable body's mass its face at one
-  density (`MOVABLE_DENSITY`, 1.5 kg/m²); `movable` is `{launchDegrees, near}`, course format version 69; BIG RUN's six
-  pieces' pictures are gone, and a walker walks as its own picture, mirrored while it walks back.
-- MO-5b, done: each piece a plate a texel thick (its edge its darkest colour, its back its face upside down), seen at 8
-  baked steps from face to back; the object turns as one body hit a bumper's height (0.5 m) over its foot (`12 · (0.5 −
-c) · v / H²`), each piece moving with it (`PIECE_SPREAD` is gone), lying face up once landed; the view picks the
-  step by its turn less the camera's elevation (K, 2026-12-19).
 - The cars parked are left for CISCO HEAT's series (K, 2026-12-17); how they are placed is not designed.
 
 For K to look at in DEV: CHASE H.Q. STAGE 1's dustbins, TURBO OUTRUN's flags, BIG RUN's breaking fences, BIG RUN's
