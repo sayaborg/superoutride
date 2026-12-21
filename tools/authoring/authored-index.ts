@@ -14,7 +14,10 @@ import { SHA256_TEXT } from '../../src/core/content-digest.js';
  * so the workbench reads the documents it was built from without a directory listing.
  */
 export const AUTHORED_INDEX_FORMAT = Object.freeze({ format: 'superoutride.authored-index', version: 1 } as const);
-/** Where a build publishes its authored files, beside `delivery/`; the index is `index.json` there. */
+/**
+ * Where a build publishes its authored files, beside `delivery/`: the index is `index.json` there and each file lies
+ * under `content/` there at its path, so no authored file takes the index's name.
+ */
 export const AUTHORED_DIRECTORY = 'authored';
 
 export interface AuthoredFile {

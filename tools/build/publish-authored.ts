@@ -9,7 +9,8 @@ import { originalsRequested, readOriginals } from './originals.js';
 
 /**
  * Publish the build's authored files beside its delivery: every file under `content/` that belongs to the repository
- * (tracked, or new and not ignored), copied under `dist/authored/` with an index of paths and SHA-256 digests. The game
+ * (tracked, or new and not ignored), copied under `dist/authored/content/`, beside the index of their paths and SHA-256
+ * digests, `dist/authored/index.json`, which no authored file can take. The game
  * never reads them; the workbench opens them. A local build with the originals publishes them in place of the files of
  * their paths, so the workbench compiles what the game runs.
  */
@@ -31,7 +32,7 @@ for (const file of listed.filter((name) => name.startsWith('content/')).sort()) 
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
     throw error;
   }
-  const target = new URL(path, output);
+  const target = new URL(`content/${path}`, output);
   await mkdir(new URL('./', target), { recursive: true });
   await writeFile(target, bytes);
   files.push({ path, sha256: await contentDigest(bytes) });

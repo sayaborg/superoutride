@@ -7,16 +7,13 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 export interface ContentStore {
   /** The bytes saved at `path`; an absent file rejects with the platform's error. */
   read(path: string): Promise<Uint8Array<ArrayBuffer>>;
-  /** The names of the files directly inside `directory`, sorted; none when the directory is absent. */
+  /**
+   * The names of the files directly inside `directory` (`''` the root, `splitContentPath`), sorted; none when the
+   * directory is absent.
+   */
   list(directory: string): Promise<readonly string[]>;
   /** Save `bytes` at `path`, replacing any file there. */
   write(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
-}
-
-/** The directory part of a path under `content/`, empty at the root. */
-export function directoryOf(path: string): string {
-  const slash = path.lastIndexOf('/');
-  return slash < 0 ? '' : path.slice(0, slash);
 }
 
 /**
@@ -24,9 +21,27 @@ export function directoryOf(path: string): string {
  * a file that is there but cannot be read rejects: a failed read is never taken for an absent file.
  */
 export async function readIfPresent(store: ContentStore, path: string): Promise<Uint8Array<ArrayBuffer> | null> {
-  const directory = directoryOf(path);
-  const name = directory ? path.slice(directory.length + 1) : path;
+  const { directory, name } = splitContentPath(path);
   return (await store.list(directory)).includes(name) ? store.read(path) : null;
+}
+
+/**
+ * The one rule for where a path under `content/` lies: its directory, empty at the root, and its file's name there.
+ * Every store lists, and every tool groups paths, by it.
+ */
+export function splitContentPath(path: string): { readonly directory: string; readonly name: string } {
+  const slash = path.lastIndexOf('/');
+  return { directory: path.slice(0, Math.max(slash, 0)), name: path.slice(slash + 1) };
+}
+
+/** The names of the files of `paths` directly inside `directory` (empty at the root), sorted. */
+export function namesIn(paths: Iterable<string>, directory: string): string[] {
+  const names: string[] = [];
+  for (const path of paths) {
+    const split = splitContentPath(path);
+    if (split.directory === directory) names.push(split.name);
+  }
+  return names.sort();
 }
 
 /**
