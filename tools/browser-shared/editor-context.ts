@@ -79,12 +79,14 @@ export interface EditorContext {
    * (a value typed after Tab, an arrow key held down) each build on the one before. `make` returns the files to write
    * (null deletes; any file outside `from` carries the revision found); the promise settles with the revision written,
    * or null when nothing was, and rejects with `make`'s error. `label` names the history step, or gives its name once
-   * `make` has made the writes.
+   * `make` has made the writes. An `exact` edit carries a result worked out from the files as read (an imported PNG, a
+   * palette made off the page's thread): any write since, this page's own included, refuses it.
    */
   change(
     from: readonly (readonly [string, number])[],
     make: (files: ReadonlyMap<string, Uint8Array<ArrayBuffer> | null>) => Promise<FileWrites>,
     label: string | (() => string),
+    exact?: boolean,
   ): Promise<number | null>;
   /** Replace the document at `path` with an admitted-or-not JSON value, saved in the saved layout: one edit. */
   replace(path: string, value: unknown, readAt: number, label?: string): void;

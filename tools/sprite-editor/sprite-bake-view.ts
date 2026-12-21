@@ -369,8 +369,10 @@ export function createBakeView(
   name.addEventListener('input', () => (named = true));
   canvas.addEventListener('keydown', (event) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-    if (!step || !entry) return;
+    if (!step) return;
+    // The composition has the key, with an entry chosen or not: nothing outside it moves.
     event.preventDefault();
+    if (!entry) return;
     const move = target < 0 ? anchorMove : moved[target]!;
     move.x += step[0]!;
     move.y += step[1]!;

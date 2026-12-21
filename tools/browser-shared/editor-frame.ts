@@ -409,18 +409,22 @@ async function start(
       });
     });
   // One edit made, in its turn, from the files of `from` as this page holds them then: refused when another page has
-  // written one since the revision it was read at; built on this page's own writes otherwise.
+  // written one since the revision it was read at; built on this page's own writes otherwise, unless `exact` (the edit
+  // carries a result worked out from that reading), when any write since refuses it.
   const change = (
     from: readonly (readonly [string, number])[],
     make: (files: ReadonlyMap<string, Uint8Array<ArrayBuffer> | null>) => Promise<FileWrites>,
     label: string | (() => string),
+    exact = false,
   ) =>
     new Promise<number | null>((resolve, reject) =>
       inOrder(async () => {
         if (refusedWhileBroken()) return resolve(null);
-        const stale = from.find(([path, at]) => !history.follows(path, at, revision(path)));
+        const stale = from.find(([path, at]) =>
+          exact ? revision(path) !== at : !history.follows(path, at, revision(path)),
+        );
         if (stale) {
-          alert(`${stale[0]} changed in another page; edit again`);
+          alert(`${stale[0]} changed ${exact ? 'since it was read' : 'in another page'}; edit again`);
           moved();
           return resolve(null);
         }
