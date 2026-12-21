@@ -215,11 +215,18 @@ On Pages these same `tools/...` paths live beneath `build/<commit>/`, where `<co
 published `version.txt` value. Each tool, its shared chunks, worklets, stylesheet and sample assets
 resolve within that one build. The ordinary build command is the only generation step.
 
+Every page at the site's root, the game's `index.html` and the four tools' addresses, finds its build one way
+([`build-entry.js`](../build-entry.js), `buildUrl`): without `version.txt` (a 404) it is local development and opens
+`dist/`; with a commit in it, the published build `build/<commit>/`, or for the game the build a `workbench=<commit>`
+names. A published page never opens `dist/`: when `version.txt` gives no answer, another failure or no commit, or the
+build is not served (Pages serves its latest build alone, so a workbench's older commit is gone once a newer one is
+published), the page says why, with a retry and, for a named build, a link to the published one.
+
 ### Workbench
 
 The workbench has one address: `workbench.html` at the site root (on Pages beside `index.html`, locally the repository
-root). Like the game, it reads `version.txt` and opens the workbench of that build,
-`build/<commit>/tools/workbench/workbench.html`; without `version.txt` it opens `dist/tools/workbench/workbench.html`.
+root). Like the game, it opens the workbench of the build the site serves ([Browser tools](#browser-tools)),
+`build/<commit>/tools/workbench/workbench.html`, or locally `dist/tools/workbench/workbench.html`.
 The game's DEV panel links to it. The page is the editing frame (`tools/browser-shared/editor-frame.ts`: the header,
 the archives, undo and redo, the compile and the diagnostics) started with the workbench's modules; the frame finds its
 compile worker, and the Measure module its workers, from the build's root. The page works on the build it belongs to: its store is that build's published
@@ -1324,6 +1331,7 @@ out with the delivery layout and writes them, the manifest last.
 | `dist/authored/content/<path>` | Each authored file under `content/`, byte for byte                            |
 | `_site/build/<commit>/`        | Complete commit-versioned Pages build                                         |
 | `_site/version.txt`            | Published build identifier                                                    |
+| `_site/build-entry.js`         | The root pages' one way to their build (`buildUrl`)                           |
 
 The build also publishes the documents it was built from, for the workbench: every file under `content/` that belongs
 to the repository (tracked, or new and not ignored, as `git ls-files --cached --others --exclude-standard` lists them)
