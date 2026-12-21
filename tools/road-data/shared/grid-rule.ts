@@ -186,34 +186,30 @@ export function gridReach(stand: GridStand): number {
   return Math.max(0, ...stations.map((s) => stand.origin.s - s));
 }
 
-/** A start gate by the rule: the cars' grid and the bikes' (`ruleGrid`), each slot at its station as written (`at`). */
-export function startGate(
-  at: (s: number) => CoursePosition,
-  options: StartGrids,
-  clear?: GridClear,
-): StartGateDocument {
-  const grid = (kind: GridKind) =>
-    ruleGrid(kind, options, clear).map((slot) => ({ at: at(slot.s), lateral: slot.lateral }));
-  const gate: StartGateDocument = { kind: 'start', grid: grid('car'), bikeGrid: grid('bike') };
-  laid.set(gate, { at, options });
-  return gate;
-}
-
 type StartGateDocument = Extract<CourseGateDocument, { readonly kind: 'start' }>;
 
-/** What each start gate by the rule was laid from, to lay it again once its course is written (`relaidStartGate`). */
-const laid = new WeakMap<StartGateDocument, { at: (s: number) => CoursePosition; options: StartGrids }>();
+/**
+ * A start gate by the rule as its conversion holds it until its course is written: the gate and what it was laid from
+ * (`rule`: its stations' Positions and its grids' options), to lay it again where its places are clear once the course
+ * is written (`clearGrids`). The course is written with the gate alone (`writtenGate`).
+ */
+export type RuleStartGate = StartGateDocument & {
+  readonly rule: { readonly at: (s: number) => CoursePosition; readonly options: StartGrids };
+};
 
-/** What a start gate by the rule was laid from; null for one the rule did not lay. */
-export function laidFrom(gate: CourseGateDocument) {
-  return gate.kind === 'start' ? (laid.get(gate) ?? null) : null;
+/** A start gate by the rule: the cars' grid and the bikes' (`ruleGrid`), each slot at its station as written (`at`). */
+export function startGate(at: (s: number) => CoursePosition, options: StartGrids, clear?: GridClear): RuleStartGate {
+  const grid = (kind: GridKind) =>
+    ruleGrid(kind, options, clear).map((slot) => ({ at: at(slot.s), lateral: slot.lateral }));
+  return { kind: 'start', grid: grid('car'), bikeGrid: grid('bike'), rule: { at, options } };
 }
 
-/**
- * A start gate by the rule (`startGate`) laid again with `clear`, from what it was laid from; null for a gate the rule
- * did not lay.
- */
-export function relaidStartGate(gate: StartGateDocument, clear: GridClear): StartGateDocument | null {
-  const from = laid.get(gate);
-  return from ? startGate(from.at, from.options, clear) : null;
+/** Whether a gate is a start gate by the rule (`startGate`), which carries what it was laid from. */
+export const byRule = (gate: CourseGateDocument): gate is RuleStartGate => 'rule' in gate;
+
+/** A gate as its course is written: a start gate by the rule without what it was laid from. */
+export function writtenGate(gate: CourseGateDocument): CourseGateDocument {
+  if (!byRule(gate)) return gate;
+  const { rule, ...written } = gate;
+  return written;
 }

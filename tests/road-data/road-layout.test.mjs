@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readCourseDocument } from '../../src/course/course-document.ts';
+import { writtenCourse } from '../../tools/road-data/shared/conversion.ts';
 import { layRoad } from '../../tools/road-data/shared/road-layout.ts';
 import { micrometre } from '../../tools/road-data/shared/section-writing.ts';
 import { VERTICAL_RULES } from '../../tools/road-data/shared/shared-constants.ts';
@@ -74,7 +75,7 @@ const layout = (section = parts) => ({
 
 test('a road is cut where its original changes at once, and its course limits jump only at the Links', () => {
   const { document, spans } = layRoad(layout());
-  const read = readCourseDocument(document);
+  const read = readCourseDocument(writtenCourse(document));
   assert.ok(read.ok, JSON.stringify(read.diagnostics ?? read).slice(0, 600));
   assert.deepEqual(
     spans.map((s) => [s.from, s.to]),

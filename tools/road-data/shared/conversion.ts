@@ -15,6 +15,7 @@ import type { RomSet } from './rom-set.js';
 import type { ReadAccount } from './read-account.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 import type { SkyGroundCourse } from './sky-ground.js';
+import { writtenGate } from './grid-rule.js';
 
 /** Where a conversion's file lies in the repository: `path` under the originals' place (`courses/…`, `images/…`). */
 export const originalFile = (path: string) => `content/${ORIGINALS_PLACE}/${path}`;
@@ -88,9 +89,19 @@ export class OriginalOutputs {
   }
 }
 
-/** A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it. */
+/** A laid course as it is written: each start gate by the rule without what it was laid from (`writtenGate`). */
+export const writtenCourse = (document: CourseDocument): CourseDocument => ({
+  ...document,
+  sections: document.sections.map((section) => ({ ...section, gates: section.gates.map(writtenGate) })),
+});
+
+/**
+ * A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it
+ * (`writtenCourse`).
+ */
 function saved(document: CourseDocument, file: string) {
-  const read = readCourseDocument(normalizeCoursePositions(document as unknown as Json).document, file);
+  const written = writtenCourse(document);
+  const read = readCourseDocument(normalizeCoursePositions(written as unknown as Json).document, file);
   if (!read.ok) throw Object.assign(new Error(`${file} does not read`), { diagnostics: read.diagnostics });
   return formatSavedJson(read.value);
 }
