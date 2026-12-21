@@ -31,6 +31,7 @@ import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
 import { outrunRoad, routeName, stationOf } from '../../tools/road-data/outrun/outrun-layout.ts';
 import { roadObjects } from '../../tools/road-data/outrun/outrun-scenery.ts';
 import { phaseUnit, positionMetres } from '../../tools/road-data/out-run-hardware/clock.ts';
+import { writtenCourse } from '../../tools/road-data/shared/conversion.ts';
 import { VECTOR_RESOLUTION } from '../../tools/road-data/shared/shared-constants.ts';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { readCourseDocument } from '../../src/course/course-document.ts';
@@ -550,7 +551,7 @@ test('a last stage and its goal become a course: lanes, plan as its path, finish
     );
   for (const { heading, beyond } of road.fidelity)
     assert.ok(!beyond.length && heading <= VECTOR_RESOLUTION * (1 + 1e-9), `${heading}`);
-  const read = readCourseDocument(normalizeCoursePositions(document).document);
+  const read = readCourseDocument(normalizeCoursePositions(writtenCourse(document)).document);
   assert.ok(read.ok, JSON.stringify(read.diagnostics));
   const [section] = document.sections;
   // Three lanes each side at the start, 141, 142 and 141 units, 3.57, 3.6 and 3.57 m (road width 212, the median 0 and

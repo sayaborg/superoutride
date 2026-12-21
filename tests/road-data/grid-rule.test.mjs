@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GRID_BODIES } from '../../src/course/run-rules.ts';
-import { gridReach, ruleGrid } from '../../tools/road-data/shared/grid-rule.ts';
+import { byRule, gridReach, ruleGrid, startGate, writtenGate } from '../../tools/road-data/shared/grid-rule.ts';
 
 /** The grid bodies' lengths, metres: a car's and a bike's (K, 2026-12-02). */
 const CAR = GRID_BODIES.car.length;
@@ -102,4 +102,19 @@ test("behind an original's table the general form follows, its own vehicle's pla
   close(ahead[0].s, 203, 'the car grid from the line');
   // The grids reach 180 m behind the own car: the car grid's sixteenth.
   close(gridReach({ ...stand, originals: { car: { places: [{ ahead: 0, right: 0 }] } } }), 180, 'the reach');
+});
+
+test('a start gate by the rule carries what it was laid from in its value, until its course is written', () => {
+  const stand = { origin: { s: 300, lateral: 0 }, originals: {}, line: 300, limits, ...lanes };
+  const at = (s) => ({ joint: 'start', offset: s });
+  // A copy of the gate is still the rule's: what it was laid from is the gate's own, not its identity's.
+  const copy = { ...startGate(at, stand) };
+  assert.ok(byRule(copy));
+  assert.equal(copy.rule.options, stand);
+  const relaid = startGate(copy.rule.at, copy.rule.options, (kind, place) => place.s < 290);
+  assert.ok(relaid.grid.every((slot) => slot.at.offset < 290));
+  // Its course is written with the gate alone.
+  const written = writtenGate(copy);
+  assert.deepEqual(Object.keys(written).sort(), ['bikeGrid', 'grid', 'kind']);
+  assert.equal(byRule(written), false);
 });

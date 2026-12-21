@@ -1688,7 +1688,8 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
    tie; none within the course limits leaves it out): BIG RUN's outer cars stand half a metre in; a car row whose turn's lane is not clear stands its car in the other lane, and the next row keeps its own turn;
    a bike row stands only its clear places; and the general form goes on back, row after row, until the grid holds a
    run's competitors. The places are read on the course as written: once a conversion has written its courses, each
-   start gate the rule laid is laid again with them (`clearGrids`). OUTRUN's start crowd stands on the road either side
+   start gate the rule laid is laid again with them (`clearGrids`), from what the gate carries until its course is
+   written (its `rule`: its stations' Positions and its grids' options), on the course's own pictures. OUTRUN's start crowd stands on the road either side
    of the original's car, so its cars stand in that car's lane alone and its bikes in the gap the crowd leaves.
 
 A grid reaching further back than its original's road lays the road on back ([The road's plan](#the-roads-plan)).
@@ -1718,7 +1719,10 @@ The outputs every original's conversion writes, compared with the committed ones
 
 ### Raising the originals again
 
-Every original's courses can be raised again from K's ROM zips and this repository alone. The zips, MAME's parent sets
+Every original's courses can be raised again from K's ROM zips and this repository alone: a conversion reads its ROM
+set and the repository's fixed tables (`tools/road-data/shared/`'s `ground-table.json`, `screen-pieces.json` and
+`sprite-table.json`, and the authored surface materials) and nothing of the originals' place, so that raised into an
+empty place it writes the committed files. The zips, MAME's parent sets
 (their ROMs and CRC-32s are each original's ROM set section's):
 
 | Original           | Zips                          | In                                        | ROM set                                                                                     |
