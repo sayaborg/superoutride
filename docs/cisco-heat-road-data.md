@@ -318,8 +318,7 @@ changes along the road: the JALECO board's skies (`jaleco/ms1-skies`), read wher
   and 0xA3F8), each frame by the step's rate times the low word of the position past its start over 65,536 rows
   (`mulu.w`, M 0xA42A, 0xA836), adding its rows to the plane's offset where the next step begins: it follows its
   road's horizon as it rises and falls over hills, which this game draws in 3D. So each scene is laid at the row offset
-  it is loaded at, its +8, and its steps are not taken (K, 2026-12-17, replacing the levels a plane rests at of
-  2026-12-16; `boardSkies`, `jaleco/ms1-skies`): a sky for each pair of scenes, changing at once where a scene starts.
+  it is loaded at, its +8, and its steps are not taken (K, 2026-12-17; `boardSkies`, `jaleco/ms1-skies`): a sky for each pair of scenes, changing at once where a scene starts.
   Plane 0's 1.25 times the road's rows (M 0xA848 to 0xA858) is not taken: both planes move with the horizon alike, the
   camera's alone. Changes that overlap are joined (`joinedChanges`).
 

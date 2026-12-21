@@ -180,8 +180,8 @@ begin (OUTRUN, TURBO OUTRUN, …), whose courses are the reference game's course
 (K, 2026-10-31 and 2026-12-19). A series' vehicles and rule values
 are written here when it is produced, in the order K decides.
 
-The reference games are these twelve, the twelve K chose (2026-11-05). WEC LE MANS 24, left out on 2026-11-08 as the
-only one whose cars are Group C sports prototypes, returns (K, 2026-12-11): its one course, LE MANS, is its original's
+The reference games are these twelve, the twelve K chose (2026-11-05; WEC LE MANS 24 since K, 2026-12-11). WEC LE MANS
+24's one course, LE MANS, is its original's
 race laid end to end ([a road laid out](original-road-data.md#a-road-laid-out); K, 2026-12-16), its cars and its series
 made once K's car model exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own

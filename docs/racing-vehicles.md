@@ -1,7 +1,7 @@
 # Six racing vehicles — adopted specification
 
 This ledger owns the six authored racing-vehicle selections and their evidence, not the shared physics contract. All six
-are selectable in FREE PLAY; the NSR500 of 1987 has been removed (K, 2026-11-22: two NSR500s were confusing). The
+are selectable in FREE PLAY; there is one NSR500 (K, 2026-11-22: two NSR500s were confusing). The
 owner's clarified scope is **vehicle data, provisional pictures and sound, and contact explosion/recovery only**. Other
 physics additions need prior confirmation. Downforce, timed shifts, transient boost, clutch heat/wear/durability and
 fuel consumption are not implemented. Existing automatic shifts, launch assistance, torque protections and constant mass
