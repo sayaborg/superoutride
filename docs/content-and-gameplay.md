@@ -1668,9 +1668,11 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   are all but the shortest. Each solution is timed by each timing vehicle's standard driver (the planned driver at the
   standard utilization, 0.90): its own speed plan along the lines, stepping from each node of the plan to the next at
   the speeds the plan allows (`plannedLineSeconds`, the plan's forward and backward passes, no second speed model),
-  from rest at the last slot of the vehicle's grid. The time is the second lap on a CIRCUIT and the time to its
-  FINISH on a LINEAR course. The weight whose summed time is least is chosen, the smaller on a
-  tie.
+  from rest at the last slot of the vehicle's grid. The plan is timed at the race's own lines of a run of two laps on
+  a CIRCUIT and one elsewhere (`createRouteCrossSections`, so a start before the line crosses none until the line
+  ends its first lap), and its time is that run's last lap as the race times a lap: from the FINISH line ending the
+  lap before (from rest, on a run of one lap) to the completing FINISH. The weight whose summed time is least is
+  chosen, the smaller on a tie.
 - **Bounds.** The lines are solved for a vehicle 2 m wide on every course (K's constant, 2026-10-26): a line keeps
   half of it plus 0.3 m (1.3 m) from the edges of the road it drives and half of it plus 0.5 m (1.5 m) from a fixed
   body standing on that road, its footprint across the road. That road is the one the line's lane belongs to: the lane

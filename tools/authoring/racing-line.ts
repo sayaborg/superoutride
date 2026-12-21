@@ -13,7 +13,7 @@ import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 /** The racing line procedure: its name, version and the values deciding its lines. */
 export const RACING_LINE_PROCEDURE = Object.freeze({
   name: 'superoutride.racing-line',
-  version: 4,
+  version: 5,
   /**
    * Per square metre: the length weights λ the lines are solved for, ascending from 0 (the minimum-curvature lines),
    * each from the lines of the one before; the one whose lines the timing driver drives fastest is chosen. Author

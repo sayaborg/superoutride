@@ -9,6 +9,8 @@ import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coord
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { runCourseReference } from '../../tools/authoring/reference-run.ts';
+import { plannedCrossings, plannedLineSeconds } from '../../tools/authoring/line-time.ts';
+import { layCourseRun } from '../../src/course/course-run.js';
 import { createRacingLines, RACING_LINE_SPACING, racingLineStations } from '../../src/content/racing-line.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
@@ -37,15 +39,16 @@ const LANE = 5;
  * A synthetic circuit: three Sections, each a 200 m straight and a 120° right arc of 80 m radius, two lanes; a
  * checkpoint ending the first two, the finish the third; the start gate in Section `start`, its 16 slots 6 m apart
  * from 150 m into it. The third Section climbs `climb` metres on its straight, and its Link to the entry carries it;
- * its arc turns `lastTurn` degrees, a lap not closing unless 120.
+ * its arc turns `lastTurn` degrees, a lap not closing unless 120. Unless `closed`, the third Section ends the road: a
+ * LINEAR course of one lap, its finish where the arc begins so the road runs on past it.
  */
-function circuit(start, climb = 0, lastTurn = 120) {
+function circuit(start, climb = 0, lastTurn = 120, closed = true) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
     version: 74,
     entry: id(0),
-    maxLaps: 3,
+    maxLaps: closed ? 3 : 1,
     bearing: 0,
     sections: [0, 1, 2].map((k) => ({
       id: id(k),
@@ -115,11 +118,11 @@ function circuit(start, climb = 0, lastTurn = 120) {
             ]
           : []),
         k === 2
-          ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
+          ? { kind: 'finish', id: 'RING-FINISH', at: { joint: closed ? 'end' : `c${k}`, offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
     })),
-    links: [0, 1, 2].map((k) => ({
+    links: (closed ? [0, 1, 2] : [0, 1]).map((k) => ({
       id: `${id(k)}-to-${id((k + 1) % 3)}`,
       from: { section: id(k), lane: 'a' },
       to: id((k + 1) % 3),
@@ -129,14 +132,14 @@ function circuit(start, climb = 0, lastTurn = 120) {
 }
 
 /** The synthetic circuit compiled as delivered content, its start gate in Section `start`. */
-async function startIn(start, climb = 0, lastTurn = 120) {
+async function startIn(start, climb = 0, lastTurn = 120, closed = true) {
   const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
   const delivered = {
     ...content,
     manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
     bytes: async (kind, id) =>
       kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb, lastTurn)))
+        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb, lastTurn, closed)))
         : content.bytes(kind, id),
   };
   return loadDeliveredCourse(delivered, 'ring', materials);
@@ -236,6 +239,37 @@ test('from a start before the line, laps and checkpoints count from the line, as
   assert.equal(first.sectionId, 'sector-3');
   const start = first.s + course.gates.start.coordinates.domain.end;
   assert.ok(start >= 60 && start < 60 + RACING_LINE_SPACING, `${start}`);
+});
+
+test("a racing line's timing reads the race's own FINISH lines and times the run's last lap", async () => {
+  const vehicle = createRunVehicle(definitions.vehicles[0], definitions.driving);
+  const shapes = [
+    // From a start before the line, from the entry, and on a LINEAR course.
+    [await startIn('sector-3'), 2],
+    [await startIn('sector-1'), 2],
+    [await startIn('sector-1', 0, 120, false), 1],
+  ];
+  for (const [course, laps] of shapes) {
+    const lines = createRacingLines(
+      course,
+      new Map(course.sections.map((s) => [s.id, racingLineStations(s).map(() => 0)])),
+    );
+    const timing = [course, lines, vehicle, definitions.vehicles, 0.9];
+    const crossings = plannedCrossings(...timing);
+    const line = ({ landmark, lap, s, finish }) => [landmark.id, lap, s, finish];
+    // The race's FINISH lines of a run of `laps` laps, the line a start before it crosses from its grid none of them.
+    assert.deepEqual(
+      crossings.map((crossing) => line(crossing.line)),
+      layCourseRun(course, laps)
+        .lines.race.filter((l) => l.kind === 'finish')
+        .map(line),
+      course.gates.start.id,
+    );
+    assert.equal(crossings.length, laps);
+    // Its time: the last lap, from the FINISH line ending the lap before, or from rest on a run of one lap.
+    assert.equal(plannedLineSeconds(...timing), crossings.at(-1).seconds - (laps === 2 ? crossings[0].seconds : 0));
+  }
+  assert.equal(shapes[2][0].type, 'LINEAR');
 });
 
 test('the Route start holds a vehicle rolling back past it, and the camera has room', async () => {
