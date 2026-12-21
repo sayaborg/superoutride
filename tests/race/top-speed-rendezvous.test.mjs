@@ -11,7 +11,7 @@ import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { plan, withOffer } from './field-class.mjs';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
-import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js';
+import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
@@ -70,7 +70,7 @@ async function runOf(road, seed) {
       const { body } = race.player;
       placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
         s,
-        l: lanes.targetL(s, { lane: LINE, at: 0 }),
+        l: lanes.lineL(s),
         turn: 0,
         speed: 60,
       });

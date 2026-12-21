@@ -12,7 +12,7 @@ import { prepareRun } from '../../src/race/run-preparation.js';
 import { planRun } from '../../src/race/run-plan.js';
 import { plan, withOffer } from './field-class.mjs';
 import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
-import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js';
+import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
@@ -71,7 +71,7 @@ async function raceOf(road, limitMs = null) {
  */
 function placePlayer({ race, scene, lanes }, s, speed) {
   const { body } = race.player;
-  const l = lanes.targetL(s, { lane: LINE, at: 0 });
+  const l = lanes.lineL(s);
   placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s, l, turn: 0, speed });
   body.previous.s = s;
   body.previous.l = body.vehicle.course.l;

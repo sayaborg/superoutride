@@ -1,3 +1,4 @@
+import type { Writable } from '../core/writable.js';
 import { LINE, type DriverIntent } from './course-lane-field.js';
 import type { RouteFootprint } from './body-contacts.js';
 import {
@@ -161,13 +162,23 @@ export function pathOffsetAt(offset: Pick<PathOffset, 'from' | 'to' | 'at' | 'le
 export interface LaneIntent extends DriverIntent {
   lane: number;
   at: number;
-  width?: number;
+  offset: DriverIntent['offset'];
   /**
-   * A route station its lane is held to: where the lane ends beyond it is not the driver's concern (K, 2026-12-02: a
-   * rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at). None, no hold.
+   * The route station its lane is held to: where the lane ends beyond it is not the driver's concern (K, 2026-12-02: a
+   * rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at). Infinity, no
+   * hold.
    */
-  until?: number;
+  readonly until: number;
 }
+
+/** The intent of a driver whose vehicle is `width` metres wide, in lane `lane` at route station `at`, held to none. */
+export const laneIntent = (width: number, lane: number, at: number): LaneIntent => ({
+  lane,
+  at,
+  width,
+  offset: null,
+  until: Infinity,
+});
 
 /**
  * Lane following for drivers, over the race's read-only sightings of the present vehicles in station order. It owns the
@@ -178,22 +189,18 @@ export interface LaneIntent extends DriverIntent {
 export function createLaneFollowing(
   laneField: {
     targetL(s: number, intent: DriverIntent): number;
-    adjacentLanes(s: number, lane: number, vehicle?: number): readonly number[];
+    adjacentLanes(s: number, lane: number, vehicle: number): readonly number[];
   },
   window: Pick<DrivingDomain, 'end'>,
 ) {
   const { followSeconds, stopGap } = CONDUCT;
-  const probe: {
-    lane: number;
-    at: number;
-    offset: DriverIntent['offset'];
-    width: DriverIntent['width'];
-  } = { lane: 0, at: 0, offset: undefined, width: undefined };
+  // Every reading writes the whole of it, so nothing of the driver read before remains.
+  const probe: Writable<DriverIntent> = { lane: 0, at: 0, offset: null, width: 0 };
   // The centre of `lane` of the driver's intent at station s.
   const centre = (intent: DriverIntent, lane: number, s: number) => {
     probe.lane = lane;
     probe.at = intent.at;
-    probe.offset = lane === intent.lane ? intent.offset : undefined;
+    probe.offset = lane === intent.lane ? intent.offset : null;
     probe.width = intent.width;
     return laneField.targetL(s, probe);
   };
@@ -424,6 +431,7 @@ export function createLaneFollowing(
   const candidate = {
     lane: LINE,
     at: 0,
+    width: 0,
     value: 0,
     beside: null as Beside | null,
     line: (() => 0) as (s: number) => number,
@@ -638,6 +646,7 @@ export function createLaneFollowing(
     };
     const here = line(self.s);
     candidate.at = intent.at;
+    candidate.width = intent.width;
     candidate.line = line;
     candidate.edges = edges;
     candidate.margin = self.width / 2 + edgeClearance;

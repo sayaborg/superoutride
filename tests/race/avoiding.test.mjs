@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LINE } from '../../src/race/course-lane-field.js';
-import { CONDUCT, createLaneFollowing } from '../../src/race/lane-following.js';
+import { CONDUCT, createLaneFollowing, laneIntent } from '../../src/race/lane-following.js';
 import {
   PLANNED_DRIVER,
   steeringLookahead,
@@ -60,7 +60,7 @@ function aim(others, to = 0, edges = { left: -7, right: 7 }, { at = 0, length = 
                 Math.max(0, end.s - self.s - end.clearance - end.gap - FREE * PLANNED_DRIVER.responseSeconds),
           ),
         );
-  const target = following.offsetTarget({ lane: LINE, at: 0 }, self, sightings, {
+  const target = following.offsetTarget(laneIntent(self.width, LINE, 0), self, sightings, {
     line: () => 0,
     path: () => to,
     edges: () => edges,
@@ -143,4 +143,26 @@ test('a driver moves beside a vehicle over its usual length, and beside a fixed 
   assert.equal(clear.value, -((2 + 1) / 2 + CONDUCT.clearance));
   assert.equal(clear.by, 100 - (4 + 1) / 2);
   assert.equal(clear.clearing, true);
+});
+
+test('a driver judged after another is judged by its own offset and width alone', () => {
+  // The line at lateral 0, and lanes that lie by the vehicle they are read for.
+  const field = {
+    targetL: (s, intent) => (intent.lane === LINE ? (intent.offset?.(s) ?? 0) : 10 + 3 * intent.width),
+    adjacentLanes: (s, lane, width) => (width > 1.5 ? [] : [0]),
+  };
+  const wide = { ...laneIntent(2, LINE, 0), offset: () => 5 };
+  const narrow = laneIntent(1, LINE, 0);
+  // A vehicle standing on the line, another 5 m beside it.
+  const others = [vehicle(60, 0, 0), vehicle(80, 5, 0)];
+  const judge = (following, intent, l) => {
+    const self = { ...vehicle(0, l, FREE, driver), width: intent.width };
+    const { s, clearance, gap, speed } = following.leader(intent, self, [self, ...others]);
+    return { s, clearance, gap, speed };
+  };
+  const alone = judge(createLaneFollowing(field, { end: Infinity }), narrow, 0);
+  const shared = createLaneFollowing(field, { end: Infinity });
+  assert.equal(judge(shared, wide, 5).s, 80);
+  assert.equal(alone.s, 60);
+  assert.deepEqual(judge(shared, narrow, 0), alone);
 });

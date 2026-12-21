@@ -1,7 +1,7 @@
 import { AFTERFIRE_SALT, mix, vehicleWord } from './seed-mix.js';
 import type { ResolvedTraffic, TrafficCandidate } from './run-setup.js';
 import type { createCourseLaneField } from './course-lane-field.js';
-import type { LaneIntent, PathOffset } from './lane-following.js';
+import { laneIntent, type LaneIntent, type PathOffset } from './lane-following.js';
 import type { createLaneDriving } from './lane-driving.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
 import { createPlannedDriverWorkspace } from './planned-driver.js';
@@ -178,15 +178,11 @@ export function createTrafficField(options: {
     const { traffic, seed } = group;
     const candidate = weightedCandidate(traffic.candidates, trafficDraw(seed, 'vehicle', position, group.totalWeight));
     const model = modelOf(candidate.vehicle);
-    const intent: LaneIntent = {
-      lane: 0,
-      at: s,
-      width: model.compiledVehicle.footprint,
-    };
-    const road = laneField.roadLanes(s, intent.width);
+    const width = model.compiledVehicle.footprint;
+    const road = laneField.roadLanes(s, width);
     // Traffic appears only on roads of two or more lanes there for it.
     if (road.length < 2) return;
-    intent.lane = road[trafficDraw(seed, 'lane', position, road.length)]!;
+    const intent = laneIntent(width, road[trafficDraw(seed, 'lane', position, road.length)]!, s);
     let lane = (station: number) => laneField.targetL(station, intent);
     const l = lane(s);
     if (placement.occupied(model, s, l)) return;

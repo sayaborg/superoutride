@@ -2,7 +2,7 @@ import { wrapAngle } from '../core/math.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
-import { LINE, type createCourseLaneField } from './course-lane-field.js';
+import type { createCourseLaneField } from './course-lane-field.js';
 import {
   drivingDomainBefore,
   heldDrivingInput,
@@ -66,7 +66,6 @@ export function createLaneDriving(options: {
     road.coordinates.toWorld(vehicle.course.s, vehicle.course.l, roadSample).heading;
   const byStation = (a: VehicleSighting, b: VehicleSighting) => a.s - b.s;
   const laneDomain = { start: 0, end: 0, terminal: null as number | null };
-  const probe: LaneIntent = { lane: 0, at: 0 };
   // Drivers see the present vehicles as they stand now, and the fixed standing objects as stopped vehicles that reach
   // from behind the rearmost present vehicle's footprint (and station `through`'s, when given) to `sightAhead` beyond
   // the foremost one (or `through`): nothing behind every driver is sighted or sorted.
@@ -151,9 +150,6 @@ export function createLaneDriving(options: {
     const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
     return Math.sqrt(Math.min(free ** 2, driver.terms.endSpeedSquared(driver, vehicle.course.s, speed, end)));
   };
-  // The racing line, without an intent's offset.
-  const lineIntent: LaneIntent = { lane: LINE, at: 0 };
-  const line = (s: number) => laneField.targetL(s, lineIntent);
   /*
    * A racing line driver's input: its plan along its path, which the vehicle ahead on it constrains, and the offset it
    * heads for by yielding, giving room and the avoiding rule. A new offset, at the offset resolution, or a change
@@ -177,7 +173,7 @@ export function createLaneDriving(options: {
     );
     const { resolution } = CONDUCT;
     const target = following.offsetTarget(intent, driven.sighting, sightings, {
-      line,
+      line: laneField.lineL,
       path: driving.target,
       edges: (station) => laneField.roadEdges(station),
       ground: (station) => laneField.groundEdges(station),
@@ -205,15 +201,14 @@ export function createLaneDriving(options: {
       const blend = Object.freeze({ from: offset.from, to: offset.to, at: offset.at, length: offset.length });
       // The path keeps within the road's edge margin, or within the ground inside the course limits while it clears a
       // fixed object, or no farther out than the line where the line is.
-      const own: LaneIntent = { lane: LINE, at: 0 };
       const edges = target.clearing ? laneField.groundEdges : laneField.roadEdges;
       const margin = driven.sighting.width / 2 + CONDUCT.edgeClearance;
       intent.offset = (station: number) => {
         const shift = beside
-          ? blend.from + (besideOffset(beside, line, station) - blend.from) * blendWeight(blend, station)
+          ? blend.from + (besideOffset(beside, laneField.lineL, station) - blend.from) * blendWeight(blend, station)
           : pathOffsetAt(blend, station);
         if (shift === 0) return 0;
-        const l = laneField.targetL(station, own);
+        const l = laneField.lineL(station);
         return heldLateral(l, shift, edges(station), margin) - l;
       };
       driving.target = (station: number) => laneField.targetL(station, intent);
@@ -270,15 +265,10 @@ export function createLaneDriving(options: {
         return heldDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace);
       if (driving.offset) return driveLine(driven, driving.offset, domain);
       // Within the lookahead, or to the station its lane is held to.
-      const ahead = Math.min(s + driver.terms.lookahead, intent.until ?? Infinity);
+      const ahead = Math.min(s + driver.terms.lookahead, intent.until);
       // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
       // it, whichever comes first.
-      const seamEnd = (lane: number) => {
-        probe.lane = lane;
-        probe.at = intent.at;
-        probe.width = intent.width;
-        return laneField.laneEnd(s, ahead, probe);
-      };
+      const seamEnd = (lane: number) => laneField.laneEnd(s, ahead, { ...intent, lane });
       const objectEnd = (lane: number, seam: { readonly s: number } | null) =>
         following.standingEnd(intent, lane, driven.sighting, sightings, seam?.s ?? ahead);
       const ends = (lane: number) => {

@@ -14,7 +14,7 @@ import {
 } from './contact-response.js';
 import { createBodyContacts, createContactFaces } from './body-contacts.js';
 import { createContactLog, type PlayerContacts } from './contact-log.js';
-import { moveLength, type LaneIntent, type PathOffset } from './lane-following.js';
+import { laneIntent, moveLength, type LaneIntent, type PathOffset } from './lane-following.js';
 import { createTrafficField, type TrafficMotion } from './traffic.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 import { createLaneDriving } from './lane-driving.js';
@@ -154,7 +154,6 @@ export function createCourseRace(options: {
       : null;
   // A driver takes the racing line at route station s from lateral l, holding l's offset from the line (written to
   // `offset`).
-  const lineProbe: LaneIntent = { lane: LINE, at: 0 };
   const lineOffset = (): PathOffset => ({
     from: 0,
     to: 0,
@@ -165,7 +164,7 @@ export function createCourseRace(options: {
     alongside: new Map(),
   });
   const takeLine = (intent: LaneIntent, s: number, l: number, offset = lineOffset()) => {
-    const from = l - laneField.targetL(s, lineProbe);
+    const from = l - laneField.lineL(s);
     intent.lane = LINE;
     intent.at = s;
     intent.offset = () => from;
@@ -272,10 +271,9 @@ export function createCourseRace(options: {
   const judge = createRankLimitJudge(rankLimits, player.id);
   const rivalDriving = rivalEntries.map(drivingOf);
   const rivals = rivalEntries.map((entry, rivalIndex) => {
-    // A grid rival takes the racing line from its slot; an entry appearing on the road names its lane, read where it
-    // appears, and a CHASE rival takes the line where it appears; until then nothing reads it.
-    const width = modelOf(entry.vehicle).compiledVehicle.footprint;
-    const intent: LaneIntent = { lane: LINE, at: 0, ...(entry.appears && { width }) };
+    // Until a rival takes the racing line, a grid rival here from its slot and any other where it appears, nothing
+    // reads its intent.
+    const intent = laneIntent(modelOf(entry.vehicle).compiledVehicle.footprint, LINE, 0);
     // A grid rival takes the racing line from its slot; one appearing on the road when it appears, from its lane.
     const offset = entry.slot ? takeLine(intent, gridRouteS(runtime.route, entry.slot), entry.slot.l) : lineOffset();
     // Until it appears, an entry appearing on the road waits unmoved at the player's slot; nothing reads it.
@@ -460,7 +458,7 @@ export function createCourseRace(options: {
         const found = appearancePlace(runtime.route, lines, appears, entry.stages!.first, width);
         if (!('occurrence' in found)) continue;
         // Its lane as an index of the Section's lanes, from the Section's start.
-        place = { lane: { lane: found.lane, at: found.occurrence.start, width }, opening: found.opening };
+        place = { lane: laneIntent(width, found.lane, found.occurrence.start), opening: found.opening };
         reached.set(c, place);
       }
       const s = playerS + appears.offset;
@@ -547,7 +545,7 @@ export function createCourseRace(options: {
   // as a path offset does.
   const keepLane = (c: (typeof competitors)[number], index: number, until: number) => {
     const { s, l } = c.actor.vehicle.course;
-    const own: LaneIntent = { lane: index, at: s, width: c.body.driving!.intent.width, until };
+    const own: LaneIntent = { ...laneIntent(c.body.driving!.intent.width, index, s), until };
     const lane = (station: number) => laneField.targetL(station, own);
     const from = l - lane(s);
     const length = moveLength(c.body.driving!.driver, c.actor.vehicle.speed, Math.abs(from));
@@ -912,7 +910,8 @@ export function createCourseRace(options: {
   // terminal.
   const takeoverDriver = options.setup.driverOf(playerEntry!.vehicle);
   const takeoverWorkspace = createPlannedDriverWorkspace();
-  const takeoverIntent: LaneIntent = { lane: LINE, at: 0 };
+  const playerWidth = playerActor.model.compiledVehicle.footprint;
+  const takeoverIntent = laneIntent(playerWidth, LINE, 0);
   const takeoverDomain = { start: 0, end: 0, terminal: null as number | null };
   let stopS = Infinity;
   const takeOver = () => {
@@ -931,7 +930,7 @@ export function createCourseRace(options: {
   };
   // Before GOAL the player's run driver drives the player when the composition asks (an advance without input), as
   // the takeover does after GOAL, on the racing line from where the player is at the time.
-  const playerIntent: LaneIntent = { lane: LINE, at: 0 };
+  const playerIntent = laneIntent(playerWidth, LINE, 0);
   const playerWorkspace = createPlannedDriverWorkspace();
   const handOver = (driven: boolean) => {
     if (outcome.status === 'GOAL') return;
