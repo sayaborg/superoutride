@@ -84,6 +84,14 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
+## Stage AS — The second audit, by principles
+
+K's second audit (2026-12-22) is mended part by part, each by one principle; each part keeps its one line here.
+
+- AS-6, a measurement by what its run read: the planned lap at the race's lines, the reference times holding their
+  lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
+  compile's steps by type.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,

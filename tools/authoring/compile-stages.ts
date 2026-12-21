@@ -44,46 +44,46 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
     });
   const run = async <T>(name: string, make: (store: ContentStore) => Promise<T> | T): Promise<CompileStage<T>> => {
     if (running) throw new Error(`Stage ${name} started while ${running.name} runs; stages run one at a time`);
-    const earlier = previous?.get(name);
-    if (earlier && (await unchanged(earlier, next, base))) {
-      // Taken anew, so that reading its value records its use in this compile.
-      const { key, reads, lists, uses } = earlier;
-      const stage = completed(name, { key, reads, lists, uses }, earlier.value as T);
+    // The stage holds the run from its first step to its last, deciding whether it is reused included.
+    const uses = new Map<string, string>();
+    running = { name, uses };
+    try {
+      const earlier = previous?.get(name);
+      if (earlier && (await unchanged(earlier, next, base))) {
+        // Taken anew, so that reading its value records its use in this compile.
+        const { key, reads, lists, uses } = earlier;
+        const stage = completed(name, { key, reads, lists, uses }, earlier.value as T);
+        next.set(name, stage);
+        return stage;
+      }
+      const reads = new Map<string, string>(),
+        lists = new Map<string, string>();
+      const recording: ContentStore = Object.freeze({
+        async read(path: string) {
+          const { bytes, record, error } = await reading(base, path);
+          reads.set(path, record);
+          if (!bytes) throw error;
+          return bytes;
+        },
+        async list(directory: string) {
+          const { names, record, error } = await listing(base, directory);
+          lists.set(directory, record);
+          if (!names) throw error;
+          return names;
+        },
+        write(): Promise<void> {
+          throw new Error(`Stage ${name} writes; a stage only reads`);
+        },
+      });
+      const value = await make(recording);
+      const record = { reads: sortedPairs(reads), lists: sortedPairs(lists), uses: sortedPairs(uses) };
+      const key = await contentDigest(new TextEncoder().encode(JSON.stringify([name, record])));
+      const stage = completed(name, { key, ...record }, value);
       next.set(name, stage);
       return stage;
-    }
-    const reads = new Map<string, string>(),
-      lists = new Map<string, string>(),
-      uses = new Map<string, string>();
-    const recording: ContentStore = Object.freeze({
-      async read(path: string) {
-        const { bytes, record, error } = await reading(base, path);
-        reads.set(path, record);
-        if (!bytes) throw error;
-        return bytes;
-      },
-      async list(directory: string) {
-        const { names, record, error } = await listing(base, directory);
-        lists.set(directory, record);
-        if (!names) throw error;
-        return names;
-      },
-      write(): Promise<void> {
-        throw new Error(`Stage ${name} writes; a stage only reads`);
-      },
-    });
-    running = { name, uses };
-    let value: T;
-    try {
-      value = await make(recording);
     } finally {
       running = null;
     }
-    const record = { reads: sortedPairs(reads), lists: sortedPairs(lists), uses: sortedPairs(uses) };
-    const key = await contentDigest(new TextEncoder().encode(JSON.stringify([name, record])));
-    const stage = completed(name, { key, ...record }, value);
-    next.set(name, stage);
-    return stage;
   };
   return Object.freeze({ run, stages: (): CompileStages => readonlyMap(next) });
 }

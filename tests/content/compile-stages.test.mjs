@@ -121,3 +121,23 @@ test('stages run one at a time, and a value read outside every stage is no use',
   assert.deepEqual(stages().get('b').uses, []);
   assert.deepEqual(stages().get('c').uses, [['a', a.key]]);
 });
+
+test('a stage holds the run while it decides whether it is reused, and a failed stage releases it', async () => {
+  const first = await compile(base, undefined, {});
+  // Every stage of the first compile is reused when nothing changed: none may start while one decides it.
+  const { run } = createStageRunner(first.stages, base);
+  const a = run('a', () => assert.fail('a is reused'));
+  await assert.rejects(
+    run('b', () => assert.fail('b waits for a')),
+    /while a runs; stages run one at a time/,
+  );
+  assert.equal((await a).value, 'X,Y');
+  // A stage that fails ends its run: the next one starts.
+  await assert.rejects(
+    run('broken', () => {
+      throw new Error('broken');
+    }),
+    /broken/,
+  );
+  assert.equal((await run('d', () => 4)).value, 4);
+});
