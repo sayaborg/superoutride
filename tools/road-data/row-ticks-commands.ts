@@ -14,7 +14,7 @@ import { PNG } from 'pngjs';
 import { Cpu68000 } from './cpu/cpu-68000.js';
 import { instruction, sword, word } from './cpu/program-words.js';
 import { romDiffers } from './shared/conversion-errors.js';
-import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { command, numberOption, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
 import { inputError } from '../authoring/authoring-error.js';
 import { arcRoad } from './jaleco/road-heights.js';
 import { LINE_PIXELS } from './jaleco/road-lines.js';
@@ -278,13 +278,13 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
       const screen = readCiscoHeatScreen(cpus[0]);
       const sight = Math.max(...screen.depths);
       // A unit of speed gains the road a position a tick: at the speedometer's top, 160 units.
-      const kmh = options.has('--kmh') ? Number(options.get('--kmh')) : speedometerKmh(main) * 160;
-      const step = Math.round(kmh / speedometerKmh(main));
-      const lateral = options.has('--lateral') ? Number(options.get('--lateral')) : LANE;
-      if (!(step > 0 && Number.isFinite(lateral))) throw inputError('/--kmh', 'The speed and lateral must be numbers');
-      const only = options.has('--stage') ? Number(options.get('--stage')) - 1 : null;
-      if (only !== null && !(Number.isInteger(only) && only >= 0 && only < STAGES))
-        throw inputError('/--stage', `CISCO HEAT has stages 1 to ${STAGES}`);
+      const unit = speedometerKmh(main);
+      const kmh = numberOption(options, '--kmh', { least: unit }, unit * 160);
+      const step = Math.round(kmh / unit);
+      const lateral = numberOption(options, '--lateral', {}, LANE);
+      const only = options.has('--stage')
+        ? numberOption(options, '--stage', { whole: true, least: 1, most: STAGES }, 1) - 1
+        : null;
       const drawn = places(options.get('--draw'));
       const inputs = { step, kmh, lateral, yaw: 0, pitch: 0, horizon: 0, turn: 0, rightAngle: 0 };
       let failed = false;

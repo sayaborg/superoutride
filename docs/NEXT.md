@@ -168,6 +168,11 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   shapes' differences in their recipes (V01); one list of generated sets, shared inputs left unchanged, palette keys
   told apart (V06, V07); the models' storage traced from each recipe (A08); same-content pairs (A10); `sampleYaws` and
   the units' names (D03, D07).
+- AU-7, a ROM conversion and its checks name what they read and check it all before they write: everything written
+  only once every original is raised (M07), a zip's files by name and CRC together (M09), TOP SPEED's banks apart from
+  their water (M01), CISCO HEAT's sky by the layer its screen shows (M02), the 68000's unread instructions refused
+  (M06), whole settings in a part's comparison (M08), an overpass's last cell (M10) and the dependency rule's numbered
+  names (T04).
 
 ## Stage WR — Everything by the one straightened world
 
