@@ -54,7 +54,8 @@ scope.addEventListener('message', async ({ data }) => {
             else if (message.type === 'result') resolve(message.result);
             else reject(new Error(message.message));
           });
-          worker.addEventListener('error', (event) => reject(new Error(event.message)));
+          worker.addEventListener('error', (event) => reject(new Error(event.message || 'a job worker could not run')));
+          worker.addEventListener('messageerror', () => reject(new Error("a job worker's message could not be read")));
           worker.postMessage({ role: 'job', root: data.root, changes: data.changes, job } satisfies JobRequest);
         });
         worker.terminate();

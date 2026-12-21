@@ -1,4 +1,4 @@
-import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
+import type { CompileState, EditorContext, EditorModule } from '../browser-shared/editor-context.js';
 import type { MeasureMessage, MeasureRequest } from './measure-protocol.js';
 import { make } from '../browser-shared/dom.js';
 
@@ -22,8 +22,11 @@ export const measureModule: EditorModule = {
     const progress = make('p', '', { role: 'status', class: 'measure-progress' });
     const report = make('pre', '', { class: 'diff' });
     report.hidden = true;
+    // Which measurements the build uses, always shown.
+    const source = make('p', '', { class: 'measure-source' });
     element.append(
       make('h2', 'Measured products'),
+      source,
       summary,
       stale,
       measure,
@@ -35,15 +38,23 @@ export const measureModule: EditorModule = {
       report,
     );
 
-    let coordinator: Worker | null = null;
+    // One coordinator at a time, run or check; every one ends through `end`: its last answer, an error it answers, its
+    // worker failing (it cannot load, it stops, a message cannot be read) or a cancel.
+    let coordinator: { readonly worker: Worker; readonly run: boolean } | null = null;
     const start = (run: boolean, all: boolean, onMessage: (message: MeasureMessage) => void) => {
-      coordinator?.terminate();
+      coordinator?.worker.terminate();
       // Found from the build root (the page is `tools/workbench/workbench.html` in it), as the frame finds its worker.
       const worker = new Worker(new URL('../../tools/workbench/measure-worker.js', location.href), { type: 'module' });
-      coordinator = worker;
+      coordinator = { worker, run };
+      const current = () => coordinator?.worker === worker;
       worker.addEventListener('message', ({ data }: MessageEvent<MeasureMessage>) => {
-        if (coordinator === worker) onMessage(data);
+        if (current()) onMessage(data);
       });
+      const failed = (message: string) => {
+        if (current()) onMessage({ type: 'error', message: `the measurement worker failed: ${message}` });
+      };
+      worker.addEventListener('error', (event) => failed(event.message || 'it could not run'));
+      worker.addEventListener('messageerror', () => failed('a message could not be read'));
       worker.postMessage({
         role: 'coordinator',
         root: context.root,
@@ -53,85 +64,23 @@ export const measureModule: EditorModule = {
         run,
         workers: WORKERS,
       } satisfies MeasureRequest);
-      return worker;
     };
-    const idle = (text: string) => {
-      coordinator?.terminate();
+    const end = (text: string) => {
+      coordinator?.worker.terminate();
       coordinator = null;
       measure.disabled = everything.disabled = false;
       cancel.disabled = true;
       progress.textContent = text;
-    };
-    const showPlan = (message: Extract<MeasureMessage, { type: 'plan' }>) => {
-      const items = message.jobs.map((job) =>
-        make(
-          'li',
-          `${job.vehicle}: ${[
-            ...job.courses.map((course) => `reference times on ${course}`),
-            ...(job.loudness ? ['engine loudness'] : []),
-          ].join(', ')}`,
-        ),
-      );
-      for (const course of message.racingLines) items.push(make('li', `${course}: racing lines`));
-      for (const path of message.extra) items.push(make('li', `${path}: owned by nothing measured`));
-      stale.replaceChildren(...items);
-      summary.textContent = items.length ? `${items.length} stale:` : 'Measurements are current.';
+      draw();
     };
 
-    // A compile that only measurements fail lists what is stale.
-    let checked: unknown = null;
-    context.subscribe(() => {
-      const state = context.compile();
-      if (state === checked || state.status === 'running' || coordinator) return;
-      checked = state;
-      if (state.status === 'failed' && state.unmeasured)
-        start(false, false, (message) => {
-          if (message.type === 'plan') {
-            showPlan(message);
-            idle('');
-          } else if (message.type === 'error') idle(message.message);
-        });
-      else if (state.status === 'ok') {
-        stale.replaceChildren();
-        summary.textContent = 'Measurements are current.';
-      }
-    });
-
-    const run = (all: boolean) => {
-      measure.disabled = everything.disabled = true;
-      cancel.disabled = false;
-      report.hidden = true;
-      let jobs = 0;
-      progress.textContent = 'Compiling and planning…';
-      start(true, all, (message) => {
-        if (message.type === 'plan') {
-          showPlan(message);
-          jobs = message.jobs.length;
-        } else if (message.type === 'progress')
-          progress.textContent = `Measuring: ${message.done} of ${jobs} vehicles done · ${message.vehicle}: ${message.phase}`;
-        else if (message.type === 'done') {
-          // The plan's one change set, removals included, as preview measurements.
-          const files = message.files.map(
-            ([path, text]) => [path, text === null ? null : new TextEncoder().encode(text)] as const,
-          );
-          if (files.length) context.addPreview(files);
-          report.textContent = JSON.stringify(message.report, null, 2);
-          report.hidden = !message.report.length;
-          idle(
-            files.length
-              ? `Measured in ${message.seconds.toFixed(1)} s for this build only: ${files.length} preview change${files.length === 1 ? '' : 's'}, not saved. The saved measurements come from npm run measure -- generate.`
-              : 'Nothing to measure.',
-          );
-        } else idle(`Measurement failed: ${message.message}`);
-      });
-    };
-    measure.addEventListener('click', () => run(false));
-    everything.addEventListener('click', () => run(true));
-    cancel.addEventListener('click', () => idle('Measurement cancelled.'));
-    // Which measurements the build uses, always shown.
-    const source = make('p', '', { class: 'measure-source' });
-    summary.before(source);
-    context.subscribe(() => {
+    // What is stale is the plan of one compile: the one a measurement runs, while it runs, else the current compile's,
+    // asked once for each compile that only measurements fail. The heading and the list are drawn from it alone; a plan
+    // of an older compile arriving late is not shown, and the current compile is asked about once it ends.
+    type Plan = Extract<MeasureMessage, { type: 'plan' }>;
+    let plan: { readonly of: CompileState; readonly message: Plan } | null = null,
+      asked: CompileState | null = null;
+    const draw = () => {
       const state = context.compile();
       const previewed = [...context.preview().keys()];
       source.textContent =
@@ -142,6 +91,78 @@ export const measureModule: EditorModule = {
           : state.status === 'failed' && state.unmeasured
             ? `Measurements are stale${previewed.length ? `; preview kept while current: ${previewed.join(', ')}` : ''}.`
             : '';
+      const shown = plan && (plan.of === state || coordinator?.run) ? plan.message : null;
+      if (!shown) {
+        stale.replaceChildren();
+        const unmeasured = state.status === 'failed' && !!state.unmeasured;
+        summary.textContent =
+          state.status === 'ok'
+            ? 'Measurements are current.'
+            : unmeasured
+              ? 'Finding which measurements are stale…'
+              : 'Measurements are checked after each compile.';
+        if (unmeasured && !coordinator && asked !== state) check(state);
+        return;
+      }
+      const items = shown.jobs.map((job) =>
+        make(
+          'li',
+          `${job.vehicle}: ${[
+            ...job.courses.map((course) => `reference times on ${course}`),
+            ...(job.loudness ? ['engine loudness'] : []),
+          ].join(', ')}`,
+        ),
+      );
+      for (const course of shown.racingLines) items.push(make('li', `${course}: racing lines`));
+      for (const path of shown.extra) items.push(make('li', `${path}: owned by nothing measured`));
+      stale.replaceChildren(...items);
+      summary.textContent = items.length ? `${items.length} stale:` : 'Measurements are current.';
+    };
+    const check = (state: CompileState) => {
+      asked = state;
+      start(false, false, (message) => {
+        if (message.type === 'plan') {
+          plan = { of: state, message };
+          end('');
+        } else if (message.type === 'error') end(message.message);
+      });
+    };
+    context.subscribe(() => {
+      if (context.compile().status !== 'running') draw();
     });
+
+    const run = (all: boolean) => {
+      measure.disabled = everything.disabled = true;
+      cancel.disabled = false;
+      report.hidden = true;
+      let jobs = 0;
+      progress.textContent = 'Compiling and planning…';
+      const of = context.compile();
+      start(true, all, (message) => {
+        if (message.type === 'plan') {
+          plan = { of, message };
+          jobs = message.jobs.length;
+          draw();
+        } else if (message.type === 'progress')
+          progress.textContent = `Measuring: ${message.done} of ${jobs} vehicles done · ${message.vehicle}: ${message.phase}`;
+        else if (message.type === 'done') {
+          // The plan's one change set, removals included, as preview measurements.
+          const files = message.files.map(
+            ([path, text]) => [path, text === null ? null : new TextEncoder().encode(text)] as const,
+          );
+          report.textContent = JSON.stringify(message.report, null, 2);
+          report.hidden = !message.report.length;
+          end(
+            files.length
+              ? `Measured in ${message.seconds.toFixed(1)} s for this build only: ${files.length} preview change${files.length === 1 ? '' : 's'}, not saved. The saved measurements come from npm run measure -- generate.`
+              : 'Nothing to measure.',
+          );
+          if (files.length) context.addPreview(files);
+        } else end(`Measurement failed: ${message.message}`);
+      });
+    };
+    measure.addEventListener('click', () => run(false));
+    everything.addEventListener('click', () => run(true));
+    cancel.addEventListener('click', () => end('Measurement cancelled.'));
   },
 };

@@ -1,6 +1,7 @@
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import type { UnderlayAlignment } from '../authoring/course-underlays.js';
 import type { CourseElement, ResolvedLine, SectionPlan, SectionStructure } from '../authoring/course-structure.js';
+import { pointerPress } from '../browser-shared/pending-edit.js';
 
 /** Element layers an author shows or hides. */
 export const PLAN_LAYERS = [
@@ -316,40 +317,39 @@ export function createPlanView(
   });
   // A press an edit grabs drags it; another that moves pans the view; one that does not picks or moves the cursor.
   let press: { x: number; y: number; moved: boolean; drag: PlanDrag | null } | null = null;
-  canvas.addEventListener('pointerdown', (event) => {
-    const at = local(event);
-    press = { ...at, moved: false, drag: events.grab(toPlan(at.x, at.y), 1 / scale, pickAt(at.x, at.y)) };
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (!press) return;
-    const at = local(event);
-    if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
-    press.moved = true;
-    if (press.drag) return press.drag.move(toPlan(at.x, at.y));
-    centre = { x: centre.x - (at.x - press.x) / scale, z: centre.z + (at.y - press.y) / scale };
-    press = { ...press, ...at };
-    draw();
-  });
-  const drop = () => {
-    press?.drag?.end(false);
-    press = null;
-  };
-  canvas.addEventListener('pointercancel', drop);
-  addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') drop();
-  });
-  canvas.addEventListener('pointerup', (event) => {
-    press?.drag?.end(press.moved);
-    if (press && !press.moved) {
-      const element = pickAt(press.x, press.y);
+  pointerPress(canvas, {
+    down(event) {
+      const at = local(event);
+      press = { ...at, moved: false, drag: events.grab(toPlan(at.x, at.y), 1 / scale, pickAt(at.x, at.y)) };
+      return true;
+    },
+    move(event) {
+      if (!press) return;
+      const at = local(event);
+      if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
+      press.moved = true;
+      if (press.drag) return press.drag.move(toPlan(at.x, at.y));
+      centre = { x: centre.x - (at.x - press.x) / scale, z: centre.z + (at.y - press.y) / scale };
+      press = { ...press, ...at };
+      draw();
+    },
+    up(event) {
+      const ended = press;
+      press = null;
+      if (!ended) return;
+      ended.drag?.end(ended.moved);
+      if (ended.moved) return;
+      const element = pickAt(ended.x, ended.y);
       if (element) events.pick(element, event.shiftKey);
       else if (plan) {
-        const p = toPlan(press.x, press.y);
+        const p = toPlan(ended.x, ended.y);
         events.cursor(plan.nearest(p.x, p.z).s);
       }
-    }
-    press = null;
+    },
+    cancel() {
+      press?.drag?.end(false);
+      press = null;
+    },
   });
 
   return {
