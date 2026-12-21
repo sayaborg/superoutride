@@ -164,6 +164,10 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
   what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
   (G03); measured loads (A06, A07); the ceiling's description (D02).
+- AU-6, a vehicle's pictures from its recipe alone, by one process: the recipes' admitted domains (V03, V04, V05); the
+  shapes' differences in their recipes (V01); one list of generated sets, shared inputs left unchanged, palette keys
+  told apart (V06, V07); the models' storage traced from each recipe (A08); same-content pairs (A10); `sampleYaws` and
+  the units' names (D03, D07).
 
 ## Stage WR — Everything by the one straightened world
 
