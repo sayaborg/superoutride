@@ -44,7 +44,7 @@ const freePlay = series.series.find((s) => s.id === 'free-play');
 // A selection over the delivered content, its devices recording what the rows asked for. `frontEnd` may add a series
 // without a document beside the delivered one; `spriteSets` are every set read, unless given.
 function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } = {}) {
-  const log = { music: [], runs: [], shown: 0, engines: [] };
+  const log = { music: [], runs: [], shown: 0, engines: [], steered: [] };
   const flow = createSelectionFlow(
     {
       courses,
@@ -66,7 +66,13 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
       present: () => {},
       show: () => log.shown++,
       activate: () => {},
-      demo: { draw: () => false, tick: () => {}, enter: () => {}, leave: () => {} },
+      demo: {
+        draw: () => false,
+        tick: () => {},
+        enter: () => {},
+        leave: () => {},
+        steer: (command) => log.steered.push(command),
+      },
       engine: (engine) => log.engines.push(engine.powertrain.engineRpm),
       run: (request, back) => log.runs.push({ request, back }),
       setVolume: () => {},
@@ -546,4 +552,32 @@ test("a card is made without its vehicles' pictures until their sprite sets are 
   const pictured = card.page();
   assert.notEqual(pictured, reading);
   assert.equal(card.page(), pictured);
+});
+
+test('every command on each kind of row: TITLE steers the demo alone, and BACK cancels a row back to the one before', () => {
+  const { screen, send, log } = selection();
+  // TITLE: the arrows go to the demo and BACK does nothing; none moves the row, and CONFIRM starts.
+  for (const command of ['LEFT', 'RIGHT', 'UP', 'DOWN', 'BACK']) {
+    assert.equal(send(command), null, command);
+    assert.equal(screen.row.kind, 'title', command);
+  }
+  assert.deepEqual(log.steered, ['LEFT', 'RIGHT', 'UP', 'DOWN']);
+  assert.equal(send('CONFIRM'), 'start');
+  // A row of cards: each arrow answers, and BACK returns to TITLE.
+  assert.equal(screen.row.kind, 'series');
+  assert.deepEqual(
+    ['RIGHT', 'LEFT', 'UP', 'DOWN'].map((command) => send(command)),
+    ['slide', 'slide', null, null],
+  );
+  assert.equal(send('BACK'), 'back');
+  assert.equal(screen.row.kind, 'title');
+  // A list card: UP at its first entry stays, DOWN chooses the next, and BACK leaves SETTINGS for the row it opened on.
+  send('PAUSE');
+  assert.ok(screen.row.cards[screen.index].items);
+  assert.equal(screen.item, 0);
+  assert.equal(send('UP'), null);
+  assert.equal(send('DOWN'), 'move');
+  assert.equal(screen.item, 1);
+  assert.equal(send('BACK'), 'back');
+  assert.equal(screen.row.kind, 'title');
 });
