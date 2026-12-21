@@ -766,6 +766,9 @@ async function openCourse(id: string) {
     const read = source ? readCourseDocumentBytes(source) : null;
     status.textContent = `Laying out ${id}…`;
     await new Promise((resolve) => setTimeout(resolve));
+    // A drive and a lane chosen belong to the course they were on.
+    setDriving(false);
+    driveSettings.lane = null;
     if (loaded) release(loaded);
     const layout = layOutCourse(course);
     loaded = {
@@ -796,6 +799,7 @@ async function openCourse(id: string) {
     slider.step = String(Math.max(0.1, length / 4000));
     slider.value = '0';
     focusAt(0);
+    refreshLanes();
     viewTop();
     showStatus();
     solveMap();
@@ -1269,13 +1273,15 @@ function showInfo(record: BoardRecord, lying: boolean) {
 /** A tap that did not turn the view picks the nearest shown board under it. */
 function attachPicking() {
   let down: { x: number; y: number; time: number; id: number } | null = null;
-  let pointers = 0;
+  // The pointers held, by id: one released anywhere, or lost, is no longer held.
+  const held = new Set<number>();
   canvas.addEventListener('pointerdown', (event) => {
-    pointers++;
-    down = pointers === 1 ? { x: event.clientX, y: event.clientY, time: performance.now(), id: event.pointerId } : null;
+    held.add(event.pointerId);
+    down =
+      held.size === 1 ? { x: event.clientX, y: event.clientY, time: performance.now(), id: event.pointerId } : null;
   });
   const end = (event: PointerEvent) => {
-    pointers = Math.max(0, pointers - 1);
+    if (!held.delete(event.pointerId)) return;
     const start = down;
     down = null;
     if (!start || start.id !== event.pointerId || event.type !== 'pointerup' || !loaded) return;
@@ -1304,6 +1310,7 @@ function attachPicking() {
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
 }
 
 attachFlyControls(canvas, camera, (motion) => {

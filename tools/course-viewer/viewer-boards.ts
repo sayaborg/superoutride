@@ -86,6 +86,11 @@ class Atlas {
   #y = 0;
   #row = 0;
   place(frame: SpriteFrame): { page: number; x: number; y: number } {
+    // A picture larger than a page would be written over its neighbours: it is refused, said, instead.
+    if (frame.width > ATLAS_SIZE || frame.height > ATLAS_SIZE)
+      throw new RangeError(
+        `A ${frame.width} × ${frame.height} picture does not fit the viewer's ${ATLAS_SIZE}-texel atlas page`,
+      );
     if (!this.pages.length) this.pages.push(new Uint8Array(ATLAS_SIZE * ATLAS_SIZE));
     if (this.#x + frame.width > ATLAS_SIZE) {
       this.#x = 0;

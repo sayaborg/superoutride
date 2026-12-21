@@ -1220,6 +1220,9 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       tableWidth: number,
       paletteRows: Uint8Array,
     ) {
+      const layers = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number;
+      if (pages.length > layers)
+        throw new RangeError(`The boards need ${pages.length} atlas pages; this GPU holds ${layers}`);
       for (const texture of [atlas, palettes, frameTable]) if (texture) gl.deleteTexture(texture);
       const nearest = (target: number) => {
         for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(target, p, gl.NEAREST);
