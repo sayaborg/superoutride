@@ -75,10 +75,13 @@ export interface RacingBikeShape {
 
 const material = (v: unknown, at: string) => readEnum(v, MATERIAL_NAMES, at);
 const orNone = (v: unknown, at: string) => (v === null ? null : material(v, at));
+/** A number is one or two of the digits the shapes draw, and the diagnostic names them. */
+const DRAWN_DIGITS = Object.keys(digits).sort();
+const NUMBER = new RegExp(`^[${DRAWN_DIGITS.join('')}]{1,2}$`);
 const number = (v: unknown, at: string) =>
   readString(v, at, {
-    pattern: /^[12357]{1,2}$/,
-    patternMessage: 'Expected one or two of the digits 1, 2, 3, 5 and 7',
+    pattern: NUMBER,
+    patternMessage: `Expected one or two of the digits ${DRAWN_DIGITS.slice(0, -1).join(', ')} and ${DRAWN_DIGITS.at(-1)}`,
   });
 
 /** Admit a formula car shape's fields, at `path`. */
