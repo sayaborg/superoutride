@@ -311,12 +311,14 @@ async function start(
     else if (broken) alert('The working state stored for this build cannot be read: remove it first (in the header).');
     return closed || broken !== null;
   };
-  // Write files to the working state, each expected at `expected`'s revision. Refused, or failing in the browser (no
-  // space left, say), nothing is written and K is told; the page goes on. The caller records the step, then `moved`.
+  // Write files to the working state, each expected at `expected`'s revision (`whole`: the files name the whole state).
+  // Refused, or failing in the browser (no space left, say), nothing is written, K is told and the page shows the state
+  // as it is; the page goes on. The caller records the step, then `moved`.
   const write = async (
     files: readonly EditedFile[],
     expected: (path: string) => number,
     refused: (path: string, by: 'this page' | 'another page') => string,
+    whole?: { readonly saved: boolean },
   ): Promise<number | null> => {
     let result: WriteResult;
     try {
@@ -328,6 +330,7 @@ async function start(
           base: file.base,
           expected: expected(file.path),
         })),
+        whole,
       );
     } catch (error) {
       alert(
@@ -639,7 +642,9 @@ async function start(
   // already equal to this build's is dropped first, then a file this build changed too is the author's choice. Only an
   // archive's changes are saved; changes brought from a working state are in no archive yet.
   async function bring(from: string, brought: readonly ArchivedChange[], question: string, saved: boolean) {
-    if (current.files.size && unsaved(current) && !confirm(question)) return false;
+    // The state K is asked about is the one replaced: a page's write meanwhile refuses the replacement.
+    const seen = current;
+    if (seen.files.size && unsaved(seen) && !confirm(question)) return false;
     const pending: (ArchivedChange & { readonly content: string })[] = [];
     for (const change of brought) {
       const base = baseOf(change.path);
@@ -654,18 +659,44 @@ async function start(
     }
     const chosen = await resolveConflicts(index, from, pending);
     if (!chosen) return false;
-    const files = new Map(
-      chosen.map((change) => [
-        change.path,
-        { bytes: change.bytes, base: baseOf(change.path), content: change.content },
-      ]),
+    return replaceState(
+      seen,
+      chosen.map((change) => ({ path: change.path, bytes: change.bytes, content: change.content })),
+      saved,
     );
-    let done = false;
-    await guarded(async () => {
-      await working.replace(files, saved);
-      done = true;
-    });
-    if (!done) return false;
+  }
+  // Replace the whole state, as this page held it when K chose (`seen`), with `files`: one write, refused when any page
+  // wrote since; every page's history is then void. `saved` marks the new content saved.
+  async function replaceState(
+    seen: WorkingState,
+    files: readonly {
+      readonly path: string;
+      readonly bytes: Uint8Array<ArrayBuffer> | null;
+      readonly content: string;
+    }[],
+    saved: boolean,
+  ) {
+    const named = new Set(files.map((file) => file.path));
+    const edited: EditedFile[] = [
+      ...files.map((file) => ({ ...file, after: file.bytes, afterContent: file.content })),
+      ...[...seen.files.keys()]
+        .filter((path) => !named.has(path))
+        .map((path) => ({ path, after: 'build' as const, afterContent: BUILD })),
+    ].map((file) => ({
+      path: file.path,
+      base: baseOf(file.path),
+      before: editedBytes(seen.files.get(file.path)),
+      beforeContent: seen.files.get(file.path)?.content ?? BUILD,
+      after: file.after,
+      afterContent: file.afterContent,
+    }));
+    const at = await write(
+      edited,
+      (path) => seen.files.get(path)?.revision ?? 0,
+      (path) => `${path} changed since you chose; nothing was replaced`,
+      { saved },
+    );
+    if (at === null) return false;
     history.clear();
     await readAll();
     moved();
@@ -673,14 +704,10 @@ async function start(
   }
   element('discard').addEventListener('click', () =>
     inOrder(async () => {
-      if (refusedWhileBroken() || !current.files.size) return;
+      const seen = current;
+      if (refusedWhileBroken() || !seen.files.size) return;
       if (!confirm('Discard every change of this build, in every page?')) return;
-      await guarded(async () => {
-        await working.replace(new Map(), true);
-        history.clear();
-        await readAll();
-        moved();
-      });
+      await replaceState(seen, [], true);
     }),
   );
   removeBroken.addEventListener('click', () =>

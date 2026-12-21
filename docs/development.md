@@ -309,7 +309,10 @@ whose every entry is the list or a changed file it names at its `content/` path,
 changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is
 dropped first; then, when the archive was made on another build and a file it changes was changed by this build too, the
 page names the file and asks which version to keep; it never merges. Discard empties the working state after asking.
-Opening an archive and discarding clear every page's history. The working state is the browser's alone: only archives
+Opening an archive, bringing changes and discarding are each one whole write: the same write as an edit's, naming every
+file the state held when K was asked (the files it drops return to the build's own), each expected at the revision it
+was read at; a file any page wrote since, or one it does not name, refuses the whole of it, and the page says so and
+shows the state as it is. Taken, it clears every page's history. The working state is the browser's alone: only archives
 enter the repository.
 
 The page of the build the site publishes now (`version.txt`; a local build has none, and a published page whose

@@ -320,39 +320,35 @@ export async function openWorkingState(commit: string, events: WorkingStateEvent
       }),
     /**
      * Apply `writes` together when each path is still at the revision its writer expects, else none of them. A file
-     * written as the build's own leaves the state.
+     * written as the build's own leaves the state. A `whole` write names every file the state held when its writer read
+     * it (those it drops as the build's own): a file the state holds that it does not name was written since, and
+     * refuses it as any other. Every page's history is void after a whole write, and `whole.saved` marks its content
+     * saved (an archive opened, a discard).
      */
-    async write(writes: readonly WorkingWrite[]): Promise<WriteResult> {
+    async write(writes: readonly WorkingWrite[], whole?: { readonly saved: boolean }): Promise<WriteResult> {
       const result = await backend.run<WriteResult>(true, async (transaction) => {
         for (const write of writes) {
           const at = (await transaction.file(commit, write.path))?.revision ?? 0;
           if (at !== write.expected) return { ok: false, path: write.path, revision: at };
+        }
+        if (whole) {
+          const named = new Set(writes.map((write) => write.path));
+          const unnamed = (await transaction.files(commit)).find((file) => !named.has(file.path));
+          if (unnamed) return { ok: false, path: unnamed.path, revision: unnamed.revision };
         }
         const record = await transaction.state(commit);
         const revision = (record?.revision ?? 0) + 1;
         for (const write of writes)
           if (write.bytes === 'build') transaction.deleteFile(commit, write.path);
           else transaction.putFile(fileRecord(write.path, { ...write, bytes: write.bytes }, revision));
-        transaction.putState(stateRecord(revision, record?.saved ?? {}));
+        const content = Object.fromEntries(
+          writes.filter((write) => write.bytes !== 'build').map((write) => [write.path, write.content]),
+        );
+        transaction.putState(stateRecord(revision, whole?.saved ? content : (record?.saved ?? {})));
         return { ok: true, revision };
       });
-      if (result.ok) tell({ type: 'changed', paths: writes.map((write) => write.path) });
+      if (result.ok) tell(whole ? { type: 'reset' } : { type: 'changed', paths: writes.map((write) => write.path) });
       return result;
-    },
-    /**
-     * Replace the whole state with `files` (an archive opened, changes brought from another build, a discard); every
-     * page's history is void. `saved` marks the new content saved (an archive opened, a discard).
-     */
-    async replace(files: ReadonlyMap<string, Omit<WorkingFile, 'revision'>>, saved: boolean) {
-      await backend.run(true, async (transaction) => {
-        for (const file of await transaction.files(commit)) transaction.deleteFile(commit, file.path);
-        const record = await transaction.state(commit);
-        const revision = (record?.revision ?? 0) + 1;
-        for (const [path, file] of files) transaction.putFile(fileRecord(path, file, revision));
-        const content = Object.fromEntries([...files].map(([path, file]) => [path, file.content]));
-        transaction.putState(stateRecord(revision, saved ? content : (record?.saved ?? {})));
-      });
-      tell({ type: 'reset' });
     },
     /**
      * Mark `saved` (each archived path's content) as the content an archive holds: what was written after the archive
