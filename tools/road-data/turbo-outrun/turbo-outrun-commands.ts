@@ -10,7 +10,7 @@ import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun-r
 import { turboOutrunObjects } from './turbo-outrun-scenery.js';
 import { TURBO_OUTRUN_CONVERSION } from './turbo-outrun-course.js';
 import { pathTurn } from '../out-run-hardware/road-tables.js';
-import { dumpDirectory, readSource, zipOptions, type RoadDataCommands, command } from '../road-data-commands.js';
+import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { assemblePrograms, OUTRUN_ROMS } from '../outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES } from '../outrun/outrun-road.js';
 import { conversionCommand } from '../original-outputs.js';
@@ -39,7 +39,7 @@ export const TURBO_OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
       };
       const top = model(dump.constants.topSpeed, dump.constants.objectSlots.count);
       const designed = model(dump.constants.topSpeed, 4096);
-      const out = options.get('--out') ?? dumpDirectory(TURBO_OUTRUN_ROMS);
+      const out = await dumpOutput(options, TURBO_OUTRUN_ROMS);
       await atomicWrite(path.join(out, 'turbo-outrun.json'), JSON.stringify(dump) + '\n');
       const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 100) / 100;
       yield {

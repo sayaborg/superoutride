@@ -14,7 +14,8 @@ import { PNG } from 'pngjs';
 import { Cpu68000 } from './cpu/cpu-68000.js';
 import { instruction, sword, word } from './cpu/program-words.js';
 import { romDiffers } from './shared/conversion-errors.js';
-import { command, numberOption, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { numberOption } from '../course/authoring-io.js';
 import { inputError } from '../authoring/authoring-error.js';
 import { arcRoad } from './jaleco/road-heights.js';
 import { LINE_PIXELS } from './jaleco/road-lines.js';
@@ -279,11 +280,11 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
       const sight = Math.max(...screen.depths);
       // A unit of speed gains the road a position a tick: at the speedometer's top, 160 units.
       const unit = speedometerKmh(main);
-      const kmh = numberOption(options, '--kmh', { least: unit }, unit * 160);
+      const kmh = numberOption(options, '--kmh', { min: unit }, unit * 160);
       const step = Math.round(kmh / unit);
       const lateral = numberOption(options, '--lateral', {}, LANE);
       const only = options.has('--stage')
-        ? numberOption(options, '--stage', { whole: true, least: 1, most: STAGES }, 1) - 1
+        ? numberOption(options, '--stage', { whole: true, min: 1, max: STAGES }, 1) - 1
         : null;
       const drawn = places(options.get('--draw'));
       const inputs = { step, kmh, lateral, yaw: 0, pitch: 0, horizon: 0, turn: 0, rightAngle: 0 };

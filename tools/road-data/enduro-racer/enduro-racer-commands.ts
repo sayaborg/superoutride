@@ -6,7 +6,7 @@ import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
 import { enduroRacerDump } from './enduro-racer-dump.js';
 import { ENDURO_RACER_CONVERSION } from './enduro-racer-course.js';
-import { dumpDirectory, readSource, zipOptions, type RoadDataCommands, command } from '../road-data-commands.js';
+import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { ENDURO_RACER_ROMS } from './enduro-racer-rom.js';
 import { conversionCommand } from '../original-outputs.js';
 import { round1 } from '../shared/conversion.js';
@@ -18,7 +18,7 @@ export const ENDURO_RACER_COMMANDS: RoadDataCommands = Object.freeze({
       // ENDURO RACER's two ROM zips read, never decrypted; every table its course uses to the dump.
       const { zips, set } = await readSource(ENDURO_RACER_ROMS, options);
       const dump = enduroRacerDump(set);
-      const out = options.get('--out') ?? dumpDirectory(ENDURO_RACER_ROMS);
+      const out = await dumpOutput(options, ENDURO_RACER_ROMS);
       await atomicWrite(path.join(out, 'enduro-racer.json'), JSON.stringify(dump) + '\n');
       const degrees = (radians: number) => round1((radians * 180) / Math.PI);
       yield {

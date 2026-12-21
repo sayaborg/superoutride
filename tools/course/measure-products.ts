@@ -1,12 +1,19 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { rm } from 'node:fs/promises';
-import path from 'node:path';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
 import { createNodeContentStore, CONTENT_ROOT } from '../build/node-content-store.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
-import { atomicWrite, options, reportError, requireCompiled } from './authoring-io.js';
+import {
+  atomicWrite,
+  numberOption,
+  options,
+  outsideOriginals,
+  reportError,
+  requireCompiled,
+  valueOptions,
+} from './authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { procedureSha256 } from './procedure.js';
 import { referenceProcedure, runCourseReference } from './reference-run.js';
@@ -116,8 +123,9 @@ async function runJobs(jobs: readonly MeasureJob[]): Promise<Map<string, Measure
 
 /** One complete reference run of a course a class runs, in a disposable file. */
 async function trace(args: readonly string[]) {
-  const opts = options(args, ['--vehicle', '--course', '--laps', '--out']);
+  const opts = options(args, valueOptions(['--vehicle', '--course', '--laps', '--out']));
   requireInput(opts.has('--vehicle') && opts.has('--course') && opts.has('--out'), '/arguments', USAGE);
+  const output = await outsideOriginals(opts.get('--out')!);
   const content: CompiledContent = requireCompiled(await compileContent(store, { measured: false }));
   const entry = content.definitions.vehicles.find((e) => e.compiledVehicle.id === opts.get('--vehicle'));
   requireInput(entry, '/vehicle', 'Unknown catalog vehicle');
@@ -125,7 +133,7 @@ async function trace(args: readonly string[]) {
   const series = content.seriesClasses.find(({ course }) => course.id === opts.get('--course'));
   requireInput(series, '/course', 'Reference runs need a course a class runs');
   const { course } = series;
-  const lapCount = Number(opts.get('--laps') ?? series.settings.laps);
+  const lapCount = numberOption(opts, '--laps', { min: 1, whole: true }, series.settings.laps);
   // The course's racing lines, solved as the measured product's are.
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
   const timing = [];
@@ -154,7 +162,6 @@ async function trace(args: readonly string[]) {
     vehicle,
     ...runCourseReference(course, vehicle, { vehicles: content.definitions.vehicles }, lapCount, lines, true),
   };
-  const output = path.resolve(opts.get('--out')!);
   await atomicWrite(output, JSON.stringify(result) + '\n');
   console.log(JSON.stringify({ ok: true, output, format: result.format, procedureSha256: result.procedureSha256 }));
 }
