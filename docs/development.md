@@ -1255,7 +1255,8 @@ digests and the progress of a reading counts by; the digest alone verifies the b
 mechanics, vehicle listing, driving, material, surface-sound, puff, audio, engine-sound, music, series, screen picture and text tile documents are delivered exactly as authored in that
 encoding, so the build knows their delivered digests before staging them. Recordings are not JSON: each is delivered
 as the exact bytes its author placed under `content/`. Entries contain no payload
-format/version. The delivery layout (`layoutDelivery` in
+format/version. The compile delivers each kind and ID once: an image two courses show is one file, and a name compiled
+twice with different bytes fails the compile. The delivery layout (`layoutDelivery` in
 [`delivery-layout.ts`](../tools/authoring/delivery-layout.ts)) is the only authority for these kinds, IDs and paths under
 `dist/delivery/`:
 
@@ -1324,19 +1325,20 @@ courses a class runs are timed, since only RACE has the clock. A stale, absent o
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 
-| Output                        | Use                                                                           |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `dist/delivery/manifest.json` | Delivery index and digest authority                                           |
-| `dist/delivery/<path>`        | Each manifest entry above                                                     |
-| `dist/authored/index.json`    | Index of the build's authored files (`superoutride.authored-index` version 1) |
-| `dist/authored/<path>`        | Each authored file under `content/`, byte for byte                            |
-| `_site/build/<commit>/`       | Complete commit-versioned Pages build                                         |
-| `_site/version.txt`           | Published build identifier                                                    |
-| `_site/build-entry.js`        | The root pages' one way to their build (`buildUrl`)                           |
+| Output                         | Use                                                                           |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `dist/delivery/manifest.json`  | Delivery index and digest authority                                           |
+| `dist/delivery/<path>`         | Each manifest entry above                                                     |
+| `dist/authored/index.json`     | Index of the build's authored files (`superoutride.authored-index` version 1) |
+| `dist/authored/content/<path>` | Each authored file under `content/`, byte for byte                            |
+| `_site/build/<commit>/`        | Complete commit-versioned Pages build                                         |
+| `_site/version.txt`            | Published build identifier                                                    |
+| `_site/build-entry.js`         | The root pages' one way to their build (`buildUrl`)                           |
 
 The build also publishes the documents it was built from, for the workbench: every file under `content/` that belongs
 to the repository (tracked, or new and not ignored, as `git ls-files --cached --others --exclude-standard` lists them)
-is copied to `dist/authored/` under its `content/` path, with `index.json` (`superoutride.authored-index` version 1:
+is copied to `dist/authored/content/` at its path, beside `dist/authored/index.json`, which no authored file can take
+(`superoutride.authored-index` version 1:
 the build's `commit` and each file's `path` and `sha256`, in path order). Readers take paths from the index, never from
 a directory listing, and verify each file's bytes against its digest. The game never reads them, and the delivery and
 its manifest are unchanged by them.
@@ -1355,7 +1357,9 @@ four browser tools: each tool's address at the site root (`workbench.html`, `spr
 workers,
 and the editing frame's compile worker and stylesheet found from the build's root, each served. It compiles the
 build's published authored files over HTTP with the authoring core and the editing pages' own store once: the compile
-must succeed and every product must equal the published delivery (this part runs the core in Node). `CHROME_BIN`
+must succeed and its products must be the published delivery both ways (`deliveryDifferences`): nothing compiled is
+missing from the manifest, nothing in the manifest was not compiled, no kind and ID is named twice by either, and every
+file's digest is its entry's (this part runs the core in Node). `CHROME_BIN`
 selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site

@@ -94,6 +94,7 @@ export interface DeliveredFile {
 
 /** The delivered files in delivery order, with the compiled products later stages and tools consume. */
 export interface CompiledContent {
+  /** Each kind and ID once: courses share their images, and a name is one file. */
   readonly files: readonly DeliveredFile[];
   /** The vehicle sprite sets: admitted, and each set's admitted document by name. */
   readonly sprites: {
@@ -181,6 +182,38 @@ function parseJson(bytes: Uint8Array, document: string): unknown {
 
 const deliveredFile = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>): DeliveredFile =>
   Object.freeze({ kind, id, bytes });
+
+/**
+ * `files` with each kind and ID once, in the order first named: a file named again with the same bytes (an image two
+ * courses show) is the same file; named again with other bytes, the compile fails.
+ */
+function eachOnce(files: readonly DeliveredFile[]): readonly DeliveredFile[] {
+  const byName = new Map<string, DeliveredFile>();
+  const conflicts: ContentLoadDiagnostic[] = [];
+  for (const file of files) {
+    const name = `${file.kind} ${file.id}`,
+      first = byName.get(name);
+    if (!first) byName.set(name, file);
+    else if (!sameBytes(first.bytes, file.bytes))
+      conflicts.push(
+        Object.freeze({
+          kind: 'input' as const,
+          code: 'invalid_value',
+          document: name,
+          path: '',
+          message: `${name} is compiled twice with different bytes`,
+        }),
+      );
+  }
+  if (conflicts.length) throw new ContentLoadError(conflicts);
+  return Object.freeze([...byName.values()]);
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
 
 async function compile(measured: boolean, stage: Stage, only: readonly string[] | null): Promise<CompiledContent> {
   // The files of a directory with an extension in a stage's store: each one's name, its path under `content/` and its
@@ -533,7 +566,7 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     files.push(...products.value);
   }
   return Object.freeze({
-    files: Object.freeze(files),
+    files: eachOnce(files),
     sprites: sprites.value.sprites,
     materials: materials.value.catalog,
     definitions: definitions.value.definitions,

@@ -1,6 +1,6 @@
 import { admit, AdmissionError } from '../../src/core/admission.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import type { ContentStore } from './content-store.js';
+import { splitContentPath, type ContentStore } from './content-store.js';
 
 /**
  * The originals' place under `content/`: the original courses and pictures, which the road data tool raises from the
@@ -54,11 +54,8 @@ export async function readContentPlaces(store: ContentStore): Promise<ContentPla
 
 /** The name of the file at `path` under `content/` among `directories` with `extension`, else null. */
 function nameOfPath(path: string, directories: readonly string[], extension: string): string | null {
-  for (const directory of directories) {
-    const file = path.startsWith(`${directory}/`) ? path.slice(directory.length + 1) : '';
-    if (file.endsWith(extension) && !file.includes('/')) return file.slice(0, -extension.length);
-  }
-  return null;
+  const { directory, name } = splitContentPath(path);
+  return directories.includes(directory) && name.endsWith(extension) ? name.slice(0, -extension.length) : null;
 }
 
 /** The course id of a course document's path under `content/`, in either place, else null. */

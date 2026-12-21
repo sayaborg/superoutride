@@ -1,8 +1,8 @@
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
-import { contentDigest } from '../../src/core/content-digest.js';
 import { compileContent } from '../authoring/compile-content.js';
 import { openPublishedStore } from '../browser-shared/published-store.js';
+import { deliveryDifferences } from './delivery-differences.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
@@ -135,7 +135,7 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     assert.ok(status, 'Published game did not reach its first rendered run frame');
     // Each browser tool's one address leads to this build's page, the course viewer's too. An editing page's store is
     // the build's published authored files: the authoring core compiles them over HTTP, as the pages do, into exactly
-    // the published delivery (checked once).
+    // the published delivery, checked both ways (checked once).
     const workbenchPage: URL = new URL(`build/${sha}/tools/workbench/workbench.html`, root);
     const spriteEditorPage: URL = new URL(`build/${sha}/tools/sprite-editor/sprite-editor.html`, root);
     const courseEditorPage: URL = new URL(`build/${sha}/tools/course-editor/course-editor.html`, root);
@@ -172,16 +172,8 @@ for (let attempt = 1; attempt <= 10; attempt++) {
       compiled.ok,
       `Published authored files do not compile: ${JSON.stringify(!compiled.ok && compiled.diagnostics)}`,
     );
-    for (const file of compiled.value.files) {
-      const entry = content.manifest.files.find(
-        (delivered) => delivered.kind === file.kind && delivered.id === file.id,
-      );
-      assert.equal(
-        await contentDigest(file.bytes),
-        entry?.sha256,
-        `Workbench product differs: ${file.kind} ${file.id}`,
-      );
-    }
+    const differences = await deliveryDifferences(compiled.value.files, content.manifest.files);
+    assert.ok(!differences.length, `The workbench's compile is not the delivery: ${differences.join('; ')}`);
     console.log(
       JSON.stringify({
         publishedCommit: sha,

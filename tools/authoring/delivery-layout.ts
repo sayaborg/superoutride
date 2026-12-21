@@ -56,7 +56,8 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
 
 /**
  * The delivery layout, its sole authority: each delivered file's bytes at its path, and `manifest.json` indexing them.
- * The manifest comes last. Consumers resolve logical identities through it. A kind and ID delivered twice must have the same bytes.
+ * The manifest comes last. Consumers resolve logical identities through it. The compile names each kind and ID once,
+ * and the manifest admits no name twice.
  */
 export async function layoutDelivery(
   files: readonly DeliveredFile[],
@@ -65,11 +66,6 @@ export async function layoutDelivery(
   const layout = new Map<string, Uint8Array<ArrayBuffer>>();
   for (const { kind, id, bytes } of files) {
     const sha256 = await contentDigest(bytes);
-    const previous = entries.find((entry) => entry.kind === kind && entry.id === id);
-    if (previous) {
-      if (previous.sha256 !== sha256) throw new Error(`Conflicting content: ${kind} ${id}`);
-      continue;
-    }
     const path = contentPath(kind, id, sha256);
     entries.push({ kind, id, path, sha256, size: bytes.length });
     layout.set(path, bytes);
